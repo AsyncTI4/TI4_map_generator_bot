@@ -5,9 +5,7 @@ import java.util.List;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.game.Game;
 import ti4.helpers.AgendaHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -25,7 +23,7 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
             game.removeLaw(law);
         }
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.ballot.laws"), Lang.of(game)));
+                game.getMainGameChannel(), Msg.of("agenda.ballot.laws").build(game));
         int counter = 40;
         boolean lawFound = false;
         var discardedAgendas = new ArrayList<String>();
@@ -44,11 +42,9 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
                 if (!discardedAgendas.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             game.getMainGameChannel(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("agenda.ballot.shuffled")
-                                                    .with("agendas", String.join(", ", discardedAgendas)),
-                                            Lang.of(game)));
+                            Msg.of("agenda.ballot.shuffled")
+                                    .with("agendas", String.join(", ", discardedAgendas))
+                                    .build(game));
                     game.shuffleAgendas();
                 }
 
@@ -56,10 +52,9 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
                 discardedAgendas.add(id2);
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("agenda.ballot.found").with("agenda", agendaDetails.getName()),
-                                        Lang.of(game)));
+                        Msg.of("agenda.ballot.found")
+                                .with("agenda", agendaDetails.getName())
+                                .build(game));
             }
         }
     }

@@ -27,9 +27,7 @@ import ti4.helpers.RepositoryDispatchEvent;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.RoundSummaryHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -62,20 +60,18 @@ public class EndGameService {
         if (gameRoles.size() > 1) {
             MessageHelper.replyToMessage(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.conclusion.roles")
-                                            .with("name", gameName)
-                                            .with("roles", gameRoles.toString()),
-                                    Lang.of(game)));
+                    Msg.of("common.conclusion.roles")
+                            .with("name", gameName)
+                            .with("roles", gameRoles.toString())
+                            .build(game));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.conclusion.bothelper"), Lang.of(game)));
+                    Msg.of("common.conclusion.bothelper").build(game));
             return;
         } else if (gameRoles.isEmpty()) {
             MessageHelper.replyToMessage(
                     event,
-                    Texts.getBean().build(Msg.of("common.conclusion.noRole").with("name", gameName), Lang.of(game)));
+                    Msg.of("common.conclusion.noRole").with("name", gameName).build(game));
             deleteRole = false;
         }
         if (!game.isHasEnded()) {
@@ -98,15 +94,16 @@ public class EndGameService {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.conclusion.permissions"), Lang.of(game)));
+                Msg.of("common.conclusion.permissions").build(game));
 
         // DELETE THE ROLE
         if (deleteRole && archiveChannels && !rematch) {
             Role gameRole = gameRoles.getFirst();
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.conclusion.role").with("name", gameRole.getName()), Lang.of(game)));
+                    Msg.of("common.conclusion.role")
+                            .with("name", gameRole.getName())
+                            .build(game));
             gameRole.delete().queue(Consumers.nop(), BotLogger::catchRestError);
 
             if (game.isFowMode()) {
@@ -128,8 +125,9 @@ public class EndGameService {
                 cleanUpInLimboCategory(event.getGuild(), 3);
             }
 
-            String moveMessage = Texts.getBean()
-                    .build(Msg.of("common.conclusion.move").with("category", inLimboCategory.getName()), Lang.of(game));
+            String moveMessage = Msg.of("common.conclusion.move")
+                    .with("category", inLimboCategory.getName())
+                    .build(game);
             if (tableTalkChannel != null) { // MOVE TABLETALK CHANNEL
                 tableTalkChannel.getManager().setParent(inLimboCategory).queueAfter(15, TimeUnit.SECONDS);
                 MessageHelper.sendMessageToChannel(tableTalkChannel, moveMessage);
@@ -243,18 +241,16 @@ public class EndGameService {
         Optional<Player> winner = game.getMostPointsWinner();
         if (winner.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().build(Msg.of("common.conclusion.tie"), Lang.of(game)));
+                    channel, Msg.of("common.conclusion.tie").build(game));
             return;
         }
         game.recordWinner(winner.get());
         MessageHelper.sendMessageToChannel(
                 channel,
-                Texts.getBean()
-                        .build(
-                                Msg.of("common.conclusion.most")
-                                        .with("player", winner.get().getRepresentationNoPing())
-                                        .with("count", winner.get().getTotalVictoryPoints()),
-                                Lang.of(game)));
+                Msg.of("common.conclusion.most")
+                        .with("player", winner.get().getRepresentationNoPing())
+                        .with("count", winner.get().getTotalVictoryPoints())
+                        .build(game));
     }
 
     static void gameEndStuff(Game game, GenericInteractionCreateEvent event, boolean publish) {
@@ -291,7 +287,7 @@ public class EndGameService {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.conclusion.end").with("name", gameName), Lang.of(game)));
+                Msg.of("common.conclusion.end").with("name", gameName).build(game));
 
         writeChronicle(game, event, publish);
         if (isAnyFog(game) && publish && !game.getRealPlayers().isEmpty()) {
@@ -344,12 +340,10 @@ public class EndGameService {
                                 });
                                 MessageHelper.sendMessageToChannel(
                                         event.getMessageChannel(),
-                                        Texts.getBean()
-                                                .build(
-                                                        Msg.of("common.conclusion.posted")
-                                                                .with("channel", summaryChannel.getAsMention())
-                                                                .with("link", m.getJumpUrl()),
-                                                        Lang.of(game)));
+                                        Msg.of("common.conclusion.posted")
+                                                .with("channel", summaryChannel.getAsMention())
+                                                .with("link", m.getJumpUrl())
+                                                .build(game));
                             });
                 }
 
@@ -388,8 +382,7 @@ public class EndGameService {
             }
             if (!summary.isEmpty()) {
                 summary.insert(
-                        0,
-                        Texts.getBean().build(Msg.of("common.conclusion.round").with("round", x), Lang.of(game)));
+                        0, Msg.of("common.conclusion.round").with("round", x).build(game));
                 endOfGameSummary.append(summary);
             }
         }
@@ -404,7 +397,7 @@ public class EndGameService {
             Member member = game.getGuild().getMemberById(playerID);
             if (member != null) message.append(member.getAsMention()).append(' ');
         }
-        message.append(Texts.getBean().build(Msg.of("common.conclusion.feedback"), Lang.of(game)));
+        message.append(Msg.of("common.conclusion.feedback").build(game));
 
         MessageHelper.sendMessageToChannel(t, message.toString());
     }
@@ -430,19 +423,18 @@ public class EndGameService {
 
     static String getGameEndText(Game game) {
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().build(Msg.of("common.conclusion.title").with("name", game.getName()), Lang.of(game)));
+        sb.append(Msg.of("common.conclusion.title").with("name", game.getName()).build(game));
         if (!game.getCustomName().isEmpty()) {
             sb.append(" - ").append(game.getCustomName());
         }
         sb.append('\n');
-        sb.append(Texts.getBean().build(Msg.of("common.conclusion.duration"), Lang.of(game)) + " ");
+        sb.append(Msg.of("common.conclusion.duration").build(game) + " ");
         sb.append(game.getCreationDate())
                 .append(" - ")
                 .append(Helper.getDateRepresentation(game.getLastModifiedDate()));
         sb.append('\n');
         sb.append('\n');
-        sb.append(Texts.getBean().build(Msg.of("common.conclusion.players"), Lang.of(game)))
-                .append('\n');
+        sb.append(Msg.of("common.conclusion.players").build(game)).append('\n');
         int index = 1;
         for (Player player : game.getRealAndEliminatedPlayers()) {
             sb.append("> `").append(index).append(".` ");
@@ -451,16 +443,15 @@ public class EndGameService {
             appendUserName(sb, player);
             sb.append(" - *");
             if (player.isEliminated()) {
-                sb.append(Texts.getBean().build(Msg.of("common.conclusion.eliminated"), Lang.of(game)));
+                sb.append(Msg.of("common.conclusion.eliminated").build(game));
             } else {
                 int playerVP = player.getTotalVictoryPoints();
-                sb.append(playerVP)
-                        .append(Texts.getBean().build(Msg.of("common.conclusion.points"), Lang.of(game)) + " ");
+                sb.append(playerVP).append(Msg.of("common.conclusion.points").build(game) + " ");
             }
             if (game.hasWinner()) {
                 for (Player winner2 : game.getWinners()) {
                     if (winner2 == player)
-                        sb.append(" " + Texts.getBean().build(Msg.of("common.conclusion.winner"), Lang.of(game)));
+                        sb.append(" " + Msg.of("common.conclusion.winner").build(game));
                 }
             }
             sb.append('\n');
@@ -469,7 +460,7 @@ public class EndGameService {
 
         sb.append('\n');
         if (game.isFowMode()) {
-            sb.append(Texts.getBean().build(Msg.of("common.conclusion.gm"), Lang.of(game)) + " ");
+            sb.append(Msg.of("common.conclusion.gm").build(game) + " ");
             for (Player gm : FogGameSummaryService.gameMasters(game)) {
                 appendUserName(sb, gm);
                 sb.append(' ');
@@ -479,20 +470,20 @@ public class EndGameService {
 
         String gameModesText = game.getGameModesText(mode -> GameModeService.modeName(game, mode));
         if (gameModesText.isEmpty())
-            gameModesText = Texts.getBean().build(Msg.of("common.conclusion.none"), Lang.of(game));
+            gameModesText = Msg.of("common.conclusion.none").build(game);
         int vpCount = game.getVp();
-        sb.append(Texts.getBean().build(Msg.of("common.conclusion.modes"), Lang.of(game)) + " ")
+        sb.append(Msg.of("common.conclusion.modes").build(game) + " ")
                 .append(gameModesText)
                 .append(", ")
                 .append(vpCount)
-                .append(" " + Texts.getBean().build(Msg.of("common.conclusion.goal"), Lang.of(game)))
+                .append(" " + Msg.of("common.conclusion.goal").build(game))
                 .append('\n');
 
         var winner = game.getWinner();
         if (winner.isPresent() && game.isNormalGame()) {
             var breakdown = WinningPathHelper.breakDownWinningPath(game, winner.get());
             String winningPath = WinningPathHelper.describe(breakdown);
-            sb.append(Texts.getBean().build(Msg.of("common.conclusion.path"), Lang.of(game)) + " ")
+            sb.append(Msg.of("common.conclusion.path").build(game) + " ")
                     .append(WinningPathHelper.describe(breakdown, game))
                     .append('\n');
             String comparison = WinningPathComparisonService.compareWinningPathToAllOthers(

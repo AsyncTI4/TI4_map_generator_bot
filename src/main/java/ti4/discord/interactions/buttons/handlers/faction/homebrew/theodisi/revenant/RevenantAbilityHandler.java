@@ -12,9 +12,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -118,7 +116,7 @@ public class RevenantAbilityHandler {
         if (hasChosenLeaderSet(player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.revenantAbility.revenantLeaderSetHasAlready"), Lang.of(game)));
+                    Msg.of("common.revenantAbility.revenantLeaderSetHasAlready").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -135,7 +133,7 @@ public class RevenantAbilityHandler {
         if (chosenSet.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.revenantAbility.revenantLeaderSetNoLonger"), Lang.of(game)));
+                    Msg.of("common.revenantAbility.revenantLeaderSetNoLonger").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -18,7 +18,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -66,7 +65,7 @@ public class VoiceOfArvidHandler {
         if (play.isRevealed()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("agenda.arvid.wait").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.wait").with("relic", RELIC_NAME).build(game));
             return true;
         }
         return reveal(game, play);
@@ -82,12 +81,10 @@ public class VoiceOfArvidHandler {
         new ArvidPlay(game.getRound(), player.getFaction(), List.of(), "").write(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.prepared")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("relic", RELIC_NAME),
-                                Lang.of(game)),
+                Msg.of("agenda.arvid.prepared")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("relic", RELIC_NAME)
+                        .build(game),
                 List.of(Buttons.red(CANCEL, Msg.of("agenda.arvid.cancel.button"), Lang.of(game))));
         ButtonHelper.deleteTheOneButton(event);
     }
@@ -98,14 +95,14 @@ public class VoiceOfArvidHandler {
         if (play == null || !play.isOwnedBy(player) || play.isRevealed()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("agenda.arvid.locked").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.locked").with("relic", RELIC_NAME).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         game.removeStoredValue(STATE_KEY);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean().build(Msg.of("agenda.arvid.cancelled").with("relic", RELIC_NAME), Lang.of(game)));
+                Msg.of("agenda.arvid.cancelled").with("relic", RELIC_NAME).build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -117,20 +114,20 @@ public class VoiceOfArvidHandler {
         if (play == null || !play.isRevealed() || play.hasChosen()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("agenda.arvid.changed").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.changed").with("relic", RELIC_NAME).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!play.isOwnedBy(player)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("agenda.arvid.owner").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.owner").with("relic", RELIC_NAME).build(game));
             return;
         }
         if (!play.agendaIds().contains(chosen) || !hasValidTarget(game, chosen)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("agenda.arvid.invalid").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.invalid").with("relic", RELIC_NAME).build(game));
             return;
         }
         play.agendaIds().forEach(game::discardSpecificAgenda);
@@ -147,12 +144,10 @@ public class VoiceOfArvidHandler {
         play.withChosen(chosen).write(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.vote")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("agenda", agendaName(chosen)),
-                                Lang.of(game)),
+                Msg.of("agenda.arvid.vote")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("agenda", agendaName(chosen))
+                        .build(game),
                 outcomeButtons);
     }
 
@@ -163,15 +158,14 @@ public class VoiceOfArvidHandler {
         if (!isOpenFor(game, player) || owner == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("agenda.arvid.expired").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.expired").with("relic", RELIC_NAME).build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.planet").with("owner", owner.getFactionEmojiOrColor()),
-                                Lang.of(game)),
+                Msg.of("agenda.arvid.planet")
+                        .with("owner", owner.getFactionEmojiOrColor())
+                        .build(game),
                 VoteButtonHandler.getPlanetOutcomeButtons(owner, game, OUTCOME, null));
     }
 
@@ -182,7 +176,7 @@ public class VoiceOfArvidHandler {
         if (play == null || !play.isOwnedBy(player) || !play.hasChosen()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("agenda.arvid.expired").with("relic", RELIC_NAME), Lang.of(game)));
+                    Msg.of("agenda.arvid.expired").with("relic", RELIC_NAME).build(game));
             return;
         }
         String winner = buttonID.substring(OUTCOME.length() + 1);
@@ -190,14 +184,12 @@ public class VoiceOfArvidHandler {
         AgendaModel agenda = Mapper.getAgenda(play.chosen());
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 game.getMainGameChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.result")
-                                        .with("player", actor(game, player))
-                                        .with("agenda", agenda.getName())
-                                        .with("relic", RELIC_NAME)
-                                        .with("outcome", outcomeName),
-                                Lang.of(game)),
+                Msg.of("agenda.arvid.result")
+                        .with("player", actor(game, player))
+                        .with("agenda", agenda.getName())
+                        .with("relic", RELIC_NAME)
+                        .with("outcome", outcomeName)
+                        .build(game),
                 List.of(agenda.getRepresentationEmbed(Lang.of(game))),
                 List.of(Buttons.green(
                         player.factionButtonChecker() + RESOLVE + winner,
@@ -212,7 +204,7 @@ public class VoiceOfArvidHandler {
         ArvidPlay play = ArvidPlay.current(game);
         if (play == null || !play.isOwnedBy(player) || !play.hasChosen()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("agenda.arvid.used").with("relic", RELIC_NAME), Lang.of(game)));
+                    event, Msg.of("agenda.arvid.used").with("relic", RELIC_NAME).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -237,27 +229,24 @@ public class VoiceOfArvidHandler {
         new ArvidPlay(play.round(), play.faction(), agendaIds, "").write(game);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.private")
-                                        .with("player", actor(game, player))
-                                        .with("relic", RELIC_NAME)
-                                        .with("count", agendaIds.size()),
-                                Lang.of(game)));
+                Msg.of("agenda.arvid.private")
+                        .with("player", actor(game, player))
+                        .with("relic", RELIC_NAME)
+                        .with("count", agendaIds.size())
+                        .build(game));
         String extraDrawn = agendaIds.size() > AGENDAS_TO_LOOK_AT
                 ? " "
-                        + Texts.getBean()
-                                .build(Msg.of("agenda.arvid.more").with("count", AGENDAS_TO_LOOK_AT), Lang.of(game))
+                        + Msg.of("agenda.arvid.more")
+                                .with("count", AGENDAS_TO_LOOK_AT)
+                                .build(game)
                 : "";
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.top")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("count", agendaIds.size())
-                                        .with("extra", extraDrawn),
-                                Lang.of(game)),
+                Msg.of("agenda.arvid.top")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("count", agendaIds.size())
+                        .with("extra", extraDrawn)
+                        .build(game),
                 agendaIds.stream()
                         .map(id -> Mapper.getAgenda(id).getRepresentationEmbed(Lang.of(game)))
                         .toList(),
@@ -267,13 +256,13 @@ public class VoiceOfArvidHandler {
 
     private static String prepareRefusal(Game game, Player player) {
         if (!player.hasRelic(RELIC_ID))
-            return Texts.getBean().build(Msg.of("agenda.arvid.missing").with("relic", RELIC_NAME), Lang.of(game));
+            return Msg.of("agenda.arvid.missing").with("relic", RELIC_NAME).build(game);
         if (!PREPARE_PHASES.contains(StringUtils.defaultString(game.getPhaseOfGame()))
                 || !game.getStoredValue("executiveOrder").isEmpty()) {
-            return Texts.getBean().build(Msg.of("agenda.arvid.phase").with("relic", RELIC_NAME), Lang.of(game));
+            return Msg.of("agenda.arvid.phase").with("relic", RELIC_NAME).build(game);
         }
         if (ArvidPlay.current(game) != null)
-            return Texts.getBean().build(Msg.of("agenda.arvid.already").with("relic", RELIC_NAME), Lang.of(game));
+            return Msg.of("agenda.arvid.already").with("relic", RELIC_NAME).build(game);
         return null;
     }
 
@@ -287,7 +276,7 @@ public class VoiceOfArvidHandler {
     private static boolean refuseOutsideAgendaStart(ButtonInteractionEvent event, Game game) {
         if (isAgendaStart(game)) return false;
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().build(Msg.of("agenda.arvid.timing").with("relic", RELIC_NAME), Lang.of(game)));
+                event, Msg.of("agenda.arvid.timing").with("relic", RELIC_NAME).build(game));
         return true;
     }
 
@@ -348,7 +337,7 @@ public class VoiceOfArvidHandler {
 
     private static String actor(Game game, Player player) {
         return FoWHelper.actorOrAnon(
-                game, player, Texts.getBean().build(Msg.of("agenda.arvid.anonymous"), Lang.of(game)));
+                game, player, Msg.of("agenda.arvid.anonymous").build(game));
     }
 
     private static void announceDiscards(Game game, Player player, List<String> agendaIds, String chosen) {
@@ -356,18 +345,14 @@ public class VoiceOfArvidHandler {
                 .filter(id -> !id.equals(chosen))
                 .map(id -> "_" + agendaName(id) + "_")
                 .toList();
-        String names = discarded.isEmpty()
-                ? Texts.getBean().build(Msg.of("agenda.arvid.nothing"), Lang.of(game))
-                : String.join(", ", discarded);
+        String names = discarded.isEmpty() ? Msg.of("agenda.arvid.nothing").build(game) : String.join(", ", discarded);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.discard")
-                                        .with("player", actor(game, player))
-                                        .with("relic", RELIC_NAME)
-                                        .with("names", names),
-                                Lang.of(game)));
+                Msg.of("agenda.arvid.discard")
+                        .with("player", actor(game, player))
+                        .with("relic", RELIC_NAME)
+                        .with("names", names)
+                        .build(game));
     }
 
     private static void handOverToGm(Game game, Player player, String agendaId) {
@@ -376,14 +361,12 @@ public class VoiceOfArvidHandler {
         AgendaModel agenda = Mapper.getAgenda(agendaId);
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getMainGameChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.manual")
-                                        .with("gm", gmPing(game))
-                                        .with("player", actor(game, player))
-                                        .with("agenda", agenda.getName())
-                                        .with("relic", RELIC_NAME),
-                                Lang.of(game)),
+                Msg.of("agenda.arvid.manual")
+                        .with("gm", gmPing(game))
+                        .with("player", actor(game, player))
+                        .with("agenda", agenda.getName())
+                        .with("relic", RELIC_NAME)
+                        .build(game),
                 agenda.getRepresentationEmbed(Lang.of(game)));
     }
 
@@ -398,12 +381,10 @@ public class VoiceOfArvidHandler {
         player.removeExhaustedRelic(RELIC_ID);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("agenda.arvid.purge")
-                                        .with("player", player.getRepresentation())
-                                        .with("relic", RELIC_NAME),
-                                Lang.of(player.getGame())));
+                Msg.of("agenda.arvid.purge")
+                        .with("player", player.getRepresentation())
+                        .with("relic", RELIC_NAME)
+                        .build(player.getGame()));
         RelicInfoService.sendRelicInfo(player);
     }
 

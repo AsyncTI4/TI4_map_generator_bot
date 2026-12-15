@@ -5,9 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AddAdjacencyOverride extends GameStateSubcommand {
@@ -46,7 +44,7 @@ class AddAdjacencyOverride extends GameStateSubcommand {
         if (primaryTile.isBlank() || secondaryTile.isBlank() || direction == -1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().build(Msg.of("common.addAdjacencyOverride.badDataTryAgain"), Lang.of(getGame())));
+                    Msg.of("common.addAdjacencyOverride.badDataTryAgain").build(getGame()));
             return;
         }
         getGame().addAdjacentTileOverride(primaryTile, direction, secondaryTile);

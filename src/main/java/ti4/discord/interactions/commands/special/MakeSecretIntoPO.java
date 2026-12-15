@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -48,14 +46,14 @@ class MakeSecretIntoPO extends GameStateSubcommand {
 
         if (playerWithSO == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.notFound"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.notFound").build(game));
             return;
         }
         if (soName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.makeSecretIntoPO.onlyScoredSecretObjectiveMay"), Lang.of(game)));
+                    Msg.of("common.makeSecretIntoPO.onlyScoredSecretObjectiveMay")
+                            .build(game));
             return;
         }
         game.addToSoToPoList(soName);

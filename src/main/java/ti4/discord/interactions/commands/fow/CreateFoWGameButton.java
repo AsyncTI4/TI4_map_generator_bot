@@ -16,7 +16,6 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.fow.CreateFoWGameService;
 import ti4.service.game.CreateGameService;
@@ -46,8 +45,7 @@ class CreateFoWGameButton extends Subcommand {
 
         if (!JdaService.fowServers.isEmpty() && !JdaService.fowServers.contains(event.getGuild())) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().build(Msg.of("fow.createFoWGameButton.commandCanOnlyBeRun"), Lang.of(event, null)));
+                    event, Msg.of("fow.createFoWGameButton.commandCanOnlyBeRun").build(Lang.of(event, null)));
             return;
         }
 

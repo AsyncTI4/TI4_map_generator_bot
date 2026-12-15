@@ -6,9 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class Leave extends GameStateSubcommand {
@@ -25,7 +23,7 @@ class Leave extends GameStateSubcommand {
         if (player.isRealPlayer()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean().build(Msg.of("setup.leave.realPlayerAndThusShould"), Lang.of(game)));
+                    Msg.of("setup.leave.realPlayerAndThusShould").build(game));
             return;
         }
 

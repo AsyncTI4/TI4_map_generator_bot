@@ -4,9 +4,7 @@ import java.util.List;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornAbilityHandler;
 import ti4.discord.interactions.commands.GameStateSubcommand;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -20,8 +18,8 @@ class ViewStonebornFragments extends GameStateSubcommand {
         if (!getPlayer().hasAbility("trovantous")) {
             MessageHelper.sendMessageToChannel(
                     getPlayer().getCardsInfoThread(),
-                    Texts.getBean()
-                            .build(Msg.of("common.viewPurgedStonebornFragments.doNotTrovantous"), Lang.of(getGame())));
+                    Msg.of("common.viewPurgedStonebornFragments.doNotTrovantous")
+                            .build(getGame()));
             return;
         }
         List<String> fragments = StonebornAbilityHandler.getRemainingStonebornFragments(getGame());

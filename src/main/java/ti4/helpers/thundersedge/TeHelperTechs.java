@@ -32,9 +32,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -247,14 +245,14 @@ public final class TeHelperTechs {
             if (victim == null || tile == null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean().build(Msg.of("common.game.parasiteExpired"), Lang.of(game)));
+                        Msg.of("common.game.parasiteExpired").build(game));
                 return;
             }
             UnitHolder uh = tile.getUnitHolders().get(uhName);
             if (uh == null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean().build(Msg.of("common.game.parasiteExpired"), Lang.of(game)));
+                        Msg.of("common.game.parasiteExpired").build(game));
                 return;
             }
             String location = "in the space area of " + tile.getRepresentationForButtons(game, player);
@@ -320,20 +318,17 @@ public final class TeHelperTechs {
             t.getSpaceUnitHolder().addToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.teHelperTechs.ingressTokenAdded")
-                                            .with("t", String.valueOf(t.getRepresentation())),
-                                    Lang.of(game)));
+                    Msg.of("common.teHelperTechs.ingressTokenAdded")
+                            .with("t", String.valueOf(t.getRepresentation()))
+                            .build(game));
             initializePlanesplitterStep2(game, player, event);
             ButtonHelper.deleteMessage(event);
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.teHelperTechs.error").with("buttonID", String.valueOf(buttonID)),
-                                    Lang.of(game)));
+                    Msg.of("common.teHelperTechs.error")
+                            .with("buttonID", String.valueOf(buttonID))
+                            .build(game));
         }
     }
 
@@ -396,11 +391,9 @@ public final class TeHelperTechs {
             t.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.teHelperTechs.ingressTokenRemovedFrom")
-                                            .with("t", String.valueOf(t.getRepresentation())),
-                                    Lang.of(game)));
+                    Msg.of("common.teHelperTechs.ingressTokenRemovedFrom")
+                            .with("t", String.valueOf(t.getRepresentation()))
+                            .build(game));
             ButtonHelper.deleteMessage(event);
         }
     }

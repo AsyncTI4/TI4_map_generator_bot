@@ -14,9 +14,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -115,7 +113,7 @@ public class ChoirTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.choirTech.thereNoEligibleShipsOblivion"), Lang.of(game)));
+                    Msg.of("common.choirTech.thereNoEligibleShipsOblivion").build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }

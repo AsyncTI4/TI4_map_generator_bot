@@ -17,9 +17,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.FactionEmojis;
@@ -82,7 +80,7 @@ public class OblivionAbilityHandler {
         String techID = buttonID.replace(PURGE_TECH, "");
         if (!player.hasTech(techID)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Texts.getBean().build(Msg.of("common.game.ownedTech"), Lang.of(game)));
+                    player.getCardsInfoThread(), Msg.of("common.game.ownedTech").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

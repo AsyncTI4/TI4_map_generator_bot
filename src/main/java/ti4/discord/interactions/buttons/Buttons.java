@@ -12,7 +12,6 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -228,7 +227,7 @@ public final class Buttons {
             case "factionEmbedRefresh" -> Msg.of("cardsinfo.refresh.faction.button");
             default -> null;
         };
-        return label == null ? button : button.withLabel(Texts.getBean().build(label, language));
+        return label == null ? button : button.withLabel(label.build(language));
     }
 
     public static List<Button> mapImageButtons(Game game, @Nullable String segment) {
@@ -469,7 +468,7 @@ public final class Buttons {
 
     private static Button makeLocalizedButton(
             ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable String emoji) {
-        String text = Texts.getBean().build(label, lang);
+        String text = label.build(lang);
         return makeButton(style, id, text, emoji, "label key [" + label.key() + "] (" + lang.tag() + ")");
     }
 

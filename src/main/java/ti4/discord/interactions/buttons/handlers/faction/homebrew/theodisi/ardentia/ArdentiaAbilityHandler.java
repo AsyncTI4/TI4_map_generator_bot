@@ -14,9 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -63,7 +61,7 @@ public class ArdentiaAbilityHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().build(Msg.of("common.ardentiaAbility.thereNoPlayersUseSeize"), Lang.of(game)));
+                    Msg.of("common.ardentiaAbility.thereNoPlayersUseSeize").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -92,7 +90,7 @@ public class ArdentiaAbilityHandler {
         if (otherPlayer == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().build(Msg.of("common.game.playerMissing"), Lang.of(game)));
+                    Msg.of("common.game.playerMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -163,7 +161,7 @@ public class ArdentiaAbilityHandler {
         if (otherPlayer == null || player.getDebtTokenCount(otherPlayer.getColor(), SEIZE_COMMAND_POOL) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.ardentiaAbility.couldNotFindValidBorrowed"), Lang.of(game)));
+                    Msg.of("common.ardentiaAbility.couldNotFindValidBorrowed").build(game));
             return;
         }
 

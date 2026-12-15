@@ -27,7 +27,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.testbed.TestBedService;
@@ -77,7 +76,7 @@ public class FOWCombatThreadMirroring {
     }
 
     private static String build(Msg msg, Player recipient) {
-        return Texts.getBean().build(msg, Lang.forCorrectChannel(recipient));
+        return msg.build(Lang.forCorrectChannel(recipient));
     }
 
     public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
@@ -88,7 +87,7 @@ public class FOWCombatThreadMirroring {
                         "hitResults",
                         Arg.raw(CombatMessageHelper.displayHitResults(hits, lang)
                                 .replace("\n", "")));
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     private static boolean isFowCombatThread(Channel eventChannel) {

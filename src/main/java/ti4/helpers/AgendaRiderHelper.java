@@ -28,7 +28,6 @@ import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -281,10 +280,9 @@ public class AgendaRiderHelper {
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : game.getTileMap().values()) {
             if (fractureOnly && !tile.isFracture()) continue;
-            String label = Texts.getBean()
-                    .build(
-                            Msg.of("agenda.rider.system.button").with("position", Arg.raw(tile.getPosition())),
-                            Lang.of(game));
+            String label = Msg.of("agenda.rider.system.button")
+                    .with("position", Arg.raw(tile.getPosition()))
+                    .build(game);
             Button button = rider == null
                     ? Buttons.blue(prefix + "_" + tile.getPosition(), label)
                     : Buttons.blue(prefix + "rider_system;" + tile.getPosition() + "_" + rider, label);

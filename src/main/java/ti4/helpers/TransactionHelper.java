@@ -52,7 +52,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.card.TransactionGenerator;
 import ti4.image.io.ImageUploads;
 import ti4.logging.BotLogger;
@@ -131,7 +130,7 @@ public class TransactionHelper {
     record Shortfall(Player sender, Msg description) {}
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
@@ -870,7 +869,7 @@ public class TransactionHelper {
             }
             case "Hydromorphic" -> {
                 if ("generic".equals(furtherDetail)) {
-                    trans.append(Texts.getBean().build(Msg.of("transaction.extra.specify"), lang));
+                    trans.append(Msg.of("transaction.extra.specify").build(lang));
                 } else if (!hidePrivateCardText) {
                     int cardNumber = Integer.parseInt(furtherDetail);
                     String cardId = player.getHydromorphicCards().entrySet().stream()
@@ -880,10 +879,10 @@ public class TransactionHelper {
                             .orElse(null);
                     trans.append(
                             cardId == null
-                                    ? Texts.getBean().build(Msg.of("transaction.extra.hydro"), lang)
+                                    ? Msg.of("transaction.extra.hydro").build(lang)
                                     : Mapper.getHydromorphicCard(cardId).getName());
                 } else {
-                    trans.append(Texts.getBean().build(Msg.of("transaction.extra.hydro"), lang));
+                    trans.append(Msg.of("transaction.extra.hydro").build(lang));
                 }
             }
             case "PNs" -> {
@@ -975,12 +974,12 @@ public class TransactionHelper {
                                 .findFirst()
                                 .orElse(null);
                 if (unitKey == null) {
-                    trans.append(Texts.getBean().build(Msg.of("transaction.extra.unit"), lang));
+                    trans.append(Msg.of("transaction.extra.unit").build(lang));
                 } else {
                     trans.append(unitKey.unitEmoji())
                             .append(' ')
                             .append(unitKey.humanReadableName())
-                            .append(" " + Texts.getBean().build(Msg.of("transaction.extra.in"), lang) + " ")
+                            .append(" " + Msg.of("transaction.extra.in").build(lang) + " ")
                             .append(tile.getRepresentationForButtons(game, player));
                 }
             }
@@ -1254,7 +1253,7 @@ public class TransactionHelper {
 
     public static String emptyOfferText(String stored, SupportedLanguage lang) {
         if (lang.isEnglish()) return stored.isEmpty() ? "Nothing" : stored;
-        return Texts.getBean().build(Msg.of("transaction.offer.hidden.nothing"), lang);
+        return Msg.of("transaction.offer.hidden.nothing").build(lang);
     }
 
     public static String getNothingMessage() {
@@ -1335,7 +1334,7 @@ public class TransactionHelper {
         String blindLegalityNotice = "\n" + text(Msg.of("transaction.new.blindLegality"), lang, game);
         switch (thingToTrans) {
             case "MonumentUnits" -> {
-                message += " " + Texts.getBean().build(Msg.of("transaction.extra.freeport"), lang);
+                message += " " + Msg.of("transaction.extra.freeport").build(lang);
                 stuffToTransButtons.addAll(MonumentsButtonHandler.getHacanMonumentUnitTradeButtons(game, p1, p2));
             }
             case "TGs" -> {
@@ -1887,7 +1886,7 @@ public class TransactionHelper {
                         || "EntanglementTechnology".equals(item))
                 && !isEntanglementActive(game, p1, p2)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("transaction.extra.expired"), Lang.of(game)));
+                    event, Msg.of("transaction.extra.expired").build(game));
             return;
         }
         if ("washComms".equalsIgnoreCase(item)) {
@@ -2288,7 +2287,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "shipOrders" -> {
-                String message = Texts.getBean().build(Msg.of("transaction.extra.axis"), lang);
+                String message = Msg.of("transaction.extra.axis").build(lang);
                 for (String shipOrder : ButtonHelper.getPlayersShipOrders(p1)) {
                     Button transact = Buttons.green(
                             factionChecker + "send_shipOrders_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2299,7 +2298,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "starCharts" -> {
-                String message = Texts.getBean().build(Msg.of("transaction.extra.chart"), lang);
+                String message = Msg.of("transaction.extra.chart").build(lang);
                 for (String starChart : ButtonHelper.getPlayersStarCharts(p1)) {
                     Button transact = Buttons.green(
                             factionChecker + "send_starCharts_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2347,7 +2346,7 @@ public class TransactionHelper {
             }
             case "Hydromorphic" -> {
                 String message = p1.getRepresentationUnfogged()
-                        + Texts.getBean().build(Msg.of("transaction.extra.sendHydro"), lang);
+                        + Msg.of("transaction.extra.sendHydro").build(lang);
                 for (Map.Entry<String, Integer> card : p1.getHydromorphicCards().entrySet()) {
                     stuffToTransButtons.add(Buttons.green(
                             factionChecker + "send_Hydromorphic_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2429,8 +2428,9 @@ public class TransactionHelper {
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
                 String leaderType = "EntanglementAgent".equals(thingToTrans) ? Constants.AGENT : Constants.COMMANDER;
-                String message = Texts.getBean()
-                        .build(Msg.of("transaction.extra.sendLeader").with("type", leaderType), lang);
+                String message = Msg.of("transaction.extra.sendLeader")
+                        .with("type", leaderType)
+                        .build(lang);
                 for (Leader leader : getEntanglementLeaders(p1, leaderType)) {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_" + thingToTrans + "_" + FoWHelper.factionOrColorForButtonId(p2)
@@ -2440,7 +2440,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
             case "EntanglementTechnology" -> {
-                String message = Texts.getBean().build(Msg.of("transaction.extra.sendTech"), lang);
+                String message = Msg.of("transaction.extra.sendTech").build(lang);
                 for (String tech : getEntanglementTechs(p1)) {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_EntanglementTechnology_" + FoWHelper.factionOrColorForButtonId(p2)
@@ -2533,7 +2533,7 @@ public class TransactionHelper {
                         || "EntanglementTechnology".equals(thingToTrans))
                 && !isEntanglementActive(game, p1, p2)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("transaction.extra.expired"), Lang.of(game)));
+                    event, Msg.of("transaction.extra.expired").build(game));
             return;
         }
 
@@ -2712,7 +2712,7 @@ public class TransactionHelper {
                 if (!p1.hasAbility("fluid_transfer")) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().build(Msg.of("transaction.extra.transfer"), Lang.of(game)));
+                            Msg.of("transaction.extra.transfer").build(game));
                     return;
                 }
                 int cardNumber = Integer.parseInt(amountToTrans);
@@ -2720,7 +2720,7 @@ public class TransactionHelper {
                 if (cardId == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().build(Msg.of("transaction.extra.missing"), Lang.of(game)));
+                            Msg.of("transaction.extra.missing").build(game));
                     return;
                 }
                 p2.setHydromorphicCard(cardId);

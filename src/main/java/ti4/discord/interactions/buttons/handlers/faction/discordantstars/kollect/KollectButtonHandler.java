@@ -7,9 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -20,7 +18,7 @@ class KollectButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.kollect.selectUp2ShipsAnd"), Lang.of(game)),
+                Msg.of("common.kollect.selectUp2ShipsAnd").build(game),
                 ButtonHelperFactionSpecific.getKolleccReleaseButtons(player, game));
     }
 }

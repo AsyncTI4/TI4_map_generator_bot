@@ -41,7 +41,6 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -92,10 +91,7 @@ public class ButtonHelperCommanders {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.buttonHelperCommanders.canTAffordCostSpc"),
-                                    Lang.of(player.getGame())));
+                    Msg.of("common.buttonHelperCommanders.canTAffordCostSpc").build(player.getGame()));
             return;
         }
         String msg = player.getFactionEmojiOrColor() + " used Spc. Phquaiset, the Cheiran commander, spending 1 " + msg2
@@ -637,7 +633,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Texts.getBean().build(Msg.of("common.game.relicDeckEmpty"), Lang.of(game)));
+                            event, Msg.of("common.game.relicDeckEmpty").build(game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -695,7 +691,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Texts.getBean().build(Msg.of("common.game.relicEmpty"), Lang.of(game)));
+                            event, Msg.of("common.game.relicEmpty").build(game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();

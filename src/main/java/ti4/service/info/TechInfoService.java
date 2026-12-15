@@ -11,7 +11,6 @@ import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -28,12 +27,10 @@ public class TechInfoService {
     public static void sendTechInfo(Player player) {
         SupportedLanguage language = Lang.of(player);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player,
-                Texts.getBean().build(Msg.of("cardsinfo.tech.known"), language),
-                getTechMessageEmbeds(player, language));
+                player, Msg.of("cardsinfo.tech.known").build(language), getTechMessageEmbeds(player, language));
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                Texts.getBean().build(Msg.of("cardsinfo.tech.faction"), language),
+                Msg.of("cardsinfo.tech.faction").build(language),
                 getFactionTechMessageEmbeds(player, language));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), null, getTechButtons(player));
     }

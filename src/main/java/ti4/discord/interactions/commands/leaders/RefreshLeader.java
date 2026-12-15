@@ -9,9 +9,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.leader.RefreshLeaderService;
@@ -35,12 +33,12 @@ class RefreshLeader extends GameStateSubcommand {
         Leader playerLeader = player.unsafeGetLeader(leaderID);
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.leaderMissing"), Lang.of(player.getGame())));
+                    event, Msg.of("common.game.leaderMissing").build(player.getGame()));
             return;
         }
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.locked"), Lang.of(player.getGame())));
+                    event, Msg.of("common.game.locked").build(player.getGame()));
             return;
         }
         int tgCount = playerLeader.getTgCount();

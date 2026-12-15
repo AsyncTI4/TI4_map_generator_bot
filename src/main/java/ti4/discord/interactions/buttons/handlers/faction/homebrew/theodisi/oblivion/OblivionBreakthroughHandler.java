@@ -14,9 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.AddTileService;
@@ -64,7 +62,7 @@ public class OblivionBreakthroughHandler {
         if (drawnTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.oblivionBreakthrough.thereNoUnusedRedBacked"), Lang.of(game)));
+                    Msg.of("common.oblivionBreakthrough.thereNoUnusedRedBacked").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

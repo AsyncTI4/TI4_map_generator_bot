@@ -23,7 +23,6 @@ import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ColorEmojis;
@@ -41,7 +40,7 @@ public class PickStrategyCardButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         if (game.getActivePlayer() == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Texts.getBean().build(Msg.of("scs.queue.turn"), Lang.of(game)));
+                    player.getCardsInfoThread(), Msg.of("scs.queue.turn").build(game));
         }
         String num = buttonID.split("_")[1];
         game.setStoredValue(
@@ -59,11 +58,11 @@ public class PickStrategyCardButtonHandler {
         List<Button> buttons = StartPhaseService.getQueueSCPickButtons(game, player);
         String msg = StartPhaseService.getQueueSCMessage(game, player);
         if (number <= numQueued) {
-            msg += "\n" + Texts.getBean().build(Msg.of("scs.queue.restart"), Lang.of(game));
+            msg += "\n" + Msg.of("scs.queue.restart").build(game);
             buttons = new ArrayList<>();
             buttons.add(Buttons.gray("restartSCQueue", Msg.of("status.actions.restart.button"), Lang.of(game)));
         } else {
-            msg += "\n" + Texts.getBean().build(Msg.of("scs.queue.more"), Lang.of(game));
+            msg += "\n" + Msg.of("scs.queue.more").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -74,7 +73,7 @@ public class PickStrategyCardButtonHandler {
         game.setStoredValue(player.getFaction() + "scpickqueue", "");
         List<Button> buttons = StartPhaseService.getQueueSCPickButtons(game, player);
         String msg = StartPhaseService.getQueueSCMessage(game, player);
-        msg += "\n" + Texts.getBean().build(Msg.of("scs.queue.choose"), Lang.of(game));
+        msg += "\n" + Msg.of("scs.queue.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

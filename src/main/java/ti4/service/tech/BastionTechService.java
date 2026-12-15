@@ -23,9 +23,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.NamedCombatModifierModel;
@@ -105,11 +103,9 @@ public class BastionTechService {
                     && ButtonHelper.anyLawInPlay(game, "conventions", "absol_conventionswar")) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("tactical.bastionTech.cannotUseBombardmentAgainstBecause")
-                                                .with("planet", String.valueOf(planet.getRepresentation(game))),
-                                        Lang.of(game)));
+                        Msg.of("tactical.bastionTech.cannotUseBombardmentAgainstBecause")
+                                .with("planet", String.valueOf(planet.getRepresentation(game)))
+                                .build(game));
                 return;
             }
 
@@ -124,12 +120,10 @@ public class BastionTechService {
             if (p2 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("common.bastionTech.cannotUseBecauseThereNo")
-                                                .with("proxima", String.valueOf(proxima()))
-                                                .with("planet", String.valueOf(planet.getRepresentation(game))),
-                                        Lang.of(game)));
+                        Msg.of("common.bastionTech.cannotUseBecauseThereNo")
+                                .with("proxima", String.valueOf(proxima()))
+                                .with("planet", String.valueOf(planet.getRepresentation(game)))
+                                .build(game));
                 return;
             }
 

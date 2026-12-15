@@ -3,9 +3,7 @@ package ti4.discord.interactions.commands.draft.seat;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -22,36 +20,32 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         SeatDraftable draftable = SeatDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.seatRequired"), Lang.of(getGame())));
+                    event.getChannel(), Msg.of("common.game.seatRequired").build(getGame()));
             return;
         }
         String mapTemplateId = getGame().getMapTemplateID();
         if (mapTemplateId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.template"), Lang.of(getGame())));
+                    event.getChannel(), Msg.of("common.game.template").build(getGame()));
             return;
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);
         if (mapTemplate == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.seatDraftableSetSeatsForMapTemplate.unknownMapTemplate")
-                                            .with("mapTemplateId", String.valueOf(mapTemplateId)),
-                                    Lang.of(getGame())));
+                    Msg.of("setup.seatDraftableSetSeatsForMapTemplate.unknownMapTemplate")
+                            .with("mapTemplateId", String.valueOf(mapTemplateId))
+                            .build(getGame()));
             return;
         }
         int numSeats = mapTemplate.getPlayerCount();
         draftable.setNumSeats(numSeats);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.seatDraftableSetSeatsForMapTemplate.setNumberSeatsDraftBased")
-                                        .with("draftable", String.valueOf(draftable.getNumSeats()))
-                                        .with("mapTemplate", String.valueOf(mapTemplate.getAlias())),
-                                Lang.of(getGame())));
+                Msg.of("setup.seatDraftableSetSeatsForMapTemplate.setNumberSeatsDraftBased")
+                        .with("draftable", String.valueOf(draftable.getNumSeats()))
+                        .with("mapTemplate", String.valueOf(mapTemplate.getAlias()))
+                        .build(getGame()));
         draftable.validateState(getGame().getDraftManager());
     }
 }

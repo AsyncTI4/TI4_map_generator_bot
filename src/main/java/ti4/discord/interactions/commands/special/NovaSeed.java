@@ -7,9 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.service.leader.MuaatHeroService;
@@ -34,11 +32,9 @@ class NovaSeed extends GameStateSubcommand {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
-                                            .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game)));
+                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
+                            .with("tileID", String.valueOf(tileID))
+                            .build(game));
             return;
         }
 

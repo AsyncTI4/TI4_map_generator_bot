@@ -34,9 +34,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RelicHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
@@ -616,8 +614,8 @@ public class IxthLegendaryButtonHandler {
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.ixthLegendary.noUnchosenFactionCommanderAvailable"), Lang.of(game)));
+                    Msg.of("common.ixthLegendary.noUnchosenFactionCommanderAvailable")
+                            .build(game));
             return;
         }
         Collections.shuffle(commanders);

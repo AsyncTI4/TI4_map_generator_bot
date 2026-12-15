@@ -5,9 +5,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.fow.GMService;
@@ -26,26 +24,22 @@ class PingActivePlayer extends GameStateSubcommand {
         String playerID = game.getActivePlayerID();
         if (playerID == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.noActive"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.noActive").build(game));
             return;
         }
         Player activePlayer = game.getPlayer(playerID);
         if (activePlayer == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.noActive"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.noActive").build(game));
             return;
         }
 
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.pingActivePlayer.notFogWarGameJust")
-                                            .with(
-                                                    "activePlayer",
-                                                    String.valueOf(activePlayer.getRepresentationNoPing())),
-                                    Lang.of(game)));
+                    Msg.of("setup.pingActivePlayer.notFogWarGameJust")
+                            .with("activePlayer", String.valueOf(activePlayer.getRepresentationNoPing()))
+                            .build(game));
             return;
         }
 
@@ -67,36 +61,27 @@ class PingActivePlayer extends GameStateSubcommand {
                 && !samePlayer) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.pingActivePlayer.activePlayerWasPingedRecently")
-                                            .with("isAfk", isAfk),
-                                    Lang.of(game)));
+                    Msg.of("setup.pingActivePlayer.activePlayerWasPingedRecently")
+                            .with("isAfk", isAfk)
+                            .build(game));
         } else {
-            String ping = Texts.getBean()
-                    .build(
-                            Msg.of("setup.pingActivePlayer.reminder")
-                                    .with("player", activePlayer.getRepresentationUnfogged()),
-                            Lang.of(game));
+            String ping = Msg.of("setup.pingActivePlayer.reminder")
+                    .with("player", activePlayer.getRepresentationUnfogged())
+                    .build(game);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.pingActivePlayer.sent")
-                                                .with(
-                                                        "player",
-                                                        event.getChannelIdLong()
-                                                                        == GMService.getGMChannel(game)
-                                                                                .getIdLong()
-                                                                ? activePlayer.getRepresentationUnfoggedNoPing()
-                                                                : Texts.getBean()
-                                                                        .build(
-                                                                                Msg.of(
-                                                                                        "setup.pingActivePlayer.anonymous"),
-                                                                                Lang.of(game)))
-                                                .with("isAfk", isAfk),
-                                        Lang.of(game)));
+                        Msg.of("setup.pingActivePlayer.sent")
+                                .with(
+                                        "player",
+                                        event.getChannelIdLong()
+                                                        == GMService.getGMChannel(game)
+                                                                .getIdLong()
+                                                ? activePlayer.getRepresentationUnfoggedNoPing()
+                                                : Msg.of("setup.pingActivePlayer.anonymous")
+                                                        .build(game))
+                                .with("isAfk", isAfk)
+                                .build(game));
                 MessageHelper.sendPrivateMessageToPlayer(activePlayer, game, ping);
             } else {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), ping);

@@ -24,7 +24,6 @@ import ti4.helpers.URLReaderHelper;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
@@ -123,7 +122,7 @@ final class FowSetupDecksService {
         List<SelectOption> selectOptions = deckOptions(game, slot);
         if (selectOptions.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.deckType"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.deckType").build(game));
             return;
         }
         MessageHelper.sendPagedSelectMenus(
@@ -201,15 +200,14 @@ final class FowSetupDecksService {
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.game.strategyUnknown"), Lang.of(game)));
+                    Msg.of("common.game.strategyUnknown").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.fowSetupDecks.strategyCardSetSet").with("alias", String.valueOf(alias)),
-                                Lang.of(game)));
+                Msg.of("setup.fowSetupDecks.strategyCardSetSet")
+                        .with("alias", String.valueOf(alias))
+                        .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -223,7 +221,7 @@ final class FowSetupDecksService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("setup.fowSetupDecks.importDeckEditorConfigButton"), Lang.of(game)),
+                Msg.of("setup.fowSetupDecks.importDeckEditorConfigButton").build(game),
                 List.of(Buttons.blue("fowSetupDeckConfigImportModal~MDL", "Continue"), Buttons.CANCEL));
     }
 

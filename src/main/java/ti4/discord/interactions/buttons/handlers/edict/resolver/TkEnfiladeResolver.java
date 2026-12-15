@@ -23,7 +23,6 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.UnitEmojis;
@@ -56,7 +55,7 @@ public class TkEnfiladeResolver implements EdictResolver {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), playerPing(player), tyrantButtons(player));
 
-        String addl = Texts.getBean().build(Msg.of("agenda.edict.after"), Lang.of(game));
+        String addl = Msg.of("agenda.edict.after").build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(), gamePing(game, addl), placeButtons(game, null));
     }
@@ -73,25 +72,25 @@ public class TkEnfiladeResolver implements EdictResolver {
             case "enfilade_sd" -> {
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "sd", "placeOneNDone_skipbuild");
                 String message =
-                        Texts.getBean().build(Msg.of("agenda.edict.dock").with("player", ident), Lang.of(game));
+                        Msg.of("agenda.edict.dock").with("player", ident).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
             case "enfilade_pds" -> {
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "pds", "placeOneNDone_skipbuild");
                 String message =
-                        Texts.getBean().build(Msg.of("agenda.edict.pds").with("player", ident), Lang.of(game));
+                        Msg.of("agenda.edict.pds").with("player", ident).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
             case "enfilade_destroy" -> {
                 List<Button> buttons = getTargetButtonsForEnfiladeDestroy(game, player);
                 String message =
-                        Texts.getBean().build(Msg.of("agenda.edict.target").with("player", ident), Lang.of(game));
+                        Msg.of("agenda.edict.target").with("player", ident).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 primaryResolved = false;
             }
         }
         if (primaryResolved && game.isFowMode()) {
-            String msg = Texts.getBean().build(Msg.of("agenda.edict.resolvedEnfilade"), Lang.of(game));
+            String msg = Msg.of("agenda.edict.resolvedEnfilade").build(game);
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
         }
     }
@@ -115,12 +114,10 @@ public class TkEnfiladeResolver implements EdictResolver {
             if (targets == 0) continue;
 
             String id = player.factionButtonChecker() + "enfiladeTarget_" + p2.getFaction();
-            String label = Texts.getBean()
-                    .build(
-                            Msg.of("agenda.edict.structures")
-                                    .with("count", targets)
-                                    .with("player", p2.getFactionNameOrColor()),
-                            Lang.of(game));
+            String label = Msg.of("agenda.edict.structures")
+                    .with("count", targets)
+                    .with("player", p2.getFactionNameOrColor())
+                    .build(game);
             buttons.add(Buttons.red(id, label, p2.fogSafeEmoji()));
         }
         return buttons;
@@ -149,31 +146,25 @@ public class TkEnfiladeResolver implements EdictResolver {
 
                         String id = partialID + key.unitType().getValue() + "_" + state.name();
                         String label = uh instanceof Space
-                                ? Texts.getBean()
-                                        .build(
-                                                Msg.of("agenda.edict.space")
-                                                        .with("state", stateDescr)
-                                                        .with("unit", key.humanReadableName())
-                                                        .with("tile", t.getPosition()),
-                                                Lang.of(game))
-                                : Texts.getBean()
-                                        .build(
-                                                Msg.of("agenda.edict.planet")
-                                                        .with("state", stateDescr)
-                                                        .with("unit", key.humanReadableName())
-                                                        .with("planet", uh.getRepresentation(game)),
-                                                Lang.of(game));
+                                ? Msg.of("agenda.edict.space")
+                                        .with("state", stateDescr)
+                                        .with("unit", key.humanReadableName())
+                                        .with("tile", t.getPosition())
+                                        .build(game)
+                                : Msg.of("agenda.edict.planet")
+                                        .with("state", stateDescr)
+                                        .with("unit", key.humanReadableName())
+                                        .with("planet", uh.getRepresentation(game))
+                                        .build(game);
                         buttons.add(Buttons.red(id, label, key.unitEmoji()));
                     }
                 }
             }
         }
-        String msg = Texts.getBean()
-                .build(
-                        Msg.of("agenda.edict.whichStructure")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("victim", victim.fogSafeEmoji()),
-                        Lang.of(game));
+        String msg = Msg.of("agenda.edict.whichStructure")
+                .with("player", player.getRepresentationUnfogged())
+                .with("victim", victim.fogSafeEmoji())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
     }

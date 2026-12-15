@@ -7,9 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -39,18 +37,14 @@ class DraftManagerAddAllGamePlayers extends GameStateSubcommand {
         if (added.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerAddAllGamePlayers.allPlayersGameAlreadyDraft"),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerAddAllGamePlayers.allPlayersGameAlreadyDraft")
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerAddAllGamePlayers.addedAllMissingPlayersFrom")
-                                            .with("added", String.join(", ", added)),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerAddAllGamePlayers.addedAllMissingPlayersFrom")
+                            .with("added", String.join(", ", added))
+                            .build(game));
         }
     }
 }

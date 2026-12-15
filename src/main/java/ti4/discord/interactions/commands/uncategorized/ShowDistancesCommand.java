@@ -15,7 +15,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.DisplayType;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.map.MapRenderPipeline;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
@@ -52,7 +51,7 @@ public class ShowDistancesCommand extends GameStateCommand {
         if (tileOption == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().build(Msg.of("common.showDistancesCommand.specifyTile"), Lang.of(event, null)));
+                    Msg.of("common.showDistancesCommand.specifyTile").build(Lang.of(event, null)));
             return;
         }
         Game game = getGame();
@@ -62,11 +61,9 @@ public class ShowDistancesCommand extends GameStateCommand {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
-                                            .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game)));
+                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
+                            .with("tileID", String.valueOf(tileID))
+                            .build(game));
             return;
         }
 

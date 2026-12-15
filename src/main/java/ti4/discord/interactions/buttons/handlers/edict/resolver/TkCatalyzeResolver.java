@@ -15,7 +15,6 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.DiceEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -67,21 +66,17 @@ public class TkCatalyzeResolver implements EdictResolver {
             Tile styx = game.getTileFromPlanet("styx");
             if (styx != null) {
                 // Destroy Styx
-                String msg = Texts.getBean()
-                        .build(
-                                Msg.of("agenda.edict.wiped")
-                                        .with("player", player.getRepresentation(false, false))
-                                        .with("die", DiceEmojis.getGreenDieEmoji(result)),
-                                Lang.of(game));
+                String msg = Msg.of("agenda.edict.wiped")
+                        .with("player", player.getRepresentation(false, false))
+                        .with("die", DiceEmojis.getGreenDieEmoji(result))
+                        .build(game);
                 DestroyUnitService.destroyAllUnitsInSystem(event, styx, game, false);
                 AddUnitService.addUnits(event, styx, game, game.getNeutralColor(), "2 dn, 1 dd, 3 inf s");
             } else if (FractureService.canFractureEnterPlay(game)) {
-                String msg = Texts.getBean()
-                        .build(
-                                Msg.of("agenda.edict.fracture")
-                                        .with("player", player.getRepresentation(false, false))
-                                        .with("die", DiceEmojis.getGreenDieEmoji(result)),
-                                Lang.of(game));
+                String msg = Msg.of("agenda.edict.fracture")
+                        .with("player", player.getRepresentation(false, false))
+                        .with("die", DiceEmojis.getGreenDieEmoji(result))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 FractureService.spawnFracture(event, game);
                 FractureService.spawnIngressTokens(event, game, player, null);
@@ -95,12 +90,10 @@ public class TkCatalyzeResolver implements EdictResolver {
                     "> \"Thunder rolled...\n> It rolled a " + DiceEmojis.getGrayDieEmoji(6)
                             + ".\"\n> \\- Terry Pratchett, _Guards! Guards!_");
         } else { // fail
-            String msg = Texts.getBean()
-                    .build(
-                            Msg.of("agenda.edict.unlucky")
-                                    .with("player", player.getRepresentation(true, false))
-                                    .with("die", DiceEmojis.getGrayDieEmoji(result)),
-                            Lang.of(game));
+            String msg = Msg.of("agenda.edict.unlucky")
+                    .with("player", player.getRepresentation(true, false))
+                    .with("die", DiceEmojis.getGrayDieEmoji(result))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

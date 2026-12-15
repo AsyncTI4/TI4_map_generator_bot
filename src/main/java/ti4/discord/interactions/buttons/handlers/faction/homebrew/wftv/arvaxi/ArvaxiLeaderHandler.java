@@ -13,9 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.ForceGiveActionCardService;
 import ti4.service.emoji.FactionEmojis;
@@ -83,7 +81,7 @@ public class ArvaxiLeaderHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.game.opponentManual"), Lang.of(game)));
+                    Msg.of("common.game.opponentManual").build(game));
             return;
         }
         ForceGiveActionCardService.sendGiveACButtons(

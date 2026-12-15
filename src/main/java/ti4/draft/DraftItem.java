@@ -32,9 +32,7 @@ import ti4.draft.items.TechDraftItem;
 import ti4.draft.items.UnitDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -360,12 +358,10 @@ public abstract class DraftItem {
 
     public static String undraftableReason(Player player, DraftCategory category) {
         if (isDraftable(player, category)) return null;
-        if (isFinishedWithBag(player))
-            return Texts.getBean().build(Msg.of("setup.bag.full"), Lang.of(player.getGame()));
-        if (isAtHandLimit(player, category))
-            return Texts.getBean().build(Msg.of("setup.bag.limit"), Lang.of(player.getGame()));
+        if (isFinishedWithBag(player)) return Msg.of("setup.bag.full").build(player.getGame());
+        if (isAtHandLimit(player, category)) return Msg.of("setup.bag.limit").build(player.getGame());
         if (alreadyDraftedThisCategory(player, category))
-            return Texts.getBean().build(Msg.of("setup.bag.duplicate"), Lang.of(player.getGame()));
+            return Msg.of("setup.bag.duplicate").build(player.getGame());
         return null;
     }
 

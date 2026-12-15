@@ -17,7 +17,6 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.ButtonHelperStats;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 
@@ -41,10 +40,9 @@ class BountyAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.bountyTarget").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.bountyTarget")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -71,10 +69,9 @@ class BountyAcd2ButtonHandler {
         if (capturable.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.expensive").with("player", p2.getRepresentationNoPing()),
-                                    Lang.of(game)));
+                    Msg.of("ac.effect.expensive")
+                            .with("player", p2.getRepresentationNoPing())
+                            .build(game));
             return;
         }
 
@@ -91,10 +88,9 @@ class BountyAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.bountyUnit").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.bountyUnit")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -120,13 +116,11 @@ class BountyAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.captured")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("unit", unit)
-                                        .with("target", p2.getRepresentationNoPing()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.captured")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("unit", unit)
+                        .with("target", p2.getRepresentationNoPing())
+                        .build(game));
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event);
     }
 }

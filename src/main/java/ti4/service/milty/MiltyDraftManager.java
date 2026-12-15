@@ -28,7 +28,6 @@ import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -326,12 +325,12 @@ public class MiltyDraftManager {
         if (getCurrentDraftPlayer() == null || !userId.equals(getCurrentDraftPlayer())) {
             if (event instanceof ButtonInteractionEvent bevent) {
                 bevent.getHook()
-                        .sendMessage(Texts.getBean().build(Msg.of("setup.draft.notUp"), Lang.of(game)))
+                        .sendMessage(Msg.of("setup.draft.notUp").build(game))
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             } else {
                 event.getMessageChannel()
-                        .sendMessage(Texts.getBean().build(Msg.of("setup.draft.fail"), Lang.of(game)))
+                        .sendMessage(Msg.of("setup.draft.fail").build(game))
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
             return false;
@@ -370,15 +369,15 @@ public class MiltyDraftManager {
         MiltyDraftEventRecorder.recordPick(game, player, category, item, pickSource(auto, force, queue));
 
         // Send success message
-        String middle = " " + Texts.getBean().build(Msg.of("setup.draft.pick"), Lang.of(game)) + " ";
-        if (auto) middle = " " + Texts.getBean().build(Msg.of("setup.draft.auto"), Lang.of(game)) + " ";
-        if (force) middle = " " + Texts.getBean().build(Msg.of("setup.draft.force"), Lang.of(game)) + " ";
-        if (queue) middle = " " + Texts.getBean().build(Msg.of("setup.draft.queue"), Lang.of(game)) + " ";
+        String middle = " " + Msg.of("setup.draft.pick").build(game) + " ";
+        if (auto) middle = " " + Msg.of("setup.draft.auto").build(game) + " ";
+        if (force) middle = " " + Msg.of("setup.draft.force").build(game) + " ";
+        if (queue) middle = " " + Msg.of("setup.draft.queue").build(game) + " ";
         try {
             String drafted = player.getPing() + middle
                     + switch (category) {
                         case "slice" ->
-                            Texts.getBean().build(Msg.of("setup.draft.slice").with("id", item), Lang.of(game));
+                            Msg.of("setup.draft.slice").with("id", item).build(game);
                         case "faction" ->
                             DraftMessages.factionName(
                                     item,
@@ -387,8 +386,9 @@ public class MiltyDraftManager {
                         case "order" ->
                             Lang.of(game).isEnglish()
                                     ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
-                                    : Texts.getBean()
-                                            .build(Msg.of("setup.draft.order").with("id", item), Lang.of(game));
+                                    : Msg.of("setup.draft.order")
+                                            .with("id", item)
+                                            .build(game);
                         default -> "Error parsing milty button press: " + buttonID;
                     }
                     + "!";
@@ -442,13 +442,13 @@ public class MiltyDraftManager {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         player.getRepresentation() + " "
-                                + Texts.getBean().build(Msg.of("setup.draft.offer"), Lang.of(game)),
+                                + Msg.of("setup.draft.offer").build(game),
                         getQueueButtons(player, game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     mainGameChannel,
-                    game.getPing() + " " + Texts.getBean().build(Msg.of("setup.draft.finished"), Lang.of(game)));
+                    game.getPing() + " " + Msg.of("setup.draft.finished").build(game));
             mapChanged |= FinishDraftService.finishDraft(event, this, game);
             game.updateActivePlayer(null);
         }
@@ -500,11 +500,11 @@ public class MiltyDraftManager {
     private String draftSlice(SupportedLanguage lang, String player, String sliceName) {
         PlayerDraft current = getPlayerDraft(player);
         MiltyDraftSlice slice = getSlice(sliceName);
-        if (current.getSlice() != null) return Texts.getBean().build(Msg.of("setup.draft.hasSlice"), lang);
+        if (current.getSlice() != null) return Msg.of("setup.draft.hasSlice").build(lang);
         if (isSliceTaken(sliceName))
-            return Texts.getBean().build(Msg.of("setup.draft.sliceTaken").with("id", sliceName), lang);
+            return Msg.of("setup.draft.sliceTaken").with("id", sliceName).build(lang);
         if (slice == null)
-            return Texts.getBean().build(Msg.of("setup.draft.badSlice").with("id", sliceName), lang);
+            return Msg.of("setup.draft.badSlice").with("id", sliceName).build(lang);
 
         // Success
         current.setSlice(slice);
@@ -513,27 +513,29 @@ public class MiltyDraftManager {
 
     private String draftSpeakerOrder(SupportedLanguage lang, String player, String order) {
         PlayerDraft current = getPlayerDraft(player);
-        if (current.getPosition() != null) return Texts.getBean().build(Msg.of("setup.draft.hasOrder"), lang);
+        if (current.getPosition() != null) return Msg.of("setup.draft.hasOrder").build(lang);
         try {
             int draftedSpeakerOrder = Integer.parseInt(order);
-            if (isOrderTaken(draftedSpeakerOrder)) return Texts.getBean().build(Msg.of("setup.draft.taken"), lang);
+            if (isOrderTaken(draftedSpeakerOrder))
+                return Msg.of("setup.draft.taken").build(lang);
 
             // Success
             current.setPosition(draftedSpeakerOrder);
             return null;
         } catch (Exception e) {
-            return Texts.getBean().build(Msg.of("setup.draft.badOrder"), lang);
+            return Msg.of("setup.draft.badOrder").build(lang);
         }
     }
 
     private String draftFaction(SupportedLanguage lang, String player, String faction) {
         PlayerDraft current = getPlayerDraft(player);
         FactionModel factionModel = Mapper.getFaction(faction);
-        if (current.getFaction() != null) return Texts.getBean().build(Msg.of("setup.draft.hasFaction"), lang);
+        if (current.getFaction() != null)
+            return Msg.of("setup.draft.hasFaction").build(lang);
         if (isFactionTaken(faction))
-            return Texts.getBean().build(Msg.of("setup.draft.factionTaken").with("id", faction), lang);
+            return Msg.of("setup.draft.factionTaken").with("id", faction).build(lang);
         if (factionModel == null || !factionDraft.contains(faction))
-            return Texts.getBean().build(Msg.of("setup.draft.badFaction").with("id", faction), lang);
+            return Msg.of("setup.draft.badFaction").with("id", faction).build(lang);
 
         // Success
         current.setFaction(faction);
@@ -618,14 +620,11 @@ public class MiltyDraftManager {
             String current = getCurrentDraftPlayer();
             if (next != null && p.equals(getNextDraftPlayer())) sb.append("*");
             if (current != null && p.equals(getCurrentDraftPlayer())) sb.append("**__");
-            sb.append(
-                    player == null
-                            ? Texts.getBean().build(Msg.of("setup.draft.unknown"), Lang.of(game))
-                            : player.getUserName());
+            sb.append(player == null ? Msg.of("setup.draft.unknown").build(game) : player.getUserName());
             if (current != null && p.equals(getCurrentDraftPlayer()))
-                sb.append("   <- " + Texts.getBean().build(Msg.of("setup.draft.current"), Lang.of(game)));
+                sb.append("   <- " + Msg.of("setup.draft.current").build(game));
             if (next != null && p.equals(getNextDraftPlayer()))
-                sb.append("   <- " + Texts.getBean().build(Msg.of("setup.draft.next"), Lang.of(game)));
+                sb.append("   <- " + Msg.of("setup.draft.next").build(game));
             if (current != null && p.equals(getCurrentDraftPlayer())) sb.append("__**");
             if (next != null && p.equals(getNextDraftPlayer())) sb.append("*");
 

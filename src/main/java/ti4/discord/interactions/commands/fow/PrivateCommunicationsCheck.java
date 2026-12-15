@@ -6,9 +6,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.fow.AnonymousCommsService;
 import ti4.service.fow.FowCommunicationThreadService;
@@ -59,6 +57,6 @@ class PrivateCommunicationsCheck extends GameStateSubcommand {
 
         FowCommunicationThreadService.checkNewCommPartners(game, player);
         MessageHelper.sendMessageToChannel(
-                player.getPrivateChannel(), Texts.getBean().build(Msg.of("common.game.threads"), Lang.of(game)));
+                player.getPrivateChannel(), Msg.of("common.game.threads").build(game));
     }
 }

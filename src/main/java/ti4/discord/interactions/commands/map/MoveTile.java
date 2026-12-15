@@ -8,9 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.service.map.CustomHyperlaneService;
@@ -34,7 +32,7 @@ public class MoveTile extends GameStateSubcommand {
         if (movingTile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().build(Msg.of("common.moveTile.couldNotFindSystemRe"), Lang.of(game)));
+                    Msg.of("common.moveTile.couldNotFindSystemRe").build(game));
             return;
         }
 
@@ -44,21 +42,17 @@ public class MoveTile extends GameStateSubcommand {
         if (game.getTileMap().containsKey(tileToPosition)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.moveTile.oopsTileAlreadyExistsHere")
-                                            .with("tileToPosition", String.valueOf(tileToPosition)),
-                                    Lang.of(game)));
+                    Msg.of("common.moveTile.oopsTileAlreadyExistsHere")
+                            .with("tileToPosition", String.valueOf(tileToPosition))
+                            .build(game));
             return;
         }
         if (!MapPositionMapper.isTilePositionValid(getGame(), tileToPosition)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.moveTile.invalidPosition")
-                                            .with("tileToPosition", String.valueOf(tileToPosition)),
-                                    Lang.of(game)));
+                    Msg.of("common.moveTile.invalidPosition")
+                            .with("tileToPosition", String.valueOf(tileToPosition))
+                            .build(game));
             return;
         }
 
@@ -69,13 +63,11 @@ public class MoveTile extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("common.moveTile.movedTileFrom")
-                                        .with("movingTile", String.valueOf(movingTile.getRepresentation()))
-                                        .with("tileFromPosition", String.valueOf(tileFromPosition))
-                                        .with("tileToPosition", String.valueOf(tileToPosition)),
-                                Lang.of(game)));
+                Msg.of("common.moveTile.movedTileFrom")
+                        .with("movingTile", String.valueOf(movingTile.getRepresentation()))
+                        .with("tileFromPosition", String.valueOf(tileFromPosition))
+                        .with("tileToPosition", String.valueOf(tileToPosition))
+                        .build(game));
 
         game.rebuildTilePositionAutoCompleteList();
     }

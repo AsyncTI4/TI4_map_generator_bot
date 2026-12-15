@@ -31,6 +31,9 @@ public class Texts {
     }
 
     public String build(Msg msg, SupportedLanguage lang) {
+        if (msg.isEmpty()) {
+            return "";
+        }
         Map<String, Object> resolved = new LinkedHashMap<>();
         msg.args().forEach((name, value) -> resolved.put(name, resolve(value, lang)));
         String text = source.format(msg.key(), resolved, lang.locale());
@@ -54,6 +57,7 @@ public class Texts {
             case Arg.Emoji emoji -> emoji.text();
             case Arg.Model model -> Mapper.getLocalizedText().name(model.type(), model.id(), lang);
             case Arg.PlayerName playerName -> playerText(playerName, lang);
+            case Msg nested -> build(nested, lang);
             case String text -> text;
             case Number number -> number;
             default -> value.toString();

@@ -209,10 +209,10 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         eb.setDescription(text.toString());
 
         if (includeID)
-            eb.setFooter(Texts.getBean()
-                    .build(
-                            Msg.of("common.embed.source").with("id", alias).with("source", String.valueOf(source)),
-                            language));
+            eb.setFooter(Msg.of("common.embed.source")
+                    .with("id", alias)
+                    .with("source", String.valueOf(source))
+                    .build(language));
         return eb.build();
     }
 

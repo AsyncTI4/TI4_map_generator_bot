@@ -21,9 +21,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -160,11 +158,9 @@ public class AgentLifecycle {
         if (payload.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     replyChannel,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.agentLifecycle.couldNotWorkOutHow")
-                                            .with("agentName", String.valueOf(agentName)),
-                                    Lang.of(game)));
+                    Msg.of("common.agentLifecycle.couldNotWorkOutHow")
+                            .with("agentName", String.valueOf(agentName))
+                            .build(game));
             return false;
         }
         Optional<String> unusable = module.unusableReason(game, player, payload.get());

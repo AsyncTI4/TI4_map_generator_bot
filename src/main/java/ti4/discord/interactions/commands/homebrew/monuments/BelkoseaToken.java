@@ -10,9 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -47,7 +45,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (!game.isMonumentsMode() || !player.hasUnit("belkosea_monument")) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("common.belkoseaToken.doNotOwnArmageddonProject"), Lang.of(game)));
+                    Msg.of("common.belkoseaToken.doNotOwnArmageddonProject").build(game));
             return;
         }
         String relic = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
@@ -56,8 +54,8 @@ class BelkoseaToken extends GameStateSubcommand {
         if (!validRelic || (action == Action.MOVE && !isSuperweaponInPlay(game, replacement))) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.belkoseaToken.chooseValidSuperweaponAdditionsAnd"), Lang.of(game)));
+                    Msg.of("common.belkoseaToken.chooseValidSuperweaponAdditionsAnd")
+                            .build(game));
             return;
         }
         Set<String> superweapons = MonumentsBRButtonHandler.getArmageddonProjectSuperweapons(game, player);
@@ -65,10 +63,8 @@ class BelkoseaToken extends GameStateSubcommand {
             if (!superweapons.add(relic)) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("common.belkoseaToken.superweaponAlreadyHasControlToken"),
-                                        Lang.of(game)));
+                        Msg.of("common.belkoseaToken.superweaponAlreadyHasControlToken")
+                                .build(game));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);
@@ -81,7 +77,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (action == Action.REMOVE) {
             if (!superweapons.remove(relic)) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().build(Msg.of("common.game.superweaponControl"), Lang.of(game)));
+                        event, Msg.of("common.game.superweaponControl").build(game));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);
@@ -93,7 +89,7 @@ class BelkoseaToken extends GameStateSubcommand {
         }
         if (!superweapons.remove(relic)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.superweaponControl"), Lang.of(game)));
+                    event, Msg.of("common.game.superweaponControl").build(game));
             return;
         }
         superweapons.add(replacement);

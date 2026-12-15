@@ -23,7 +23,6 @@ import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKSecrets;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -300,7 +299,7 @@ public class ListPlayerInfoService {
         StringBuilder msg = new StringBuilder();
         int x = 1;
         if (onlyThisGameObj) {
-            msg.append(Texts.getBean().build(Msg.of("cardsinfo.progress.public"), Lang.of(game)));
+            msg.append(Msg.of("cardsinfo.progress.public").build(game));
             for (String id : game.getRevealedPublicObjectives().keySet()) {
                 if (Mapper.getPublicObjective(id) != null) {
                     msg.append(representScoring(game, id, x)).append("\n\n");
@@ -407,12 +406,12 @@ public class ListPlayerInfoService {
     }
 
     private static String pointsLabel(Game game, int points) {
-        return Texts.getBean().build(Msg.of("cardsinfo.progress.vp").with("points", points), Lang.of(game));
+        return Msg.of("cardsinfo.progress.vp").with("points", points).build(game);
     }
 
     private static String representSecrets(Game game) {
         StringBuilder representation =
-                new StringBuilder(Texts.getBean().build(Msg.of("cardsinfo.progress.secrets"), Lang.of(game)) + " ");
+                new StringBuilder(Msg.of("cardsinfo.progress.secrets").build(game) + " ");
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
                 representation.append(player.getFactionEmoji()).append(": ").append(player.getSoScored());
@@ -427,7 +426,7 @@ public class ListPlayerInfoService {
 
     private static String representSupports(Game game) {
         StringBuilder representation =
-                new StringBuilder(Texts.getBean().build(Msg.of("cardsinfo.progress.support"), Lang.of(game)) + " ");
+                new StringBuilder(Msg.of("cardsinfo.progress.support").build(game) + " ");
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
                 representation
@@ -460,7 +459,7 @@ public class ListPlayerInfoService {
 
     private static String representTransferablePoints(Game game) {
         StringBuilder representation =
-                new StringBuilder(Texts.getBean().build(Msg.of("cardsinfo.progress.transferable"), Lang.of(game)));
+                new StringBuilder(Msg.of("cardsinfo.progress.transferable").build(game));
         if (!game.isFowMode()) {
             for (var objective : game.getCustomPublicVP().entrySet()) {
                 String mutablePointRepresentation = getTransferablePointRepresentation(objective.getKey());
@@ -481,7 +480,7 @@ public class ListPlayerInfoService {
                                 .filter(Objects::nonNull)
                                 .map(Player::getRepresentationNoPing)
                                 .reduce((a, b) -> a + ", " + b)
-                                .orElse(Texts.getBean().build(Msg.of("cardsinfo.progress.vacant"), Lang.of(game))));
+                                .orElse(Msg.of("cardsinfo.progress.vacant").build(game)));
             }
         }
         return representation.toString();
@@ -489,7 +488,7 @@ public class ListPlayerInfoService {
 
     private static String representTotalVPs(Game game) {
         StringBuilder representation =
-                new StringBuilder(Texts.getBean().build(Msg.of("cardsinfo.progress.total"), Lang.of(game)) + " ");
+                new StringBuilder(Msg.of("cardsinfo.progress.total").build(game) + " ");
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
                 representation

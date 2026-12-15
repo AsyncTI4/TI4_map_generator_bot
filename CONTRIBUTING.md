@@ -252,7 +252,7 @@ Don't add anything to ButtonListener.java! The if/elseif startsWith chain and se
 The bot is being prepared for translation. Until a flow is migrated, keep writing English strings as before. When you add text to a migrated flow:
 
 - Put the English sentence in `src/main/resources/i18n/messages/<area>.properties` under a key `<area>.<flow>.<sentence>`. One whole sentence per key; English text is never a key.
-- Build it with `Msg`, `Arg` and `Texts` from `ti4.i18n`, for example `Texts.getBean().build(Msg.of("turn.start.ping").with("player", Arg.player(player)), lang)`. Use `Plural` for counts.
+- Build it with `Msg` and `Arg` from `ti4.i18n`, for example `Msg.of("turn.start.ping").with("player", Arg.player(player)).build(game)`. `build` also takes a `Player` or a `SupportedLanguage`. A `Msg` can be an argument of another `Msg`, and is built in the same language, so nested text needs no build call of its own; `Msg.EMPTY` stands for an absent optional part. Use `Plural` for counts.
 - Patterns use ICU MessageFormat: write a literal apostrophe as `''` (`Dok ''N Pic''s`), quote literal braces as `'{'`, and write a leading space as `\u0020`.
 - Only edit the English base file. Do not edit `*_ru` or other language files; missing keys fall back to English.
 - Never put display text into a button `custom_id` or select value, and keep channel and thread names English.

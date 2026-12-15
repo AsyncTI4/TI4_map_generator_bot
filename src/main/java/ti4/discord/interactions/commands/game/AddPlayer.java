@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AddPlayer extends GameStateSubcommand {
@@ -57,11 +55,9 @@ class AddPlayer extends GameStateSubcommand {
         game.addPlayer(extraUser.getId(), extraUser.getName());
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("common.action.addPlayer.added")
-                                        .with("name", extraUser.getName())
-                                        .with("name1", game.getName()),
-                                Lang.of(game)));
+                Msg.of("common.action.addPlayer.added")
+                        .with("name", extraUser.getName())
+                        .with("name1", game.getName())
+                        .build(game));
     }
 }

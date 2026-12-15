@@ -77,7 +77,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -305,7 +304,7 @@ public class PlayHeroService {
                 buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().build(Msg.of("common.playHero.useTheseButtonsGain2"), Lang.of(game)),
+                        Msg.of("common.playHero.useTheseButtonsGain2").build(game),
                         buttons);
             }
             case "obsidianhero" -> {
@@ -348,7 +347,7 @@ public class PlayHeroService {
                     tile.addToken("attachment_titanshero.png", "elysium");
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().build(Msg.of("common.playHero.elysiumHasHadUlProgenitor"), Lang.of(game)));
+                            Msg.of("common.playHero.elysiumHasHadUlProgenitor").build(game));
                     PlanetService.refreshPlanet(player, "elysium");
                 } else {
                     ButtonHelperRelics.offerTitansHeroButtons(player, game, event);
@@ -381,8 +380,8 @@ public class PlayHeroService {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .build(Msg.of("common.playHero.willUnfortunatelyNeedUseDicecord"), Lang.of(game)));
+                        Msg.of("common.playHero.willUnfortunatelyNeedUseDicecord")
+                                .build(game));
             }
             case "ardentiahero" -> ArdentiaLeadersHandler.startArdentiaHero(event, game, player);
             case "revenantkairnhero" -> RevenantLeadersHandler.startRevKairnHero(event, game, player);
@@ -430,7 +429,7 @@ public class PlayHeroService {
             case "ghotihero" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.playHero.chooseSystemsWhichWishResolve"), Lang.of(game)),
+                        Msg.of("common.playHero.chooseSystemsWhichWishResolve").build(game),
                         ButtonHelperHeroes.getTilesToGhotiHeroIn(player, game));
             case "gledgehero" -> ButtonHelperHeroes.resolveGledgeHero(player, game);
             case "khraskhero" -> {
@@ -442,8 +441,8 @@ public class PlayHeroService {
             case "mortheushero" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .build(Msg.of("common.playHero.chooseSystemsWhichWishResolveBayan"), Lang.of(game)),
+                        Msg.of("common.playHero.chooseSystemsWhichWishResolveBayan")
+                                .build(game),
                         ButtonHelperHeroes.getTilesToGlimmersHeroIn(player, game));
             case "axishero" -> ButtonHelperHeroes.resolveAxisHeroStep1(player);
             case "lanefirhero" -> ButtonHelperHeroes.resolveLanefirHeroStep1(player, game);
@@ -461,7 +460,7 @@ public class PlayHeroService {
             case "lizhohero" ->
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.playHero.mayUseButtonsCardsInfo"), Lang.of(game)),
+                        Msg.of("common.playHero.mayUseButtonsCardsInfo").build(game),
                         Buttons.green(
                                 "lizhoHeroFighterResolution", Msg.of("common.game.distribute.button"), Lang.of(game)));
             case "solhero" -> {
@@ -550,7 +549,7 @@ public class PlayHeroService {
                 List<Button> buttons = List.of(flipAgenda);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.game.flipAgenda"), Lang.of(game)),
+                        Msg.of("common.game.flipAgenda").build(game),
                         buttons);
             }
             case "kjalengardhero" -> {
@@ -561,14 +560,9 @@ public class PlayHeroService {
                     if (!buttons.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
-                                Texts.getBean()
-                                        .build(
-                                                Msg.of("common.playHero.useButtonsRemoveCommandToken")
-                                                        .with(
-                                                                "tile",
-                                                                String.valueOf(tile.getRepresentationForButtons(
-                                                                        game, player))),
-                                                Lang.of(game)),
+                                Msg.of("common.playHero.useButtonsRemoveCommandToken")
+                                        .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player)))
+                                        .build(game),
                                 buttons);
                     }
                 }
@@ -587,7 +581,7 @@ public class PlayHeroService {
                 if (!removeCCs.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            Texts.getBean().build(Msg.of("common.playHero.useButtonsRemove1Command"), Lang.of(game)),
+                            Msg.of("common.playHero.useButtonsRemove1Command").build(game),
                             removeCCs);
                 }
                 game.setStoredValue("vaylerianHeroActive", "true");
@@ -698,7 +692,7 @@ public class PlayHeroService {
                                         .with("cabalCommander", cabalCommander ? "yes" : "no")));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().build(Msg.of("common.game.produce"), Lang.of(game)),
+                        Msg.of("common.game.produce").build(game),
                         buttons);
 
                 if (player.hasUnit("tf-productionbiomes")
@@ -910,24 +904,24 @@ public class PlayHeroService {
                 AddFrontierTokensService.addFrontierTokensIncludingFracture(event, game);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.game.frontierAdded"), Lang.of(game)));
+                        Msg.of("common.game.frontierAdded").build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.game.exploreSystems"), Lang.of(game)),
+                        Msg.of("common.game.exploreSystems").build(game),
                         ButtonHelperHeroes.getEmpyHeroButtons(player, game));
             }
             case "cabalhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getCabalHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.playHero.useButtonsRollSomeDice"), Lang.of(game)),
+                        Msg.of("common.playHero.useButtonsRollSomeDice").build(game),
                         buttons);
             }
             case "eventhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getCabalHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.playHero.useButtonsRollSomeDiceAnd"), Lang.of(game)),
+                        Msg.of("common.playHero.useButtonsRollSomeDiceAnd").build(game),
                         buttons);
             }
             case "yssarilhero" -> {
@@ -938,11 +932,9 @@ public class PlayHeroService {
                     List<Button> buttons = new ArrayList<>(getYssarilHeroActionCardButtons(player, p2));
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("common.playHero.yssaril.chooseOffer")
-                                                    .with("player", unfogged(p2)),
-                                            Lang.of(p2)),
+                            Msg.of("common.playHero.yssaril.chooseOffer")
+                                    .with("player", unfogged(p2))
+                                    .build(p2),
                             buttons);
                 }
                 MessageHelper.sendMessageToChannel(
@@ -959,7 +951,7 @@ public class PlayHeroService {
         if (posssibleCombatMod != null) {
             player.addNewTempCombatMod(posssibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.nextRoll"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.nextRoll").build(game));
         }
     }
 
@@ -1091,7 +1083,7 @@ public class PlayHeroService {
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), acDrawMessage.toString());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.playHero.allNonComponentActionCards"), Lang.of(game)));
+                Msg.of("common.playHero.allNonComponentActionCards").build(game));
         ActionCardHelper.sendActionCardInfo(game, player);
         ButtonHelper.checkACLimit(game, player);
         if (noMoreComponentActionCards) {
@@ -1101,7 +1093,7 @@ public class PlayHeroService {
     }
 
     private static String build(Game game, Msg msg) {
-        return Texts.getBean().build(msg, Lang.of(game));
+        return msg.build(game);
     }
 
     private static Arg.Value rep(Player player) {

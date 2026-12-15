@@ -7,7 +7,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class StartTurnMessages {
@@ -207,7 +206,7 @@ public class StartTurnMessages {
             case "Pass Action" -> Msg.of("turn.pass.pass.button");
             default -> null;
         };
-        return label == null ? path : Texts.getBean().build(label, Lang.of(player));
+        return label == null ? path : label.build(player);
     }
 
     public static Msg pathPointsTowards(Player player, String path) {

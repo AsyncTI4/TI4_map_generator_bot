@@ -8,7 +8,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -26,7 +25,7 @@ public class EndedGameScoringGuardService {
         }
         if (channel != null) {
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                    channel, Texts.getBean().build(Msg.of("setup.endedGame.blocked"), Lang.of(game)), getButtons(game));
+                    channel, Msg.of("setup.endedGame.blocked").build(game), getButtons(game));
         }
         return true;
     }

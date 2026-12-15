@@ -18,7 +18,6 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -72,8 +71,8 @@ public class ArcanumAbilityHandler {
         if (hasChosenPrimordial(player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.arcanumAbility.primordialTechnologyHasAlreadyBeen"), Lang.of(game)));
+                    Msg.of("common.arcanumAbility.primordialTechnologyHasAlreadyBeen")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -82,8 +81,8 @@ public class ArcanumAbilityHandler {
         if (!PRIMORDIAL_TECHS.contains(techId) || Mapper.getTech(techId) == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.arcanumAbility.primordialTechnologyNoLongerValid"), Lang.of(game)));
+                    Msg.of("common.arcanumAbility.primordialTechnologyNoLongerValid")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -244,7 +243,7 @@ public class ArcanumAbilityHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.arcanumAbility.technologyResearchButtonHasBeen"), Lang.of(game)));
+                Msg.of("common.arcanumAbility.technologyResearchButtonHasBeen").build(game));
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),

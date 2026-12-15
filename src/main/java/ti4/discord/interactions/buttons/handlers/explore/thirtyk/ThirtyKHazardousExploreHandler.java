@@ -20,9 +20,7 @@ import ti4.helpers.ExploreHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -83,11 +81,9 @@ public class ThirtyKHazardousExploreHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKHazardousExplore.noMechOrInfantrySo")
-                                            .with("planetName", String.valueOf(planetName)),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKHazardousExplore.noMechOrInfantrySo")
+                            .with("planetName", String.valueOf(planetName))
+                            .build(game));
             return;
         }
         buttons.add(ThirtyKExploreSupport.decline(player));
@@ -111,7 +107,7 @@ public class ThirtyKHazardousExploreHandler {
             if (!ExploreHelper.checkForInf(planetID, game, player)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.game.infantryGone"), Lang.of(game)));
+                        Msg.of("common.game.infantryGone").build(game));
                 return;
             }
             RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 inf " + planetID);
@@ -153,10 +149,8 @@ public class ThirtyKHazardousExploreHandler {
             game.purgeExplore(cardID);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKHazardousExplore.factoriesFindNothingHazardousDiscard"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKHazardousExplore.factoriesFindNothingHazardousDiscard")
+                            .build(game));
             return;
         }
         game.setStoredValue(IMITATION_CARD_KEY + player.getFaction(), cardID);
@@ -221,10 +215,8 @@ public class ThirtyKHazardousExploreHandler {
         if ("none".equals(chosen) || !game.getExploreDiscard("hazardous").contains(chosen)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKHazardousExplore.factoriesShutDownWithoutCopying"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKHazardousExplore.factoriesShutDownWithoutCopying")
+                            .build(game));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

@@ -95,10 +95,8 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -3044,7 +3042,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (acsToShuffle.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    getActionsChannel(), Texts.getBean().build(Msg.of("common.deck.noDiscard"), Lang.of(this)));
+                    getActionsChannel(), Msg.of("common.deck.noDiscard").build(this));
             return false;
         }
 
@@ -3054,9 +3052,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 .collect(Collectors.joining("\n"));
         Collections.shuffle(getActionCards(), RandomHelper.current());
         acsToShuffle.forEach(this::removeFromDiscard); // clear out the shuffled back cards
-        String msg = Texts.getBean().build(Msg.of("common.deck.reshuffled").with("ping", getPing()), Lang.of(this));
+        String msg = Msg.of("common.deck.reshuffled").with("ping", getPing()).build(this);
         if (!isFowMode()) {
-            msg += Texts.getBean().build(Msg.of("common.deck.list").with("names", names), Lang.of(this));
+            msg += Msg.of("common.deck.list").with("names", names).build(this);
         }
         MessageHelper.sendMessageToChannel(getMainGameChannel(), msg);
         return true;
@@ -3090,7 +3088,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         MessageHelper.sendMessageToChannel(
-                getActionsChannel(), Texts.getBean().build(Msg.of("common.deck.noAction"), Lang.of(this)));
+                getActionsChannel(), Msg.of("common.deck.noAction").build(this));
         return player.getActionCards();
     }
 
@@ -3121,7 +3119,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (discardedEvents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    getActionsChannel(), Texts.getBean().build(Msg.of("common.deck.noEvent"), Lang.of(this)));
+                    getActionsChannel(), Msg.of("common.deck.noEvent").build(this));
             return null;
         }
 
@@ -3399,22 +3397,19 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         MessageHelper.sendMessageToChannel(
-                getActionsChannel(), Texts.getBean().build(Msg.of("common.deck.noAction"), Lang.of(this)));
+                getActionsChannel(), Msg.of("common.deck.noAction").build(this));
         return null;
     }
 
     public static void checkSOLimit(Player player) {
         if (player.getSecretsCountedTowardLimit() > player.getMaxSOCount()
                 && !player.getSecretsUnscored().isEmpty()) {
-            String msg = Texts.getBean()
-                    .build(
-                            Msg.of("common.deck.limit")
-                                    .with("player", player.getRepresentationUnfogged())
-                                    .with("limit", player.getMaxSOCount()),
-                            Lang.of(player.getGame()));
+            String msg = Msg.of("common.deck.limit")
+                    .with("player", player.getRepresentationUnfogged())
+                    .with("limit", player.getMaxSOCount())
+                    .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            String secretScoreMsg =
-                    Texts.getBean().build(Msg.of("common.deck.discardSecret"), Lang.of(player.getGame()));
+            String secretScoreMsg = Msg.of("common.deck.discardSecret").build(player.getGame());
             List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
             if (!soButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), secretScoreMsg, soButtons);
@@ -3964,14 +3959,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             if (isOmegaPhaseMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("common.deck.omega")
-                                                .with(
-                                                        "command",
-                                                        "/homebrew omegaphase "
-                                                                + Constants.RESET_OMEGA_PHASE_OBJECTIVES),
-                                        Lang.of(this)));
+                        Msg.of("common.deck.omega")
+                                .with("command", "/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES)
+                                .build(this));
             } else {
                 setUpPeekableObjectives(stage1Count, 1);
                 setUpPeekableObjectives(stage2Count, 2);
@@ -3980,7 +3970,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (isAbsolMode() && !deckSettings.getAgendas().getChosenKey().contains("absol")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.deck.agenda"), Lang.of(this)));
+                    event.getMessageChannel(), Msg.of("common.deck.agenda").build(this));
             success &= validateAndSetAgendaDeck(event, Mapper.getDeck("agendas_absol"));
         } else {
             success &= validateAndSetAgendaDeck(event, deckSettings.getAgendas().getValue());
@@ -3988,7 +3978,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (isAbsolMode() && !deckSettings.getRelics().getChosenKey().contains("absol")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.deck.relic"), Lang.of(this)));
+                    event.getMessageChannel(), Msg.of("common.deck.relic").build(this));
             success &= validateAndSetRelicDeck(Mapper.getDeck("relics_absol"));
         } else {
             success &= validateAndSetRelicDeck(deckSettings.getRelics().getValue());
@@ -4007,7 +3997,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (revealedPublicObjectives.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.deck.public").with("deck", deck.getName()), Lang.of(this)));
+                    Msg.of("common.deck.public").with("deck", deck.getName()).build(this));
             return false;
         }
 
@@ -4025,7 +4015,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (revealedPublicObjectives.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.deck.public").with("deck", deck.getName()), Lang.of(this)));
+                    Msg.of("common.deck.public").with("deck", deck.getName()).build(this));
             return false;
         }
 
@@ -4116,14 +4106,14 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         if (!getDiscardActionCards().isEmpty() && !isTwilightsFallMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.deck.discard"), Lang.of(this)));
+                    event.getMessageChannel(), Msg.of("common.deck.discard").build(this));
             shuffledExtrasIn = true;
         } else {
             for (Player player : players.values()) {
                 if (!player.getActionCards().isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().build(Msg.of("common.deck.hands"), Lang.of(this)));
+                            Msg.of("common.deck.hands").build(this));
                     shuffledExtrasIn = true;
                     break;
                 }
@@ -4186,8 +4176,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             if (!player.getSecrets().isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .build(Msg.of("common.deck.secret").with("deck", deck.getName()), Lang.of(this)));
+                        Msg.of("common.deck.secret")
+                                .with("deck", deck.getName())
+                                .build(this));
                 return false;
             }
         }
@@ -4202,7 +4193,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardExplore.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.deck.explore").with("deck", deck.getName()), Lang.of(this)));
+                    Msg.of("common.deck.explore").with("deck", deck.getName()).build(this));
             return false;
         }
         setExplorationDeckID(deck.getAlias());
@@ -4216,7 +4207,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardAgendas.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.deck.politics").with("deck", deck.getName()), Lang.of(this)));
+                    Msg.of("common.deck.politics").with("deck", deck.getName()).build(this));
             return false;
         }
         installAgendaDeck(deck);
@@ -4315,7 +4306,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardedEvents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.deck.events").with("deck", deck.getName()), Lang.of(this)));
+                    Msg.of("common.deck.events").with("deck", deck.getName()).build(this));
             return false;
         }
         setEventDeckID(deck.getAlias());

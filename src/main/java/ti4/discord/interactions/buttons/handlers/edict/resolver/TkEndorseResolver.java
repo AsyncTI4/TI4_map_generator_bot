@@ -10,9 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public class TkEndorseResolver implements EdictResolver {
@@ -40,8 +38,9 @@ public class TkEndorseResolver implements EdictResolver {
         game.addLaw("tk-endorse", p2.getFaction());
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .build(Msg.of("agenda.edict.endorse").with("player", p2.getRepresentation()), Lang.of(game)));
+                Msg.of("agenda.edict.endorse")
+                        .with("player", p2.getRepresentation())
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }

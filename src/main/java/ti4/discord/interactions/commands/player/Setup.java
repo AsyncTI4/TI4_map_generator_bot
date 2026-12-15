@@ -10,9 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.draft.PlayerSetupService;
@@ -48,11 +46,9 @@ class Setup extends GameStateSubcommand {
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.setup.factionNotValidMostLikely")
-                                            .with("faction", String.valueOf(faction)),
-                                    Lang.of(game)));
+                    Msg.of("common.setup.factionNotValidMostLikely")
+                            .with("faction", String.valueOf(faction))
+                            .build(game));
             return;
         }
 
@@ -63,12 +59,10 @@ class Setup extends GameStateSubcommand {
         if (color != null && !Mapper.isValidColor(color)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.setup.colorNotValidOptions")
-                                            .with("color", String.valueOf(color))
-                                            .with("colors", String.valueOf(Mapper.getColors())),
-                                    Lang.of(game)));
+                    Msg.of("common.setup.colorNotValidOptions")
+                            .with("color", String.valueOf(color))
+                            .with("colors", String.valueOf(Mapper.getColors()))
+                            .build(game));
             return;
         }
 

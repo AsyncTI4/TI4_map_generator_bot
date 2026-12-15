@@ -10,9 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.service.emoji.LeaderEmojis;
@@ -124,7 +122,7 @@ public class UnlockLeaderService {
 
         if (playerLeader.isExhausted()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().build(Msg.of("common.game.leaderExhausted"), Lang.of(game)));
+                    channel, Msg.of("common.game.leaderExhausted").build(game));
         }
     }
 

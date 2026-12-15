@@ -106,7 +106,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -354,9 +353,9 @@ public final class Helper {
         }
         SupportedLanguage lang = Lang.of(game);
         if (game.getRealPlayers().size() > 10) {
-            return Texts.getBean().build(Msg.of("status.summary.tooLarge"), lang);
+            return Msg.of("status.summary.tooLarge").build(lang);
         }
-        StringBuilder rep = new StringBuilder(Texts.getBean().build(Msg.of("status.summary.header"), lang) + "\n");
+        StringBuilder rep = new StringBuilder(Msg.of("status.summary.header").build(lang) + "\n");
         var playersInScoringOrder = game.hasFullPriorityTrackMode()
                 ? PriorityTrackHelper.getPriorityTrack(game)
                 : game.getActionPhaseTurnOrder();
@@ -383,7 +382,7 @@ public final class Helper {
     }
 
     public static String getPlayerScoringStatus(Game game, Player player, SupportedLanguage lang) {
-        String queued = Texts.getBean().build(Msg.of("status.summary.queued"), lang);
+        String queued = Msg.of("status.summary.queued").build(lang);
         String poMessage = "";
         String soMessage = CardEmojis.SecretObjective + " ";
         String po = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "PO");
@@ -2194,7 +2193,7 @@ public final class Helper {
     }
 
     private static String build(Msg msg, SupportedLanguage lang) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     public static void resetProducedUnits(Player player, Game game, GenericInteractionCreateEvent event) {
@@ -3259,11 +3258,9 @@ public final class Helper {
                 ActionCardHelper.sendActionCardInfo(game, player, event);
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("tactical.production.warMachine")
-                                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
-                                        Lang.of(player)));
+                        Msg.of("tactical.production.warMachine")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                                .build(player));
             }
         }
         if (player.ownsUnit("greentf_mech") && !"sling".equalsIgnoreCase(warfareNOtherstuff)) {
@@ -3475,11 +3472,9 @@ public final class Helper {
                 unitButtons2.add(yinSpinnerButton(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("tactical.production.yinSpinner")
-                                                .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                                        lang),
+                        Msg.of("tactical.production.yinSpinner")
+                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .build(lang),
                         unitButtons2);
             } else {
                 unitButtons.add(yinSpinnerButton(lang));
