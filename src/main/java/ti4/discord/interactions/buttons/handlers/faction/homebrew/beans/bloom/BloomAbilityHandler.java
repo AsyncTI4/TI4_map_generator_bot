@@ -30,6 +30,7 @@ import ti4.service.unit.AddUnitService;
 @UtilityClass
 public class BloomAbilityHandler {
     private static final String NEUROTROPIC_DRAW = "neurotropicDraw_";
+    private static final String NEUROTROPIC_READY = "neurotropicReady";
     private static final String SPOREFALL_PLACE = "sporefallPlace_";
     private static final String SPOREFALL_TARGET = "sporefallTarget";
     private static final Map<String, StrainCard> STRAIN_CARDS = Map.of(
@@ -118,6 +119,25 @@ public class BloomAbilityHandler {
                 owner.getCorrectChannel(),
                 owner.getRepresentationNoPing()
                         + " exhausted _Neurotropic Active_ and drew 1 action card because another player drew action cards while they were coexisting on that player's planet.");
+        if ("statusHomework".equals(game.getPhaseOfGame())) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    owner.getCardsInfoThread(),
+                    owner.getRepresentationNoPing()
+                            + ", if you exhausted **Neurotropic Active** before the status phase's ready cards step, it is readied during that step. You may ready it now or decline."
+                            + "\n-# Note that this means you may only do so if the ability was not exhausted before the \"Draw Action Cards\" step of the status phase. Go to the map thread and look at the map when the status phase started to check.",
+                    List.of(
+                            Buttons.green(owner.factionButtonChecker() + NEUROTROPIC_READY, "Ready Neurotropic Active"),
+                            Buttons.DECLINE_DELETE_BUTTONS));
+        }
+        ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler(NEUROTROPIC_READY)
+    public static void readyNeurotropicActive(ButtonInteractionEvent event, Player owner) {
+        if (owner.hasAbility("neurotropic_active") && owner.removeExhaustedAbility("neurotropic_active")) {
+            MessageHelper.sendMessageToChannel(
+                    owner.getCorrectChannel(), owner.getRepresentationNoPing() + " readied **Neurotropic Active**.");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
