@@ -16,7 +16,9 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -32,28 +34,52 @@ class ListPlayerInfoButtonHandler {
 
     @ButtonHandler(value = "gameInfoButtons", save = false)
     public static void offerInfoButtons(ButtonInteractionEvent event, Game game) {
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                Texts.getBean().build(Msg.of("cardsinfo.categories.prompt"), Lang.of(game)),
+                infoButtons(game));
+    }
+
+    static List<Button> infoButtons(Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("offerInfoButtonStep2_allFaction", "All Info On A Faction"));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_allFaction", Msg.of("cardsinfo.categories.all.button"), Lang.of(game)));
         if (canShowFactionComponents(game)) {
-            buttons.add(Buttons.green("offerInfoButtonStep2_components", "Faction Components"));
+            buttons.add(Buttons.green(
+                    "offerInfoButtonStep2_components",
+                    Msg.of("cardsinfo.categories.components.button"),
+                    Lang.of(game)));
         }
-        buttons.add(Buttons.green("offerInfoButtonStep2_objective", "Objective Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_abilities", "Ability Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_stats", "Player Stats Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_agent", "Agent Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_commander", "Commander Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_hero", "Hero Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_breakthrough", "Breakthrough Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_relic", "Relic Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_planet", "Planet Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_units", "Special Units"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_pn", "Faction Promissory Note"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_tech", "Researched Technologies"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_ftech", "Faction Technologies"));
-        buttons.add(Buttons.REFRESH_INFO);
-        String msg =
-                "Select the category you'd like more info on. You will then be able to select either a specific faction's info, or every faction's.";
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_objective", Msg.of("cardsinfo.categories.objectives.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_abilities", Msg.of("cardsinfo.categories.abilities.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_stats", Msg.of("cardsinfo.categories.stats.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_agent", Msg.of("cardsinfo.categories.agent.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_commander", Msg.of("cardsinfo.categories.commander.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_hero", Msg.of("cardsinfo.categories.hero.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_breakthrough",
+                Msg.of("cardsinfo.categories.breakthrough.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_relic", Msg.of("cardsinfo.categories.relic.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_planet", Msg.of("cardsinfo.categories.planet.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_units", Msg.of("cardsinfo.categories.units.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_pn", Msg.of("cardsinfo.categories.note.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_tech", Msg.of("cardsinfo.categories.tech.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_ftech", Msg.of("cardsinfo.categories.factionTech.button"), Lang.of(game)));
+        buttons.add(Buttons.refreshInfo(Lang.of(game)));
+        return buttons;
     }
 
     @ButtonHandler(value = "offerInfoButtonStep2_", save = false)
@@ -62,9 +88,9 @@ class ListPlayerInfoButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String msg = "";
         if ("objective".equalsIgnoreCase(category)) {
-            buttons.add(Buttons.green("showObjInfo_both", "All Objectives in Game"));
-            buttons.add(Buttons.blue("showObjInfo_1", "All Stage 1s Possible"));
-            buttons.add(Buttons.blue("showObjInfo_2", "All Stage 2s Possible"));
+            buttons.add(Buttons.green("showObjInfo_both", Msg.of("cardsinfo.categories.inGame.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("showObjInfo_1", Msg.of("cardsinfo.categories.first.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("showObjInfo_2", Msg.of("cardsinfo.categories.second.button"), Lang.of(game)));
         } else {
             for (Player p2 : game.getRealPlayers()) {
                 Button button = Buttons.gray(
@@ -74,7 +100,10 @@ class ListPlayerInfoButtonHandler {
                 button = button.withEmoji(Emoji.fromFormatted(factionEmojiString));
                 buttons.add(button);
             }
-            buttons.add(Buttons.green("offerInfoButtonStep3_" + category + "_all", "All Factions"));
+            buttons.add(Buttons.green(
+                    "offerInfoButtonStep3_" + category + "_all",
+                    Msg.of("cardsinfo.categories.factions.button"),
+                    Lang.of(game)));
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }

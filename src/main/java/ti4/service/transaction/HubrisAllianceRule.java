@@ -33,6 +33,6 @@ public class HubrisAllianceRule {
         Msg refusal = Msg.of("transaction.pn.hubrisRefusal")
                 .with("player", Arg.player(sender, PlayerForm.REPRESENTATION))
                 .with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender)));
-        return Texts.getBean().render(refusal, Lang.of(sender), sender.getGame());
+        return Texts.getBean().build(refusal, Lang.of(sender));
     }
 }

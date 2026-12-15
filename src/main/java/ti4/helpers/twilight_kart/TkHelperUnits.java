@@ -12,6 +12,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTwilightsFall;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -24,7 +27,7 @@ public class TkHelperUnits {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "heartOfDominion");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose which system you wish to remove your command token from.",
+                Texts.getBean().build(Msg.of("common.game.removeCommand"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -43,7 +46,8 @@ public class TkHelperUnits {
     @ButtonHandler("maleagantBegin")
     private void serveMaleagantButtons(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("discardSpliceCard_ability", "Discard 1 Ability"));
+        buttons.add(
+                Buttons.red("discardSpliceCard_ability", Msg.of("common.game.abilityDiscard.button"), Lang.of(game)));
         buttons.add(Buttons.DRAW_1_ABILITY);
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
 

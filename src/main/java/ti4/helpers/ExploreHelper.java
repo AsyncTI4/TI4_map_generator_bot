@@ -59,14 +59,14 @@ public final class ExploreHelper {
         Msg units = unitList.isEmpty()
                 ? Msg.of("explore.units.none")
                 : Msg.of("explore.units.list").with("units", Arg.raw(unitList));
-        String message = render(units.with("planet", Arg.raw(planetName)), lang, game);
+        String message = build(units.with("planet", Arg.raw(planetName)), lang);
         if (message.length() > 100) {
-            return render(Msg.of("explore.units.many").with("planet", Arg.raw(planetName)), lang, game);
+            return build(Msg.of("explore.units.many").with("planet", Arg.raw(planetName)), lang);
         }
         return message;
     }
 
-    private static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+    private static String build(Msg msg, SupportedLanguage lang) {
+        return Texts.getBean().build(msg, lang);
     }
 }

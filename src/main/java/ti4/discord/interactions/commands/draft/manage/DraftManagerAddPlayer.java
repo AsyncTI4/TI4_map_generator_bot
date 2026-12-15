@@ -5,6 +5,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -23,9 +26,20 @@ class DraftManagerAddPlayer extends GameStateSubcommand {
         try {
             draftManager.addPlayer(playerUserId);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Added player to draft: " + playerToAdd.getAsMention());
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.draftManagerAddPlayer.addedPlayerDraft")
+                                            .with("playerToAdd", String.valueOf(playerToAdd.getAsMention())),
+                                    Lang.of(game)));
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not add player to draft: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.draftManagerAddPlayer.couldNotAddPlayerDraft")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(game)));
         }
     }
 }

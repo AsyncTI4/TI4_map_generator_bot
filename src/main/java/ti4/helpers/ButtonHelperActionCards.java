@@ -2622,7 +2622,8 @@ public final class ButtonHelperActionCards {
                     + " Start-of-strategy-phase is an awkward timing window for async, so if you intend to play it, it's best to pre-play it now."
                     + " Feel free to ignore this message if you don't intend to play it any time soon.";
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("resolvePreassignment_Compose", "Pre-Play Compose"));
+            buttons.add(
+                    Buttons.green("resolvePreassignment_Compose", Msg.of("common.game.compose.button"), Lang.of(game)));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         }
@@ -3413,11 +3414,10 @@ public final class ButtonHelperActionCards {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    TacticalMessages.render(
+                    TacticalMessages.build(
                             Msg.of("ac.resolve.repealLaw.wasRepealed")
                                     .with("law", raw(Mapper.getAgendaTitleNoCap(name))),
-                            Lang.of(game),
-                            game));
+                            Lang.of(game)));
         }
         game.removeLaw(name);
         ButtonHelper.deleteMessage(event);
@@ -3933,7 +3933,7 @@ public final class ButtonHelperActionCards {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static String propagationInstead(Player player, Game game) {

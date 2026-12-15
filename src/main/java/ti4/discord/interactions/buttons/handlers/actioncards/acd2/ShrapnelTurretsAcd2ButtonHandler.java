@@ -7,6 +7,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -19,8 +20,7 @@ class ShrapnelTurretsAcd2ButtonHandler {
         if (buttonID.contains("_")) {
             ButtonHelper.resolveCombatRoll(player, game, event, "combatRoll_" + buttonID.split("_")[1] + "_space_afb");
         } else {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find active system. You will need to roll using `/roll`.");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("ac.effect.roll"), game);
         }
         game.setStoredValue("ShrapnelTurretsFaction", "");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

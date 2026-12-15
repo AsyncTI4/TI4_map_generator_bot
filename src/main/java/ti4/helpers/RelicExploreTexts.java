@@ -18,11 +18,11 @@ public class RelicExploreTexts {
     }
 
     public static String text(Msg msg, Player player) {
-        return Texts.getBean().render(msg, lang(player), player.getGame());
+        return Texts.getBean().build(msg, lang(player));
     }
 
     public static String text(Msg msg, Game game) {
-        return Texts.getBean().render(msg, Lang.of(game), game);
+        return Texts.getBean().build(msg, Lang.of(game));
     }
 
     public static Msg withPlayer(Msg msg, Player player, PlayerForm form) {

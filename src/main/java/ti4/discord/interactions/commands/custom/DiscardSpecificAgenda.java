@@ -6,6 +6,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class DiscardSpecificAgenda extends GameStateSubcommand {
@@ -23,9 +26,11 @@ class DiscardSpecificAgenda extends GameStateSubcommand {
         boolean removed =
                 game.discardSpecificAgenda(event.getOption(Constants.AGENDA_ID).getAsString());
         if (removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda discarded from game deck");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.agendaDiscard"), Lang.of(game)));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda not found in game deck");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.agendaMissing"), Lang.of(game)));
         }
     }
 

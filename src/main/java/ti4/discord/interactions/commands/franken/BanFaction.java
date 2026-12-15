@@ -10,6 +10,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -45,7 +48,14 @@ class BanFaction extends GameStateSubcommand {
             game.setStoredValue("bannedFactions", game.getStoredValue("bannedFactions") + "finSep" + ability);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Successfully banned " + Mapper.getFaction(ability).getFactionName());
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.banFaction.successfullyBanned")
+                                            .with(
+                                                    "faction",
+                                                    String.valueOf(Mapper.getFaction(ability)
+                                                            .getFactionName())),
+                                    Lang.of(game)));
         }
     }
 }

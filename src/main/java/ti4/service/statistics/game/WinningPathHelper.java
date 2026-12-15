@@ -7,6 +7,9 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.model.Mapper;
 import ti4.service.objectives.CustomObjective;
 
@@ -38,6 +41,20 @@ public class WinningPathHelper {
                 path.supports(),
                 path.supports() >= 2 ? "_Supports for the Thrones_" : "_Support for the Throne_",
                 otherPoints.isEmpty() ? "" : ", " + otherPoints);
+    }
+
+    public static String describe(WinningPathBreakdown path, Game game) {
+        if (Lang.of(game).isEnglish()) return describe(path);
+        String otherPoints = summarizeOtherVictoryPoints(path.otherPoints());
+        return Texts.getBean()
+                        .build(
+                                Msg.of("common.conclusion.breakdown")
+                                        .with("first", path.stage1s())
+                                        .with("second", path.stage2s())
+                                        .with("secrets", path.secrets())
+                                        .with("supports", path.supports()),
+                                Lang.of(game))
+                + (otherPoints.isEmpty() ? "" : ", " + otherPoints);
     }
 
     private static int countPublicVictoryPoints(Game game, String userId, int stage) {

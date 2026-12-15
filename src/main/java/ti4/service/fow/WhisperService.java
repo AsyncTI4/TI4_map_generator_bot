@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ColorEmojis;
@@ -23,22 +26,20 @@ public class WhisperService {
             MessageChannel feedbackChannel,
             Guild guild) {
         if (game.isWhispersDisabled()) {
-            MessageHelper.sendMessageToChannel(
-                    feedbackChannel,
-                    "Whispers are disabled in this game. To reenable them, use `/game setup whispers_enabled:true`.");
+            MessageHelper.sendMessageToChannel(feedbackChannel, Msg.of("fow.whisper.disabled"), game);
             return;
         }
 
-        String message;
         String realIdentity = player_.getRepresentationUnfogged();
         String player1 = ColorEmojis.getColorEmojiWithName(player.getColor());
         if (!game.isFowMode() && !(feedbackChannel instanceof ThreadChannel)) {
             feedbackChannel = player.getCardsInfoThread();
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    player.getRepresentation()
-                            + " Reminder you should start all whispers from your `#cards-info` thread, and do not need to use the `/fow whisper` command,"
-                            + " you can just start a message with `toblue message...` or something.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("fow.whisper.hint").with("player", player.getRepresentation()),
+                                    Lang.of(game)));
         }
         if (!game.isFowMode()) {
             player1 = player.getFactionEmoji() + "(" + StringUtils.capitalize(player.getFaction()) + ") " + player1;
@@ -51,40 +52,24 @@ public class WhisperService {
         }
         msg = MentionGuard.withoutAnyMentions(msg);
 
-        if (anonY.compareToIgnoreCase("y") == 0) {
-            message = "Attention " + realIdentity + "! [REDACTED] says: " + msg;
-        } else {
-            message = "Attention " + realIdentity + "! " + player1 + " says: " + msg;
-        }
-        if (game.isFowMode()) {
-            String fail = "Could not notify receiving player.";
-            String success;
-            String player2 = ColorEmojis.getColorEmojiWithName(player_.getColor());
-            if (message.contains("[REDACTED]")) {
-                success = player1 + "(You) anonymously said: \"" + msg + "\" to " + player2;
-            } else {
-                success = player1 + "(You) said: \"" + msg + "\" to " + player2;
-            }
-            success += "\n-# In Fog of War, whisper only to your neighbours.";
-            MessageHelper.sendPrivateMessageToPlayer(player_, game, feedbackChannel, message, fail, success);
-        } else {
-            String fail = "Could not notify receiving player.";
-            String success;
-            String player2 = ColorEmojis.getColorEmojiWithName(player_.getColor());
+        boolean anonymous = "y".equalsIgnoreCase(anonY);
+        String message = received(game, realIdentity, player1, anonymous, msg);
+        String fail = Texts.getBean().build(Msg.of("fow.whisper.failed"), Lang.of(game));
+        String player2 = ColorEmojis.getColorEmojiWithName(player_.getColor());
+        if (!game.isFowMode()) {
             player2 = player_.getFactionEmoji() + "(" + StringUtils.capitalize(player_.getFaction()) + ") " + player2;
-            if (message.contains("[REDACTED]")) {
-                success = player1 + "(You) anonymously said: \"" + msg + "\" to " + player2;
-            } else {
-                success = player1 + "(You) said: \"" + msg + "\" to " + player2;
-            }
             String key = player.getFaction() + "whisperHistoryTo" + player_.getFaction();
             String whisperHistory = game.getStoredValue(key);
             if (!"pbd1000".equalsIgnoreCase(game.getName())) {
                 if (whisperHistory.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getFactionEmoji() + " is whispering for the first time this turn to "
-                                    + player_.getFactionEmoji());
+                            Texts.getBean()
+                                    .build(
+                                            Msg.of("fow.whisper.first")
+                                                    .with("sender", player.getFactionEmoji())
+                                                    .with("target", player_.getFactionEmoji()),
+                                            Lang.of(game)));
                     game.setStoredValue(key, "1");
                 } else {
                     int num = Integer.parseInt(whisperHistory);
@@ -93,12 +78,48 @@ public class WhisperService {
                     if ((num == 5 || num == 10)) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getFactionEmoji() + " is sending whisper #" + num + " of this turn to "
-                                        + player_.getFactionEmoji());
+                                Texts.getBean()
+                                        .build(
+                                                Msg.of("fow.whisper.count")
+                                                        .with("sender", player.getFactionEmoji())
+                                                        .with("target", player_.getFactionEmoji())
+                                                        .with("count", num),
+                                                Lang.of(game)));
                     }
                 }
             }
-            MessageHelper.sendPrivateMessageToPlayer(player_, game, feedbackChannel, message, fail, success);
         }
+        String success = confirmation(game, player1, player2, anonymous, msg);
+        MessageHelper.sendPrivateMessageToPlayer(player_, game, feedbackChannel, message, fail, success);
+    }
+
+    static String received(Game game, String target, String sender, boolean anonymous, String body) {
+        if (anonymous)
+            return Texts.getBean()
+                    .build(
+                            Msg.of("fow.whisper.anonymous")
+                                    .with("target", target)
+                                    .with("body", body),
+                            Lang.of(game));
+        return Texts.getBean()
+                .build(
+                        Msg.of("fow.whisper.received")
+                                .with("target", target)
+                                .with("sender", sender)
+                                .with("body", body),
+                        Lang.of(game));
+    }
+
+    static String confirmation(Game game, String sender, String target, boolean anonymous, String body) {
+        String success = Texts.getBean()
+                .build(
+                        Msg.of("fow.whisper.sent")
+                                .with("sender", sender)
+                                .with("anonymous", anonymous ? "yes" : "no")
+                                .with("target", target)
+                                .with("body", body),
+                        Lang.of(game));
+        if (game.isFowMode()) success += Texts.getBean().build(Msg.of("fow.whisper.neighbors"), Lang.of(game));
+        return success;
     }
 }

@@ -5,7 +5,6 @@ import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
@@ -16,8 +15,8 @@ import ti4.i18n.Texts;
 @UtilityClass
 class StrategyCardFollowMessages {
 
-    static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+    static String build(Msg msg, SupportedLanguage lang) {
+        return Texts.getBean().build(msg, lang);
     }
 
     static Msg notFollowing() {

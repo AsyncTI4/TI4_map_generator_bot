@@ -12,6 +12,9 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -39,16 +42,19 @@ class AbductionAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", none of your neighbors have an agent or unlocked commander to take for _Abduction_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.noAgents").with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(game)));
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose 1 of your neighbors' agents or commanders to take for _Abduction_. Remember to"
-                        + " return it to that player at the end of this turn.",
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.agent").with("player", player.getRepresentationUnfogged()),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -62,14 +68,21 @@ class AbductionAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(parts[0]);
         Leader leader = target == null ? null : target.unsafeGetLeader(parts[1]);
         if (target == null || leader == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Abduction_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Abduction_"), game);
             return;
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " took " + target.getRepresentationNoPing() + "'s " + leader.getName()
-                        + " (" + leader.getType() + ") for _Abduction_. " + player.getRepresentationNoPing()
-                        + " may use its ability this turn; return it to " + target.getRepresentationNoPing()
-                        + " at the end of this turn.");
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.took")
+                                        .with("player", player.getRepresentation())
+                                        .with("target", target.getRepresentationNoPing())
+                                        .with("leader", leader.getName())
+                                        .with("role", leader.getType())
+                                        .with("actor", player.getRepresentationNoPing())
+                                        .with("owner", target.getRepresentationNoPing()),
+                                Lang.of(game)));
     }
 }

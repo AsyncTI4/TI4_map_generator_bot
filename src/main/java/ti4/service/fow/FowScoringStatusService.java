@@ -66,7 +66,7 @@ public class FowScoringStatusService {
     private static String statusText(Game game, Player player) {
         SupportedLanguage lang = Lang.of(player);
         String header = Texts.getBean()
-                .render(Msg.of("status.summary.fowHeader").with("round", Arg.count(game.getRound())), lang, game);
+                .build(Msg.of("status.summary.fowHeader").with("round", Arg.count(game.getRound())), lang);
         return header + "\n" + Helper.getPlayerScoringStatus(game, player, lang);
     }
 }

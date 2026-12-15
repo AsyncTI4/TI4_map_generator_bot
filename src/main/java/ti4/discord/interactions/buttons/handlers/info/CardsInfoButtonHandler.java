@@ -46,6 +46,6 @@ class CardsInfoButtonHandler {
             return;
         }
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, Texts.getBean().render(Msg.of("cardsinfo.knownHands.header"), Lang.of(player), game), embeds);
+                player, Texts.getBean().build(Msg.of("cardsinfo.knownHands.header"), Lang.of(player)), embeds);
     }
 }

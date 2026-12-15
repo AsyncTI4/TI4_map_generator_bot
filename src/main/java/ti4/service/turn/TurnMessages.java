@@ -7,7 +7,6 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
-import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
@@ -292,8 +291,8 @@ public class TurnMessages {
         return Lang.forCorrectChannel(player);
     }
 
-    public static String render(List<Msg> lines, SupportedLanguage lang, @Nullable Game game) {
+    public static String build(List<Msg> lines, SupportedLanguage lang) {
         Texts texts = Texts.getBean();
-        return lines.stream().map(line -> texts.render(line, lang, game)).collect(Collectors.joining("\n"));
+        return lines.stream().map(line -> texts.build(line, lang)).collect(Collectors.joining("\n"));
     }
 }

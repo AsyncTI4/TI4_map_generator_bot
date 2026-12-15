@@ -17,6 +17,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -149,14 +152,26 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         MessageChannel channel = event == null ? player.getCorrectChannel() : event.getMessageChannel();
         String cardID = game.drawExplore(exploration.trait());
         if (cardID == null) {
-            MessageHelper.sendMessageToChannel(channel, "There is no exploration card left to draw.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Texts.getBean().build(Msg.of("common.lanefirAgent.thereNoExplorationCardLeft"), Lang.of(game)));
             return AgentOutcome.none();
         }
         if (exploration.isFrontier()) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    "Found a " + Mapper.getExplore(cardID).getName() + " in "
-                            + exploration.tile().getRepresentation());
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.lanefirAgent.found")
+                                            .with(
+                                                    "explore",
+                                                    String.valueOf(Mapper.getExplore(cardID)
+                                                            .getName()))
+                                            .with(
+                                                    "exploration",
+                                                    String.valueOf(
+                                                            exploration.tile().getRepresentation())),
+                                    Lang.of(game)));
             ExploreService.expFrontAlreadyDone(event, exploration.tile(), game, player, cardID);
             return AgentOutcome.none();
         }
@@ -176,14 +191,16 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
                 && game.getPhaseOfGame().contains("agenda")) {
             PlanetService.refreshPlanet(player, planetName);
             MessageHelper.sendMessageToChannel(
-                    channel, "Planet has been readied because of Quaxdol Junitas, the Florzen Commander.");
+                    channel,
+                    Texts.getBean().build(Msg.of("common.lanefirAgent.planetHasBeenReadiedBecause"), Lang.of(game)));
             AgendaHelper.listVoteCountIfUnfogged(game);
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "lanefircommander")) {
             UnitKey infKey = Mapper.getUnitKey("gf", player.getColor());
             game.getTileFromPlanet(planetName).getUnitHolders().get(planetName).addUnit(infKey, 1);
             MessageHelper.sendMessageToChannel(
-                    channel, "Added 1 infantry to planet because of Master Halbert, the Lanefir Commander.");
+                    channel,
+                    Texts.getBean().build(Msg.of("common.lanefirAgent.added1InfantryPlanetBecause"), Lang.of(game)));
         }
         if (player.hasTech("dslaner")) {
             player.setAtsCount(player.getAtsCount() + 1);

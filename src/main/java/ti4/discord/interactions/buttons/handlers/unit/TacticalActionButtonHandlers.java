@@ -140,7 +140,7 @@ class TacticalActionButtonHandlers {
                     event.getMessageChannel(), Msg.of("tactical.move.resetDone"), TacticalMessages.lang(player), game);
         }
 
-        String message = TacticalMessages.render(Msg.of("tactical.move.chooseSystem"), player, game);
+        String message = TacticalMessages.build(Msg.of("tactical.move.chooseSystem"), player);
         List<Button> systemButtons = TacticalActionService.getTilesToMoveFrom(player, game, event);
         MessageHelper.sendMessageToEventChannelWithButtons(event, message, systemButtons);
         ButtonHelper.deleteMessage(event);
@@ -164,9 +164,9 @@ class TacticalActionButtonHandlers {
             player.setTacticalCC(player.getTacticalCC() + 1);
         }
         // TODO: revert all activation effects consistently, then wire this back up
-        String message = TacticalMessages.render(Msg.of("tactical.activate.chooseRing"), player, game);
+        String message = TacticalMessages.build(Msg.of("tactical.activate.chooseRing"), player);
         if (!game.isFowMode()) {
-            message += " " + TacticalMessages.render(Msg.of("tactical.activate.ringReminder"), player, game);
+            message += " " + TacticalMessages.build(Msg.of("tactical.activate.ringReminder"), player);
         }
         List<Button> ringButtons = ButtonHelper.getPossibleRings(player, game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, ringButtons);
@@ -250,15 +250,14 @@ class TacticalActionButtonHandlers {
                             game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
 
                     String planetName = Mapper.getPlanet(planet).getNameNullSafe();
-                    String undidMsg = TacticalMessages.render(
+                    String undidMsg = TacticalMessages.build(
                             TacticalMessages.undidLanding(
                                     player.getFactionEmojiOrColor(),
                                     amount,
                                     colorMsg,
                                     type.humanReadableName(),
                                     planetName),
-                            player,
-                            game);
+                            player);
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), undidMsg);
                     event.getMessage()
                             .editMessage(event.getMessage().getContentRaw())
@@ -311,11 +310,10 @@ class TacticalActionButtonHandlers {
                             .map(r -> r.onUnitHolder(addToHolder))
                             .toList();
                     String planetName = Mapper.getPlanet(planet).getNameNullSafe();
-                    String landingMsg = TacticalMessages.render(
+                    String landingMsg = TacticalMessages.build(
                             TacticalMessages.landed(
                                     player.fogSafeEmoji(), amount, colorMsg, type.humanReadableName(), planetName),
-                            player,
-                            game);
+                            player);
                     if (!removed.isEmpty()) {
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), landingMsg);
                         AddUnitService.addUnits(event, game, toAdd);

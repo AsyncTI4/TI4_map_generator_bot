@@ -20,6 +20,9 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.EronousTiles;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Source.ComponentSource;
@@ -85,7 +88,12 @@ class AddTileListRandom extends GameStateSubcommand {
                         sources, RandomOption.valueOf(tileToken), new HashSet<>(), tilesToAdd);
                 if (availableTiles.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
-                            event.getChannel(), "Not enough " + tileToken + " tiles to draw from.");
+                            event.getChannel(),
+                            Texts.getBean()
+                                    .build(
+                                            Msg.of("common.addTileListRandom.notEnoughTilesDrawFrom")
+                                                    .with("tileToken", String.valueOf(tileToken)),
+                                            Lang.of(game)));
                     return;
                 }
 

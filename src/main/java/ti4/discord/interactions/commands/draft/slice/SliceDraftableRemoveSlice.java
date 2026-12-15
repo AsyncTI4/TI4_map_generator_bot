@@ -4,6 +4,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.SliceDraftable;
 import ti4.service.milty.MiltyDraftSlice;
@@ -20,7 +23,7 @@ class SliceDraftableRemoveSlice extends GameStateSubcommand {
         SliceDraftable draftable = SliceDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Slice isn't draftable; you may need `/draft manage add_draftable Slice`.");
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.sliceRequired"), Lang.of(getGame())));
             return;
         }
 
@@ -28,7 +31,12 @@ class SliceDraftableRemoveSlice extends GameStateSubcommand {
         MiltyDraftSlice slice = draftable.getSliceByName(sliceName);
         if (slice == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Slice with name '" + sliceName + "' does not exist.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.sliceDraftableRemoveSlice.sliceNameDoesNotExist")
+                                            .with("sliceName", String.valueOf(sliceName)),
+                                    Lang.of(getGame())));
             return;
         }
 

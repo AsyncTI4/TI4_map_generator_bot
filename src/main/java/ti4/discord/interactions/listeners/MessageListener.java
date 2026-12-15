@@ -29,6 +29,9 @@ import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.async.RoundSummaryHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
@@ -368,21 +371,26 @@ class MessageListener extends ListenerAdapter {
                     if (game.isWhispersDisabled()) {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
-                                "Whispers are disabled in this game. To reenable them, use `/game setup whispers_enabled:true`.");
+                                Texts.getBean().build(Msg.of("fow.whisper.disabled"), Lang.of(game)));
                         message.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                         return;
                     }
 
                     String messageContent = StringUtils.substringAfter(messageText, " ");
                     if (messageContent.isEmpty()) {
-                        message.reply("No message content?").queue(Consumers.nop(), BotLogger::catchRestError);
+                        message.reply(Texts.getBean().build(Msg.of("fow.whisper.empty"), Lang.of(game)))
+                                .queue(Consumers.nop(), BotLogger::catchRestError);
                         return;
                     }
 
                     Player receiver = getPlayer(game, receivingColorOrFaction);
                     if (receiver == null) {
                         MessageHelper.sendMessageToChannel(
-                                event.getChannel(), "Player not found: " + receivingColorOrFaction);
+                                event.getChannel(),
+                                Texts.getBean()
+                                        .build(
+                                                Msg.of("fow.whisper.missing").with("target", receivingColorOrFaction),
+                                                Lang.of(game)));
                         return;
                     }
 
@@ -415,10 +423,19 @@ class MessageListener extends ListenerAdapter {
         String futureMsgKey = "futureMessageFor_" + receiver.getFaction() + "_" + sender.getFaction();
         game.setStoredValue(futureMsgKey, game.getStoredValue(futureMsgKey) + "\n\n" + messageContent);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), sender.getFactionEmoji() + " sent someone else a future message");
+                event.getChannel(),
+                Texts.getBean()
+                        .build(
+                                Msg.of("fow.whisper.scheduled").with("sender", sender.getFactionEmoji()),
+                                Lang.of(game)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 sender,
-                "You sent a future message to " + receiver.getRepresentationNoPing() + ":\n>>> " + messageContent);
+                Texts.getBean()
+                        .build(
+                                Msg.of("fow.whisper.future")
+                                        .with("target", receiver.getRepresentationNoPing())
+                                        .with("body", messageContent),
+                                Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -431,9 +448,14 @@ class MessageListener extends ListenerAdapter {
         }
         game.setStoredValue("futureMessageFor" + player.getFaction(), previousThoughts + messageContent);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), player.getFactionEmoji() + " sent themselves a future message");
+                event.getChannel(),
+                Texts.getBean()
+                        .build(
+                                Msg.of("fow.whisper.scheduledSelf").with("sender", player.getFactionEmoji()),
+                                Lang.of(game)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
-                player, "You sent yourself a future message:\n>>> " + messageContent);
+                player,
+                Texts.getBean().build(Msg.of("fow.whisper.futureSelf").with("body", messageContent), Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

@@ -12,6 +12,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.settings.users.UserSettingsManager;
 import ti4.website.UltimateStatisticsWebsiteHelper;
@@ -95,9 +97,16 @@ public final class StatisticsOptInOutService {
             buttons.add(Buttons.red("setOptInSinglePreference_" + key + "_no", "Click To Not Display Games"));
         }
 
-        buttons.add(Buttons.blue("setOptInStats_acceptAll", "Click To Display All Stats"));
-        buttons.add(Buttons.red("setOptInStats_declineAll", "Click To Display No Stats"));
-        buttons.add(Buttons.gray("setOptInStats_some", "Click To Submit Decisions"));
+        buttons.add(Buttons.blue(
+                "setOptInStats_acceptAll",
+                Msg.of("common.statisticsOptInOut.clickDisplayAllStats.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.red(
+                "setOptInStats_declineAll",
+                Msg.of("common.statisticsOptInOut.clickDisplayNoStats.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.gray(
+                "setOptInStats_some", Msg.of("common.statisticsOptInOut.clickSubmitDecisions.button"), Lang.of(game)));
         return buttons;
     }
 

@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -72,8 +73,7 @@ public class EcologicalSurveyLLButtonHandler {
         }
         if (drawnCards.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "No planet-trait exploration cards are available for _Ecological Survey_.");
+                    event.getMessageChannel(), Msg.of("ac.effect.trait").with("card", "_Ecological Survey_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }

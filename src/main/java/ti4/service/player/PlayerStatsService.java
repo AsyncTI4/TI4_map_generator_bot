@@ -14,9 +14,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.emoji.ColorEmojis;
@@ -32,10 +33,33 @@ import ti4.spring.service.gameevent.GameEventType;
 @UtilityClass
 public class PlayerStatsService {
 
-    public String getPlayersCurrentStatsText(Player player, Game game) {
-        StringBuilder sb = new StringBuilder(player.getRepresentationNoPing() + "'s current stats:\n");
+    private static void appendStat(StringBuilder sb, Game game, Msg label, Object value) {
+        sb.append("> ")
+                .append(statLabel(game, label))
+                .append(": `")
+                .append(value)
+                .append("`\n");
+    }
 
-        sb.append("> VP: ").append(player.getTotalVictoryPoints());
+    private static String statLabel(Game game, Msg label) {
+        return Texts.getBean().build(label, Lang.of(game));
+    }
+
+    private static String flag(Game game, boolean value) {
+        return Texts.getBean()
+                .build(Msg.of("cardsinfo.stats.flag").with("value", Boolean.toString(value)), Lang.of(game));
+    }
+
+    public String getPlayersCurrentStatsText(Player player, Game game) {
+        StringBuilder sb = new StringBuilder(Texts.getBean()
+                .build(
+                        Msg.of("cardsinfo.stats.header").with("player", player.getRepresentationNoPing()),
+                        Lang.of(game)));
+
+        sb.append("> ")
+                .append(statLabel(game, Msg.of("cardsinfo.stats.vp")))
+                .append(": ")
+                .append(player.getTotalVictoryPoints());
         sb.append("      ").append(MiscEmojis.getTGorNomadCoinEmoji(game)).append(player.getTg());
         sb.append("      ")
                 .append(MiscEmojis.comm)
@@ -49,85 +73,92 @@ public class PlayerStatsService {
         sb.append("   ").append(ExploreEmojis.UFrag).append(player.getUrf());
 
         sb.append('\n');
-        sb.append("> Base commodities: `").append(player.getCommoditiesBase()).append("`\n");
-        sb.append("> Bonus commodities: `").append(player.getCommoditiesBonus()).append("`\n");
-        sb.append("> Old total commodities: `")
-                .append(player.getCommoditiesTotal(true))
-                .append("`\n");
-        sb.append("> Command Tokens: `").append(player.getCCRepresentation()).append("`\n");
-        sb.append("> Strategy Cards: `").append(player.getSCs()).append("`\n");
-        sb.append("> Unfollowed Strategy Cards: `")
-                .append(player.getUnfollowedSCs())
-                .append("`\n");
-        sb.append("> Debt: `").append(player.getAllDebtTokens()).append("`\n");
-        sb.append("> Speaker: `")
-                .append(game.getSpeakerUserID().equals(player.getUserID()))
-                .append("`\n");
-        sb.append("> Passed: `").append(player.isPassed()).append("`\n");
-        sb.append("> Dummy: `").append(player.isDummy()).append("`\n");
-        sb.append("> NPC: `").append(player.isNpc()).append("`\n");
-        sb.append("> Raw Faction Emoji: `").append(player.getFactionEmoji()).append("`\n");
-        sb.append("> Display Name: `").append(player.getDisplayName()).append("`\n");
-        sb.append("> Stats Anchor: `")
-                .append(player.getPlayerStatsAnchorPosition())
-                .append("`\n");
+        appendStat(sb, game, Msg.of("cardsinfo.stats.base"), player.getCommoditiesBase());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.bonus"), player.getCommoditiesBonus());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.old"), player.getCommoditiesTotal(true));
+        appendStat(sb, game, Msg.of("cardsinfo.stats.tokens"), player.getCCRepresentation());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.strategies"), player.getSCs());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.unfollowed"), player.getUnfollowedSCs());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.debt"), player.getAllDebtTokens());
+        appendStat(
+                sb,
+                game,
+                Msg.of("cardsinfo.stats.speaker"),
+                flag(game, game.getSpeakerUserID().equals(player.getUserID())));
+        appendStat(sb, game, Msg.of("cardsinfo.stats.passed"), flag(game, player.isPassed()));
+        appendStat(sb, game, Msg.of("cardsinfo.stats.dummy"), flag(game, player.isDummy()));
+        appendStat(sb, game, Msg.of("cardsinfo.stats.npc"), flag(game, player.isNpc()));
+        appendStat(sb, game, Msg.of("cardsinfo.stats.emoji"), player.getFactionEmoji());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.name"), player.getDisplayName());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.anchor"), player.getPlayerStatsAnchorPosition());
 
         Tile homeSystemTile = player.getHomeSystemTile();
         if (homeSystemTile != null) {
-            sb.append("> Home System:  `").append(homeSystemTile.getPosition()).append("`\n");
+            sb.append("> ")
+                    .append(statLabel(game, Msg.of("cardsinfo.stats.home")))
+                    .append(":  `")
+                    .append(homeSystemTile.getPosition())
+                    .append("`\n");
         }
 
-        sb.append("> Abilities: `").append(player.getAbilities()).append("`\n");
-        sb.append("> Planets: `").append(player.getPlanets()).append("`\n");
-        sb.append("> Technologies: `").append(player.getTechs()).append("`\n");
-        sb.append("> Faction Technologies: `").append(player.getFactionTechs()).append("`\n");
-        sb.append("> Fragments: `").append(player.getFragments()).append("`\n");
-        sb.append("> Relics: `").append(player.getRelics()).append("`\n");
+        appendStat(sb, game, Msg.of("cardsinfo.stats.abilities"), player.getAbilities());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.planets"), player.getPlanets());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.tech"), player.getTechs());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.factionTech"), player.getFactionTechs());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.fragments"), player.getFragments());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.relics"), player.getRelics());
         if (player.getBreakthroughIDs().isEmpty()) {
-            sb.append("> Breakthroughs: `None`\n");
+            appendStat(
+                    sb, game, Msg.of("cardsinfo.stats.breakthrough"), statLabel(game, Msg.of("cardsinfo.stats.none")));
         } else {
-            sb.append("> Breakthroughs: `").append(player.getBreakthroughIDs()).append("`\n");
+            appendStat(sb, game, Msg.of("cardsinfo.stats.breakthrough"), player.getBreakthroughIDs());
         }
-        sb.append("> Imperia Command Tokens: `").append(player.getMahactCC()).append("`\n");
-        sb.append("> Leaders: `").append(player.getLeaderIDs()).append("`\n");
-        sb.append("> Owned Promissory Notes: `")
-                .append(player.getPromissoryNotesOwned())
-                .append("`\n");
-        sb.append("> Player Area Promissory Notes: `")
-                .append(player.getPromissoryNotesInPlayArea())
-                .append("`\n");
-        sb.append("> Owned Units: `").append(player.getUnitsOwned()).append("`\n");
-        sb.append("> Alliance Members: ")
+        appendStat(sb, game, Msg.of("cardsinfo.stats.imperia"), player.getMahactCC());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.leaders"), player.getLeaderIDs());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.ownedNotes"), player.getPromissoryNotesOwned());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.playedNotes"), player.getPromissoryNotesInPlayArea());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.units"), player.getUnitsOwned());
+        sb.append("> ")
+                .append(statLabel(game, Msg.of("cardsinfo.stats.allies")))
+                .append(": ")
                 .append(player.getAllianceMembers().replace(player.getFaction(), ""))
                 .append('\n');
-        sb.append("> Followed SCs: `")
-                .append(player.getFollowedSCs().toString())
-                .append("`\n");
-        sb.append("> Expected Number of Hits: `")
-                .append((player.getExpectedHitsTimes10() / 10.0))
-                .append("`\n");
-        sb.append("> Actual Hits: `").append(player.getActualHits()).append("`\n");
-        sb.append("> Total Unit Resource Value: ")
+        appendStat(
+                sb,
+                game,
+                Msg.of("cardsinfo.stats.followed"),
+                player.getFollowedSCs().toString());
+        appendStat(sb, game, Msg.of("cardsinfo.stats.expected"), (player.getExpectedHitsTimes10() / 10.0));
+        appendStat(sb, game, Msg.of("cardsinfo.stats.actual"), player.getActualHits());
+        sb.append("> ")
+                .append(statLabel(game, Msg.of("cardsinfo.stats.value")))
+                .append(": ")
                 .append(MiscEmojis.resources)
                 .append('`')
                 .append(player.getTotalResourceValueOfUnits("both"))
                 .append("`\n");
-        sb.append("> Total Unit Hit-point Value: ")
+        sb.append("> ")
+                .append(statLabel(game, Msg.of("cardsinfo.stats.hp")))
+                .append(": ")
                 .append("🩷")
                 .append('`')
                 .append(player.getTotalHPValueOfUnits("both"))
                 .append("`\n");
-        sb.append("> Total Unit Combat Expected Hits: ")
+        sb.append("> ")
+                .append(statLabel(game, Msg.of("cardsinfo.stats.combat")))
+                .append(": ")
                 .append("💥")
                 .append('`')
                 .append(player.getTotalCombatValueOfUnits("both"))
                 .append("`\n");
-        sb.append("> Total Unit Ability Expected Hits: ")
+        sb.append("> ")
+                .append(statLabel(game, Msg.of("cardsinfo.stats.ability")))
+                .append(": ")
                 .append(TechEmojis.UnitUpgradeTech)
                 .append('`')
                 .append(player.getTotalUnitAbilityValueOfUnits())
                 .append("`\n");
-        sb.append("> Decal Set: `").append(player.getDecalName()).append("`\n");
+        appendStat(sb, game, Msg.of("cardsinfo.stats.decal"), player.getDecalName());
         sb.append('\n');
         return sb.toString();
     }
@@ -145,15 +176,15 @@ public class PlayerStatsService {
             GenericInteractionCreateEvent event, Game game, Player player, int scNumber) {
         Map<Integer, Integer> strategyCardToTradeGoodCount = game.getScTradeGoods();
         if (player.getColor() == null || "null".equals(player.getColor()) || player.getFaction() == null) {
-            MessageHelper.sendMessageToChannel(
-                    (MessageChannel) event.getChannel(),
-                    "Can only pick strategy card if both faction and color have been picked.");
+            MessageHelper.sendMessageToChannel((MessageChannel) event.getChannel(), Msg.of("scs.pick.faction"), game);
             return false;
         }
         if (!strategyCardToTradeGoodCount.containsKey(scNumber)) {
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    "Strategy Card must be from possible ones in game: " + strategyCardToTradeGoodCount.keySet());
+                    Msg.of("scs.pick.valid")
+                            .with("cards", strategyCardToTradeGoodCount.keySet().toString()),
+                    game);
             return false;
         }
 
@@ -161,7 +192,9 @@ public class PlayerStatsService {
         for (Player playerStats : players.values()) {
             if (playerStats.getSCs().contains(scNumber)) {
                 MessageHelper.sendMessageToChannel(
-                        (MessageChannel) event.getChannel(), game.getSCName(scNumber) + " is already picked.");
+                        (MessageChannel) event.getChannel(),
+                        Msg.of("scs.pick.busy").with("card", game.getSCName(scNumber, Lang.of(game))),
+                        game);
                 return false;
             }
             if (scNumber == 9 && !RiftSetModeService.canPickSacrifice(player, game)) {
@@ -171,7 +204,10 @@ public class PlayerStatsService {
         if (MegagameGroupService.isActive(game) && !MegagameGroupService.sameGroup(game, player, scNumber)) {
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    game.getSCName(scNumber) + " (" + scNumber + ") belongs to another strategy card group.");
+                    Msg.of("scs.pick.group")
+                            .with("card", game.getSCName(scNumber, Lang.of(game)))
+                            .with("number", scNumber),
+                    game);
             return false;
         }
 
@@ -180,8 +216,12 @@ public class PlayerStatsService {
         SupportedLanguage gameLanguage = Lang.of(game);
         SupportedLanguage channelLanguage = Lang.forCorrectChannel(player);
         if (game.isFowMode()) {
-            String messageToSend = ColorEmojis.getColorEmojiWithName(player.getColor()) + " picked "
-                    + game.getSCName(scNumber, gameLanguage) + ".";
+            String messageToSend = Texts.getBean()
+                    .build(
+                            Msg.of("scs.pick.chosen")
+                                    .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                                    .with("card", game.getSCName(scNumber, gameLanguage)),
+                            gameLanguage);
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
         }
 
@@ -192,30 +232,39 @@ public class PlayerStatsService {
         if (!game.isTwilightsFallMode()
                 && scModel.usesAutomationForSCID("pok5trade")
                 && !player.getPromissoryNotes().containsKey(player.getColor() + "_ta")) {
-            String message = player.getRepresentationUnfogged()
-                    + " heads up, you just picked **" + scModel.localizedName(Lang.of(player))
-                    + "** but don't currently hold your _Trade Agreement_.";
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("scs.pick.agreement")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("card", scModel.localizedName(Lang.of(player))),
+                    game);
         }
 
         Integer tgCount = strategyCardToTradeGoodCount.get(scNumber);
-        String msg = player.getRepresentationUnfogged() + " picked "
-                + scModel.getEmojiWordRepresentation(channelLanguage) + ".";
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("scs.pick.chosen")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("card", scModel.getEmojiWordRepresentation(channelLanguage)),
+                game);
         if (tgCount != null && tgCount != 0) {
             int tg = player.getTg();
             if (player.hasTech("tf-futurepath")) {
                 tgCount *= 3;
             }
             tg += tgCount;
+            Msg gain = Msg.of("scs.pick.gain").with("count", tgCount);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " gained " + StringHelper.pluralize(tgCount, "trade good")
-                            + " from picking **" + game.getSCName(scNumber, channelLanguage) + "**.");
+                    gain.with("player", player.getRepresentation())
+                            .with("card", game.getSCName(scNumber, channelLanguage)),
+                    game);
             if (game.isFowMode()) {
-                String messageToSend = ColorEmojis.getColorEmojiWithName(player.getColor()) + " gained "
-                        + StringHelper.pluralize(tgCount, "trade good") + " from picking **"
-                        + game.getSCName(scNumber, gameLanguage) + "**.";
+                String messageToSend = Texts.getBean()
+                        .build(
+                                gain.with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                                        .with("card", game.getSCName(scNumber, gameLanguage)),
+                                gameLanguage);
                 FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
             }
             player.setTg(tg);
@@ -289,7 +338,13 @@ public class PlayerStatsService {
                 }
             }
         } catch (Exception e) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not parse number for: " + optionName);
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.playerStats.couldNotParseNumber")
+                                            .with("optionName", String.valueOf(optionName)),
+                                    Lang.of(game)));
         }
     }
 

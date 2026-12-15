@@ -26,6 +26,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -448,7 +451,9 @@ public class MonumentsBRButtonHandler {
 
         Tile tile = MonumentsService.getMonumentTile(game, player, "atokera_monument");
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unable to locate Monument tile.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean().build(Msg.of("common.game.monumentMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

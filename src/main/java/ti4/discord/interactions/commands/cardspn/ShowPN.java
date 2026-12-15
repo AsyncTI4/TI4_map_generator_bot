@@ -87,11 +87,10 @@ class ShowPN extends GameStateSubcommand {
                     game);
         }
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("transaction.command.shownYou")
                                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
-                        language,
-                        game);
+                        language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, longPNDisplay);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(targetPlayer, message, List.of(pnEmbed));
     }

@@ -305,7 +305,7 @@ public class ReactionService {
     }
 
     private static String text(Game game, SupportedLanguage lang, Msg msg) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static boolean checkForSpecificPlayerReact(Player player, GameMessage gameMessage) {

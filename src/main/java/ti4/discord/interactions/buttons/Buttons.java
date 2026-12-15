@@ -211,6 +211,26 @@ public final class Buttons {
             REFRESH_PLANET_INFO,
             FACTION_EMBED);
 
+    public static Button localizedInfoButton(Button button, SupportedLanguage language) {
+        if (language.isEnglish()) return button;
+        Msg label = switch (button.getCustomId()) {
+            case "refreshACInfo" -> Msg.of("cardsinfo.refresh.ac.button");
+            case "refreshPNInfo" -> Msg.of("cardsinfo.refresh.pn.button");
+            case "refreshSOInfo" -> Msg.of("cardsinfo.refresh.so.button");
+            case "refreshAbilityInfo" -> Msg.of("cardsinfo.refresh.ability.button");
+            case Constants.REFRESH_RELIC_INFO -> Msg.of("cardsinfo.refresh.relic.button");
+            case Constants.REFRESH_LEADER_INFO -> Msg.of("cardsinfo.refresh.leader.button");
+            case Constants.REFRESH_UNIT_INFO -> Msg.of("cardsinfo.refresh.unit.button");
+            case Constants.REFRESH_ALL_UNIT_INFO -> Msg.of("cardsinfo.refresh.all.button");
+            case Constants.REFRESH_TECH_INFO -> Msg.of("cardsinfo.refresh.tech.button");
+            case Constants.REFRESH_BREAKTHROUGH_INFO -> Msg.of("cardsinfo.refresh.breakthrough.button");
+            case Constants.REFRESH_PLANET_INFO -> Msg.of("cardsinfo.refresh.planet.button");
+            case "factionEmbedRefresh" -> Msg.of("cardsinfo.refresh.faction.button");
+            default -> null;
+        };
+        return label == null ? button : button.withLabel(Texts.getBean().build(label, language));
+    }
+
     public static List<Button> mapImageButtons(Game game, @Nullable String segment) {
         List<Button> buttons = mapImageButtons(game);
         if (segment != null) {
@@ -449,7 +469,7 @@ public final class Buttons {
 
     private static Button makeLocalizedButton(
             ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable String emoji) {
-        String text = Texts.getBean().render(label, lang, null);
+        String text = Texts.getBean().build(label, lang);
         return makeButton(style, id, text, emoji, "label key [" + label.key() + "] (" + lang.tag() + ")");
     }
 

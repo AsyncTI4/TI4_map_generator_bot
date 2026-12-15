@@ -32,6 +32,9 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
@@ -60,7 +63,8 @@ class Replace extends GameStateSubcommand {
         Game game = getGame();
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Only game players or BotHelpers can replace a player.");
+                    event.getChannel(),
+                    Texts.getBean().build(Msg.of("common.action.replace.permission"), Lang.of(game)));
             return;
         }
 
@@ -281,8 +285,11 @@ class Replace extends GameStateSubcommand {
         if (!replacementUser.isBot()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
-                    replacementUser.getAsMention()
-                            + " Should this game's stats be tracked for you, or the player you replaced?",
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.action.replace.stats")
+                                            .with("player", replacementUser.getAsMention()),
+                                    Lang.of(game)),
                     List.of(
                             Buttons.green(
                                     StatsTrackingButtonHandler.statsTrackingButtonId("me", replacementUser.getId()),
@@ -293,8 +300,13 @@ class Replace extends GameStateSubcommand {
                                     "Replaced Player")));
         }
 
-        String message = "Game: " + game.getName() + "  Player: " + oldPlayerUserId + " replaced by player: "
-                + replacementUser.getName();
+        String message = Texts.getBean()
+                .build(
+                        Msg.of("common.action.replace.replaced")
+                                .with("name", game.getName())
+                                .with("oldPlayerUserId", oldPlayerUserId)
+                                .with("name2", replacementUser.getName()),
+                        Lang.of(game));
         if (FoWHelper.isPrivateGame(game) || game.getActionsChannel() == null) {
             MessageHelper.sendMessageToChannel(feedbackChannel, message);
         } else {
@@ -338,7 +350,13 @@ class Replace extends GameStateSubcommand {
 
     private static void accessMessage(MessageChannel channel, Member member) {
         MessageHelper.sendMessageToChannel(
-                channel, "Access to " + channel.getName() + " granted for " + member.getAsMention());
+                channel,
+                Texts.getBean()
+                        .build(
+                                Msg.of("setup.replace.accessGranted")
+                                        .with("channel", String.valueOf(channel.getName()))
+                                        .with("member", String.valueOf(member.getAsMention())),
+                                Lang.forChannel(channel)));
     }
 
     private static String getNormalizedName(Member member) {

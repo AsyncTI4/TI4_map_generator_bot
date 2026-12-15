@@ -18,6 +18,9 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -45,7 +48,9 @@ public class NetrunnersBreakthroughHandler {
         List<Button> buttons = getTargetButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "There is no player to select for _Emotet_.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .build(Msg.of("common.netrunnersBreakthrough.thereNoPlayerSelectEmotet"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

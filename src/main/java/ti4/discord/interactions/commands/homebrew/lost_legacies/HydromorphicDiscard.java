@@ -8,6 +8,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -27,7 +30,8 @@ class HydromorphicDiscard extends GameStateSubcommand {
         int identifier = event.getOption(Constants.HYDROMORPHIC_CARD_ID).getAsInt();
         String cardId = player.removeHydromorphicCard(identifier);
         if (cardId == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No Hydromorphic card with that ID was found.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().build(Msg.of("common.game.hydroMissing"), Lang.of(game)));
             return;
         }
         game.returnHydromorphicCard(cardId);

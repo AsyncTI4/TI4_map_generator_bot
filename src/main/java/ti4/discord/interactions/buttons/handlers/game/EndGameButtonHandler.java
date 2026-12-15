@@ -9,6 +9,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.EndGameService;
 import ti4.service.game.EndedGameScoringGuardService;
@@ -32,23 +35,24 @@ class EndGameButtonHandler {
 
     private static boolean refusedBecauseAlreadyEnded(ButtonInteractionEvent event, Game game) {
         if (!game.isHasEnded()) return false;
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "This game has already ended.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("common.gameEnd.already"), Lang.of(game)));
         return true;
     }
 
     @ButtonHandler("gameEndConfirmation")
     public static void gameEndConfirmation(ButtonInteractionEvent event, Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("gameEnd", "Confirm to End and Delete Game"));
+        buttons.add(Buttons.red("gameEnd", Msg.of("common.gameEnd.confirm.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Please confirm to end and DELETE the game", buttons);
+                event.getChannel(), Texts.getBean().build(Msg.of("common.gameEnd.confirm"), Lang.of(game)), buttons);
     }
 
     @ButtonHandler(EndedGameScoringGuardService.CONTINUE_PLAYING_BUTTON_ID)
     public static void continuePlayingAfterEnd(ButtonInteractionEvent event, Game game) {
         game.reopen();
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "This game's ended flag has been cleared. You may continue playing.");
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("common.gameEnd.reopen"), Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 }

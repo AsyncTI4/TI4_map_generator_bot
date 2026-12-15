@@ -417,7 +417,7 @@ public class PromissoryNoteHelper {
             ButtonHelperFactionSpecific.offerGledgeBaseButtons(player, game);
         }
         if ("iff".equalsIgnoreCase(id)) {
-            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions());
+            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
                     withPlayer(Msg.of("transaction.pn.creussIff.prompt"), player, PlayerForm.UNFOGGED),
@@ -447,7 +447,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, "Please choose which system you wish to remove your command token from.", buttons);
+                    channel, Texts.getBean().build(Msg.of("common.game.removeCommand"), Lang.of(game)), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -812,7 +812,7 @@ public class PromissoryNoteHelper {
                     exploreButtons);
         }
         if ("sigma_primitivism".equalsIgnoreCase(id)) {
-            Button transact2 = Buttons.green("gain_CC", "Gain 1 Command Token");
+            Button transact2 = Buttons.green("gain_CC", Msg.of("common.game.gainCommand.button"), Lang.of(game));
             int oldTgs = player.getTg();
             player.setTg(oldTgs + 4);
             MessageHelper.sendMessageToChannelWithButton(
@@ -998,6 +998,6 @@ public class PromissoryNoteHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 }

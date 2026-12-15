@@ -49,6 +49,6 @@ public final class ImageLabels {
     }
 
     public static String text(SupportedLanguage language, Msg label) {
-        return Texts.getBean().render(label, language, null);
+        return Texts.getBean().build(label, language);
     }
 }

@@ -70,8 +70,7 @@ public class SendRelicService {
 
         if (player1.hasRelic(relicID) || !player2.hasRelic(relicID)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("explore.relic.send.checkRelics"), Lang.of(event, game), game));
+                    event, Texts.getBean().build(Msg.of("explore.relic.send.checkRelics"), Lang.of(event, game)));
             return;
         }
 

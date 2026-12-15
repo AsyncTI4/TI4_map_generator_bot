@@ -6,6 +6,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.AndcatReferenceCardsDraftable;
 
@@ -39,7 +42,12 @@ class AndcatDraftableModifyPackage extends GameStateSubcommand {
         Integer packageKey = event.getOption(Constants.PACKAGE_KEY_OPTION, null, OptionMapping::getAsInt);
         if (!draftable.getReferenceCardPackages().containsKey(packageKey)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "No package with key " + packageKey + " exists in the draft.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.andcatDraftableModifyPackage.noPackageKeyExistsDraft")
+                                            .with("packageKey", String.valueOf(packageKey)),
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -49,7 +57,13 @@ class AndcatDraftableModifyPackage extends GameStateSubcommand {
                             packageKey, factions, null, null, null, null);
             draftable.getReferenceCardPackages().put(packageKey, refPackage);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Modified package " + packageKey + " to (" + factions + ") in the draft.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.andcatDraftableModifyPackage.modifiedPackageDraft")
+                                            .with("packageKey", String.valueOf(packageKey))
+                                            .with("factions", String.valueOf(factions)),
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

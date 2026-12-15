@@ -72,13 +72,12 @@ public class StellarConverterService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 RelicExploreTexts.withRaw(
                                         Msg.of("explore.relic.stellarConverter.converted"),
                                         "planet",
                                         Mapper.getPlanet(planetName).getName()),
-                                Lang.of(event, game),
-                                game));
+                                Lang.of(event, game)));
 
         message2.append(" by ");
         if (player == null) {
@@ -98,7 +97,6 @@ public class StellarConverterService {
     }
 
     private static String systemNotFound(GenericInteractionCreateEvent event, Game game) {
-        return Texts.getBean()
-                .render(Msg.of("explore.relic.stellarConverter.systemNotFound"), Lang.of(event, game), game);
+        return Texts.getBean().build(Msg.of("explore.relic.stellarConverter.systemNotFound"), Lang.of(event, game));
     }
 }

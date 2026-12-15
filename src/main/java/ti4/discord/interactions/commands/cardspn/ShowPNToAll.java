@@ -51,11 +51,10 @@ class ShowPNToAll extends GameStateSubcommand {
         player.setPromissoryNote(pnID);
 
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("transaction.command.shownAll")
                                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
-                        language,
-                        getGame());
+                        language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(getGame(), player, false);
         MessageHelper.sendMessageToChannelWithEmbed(event.getChannel(), message, pnEmbed);
     }

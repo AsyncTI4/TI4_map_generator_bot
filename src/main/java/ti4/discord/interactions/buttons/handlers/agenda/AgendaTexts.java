@@ -24,15 +24,15 @@ public class AgendaTexts {
     }
 
     public static String text(Msg msg, Player player) {
-        return Texts.getBean().render(msg, lang(player), player.getGame());
+        return Texts.getBean().build(msg, lang(player));
     }
 
     public static String text(Msg msg, Game game) {
-        return Texts.getBean().render(msg, Lang.of(game), game);
+        return Texts.getBean().build(msg, Lang.of(game));
     }
 
     public static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     public static Msg withPlayer(Msg msg, Player player, PlayerForm form) {

@@ -26,6 +26,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -45,10 +48,19 @@ public class MantisMapBuildService {
         MessageChannel gameChannel = mapBuildContext.game().getMainGameChannel();
         if (anyNeedsToDiscard(mapBuildContext.availablePlayerTiles(), mapBuildContext.mapTemplateModel())) {
             MessageHelper.sendMessageToChannel(
-                    gameChannel, "Starting the map building by having players discard excess tiles.");
+                    gameChannel,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.startingMapBuildingByHaving"),
+                                    Lang.of(mapBuildContext.game())));
             sendDiscardButtons(mapBuildContext);
         } else {
-            MessageHelper.sendMessageToChannel(gameChannel, "Starting map building!");
+            MessageHelper.sendMessageToChannel(
+                    gameChannel,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.startingMapBuilding"),
+                                    Lang.of(mapBuildContext.game())));
             updateMapBuild(null, mapBuildContext);
         }
     }
@@ -189,7 +201,10 @@ public class MantisMapBuildService {
         if (!anyNeedToDiscard) {
             MessageHelper.sendMessageToChannel(
                     mapBuildContext.game().getMainGameChannel(),
-                    "All players have discarded excess tiles. Continuing map building!");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.allPlayersDiscardedExcessTiles"),
+                                    Lang.of(mapBuildContext.game())));
             // Start building with a null event to force new messaging in the main thread
             updateMapBuild(null, mapBuildContext);
             return DraftButtonService.DELETE_MESSAGE;
@@ -197,7 +212,12 @@ public class MantisMapBuildService {
             // This player is done discarding this one type
             String tileType = tileCategory == DraftCategory.BLUETILE ? "blue" : "red";
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You've finished discarding " + tileType + " tiles.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.veFinishedDiscardingTiles")
+                                            .with("tileType", String.valueOf(tileType)),
+                                    Lang.of(mapBuildContext.game())));
             return DraftButtonService.DELETE_MESSAGE;
         } else {
             // Only remove this one button
@@ -285,6 +305,7 @@ public class MantisMapBuildService {
     }
 
     private void updateMapBuild(GenericInteractionCreateEvent event, MantisMapBuildContext mapBuildContext) {
+        Game game = mapBuildContext.game();
         MessageChannel responseChannel =
                 event == null ? mapBuildContext.game().getMainGameChannel() : event.getMessageChannel();
 
@@ -297,7 +318,12 @@ public class MantisMapBuildService {
         // Check if the build is complete
         if (nextGroup == null || nextGroup.isEmpty()) {
             // All done!
-            MessageHelper.sendMessageToChannel(responseChannel, "Map building complete!");
+            MessageHelper.sendMessageToChannel(
+                    responseChannel,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.mapBuildingComplete"),
+                                    Lang.of(mapBuildContext.game())));
             // Clean up the map build images
             if (event != null) {
                 event.getMessageChannel().getHistory().retrievePast(50).queue(messageHistory -> {
@@ -312,7 +338,6 @@ public class MantisMapBuildService {
                     }
                 });
             }
-            Game game = mapBuildContext.game();
             AddFrontierTokensService.addFrontierTokens(null, game);
             if (game.getTile("82a") == null) {
                 if (game.getTileByPosition("tl") == null) {
@@ -342,8 +367,11 @@ public class MantisMapBuildService {
         if (templatePlayerNum == null) {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
-                    "Error: Could not determine player number for next tile placement position at "
-                            + nextGroup.getFirst() + ".");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.errorCouldNotDeterminePlayer")
+                                            .with("nextGroup", String.valueOf(nextGroup.getFirst())),
+                                    Lang.of(game)));
             return;
         }
         Player player =
@@ -351,7 +379,11 @@ public class MantisMapBuildService {
         if (player == null) {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
-                    "Error: Could not find player for next tile placement position at " + nextGroup.getFirst() + ".");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.errorCouldNotFindPlayer")
+                                            .with("nextGroup", String.valueOf(nextGroup.getFirst())),
+                                    Lang.of(game)));
             return;
         }
 
@@ -362,15 +394,23 @@ public class MantisMapBuildService {
         if (playerRemainingTiles == null) {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
-                    "Error: Could not find remaining tiles for player " + player.getRepresentation()
-                            + " to place next tile.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.errorCouldNotFindRemaining")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game)));
             return;
         }
 
         DraftItem nextTile = drawTile(event, mapBuildContext, player, playerRemainingTiles);
         if (nextTile == null) {
             MessageHelper.sendMessageToChannel(
-                    responseChannel, "Error: Could not draw next tile for player " + player.getRepresentation() + ".");
+                    responseChannel,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.errorCouldNotDrawNext")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game)));
             return;
         }
 
@@ -431,8 +471,11 @@ public class MantisMapBuildService {
         if (nextTile == null) {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
-                    "Error: Could not find any available tiles for player " + player.getRepresentation()
-                            + " to place next tile.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(player.getGame())));
             return;
         }
 
@@ -532,9 +575,12 @@ public class MantisMapBuildService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         responseChannel,
-                        "Error: Previously drawn tile " + drawnTileId
-                                + " is no longer available for player " + player.getRepresentation()
-                                + " to place next tile.");
+                        Texts.getBean()
+                                .build(
+                                        Msg.of("setup.mantisMapBuild.errorPreviouslyDrawnTileNo")
+                                                .with("drawnTileId", String.valueOf(drawnTileId))
+                                                .with("player", String.valueOf(player.getRepresentation())),
+                                        Lang.of(player.getGame())));
                 return null;
             }
         }
@@ -550,8 +596,11 @@ public class MantisMapBuildService {
         if (availableTileIDs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
-                    "Error: Could not find any available tiles for player " + player.getRepresentation()
-                            + " to place next tile.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(player.getGame())));
             return null;
         }
 

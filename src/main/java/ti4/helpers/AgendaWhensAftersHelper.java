@@ -79,7 +79,7 @@ public final class AgendaWhensAftersHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static String correctChannelText(Msg msg, Player player) {
@@ -450,20 +450,24 @@ public final class AgendaWhensAftersHelper {
         String planet = "tarrock";
         if (player.getPlanets().contains(planet)
                 && !player.getExhaustedPlanetsAbilities().contains(planet)) {
-            buttons.add(Buttons.red("queueAfter_planet_" + planet, "Tarrock Ability"));
+            buttons.add(Buttons.red(
+                    "queueAfter_planet_" + planet, Msg.of("agenda.responses.tarrock.button"), Lang.of(player)));
         }
         String sanctum = "innersanctum";
         if (player.hasTech("thveylorg")
                 && player.getPlanets().contains(sanctum)
                 && !player.getExhaustedPlanetsAbilities().contains(sanctum)) {
-            buttons.add(Buttons.red("queueAfter_planet_" + sanctum, "Use Inner Sanctum Ability"));
+            buttons.add(Buttons.red(
+                    "queueAfter_planet_" + sanctum, Msg.of("agenda.responses.sanctum.button"), Lang.of(player)));
         }
 
         if (player.getGame().playerHasLeaderUnlockedOrAlliance(player, "atokeracommander")) {
-            buttons.add(Buttons.red("queueAfter_leader_Atokera Commander", "Atokera Commander Ability"));
+            buttons.add(Buttons.red(
+                    "queueAfter_leader_Atokera Commander", Msg.of("agenda.responses.atokera.button"), Lang.of(player)));
         }
         if (player.hasLeaderUnlocked("keleresheroodlynn")) {
-            buttons.add(Buttons.red("queueAfter_leader_Keleres Xxcha Hero", "Keleres Hero"));
+            buttons.add(Buttons.red(
+                    "queueAfter_leader_Keleres Xxcha Hero", Msg.of("agenda.responses.hero.button"), Lang.of(player)));
         }
 
         if (player.hasTechReady("dsedyng")) {
@@ -579,7 +583,7 @@ public final class AgendaWhensAftersHelper {
                                 } catch (NumberFormatException e) {
                                     MessageHelper.sendMessageToChannel(
                                             player.getCardsInfoThread(),
-                                            "That Hydromorphic card is no longer available.");
+                                            Texts.getBean().build(Msg.of("agenda.responses.missing"), Lang.of(game)));
                                 }
                                 resolveWhenQueue(event, game);
                                 offerEveryoneWhensQueue(game);
@@ -664,8 +668,11 @@ public final class AgendaWhensAftersHelper {
                                     game.setStoredValue("conspiratorsUsed", player.getFaction());
                                     MessageHelper.sendMessageToChannel(
                                             game.getMainGameChannel(),
-                                            game.getPing()
-                                                    + " The **Conspirators** ability has been used, which means the player will vote after the speaker. This ability may be used once per Agenda Phase.");
+                                            game.getPing() + " "
+                                                    + Texts.getBean()
+                                                            .build(
+                                                                    Msg.of("agenda.responses.conspirators"),
+                                                                    Lang.of(game)));
                                     if (!game.isFowMode()) {
                                         AgendaHelper.listVoteCount(game, game.getMainGameChannel());
                                     }
@@ -703,7 +710,9 @@ public final class AgendaWhensAftersHelper {
                                             "Edyn Unity Algorithm", game, player.factionButtonChecker());
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation() + ", please choose your target.",
+                                            player.getRepresentation()
+                                                    + Texts.getBean()
+                                                            .build(Msg.of("agenda.responses.target"), Lang.of(game)),
                                             game,
                                             player,
                                             riderButtons);
@@ -714,7 +723,10 @@ public final class AgendaWhensAftersHelper {
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
                                             player.getRepresentation()
-                                                    + ", please choose your target for _Kleptocratic Politics_.",
+                                                    + Texts.getBean()
+                                                            .build(
+                                                                    Msg.of("agenda.responses.kleptoTarget"),
+                                                                    Lang.of(game)),
                                             game,
                                             player,
                                             riderButtons);
@@ -1070,7 +1082,8 @@ public final class AgendaWhensAftersHelper {
                         && !player.getExhaustedPlanetsAbilities().contains(planet)) {
                     afterButtons.add(Buttons.green(
                             factionChecker + "planetAbilityExhaust_" + planet,
-                            "Use Tarrock Ability",
+                            Msg.of("agenda.responses.useTarrock.button"),
+                            Lang.of(game),
                             player.getFactionEmoji()));
                 }
                 if (player.hasTech("thveylorg")
@@ -1078,18 +1091,27 @@ public final class AgendaWhensAftersHelper {
                         && !player.getExhaustedPlanetsAbilities().contains("innersanctum")) {
                     afterButtons.add(Buttons.green(
                             factionChecker + "planetAbilityExhaust_innersanctum",
-                            "Use Inner Sanctum Ability",
+                            Msg.of("agenda.responses.sanctum.button"),
+                            Lang.of(game),
                             player.getFactionEmoji()));
                 }
             }
         }
 
         if (game.getPNOwner("dspnedyn") != null && !game.isFowMode()) {
-            afterButtons.add(Buttons.gray("play_after_Edyn Rider", "Play Edyn Rider", FactionEmojis.edyn));
+            afterButtons.add(Buttons.gray(
+                    "play_after_Edyn Rider",
+                    Msg.of("agenda.responses.edyn.button"),
+                    Lang.of(game),
+                    FactionEmojis.edyn));
         }
 
         if (game.getPNOwner("dspnkyro") != null && !game.isFowMode()) {
-            afterButtons.add(Buttons.gray("play_after_Kyro Rider", "Play Kyro Rider", FactionEmojis.kyro));
+            afterButtons.add(Buttons.gray(
+                    "play_after_Kyro Rider",
+                    Msg.of("agenda.responses.kyro.button"),
+                    Lang.of(game),
+                    FactionEmojis.kyro));
         }
 
         if (!game.isFowMode() && Helper.getPlayerFromAbility(game, "galactic_threat") != null) {
@@ -1107,7 +1129,10 @@ public final class AgendaWhensAftersHelper {
             Player nekroProbably = Helper.getPlayerFromAbility(game, "conspirators");
             String factionChecker = "FFCC_" + nekroProbably.getFaction() + "_";
             afterButtons.add(Buttons.gray(
-                    factionChecker + "play_after_Conspirators", "Use Conspirators", FactionEmojis.zealots));
+                    factionChecker + "play_after_Conspirators",
+                    Msg.of("agenda.responses.conspirators.button"),
+                    Lang.of(game),
+                    FactionEmojis.zealots));
         }
 
         if (!game.isFowMode() && Helper.getPlayerFromUnlockedLeader(game, "keleresheroodlynn") != null) {
@@ -1125,7 +1150,8 @@ public final class AgendaWhensAftersHelper {
             String factionChecker = "FFCC_" + edyn.getFaction() + "_";
             afterButtons.add(Buttons.gray(
                     factionChecker + "play_after_Edyn Radiance Ability",
-                    "Use Edyn Radiance Ability",
+                    Msg.of("agenda.responses.radiance.button"),
+                    Lang.of(game),
                     FactionEmojis.edyn));
         }
 
@@ -1134,7 +1160,8 @@ public final class AgendaWhensAftersHelper {
             String factionChecker = "FFCC_" + edyn.getFaction() + "_";
             afterButtons.add(Buttons.gray(
                     factionChecker + "play_after_Edyn Radiance Ability",
-                    "Use Edyn Radiance Ability",
+                    Msg.of("agenda.responses.radiance.button"),
+                    Lang.of(game),
                     FactionEmojis.edyn));
         }
 
@@ -1142,12 +1169,16 @@ public final class AgendaWhensAftersHelper {
             String factionChecker = "FFCC_" + p1.getFaction() + "_";
             if (p1.hasTechReady("dsedyng")) {
                 afterButtons.add(Buttons.gray(
-                        factionChecker + "play_after_Edyn Unity Algorithm", "Use Unity Algorithm", FactionEmojis.edyn));
+                        factionChecker + "play_after_Edyn Unity Algorithm",
+                        Msg.of("agenda.responses.unity.button"),
+                        Lang.of(game),
+                        FactionEmojis.edyn));
             }
             if (p1.hasTechReady("thveylory")) {
                 afterButtons.add(Buttons.gray(
                         factionChecker + "play_after_Veylor Kleptocratic Politics",
-                        "Use Kleptocratic Politics",
+                        Msg.of("agenda.responses.klepto.button"),
+                        Lang.of(game),
                         FactionEmojis.veylor));
             }
             if (game.getCurrentAgendaInfo().contains("Player")
@@ -1189,17 +1220,22 @@ public final class AgendaWhensAftersHelper {
         if (player.hasAbility("radiance") || player.hasAbility("radiance_br")) {
             buttons.add(Buttons.gray(
                     factionChecker + "play_after_Edyn Radiance Ability",
-                    "Use Edyn Radiance Ability",
+                    Msg.of("agenda.responses.radiance.button"),
+                    Lang.of(game),
                     FactionEmojis.edyn));
         }
         if (player.hasTechReady("dsedyng")) {
             buttons.add(Buttons.gray(
-                    factionChecker + "play_after_Edyn Unity Algorithm", "Use Unity Algorithm", FactionEmojis.edyn));
+                    factionChecker + "play_after_Edyn Unity Algorithm",
+                    Msg.of("agenda.responses.unity.button"),
+                    Lang.of(game),
+                    FactionEmojis.edyn));
         }
         if (player.hasTechReady("thveylory")) {
             buttons.add(Buttons.gray(
                     factionChecker + "play_after_Veylor Kleptocratic Politics",
-                    "Use Kleptocratic Politics",
+                    Msg.of("agenda.responses.klepto.button"),
+                    Lang.of(game),
                     FactionEmojis.veylor));
         }
         if (game.getCurrentAgendaInfo().contains("Player")
@@ -1270,7 +1306,8 @@ public final class AgendaWhensAftersHelper {
                     }
                 }
                 if ("fin".equalsIgnoreCase(pnKey)) {
-                    MessageHelper.sendMessageToChannel(mainGameChannel, "You don't have the _Edyn Rider_.");
+                    MessageHelper.sendMessageToChannel(
+                            mainGameChannel, Texts.getBean().build(Msg.of("agenda.responses.noEdyn"), Lang.of(game)));
                     return;
                 }
             } else if ("Kyro Rider".equalsIgnoreCase(riderName)) {
@@ -1280,7 +1317,8 @@ public final class AgendaWhensAftersHelper {
                     }
                 }
                 if ("fin".equalsIgnoreCase(pnKey)) {
-                    MessageHelper.sendMessageToChannel(mainGameChannel, "You don't have the _Kyro Rider_.");
+                    MessageHelper.sendMessageToChannel(
+                            mainGameChannel, Texts.getBean().build(Msg.of("agenda.responses.noKyro"), Lang.of(game)));
                     return;
                 }
             }
@@ -1300,8 +1338,8 @@ public final class AgendaWhensAftersHelper {
                 game.setStoredValue("conspiratorsFaction", player.getFaction());
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        game.getPing()
-                                + " The **Conspirators** ability has been used, which means the player will vote after the speaker. This ability may be used once per Agenda Phase.");
+                        game.getPing() + " "
+                                + Texts.getBean().build(Msg.of("agenda.responses.conspirators"), Lang.of(game)));
                 if (!game.isFowMode()) {
                     AgendaHelper.listVoteCount(game, game.getMainGameChannel());
                 }

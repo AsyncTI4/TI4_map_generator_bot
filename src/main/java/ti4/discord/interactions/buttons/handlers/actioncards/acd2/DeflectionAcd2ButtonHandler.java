@@ -6,6 +6,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -19,11 +22,20 @@ class DeflectionAcd2ButtonHandler {
         // TODO: move this out of here.
         if (game.isTwilightsFallMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Put _Tartarus_ on **" + Helper.getSCName(Integer.parseInt(sc), game) + "**.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.tartarus")
+                                            .with("strategy", Helper.getSCName(Integer.parseInt(sc), game)),
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Put _Deflection_ on **" + Helper.getSCName(Integer.parseInt(sc), game) + "**.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.deflection")
+                                            .with("strategy", Helper.getSCName(Integer.parseInt(sc), game)),
+                                    Lang.of(game)));
         }
     }
 }

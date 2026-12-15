@@ -22,6 +22,9 @@ import ti4.helpers.Constants;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -38,7 +41,7 @@ public class RematchService {
         } else if (channelsMayStillBeMovingToArchive(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "This game only just ended and its channels are still being moved to the archive. Please try the rematch again in a minute.");
+                    Texts.getBean().build(Msg.of("setup.rematch.gameOnlyJustEndedAnd"), Lang.of(game)));
             return;
         }
         secondHalfOfRematch(event, game);
@@ -175,7 +178,13 @@ public class RematchService {
                 + "### __Other helpful commands:__\n"
                 + "> `/game replace` to replace a player in the game with a new one\n";
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
-        MessageHelper.sendMessageToChannelAndPin(botThread, "Website Live Map: https://asyncti4.com/game/" + newName);
+        MessageHelper.sendMessageToChannelAndPin(
+                botThread,
+                Texts.getBean()
+                        .build(
+                                Msg.of("setup.rematch.websiteLiveMapHttpsAsyncti4")
+                                        .with("newName", String.valueOf(newName)),
+                                Lang.of(game)));
 
         if (game.isCompetitiveTIGLGame()) {
             TIGLHelper.initializeTIGLGame(newGame, TIGLHelper.isFracturedTIGLGame(game));

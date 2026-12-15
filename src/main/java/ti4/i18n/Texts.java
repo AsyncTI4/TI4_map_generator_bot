@@ -30,11 +30,11 @@ public class Texts {
         return source.format(key, args, lang.locale());
     }
 
-    public String render(Msg msg, SupportedLanguage lang, @Nullable Game game) {
+    public String build(Msg msg, SupportedLanguage lang) {
         Map<String, Object> resolved = new LinkedHashMap<>();
-        msg.args().forEach((name, value) -> resolved.put(name, resolve(value, lang, game)));
-        String rendered = source.format(msg.key(), resolved, lang.locale());
-        return lang == SupportedLanguage.PSEUDO ? PseudoLocalizer.decorate(rendered) : rendered;
+        msg.args().forEach((name, value) -> resolved.put(name, resolve(value, lang)));
+        String text = source.format(msg.key(), resolved, lang.locale());
+        return lang == SupportedLanguage.PSEUDO ? PseudoLocalizer.decorate(text) : text;
     }
 
     public boolean hasKey(String key) {
@@ -45,7 +45,7 @@ public class Texts {
         return source;
     }
 
-    private Object resolve(@Nullable Object value, SupportedLanguage lang, @Nullable Game game) {
+    private Object resolve(@Nullable Object value, SupportedLanguage lang) {
         return switch (value) {
             case null -> "null";
             case Arg.Count count -> count.value();
@@ -53,17 +53,17 @@ public class Texts {
             case Arg.Raw raw -> raw.text();
             case Arg.Emoji emoji -> emoji.text();
             case Arg.Model model -> Mapper.getLocalizedText().name(model.type(), model.id(), lang);
-            case Arg.PlayerName playerName -> playerText(playerName, lang, game);
+            case Arg.PlayerName playerName -> playerText(playerName, lang);
             case String text -> text;
             case Number number -> number;
             default -> value.toString();
         };
     }
 
-    private String playerText(Arg.PlayerName playerName, SupportedLanguage lang, @Nullable Game game) {
+    private String playerText(Arg.PlayerName playerName, SupportedLanguage lang) {
         Player player = playerName.player();
         return switch (playerName.form()) {
-            case ACTOR_OR_ANON -> actorOrAnon(playerName, lang, game);
+            case ACTOR_OR_ANON -> actorOrAnon(playerName, lang);
             case REPRESENTATION -> player.getRepresentation();
             case REPRESENTATION_NO_PING -> player.getRepresentationNoPing();
             case UNFOGGED -> player.getRepresentationUnfogged();
@@ -73,10 +73,10 @@ public class Texts {
         };
     }
 
-    private String actorOrAnon(Arg.PlayerName playerName, SupportedLanguage lang, @Nullable Game game) {
+    private String actorOrAnon(Arg.PlayerName playerName, SupportedLanguage lang) {
         Player player = playerName.player();
-        Game playerGame = game != null ? game : player.getGame();
-        if (playerGame != null && playerGame.isFowMode()) {
+        Game game = player.getGame();
+        if (game != null && game.isFowMode()) {
             String fogKey = playerName.fogKey() != null ? playerName.fogKey() : Arg.FOG_SOMEONE;
             return format(fogKey, null, lang);
         }

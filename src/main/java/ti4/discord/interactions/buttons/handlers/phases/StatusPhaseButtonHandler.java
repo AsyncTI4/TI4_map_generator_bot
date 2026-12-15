@@ -202,7 +202,7 @@ class StatusPhaseButtonHandler {
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "PO", "None");
         FowScoringStatusService.refresh(game, player);
         String reply = game.isFowMode()
-                ? Texts.getBean().render(Msg.of("status.scoring.noPublicScored"), Lang.of(player), game)
+                ? Texts.getBean().build(Msg.of("status.scoring.noPublicScored"), Lang.of(player))
                 : null;
         ReactionService.addReaction(event, game, player, reply);
         String key2 = "queueToScorePOs";
@@ -233,9 +233,7 @@ class StatusPhaseButtonHandler {
         List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveButtons(player);
         if (!soButtons.isEmpty()) {
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                    event,
-                    Texts.getBean().render(Msg.of("status.scoring.chooseSecret"), Lang.of(game), game),
-                    soButtons);
+                    event, Texts.getBean().build(Msg.of("status.scoring.chooseSecret"), Lang.of(game)), soButtons);
         } else {
             MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("status.scoring.noSecretsToScore"), game);
         }
@@ -286,7 +284,7 @@ class StatusPhaseButtonHandler {
         }
         SupportedLanguage lang = Lang.of(game);
         Arg.Value winner = game.isFowMode()
-                ? Arg.raw(Texts.getBean().render(Msg.of(Arg.FOG_SOMEONE), lang, game))
+                ? Arg.raw(Texts.getBean().build(Msg.of(Arg.FOG_SOMEONE), lang))
                 : Arg.player(queuedWinner.get(), PlayerForm.REPRESENTATION_NO_PING);
         List<Button> buttons = List.of(
                 Buttons.red("confirmTurnOffForcedScoring", Msg.of("status.forcedOrder.confirm.button"), lang),

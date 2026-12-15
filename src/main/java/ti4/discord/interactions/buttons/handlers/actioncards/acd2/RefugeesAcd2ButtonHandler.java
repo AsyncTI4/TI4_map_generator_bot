@@ -18,6 +18,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -40,7 +43,7 @@ class RefugeesAcd2ButtonHandler {
             return;
         }
 
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -53,7 +56,7 @@ class RefugeesAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("resolveRefugeesStep2_", ""));
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find the selected player for _Refugees_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.selected").with("card", "_Refugees_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -66,7 +69,8 @@ class RefugeesAcd2ButtonHandler {
     public static void resolveRefugeesStep3(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String[] payload = buttonID.replace("resolveRefugeesStep3_", "").split("_", 3);
         if (payload.length < 3) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Refugees_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Refugees_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -76,7 +80,8 @@ class RefugeesAcd2ButtonHandler {
         String planet = payload[2];
         Tile tile = game.getTileFromPlanet(planet);
         if (target == null || tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Refugees_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Refugees_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -102,8 +107,10 @@ class RefugeesAcd2ButtonHandler {
         if (eligiblePlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Could not find any eligible planets for _Refugees_ outside " + target.getRepresentationUnfogged()
-                            + "'s home system.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.outside").with("player", target.getRepresentationUnfogged()),
+                                    Lang.of(game)));
             return;
         }
 
@@ -112,7 +119,7 @@ class RefugeesAcd2ButtonHandler {
                         "resolveRefugeesStep3_" + target.getFaction() + "_" + infantryRemaining + "_" + planet,
                         Helper.getPlanetRepresentation(planet, game)))
                 .toList());
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

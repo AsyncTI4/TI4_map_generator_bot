@@ -18,6 +18,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -44,7 +46,7 @@ class SettlersAcd2ButtonHandler {
                             + ", there are no non-home planets containing another player's units for _Settlers_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose another player to target with _Settlers_.",
@@ -56,7 +58,8 @@ class SettlersAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("settlersPlayer_", ""));
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Settlers_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Settlers_"), game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -71,7 +74,7 @@ class SettlersAcd2ButtonHandler {
                     target.getRepresentationNoPing() + " has no units on a non-home planet to target with _Settlers_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose a non-home planet that contains "
@@ -86,7 +89,8 @@ class SettlersAcd2ButtonHandler {
         String planet = parts.length < 2 ? null : parts[1];
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player || !settlersPlanets(game, target).contains(planet)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Settlers_ there.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.there").with("card", "_Settlers_"), game);
             return;
         }
 
@@ -122,7 +126,8 @@ class SettlersAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         ButtonHelper.deleteMessage(event);
         if (acting == null || tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Settlers_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Settlers_"), game);
             return;
         }
 
@@ -171,7 +176,8 @@ class SettlersAcd2ButtonHandler {
         Planet uH = game.getUnitHolderFromPlanet(planet);
         ButtonHelper.deleteMessage(event);
         if (target == null || tile == null || uH == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Settlers_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Settlers_"), game);
             return;
         }
 
@@ -210,7 +216,7 @@ class SettlersAcd2ButtonHandler {
                             + Helper.getPlanetRepresentation(planet, game) + " for _Settlers_.");
             return;
         }
-        buttons.add(Buttons.gray("deleteButtons", "Done Destroying"));
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("ac.effect.done.button"), Lang.of(game)));
         String remainingText = remaining == 1 ? "1 unit" : "up to " + remaining + " units";
         MessageHelper.sendMessageToChannelWithButtons(
                 acting.getCorrectChannel(),

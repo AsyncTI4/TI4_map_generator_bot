@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.draft.FrankenDrazDraft;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -23,7 +26,9 @@ public class ShowFactionDraftables extends Subcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String faction = event.getOption(Constants.FACTION, OptionMapping::getAsString);
         if (!Mapper.isValidFaction(faction)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid faction.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean().build(Msg.of("setup.showFactionDraftables.notValidFaction"), Lang.of(event, null)));
             return;
         }
 

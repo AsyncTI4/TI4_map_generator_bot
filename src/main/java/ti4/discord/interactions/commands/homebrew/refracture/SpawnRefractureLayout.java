@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.map.FractureService;
 import ti4.service.map.RefractureLayoutRegistry;
@@ -26,7 +29,8 @@ class SpawnRefractureLayout extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         if (!game.isRefractureMode()) {
-            MessageHelper.sendMessageToEventChannel(event, "Refracture is not enabled for this game.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().build(Msg.of("common.game.refracture"), Lang.of(game)));
             return;
         }
         if (!FractureService.canFractureEnterPlay(game)) {
@@ -36,7 +40,13 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         int layout = event.getOption("layout", 0, OptionMapping::getAsInt);
         boolean withDemeter = event.getOption("with_demeter", Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!RefractureLayoutRegistry.isConfigured(layout)) {
-            MessageHelper.sendMessageToEventChannel(event, "Refracture layout " + layout + " is not configured.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.spawnRefractureLayout.refractureLayoutNotConfigured")
+                                            .with("layout", String.valueOf(layout)),
+                                    Lang.of(game)));
             return;
         }
         if (!FractureService.spawnRefractureLayout(event, game, layout, withDemeter)) {
@@ -50,6 +60,12 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         Player player = getPlayer();
         FractureService.spawnIngressTokens(event, game, player, null);
         MessageHelper.sendMessageToEventChannel(
-                event, "Refracture layout " + layout + (withDemeter ? " and Demeter II were placed." : " was placed."));
+                event,
+                Texts.getBean()
+                        .build(
+                                Msg.of("common.spawnRefractureLayout.refractureLayoutOther")
+                                        .with("layout", String.valueOf(layout))
+                                        .with("demeter", withDemeter ? "yes" : "no"),
+                                Lang.of(game)));
     }
 }

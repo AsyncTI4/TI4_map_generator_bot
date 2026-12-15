@@ -14,6 +14,9 @@ import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.megagame.MegagameGroupService;
@@ -51,7 +54,11 @@ public class PickStrategyCardService {
             }
             int playerScCount = currentPlayer.getSCs().size();
             if (nextCorrectPing && playerScCount < maxSCsPerPlayer && currentPlayer.getFaction() != null) {
-                msgExtra += currentPlayer.getRepresentationUnfogged() + " is up to pick their strategy card.";
+                msgExtra += Texts.getBean()
+                        .build(
+                                Msg.of("status.transition.firstPick")
+                                        .with("player", currentPlayer.getRepresentationUnfogged()),
+                                Lang.of(game));
                 game.setPhaseOfGame("strategy");
                 privatePlayer = currentPlayer;
                 allPicked = false;
@@ -113,8 +120,8 @@ public class PickStrategyCardService {
                 == 1) { // if there is only one strategy card left to pick (4p/8p games), force pick last strategy card
             MessageHelper.sendMessageToChannel(
                     privatePlayer.getCorrectChannel(),
-                    privatePlayer.getRepresentation()
-                            + ", you have only one available strategy card to pick. Bot will force pick for you.");
+                    Msg.of("scs.pick.last").with("player", privatePlayer.getRepresentation()),
+                    game);
             int unpickedStrategyCard = 0;
             for (Integer sc : game.getSCList()) {
                 if (sc <= 0) continue; // some older games have a 0 in the list of SCs
@@ -180,14 +187,13 @@ public class PickStrategyCardService {
                 break;
             }
             if (unpickedStrategyCard == 0) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        "Tried to pick your queued strategy card, but they were all already taken.");
+                MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), Msg.of("scs.pick.taken"), game);
                 return false;
             } else {
                 MessageHelper.sendMessageToChannel(
                         privatePlayer.getCorrectChannel(),
-                        privatePlayer.getRepresentation(false, false) + " had queued a strategy card pick.");
+                        Msg.of("scs.pick.queued").with("player", privatePlayer.getRepresentation(false, false)),
+                        game);
                 return PickStrategyCardButtonHandler.scPick(event, game, player, "scPick_" + unpickedStrategyCard);
             }
         }

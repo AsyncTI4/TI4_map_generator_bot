@@ -19,6 +19,9 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.objectives.CustomObjective;
 
@@ -39,7 +42,10 @@ public class ExportToCsvService {
                 ExecutionLockType.READ);
 
         if (output.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No games found matching filter.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(Msg.of("common.exportToCsv.noGamesFoundMatchingFilter"), Lang.of(event, null)));
             return;
         }
 
@@ -64,7 +70,8 @@ public class ExportToCsvService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "The exported data is too large to send, even compressed. Please narrow your filter (e.g. by player count or game type) and try again.");
+                        Texts.getBean()
+                                .build(Msg.of("common.exportToCsv.exportedDataTooLargeSend"), Lang.of(event, null)));
             }
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(event, "Something broke. Ping jazz");

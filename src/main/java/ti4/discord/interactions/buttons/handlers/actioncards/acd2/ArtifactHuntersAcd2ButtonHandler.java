@@ -10,6 +10,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
@@ -27,21 +30,32 @@ class ArtifactHuntersAcd2ButtonHandler {
         if (exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you do not control a planet you can explore for _Artifact Hunters_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.hunterNone").with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", choose 1 planet you control to explore for _Artifact Hunters_.",
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.hunterPlanet").with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(game)),
                     exploreButtons);
         }
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", if the resolved card is a relic fragment, you may use this"
-                        + " button to spend " + RELIC_TG_COST + " trade goods, purge that fragment, and gain 1 relic.",
-                Buttons.green(player.factionButtonChecker() + "artifactHuntersRelic", "Purge Fragment & Gain Relic"));
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.hunterOffer")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("cost", RELIC_TG_COST),
+                                Lang.of(game)),
+                Buttons.green(
+                        player.factionButtonChecker() + "artifactHuntersRelic",
+                        Msg.of("ac.effect.purge.button"),
+                        Lang.of(game)));
     }
 
     @ButtonHandler("artifactHuntersRelic")
@@ -49,14 +63,21 @@ class ArtifactHuntersAcd2ButtonHandler {
         if (player.getTg() < RELIC_TG_COST) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " does not have " + RELIC_TG_COST
-                            + " trade goods to spend for _Artifact Hunters_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.hunterPoor")
+                                            .with("player", player.getRepresentationUnfogged())
+                                            .with("cost", RELIC_TG_COST),
+                                    Lang.of(player.getGame())));
             return;
         }
         if (player.getFragments().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " has no relic fragments to purge for _Artifact Hunters_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.hunterEmpty").with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(player.getGame())));
             return;
         }
 
@@ -64,16 +85,21 @@ class ArtifactHuntersAcd2ButtonHandler {
         for (String fragId : player.getFragments()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "artifactHuntersPurge_" + fragId,
-                    "Purge " + fragmentLabel(fragId),
+                    Msg.of("ac.effect.purgeFragment.button").with("fragment", fragmentLabel(player.getGame(), fragId)),
+                    Lang.of(player.getGame()),
                     fragmentEmoji(fragId)));
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the relic fragment to purge for _Artifact Hunters_ ("
-                        + "this spends " + RELIC_TG_COST + " trade goods).",
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.hunterPick")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("cost", RELIC_TG_COST),
+                                Lang.of(player.getGame())),
                 buttons);
     }
 
@@ -82,8 +108,7 @@ class ArtifactHuntersAcd2ButtonHandler {
         String fragId = buttonID.replace("artifactHuntersPurge_", "");
         if (player.getTg() < RELIC_TG_COST || !player.getFragments().contains(fragId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "Could not resolve _Artifact Hunters_ (missing trade goods or fragment).");
+                    player.getCorrectChannel(), Msg.of("ac.effect.cost").with("card", "_Artifact Hunters_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -95,20 +120,32 @@ class ArtifactHuntersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " spent " + RELIC_TG_COST + " trade goods and purged a "
-                        + fragmentEmoji(fragId) + fragmentLabel(fragId) + " for _Artifact Hunters_.");
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.hunterPaid")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("cost", RELIC_TG_COST)
+                                        .with("emoji", fragmentEmoji(fragId))
+                                        .with("fragment", fragmentLabel(player.getGame(), fragId)),
+                                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", use the button to draw your relic.",
-                Buttons.green(player.factionButtonChecker() + "drawRelic", "Draw Relic"));
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.drawRelic").with("player", player.getRepresentationUnfogged()),
+                                Lang.of(game)),
+                Buttons.green(
+                        player.factionButtonChecker() + "drawRelic",
+                        Msg.of("scs.actions.relic.button"),
+                        Lang.of(game)));
     }
 
-    private static String fragmentLabel(String fragId) {
+    private static String fragmentLabel(Game game, String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> "cultural relic fragment";
-            case "industrial" -> "industrial relic fragment";
-            case "hazardous" -> "hazardous relic fragment";
-            default -> "unknown relic fragment";
+            case "cultural" -> Texts.getBean().build(Msg.of("ac.effect.cultural"), Lang.of(game));
+            case "industrial" -> Texts.getBean().build(Msg.of("ac.effect.industrial"), Lang.of(game));
+            case "hazardous" -> Texts.getBean().build(Msg.of("ac.effect.hazardous"), Lang.of(game));
+            default -> Texts.getBean().build(Msg.of("ac.effect.unknown"), Lang.of(game));
         };
     }
 

@@ -11,9 +11,13 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
+import ti4.service.draft.DraftMessages;
 import ti4.service.emoji.MiltyDraftEmojis;
 import ti4.service.milty.MiltyDraftDisplayService;
 import ti4.service.milty.MiltyDraftManager;
@@ -42,7 +46,7 @@ class MiltyDraftButtonHandlers {
             game.setStoredValue(player.getUserID() + "queuedMiltyPick", "");
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "All players' milty draft queues have been reset.");
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("setup.milty.queue.resetAll"), Lang.of(game)));
     }
 
     @ButtonHandler("restartMiltyQueue")
@@ -52,12 +56,11 @@ class MiltyDraftButtonHandlers {
         MiltyDraftManager manager = game.getMiltyDraftManager();
         List<Button> buttons = manager.getQueueButtons(player, game);
         String msg = getMiltyQueueMessage(game, player);
-        buttons.add(Buttons.gray("restartMiltyQueue", "Restart Queue"));
+        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
         if (buttons.size() == 1) {
-            msg +=
-                    "You can use this button to restart if some mistake was made. Otherwise one of these options should be selected for you when it is your turn to pick a strategy card.";
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.retry"), Lang.of(game));
         } else {
-            msg += "You can use these buttons to queue a pick.";
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.add"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -68,8 +71,8 @@ class MiltyDraftButtonHandlers {
         if (alreadyQueued.isEmpty()) {
             numQueued = 0;
         }
-        StringBuilder msg =
-                new StringBuilder(player.getRepresentationNoPing() + ", your queued picks are as follows:\n");
+        StringBuilder msg = new StringBuilder(player.getRepresentationNoPing()
+                + Texts.getBean().build(Msg.of("setup.milty.queue.title"), Lang.of(game)));
         if (numQueued > 0) {
             int count = 1;
             for (String num : alreadyQueued.split("_")) {
@@ -83,7 +86,7 @@ class MiltyDraftButtonHandlers {
                 String name = switch (category) {
                     case "slice" -> MiltyDraftEmojis.getMiltyDraftEmoji(item).emojiString();
                     case "faction" ->
-                        Mapper.getFaction(item).getFactionName() + " "
+                        DraftMessages.factionName(item, Mapper.getFaction(item).getFactionName(), Lang.of(game)) + " "
                                 + Mapper.getFaction(item).getFactionEmoji();
                     case "order" ->
                         MiltyDraftEmojis.getSpeakerPickEmoji(Integer.parseInt(item))
@@ -96,7 +99,7 @@ class MiltyDraftButtonHandlers {
                 msg.append('\n');
             }
         } else {
-            msg.append("You currently have no queued picks.");
+            msg.append(Texts.getBean().build(Msg.of("setup.milty.queue.empty"), Lang.of(game)));
         }
         return msg.toString();
     }
@@ -108,12 +111,14 @@ class MiltyDraftButtonHandlers {
         Player currentDraftPlayer = manager.getCurrentDraftPlayer(game);
         if (currentDraftPlayer == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No one is currently up to draft, so queueing a pick is not available.");
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("setup.milty.queue.inactive"), Lang.of(game)));
             return;
         }
         if (currentDraftPlayer.equals(player)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You are up to draft and you should just do that instead of queueing.");
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("setup.milty.queue.active"), Lang.of(game)));
             return;
         }
         String remainingID = buttonID.replace("queueMilyPick_", "").replace("_", "fin");
@@ -122,13 +127,11 @@ class MiltyDraftButtonHandlers {
                 game.getStoredValue(player.getUserID() + "queuedMiltyPick") + "_" + remainingID);
         List<Button> buttons = manager.getQueueButtons(player, game);
         String msg = getMiltyQueueMessage(game, player);
-        buttons.add(Buttons.gray("restartMiltyQueue", "Restart Queue"));
+        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
         if (buttons.size() == 1) {
-            msg +=
-                    "You can use this button to restart if some mistake was made. Otherwise one of these options should be selected for you when it is your turn to pick a strategy card.";
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.retry"), Lang.of(game));
         } else {
-            msg +=
-                    "You can use these buttons to queue another option in case all the ones you currently have queued are taken.";
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.more"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -146,11 +149,12 @@ class MiltyDraftButtonHandlers {
         }
 
         List<MessageEmbed> embeds = displayFactions.stream()
-                .flatMap(faction -> faction.fancyEmbeds().stream())
+                .flatMap(faction -> faction.fancyEmbeds(Lang.of(game)).stream())
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " Here's an overview of the factions:",
+                player.getRepresentationUnfogged() + " "
+                        + Texts.getBean().build(Msg.of("setup.milty.queue.factions"), Lang.of(game)),
                 embeds);
         if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
             List<MessageEmbed> teEmbeds = new ArrayList<>();
@@ -160,13 +164,15 @@ class MiltyDraftButtonHandlers {
                     btId = "keleresbt";
                 }
                 if (Mapper.getBreakthrough(btId) != null) {
-                    teEmbeds.addAll(Mapper.getBreakthrough(btId).getRepresentationEmbedsWithLinkedUnit(false));
+                    teEmbeds.addAll(
+                            Mapper.getBreakthrough(btId).getRepresentationEmbedsWithLinkedUnit(false, Lang.of(game)));
                 }
             }
             if (!teEmbeds.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithEmbeds(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged() + ", here is an overview of the faction breakthroughs.",
+                        player.getRepresentationUnfogged()
+                                + Texts.getBean().build(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game)),
                         teEmbeds);
             }
         }
@@ -181,7 +187,9 @@ class MiltyDraftButtonHandlers {
             if (preset != null) {
                 String keleresName =
                         Mapper.getFaction("keleres" + preset.charAt(0)).getFactionTitle();
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Successfully preset " + keleresName);
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Texts.getBean().build(Msg.of("setup.milty.queue.preset"), Lang.of(game)) + " " + keleresName);
                 MiltyService.offerKeleresSetupButtons(game.getMiltyDraftManager(), player);
                 ButtonHelper.deleteMessage(event);
             }

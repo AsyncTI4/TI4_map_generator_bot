@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -33,7 +34,9 @@ public class PrecisionTargetingLLButtonHandler {
         Player target = getOpponent(game, player, tile);
         if (tile == null || target == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No current space combat was found for _Precision Targeting_.");
+                    event.getMessageChannel(),
+                    Msg.of("ac.effect.noSpaceCombat").with("card", "_Precision Targeting_"),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }

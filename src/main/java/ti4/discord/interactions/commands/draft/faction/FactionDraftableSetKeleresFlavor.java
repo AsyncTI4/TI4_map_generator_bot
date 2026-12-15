@@ -4,6 +4,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.FactionDraftable;
 
@@ -25,13 +28,19 @@ class FactionDraftableSetKeleresFlavor extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Factions aren't draftable; you may need `/draft manage add_draftable Faction`.");
+                    Texts.getBean().build(Msg.of("common.game.factionRequired"), Lang.of(getGame())));
             return;
         }
         String flavor = event.getOption(Constants.KELERES_FLAVOR_OPTION).getAsString();
         try {
             draftable.setKeleresFlavor(flavor);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Keleres flavor set to '" + flavor + "''.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.factionDraftableSetKeleresFlavor.keleresFlavorSet")
+                                            .with("flavor", String.valueOf(flavor)),
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

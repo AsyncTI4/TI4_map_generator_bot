@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -72,7 +73,7 @@ class SurveyAcd2ButtonHandler {
         String trait = parts[1];
         if (!player.getPlanetsAllianceMode().contains(planetName)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "You no longer control that planet for _Survey_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.lost").with("card", "_Survey_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -171,7 +172,7 @@ class SurveyAcd2ButtonHandler {
         String cardId = parts[0];
         if (!game.getExploreDiscard(parts[2]).contains(cardId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "That card is no longer in the discard pile for _Survey_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.discardGone").with("card", "_Survey_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
