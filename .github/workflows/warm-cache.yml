@@ -16,9 +16,6 @@ jobs:
   warm-cache:
     name: Warm Maven Cache on Master
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
     steps:
       - uses: actions/checkout@v4
       - name: Set up JDK 26 for x64
@@ -34,11 +31,5 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
-      - name: Warm cache (compile, Spotless check, SpotBugs with FindSecBugs, skip tests)
-        run: mvn --batch-mode --no-transfer-progress verify -P security-scan -DskipTests -Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS
-      - name: Upload SpotBugs SARIF to GitHub Code Scanning
-        if: always() && hashFiles('target/spotbugsSarif.json') != ''
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: target/spotbugsSarif.json
-          category: spotbugs
+      - name: Warm cache (compile, Spotless check, skip tests)
+        run: mvn --batch-mode --no-transfer-progress verify -DskipTests -Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS

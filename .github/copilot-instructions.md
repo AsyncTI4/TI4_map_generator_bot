@@ -15,7 +15,7 @@ This is the **AsyncTI4 Game Management Bot**: a Java/Spring Boot Discord bot for
 - **Image generation**: Custom Java AWT rendering pipeline (`ti4.image.*`)
 - **Data**: Game content (factions, tiles, technologies, etc.) stored as JSON and `.properties` files under `src/main/resources/data/`
 - **Formatting**: Spotless Maven plugin enforces code style (run `mvn spotless:apply` before pushing)
-- **Code analysis**: SpotBugs + sb-contrib (`spotbugs-exclude.xml`); FindSecBugs runs on master only, or locally with `-P security-scan`
+- **Code analysis**: SpotBugs + FindSecBugs (`spotbugs-exclude.xml`)
 - **AWS**: S3 used for image/data uploads (via `scripts/`)
 
 ---

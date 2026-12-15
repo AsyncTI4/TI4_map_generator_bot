@@ -251,6 +251,11 @@
           <jvmArgs>-Xmx2048m</jvmArgs>
           <plugins>
             <plugin>
+              <groupId>com.h3xstream.findsecbugs</groupId>
+              <artifactId>findsecbugs-plugin</artifactId>
+              <version>${findsecbugs.version}</version>
+            </plugin>
+            <plugin>
               <groupId>com.mebigfatguy.sb-contrib</groupId>
               <artifactId>sb-contrib</artifactId>
               <version>${sb-contrib.version}</version>
@@ -280,28 +285,6 @@
             <artifactId>spotless-maven-plugin</artifactId>
             <configuration>
               <ratchetFrom>origin/master</ratchetFrom>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-
-    <!-- FindSecBugs adds over a third to the SpotBugs run, so only the master build turns it on -->
-    <profile>
-      <id>security-scan</id>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>com.github.spotbugs</groupId>
-            <artifactId>spotbugs-maven-plugin</artifactId>
-            <configuration>
-              <plugins combine.children="append">
-                <plugin>
-                  <groupId>com.h3xstream.findsecbugs</groupId>
-                  <artifactId>findsecbugs-plugin</artifactId>
-                  <version>${findsecbugs.version}</version>
-                </plugin>
-              </plugins>
             </configuration>
           </plugin>
         </plugins>
