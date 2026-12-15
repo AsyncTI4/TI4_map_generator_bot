@@ -50,6 +50,8 @@ ti4.helpers.ButtonHelperCommanders 25
 ti4.helpers.ButtonHelperTwilightsFall 18
 # ti4.helpers.ButtonHelperTwilightsFallActionCards: the Twilight's Fall action card texts migrated; what is left is a developer error, a stored objective name and unit type labels.
 ti4.helpers.ButtonHelperTwilightsFallActionCards 5
+# ti4.service.planet.AddPlanetService: official planet-gain texts migrated; what is left is homebrew (Blue Reverie, Discordant Stars, Theodisi, Absol, Total War, Dangerous Wilds), stored names and developer logs.
+ti4.service.planet.AddPlanetService 19
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
