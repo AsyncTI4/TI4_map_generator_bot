@@ -145,9 +145,6 @@ public final class Buttons {
     @Deprecated
     public static final Button POST_NOTEPAD = blue("notepadPost", "Post Notes");
 
-    @Deprecated
-    public static final Button REFRESH_INFO = green("refreshInfoButtons", "Other Info");
-
     private static final Button REFRESH_AC_INFO = green("refreshACInfo", "Action Card Info", CardEmojis.ActionCard);
     private static final Button REFRESH_AC_INFO_TF =
             green("refreshACInfo", "Action Card Info", CardEmojis.TF_Action_Card);
@@ -155,6 +152,7 @@ public final class Buttons {
     private static final Button REFRESH_SO_INFO =
             green("refreshSOInfo", "Secret Objectives Info", CardEmojis.SecretObjective);
     private static final Button REFRESH_ABILITY_INFO = green("refreshAbilityInfo", "Ability Info");
+    public static final Button REFRESH_MONUMENT_INFO = green("refreshMonumentInfo", "Monument Info");
     private static final Button REFRESH_BREAKTHROUGH_INFO =
             green(Constants.REFRESH_BREAKTHROUGH_INFO, "Breakthrough Info");
     public static final Button REFRESH_RELIC_INFO =

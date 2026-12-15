@@ -101,11 +101,11 @@ public class ArvaxiBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
-    public static MessageEmbed mobilizationEngineEmbed(Game game) {
+    public static MessageEmbed mobilizationEngineStatusEmbed(Game game) {
         EmbedBuilder eb = new EmbedBuilder();
         eb.setTitle(FactionEmojis.arvaxi + " Mobilization Engine");
-        eb.setDescription("**Boon:** " + BOON_TEXT + "\n**Curse:** " + CURSE_TEXT + "\n\n"
-                + attachedTo(game).map(where -> "Attached to " + where + ".").orElse("Not attached."));
+        eb.setDescription(
+                attachedTo(game).map(where -> "Attached to " + where + ".").orElse("Not attached."));
         return eb.build();
     }
 

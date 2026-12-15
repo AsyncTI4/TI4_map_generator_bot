@@ -1,5 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.info;
 
+import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -7,17 +8,29 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.message.MessageHelper;
+import ti4.service.game.MonumentsService;
 
 @UtilityClass
 class RefreshInfoButtonHandler {
 
     @ButtonHandler(value = "refreshInfoButtons", save = false)
-    public static void sendRefreshInfoButtons(ButtonInteractionEvent event, Game game) {
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), null, getRefreshInfoButtons(game));
+    public static void sendRefreshInfoButtons(ButtonInteractionEvent event, Game game, Player player) {
+        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), null, getRefreshInfoButtons(game, player));
     }
 
-    private static List<Button> getRefreshInfoButtons(Game game) {
+    private static List<Button> getRefreshInfoButtons(Game game, Player player) {
+        List<Button> buttons = new ArrayList<>(getBaseRefreshInfoButtons(game));
+        if (player == null) return buttons;
+        if (game.isMonumentsMode() && MonumentsService.hasMonument(player)) {
+            int factionDisplay = buttons.indexOf(Buttons.FACTION_EMBED);
+            buttons.add(factionDisplay < 0 ? buttons.size() : factionDisplay, Buttons.REFRESH_MONUMENT_INFO);
+        }
+        return buttons;
+    }
+
+    private static List<Button> getBaseRefreshInfoButtons(Game game) {
         if (game == null) return Buttons.REFRESH_INFO_BUTTONS;
         if (game.isTwilightsFallMode()) return Buttons.REFRESH_INFO_BUTTONS_TF;
         if (game.isThundersEdge()) return Buttons.REFRESH_INFO_BUTTONS_TE;

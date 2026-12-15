@@ -14,7 +14,6 @@ import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
-import ti4.service.franken.FrankenAlternateTextService;
 
 @UtilityClass
 public class TechInfoService {
@@ -41,29 +40,23 @@ public class TechInfoService {
     }
 
     private static List<MessageEmbed> getTechMessageEmbeds(Player player, SupportedLanguage language) {
-        List<MessageEmbed> messageEmbeds = new ArrayList<>();
-        for (TechnologyModel techModel : player.getTechs().stream()
-                .map(Mapper::getTech)
-                .sorted(TechnologyModel.sortByTechRequirements)
-                .toList()) {
-            MessageEmbed representationEmbed =
-                    FrankenAlternateTextService.getTechnologyEmbed(player.getGame(), techModel, false, false, language);
-            messageEmbeds.add(representationEmbed);
-        }
-        return messageEmbeds;
+        return ComponentCards.techs(sortedByRequirements(player.getTechs()), cardsInfoView(player, language));
     }
 
     private static List<MessageEmbed> getFactionTechMessageEmbeds(Player player, SupportedLanguage language) {
-        List<MessageEmbed> messageEmbeds = new ArrayList<>();
-        List<String> notResearchedFactionTechs = player.getNotResearchedFactionTechs();
-        for (TechnologyModel techModel : notResearchedFactionTechs.stream()
+        return ComponentCards.techs(
+                sortedByRequirements(player.getNotResearchedFactionTechs()), cardsInfoView(player, language));
+    }
+
+    private static ComponentCards.View cardsInfoView(Player player, SupportedLanguage language) {
+        return new ComponentCards.View(player.getGame(), player, language, false);
+    }
+
+    private static List<String> sortedByRequirements(List<String> techIds) {
+        return techIds.stream()
                 .map(Mapper::getTech)
                 .sorted(TechnologyModel.sortByTechRequirements)
-                .toList()) {
-            MessageEmbed representationEmbed =
-                    FrankenAlternateTextService.getTechnologyEmbed(player.getGame(), techModel, false, true, language);
-            messageEmbeds.add(representationEmbed);
-        }
-        return messageEmbeds;
+                .map(TechnologyModel::getAlias)
+                .toList();
     }
 }

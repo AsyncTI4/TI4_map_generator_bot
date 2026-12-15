@@ -229,7 +229,17 @@ public class FrankenAlternateTextService {
 
     public static MessageEmbed getPromissoryNoteEmbed(
             Game game, PromissoryNoteModel model, boolean justShowName, boolean includeID, boolean includeHelpfulText) {
-        MessageEmbed embed = model.getRepresentationEmbed(justShowName, includeID, includeHelpfulText);
+        return getPromissoryNoteEmbed(game, model, justShowName, includeID, includeHelpfulText, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getPromissoryNoteEmbed(
+            Game game,
+            PromissoryNoteModel model,
+            boolean justShowName,
+            boolean includeID,
+            boolean includeHelpfulText,
+            SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(justShowName, includeID, includeHelpfulText, language);
         if (justShowName || !hasAlternateText(game, DraftCategory.PN, model.getAlias())) {
             return embed;
         }

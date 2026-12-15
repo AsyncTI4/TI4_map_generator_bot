@@ -47,6 +47,7 @@ import ti4.service.breakthrough.VoidTetherService;
 import ti4.service.emoji.DiceEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
+import ti4.service.info.ComponentCards;
 import ti4.service.map.FractureService;
 
 public final class BreakthroughCommandHelper {
@@ -128,9 +129,8 @@ public final class BreakthroughCommandHelper {
     public static void sendBreakthroughInfo(Game game, Player player) {
         SupportedLanguage language = Lang.of(player);
         withAllBreakthroughs(player, bts -> {
-            List<MessageEmbed> embeds = bts.stream()
-                    .map(bt -> bt.getRepresentationEmbed(false, language))
-                    .toList();
+            List<MessageEmbed> embeds =
+                    ComponentCards.breakthroughs(bts, new ComponentCards.View(game, player, language, false));
             MessageHelper.sendMessageEmbedsToCardsInfoThread(player, "", embeds);
         });
     }
@@ -140,9 +140,8 @@ public final class BreakthroughCommandHelper {
         if (target == null) target = player;
         SupportedLanguage language = Lang.of(player);
         withAllBreakthroughs(target, bts -> {
-            List<MessageEmbed> embeds = bts.stream()
-                    .map(bt -> bt.getRepresentationEmbed(false, language))
-                    .toList();
+            List<MessageEmbed> embeds =
+                    ComponentCards.breakthroughs(bts, new ComponentCards.View(game, player, language, false));
             String headerText = player.getRepresentation() + CommandHelper.getHeaderText(event);
             MessageHelper.sendMessageEmbedsToCardsInfoThread(player, headerText, embeds);
         });

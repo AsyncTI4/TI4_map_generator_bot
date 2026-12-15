@@ -147,10 +147,7 @@ public class LeaderInfoService {
     }
 
     private static List<MessageEmbed> getPlayersLeaderEmbeds(Player player, SupportedLanguage language) {
-        List<MessageEmbed> embeds = new ArrayList<>();
-        for (Leader leader : player.getLeaders()) {
-            embeds.add(leader.getLeaderEmbed(player.getGame(), language));
-        }
-        return embeds;
+        return ComponentCards.leaders(
+                player.getLeaders(), new ComponentCards.View(player.getGame(), player, language, false));
     }
 }
