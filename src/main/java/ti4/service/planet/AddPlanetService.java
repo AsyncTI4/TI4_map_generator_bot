@@ -44,6 +44,8 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
@@ -215,9 +217,15 @@ public class AddPlanetService {
                 if (game.isFowMode()) {
                     channel = player.getPrivateChannel();
                 }
-                MessageHelper.sendMessageToChannel(channel, "# " + player.getRepresentation() + " scored Custodians!");
-                String message2 = player.getRepresentationUnfogged()
-                        + ", choose the planets you wish to exhaust to spend " + MiscEmojis.Influence_6 + ".";
+                MessageHelper.sendMessageToChannel(
+                        channel,
+                        Msg.of("common.addPlanet.custodians.scored")
+                                .with("player", player.getRepresentation())
+                                .build(game));
+                String message2 = Msg.of("common.addPlanet.custodians.spend")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("influence", Arg.emoji(MiscEmojis.Influence_6))
+                        .build(game);
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
                 Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
                 buttons.add(doneExhausting);
@@ -259,8 +267,10 @@ public class AddPlanetService {
                         player_.exhaustPlanet(planet);
                         MessageHelper.sendMessageToChannel(
                                 player_.getCorrectChannel(),
-                                player_.getRepresentation() + " Your " + Helper.getPlanetRepresentation(planet, game)
-                                        + " was auto exhausted due to your **Psychoarchaeology** technology to gain 1tg.");
+                                Msg.of("common.addPlanet.psychoarchaeology")
+                                        .with("player", player_.getRepresentation())
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .build(game));
                         player_.gainTG(1, true);
                         ButtonHelperAgents.resolveArtunoCheck(player_, 1);
                     }
@@ -274,9 +284,10 @@ public class AddPlanetService {
                             int shardID = game.revealedIndex(CustomObjective.IXTHIAN_REX_POINT);
                             game.unscorePublicObjective(player_.getUserID(), shardID);
                             game.scorePublicObjective(player.getUserID(), shardID);
-                            String msg2 = player_.getRepresentation() + " lost Mecatol Rex and lost a victory point. "
-                                    + player.getRepresentation()
-                                    + " gained Mecatol Rex and a victory point.";
+                            String msg2 = Msg.of("common.addPlanet.mecatol.transferred")
+                                    .with("loser", player_.getRepresentation())
+                                    .with("gainer", player.getRepresentation())
+                                    .build(game);
                             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
                             Helper.checkEndGame(game, player);
                         }
@@ -286,10 +297,10 @@ public class AddPlanetService {
                                 && player.isRealPlayer()
                                 && ButtonHelper.isPlanetLegendaryOrHome(planet, game, true, player_)
                                 && !doubleCheck) {
-                            String msg2 = player_.getRepresentation()
-                                    + " lost _Shard of the Throne_ and lost a victory point. "
-                                    + player.getRepresentation()
-                                    + " gained _Shard of the Throne_ and a victory point.";
+                            String msg2 = Msg.of("common.addPlanet.shard.transferred")
+                                    .with("loser", player_.getRepresentation())
+                                    .with("gainer", player.getRepresentation())
+                                    .build(game);
                             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
                             player_.removeRelic(relic);
                             player.addRelic(relic);
@@ -344,17 +355,21 @@ public class AddPlanetService {
                                 buttons);
                     }
                     if (Mapper.getPlanet(planet) != null) {
-                        String msg = player_.getRepresentation()
-                                + " lost control of "
-                                + Mapper.getPlanet(planet).getName()
-                                + (player_.isNeutral() ? "" : " (and could perhaps resolve some applicable ability)")
-                                + ".";
+                        String msg = Msg.of("common.addPlanet.lostControl")
+                                .with("player", player_.getRepresentation())
+                                .with("planet", Mapper.getPlanet(planet).getName())
+                                .with("neutral", player_.isNeutral() ? "yes" : "no")
+                                .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                         if (game.isFowMode() && player_.isRealPlayer()) {
                             MessageHelper.sendMessageToChannel(
                                     player_.getPrivateChannel(),
-                                    player_.getRepresentationUnfogged() + ", you lost control of "
-                                            + Mapper.getPlanet(planet).getName() + ".");
+                                    Msg.of("common.addPlanet.lostControlYou")
+                                            .with("player", player_.getRepresentationUnfogged())
+                                            .with(
+                                                    "planet",
+                                                    Mapper.getPlanet(planet).getName())
+                                            .build(game));
                         }
                         if (player_.isRealPlayer()
                                 && player_.getNumberOfRealPlanetsAllianceMode() == 0
@@ -364,9 +379,12 @@ public class AddPlanetService {
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(Buttons.red(
                                     "eliminatePlayer_" + player_.getFaction(),
-                                    "Eliminate " + player_.getFlexibleDisplayName()));
-                            msg = player_.getRepresentation()
-                                    + ", the game believes that you ought to be eliminated. Press the button if this is accurate (anyone can press the button).";
+                                    Msg.of("common.addPlanet.eliminate.button")
+                                            .with("player", player_.getFlexibleDisplayName()),
+                                    Lang.of(game)));
+                            msg = Msg.of("common.addPlanet.eliminate.prompt")
+                                    .with("player", player_.getRepresentation())
+                                    .build(game);
                             MessageHelper.sendMessageToChannel(player_.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -388,10 +406,10 @@ public class AddPlanetService {
                 && !doubleCheck
                 && !setup
                 && !unitHolder.isSpaceStation(game)) {
-            String msg10 = player.getRepresentationUnfogged()
-                    + " you may have an opportunity to use _Dacxive Animators_ on "
-                    + Helper.getPlanetRepresentation(planet, game)
-                    + ". Click to confirm a combat occurred and to add 1 infantry or delete these buttons.";
+            String msg10 = Msg.of("common.addPlanet.dacxive")
+                    .with("player", player.getRepresentationUnfogged())
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), msg10, ButtonHelper.getDacxiveButtons(planet, player));
         }
@@ -509,9 +527,13 @@ public class AddPlanetService {
         if (unitHolder.getTokenList().contains("token_relictoken.png") && player.isRealPlayer()) {
             unitHolder.removeToken("token_relictoken.png");
             if (!alreadyOwned) {
-                Button draw = Buttons.green(player.factionButtonChecker() + "drawRelic", "Draw A Relic");
-                String message = player.getRepresentation()
-                        + " has gained control of a planet which allows them to draw a relic!\nUse the button __after__ you have resolved __all__ ground combats.";
+                Button draw = Buttons.green(
+                        player.factionButtonChecker() + "drawRelic",
+                        Msg.of("common.addPlanet.relic.button"),
+                        Lang.of(game));
+                String message = Msg.of("common.addPlanet.relic.gained")
+                        .with("player", player.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), message, draw);
             }
         }
@@ -533,8 +555,10 @@ public class AddPlanetService {
             if (alreadyOwned && "mirage".equalsIgnoreCase(planet)) {
                 List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
                 if (buttons != null && !buttons.isEmpty()) {
-                    String message = player.getFactionEmoji() + ", click button to explore "
-                            + Helper.getPlanetRepresentation(planet, game) + ".";
+                    String message = Msg.of("common.addPlanet.explore.naaz")
+                            .with("emoji", player.getFactionEmoji())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 }
             }
@@ -557,9 +581,11 @@ public class AddPlanetService {
             String fac = player.getFactionEmoji();
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    fac
-                            + " gained 1 trade good from **Scavenge** (" + player.getTg() + "->" + (player.getTg() + 1)
-                            + "). Reminder that you do not legally have this trade good prior to exploring, and that this was mandatory.");
+                    Msg.of("common.addPlanet.scavenge")
+                            .with("emoji", fac)
+                            .with("before", String.valueOf(player.getTg()))
+                            .with("after", String.valueOf(player.getTg() + 1))
+                            .build(game));
             player.setTg(player.getTg() + 1);
             ButtonHelperAbilities.pillageCheck(player, game);
             ButtonHelperAgents.resolveArtunoCheck(player, 1);
@@ -724,9 +750,11 @@ public class AddPlanetService {
             String fac = player.getFactionEmoji();
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    fac + " gained 1 trade good from _Minister of Exploration_ (" + player.getTg() + "->"
-                            + (player.getTg() + 1)
-                            + ").");
+                    Msg.of("common.addPlanet.ministerExploration")
+                            .with("emoji", fac)
+                            .with("before", String.valueOf(player.getTg()))
+                            .with("after", String.valueOf(player.getTg() + 1))
+                            .build(game));
             player.setTg(player.getTg() + 1);
             ButtonHelperAbilities.pillageCheck(player, game);
             ButtonHelperAgents.resolveArtunoCheck(player, 1);
@@ -740,8 +768,10 @@ public class AddPlanetService {
                 && player.isRealPlayer()) {
             List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
             if (buttons != null && !buttons.isEmpty()) {
-                String message = player.getFactionEmoji() + " Click button to explore "
-                        + Helper.getPlanetRepresentation(planet, game) + ".";
+                String message = Msg.of("common.addPlanet.explore.prompt")
+                        .with("emoji", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
         }
@@ -769,21 +799,28 @@ public class AddPlanetService {
             List<Button> saarButton = new ArrayList<>();
             saarButton.add(Buttons.green(
                     "saarMechRes_" + planet,
-                    "Pay 1 Trade Good for a Mech on " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("common.addPlanet.saarMech.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)),
+                    Lang.of(game)));
             saarButton.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " you may pay 1 trade good to place 1 Scavenger mech here. Do not do this prior to exploring. It is an \"after\", while exploring is a \"when\".",
+                    Msg.of("common.addPlanet.saarMech.prompt")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game),
                     saarButton);
         }
         if (player.hasTech("ie") && unitHolder.getResources() > 0 && !setup) {
-            String message = player.getRepresentation()
-                    + " Click the button to resolve an _Integrated Economy_ build on "
-                    + Helper.getPlanetRepresentation(planet, game) + ".";
+            String message = Msg.of("common.addPlanet.integratedEconomy.prompt")
+                    .with("player", player.getRepresentation())
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.blue(
-                    "integratedBuild_" + planet, "Integrated on " + Helper.getPlanetRepresentation(planet, game)));
+                    "integratedBuild_" + planet,
+                    Msg.of("common.addPlanet.integratedEconomy.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)),
+                    Lang.of(game)));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
@@ -812,12 +849,17 @@ public class AddPlanetService {
             String message;
             if (id != null) {
                 game.scorePublicObjective(player.getUserID(), id);
-                message = player.getRepresentation() + " scored '" + marrow + "'";
+                message = Msg.of("common.addPlanet.objective.scored")
+                        .with("player", player.getRepresentation())
+                        .with("objective", marrow)
+                        .build(game);
             } else {
                 id = game.addCustomPO(marrow, 1);
                 game.scorePublicObjective(player.getUserID(), id);
-                message = "Custom public objective \"_" + marrow + "_\" has been added.\n" + player.getRepresentation()
-                        + " scored \"_" + marrow + "_\".";
+                message = Msg.of("common.addPlanet.objective.addedAndScored")
+                        .with("player", player.getRepresentation())
+                        .with("objective", marrow)
+                        .build(game);
             }
             for (Player p : game.getRealPlayers()) {
                 if (p.is(player)) continue;
