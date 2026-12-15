@@ -9,6 +9,9 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.service.emoji.TI4Emoji;
 import tools.jackson.databind.JsonNode;
 
@@ -18,6 +21,21 @@ public abstract class SettingInterface {
     static final Emoji emojiUp = Emoji.fromUnicode("📈"); // Other up options: [⬆️,⏫,☝️,🔺]
     static final Emoji emojiDown = Emoji.fromUnicode("📉"); // Other down options: []
     static final Emoji emojiToggle = Emoji.fromUnicode("🔁");
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    protected SupportedLanguage displayLanguage = SupportedLanguage.EN;
+
+    protected String display(Msg message) {
+        return Texts.getBean().build(message, displayLanguage);
+    }
+
+    public String summaryLabel() {
+        return displayLanguage.isEnglish() ? id : name;
+    }
+
+    protected String control(String key) {
+        return display(Msg.of(key).with("setting", name));
+    }
 
     protected String id;
     protected String name;
@@ -61,7 +79,7 @@ public abstract class SettingInterface {
 
     // `  id`: shortval
     public String shortSummary(int pad) {
-        return "`" + Helper.leftpad(id, pad) + "`: " + shortValue();
+        return "`" + Helper.leftpad(summaryLabel(), pad) + "`: " + shortValue();
     }
 
     // `               name`: shortval

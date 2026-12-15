@@ -38,6 +38,25 @@ class ModernGameInfoServiceTest extends BaseTi4Test {
                 .getValue();
     }
 
+    @Test
+    void russianSummaryRespectsHiddenMapAndPlayerVisibility() {
+        Game game = new Game();
+        game.setName("summary-ru");
+        game.setAllianceMode(true);
+        game.setLanguage("ru");
+        assertThat(fieldValue(GameSummaryService.contentEmbed(game), "Сценарии"))
+                .contains("Альянсы");
+        game.setFowMode(true);
+        List<MessageEmbed> embeds = ModernGameInfoService.buildEmbeds(game, true, false);
+        assertThat(fieldValue(embeds.getFirst(), "Карта")).contains("скрыта").doesNotContain("/map");
+        assertThat(fieldValue(embeds.getFirst(), "Закрытая игра")).isEqualTo("Да");
+        assertThat(embeds)
+                .extracting(MessageEmbed::getTitle)
+                .contains("Состав игры", "Ход игры", "Колоды")
+                .doesNotContain("Игроки");
+        assertThat(titled(embeds, "Колоды").getDescription()).contains("настройки колод");
+    }
+
     // A game before setup has no decks; the report must still build.
     @Test
     void bareGameBuildsEveryEmbed() {

@@ -109,14 +109,14 @@ public class IxthianArtifactService {
                 .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
                 .with("legacy", game.isTwilightsFallMode() ? "yes" : "no")
                 .with("icons", Arg.raw(icons));
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     private String watchPartyMessage(Game game, Die result, boolean heartUsed) {
         Msg msg = Msg.of("agenda.ixthian.watchParty")
                 .with("game", Arg.raw(game.getName()))
                 .with("result", Arg.raw(resultMessage(game, result, heartUsed, SupportedLanguage.EN)));
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private int getIxthianThreshold(Game game) {
@@ -189,8 +189,7 @@ public class IxthianArtifactService {
                 } else {
                     MessageHelper.sendMessageToChannelWithButton(
                             p.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("agenda.ixthian.getTechnologies"), Lang.forCorrectChannel(p), game),
+                            Texts.getBean().build(Msg.of("agenda.ixthian.getTechnologies"), Lang.forCorrectChannel(p)),
                             Buttons.GET_A_TECH);
                 }
             }
@@ -202,7 +201,7 @@ public class IxthianArtifactService {
         }
         MessageHelper.sendMessageToChannelWithButton(
                 game.getMainGameChannel(),
-                Texts.getBean().render(Msg.of("agenda.ixthian.getTechnologies"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("agenda.ixthian.getTechnologies"), Lang.of(game)),
                 Buttons.GET_A_TECH);
     }
 

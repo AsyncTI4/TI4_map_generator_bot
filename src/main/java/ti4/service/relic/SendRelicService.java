@@ -33,6 +33,15 @@ public class SendRelicService {
             Player player2,
             String relicID,
             boolean resolveGainEffects) {
+        if (java.util.Set.of(
+                        "beans_research_grant",
+                        "beans_temporal_distortion",
+                        "beans_buried_supercomputer",
+                        "beans_anomalous_energy")
+                .contains(relicID)) {
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.beans.cannotTrade"), game);
+            return;
+        }
         boolean exhausted = player1.getExhaustedRelics().contains(relicID);
         if ("thetriad".equals(relicID)) {
             exhausted = player1.getExhaustedPlanets().contains("triad");
@@ -61,8 +70,7 @@ public class SendRelicService {
 
         if (player1.hasRelic(relicID) || !player2.hasRelic(relicID)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("explore.relic.send.checkRelics"), Lang.of(event, game), game));
+                    event, Texts.getBean().build(Msg.of("explore.relic.send.checkRelics"), Lang.of(event, game)));
             return;
         }
 

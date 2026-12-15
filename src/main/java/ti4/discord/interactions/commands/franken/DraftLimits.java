@@ -9,6 +9,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class DraftLimits extends GameStateSubcommand {
@@ -61,6 +64,12 @@ class DraftLimits extends GameStateSubcommand {
         game.setStoredValue(storageKey, String.valueOf(value));
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "Successfully set a " + limitName + " of " + value + ".");
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .build(
+                                Msg.of("setup.draftLimits.successfullySet")
+                                        .with("limitName", String.valueOf(limitName))
+                                        .with("value", String.valueOf(value)),
+                                Lang.of(game)));
     }
 }

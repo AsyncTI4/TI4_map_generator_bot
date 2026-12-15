@@ -11,6 +11,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.DeckModel;
@@ -37,10 +40,11 @@ public class EdictPhaseHandler {
         List<MessageEmbed> embeds = new ArrayList<>();
         Player tyrant = game.getTyrant();
         if (tyrant == null) {
-            Button proceedToStrategyPhase = Buttons.green("proceed_to_strategy", "Proceed to Strategy Phase");
+            Button proceedToStrategyPhase =
+                    Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    "There is no Tyrant, and so there can be no Edict Phase.",
+                    Texts.getBean().build(Msg.of("agenda.edict.noTyrant"), Lang.of(game)),
                     proceedToStrategyPhase);
             return;
         }
@@ -49,10 +53,10 @@ public class EdictPhaseHandler {
             AgendaModel edict = Mapper.getAgenda(edicts.get(x));
             buttons.add(
                     Buttons.green(tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x), edict.getName()));
-            embeds.add(edict.getRepresentationEmbed());
+            embeds.add(edict.getRepresentationEmbed(Lang.of(game)));
         }
-        String msg = tyrant.getRepresentation()
-                + " as Tyrant, you should now choose which of the 3 edicts you wish to resolve.";
+        String msg = Texts.getBean()
+                .build(Msg.of("agenda.edict.choose").with("player", tyrant.getRepresentation()), Lang.of(game));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(tyrant.getCorrectChannel(), msg, embeds, buttons);
         ButtonHelper.deleteMessage(event);
     }

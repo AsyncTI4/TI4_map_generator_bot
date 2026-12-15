@@ -4,6 +4,9 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsPipeline;
@@ -15,7 +18,10 @@ public class GameStatisticsService {
         String statisticToShow = event.getOption(Constants.GAME_STATISTIC, null, OptionMapping::getAsString);
         GameStatTypes statType = GameStatTypes.fromString(statisticToShow);
         if (statType == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not determine stat type.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(Msg.of("common.gameStatistics.couldNotDetermineStatType"), Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> getGameStatistics(event, statType));
@@ -47,7 +53,14 @@ public class GameStatisticsService {
                 case SECRET_OBJECTIVE_WIN_CHANCE ->
                     SecretObjectiveWinChanceStatisticsService.showSecretObjectiveWinChance(event);
                 case ENDING_ROUND_PHASE -> EndingRoundPhaseStatisticsService.showEndingRoundPhaseStatistics(event);
-                default -> MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown Statistic: " + statType);
+                default ->
+                    MessageHelper.sendMessageToChannel(
+                            event.getChannel(),
+                            Texts.getBean()
+                                    .build(
+                                            Msg.of("common.gameStatistics.unknownStatistic")
+                                                    .with("statType", String.valueOf(statType)),
+                                            Lang.of(event, null)));
             }
         } catch (Exception e) {
             BotLogger.error("Failed to process statistic: " + statType, e);

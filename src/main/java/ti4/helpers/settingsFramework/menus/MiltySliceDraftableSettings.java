@@ -14,6 +14,9 @@ import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.IntegerRangeSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.service.emoji.MiscEmojis;
@@ -39,14 +42,19 @@ public class MiltySliceDraftableSettings extends SettingsMenu {
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
     MiltySliceDraftableSettings(JsonNode json, SettingsMenu parent) {
-        super(MENU_ID, "Draft settings", "Advanced settings to fine-tune how rich the galaxy will be", parent);
+        super(
+                MENU_ID,
+                Msg.of("setup.menu.quality.title"),
+                Msg.of("setup.menu.quality.description"),
+                parent,
+                parent.menuLanguage);
 
         // Initialize Settings to default values
-        minimumRes = new IntegerSetting("MinRes", "Min Optimal Res", 2, 0, 4, 1);
-        minimumInf = new IntegerSetting("MinInf", "Min Optimal Inf", 3, 0, 5, 1);
-        totalValue = new IntegerRangeSetting("TotVal", "Total Optimal Value", 9, 0, 11, 13, 9, 20, 1);
-        extraWorms = new BooleanSetting("ExtraWH", "More Wormholes", true);
-        numLegends = new IntegerRangeSetting("Legends", "Legendary Count", 1, 0, 2, 2, 0, 20, 1);
+        minimumRes = new IntegerSetting("MinRes", draftText("setup.setting.MinRes"), 2, 0, 4, 1);
+        minimumInf = new IntegerSetting("MinInf", draftText("setup.setting.MinInf"), 3, 0, 5, 1);
+        totalValue = new IntegerRangeSetting("TotVal", draftText("setup.setting.TotVal"), 9, 0, 11, 13, 9, 20, 1);
+        extraWorms = new BooleanSetting("ExtraWH", draftText("setup.setting.ExtraWH"), true);
+        numLegends = new IntegerRangeSetting("Legends", draftText("setup.setting.Legends"), 1, 0, 2, 2, 0, 20, 1);
 
         // Emojis
         minimumRes.setEmoji(MiscEmojis.resources);
@@ -92,11 +100,14 @@ public class MiltySliceDraftableSettings extends SettingsMenu {
         String idPrefix = menuAction + "_" + navId() + "_";
         List<Button> ls = new ArrayList<>(super.specialButtons());
         if (draftPlayerCount() <= SCPT_2025_FINALS_SLICE_COUNT) {
-            ls.add(Buttons.gray(idPrefix + "scpt2025finals", "SCPT 2025 Finals", "<:scpt:1289722139750039634>"));
+            ls.add(Buttons.gray(
+                    idPrefix + "scpt2025finals",
+                    draftText("setup.draft.finals.button"),
+                    "<:scpt:1289722139750039634>"));
         }
         if (parent instanceof SliceDraftableSettings sds && sds.getPresetSlices() == null) {
-            ls.add(Buttons.red(idPrefix + "richPreset", "Rich galaxy", MiscEmojis.tg));
-            ls.add(Buttons.red(idPrefix + "poorPreset", "Poor galaxy", MiscEmojis.comm));
+            ls.add(Buttons.red(idPrefix + "richPreset", draftText("setup.draft.rich.button"), MiscEmojis.tg));
+            ls.add(Buttons.red(idPrefix + "poorPreset", draftText("setup.draft.poor.button"), MiscEmojis.comm));
         }
         return ls;
     }
@@ -214,6 +225,6 @@ public class MiltySliceDraftableSettings extends SettingsMenu {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "The number of blue tiles per player in the map template changed, your slice settings have been reset to accomodate the change.");
+                Texts.getBean().build(Msg.of("common.gameSettings.numberBlueTilesPerPlayer"), Lang.of(event, null)));
     }
 }

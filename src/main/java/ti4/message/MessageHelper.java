@@ -66,6 +66,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.service.actioncard.SabotageService;
@@ -102,55 +103,55 @@ public class MessageHelper {
     }
 
     public static void sendMessageToChannel(MessageChannel channel, Msg message, @Nullable Game game) {
-        sendMessageToChannel(channel, renderForGame(message, game));
+        sendMessageToChannel(channel, buildForGame(message, game));
     }
 
     public static void sendMessageToChannel(
             MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannel(channel, renderForGame(message, game), buttons);
+        sendMessageToChannel(channel, buildForGame(message, game), buttons);
     }
 
     public static void sendMessageToChannelWithButtons(
             MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtons(channel, renderForGame(message, game), buttons);
+        sendMessageToChannelWithButtons(channel, buildForGame(message, game), buttons);
     }
 
     public static void sendMessageToChannel(
             MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game) {
-        sendMessageToChannel(channel, render(message, lang, game));
+        sendMessageToChannel(channel, build(message, lang));
     }
 
     public static void sendMessageToChannelWithButtons(
             MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtons(channel, render(message, lang, game), buttons);
+        sendMessageToChannelWithButtons(channel, build(message, lang), buttons);
     }
 
     public static void sendMessageToChannelWithButtonsAndNoUndo(
             MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtonsAndNoUndo(channel, render(message, lang, game), buttons);
+        sendMessageToChannelWithButtonsAndNoUndo(channel, build(message, lang), buttons);
     }
 
     public static void sendTurnButtonsToChannel(
             MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendTurnButtonsToChannel(channel, render(message, lang, game), buttons);
+        sendTurnButtonsToChannel(channel, build(message, lang), buttons);
     }
 
     public static void sendMessageToCorrectChannel(Player player, Msg message) {
-        sendMessageToChannel(player.getCorrectChannel(), renderForCorrectChannel(message, player));
+        sendMessageToChannel(player.getCorrectChannel(), buildForCorrectChannel(message, player));
     }
 
     public static void sendMessageToCorrectChannelWithButtons(Player player, Msg message, List<Button> buttons) {
-        sendMessageToChannelWithButtons(player.getCorrectChannel(), renderForCorrectChannel(message, player), buttons);
+        sendMessageToChannelWithButtons(player.getCorrectChannel(), buildForCorrectChannel(message, player), buttons);
     }
 
     public static void sendMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendMessageToEventChannel(event, renderForGame(message, game));
+        sendMessageToEventChannel(event, buildForGame(message, game));
     }
 
     public static void sendEphemeralMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendEphemeralMessageToEventChannel(event, render(message, ephemeralLanguage(event, game), game));
+        sendEphemeralMessageToEventChannel(event, build(message, ephemeralLanguage(event, game)));
     }
 
     static SupportedLanguage ephemeralLanguage(GenericInteractionCreateEvent event, @Nullable Game game) {
@@ -161,27 +162,27 @@ public class MessageHelper {
     }
 
     public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message) {
-        sendMessageToPlayerCardsInfoThread(player, renderForPlayer(message, player));
+        sendMessageToPlayerCardsInfoThread(player, buildForPlayer(message, player));
     }
 
     public static boolean sendPrivateMessageToPlayer(Player player, Game game, Msg message) {
-        return sendPrivateMessageToPlayer(player, game, render(message, Lang.of(player), game));
+        return sendPrivateMessageToPlayer(player, game, build(message, Lang.of(player)));
     }
 
-    private static String renderForGame(Msg message, @Nullable Game game) {
-        return render(message, Lang.of(game), game);
+    private static String buildForGame(Msg message, @Nullable Game game) {
+        return build(message, Lang.of(game));
     }
 
-    private static String renderForPlayer(Msg message, Player player) {
-        return render(message, Lang.of(player), player.getGame());
+    private static String buildForPlayer(Msg message, Player player) {
+        return build(message, Lang.of(player));
     }
 
-    private static String renderForCorrectChannel(Msg message, Player player) {
-        return render(message, Lang.forCorrectChannel(player), player.getGame());
+    private static String buildForCorrectChannel(Msg message, Player player) {
+        return build(message, Lang.forCorrectChannel(player));
     }
 
-    private static String render(Msg message, SupportedLanguage lang, @Nullable Game game) {
-        return Texts.getBean().render(message, lang, game);
+    private static String build(Msg message, SupportedLanguage lang) {
+        return Texts.getBean().build(message, lang);
     }
 
     public static void sendMessageToEventChannelWithButtons(
@@ -233,6 +234,7 @@ public class MessageHelper {
 
     public static void sendMessageToEventChannelWithEphemeralButtons(
             ButtonInteractionEvent event, String message, List<Button> buttons) {
+        EnglishLeakCounter.check(event.getChannel(), message, buttons);
         List<MessageCreateData> messageList = getMessageCreateDataObjects(message, buttons);
         for (MessageCreateData messageD : messageList) {
             event.getHook().setEphemeral(true).sendMessage(messageD).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -241,6 +243,7 @@ public class MessageHelper {
 
     public static void sendEphemeralMessageToEventChannel(GenericInteractionCreateEvent event, String msg) {
         if (event instanceof GenericComponentInteractionCreateEvent e) {
+            EnglishLeakCounter.check(e.getChannel(), msg, null);
             e.getHook().setEphemeral(true).sendMessage(msg).queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             sendMessageToEventChannel(event, msg);
@@ -316,7 +319,8 @@ public class MessageHelper {
                 return buttons;
             }
             List<Button> newButtons = new ArrayList<>(buttons);
-            newButtons.add(Buttons.gray("ultimateUndo_" + maxNumber, "UNDO"));
+            SupportedLanguage lang = Lang.of(GameManager.getManagedGame(gameName));
+            newButtons.add(Buttons.gray("ultimateUndo_" + maxNumber, Msg.of("setup.controls.undo.button"), lang));
             return newButtons;
         } catch (Exception e) {
             BotLogger.error("Error trying to make undo copy for map: " + gameName, e);
@@ -671,10 +675,12 @@ public class MessageHelper {
     }
 
     public static void editMessageButtons(ButtonInteractionEvent event, List<Button> buttons) {
-        editMessageWithButtons(event, event.getMessage().getContentRaw(), buttons);
+        EnglishLeakCounter.check(event.getChannel(), null, buttons);
+        editMessageWithButtonsAndFiles(event, event.getMessage().getContentRaw(), buttons, Collections.emptyList());
     }
 
     public static void editMessageWithButtons(ButtonInteractionEvent event, String message, List<Button> buttons) {
+        EnglishLeakCounter.check(event.getChannel(), message, buttons);
         editMessageWithButtonsAndFiles(event, message, buttons, Collections.emptyList());
     }
 
@@ -761,12 +767,12 @@ public class MessageHelper {
     }
 
     public static String pageLabel(String label, SupportedLanguage lang) {
-        return Texts.getBean().render(Msg.of("common.paging.single").with("label", label), lang, null);
+        return Texts.getBean().build(Msg.of("common.paging.single").with("label", label), lang);
     }
 
     public static String pageRangeLabel(String first, String last, SupportedLanguage lang) {
         return Texts.getBean()
-                .render(Msg.of("common.paging.range").with("first", first).with("last", last), lang, null);
+                .build(Msg.of("common.paging.range").with("first", first).with("last", last), lang);
     }
 
     private static void replyToMessage(
@@ -888,6 +894,8 @@ public class MessageHelper {
         if (channel == null) {
             return;
         }
+
+        EnglishLeakCounter.check(channel, messageText, buttons);
 
         if (channel instanceof GuildMessageChannel guildChannel) {
             try {
@@ -1550,6 +1558,27 @@ public class MessageHelper {
         }
         if (!currentList.isEmpty()) partition.add(currentList);
         return partition;
+    }
+
+    public static void sendMessageToThread(
+            MessageChannel channel, Msg title, SupportedLanguage language, List<String> blocks) {
+        String threadName = Texts.getBean().build(title, SupportedLanguage.EN);
+        if (language == SupportedLanguage.EN || blocks == null || blocks.isEmpty()) {
+            sendMessageToThread(channel, threadName, blocks);
+            return;
+        }
+        List<String> translated = new ArrayList<>();
+        translated.add("## " + Texts.getBean().build(title, language) + "\n");
+        translated.addAll(blocks);
+        sendMessageToThread(channel, threadName, translated);
+    }
+
+    public static void sendMessageToThread(MessageChannel channel, Msg title, SupportedLanguage language, String body) {
+        String threadName = Texts.getBean().build(title, SupportedLanguage.EN);
+        String message = language == SupportedLanguage.EN || body == null || body.isEmpty()
+                ? body
+                : "## " + Texts.getBean().build(title, language) + "\n" + body;
+        sendMessageToThread(channel, threadName, message);
     }
 
     public static void sendMessageToThread(MessageChannel channel, String threadName, String messageToSend) {

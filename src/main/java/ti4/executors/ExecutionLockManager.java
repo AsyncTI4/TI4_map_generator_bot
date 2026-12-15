@@ -9,6 +9,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -131,7 +134,11 @@ public class ExecutionLockManager {
             if (messageChannel != null) {
                 MessageHelper.sendMessageToChannel(
                         messageChannel,
-                        "The bot hasn't finished processing the last task for " + lockName + ". Please wait.");
+                        Texts.getBean()
+                                .build(
+                                        Msg.of("common.executionLockManager.botHasnTFinishedProcessing")
+                                                .with("lockName", String.valueOf(lockName)),
+                                        Lang.forChannel(messageChannel)));
             } else {
                 BotLogger.warning("The bot hasn't finished processing the last task for " + lockName + ".");
             }

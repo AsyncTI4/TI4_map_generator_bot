@@ -18,6 +18,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
@@ -107,26 +110,37 @@ public class ReactionCheckService {
         }
     }
 
+    static String revealLabel(Game game, int stage, int position, boolean peeked) {
+        return Texts.getBean()
+                .build(
+                        Msg.of("status.reactions.position")
+                                .with("stage", stage)
+                                .with("position", position)
+                                .with("peeked", peeked ? "yes" : "no"),
+                        Lang.of(game));
+    }
+
     public static void respondAllHaveScored(Game game) {
-        String message2 =
-                "All players have indicated scoring. Flip the relevant public objective using the buttons. This will automatically run status clean-up if it has not been run already.";
-        Button draw2Stage2 = Buttons.green("reveal_stage_2x2", "Reveal 2 Stage 2");
-        Button drawStage2 = Buttons.green("reveal_stage_2", "Reveal Stage 2");
-        Button drawStage1 = Buttons.green("reveal_stage_1", "Reveal Stage 1");
+        String message2 = Texts.getBean().build(Msg.of("status.reactions.scored"), Lang.of(game));
+        Button draw2Stage2 = Buttons.green("reveal_stage_2x2", Msg.of("status.reactions.two.button"), Lang.of(game));
+        Button drawStage2 = Buttons.green("reveal_stage_2", Msg.of("status.reactions.second.button"), Lang.of(game));
+        Button drawStage1 = Buttons.green("reveal_stage_1", Msg.of("status.reactions.first.button"), Lang.of(game));
         boolean tfWarning = false;
         List<Button> buttons = new ArrayList<>();
         if (game.isSecretsOnlyMode()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     game.getMainGameChannel(),
-                    "All players have indicated scoring. No public objective is revealed in a Secrets Only game."
-                            + " Press the button to run status cleanup and offer each player "
-                            + SecretsOnlyService.STATUS_PHASE_OFFER_SIZE + " secret objectives to keep 1 from.",
-                    List.of(Buttons.green("reveal_stage_none", "Run Cleanup and Offer Secret Objectives")));
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("status.reactions.secrets")
+                                            .with("count", SecretsOnlyService.STATUS_PHASE_OFFER_SIZE),
+                                    Lang.of(game)),
+                    List.of(Buttons.green(
+                            "reveal_stage_none", Msg.of("status.reactions.cleanup.button"), Lang.of(game))));
             return;
         }
         if (game.isRedTapeMode() || game.isCivilizedSocietyMode()) {
-            message2 = "All players have indicated scoring. In this game mode, no objective is revealed at this stage."
-                    + " Please press one of the buttons below anyways though - don't worry, it won't reveal anything, it will just run cleanup.";
+            message2 = Texts.getBean().build(Msg.of("status.reactions.skip"), Lang.of(game));
         }
         if (game.getRound() < 4 || !game.getPublicObjectives1Peekable().isEmpty()) {
             if (!game.isDiscordantStarsMode()
@@ -134,11 +148,13 @@ public class ReactionCheckService {
                     && !game.getPublicObjectives1Peeked().isEmpty()) {
                 for (int loc = 1; loc <= game.getPublicObjectives1Peekable().size(); loc++) {
                     String id = game.getSpeaker().factionButtonChecker() + "reveal_stage_1position_" + loc;
-                    String label = "Reveal Stage 1, Position " + loc;
-                    if (game.getPublicObjectives1Peeked()
-                            .containsKey(game.getPublicObjectives1Peekable().get(loc - 1))) {
-                        label += " (peeked at)";
-                    }
+                    String label = revealLabel(
+                            game,
+                            1,
+                            loc,
+                            game.getPublicObjectives1Peeked()
+                                    .containsKey(
+                                            game.getPublicObjectives1Peekable().get(loc - 1)));
                     buttons.add(Buttons.blue(id, label, CardEmojis.Public1alt));
                     tfWarning = true;
                 }
@@ -155,11 +171,13 @@ public class ReactionCheckService {
                         && !game.getPublicObjectives2Peeked().isEmpty()) {
                     for (int loc = 1; loc <= game.getPublicObjectives2Peekable().size(); loc++) {
                         String id = game.getSpeaker().factionButtonChecker() + "reveal_stage_2position_" + loc;
-                        String label = "Reveal Stage 2, Position " + loc;
-                        if (game.getPublicObjectives2Peeked()
-                                .containsKey(game.getPublicObjectives2Peekable().get(loc - 1))) {
-                            label += " (peeked at)";
-                        }
+                        String label = revealLabel(
+                                game,
+                                2,
+                                loc,
+                                game.getPublicObjectives2Peeked()
+                                        .containsKey(game.getPublicObjectives2Peekable()
+                                                .get(loc - 1)));
                         tfWarning = true;
                         buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
                     }
@@ -170,28 +188,32 @@ public class ReactionCheckService {
         }
         if (EndGameService.objectivesHaveRunOut(game)) {
             if (game.isFowMode()) {
-                message2 += "\n> - If there are no more objectives to reveal, use the button to continue as is.";
-                message2 += " Or end the game manually.";
-                buttons.add(Buttons.green("reveal_stage_none", "Continue without revealing"));
+                message2 += Texts.getBean().build(Msg.of("status.reactions.fog"), Lang.of(game));
+                buttons.add(
+                        Buttons.green("reveal_stage_none", Msg.of("status.reactions.continue.button"), Lang.of(game)));
             } else {
-                message2 += "\n> - If there are no more objectives to reveal, use the button to end the game.";
-                message2 +=
-                        " Whoever has the most points is crowned the winner, or whoever has the earliest initiative in the case of ties.";
+                message2 += Texts.getBean().build(Msg.of("status.reactions.last"), Lang.of(game));
 
-                buttons.add(Buttons.red(EndGameService.MOST_POINTS_END_GAME_BUTTON_ID, "End Game"));
-                buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                buttons.add(Buttons.red(
+                        EndGameService.MOST_POINTS_END_GAME_BUTTON_ID,
+                        Msg.of("status.reactions.end.button"),
+                        Lang.of(game)));
+                buttons.add(Buttons.blue("rematch", Msg.of("status.reactions.rematch.button"), Lang.of(game)));
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), message2, buttons);
         if (tfWarning) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    "Since multiple unrevealed objectives are available and at least one has been peeked at, the buttons specify the position of the card they will reveal. The speaker gets to pick which one to reveal, per the rules.");
+                    Texts.getBean().build(Msg.of("status.reactions.positions"), Lang.of(game)));
             Player speaker = game.getSpeaker();
             if (speaker != null) {
                 MessageHelper.sendMessageToChannel(
                         speaker.getCorrectChannel(),
-                        speaker.getRepresentation() + " please choose which objective to reveal.");
+                        Texts.getBean()
+                                .build(
+                                        Msg.of("status.reactions.speaker").with("player", speaker.getRepresentation()),
+                                        Lang.of(game)));
             }
         }
     }
@@ -212,7 +234,8 @@ public class ReactionCheckService {
             String buttonText = event.getButton().getLabel();
             event.getInteraction()
                     .getMessage()
-                    .reply("All players have reacted to \"" + buttonText + "\".")
+                    .reply(Texts.getBean()
+                            .build(Msg.of("status.reactions.all").with("label", buttonText), Lang.of(game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
         switch (buttonID) {
@@ -223,7 +246,7 @@ public class ReactionCheckService {
                     "sc_ac_draw",
                     "sc_draw_so",
                     "sc_trade_follow" -> {
-                String message = "All players have reacted to this strategy card.";
+                String message = Texts.getBean().build(Msg.of("status.reactions.strategy"), Lang.of(game));
                 if (game.isFowMode()) {
                     event.getInteraction().getMessage().reply(message).queueAfter(1, TimeUnit.SECONDS);
                 } else {
@@ -244,21 +267,29 @@ public class ReactionCheckService {
             case "pass_on_abilities" -> {
                 if (game.isCustodiansScored() || game.isOmegaPhaseMode()) {
                     if (game.isTwilightsFallMode()) {
-                        Button flipAgenda = Buttons.blue("edictPhase", "Do Edict Phase");
+                        Button flipAgenda =
+                                Buttons.blue("edictPhase", Msg.of("status.reactions.edict.button"), Lang.of(game));
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
-                                event.getChannel(), "Please proceed to the Edict Phase now.", buttons);
+                                event.getChannel(),
+                                Texts.getBean().build(Msg.of("status.reactions.edict"), Lang.of(game)),
+                                buttons);
                     } else {
-                        Button flipAgenda = Buttons.FLIP_AGENDA;
+                        Button flipAgenda =
+                                Buttons.blue("flip_agenda", Msg.of("status.transition.flip.button"), Lang.of(game));
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
-                                event.getChannel(), "Please flip agenda now.", buttons);
+                                event.getChannel(),
+                                Texts.getBean().build(Msg.of("status.transition.flip"), Lang.of(game)),
+                                buttons);
                     }
                 } else {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            game.getPing()
-                                    + ", all players have indicated completion of Status Phase. Proceeding to Strategy Phase.");
+                            Texts.getBean()
+                                    .build(
+                                            Msg.of("status.reactions.next").with("player", game.getPing()),
+                                            Lang.of(game)));
                     StartPhaseService.startPhase(event, game, "strategy");
                 }
                 if (game.isFowMode()) {
@@ -272,38 +303,42 @@ public class ReactionCheckService {
                 if (game.isCustodiansScored() || game.isOmegaPhaseMode()) {
                     // new RevealAgenda().revealAgenda(event, false, map, event.getChannel());
                     if (game.isTwilightsFallMode()) {
-                        Button flipAgenda = Buttons.blue("edictPhase", "Do Edict Phase");
+                        Button flipAgenda =
+                                Buttons.blue("edictPhase", Msg.of("status.reactions.edict.button"), Lang.of(game));
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                "Please proceed to Edict Phase after the last person finishing doing gaining and redistributing command tokens.",
+                                Texts.getBean().build(Msg.of("status.reactions.waitEdict"), Lang.of(game)),
                                 buttons);
                     } else {
-                        Button flipAgenda = Buttons.FLIP_AGENDA;
+                        Button flipAgenda =
+                                Buttons.blue("flip_agenda", Msg.of("status.transition.flip.button"), Lang.of(game));
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                "This message was triggered by the last player pressing \"Redistribute Command Tokens\"."
-                                        + " Please press the \"Flip Agenda\" button after they have finished redistributing tokens and you have fully resolved all other Status Phase effects.",
+                                Texts.getBean().build(Msg.of("status.reactions.agenda"), Lang.of(game)),
                                 buttons);
                     }
 
                 } else {
-                    Button flipAgenda = Buttons.blue("startStrategyPhase", "Start Strategy Phase");
+                    Button flipAgenda =
+                            Buttons.blue("startStrategyPhase", Msg.of("status.reactions.start.button"), Lang.of(game));
                     List<Button> buttons = List.of(flipAgenda);
                     String condition;
                     if (game.isOrdinianC1Mode()) {
-                        condition = "the _Coatl_ is still damaged";
+                        condition = Texts.getBean().build(Msg.of("status.reactions.coatl"), Lang.of(game));
                     } else if (game.isTwilightsFallMode()) {
-                        condition = "there is no Tyrant";
+                        condition = Texts.getBean().build(Msg.of("status.reactions.tyrant"), Lang.of(game));
                     } else {
-                        condition = "the Custodians token is still on Mecatol Rex";
+                        condition = Texts.getBean().build(Msg.of("status.reactions.custodians"), Lang.of(game));
                     }
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getChannel(),
-                            "This message was triggered by the last player pressing \"Redistribute Command Tokens\"."
-                                    + " As " + condition + ", there will be no Agenda Phase this round."
-                                    + " Please press the \"Start Strategy Phase\" button after they have finished redistributing tokens and you have fully resolved all other Status Phase effects.",
+                            Texts.getBean()
+                                    .build(
+                                            Msg.of("status.reactions.strategyStart")
+                                                    .with("reason", condition),
+                                            Lang.of(game)),
                             buttons);
                 }
             }

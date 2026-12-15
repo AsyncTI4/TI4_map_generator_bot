@@ -13,6 +13,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.tile.SystemContextImage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -23,21 +25,21 @@ import ti4.service.combat.StartCombatService;
 class MapViewButtonHandler {
 
     @ButtonHandler(value = "chooseMapView", save = false)
-    public static void chooseMapView(ButtonInteractionEvent event) {
+    public static void chooseMapView(ButtonInteractionEvent event, Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue("checkWHView", "Find Wormholes"));
-        buttons.add(Buttons.red("checkAnomView", "Find Anomalies"));
-        buttons.add(Buttons.green("checkLegendView", "Find Legendaries"));
-        buttons.add(Buttons.gray("checkEmptyView", "Find Empties"));
-        buttons.add(Buttons.red("checkExileView", "Determine Exile Breachable Systems"));
-        buttons.add(Buttons.blue("checkAetherView", "Determine Aetherstreamable Systems"));
-        buttons.add(Buttons.red("checkCannonView", "Calculate Space Cannon Offense Shots"));
-        buttons.add(Buttons.green("checkTraitView", "Find Traits"));
-        buttons.add(Buttons.green("checkTechSkipView", "Find Technology Specialties"));
-        buttons.add(Buttons.blue("checkAttachmView", "Find Attachments"));
-        buttons.add(Buttons.green("checkFaunusView", "Find Faunus Targets"));
-        buttons.add(Buttons.gray("checkShiplessView", "Show Map Without Ships"));
-        buttons.add(Buttons.gray("checkUnlocked", "Show Only Unlocked Units"));
+        buttons.add(Buttons.blue("checkWHView", Msg.of("cardsinfo.map.wormholes.button"), Lang.of(game)));
+        buttons.add(Buttons.red("checkAnomView", Msg.of("cardsinfo.map.anomalies.button"), Lang.of(game)));
+        buttons.add(Buttons.green("checkLegendView", Msg.of("cardsinfo.map.legendary.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("checkEmptyView", Msg.of("cardsinfo.map.empty.button"), Lang.of(game)));
+        buttons.add(Buttons.red("checkExileView", Msg.of("cardsinfo.map.exile.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("checkAetherView", Msg.of("cardsinfo.map.aether.button"), Lang.of(game)));
+        buttons.add(Buttons.red("checkCannonView", Msg.of("cardsinfo.map.cannon.button"), Lang.of(game)));
+        buttons.add(Buttons.green("checkTraitView", Msg.of("cardsinfo.map.traits.button"), Lang.of(game)));
+        buttons.add(Buttons.green("checkTechSkipView", Msg.of("cardsinfo.map.tech.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("checkAttachmView", Msg.of("cardsinfo.map.attachments.button"), Lang.of(game)));
+        buttons.add(Buttons.green("checkFaunusView", Msg.of("cardsinfo.map.faunus.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("checkShiplessView", Msg.of("cardsinfo.map.shipless.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("checkUnlocked", Msg.of("cardsinfo.map.unlocked.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), "", buttons);
     }
 

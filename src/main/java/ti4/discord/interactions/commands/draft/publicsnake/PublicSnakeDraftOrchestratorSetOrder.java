@@ -6,6 +6,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.orchestrators.PublicSnakeDraftOrchestrator;
 
@@ -28,8 +31,7 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
         PublicSnakeDraftOrchestrator orchestrator = PublicSnakeDraftGroup.getOrchestrator(getGame());
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    "The draft isn't using the Public Snake Draft Orchestrator; you may need `/draft manage set_orchestrator public_snake`.");
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.snakeRequired"), Lang.of(getGame())));
             return;
         }
         List<String> userIds = new ArrayList<>();
@@ -59,10 +61,17 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
         }
         try {
             PublicSnakeDraftOrchestrator.setDraftOrder(getGame().getDraftManager(), userIds);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Draft order was set.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.order"), Lang.of(getGame())));
             orchestrator.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not set draft order: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.publicSnakeDraftOrchestratorSetOrder.couldNotSetDraftOrder")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(getGame())));
         }
     }
 }

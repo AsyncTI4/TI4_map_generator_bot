@@ -9,7 +9,9 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -111,7 +113,13 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
-        if (includeID) footer.append("ID: ").append(id).append("    Source: ").append(source);
+        if (includeID)
+            footer.append(Texts.getBean()
+                    .build(
+                            Msg.of("common.embed.cardSource")
+                                    .with("id", String.valueOf(id))
+                                    .with("source", String.valueOf(source)),
+                            language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);

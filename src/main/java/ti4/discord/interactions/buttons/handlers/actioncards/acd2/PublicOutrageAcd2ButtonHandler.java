@@ -16,6 +16,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
@@ -139,7 +140,8 @@ public class PublicOutrageAcd2ButtonHandler {
             return;
         }
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Public Outrage_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Public Outrage_"), game);
             return;
         }
 

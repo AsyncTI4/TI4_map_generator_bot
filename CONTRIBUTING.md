@@ -252,7 +252,7 @@ Don't add anything to ButtonListener.java! The if/elseif startsWith chain and se
 The bot is being prepared for translation. Until a flow is migrated, keep writing English strings as before. When you add text to a migrated flow:
 
 - Put the English sentence in `src/main/resources/i18n/messages/<area>.properties` under a key `<area>.<flow>.<sentence>`. One whole sentence per key; English text is never a key.
-- Render it with `Msg`, `Arg` and `Texts` from `ti4.i18n`, for example `Texts.getBean().render(Msg.of("turn.start.ping").with("player", Arg.player(player)), lang, game)`. Use `Plural` for counts.
+- Build it with `Msg`, `Arg` and `Texts` from `ti4.i18n`, for example `Texts.getBean().build(Msg.of("turn.start.ping").with("player", Arg.player(player)), lang)`. Use `Plural` for counts.
 - Patterns use ICU MessageFormat: write a literal apostrophe as `''` (`Dok ''N Pic''s`), quote literal braces as `'{'`, and write a leading space as `\u0020`.
 - Only edit the English base file. Do not edit `*_ru` or other language files; missing keys fall back to English.
 - Never put display text into a button `custom_id` or select value, and keep channel and thread names English.
@@ -269,7 +269,7 @@ For the most part, all raw data files are in `TI4_map_generator_bot/src/main/res
 ```bash
 mvn -o test -Dspotless.check.skip=true -Dtest=MyClassTest   # one test class
 mvn -o test -Dspotless.check.skip=true                      # every test
-mvn verify                                                  # what CI runs: tests, then SpotBugs
+mvn verify                                                  # what CI checks: tests and SpotBugs (two parallel jobs there)
 ```
 
 - `-o` skips the remote repository checks once your dependencies are downloaded, and `-Dspotless.check.skip=true` skips the formatting check (run `mvn spotless:apply` before you push).

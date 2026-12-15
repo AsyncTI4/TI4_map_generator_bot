@@ -11,6 +11,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.unit.AddUnitService;
@@ -43,7 +46,13 @@ class SetupStartingFleet extends GameStateSubcommand {
         faction = AliasHandler.resolveFaction(faction);
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Faction `" + faction + "` is not valid. Valid options are: " + Mapper.getFactionIDs());
+                    event,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.setupBotPlayer.factionNotValidValidOptions")
+                                            .with("faction", String.valueOf(faction))
+                                            .with("factionids", String.valueOf(Mapper.getFactionIDs())),
+                                    Lang.of(game)));
             return;
         }
 
@@ -64,8 +73,11 @@ class SetupStartingFleet extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Position `" + positionHS
-                            + "` is not valid. Please select a valid position from the autocomplete.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.setupStartingFleet.positionNotValidSelectValid")
+                                            .with("positionHS", String.valueOf(positionHS)),
+                                    Lang.of(game)));
         }
     }
 }

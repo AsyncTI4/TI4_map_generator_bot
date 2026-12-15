@@ -93,10 +93,9 @@ class ActionCardHandButtonHandler {
         if (XinTechHandler.hasAstromanticCloakSteel(player)) {
             MessageHelper.sendMessageToChannel(
                     receiver == null ? event.getMessageChannel() : receiver.getCorrectChannel(),
-                    "You cannot forcibly take " + player.getRepresentationNoPing()
-                            + (game.isFowMode()
-                                    ? "'s Action Cards."
-                                    : "'s Action Cards because they have _Astromantic Cloak (Steel)_!"));
+                    (game.isFowMode() ? Msg.of("ac.steal.hiddenProtection") : Msg.of("ac.steal.steelProtection"))
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -155,7 +154,8 @@ class ActionCardHandButtonHandler {
             drawHydromorphic = true;
         }
         if (drawHydromorphic && !player.hasTech("thmorphag")) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You do not have Synaptic Relays.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Texts.getBean().build(Msg.of("ac.effect.relays"), Lang.of(game)));
             return;
         }
 
@@ -163,7 +163,7 @@ class ActionCardHandButtonHandler {
 
         if (channel == null) {
             event.getChannel()
-                    .sendMessage("Could not find channel to play card. Please ping Bothelper.")
+                    .sendMessage(Texts.getBean().build(Msg.of("ac.effect.noChannel"), Lang.of(game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -214,7 +214,7 @@ class ActionCardHandButtonHandler {
                 ActionCardHelper.drawActionCards(player, 1);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, "Please choose an action or end your turn.", systemButtons);
+                        channel2, Texts.getBean().build(Msg.of("ac.effect.next"), Lang.of(game)), systemButtons);
             }
             ButtonHelper.checkACLimit(game, player);
             if (!retainButtons) {
@@ -386,7 +386,7 @@ class ActionCardHandButtonHandler {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     @ButtonHandler("drawActionCards_")

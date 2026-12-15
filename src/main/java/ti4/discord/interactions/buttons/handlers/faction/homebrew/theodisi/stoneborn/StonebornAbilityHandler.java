@@ -80,12 +80,17 @@ public class StonebornAbilityHandler {
     }
 
     public static List<String> getRemainingStonebornFragments(Game game) {
-        List<String> drawnFragments =
-                new ArrayList<>(List.of(game.getStoredValue(DRAWN_FRAGMENTS).split(",")));
-        drawnFragments.removeIf(String::isEmpty);
+        List<String> drawnFragments = getDrawnStonebornFragments(game);
         return FRAGMENTS.stream()
                 .filter(fragment -> !drawnFragments.contains(fragment))
                 .toList();
+    }
+
+    public static List<String> getDrawnStonebornFragments(Game game) {
+        List<String> drawnFragments =
+                new ArrayList<>(List.of(game.getStoredValue(DRAWN_FRAGMENTS).split(",")));
+        drawnFragments.removeIf(fragment -> !FRAGMENTS.contains(fragment));
+        return drawnFragments;
     }
 
     public static void offerFragmentumTokenPlacement(

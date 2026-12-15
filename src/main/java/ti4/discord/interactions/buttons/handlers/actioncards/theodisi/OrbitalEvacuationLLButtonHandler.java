@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -65,7 +66,7 @@ public class OrbitalEvacuationLLButtonHandler {
         List<Button> buttons = getDestinationButtons(game, player, source);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You control no other planet for _Orbital Evacuation_.");
+                    event.getMessageChannel(), Msg.of("ac.effect.noPlanet").with("card", "_Orbital Evacuation_"), game);
             return;
         }
         MessageHelper.editMessageWithButtons(

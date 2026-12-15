@@ -13,6 +13,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -154,12 +157,14 @@ public final class DreamAgent extends AgentModule<Player> {
                         .getLeader(ID)
                         .map(leader -> !leader.isExhausted())
                         .orElse(true)) {
-            MessageHelper.sendMessageToEventChannel(event, "Only the chosen active player may choose that anomaly.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().build(Msg.of("common.dreamAgent.onlyChosenActivePlayerMay"), Lang.of(game)));
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
         if (tile == null || tile.isHomeSystem(game) || !tile.isAnomaly(game, player)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid non-home anomaly.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().build(Msg.of("common.game.anomaly"), Lang.of(game)));
             return;
         }
         game.setStoredValue(IGNORED_ANOMALY_TILE_KEY, tile.getPosition());

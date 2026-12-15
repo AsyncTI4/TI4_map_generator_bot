@@ -274,7 +274,7 @@ public class ActionCardPingButtonHandler {
     }
 
     private static String text(Msg msg, Player player) {
-        return Texts.getBean().render(msg, Lang.of(player), player.getGame());
+        return Texts.getBean().build(msg, Lang.of(player));
     }
 
     @ButtonHandler(Constants.AC_PING_ROUTE)

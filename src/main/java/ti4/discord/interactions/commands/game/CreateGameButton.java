@@ -12,6 +12,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
 
@@ -51,20 +54,32 @@ class CreateGameButton extends Subcommand {
         }
 
         if (members.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "Please provide at least one valid player.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .build(Msg.of("setup.createGameButton.provideAtLeastOneValid"), Lang.of(event, null)));
             return;
         }
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue("launchGame", "Launch Game"));
-        buttons.add(Buttons.green("joinGameList", "Join Game"));
-        buttons.add(Buttons.red("leaveGameList", "Leave Game"));
-        buttons.add(Buttons.gray("editPlayers~MDL", "Add Players"));
-        buttons.add(Buttons.gray("removePlayers~MDL", "Remove Players"));
-        buttons.add(Buttons.gray("addSillyName~MDL", "Set Game Name"));
+        buttons.add(
+                Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), Lang.of(event, null)));
+        buttons.add(
+                Buttons.green("joinGameList", Msg.of("setup.createGameButton.joinGame.button"), Lang.of(event, null)));
+        buttons.add(
+                Buttons.red("leaveGameList", Msg.of("setup.createGameButton.leaveGame.button"), Lang.of(event, null)));
+        buttons.add(Buttons.gray(
+                "editPlayers~MDL", Msg.of("setup.createGameButton.addPlayers.button"), Lang.of(event, null)));
+        buttons.add(Buttons.gray(
+                "removePlayers~MDL", Msg.of("setup.createGameButton.removePlayers.button"), Lang.of(event, null)));
+        buttons.add(Buttons.gray(
+                "addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), Lang.of(event, null)));
 
-        String message = CreateGameButtonHandler.generateMemberListMessage(members, gameFunName)
-                + "\n\nPlease hit this button after confirming that the members are the correct ones.";
+        String message = Texts.getBean()
+                .build(
+                        Msg.of("common.action.createGameButton.verify")
+                                .with("actor", CreateGameButtonHandler.generateMemberListMessage(members, gameFunName)),
+                        Lang.of(event, null));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
     }
 }

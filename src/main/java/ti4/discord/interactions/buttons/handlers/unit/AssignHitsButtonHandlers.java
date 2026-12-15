@@ -383,7 +383,7 @@ class AssignHitsButtonHandlers {
     }
 
     private static String text(Msg msg, Player reader, Game game) {
-        return TacticalMessages.render(msg, reader, game);
+        return TacticalMessages.build(msg, reader);
     }
 
     private String getAssignHitsType(Game game, Player player) {

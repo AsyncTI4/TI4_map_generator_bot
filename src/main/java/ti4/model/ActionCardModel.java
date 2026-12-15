@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
@@ -166,7 +167,12 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append("ID: ").append(alias).append("    Source: ").append(source);
+            footer.append(Texts.getBean()
+                    .build(
+                            Msg.of("common.embed.cardSource")
+                                    .with("id", String.valueOf(alias))
+                                    .with("source", String.valueOf(source)),
+                            language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.orange);

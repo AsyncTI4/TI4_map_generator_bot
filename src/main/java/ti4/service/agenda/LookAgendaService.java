@@ -22,12 +22,11 @@ public class LookAgendaService {
     public static void lookAtAgendas(Game game, Player player, int count, boolean lookFromBottom) {
         SupportedLanguage language = Lang.of(player);
         String sb = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("agenda.look.header")
                                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
                                 .with("count", Arg.count(count)),
-                        language,
-                        game);
+                        language);
         List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game, language);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(player, sb, agendaEmbeds);
     }

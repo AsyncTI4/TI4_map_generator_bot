@@ -285,7 +285,7 @@ public class AutoPingCron {
             }
             if (FoWHelper.isFogQol01(game) && !fogPlayersNotReady.isEmpty()) {
                 Msg waitingOn = CronMessages.homeworkWaitingOn(String.join(", ", fogPlayersNotReady));
-                GMService.sendMessageToGMRoom(game, Texts.getBean().render(waitingOn, Lang.of(game), game));
+                GMService.sendMessageToGMRoom(game, Texts.getBean().build(waitingOn, Lang.of(game)));
             }
             AutoPingMetadataManager.addPing(game.getName());
         }

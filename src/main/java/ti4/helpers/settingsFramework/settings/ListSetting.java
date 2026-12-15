@@ -23,6 +23,8 @@ import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.i18n.Collation;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import tools.jackson.databind.JsonNode;
 
@@ -141,7 +143,7 @@ public class ListSetting<T> extends SettingInterface {
                 .toList());
         if (StringUtils.isBlank(suffix)) {
             if (event instanceof ButtonInteractionEvent buttonEvent) {
-                sendSelectionBoxes(buttonEvent, items, " include in ");
+                sendSelectionBoxes(buttonEvent, items, true);
                 return null;
             }
             return "Could not complete action";
@@ -160,7 +162,7 @@ public class ListSetting<T> extends SettingInterface {
                 .toList());
         if (StringUtils.isBlank(suffix)) {
             if (event instanceof ButtonInteractionEvent buttonEvent) {
-                sendSelectionBoxes(buttonEvent, items, " remove from ");
+                sendSelectionBoxes(buttonEvent, items, false);
                 return null;
             }
             return "Could not complete action";
@@ -173,19 +175,20 @@ public class ListSetting<T> extends SettingInterface {
     }
 
     private void sendSelectionBoxes(
-            ButtonInteractionEvent buttonEvent, List<Map.Entry<String, T>> entries, String lang) {
+            ButtonInteractionEvent buttonEvent, List<Map.Entry<String, T>> entries, boolean include) {
         String prefixID = buttonEvent.getButton().getCustomId();
         List<ActionRow> rows = new ArrayList<>();
         int x = 0;
-        // TODO(i18n): no Game reachable here; sort with Collation.natural(lang) once settings know their game language.
-        entries.sort(Comparator.comparing(e -> show.apply(e.getValue())));
+        entries.sort(Comparator.comparing(e -> show.apply(e.getValue()), Collation.natural(displayLanguage)));
         for (List<Map.Entry<String, T>> menu : ListUtils.partition(entries, 25)) {
             List<SelectOption> options = menu.stream()
                     .map(entry -> SelectOption.of(show.apply(entry.getValue()), entry.getKey()))
                     .toList();
             char start = options.getFirst().getLabel().charAt(0);
             char end = options.getLast().getLabel().charAt(0);
-            String placeholder = String.format("Select [%s-%s]", start, end);
+            String placeholder = display(Msg.of("setup.control.range")
+                    .with("start", String.valueOf(start))
+                    .with("end", String.valueOf(end)));
             StringSelectMenu selectionMenu = StringSelectMenu.create(prefixID + "_" + x)
                     .addOptions(options)
                     .setPlaceholder(placeholder)
@@ -196,7 +199,7 @@ public class ListSetting<T> extends SettingInterface {
         }
         buttonEvent
                 .getHook()
-                .sendMessage("Choose an item to" + lang + name)
+                .sendMessage(include ? control("setup.control.add") : control("setup.control.remove"))
                 .addComponents(rows)
                 .setEphemeral(true)
                 .queue(Consumers.nop(), BotLogger::catchRestError);

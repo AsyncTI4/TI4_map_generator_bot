@@ -6,6 +6,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.service.tigl.TiglGamesInfoService;
 
@@ -26,7 +28,8 @@ class Games extends Subcommand {
         if (!showGameIds) {
             MessageHelper.sendMessageToChannel(event.getChannel(), message);
         } else {
-            MessageHelper.sendMessageToThread(event.getChannel(), "Ongoing TIGL games", message);
+            MessageHelper.sendMessageToThread(
+                    event.getChannel(), Msg.of("common.games.ongoingTiglGames"), Lang.of(event, null), message);
         }
     }
 }

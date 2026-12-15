@@ -3,6 +3,9 @@ package ti4.discord.interactions.buttons.handlers.edict.resolver;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
 
@@ -17,7 +20,7 @@ public interface EdictResolver {
     }
 
     default String gamePing(Game game, String addlMsg) {
-        String msg = String.format(msgFormat, game.getPing(), edictModel().getName());
+        String msg = prompt(game, game.getPing());
         if (addlMsg != null && !addlMsg.isBlank()) return msg + "\n" + addlMsg.trim();
         return msg;
     }
@@ -27,13 +30,19 @@ public interface EdictResolver {
     }
 
     default String playerPing(Player player, String addlMsg) {
-        String msg = String.format(
-                msgFormat, player.getRepresentationUnfogged(), edictModel().getName());
+        String msg = prompt(player.getGame(), player.getRepresentationUnfogged());
         if (addlMsg != null && !addlMsg.isBlank()) return msg + "\n" + addlMsg.trim();
         return msg;
     }
 
-    String msgFormat = "%s, use the buttons to resolve _%s_:";
+    private String prompt(Game game, String actor) {
+        return Texts.getBean()
+                .build(
+                        Msg.of("agenda.edict.prompt")
+                                .with("actor", actor)
+                                .with("edict", edictModel().getName()),
+                        Lang.of(game));
+    }
 
     default AgendaModel edictModel() {
         return Mapper.getAgenda(getEdict());

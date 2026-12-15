@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -37,7 +39,7 @@ class JointResearchAcd2ButtonHandler {
                             + " Research_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose the technology you just gained to share for _Joint"
@@ -52,7 +54,8 @@ class JointResearchAcd2ButtonHandler {
         TechnologyModel tech = Mapper.getTech(techID);
         ButtonHelper.deleteMessage(event);
         if (tech == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Joint Research_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Joint Research_"), game);
             return;
         }
 
@@ -71,7 +74,7 @@ class JointResearchAcd2ButtonHandler {
                             + "_ for _Joint Research_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose which player gains _" + tech.getName()
@@ -91,7 +94,8 @@ class JointResearchAcd2ButtonHandler {
         String techID = parts[1];
         TechnologyModel tech = Mapper.getTech(techID);
         if (target == null || tech == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Joint Research_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Joint Research_"), game);
             return;
         }
         if (target.getTechs().contains(techID)) {

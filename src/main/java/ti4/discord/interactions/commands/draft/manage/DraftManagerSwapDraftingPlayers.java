@@ -5,6 +5,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -28,12 +31,26 @@ class DraftManagerSwapDraftingPlayers extends GameStateSubcommand {
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Swapped players in draft: "
-                            + game.getPlayer(playerUserId1).getPing() + " and "
-                            + game.getPlayer(playerUserId2).getPing());
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.draftManagerSwapDraftingPlayers.swappedPlayersDraftAnd")
+                                            .with(
+                                                    "game",
+                                                    String.valueOf(game.getPlayer(playerUserId1)
+                                                            .getPing()))
+                                            .with(
+                                                    "game2",
+                                                    String.valueOf(game.getPlayer(playerUserId2)
+                                                            .getPing())),
+                                    Lang.of(game)));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not swap players in draft: " + e.getMessage());
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("setup.draftManagerSwapDraftingPlayers.couldNotSwapPlayersDraft")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(game)));
         }
     }
 }

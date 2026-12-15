@@ -67,8 +67,13 @@ public class CreateGameService {
     private static final int MAX_CHANNEL_COUNT = 500;
 
     public static Game createNewGame(String gameName, Member gameOwner) {
+        return createNewGame(gameName, gameOwner, SupportedLanguage.EN);
+    }
+
+    static Game createNewGame(String gameName, Member gameOwner, SupportedLanguage language) {
         Game newGame = new Game();
         newGame.newGameSetup();
+        newGame.setLanguage(language.tag());
         String ownerID = gameOwner.getId();
         newGame.setOwnerID(ownerID);
         newGame.setOwnerName(gameOwner.getEffectiveName());
@@ -233,7 +238,7 @@ public class CreateGameService {
         }
 
         // CHECK IF GUILD HAS ALL PLAYERS LISTED
-        List<Member> missingMembers = inviteUsersToServer(guild, members, reportChannel, gameName);
+        List<Member> missingMembers = inviteUsersToServer(guild, members, reportChannel, gameName, language);
 
         // CREATE ROLE
         Role role = rollback.role(
@@ -244,8 +249,7 @@ public class CreateGameService {
                 assignRoleToMembers(guild, role, members, missingMembers);
 
         // CREATE GAME
-        Game newGame = rollback.game(createNewGame(gameName, gameOwner));
-        newGame.setLanguage(language.tag());
+        Game newGame = rollback.game(createNewGame(gameName, gameOwner, language));
         boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
         if (reportChannel instanceof ThreadChannel thread) {
             isTiglGame = isTiglGame
@@ -338,10 +342,13 @@ public class CreateGameService {
         cardsInfoThreads.forEach(Player::sendCardsInfoThreadGreeting);
 
         // Report Channel Creation back to Launch channel
-        String message = "Role and Channels have been set up:\n> " + role.getName()
-                + "\n> " + chatChannel.getAsMention()
-                + "\n> " + actionsChannel.getAsMention();
-        MessageHelper.sendMessageToChannel(reportChannel, message);
+        MessageHelper.sendMessageToChannel(
+                reportChannel,
+                Msg.of("setup.create.created")
+                        .with("role", role.getName())
+                        .with("chat", chatChannel.getAsMention())
+                        .with("actions", actionsChannel.getAsMention()),
+                newGame);
         reportMembersWithoutRole(reportChannel, membersWithoutRole, newGame);
 
         reportNewGameCreated(newGame);
@@ -402,10 +409,10 @@ public class CreateGameService {
             MessageChannel reportChannel, List<Member> membersWithoutRole, Game game) {
         if (membersWithoutRole.isEmpty()) return;
         String mentions = membersWithoutRole.stream().map(Member::getAsMention).collect(Collectors.joining(", "));
-        String message = mentions + ", the bot couldn't give you the **" + game.getName()
-                + "** role, so you can't see the game channels yet. Press **Locate My Game** to try again.";
-        Button locateGame = Buttons.green("pingGame_" + game.getName(), "Locate My Game");
-        MessageHelper.sendMessageToChannelWithButtons(reportChannel, message, List.of(locateGame));
+        Msg message = Msg.of("setup.invite.role").with("mentions", mentions).with("role", game.getName());
+        Button locateGame =
+                Buttons.green("pingGame_" + game.getName(), Msg.of("setup.invite.locate.button"), Lang.of(game));
+        MessageHelper.sendMessageToChannelWithButtons(reportChannel, message, game, List.of(locateGame));
     }
 
     private static Map<Player, ThreadChannel> createCardsInfoThreads(Game game, boolean toleratesFailure) {
@@ -497,16 +504,15 @@ public class CreateGameService {
             return;
         }
         String botGetStartedMessage =
-                Texts.getBean().render(Msg.of("setup.create.bot").with("ping", game.getPing()), Lang.of(game), game);
+                Texts.getBean().build(Msg.of("setup.create.bot").with("ping", game.getPing()), Lang.of(game));
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
         MessageHelper.sendMessageToChannelAndPin(
                 botThread,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.create.liveMap")
                                         .with("url", "https://www.AsyncTI4.com/game/" + game.getName()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     private static void sendMessageAboutAggressionMetas(Game game) {
@@ -522,21 +528,24 @@ public class CreateGameService {
             - Aggressive -- Likes to exploit military weakness to extort and/or claim land, even early in the game, and even if the objectives don't necessarily relate. Their slice is where their plastic is, and that plastic may be in your home system.\s""";
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("anonDeclare_Friendly", "Friendly"));
-        buttons.add(Buttons.blue("anonDeclare_No Strong Preference", "No Strong Preference"));
+        buttons.add(Buttons.blue(
+                "anonDeclare_No Strong Preference",
+                Msg.of("setup.createGame.noStrongPreference.button"),
+                Lang.of(game)));
         buttons.add(Buttons.red("anonDeclare_Aggressive", "Aggressive"));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(game.getActionsChannel(), aggressionMsg, buttons);
     }
 
     private static void introductionToActionsChannel(Game game) {
-        String actionsGetStartedMessage = Texts.getBean()
-                .render(Msg.of("setup.create.actions").with("ping", game.getPing()), Lang.of(game), game);
+        String actionsGetStartedMessage =
+                Texts.getBean().build(Msg.of("setup.create.actions").with("ping", game.getPing()), Lang.of(game));
         MessageHelper.sendMessageToChannelAndPin(game.getActionsChannel(), actionsGetStartedMessage);
     }
 
     private static void introductionToTableTalkChannel(Game game) {
         TextChannel chatChannel = game.getTableTalkChannel();
-        String tabletalkGetStartedMessage = Texts.getBean()
-                .render(Msg.of("setup.create.tableTalk").with("ping", game.getPing()), Lang.of(game), game);
+        String tabletalkGetStartedMessage =
+                Texts.getBean().build(Msg.of("setup.create.tableTalk").with("ping", game.getPing()), Lang.of(game));
         // +
         // game.getPing()
         // + " if you are playing with strangers, you should take a few moments at the start here to discuss how you're
@@ -607,11 +616,11 @@ public class CreateGameService {
      * @return the list of missing members
      */
     public static List<Member> inviteUsersToServer(Guild guild, List<Member> members, MessageChannel channel) {
-        return inviteUsersToServer(guild, members, channel, null);
+        return inviteUsersToServer(guild, members, channel, null, SupportedLanguage.EN);
     }
 
     private static List<Member> inviteUsersToServer(
-            Guild guild, List<Member> members, MessageChannel channel, String gameName) {
+            Guild guild, List<Member> members, MessageChannel channel, String gameName, SupportedLanguage language) {
         List<String> guildMemberIDs =
                 guild.getMembers().stream().map(ISnowflake::getId).toList();
         List<Member> missingMembers = new ArrayList<>();
@@ -621,24 +630,19 @@ public class CreateGameService {
             }
         }
         if (!missingMembers.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append(
-                    "### Sorry for the inconvenience!\nDue to Discord's limits on Role/Channel/Thread count, we need to create this game on another server.\nPlease use the invite below to join our **");
-            sb.append(guild.getName()).append("** server.\n");
-            sb.append(Helper.getGuildInviteURL(guild, missingMembers.size() + 15))
-                    .append('\n');
-            sb.append("The following players need to join the server:\n");
-            for (Member member : missingMembers) {
-                sb.append("> ").append(member.getAsMention()).append('\n');
-            }
-            sb.append("You will be automatically added to the game channels when you join the server.");
-            MessageHelper.sendMessageToChannel(channel, sb.toString());
-            String msg2 =
-                    "If you have joined the server and cannot find your game, please click this button. If the invite has expired, please press this other button.";
+            String mentions = missingMembers.stream().map(Member::getAsMention).collect(Collectors.joining("\n> "));
+            Msg invite = Msg.of("setup.invite.join")
+                    .with("server", guild.getName())
+                    .with("url", Helper.getGuildInviteURL(guild, missingMembers.size() + 15))
+                    .with("players", mentions);
+            MessageHelper.sendMessageToChannel(channel, invite, language, null);
+            Msg msg2 = Msg.of("setup.invite.help");
             String findGameButtonId = gameName == null ? "pingGame" : "pingGame_" + gameName;
-            Button findGameButton = Buttons.green(findGameButtonId, "Locate My Game");
-            Button resendInvite = Buttons.blue("resendInvite_" + guild.getId(), "Resend Server Invite");
-            MessageHelper.sendMessageToChannelWithButtons(channel, msg2, List.of(findGameButton, resendInvite));
+            Button findGameButton = Buttons.green(findGameButtonId, Msg.of("setup.invite.locate.button"), language);
+            Button resendInvite =
+                    Buttons.blue("resendInvite_" + guild.getId(), Msg.of("setup.invite.resend.button"), language);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    channel, msg2, language, null, List.of(findGameButton, resendInvite));
         }
         return missingMembers;
     }

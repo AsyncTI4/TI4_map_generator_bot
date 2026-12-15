@@ -1134,8 +1134,8 @@ public final class FoWHelper {
                 game,
                 sendingPlayer,
                 receivingPlayer,
-                lang -> Texts.getBean().render(transactedObject, lang, game),
-                lang -> noVisibilityMessage == null ? null : Texts.getBean().render(noVisibilityMessage, lang, game));
+                lang -> Texts.getBean().build(transactedObject, lang),
+                lang -> noVisibilityMessage == null ? null : Texts.getBean().build(noVisibilityMessage, lang));
     }
 
     private static void pingPlayersTransaction(
@@ -1160,7 +1160,7 @@ public final class FoWHelper {
 
             SupportedLanguage lang = Lang.of(player_);
             String message = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("transaction.fow.sent")
                                     .with(
                                             "sender",
@@ -1171,8 +1171,7 @@ public final class FoWHelper {
                                             "receiver",
                                             transactionSide(
                                                     receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game)),
-                            lang,
-                            game);
+                            lang);
             if (!senderVisible && !receiverVisible) {
                 message = noVisibilityMessage.apply(lang);
             }
@@ -1182,7 +1181,7 @@ public final class FoWHelper {
 
     private static Arg.Value transactionSide(
             Player player, boolean visible, String fogKey, SupportedLanguage lang, Game game) {
-        return Arg.raw(visible ? player.getRepresentation() : Texts.getBean().render(Msg.of(fogKey), lang, game));
+        return Arg.raw(visible ? player.getRepresentation() : Texts.getBean().build(Msg.of(fogKey), lang));
     }
 
     private static boolean initializeAndCheckStatVisibility(Game game, Player player, Player viewer) {

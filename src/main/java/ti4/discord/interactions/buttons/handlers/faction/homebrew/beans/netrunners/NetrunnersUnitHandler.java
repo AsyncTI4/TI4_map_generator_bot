@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 
@@ -13,7 +14,8 @@ import ti4.message.MessageHelper;
 public class NetrunnersUnitHandler {
 
     public static void offerNimdaDeploy(Game game, Player player) {
-        if (!player.hasUnit("netrunners_mech")) {
+        if (!player.hasUnit("netrunners_mech")
+                || ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) >= 4) {
             return;
         }
 

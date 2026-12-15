@@ -336,7 +336,7 @@ class BombardmentButtonHandler {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static List<BombardmentAssignment> getAssignments(Player player, Game game) {

@@ -11,6 +11,9 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.TokenPlanetService;
@@ -61,7 +64,7 @@ public class MuaatHeroService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Adjudicator Ba'al, the Muaat hero, was not purged - something went wrong.");
+                        Texts.getBean().build(Msg.of("common.muaatHero.adjudicatorBaAlMuaatHero"), Lang.of(game)));
             }
         }
     }

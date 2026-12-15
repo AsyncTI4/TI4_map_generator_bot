@@ -20,6 +20,9 @@ import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
@@ -46,21 +49,22 @@ final class FowSetupTableOrderService {
     }
 
     static void render(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("### Current player order\n").append(orderLines(game, state));
-        sb.append("\n**a. Manual** - pick players one at a time in seat order.\n");
-        sb.append("**b. Dice** - configure dice count/sides; a roll button gets posted to each player's ")
-                .append("own private channel so nobody sees anyone else's roll; then resolve.\n");
-        sb.append("**c. Speaker** - independent of seat order, pick who holds the speaker token.\n");
+        sb.append(Texts.getBean().build(Msg.of("fow.order.current"), Lang.of(game)))
+                .append(orderLines(game, state));
+        sb.append(Texts.getBean().build(Msg.of("fow.order.manual"), Lang.of(game)));
+        sb.append(Texts.getBean().build(Msg.of("fow.order.dice"), Lang.of(game)));
+        sb.append(Texts.getBean().build(Msg.of("fow.order.speaker"), Lang.of(game)));
 
-        buttons.add(Buttons.blue("fowSetupOrderManualStart", "Start Manual Order"));
-        buttons.add(Buttons.blue("fowSetupDiceConfig~MDL", "Configure Dice"));
-        buttons.add(Buttons.gray("fowSetupPickSpeaker", "Set Speaker"));
+        buttons.add(Buttons.blue("fowSetupOrderManualStart", Msg.of("fow.order.manual.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("fowSetupDiceConfig~MDL", Msg.of("fow.order.dice.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("fowSetupPickSpeaker", Msg.of("fow.order.speaker.button"), Lang.of(game)));
 
         if (!state.getDiceRolls().isEmpty()) {
-            sb.append("\n### Rolls so far\n").append(rollLines(game, state));
-            buttons.add(Buttons.green("fowSetupOrderResolveAsc", "Resolve: Ascending (lowest = 1st)"));
-            buttons.add(Buttons.green("fowSetupOrderResolveMid50", "Resolve: Closest to 50"));
-            buttons.add(Buttons.gray("fowSetupOrderResolveManual", "Resolve: Manual"));
+            sb.append(Texts.getBean().build(Msg.of("fow.order.rolls"), Lang.of(game)))
+                    .append(rollLines(game, state));
+            buttons.add(Buttons.green("fowSetupOrderResolveAsc", Msg.of("fow.order.ascending.button"), Lang.of(game)));
+            buttons.add(Buttons.green("fowSetupOrderResolveMid50", Msg.of("fow.order.closest.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("fowSetupOrderResolveManual", Msg.of("fow.order.resolve.button"), Lang.of(game)));
         }
     }
 
@@ -70,7 +74,7 @@ final class FowSetupTableOrderService {
         for (Player player : seatCandidates(game, state)) {
             sb.append("> ").append(i).append(". ").append(player.getUserName());
             i++;
-            if (player.isSpeaker()) sb.append(" (speaker)");
+            if (player.isSpeaker()) sb.append(" " + Texts.getBean().build(Msg.of("fow.order.marker"), Lang.of(game)));
             sb.append('\n');
         }
         return sb.toString();
@@ -115,10 +119,15 @@ final class FowSetupTableOrderService {
             playerButtons.add(Buttons.gray("fowSetupOrderPick_" + player.getUserID(), player.getUserName()));
         }
         if (playerButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No players left to pick.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.order.none"), Lang.of(game)));
             return;
         }
-        String msg = "Pick seat #" + (state.getManualOrderPicks().size() + 1) + ":";
+        String msg = Texts.getBean()
+                .build(
+                        Msg.of("fow.order.seat")
+                                .with("seat", state.getManualOrderPicks().size() + 1),
+                        Lang.of(game));
         MessageHelper.postOrEditWithButtons(event, msg, playerButtons, editInPlace);
     }
 
@@ -153,11 +162,15 @@ final class FowSetupTableOrderService {
             playerButtons.add(Buttons.gray("fowSetupSpeakerPick_" + player.getUserID(), player.getUserName()));
         }
         if (playerButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Nobody has joined this game yet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.order.empty"), Lang.of(game)));
             return;
         }
         playerButtons.add(Buttons.CANCEL);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "Who is speaker?", playerButtons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                Texts.getBean().build(Msg.of("fow.order.who"), Lang.of(game)),
+                playerButtons);
     }
 
     @ButtonHandler("fowSetupSpeakerPick_")
@@ -166,24 +179,30 @@ final class FowSetupTableOrderService {
         Player player = game.getPlayer(buttonID.replace("fowSetupSpeakerPick_", ""));
         if (player == null) return;
         game.setSpeaker(player);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), player.getUserName() + " is now speaker.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean().build(Msg.of("fow.order.chosen").with("name", player.getUserName()), Lang.of(game)));
         FowSetupWizardService.openOrRefresh(game);
     }
 
     // --- Dice-based order ---
 
     @ButtonHandler("fowSetupDiceConfig~MDL")
-    static void openDiceConfigModal(ButtonInteractionEvent event) {
+    static void openDiceConfigModal(ButtonInteractionEvent event, Game game) {
         TextInput count = TextInput.create("diceCount", TextInputStyle.SHORT)
-                .setPlaceholder("e.g. 2")
+                .setPlaceholder(Texts.getBean().build(Msg.of("fow.order.count.placeholder"), Lang.of(game)))
                 .setRequired(true)
                 .build();
         TextInput sides = TextInput.create("diceSides", TextInputStyle.SHORT)
-                .setPlaceholder("e.g. 6")
+                .setPlaceholder(Texts.getBean().build(Msg.of("fow.order.sides.placeholder"), Lang.of(game)))
                 .setRequired(true)
                 .build();
-        Modal modal = Modal.create("fowSetupDiceConfigResolve", "Configure Dice")
-                .addComponents(Label.of("Number of dice", count), Label.of("Sides per die", sides))
+        Modal modal = Modal.create(
+                        "fowSetupDiceConfigResolve",
+                        Texts.getBean().build(Msg.of("fow.order.dice.modalTitle"), Lang.of(game)))
+                .addComponents(
+                        Label.of(Texts.getBean().build(Msg.of("fow.order.count.modalLabel"), Lang.of(game)), count),
+                        Label.of(Texts.getBean().build(Msg.of("fow.order.sides.modalLabel"), Lang.of(game)), sides))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -197,7 +216,8 @@ final class FowSetupTableOrderService {
             count = Integer.parseInt(event.getValue("diceCount").getAsString().trim());
             sides = Integer.parseInt(event.getValue("diceSides").getAsString().trim());
         } catch (NumberFormatException e) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Dice count and sides must be numbers.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.order.invalid"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), configureDice(game, count, sides));
@@ -205,7 +225,7 @@ final class FowSetupTableOrderService {
     }
 
     static String configureDice(Game game, int count, int sides) {
-        if (count < 1 || sides < 2) return "Need at least 1 die with at least 2 sides.";
+        if (count < 1 || sides < 2) return Texts.getBean().build(Msg.of("fow.order.minimum"), Lang.of(game));
 
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
         state.setDiceCount(count);
@@ -223,21 +243,27 @@ final class FowSetupTableOrderService {
             }
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    "Roll for table order! Click below to roll " + count + "d" + sides
-                            + ". Only you will see your result.",
-                    Buttons.green("fowSetupDiceRoll", "Roll for Table Order"));
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("fow.order.prompt")
+                                            .with("count", count)
+                                            .with("sides", sides),
+                                    Lang.of(game)),
+                    Buttons.green("fowSetupDiceRoll", Msg.of("fow.order.roll.button"), Lang.of(game)));
         }
 
-        StringBuilder confirmation = new StringBuilder(
-                "Roll buttons sent to " + seatCandidates(game, state).size() + " player(s).");
+        StringBuilder confirmation = new StringBuilder(Texts.getBean()
+                .build(
+                        Msg.of("fow.order.sent")
+                                .with("count", seatCandidates(game, state).size()),
+                        Lang.of(game)));
         if (!missingPrivateChannel.isEmpty()) {
-            confirmation
-                    .append("\n**")
-                    .append(missingPrivateChannel.size())
-                    .append(" player(s) have no linked private channel, so their button went to this GM room ")
-                    .append("instead of a channel only they can see:** ")
-                    .append(String.join(", ", missingPrivateChannel))
-                    .append(". Run `/fow check_channels` to fix this, then re-open Configure Dice to resend.");
+            confirmation.append(Texts.getBean()
+                    .build(
+                            Msg.of("fow.order.private")
+                                    .with("count", missingPrivateChannel.size())
+                                    .with("players", String.join(", ", missingPrivateChannel)),
+                            Lang.of(game)));
         }
         return confirmation.toString();
     }
@@ -246,19 +272,25 @@ final class FowSetupTableOrderService {
     static void rollDice(ButtonInteractionEvent event, Game game) {
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
         if (state.getDiceCount() == null || state.getDiceSides() == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Dice haven't been configured yet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.order.unconfigured"), Lang.of(game)));
             return;
         }
         Player player = TestBedService.resolveActingPlayer(
                 game, event, game.getPlayer(event.getUser().getId()));
         if (player == null || !player.isRealPlayer()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Only real players in this game can roll.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.order.playersOnly"), Lang.of(game)));
             return;
         }
         if (state.getDiceRolls().containsKey(player.getUserID())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You already rolled a " + state.getDiceRolls().get(player.getUserID()) + ".");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("fow.order.already")
+                                            .with("roll", state.getDiceRolls().get(player.getUserID())),
+                                    Lang.of(game)));
             return;
         }
 
@@ -269,7 +301,9 @@ final class FowSetupTableOrderService {
         state.getDiceRolls().put(player.getUserID(), total);
         FowSetupWizardService.saveState(game, state);
 
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You rolled a **" + total + "**.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean().build(Msg.of("fow.order.result").with("roll", total), Lang.of(game)));
 
         // The GM's panel only shows rolls when it's redrawn, and rolls land in each player's own private
         // channel where the GM can't see them - so tell the GM room once the last player is in, with the
@@ -278,8 +312,11 @@ final class FowSetupTableOrderService {
                 .filter(p -> !state.getDiceRolls().containsKey(p.getUserID()))
                 .toList();
         if (waitingOn.isEmpty()) {
-            StringBuilder sb = new StringBuilder(
-                    "All " + state.getDiceRolls().size() + " player(s) have rolled for table order:\n");
+            StringBuilder sb = new StringBuilder(Texts.getBean()
+                    .build(
+                            Msg.of("fow.order.all")
+                                    .with("count", state.getDiceRolls().size()),
+                            Lang.of(game)));
             state.getDiceRolls().entrySet().stream()
                     .sorted(Map.Entry.comparingByValue())
                     .forEach(entry -> {
@@ -290,7 +327,7 @@ final class FowSetupTableOrderService {
                                 .append(entry.getValue())
                                 .append('\n');
                     });
-            sb.append("Use a Resolve button on the Table Order step to turn these into a seat order.");
+            sb.append(Texts.getBean().build(Msg.of("fow.order.resolve"), Lang.of(game)));
             GMService.sendMessageToGMChannel(game, sb.toString(), true);
         }
         FowSetupWizardService.openOrRefresh(game);

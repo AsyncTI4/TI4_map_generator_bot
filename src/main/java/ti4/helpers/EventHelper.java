@@ -9,6 +9,9 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.game.Game;
 import ti4.game.Tile;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -26,17 +29,23 @@ public class EventHelper {
     public static void revealEvent(GenericInteractionCreateEvent event, MessageChannel channel, String eventID) {
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel != null) {
-            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed())
+            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Something went wrong revealing an event; eventID: " + eventID);
+                    event,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.event.somethingWentWrongRevealingEvent")
+                                            .with("eventID", String.valueOf(eventID)),
+                                    Lang.of(event, null)));
         }
     }
 
     public static void showRemainingTiles(Game game, ButtonInteractionEvent event) {
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "This command is disabled for fog mode.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.fogDisabled"), Lang.of(game)));
             return;
         }
         StringBuilder sb = new StringBuilder();

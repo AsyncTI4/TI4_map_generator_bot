@@ -34,6 +34,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.LeaderModel;
@@ -152,11 +155,17 @@ public class TkHelperActionCards {
             }
         }
 
-        Button button = Buttons.red("discardSpliceCard_genome", "Discard 1 Genome", MiscEmojis.tf_genome);
+        Button button = Buttons.red(
+                "discardSpliceCard_genome",
+                Msg.of("common.game.discardGenome.button"),
+                Lang.of(game),
+                MiscEmojis.tf_genome);
         Button deleteButton = Buttons.DONE_DELETE_BUTTONS;
 
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Use the button to discard a genome card.", List.of(button, deleteButton));
+                player.getCorrectChannel(),
+                Texts.getBean().build(Msg.of("common.game.discardGenomePrompt"), Lang.of(game)),
+                List.of(button, deleteButton));
     }
 
     private static List<Button> getTkBestowButtons(Player player, String resolve) {
@@ -549,7 +558,9 @@ public class TkHelperActionCards {
                     player, game, event, "combatRoll_" + buttonID.split("_")[1] + "_space_bombardment");
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find active system. You will need to roll using `/roll`.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .build(Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem"), Lang.of(game)));
         }
         game.removeStoredValue("BlitzFaction");
         player.removeStoredValue("RazeFaction");

@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -15,6 +16,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -61,7 +65,9 @@ public class ArdentiaBreakthroughHandler {
         Player target = game.getPlayerFromColorOrFaction(faction);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("common.game.targetMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -102,18 +108,22 @@ public class ArdentiaBreakthroughHandler {
         Tile tilePos = game.getTileByPosition(tile);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not fint that player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("common.game.targetLookup"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not fint that tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileLookup"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The selected player does not have a command token in that system.");
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("common.game.commandAbsent"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -143,11 +153,14 @@ public class ArdentiaBreakthroughHandler {
         Tile tile = game.getTileByPosition(parts[1]);
         if (target == null || tile == null || !tile.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That command token is no longer available to remove.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .build(Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
+        VerydithUnitHandler.offerMechChoice(game, player, target, tile);
         tile.removeCC(Mapper.getCCID(target.getColor()));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(

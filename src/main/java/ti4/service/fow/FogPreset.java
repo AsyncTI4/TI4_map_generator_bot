@@ -19,14 +19,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
+import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.service.option.FOWOptionService.FOWOption;
 
 @Getter
 public enum FogPreset {
     STANDARD(
             "standard",
-            "Standard",
-            "What new fog games start with: FoW+, managed comms, new transactions, hidden AC discard, map connections, ghost hexes and the GM tools (GM turn map, Fog QoL 01)",
+            Msg.of("fow.preset.standard.title"),
+            Msg.of("fow.preset.standard.description"),
             true,
             EnumSet.of(
                     MANAGED_COMMS,
@@ -36,14 +40,24 @@ public enum FogPreset {
                     GHOST_HEXES,
                     GM_TURN_MAP,
                     FOG_QOL_01)),
-    FOG_PLUS("plus", "Fog+", "FoW+ and the options it forces, nothing else", true, EnumSet.noneOf(FOWOption.class)),
+    FOG_PLUS(
+            "plus",
+            Msg.of("fow.preset.fog_plus.title"),
+            Msg.of("fow.preset.fog_plus.description"),
+            true,
+            EnumSet.noneOf(FOWOption.class)),
     NORMAL(
             "normal",
-            "Normal",
-            "Classic fog: FoW+ off and nothing extra hidden",
+            Msg.of("fow.preset.normal.title"),
+            Msg.of("fow.preset.normal.description"),
             false,
             EnumSet.noneOf(FOWOption.class)),
-    BEGINNER("beginner", "Beginner", "Like Normal, but supernovas are always visible", false, EnumSet.of(BRIGHT_NOVAS));
+    BEGINNER(
+            "beginner",
+            Msg.of("fow.preset.beginner.title"),
+            Msg.of("fow.preset.beginner.description"),
+            false,
+            EnumSet.of(BRIGHT_NOVAS));
 
     private static final Set<FOWOption> LEFT_ALONE = EnumSet.of(
             GM_TURN_MAP,
@@ -55,12 +69,30 @@ public enum FogPreset {
             FRACTURE_SEPARATE_MAP);
 
     private final String id;
-    private final String title;
-    private final String description;
+    private final Msg title;
+
+    public String getTitle() {
+        return title(null);
+    }
+
+    public String title(Game game) {
+        return Texts.getBean().build(title, Lang.of(game));
+    }
+
+    private final Msg description;
+
+    public String getDescription() {
+        return description(null);
+    }
+
+    public String description(Game game) {
+        return Texts.getBean().build(description, Lang.of(game));
+    }
+
     private final boolean fowPlus;
     private final Set<FOWOption> turnedOn;
 
-    FogPreset(String id, String title, String description, boolean fowPlus, Set<FOWOption> turnedOn) {
+    FogPreset(String id, Msg title, Msg description, boolean fowPlus, Set<FOWOption> turnedOn) {
         this.id = id;
         this.title = title;
         this.description = description;

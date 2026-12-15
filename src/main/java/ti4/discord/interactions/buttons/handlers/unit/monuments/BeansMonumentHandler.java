@@ -31,6 +31,9 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.Mapper;
@@ -857,7 +860,8 @@ public class BeansMonumentHandler {
         List<Button> repairButtons = getChoirMonumentRepairButtons(game, monumentOwner, player, selectedTile);
         if (repairButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There are no damaged ships you can repair in that system.");
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("common.beansMonument.thereNoDamagedShipsCan"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1352,6 +1356,7 @@ public class BeansMonumentHandler {
         Tile planetTile = game.getTileFromPlanet(planet.getName());
         return monumentOwner != target
                 && target.getPlanets().contains(planet.getName())
+                && BloomAbilityHandler.hasOtherPlayersUnits(game, monumentOwner, planet.getName())
                 && target.getExhaustedPlanets().contains(planet.getName())
                 && MonumentsService.isMonumentReady(game, monumentOwner, "bloom_monument")
                 && monumentTile != null

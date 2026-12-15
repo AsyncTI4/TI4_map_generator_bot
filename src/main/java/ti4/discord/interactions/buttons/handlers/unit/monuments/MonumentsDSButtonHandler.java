@@ -12,6 +12,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -547,6 +548,9 @@ public class MonumentsDSButtonHandler {
         }
 
         String ccID = Mapper.getCCID(targetPlayer.getColor());
+        if (tile.hasCC(ccID)) {
+            VerydithUnitHandler.offerMechChoice(game, player, targetPlayer, tile);
+        }
         tile.removeCC(ccID);
 
         MessageHelper.sendMessageToChannel(

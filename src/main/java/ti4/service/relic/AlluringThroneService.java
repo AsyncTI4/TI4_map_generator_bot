@@ -23,6 +23,9 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.map.TokenPlanetService;
@@ -91,7 +94,7 @@ public class AlluringThroneService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "If Illustrion had PDS on it, you may fire the PDS with this button if this is the appropriate time to do so.",
+                        Texts.getBean().build(Msg.of("common.alluringThrone.ifIllustrionHadPdsMay"), Lang.of(game)),
                         spaceCannonButtons);
             }
         }

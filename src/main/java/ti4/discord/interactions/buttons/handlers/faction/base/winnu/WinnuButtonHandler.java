@@ -14,6 +14,9 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.strategycard.PlayStrategyCardService;
@@ -48,17 +51,23 @@ class WinnuButtonHandler {
                         || player.getStrategicCC() < 1)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", that strategy card is no longer eligible for _Overrule_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.faction.winnu.invalid").with("player", player.getRepresentation()),
+                                    Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (isBlueReverieOverrule) {
             player.setStrategicCC(player.getStrategicCC() - 1);
-            ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "resolved _Overrule_");
+            ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                    player, game, event, Texts.getBean().build(Msg.of("common.faction.winnu.resolved"), Lang.of(game)));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " spent 1 command token from their strategy pool to resolve _Overrule_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.faction.winnu.spent").with("player", player.getRepresentation()),
+                                    Lang.of(game)));
         }
         PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, isOverrule);
         if (isOverrule) {
@@ -67,7 +76,11 @@ class WinnuButtonHandler {
         if (isOverrule && sc == 5 && !game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    player.getRepresentationUnfogged() + ", you __cannot__ replenish other players' commodities.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.faction.winnu.replenish")
+                                            .with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(game)));
         }
         if (!isOverrule) {
             offerFollowPermissionButtons(game, player, sc);
@@ -88,10 +101,13 @@ class WinnuButtonHandler {
                 buttons.add(Buttons.gray(buttonID, p2.getFactionModel().getShortName(), p2.getFactionEmoji()));
             }
         }
-        buttons.add(Buttons.red("deleteButtons", "Done Choosing"));
-        String message = player.getRepresentation()
-                + ", choose which players may perform the secondary ability of **" + Helper.getSCName(sc, game)
-                + "**. Each player you choose will be pinged with buttons to follow it.";
+        buttons.add(Buttons.red("deleteButtons", Msg.of("common.faction.winnu.done.button"), Lang.of(game)));
+        String message = Texts.getBean()
+                .build(
+                        Msg.of("common.faction.winnu.choose")
+                                .with("player", player.getRepresentation())
+                                .with("card", Helper.getSCName(sc, game)),
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -105,10 +121,15 @@ class WinnuButtonHandler {
         }
         follower.removeFollowedSC(sc);
         String scName = Helper.getSCName(sc, game);
-        String message = follower.getRepresentationUnfogged() + ", " + player.getFactionEmojiOrColor()
-                + " has allowed you to perform the secondary ability of **" + scName + "**.";
+        String message = Texts.getBean()
+                .build(
+                        Msg.of("common.faction.winnu.allow")
+                                .with("target", follower.getRepresentationUnfogged())
+                                .with("player", player.getFactionEmojiOrColor())
+                                .with("card", scName),
+                        Lang.of(game));
         if (!"leadership".equalsIgnoreCase(scName)) {
-            message += " If you do, you must spend a command token from your strategy pool like normal.";
+            message += " " + Texts.getBean().build(Msg.of("common.faction.winnu.cost"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 follower.getCorrectChannel(),

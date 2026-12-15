@@ -12,6 +12,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.GuardedBy;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.componentsV2.PanelView;
 import ti4.service.fow.AnonymousCommsService;
 import ti4.service.fow.FOWPlusService;
@@ -53,19 +56,21 @@ final class FowSetupPanelFog {
     private static PanelView overview(Game game) {
         StringBuilder text = new StringBuilder("**")
                 .append(FOWOptionService.status(game))
-                .append("**\nPick a preset to see what it changes before you apply it, then fine-tune single")
-                .append(" options if you want. **Show Game As...** in `/fow gm` shows what a player would see.\n\n")
-                .append(FogPresetService.presetList())
+                .append(Texts.getBean().build(Msg.of("fow.panel.explain"), Lang.of(game)))
+                .append(FogPresetService.presetList(game))
                 .append("\n\n");
         for (FOWOptionCategory category : FOWOptionCategory.values()) {
             List<String> on = FOWOptionService.optionsIn(category).stream()
                     .filter(option -> FOWOptionService.isEnabled(game, option))
-                    .map(FOWOption::getTitle)
+                    .map(option -> option.title(game))
                     .toList();
             text.append("**")
-                    .append(category.getTitle())
+                    .append(category.title(game))
                     .append(":** ")
-                    .append(on.isEmpty() ? "_all off_" : String.join(", ", on))
+                    .append(
+                            on.isEmpty()
+                                    ? Texts.getBean().build(Msg.of("fow.panel.allOff"), Lang.of(game))
+                                    : String.join(", ", on))
                     .append('\n');
         }
         FogPreset current = FogPresetService.matching(game).orElse(null);
@@ -73,11 +78,11 @@ final class FowSetupPanelFog {
         for (FogPreset preset : FogPreset.values()) {
             presets.add(
                     preset == current
-                            ? Buttons.gray(PRESET_PREFIX + preset.getId(), preset.getTitle())
-                            : Buttons.blue(PRESET_PREFIX + preset.getId(), preset.getTitle()));
+                            ? Buttons.gray(PRESET_PREFIX + preset.getId(), preset.title(game))
+                            : Buttons.blue(PRESET_PREFIX + preset.getId(), preset.title(game)));
         }
         List<Button> tools = List.of(
-                Buttons.blue(TAB_PREFIX + FOWOptionCategory.COMMS, "Fine-tune options"),
+                Buttons.blue(TAB_PREFIX + FOWOptionCategory.COMMS, Msg.of("fow.panel.fine.button"), Lang.of(game)),
                 Buttons.blue(FOWPLUS, "FoW+ ..."));
         List<ContainerChildComponent> body = List.of(TextDisplay.of(text.toString()));
         return PanelView.of(body, List.of(ActionRow.of(presets), ActionRow.of(tools)));
@@ -86,34 +91,42 @@ final class FowSetupPanelFog {
     private static PanelView presetPreview(Game game, FogPreset preset) {
         List<ContainerChildComponent> body = List.of(TextDisplay.of(FogPresetService.preview(game, preset)));
         List<Button> buttons = List.of(
-                Buttons.green(APPLY_PREFIX + preset.getId(), "Apply " + preset.getTitle()), FowSetupPanel.backButton());
+                Buttons.green(
+                        APPLY_PREFIX + preset.getId(),
+                        Msg.of("fow.panel.apply.button").with("preset", preset.title(game)),
+                        Lang.of(game)),
+                FowSetupPanel.backButton(game));
         return PanelView.subView(body, List.of(ActionRow.of(buttons)), false);
     }
 
     private static PanelView options(Game game, FOWOptionCategory tab) {
         List<ContainerChildComponent> body = new ArrayList<>();
-        body.add(TextDisplay.of("### Fog options · " + tab.getTitle() + "\n-# Same switches as `/fow fow_options`."));
+        body.add(TextDisplay.of(
+                Texts.getBean().build(Msg.of("fow.panel.wizardHeading").with("tab", tab.title(game)), Lang.of(game))));
         body.addAll(FOWOptionService.optionSections(game, tab, TOGGLE_PREFIX));
         List<Button> tools = new ArrayList<>();
         tools.add(Buttons.blue(FOWPLUS, "FoW+ ..."));
         if (tab == FOWOptionCategory.COMMS && game.getFowOption(FOWOption.ANONYMOUS_COMMS)) {
-            tools.add(Buttons.blue(AnonymousCommsService.SETTINGS_BUTTON, "Anonymous comms settings..."));
+            tools.add(Buttons.blue(
+                    AnonymousCommsService.SETTINGS_BUTTON, Msg.of("fow.panel.anonymous.button"), Lang.of(game)));
         }
         if (tab == FOWOptionCategory.FLOW) {
-            tools.add(Buttons.blue("gmQolSettings~MDL", "Fog QoL 01 settings..."));
+            tools.add(Buttons.blue("gmQolSettings~MDL", Msg.of("fow.panel.qol.button"), Lang.of(game)));
         }
-        tools.add(FowSetupPanel.backButton());
+        tools.add(FowSetupPanel.backButton(game));
         return PanelView.subView(
-                body, List.of(ActionRow.of(FOWOptionService.tabButtons(tab, TAB_PREFIX)), ActionRow.of(tools)), false);
+                body,
+                List.of(ActionRow.of(FOWOptionService.tabButtons(game, tab, TAB_PREFIX)), ActionRow.of(tools)),
+                false);
     }
 
     private static PanelView fowPlus(Game game) {
         boolean active = FOWPlusService.isActive(game);
         Button toggle = active
-                ? Buttons.red(FOWPLUS_SET_PREFIX + false, "Turn FoW+ off")
-                : Buttons.green(FOWPLUS_SET_PREFIX + true, "Turn FoW+ on");
+                ? Buttons.red(FOWPLUS_SET_PREFIX + false, Msg.of("fow.panel.disable.button"), Lang.of(game))
+                : Buttons.green(FOWPLUS_SET_PREFIX + true, Msg.of("fow.panel.enable.button"), Lang.of(game));
         List<ContainerChildComponent> body = List.of(TextDisplay.of(FOWOptionService.fowPlusText(game)));
-        return PanelView.subView(body, List.of(ActionRow.of(toggle, FowSetupPanel.backButton())), false);
+        return PanelView.subView(body, List.of(ActionRow.of(toggle, FowSetupPanel.backButton(game))), false);
     }
 
     @ButtonHandler(value = PRESET_PREFIX)
@@ -126,7 +139,7 @@ final class FowSetupPanelFog {
     static void applyPreset(ButtonInteractionEvent event, Game game, String buttonID) {
         FogPreset preset = FogPreset.fromId(buttonID.substring(APPLY_PREFIX.length()));
         FogPresetService.applyAndAnnounce(game, preset);
-        FowSetupPanel.openSubView(event, game, null, "Applied the " + preset.getTitle() + " preset.");
+        FowSetupPanel.openSubView(event, game, null, "Applied the " + preset.title(game) + " preset.");
     }
 
     @ButtonHandler(TAB_PREFIX)

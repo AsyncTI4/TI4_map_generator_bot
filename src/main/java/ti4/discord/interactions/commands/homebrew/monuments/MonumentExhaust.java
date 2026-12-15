@@ -3,6 +3,9 @@ package ti4.discord.interactions.commands.homebrew.monuments;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.game.MonumentsService;
@@ -21,7 +24,10 @@ class MonumentExhaust extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event, player.getRepresentationNoPing() + " exhausted _" + monument.getName() + "_.");
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "You do not have a ready monument on the board.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .build(Msg.of("common.monumentExhaust.doNotReadyMonumentBoard"), Lang.of(getGame())));
         }
     }
 }

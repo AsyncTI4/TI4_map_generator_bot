@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public class HelpCommand implements ParentCommand {
@@ -44,7 +47,13 @@ public class HelpCommand implements ParentCommand {
     static void showHelpText(GenericInteractionCreateEvent event, String helpFileName) {
         String message = HelpFiles.read(helpFileName, HelpFiles.languageFor(event, helpFileName));
         if (message == null) {
-            MessageHelper.sendMessageToEventChannel(event, "HELP FILE " + helpFileName + " IS BLANK");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.helpCommand.helpFileBlank")
+                                            .with("helpFileName", String.valueOf(helpFileName)),
+                                    Lang.of(event, null)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(event, message);

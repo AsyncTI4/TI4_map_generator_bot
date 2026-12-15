@@ -12,6 +12,9 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.ForceGiveActionCardService;
 import ti4.service.emoji.FactionEmojis;
@@ -43,7 +46,8 @@ public class ArvaxiAbilityHandler {
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find target, please resolve manually.");
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("common.arvaxiAbility.couldNotFindTargetResolve"), Lang.of(game)));
             return;
         }
         ForceGiveActionCardService.sendGiveACButtons(

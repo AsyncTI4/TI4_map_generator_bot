@@ -7,6 +7,9 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -28,13 +31,19 @@ class RevealSpecificStage2 extends GameStateSubcommand {
         PublicObjectiveModel po = Mapper.getPublicObjective(objectiveId);
         if (po == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Public objective with id " + objectiveId + " does not exist.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("status.revealSpecificStage1.publicObjectiveIdDoesNot")
+                                            .with("objectiveId", String.valueOf(objectiveId)),
+                                    Lang.of(game)));
             return;
         }
 
         boolean revealed = game.revealSpecificStage2(objectiveId);
         if (!revealed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Public objective not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.publicMissing"), Lang.of(game)));
             return;
         }
 

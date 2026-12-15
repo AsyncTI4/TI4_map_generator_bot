@@ -13,6 +13,8 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -23,7 +25,7 @@ public class NaaluCommanderService {
     public static void secondHalfOfNaaluCommander(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Only players with access to M'aban, the Naalu Commander, unlocked may use this ability.");
+                    event, Texts.getBean().build(Msg.of("common.game.naaluOnly"), Lang.of(game)));
             return;
         }
 
@@ -59,16 +61,18 @@ public class NaaluCommanderService {
                             + " is using M'aban, the Naalu Commander, to look at the top & bottom agenda, and their neighbour's promissory notes.");
         }
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue("naaluCPN", "View Promissory Notes"));
+        buttons.add(Buttons.blue("naaluCPN", Msg.of("common.game.notes.button"), Lang.of(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToEventChannelWithButtons(
-                event, "You can press this button if you wish to view your neighbors promissory notes", buttons);
+                event,
+                Texts.getBean().build(Msg.of("common.naaluCommander.canPressButtonIfWish"), Lang.of(game)),
+                buttons);
     }
 
     public static void naaluCommanderPN(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Only players with access to M'aban, the Naalu Commander, unlocked may use this ability.");
+                    event, Texts.getBean().build(Msg.of("common.game.naaluOnly"), Lang.of(game)));
             return;
         }
 

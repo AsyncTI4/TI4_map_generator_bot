@@ -17,6 +17,8 @@ import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ColorModel;
 import ti4.service.emoji.ColorEmojis;
@@ -36,8 +38,10 @@ final class FowSetupNeutralPlayerService {
                                 ? neutral.getColor()
                                 : "_no color yet_")
                 .append('\n');
-        buttons.add(Buttons.green("fowSetupNeutralPlayerPick", "Pick Neutral Player Color"));
-        buttons.add(Buttons.gray("fowSetupNeutralPlayerRandom", "Randomize Neutral Player Color"));
+        buttons.add(
+                Buttons.green("fowSetupNeutralPlayerPick", Msg.of("common.game.neutralColor.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.gray("fowSetupNeutralPlayerRandom", Msg.of("common.game.randomColor.button"), Lang.of(game)));
     }
 
     @ButtonHandler("fowSetupNeutralPlayerRandom")
@@ -45,7 +49,13 @@ final class FowSetupNeutralPlayerService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         String color = SetupNeutralPlayer.pickNeutralColor(game);
         game.setupNeutralPlayer(color);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Neutral player set to **" + color + "**.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .build(
+                                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
+                                        .with("color", String.valueOf(color)),
+                                Lang.of(game)));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -57,7 +67,8 @@ final class FowSetupNeutralPlayerService {
                 .sorted(Comparator.comparing(ColorModel::getName, Collation.ignoringCase(Lang.of(game))))
                 .toList();
         if (options.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No colors are available to pick.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.colors"), Lang.of(game)));
             return;
         }
         // The colour palette is well over Discord's per-menu option cap, so this spans several menus.
@@ -81,7 +92,13 @@ final class FowSetupNeutralPlayerService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         String color = event.getValues().getFirst();
         game.setupNeutralPlayer(color);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Neutral player set to **" + color + "**.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .build(
+                                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
+                                        .with("color", String.valueOf(color)),
+                                Lang.of(game)));
         FowSetupWizardService.openOrRefresh(game);
     }
 }

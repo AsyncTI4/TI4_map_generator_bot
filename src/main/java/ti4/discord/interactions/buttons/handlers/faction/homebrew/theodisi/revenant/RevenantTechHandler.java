@@ -20,6 +20,9 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -94,7 +97,9 @@ public class RevenantTechHandler {
         String position = buttonID.replace(SELECT_LAZARUS_SYSTEM, "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !FoWHelper.playerHasActualShipsInSystem(player, tile)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unable to resolve that system.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean().build(Msg.of("common.game.systemUnknown"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

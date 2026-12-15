@@ -78,7 +78,9 @@ public final class BloomAgent extends TargetedAgent {
         String[] payload = buttonID.substring(PLACE_INFANTRY.length()).split("\\|", 2);
         Player target = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
         String planetName = payload.length == 2 ? payload[1] : null;
-        if (!isPlacementPlanet(game, target, planetName) || !hasInfantryReinforcement(game, owner)) {
+        if (!isPlacementPlanet(game, target, planetName)
+                || !BloomAbilityHandler.hasOtherPlayersUnits(game, owner, planetName)
+                || !hasInfantryReinforcement(game, owner)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -140,7 +142,9 @@ public final class BloomAgent extends TargetedAgent {
     }
 
     private static List<Button> placementButtons(Game game, Player owner, Player target, String planetName) {
-        if (!hasInfantryReinforcement(game, owner) || !isPlacementPlanet(game, target, planetName)) {
+        if (!hasInfantryReinforcement(game, owner)
+                || !isPlacementPlanet(game, target, planetName)
+                || !BloomAbilityHandler.hasOtherPlayersUnits(game, owner, planetName)) {
             return List.of();
         }
         return List.of(Buttons.green(

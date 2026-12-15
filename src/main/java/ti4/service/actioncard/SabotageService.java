@@ -198,7 +198,7 @@ public class SabotageService {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     public static boolean wasWindowCanceled(Game game, String messageId) {

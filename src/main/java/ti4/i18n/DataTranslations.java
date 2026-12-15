@@ -3,6 +3,7 @@ package ti4.i18n;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +27,9 @@ public final class DataTranslations {
 
     private record Key(SupportedLanguage language, ModelType type, String id) {}
 
+    private static final Comparator<Map.Entry<Key, Map<String, String>>> TWILIGHTS_FALL_LAST =
+            Comparator.comparing(entry -> isTwilightsFallId(entry.getKey().id()));
+
     private record NameKey(SupportedLanguage language, ModelType type, String name) {}
 
     private final Map<Key, Map<String, String>> entries;
@@ -36,19 +40,26 @@ public final class DataTranslations {
         Map<NameKey, String> idsByName = new HashMap<>();
         Set<NameKey> ambiguousNames = new HashSet<>();
         List<String> aliasFields = List.of("name", "artworkName");
-        entries.forEach((key, fields) -> {
+        entries.entrySet().stream().sorted(TWILIGHTS_FALL_LAST).forEach(entry -> {
+            Key key = entry.getKey();
             for (String field : aliasFields) {
-                String name = fields.get(field);
+                String name = entry.getValue().get(field);
                 if (name == null || name.contains("<")) continue;
                 String normalized = SearchText.normalize(name);
                 if (normalized.isEmpty()) continue;
                 NameKey nameKey = new NameKey(key.language(), key.type(), normalized);
                 String existing = idsByName.putIfAbsent(nameKey, key.id());
-                if (existing != null && !existing.equals(key.id())) ambiguousNames.add(nameKey);
+                if (existing == null || existing.equals(key.id())) continue;
+                if (isTwilightsFallId(key.id()) && !isTwilightsFallId(existing)) continue;
+                ambiguousNames.add(nameKey);
             }
         });
         idsByName.keySet().removeAll(ambiguousNames);
         idsByUnambiguousName = Map.copyOf(idsByName);
+    }
+
+    private static boolean isTwilightsFallId(String id) {
+        return id.startsWith("tf-") || id.startsWith("tf_");
     }
 
     @Nullable

@@ -17,6 +17,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -91,22 +94,43 @@ public class ArvaxiBreakthroughHandler {
                     game.isFowMode() ? target.getFactionNameOrColor() : StringUtils.capitalize(target.getFaction()),
                     target.getFactionEmojiOrColor()));
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.arvaxiEngine.remove.button"),
+                Lang.of(game)));
 
-        String msg = player.getRepresentation() + " use " + btRep()
-                + " to choose which player's unit upgrade to attach the Mobilization Engine to."
-                + attachedTo(game)
-                        .map(where -> "\n-# Currently attached to " + where + ".")
-                        .orElse("");
+        String msg = Texts.getBean()
+                .build(
+                        Msg.of("common.arvaxiEngine.choose")
+                                .with("player", player.getRepresentation())
+                                .with("engine", btRep())
+                                .with(
+                                        "current",
+                                        attachedTo(game)
+                                                .map(where -> Texts.getBean()
+                                                        .build(
+                                                                Msg.of("common.arvaxiEngine.current")
+                                                                        .with("where", where),
+                                                                Lang.of(game)))
+                                                .orElse("")),
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
     public static MessageEmbed mobilizationEngineStatusEmbed(Game game) {
         EmbedBuilder eb = new EmbedBuilder();
         eb.setTitle(FactionEmojis.arvaxi + " Mobilization Engine");
-        eb.setDescription(
-                attachedTo(game).map(where -> "Attached to " + where + ".").orElse("Not attached."));
+        eb.setDescription(attachedTo(game)
+                .map(where -> Texts.getBean()
+                        .build(Msg.of("common.arvaxiEngine.attached").with("where", where), Lang.of(game)))
+                .orElseGet(() -> Texts.getBean().build(Msg.of("common.arvaxiEngine.detached"), Lang.of(game))));
         return eb.build();
+    }
+
+    private static String sideName(Game game, String side) {
+        return "boon".equals(side)
+                ? Texts.getBean().build(Msg.of("common.arvaxiEngine.boon"), Lang.of(game))
+                : Texts.getBean().build(Msg.of("common.arvaxiEngine.curse"), Lang.of(game));
     }
 
     private static Optional<String> attachedTo(Game game) {
@@ -122,8 +146,14 @@ public class ArvaxiBreakthroughHandler {
         Player owner = game.getPlayerFromColorOrFaction(faction);
         TechnologyModel tech = Mapper.getTech(techID);
         String ownerName = owner != null ? owner.getRepresentationNoPing() : faction;
-        String techName = tech != null ? tech.getName() : techID;
-        return Optional.of(ownerName + " " + techName + " (" + StringUtils.capitalize(side) + " side)");
+        String techName = tech != null ? tech.localizedName(Lang.of(game)) : techID;
+        return Optional.of(Texts.getBean()
+                .build(
+                        Msg.of("common.arvaxiEngine.location")
+                                .with("owner", ownerName)
+                                .with("tech", techName)
+                                .with("side", StringUtils.capitalize(sideName(game, side))),
+                        Lang.of(game)));
     }
 
     @ButtonHandler("arvaxiEnginePlayer_")
@@ -141,20 +171,30 @@ public class ArvaxiBreakthroughHandler {
             if (unit == null || !unit.getIsShip() || "fighter".equalsIgnoreCase(unit.getBaseType())) continue;
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "arvaxiEngineTech_" + targetFaction + "_" + techID,
-                    tech.getName()));
+                    tech.localizedName(Lang.of(game))));
         }
 
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no valid non-fighter ship unit upgrade technologies.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("common.arvaxiEngine.noUpgrades")
+                                            .with("player", target.getRepresentationNoPing()),
+                                    Lang.of(game)));
             return;
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.arvaxiEngine.remove.button"),
+                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Choose which of " + target.getRepresentationNoPing()
-                        + "'s unit upgrades to attach the Mobilization Engine to.",
+                Texts.getBean()
+                        .build(
+                                Msg.of("common.arvaxiBreakthrough.chooseWhichSUnitUpgrades")
+                                        .with("target", String.valueOf(target.getRepresentationNoPing())),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -167,20 +207,27 @@ public class ArvaxiBreakthroughHandler {
         ButtonHelper.deleteMessage(event);
 
         TechnologyModel tech = Mapper.getTech(techID);
-        String techName = tech != null ? tech.getName() : techID;
+        String techName = tech != null ? tech.localizedName(Lang.of(game)) : techID;
 
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "arvaxiEngineAttach_" + targetFaction + "_" + techID + "_boon",
-                "Boon side"));
+                Msg.of("common.arvaxiEngine.boonSide.button"),
+                Lang.of(game)));
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "arvaxiEngineAttach_" + targetFaction + "_" + techID + "_curse",
-                "Curse side"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Cancel"));
+                Msg.of("common.arvaxiEngine.curseSide.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "deleteButtons", Msg.of("common.cancel.button"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Choose which side of the Mobilization Engine to attach to " + techName + ".",
+                Texts.getBean()
+                        .build(
+                                Msg.of("common.arvaxiBreakthrough.chooseWhichSideMobilizationEngine")
+                                        .with("techName", String.valueOf(techName)),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -196,7 +243,7 @@ public class ArvaxiBreakthroughHandler {
 
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
         TechnologyModel tech = Mapper.getTech(techID);
-        String techName = tech != null ? tech.getName() : techID;
+        String techName = tech != null ? tech.localizedName(Lang.of(game)) : techID;
         String targetName = target != null ? target.getRepresentationNoPing() : targetFaction;
 
         String storedFaction = target != null ? target.getFaction() : targetFaction;
@@ -205,15 +252,27 @@ public class ArvaxiBreakthroughHandler {
 
         String targetRep = target != null ? target.getRepresentation() : targetName;
         String effectText = "boon".equals(side) ? BOON_TEXT : CURSE_TEXT;
-        String msg = player.getRepresentationNoPing() + " attached the Arvaxi Mobilization Engine ("
-                + side + " side) to " + targetRep + " " + techName + " using " + btRep() + "."
-                + "\n> " + effectText;
+        String msg = Texts.getBean()
+                .build(
+                        Msg.of("common.arvaxiEngine.announce")
+                                .with("player", player.getRepresentationNoPing())
+                                .with("side", sideName(game, side))
+                                .with("target", targetRep)
+                                .with("tech", techName)
+                                .with("engine", btRep())
+                                .with("effect", effectText),
+                        Lang.of(game));
         if (target == null) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             return;
         }
-        String targetMsg = "Someone attached the Mobilization Engine (" + side + " side) to your " + techName + "."
-                + "\n> " + effectText;
+        String targetMsg = Texts.getBean()
+                .build(
+                        Msg.of("common.arvaxiEngine.notice")
+                                .with("side", sideName(game, side))
+                                .with("tech", techName)
+                                .with("effect", effectText),
+                        Lang.of(game));
         FoWHelper.notifyPlayerAndAffectedInFog(game, player, msg, target, targetMsg);
     }
 

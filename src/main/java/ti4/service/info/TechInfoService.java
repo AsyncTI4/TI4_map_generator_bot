@@ -7,10 +7,11 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Player;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -19,23 +20,26 @@ import ti4.model.TechnologyModel;
 public class TechInfoService {
 
     public static void sendTechInfo(Player player, GenericInteractionCreateEvent event) {
-        String headerText = player.getRepresentationNoPing() + " Somebody" + CommandHelper.getHeaderText(event);
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, headerText);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, CardsInfoService.header(player, event));
         sendTechInfo(player);
     }
 
     public static void sendTechInfo(Player player) {
         SupportedLanguage language = Lang.of(player);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, "__Technologies Researched:__", getTechMessageEmbeds(player, language));
+                player,
+                Texts.getBean().build(Msg.of("cardsinfo.tech.known"), language),
+                getTechMessageEmbeds(player, language));
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, "__Faction Technologies (Not Yet Researched)__", getFactionTechMessageEmbeds(player, language));
-        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), null, getTechButtons());
+                player,
+                Texts.getBean().build(Msg.of("cardsinfo.tech.faction"), language),
+                getFactionTechMessageEmbeds(player, language));
+        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), null, getTechButtons(player));
     }
 
-    private static List<Button> getTechButtons() {
+    private static List<Button> getTechButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.REFRESH_TECH_INFO);
+        buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_TECH_INFO, Lang.of(player)));
         return buttons;
     }
 

@@ -32,6 +32,9 @@ import ti4.game.Game;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.SearchGameHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.PanelPickers;
@@ -411,7 +414,7 @@ public class CreateGameButtonHandler {
         if (CreateGameService.isLockedFromCreatingGames(event)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You created a game within the last 10 minutes. Please wait or have someone else create it.");
+                    Texts.getBean().build(Msg.of("common.createGame.createdGameWithinLast10"), Lang.of(event, null)));
             return;
         }
 
@@ -419,7 +422,9 @@ public class CreateGameButtonHandler {
 
         List<Member> members = resolveMembers(event, buttonMessage);
         if (members.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No valid members found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().build(Msg.of("common.createGame.noValidMembersFound"), Lang.of(event, null)));
             return;
         }
 
@@ -455,14 +460,21 @@ public class CreateGameButtonHandler {
 
         if (game == null) {
             resetPbdNumber(gameName);
-            MessageHelper.sendMessageToEventChannel(event, "Something went wrong...");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().build(Msg.of("common.game.error"), Lang.of(event, game)));
             return;
         }
 
         CreateGameService.lockFromCreatingGames(event);
         removeLaunchedMembersFromMatchmakingQueue(members, gameName, event);
 
-        MessageHelper.sendMessageToEventChannel(event, "Message for posterity:\n\n" + buttonMessage);
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Texts.getBean()
+                        .build(
+                                Msg.of("common.createGame.messagePosterity")
+                                        .with("buttonMessage", String.valueOf(buttonMessage)),
+                                Lang.of(game)));
         GameManager.save(game, "Created game channels");
     }
 
@@ -619,8 +631,8 @@ public class CreateGameButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "The members of this game are identical to the members of the last game created, so the bot suspects a double press "
-                        + "occurred and is cancelling the creation of another game. Have a bothelper press the button if this is incorrect.");
+                Texts.getBean()
+                        .build(Msg.of("common.createGame.membersGameIdenticalMembersLast"), Lang.of(event, null)));
         return true;
     }
 }

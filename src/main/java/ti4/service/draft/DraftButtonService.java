@@ -8,6 +8,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -26,8 +29,6 @@ public class DraftButtonService {
     // that a user made a mistake (e.g. clicked a button when it wasn't their turn).
     // The user will get a discrete ephemeral message with the rest of the string.
     public final String USER_MISTAKE_PREFIX = "@$!#pebcak:";
-    private final String DRAFT_DATA_CLEARED =
-            USER_MISTAKE_PREFIX + "This draft is over and its data has been cleared, so this button no longer works.";
 
     public boolean isError(String outcome) {
         return outcome != null
@@ -41,7 +42,8 @@ public class DraftButtonService {
         String innerButtonID = buttonID.substring(DRAFT_BUTTON_SERVICE_PREFIX.length());
         DraftManager draftManager = game.getDraftManager();
         if (draftManager.getDraftables().isEmpty() && draftManager.getOrchestrator() == null) {
-            handleButtonResult(event, DRAFT_DATA_CLEARED);
+            handleButtonResult(
+                    event, USER_MISTAKE_PREFIX + Texts.getBean().build(Msg.of("setup.draft.cleared"), Lang.of(game)));
             return;
         }
         String outcome = draftManager.routeCommand(event, player, innerButtonID, DraftManager.CommandSource.BUTTON);

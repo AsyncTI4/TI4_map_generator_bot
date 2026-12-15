@@ -50,10 +50,10 @@ public final class DiscordLimits {
     }
 
     public static String modalTitle(Msg msg, SupportedLanguage lang, @Nullable Game game) {
-        return fit(Texts.getBean().render(msg, lang, game), MODAL_TITLE, msg.key(), lang);
+        return fit(Texts.getBean().build(msg, lang), MODAL_TITLE, msg.key(), lang);
     }
 
     public static String modalLabel(Msg msg, SupportedLanguage lang, @Nullable Game game) {
-        return fit(Texts.getBean().render(msg, lang, game), MODAL_LABEL, msg.key(), lang);
+        return fit(Texts.getBean().build(msg, lang), MODAL_LABEL, msg.key(), lang);
     }
 }

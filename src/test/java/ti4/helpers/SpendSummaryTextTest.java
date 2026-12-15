@@ -29,7 +29,7 @@ class SpendSummaryTextTest extends BaseTi4Test {
                     Game game = game(phase);
                     Player player = player(game, "sol");
                     player.setTg(tradeGoods);
-                    String summary = ButtonHelper.getListOfStuffAvailableToSpend(player, game, production);
+                    String summary = ButtonHelper.getListOfStuffAvailableToSpend(player, game, null, production);
 
                     assertThat(oldDeletesPreviousMessage(summary)).isTrue();
                     assertThat(oldDeletesPreviousMessage("<@1>, use these buttons to produce." + summary))

@@ -12,6 +12,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -28,8 +31,11 @@ class ArtifactResearchAcd2ButtonHandler {
         if (player.getFragments().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " owns no relic fragments, so they cannot discard any for _Artifact Research_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.emptyResearch")
+                                            .with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(player.getGame())));
             return;
         }
         sendDiscardButtons(player, 0);
@@ -41,20 +47,22 @@ class ArtifactResearchAcd2ButtonHandler {
         String[] parts = buttonID.replace("artifactResearchDiscard_", "").split("_", 2);
         ButtonHelper.deleteMessage(event);
         if (parts.length < 2) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Artifact Research_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Artifact Research_"), game);
             return;
         }
         int discarded;
         try {
             discarded = Integer.parseInt(parts[0]);
         } catch (NumberFormatException e) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Artifact Research_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Artifact Research_"), game);
             return;
         }
         String fragId = parts[1];
         if (!player.getFragments().contains(fragId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Artifact Research_ (missing fragment).");
+                    player.getCorrectChannel(), Msg.of("ac.effect.fragment").with("card", "_Artifact Research_"), game);
             return;
         }
 
@@ -63,8 +71,13 @@ class ArtifactResearchAcd2ButtonHandler {
         discarded++;
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " discarded a " + fragmentEmoji(fragId) + fragmentLabel(fragId)
-                        + " for _Artifact Research_.");
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.discarded")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("emoji", fragmentEmoji(fragId))
+                                        .with("fragment", fragmentLabel(player.getGame(), fragId)),
+                                Lang.of(game)));
         if (player.getFragments().isEmpty()) {
             sendTechButtons(player, game, discarded);
         } else {
@@ -78,7 +91,8 @@ class ArtifactResearchAcd2ButtonHandler {
         try {
             sendTechButtons(player, game, Integer.parseInt(buttonID.replace("artifactResearchDone_", "")));
         } catch (NumberFormatException e) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Artifact Research_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Artifact Research_"), game);
         }
     }
 
@@ -87,20 +101,26 @@ class ArtifactResearchAcd2ButtonHandler {
         for (String fragId : player.getFragments()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "artifactResearchDiscard_" + discarded + "_" + fragId,
-                    "Discard " + fragmentLabel(fragId),
+                    Msg.of("ac.effect.discard.button").with("fragment", fragmentLabel(player.getGame(), fragId)),
+                    Lang.of(player.getGame()),
                     fragmentEmoji(fragId)));
         }
         if (discarded > 0) {
             buttons.add(Buttons.blue(
                     player.factionButtonChecker() + "artifactResearchDone_" + discarded,
-                    "Done Discarding (" + discarded + ")"));
+                    Msg.of("ac.effect.doneDiscard.button").with("count", discarded),
+                    Lang.of(player.getGame())));
         } else {
-            buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+            buttons.add(Buttons.cancelDeleteButtons(Lang.of(player)));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose relic fragments to discard for _Artifact Research_"
-                        + (discarded > 0 ? " (" + discarded + " discarded so far)" : "") + ".",
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.researchDiscard")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("count", discarded),
+                                Lang.of(player.getGame())),
                 buttons);
     }
 
@@ -110,14 +130,22 @@ class ArtifactResearchAcd2ButtonHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " has no eligible technology with " + discarded
-                            + " or fewer prerequisites to gain with _Artifact Research_.");
+                    Texts.getBean()
+                            .build(
+                                    Msg.of("ac.effect.unavailable")
+                                            .with("player", player.getRepresentationUnfogged())
+                                            .with("count", discarded),
+                                    Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a technology with " + discarded
-                        + " or fewer prerequisites to gain with _Artifact Research_.",
+                Texts.getBean()
+                        .build(
+                                Msg.of("ac.effect.researchTech")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("count", discarded),
+                                Lang.of(game)),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 
@@ -135,12 +163,12 @@ class ArtifactResearchAcd2ButtonHandler {
         return techs;
     }
 
-    private static String fragmentLabel(String fragId) {
+    private static String fragmentLabel(Game game, String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> "cultural relic fragment";
-            case "industrial" -> "industrial relic fragment";
-            case "hazardous" -> "hazardous relic fragment";
-            default -> "unknown relic fragment";
+            case "cultural" -> Texts.getBean().build(Msg.of("ac.effect.cultural"), Lang.of(game));
+            case "industrial" -> Texts.getBean().build(Msg.of("ac.effect.industrial"), Lang.of(game));
+            case "hazardous" -> Texts.getBean().build(Msg.of("ac.effect.hazardous"), Lang.of(game));
+            default -> Texts.getBean().build(Msg.of("ac.effect.unknown"), Lang.of(game));
         };
     }
 

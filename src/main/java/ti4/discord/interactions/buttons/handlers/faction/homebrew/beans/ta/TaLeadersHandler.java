@@ -17,6 +17,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -129,7 +132,7 @@ public class TaLeadersHandler {
 
     @ButtonHandler(AGENT_ATTACH_PREFIX)
     public static void attachTaAgentExplore(ButtonInteractionEvent event, Game game, Player target, String buttonID) {
-        String[] parts = buttonID.substring(AGENT_ATTACH_PREFIX.length()).split("\\|", 3);
+        String[] parts = buttonID.substring(AGENT_ATTACH_PREFIX.length()).split("\\|", -1);
         if (game == null || target == null || parts.length != 3) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -148,7 +151,9 @@ public class TaLeadersHandler {
         tile.addToken(attachmentPath, parts[0]);
         game.purgeExplore(parts[1]);
         for (String discardedCard : parts[2].split(",")) {
-            if (!discardedCard.isBlank()) {
+            if (!discardedCard.isBlank()
+                    && !game.getAllExploreDiscard().contains(discardedCard)
+                    && game.getAllExplores().contains(discardedCard)) {
                 game.discardExplore(discardedCard);
             }
         }
@@ -214,7 +219,10 @@ public class TaLeadersHandler {
         List<String> drawnCards = new ArrayList<>();
         for (int index = 0; index < 2; index++) {
             String card = game.drawExplore(trait);
-            if (card != null) {
+            if (drawnCards.contains(card)) {
+                card = game.drawExplore(trait);
+            }
+            if (card != null && !drawnCards.contains(card)) {
                 drawnCards.add(card);
             }
         }
@@ -227,13 +235,17 @@ public class TaLeadersHandler {
                 .toList();
         if (attachments.isEmpty()) {
             for (String card : drawnCards) {
-                game.discardExplore(card);
+                if (!game.getAllExploreDiscard().contains(card)
+                        && game.getAllExplores().contains(card)) {
+                    game.discardExplore(card);
+                }
             }
             MessageHelper.sendMessageToChannelWithEmbeds(
                     target.getCorrectChannel(),
                     target.getRepresentationUnfogged()
-                            + " revealed 2 cards with " + agentNameShownTo(game, target)
-                            + ". Neither is an attachment, so both were discarded.",
+                            + " revealed " + drawnCards.size() + " exploration card"
+                            + (drawnCards.size() == 1 ? "" : "s") + " with " + agentNameShownTo(game, target)
+                            + ". No attachments were found.",
                     explores.stream().map(ExploreModel::getRepresentationEmbed).toList());
             return;
         }
@@ -418,7 +430,8 @@ public class TaLeadersHandler {
         String tokenPath = Mapper.getAttachmentImagePath("designgrand");
         if (tokenPath == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find the _Grand Design (Pinnacle)_ attachment.");
+                    event.getMessageChannel(),
+                    Texts.getBean().build(Msg.of("common.taLeaders.couldNotFindGrandDesign"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

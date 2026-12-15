@@ -22,6 +22,9 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -61,7 +64,8 @@ public class ZephyrionLeaderHandler {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
             return;
         }
         UnitType type = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID())
@@ -118,7 +122,9 @@ public class ZephyrionLeaderHandler {
         Tile tile = game.getTileByPosition(pos);
         if (p2 == null || tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not resolve ship destruction, please resolve manually.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .build(Msg.of("common.zephyrionLeader.couldNotResolveShipDestruction"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
