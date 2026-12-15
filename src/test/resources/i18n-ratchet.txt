@@ -24,8 +24,8 @@ ti4.helpers.ButtonHelperTacticalAction 25
 ti4.helpers.ButtonHelperModifyUnits 46
 # ti4.service.fow.FOWCombatThreadMirroring: the Fog of War combat thread mirror lines render per recipient (1-5h).
 ti4.service.fow.FOWCombatThreadMirroring 1
-# ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d); the rest is homebrew or other flows.
-ti4.helpers.Helper 21
+# ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d), then the vote and payment summaries, queued scoring, command token limit, speaker order and end-of-game texts; the rest is homebrew or other flows.
+ti4.helpers.Helper 16
 ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 2
 # ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
 ti4.service.combat.StartCombatService 57
