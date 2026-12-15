@@ -54,9 +54,13 @@ cannot score publics (`Helper.canPlayerScorePOs` false) or no button maps to an 
    `wallet.canPay(cost)`.
 3. Among qualifying choices take the maximum by, in order:
    1. victory points of the objective (stage II = 2 beats stage I = 1);
-   2. lower "real cost" = trade goods + command tokens of the planned payment (planets exhausted do not count; a
+   2. under `DURABLE_OBJECTIVES_LATER` (on by default), an objective other players can take away beats a durable one
+      (`ObjectiveCatalog.isDurable`: the tech objectives `develop`, `diversify`, `revolutionize`, `master_science`,
+      the token objectives `lead`, `galvanize` and the trade good objectives `trade_routes`, `centralize_trade`), so the
+      durable one is saved for a later round, as human players do;
+   3. lower "real cost" = trade goods + command tokens of the planned payment (planets exhausted do not count; a
       non-spend objective costs 0);
-   3. phase preference: `statusPhase == choice.isSpend()`, where `statusPhase` is true whenever the game phase is not
+   4. phase preference: `statusPhase == choice.isSpend()`, where `statusPhase` is true whenever the game phase is not
       `action`. In the status phase a spend objective wins this tie; during the action phase (Imperial) a free one wins.
    No further tie-break: `Stream.max` (`BinaryOperator.maxBy`) keeps the first maximal element in button order.
 4. `ScoringRules.scoreAndExpectPayment`: when the choice has a payment and the objective is one of `monument`,

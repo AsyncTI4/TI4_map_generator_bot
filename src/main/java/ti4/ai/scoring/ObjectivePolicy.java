@@ -7,6 +7,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.perception.PromptButton;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -31,10 +32,12 @@ public class ObjectivePolicy {
         Map<String, Integer> revealed = game.getRevealedPublicObjectives();
         Wallet wallet = Wallet.of(game, seat);
         boolean statusPhase = !"action".equalsIgnoreCase(game.getPhaseOfGame());
+        boolean saveDurable = AiExperiments.enabled(seat, AiExperiments.Experiment.DURABLE_OBJECTIVES_LATER);
         return scoringButtons.stream()
                 .map(button -> choice(game, seat, wallet, button, objectiveFor(revealed, button)))
                 .flatMap(Optional::stream)
                 .max(Comparator.comparingInt((ScoringChoice choice) -> victoryPoints(choice.objectiveId()))
+                        .thenComparing(choice -> saveDurable && !ObjectiveCatalog.isDurable(choice.objectiveId()))
                         .thenComparingInt(choice -> -realCost(choice))
                         .thenComparing(choice -> statusPhase == choice.isSpend()));
     }

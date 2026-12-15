@@ -85,7 +85,8 @@ public class AiExperiments {
         WRATH_OF_KENARA_ODDS,
         DANNEL_POINT_STAKES,
         SPINNER_STYX,
-        DANNEL_STRUCTURE_LANDINGS
+        DANNEL_STRUCTURE_LANDINGS,
+        DURABLE_OBJECTIVES_LATER
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
