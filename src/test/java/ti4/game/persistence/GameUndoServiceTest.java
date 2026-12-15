@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Storage;
 import ti4.service.game.GameUndoNameService;
@@ -78,6 +79,37 @@ class GameUndoServiceTest extends BaseTi4Test {
             assertThat(GameUndoService.undo(harness.load(), 2)).isNull();
 
             assertThat(latestCommand(harness)).isEqualTo("save 5");
+        }
+    }
+
+    @Test
+    void undoWouldChangeCardsIsFalseWhenNoCardCountsChanged() {
+        try (var harness = TestGameHarness.forDefaultMap()) {
+            Game game = harness.load();
+            assertThat(GameSaveService.save(game, "first save")).isTrue();
+            assertThat(GameSaveService.save(game, "second save")).isTrue();
+
+            assertThat(GameUndoService.undoWouldChangeCards(game)).isFalse();
+        }
+    }
+
+    @Test
+    void undoWouldChangeCardsIsTrueWhenTheLatestSaveAddedAnActionCard() {
+        try (var harness = TestGameHarness.forDefaultMap()) {
+            Game game = harness.load();
+            assertThat(GameSaveService.save(game, "before the draw")).isTrue();
+            game.getRealPlayers().getFirst().setActionCard("test_card");
+            assertThat(GameSaveService.save(game, "after the draw")).isTrue();
+
+            assertThat(GameUndoService.undoWouldChangeCards(game)).isTrue();
+            assertThat(GameUndoService.undoWouldChangeCards(game, 1)).isTrue();
+        }
+    }
+
+    @Test
+    void undoWouldChangeCardsIsFalseWithoutUndoSaves() {
+        try (var harness = TestGameHarness.forDefaultMap()) {
+            assertThat(GameUndoService.undoWouldChangeCards(harness.load())).isFalse();
         }
     }
 
