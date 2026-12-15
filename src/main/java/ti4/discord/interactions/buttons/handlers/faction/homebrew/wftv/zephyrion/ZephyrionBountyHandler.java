@@ -105,10 +105,18 @@ public class ZephyrionBountyHandler {
         if (owner == null) {
             return false;
         }
-        return units.stream()
-                .map(unit -> unit.getUnitType().humanReadableName().toLowerCase())
-                .anyMatch(unitTypeString -> !game.getStoredValue("bounties" + owner.getFaction() + unitTypeString)
-                        .isEmpty());
+        return units.stream().anyMatch(unit -> hasBounty(game, owner, unit.getUnitType()));
+    }
+
+    public static boolean hasBounty(Game game, Player owner, UnitType unitType) {
+        if (owner == null || unitType == null || owner.getFaction() == null) {
+            return false;
+        }
+        return !game.getStoredValue(bountyKey(owner, unitType)).isEmpty();
+    }
+
+    private static String bountyKey(Player owner, UnitType unitType) {
+        return "bounties" + owner.getFaction() + unitType.humanReadableName().toLowerCase();
     }
 
     @ButtonHandler("bountyPickPlayer_")
