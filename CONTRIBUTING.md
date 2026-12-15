@@ -269,7 +269,7 @@ For the most part, all raw data files are in `TI4_map_generator_bot/src/main/res
 ```bash
 mvn -o test -Dspotless.check.skip=true -Dtest=MyClassTest   # one test class
 mvn -o test -Dspotless.check.skip=true                      # every test
-mvn verify                                                  # what CI runs: tests, then SpotBugs
+mvn verify                                                  # what CI checks: tests and SpotBugs (two parallel jobs there)
 ```
 
 - `-o` skips the remote repository checks once your dependencies are downloaded, and `-Dspotless.check.skip=true` skips the formatting check (run `mvn spotless:apply` before you push).
