@@ -124,7 +124,7 @@ class ListPlayerInfoButtonHandler {
             if (!"all".equals(faction) && !faction.equalsIgnoreCase(p2.getFaction())) {
                 continue;
             }
-            ComponentCards.View view = ComponentCards.View.inGame(game, p2, language);
+            ComponentCards.View view = ComponentCards.View.inGame(game, p2, player, language);
             switch (category) {
                 case "allFaction" -> {
                     sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));

@@ -440,7 +440,7 @@ public class MonumentsService {
 
     public static List<MessageEmbed> monumentCards(Game game, Player player, SupportedLanguage language) {
         return ComponentCards.units(
-                List.of(getFactionMonument(player)), ComponentCards.View.inGame(game, player, language));
+                List.of(getFactionMonument(player)), ComponentCards.View.inGame(game, player, player, language));
     }
 
     public static boolean hasMonument(Player player) {

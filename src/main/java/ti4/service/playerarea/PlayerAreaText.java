@@ -436,11 +436,12 @@ class PlayerAreaText {
     }
 
     static List<MessageEmbed> embeds(Game game, Player seat, Item item) {
-        return embeds(game, seat, item, SupportedLanguage.EN);
+        return embeds(game, seat, seat, item, SupportedLanguage.EN);
     }
 
-    static List<MessageEmbed> embeds(Game game, Player seat, Item item, SupportedLanguage language) {
-        ComponentCards.View view = ComponentCards.View.inGame(game, seat, language);
+    static List<MessageEmbed> embeds(
+            Game game, Player seat, @Nullable Player viewer, Item item, SupportedLanguage language) {
+        ComponentCards.View view = ComponentCards.View.inGame(game, seat, viewer, language);
         return switch (item.kind()) {
             case TECH, FACTION_TECH_NOT_RESEARCHED -> ComponentCards.techs(List.of(item.id()), view);
             case PLANET -> single(Mapper.getPlanet(item.id()), PlanetModel::getRepresentationEmbed);

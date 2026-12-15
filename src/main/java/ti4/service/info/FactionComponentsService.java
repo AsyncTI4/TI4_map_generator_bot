@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
@@ -22,6 +23,7 @@ import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.draft.items.FactionDraftItem;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.BreakthroughModel;
@@ -135,9 +137,9 @@ public class FactionComponentsService {
         return extrasByAnchor;
     }
 
-    static List<MessageEmbed> gameStateAfter(String anchor, Game game) {
+    static List<MessageEmbed> gameStateAfter(String anchor, Game game, @Nullable Player viewer) {
         return FactionComponentExtrasCatalog.EXTRAS.stream()
-                .flatMap(extras -> extras.gameStateAfter(anchor, game).stream())
+                .flatMap(extras -> extras.gameStateAfter(anchor, game, viewer).stream())
                 .toList();
     }
 

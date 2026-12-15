@@ -130,7 +130,8 @@ public class PlayerAreaPanel {
                         .stream()
                         .filter(item -> optionValue(item).equals(picked))
                         .findFirst()
-                        .map(item -> PlayerAreaText.embeds(game, seat.get(), item, Lang.of(event, game)))
+                        .map(item -> PlayerAreaText.embeds(
+                                game, seat.get(), viewer(game, event), item, Lang.of(event, game)))
                         .orElse(List.of());
         if (embeds.isEmpty()) {
             ComponentPanel.tell(event, "No card text found for that item.");
@@ -161,8 +162,13 @@ public class PlayerAreaPanel {
         return PlayerAreaFacts.seatsVisibleTo(game, viewer, FoWHelper.canSeeWholeMap(game, event));
     }
 
+    @Nullable
+    private static Player viewer(Game game, GenericInteractionCreateEvent event) {
+        return game.getPlayer(MapSegmentService.viewerId(game, event));
+    }
+
     static Predicate<Player> hiddenOwners(Game game, GenericInteractionCreateEvent event, Player seat) {
-        Player viewer = game.getPlayer(MapSegmentService.viewerId(game, event));
+        Player viewer = viewer(game, event);
         return PlayerAreaFacts.hiddenOwnersFor(game, seat, viewer, FoWHelper.canSeeWholeMap(game, event));
     }
 

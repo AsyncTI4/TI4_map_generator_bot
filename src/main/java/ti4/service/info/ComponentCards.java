@@ -46,22 +46,32 @@ public class ComponentCards {
         DraftCategory.AGENT, DraftCategory.COMMANDER, DraftCategory.HERO
     };
 
-    public record View(@Nullable Game game, @Nullable Player player, SupportedLanguage language, boolean includeID) {
+    public record View(
+            @Nullable Game game,
+            @Nullable Player player,
+            @Nullable Player viewer,
+            SupportedLanguage language,
+            boolean includeID) {
 
-        public static View search(SupportedLanguage language) {
-            return new View(null, null, language, true);
+        public View(@Nullable Game game, @Nullable Player player, SupportedLanguage language, boolean includeID) {
+            this(game, player, player, language, includeID);
         }
 
-        public static View inGame(Game game, @Nullable Player player, SupportedLanguage language) {
-            return new View(game, player, language, false);
+        public static View search(SupportedLanguage language) {
+            return new View(null, null, null, language, true);
+        }
+
+        public static View inGame(
+                Game game, @Nullable Player player, @Nullable Player viewer, SupportedLanguage language) {
+            return new View(game, player, viewer, language, false);
         }
 
         public static View cardsInfo(Player player) {
-            return new View(player.getGame(), player, Lang.of(player), false);
+            return new View(player.getGame(), player, player, Lang.of(player), false);
         }
 
         public View withIncludeID(boolean includeID) {
-            return new View(game, player, language, includeID);
+            return new View(game, player, viewer, language, includeID);
         }
     }
 
@@ -185,7 +195,7 @@ public class ComponentCards {
                         this::addExtraComponent,
                         extraCard -> embeds.add(textEmbed(extraCard.getContent())));
                 if (view.game() != null) {
-                    embeds.addAll(FactionComponentsService.gameStateAfter(anchor, view.game()));
+                    embeds.addAll(FactionComponentsService.gameStateAfter(anchor, view.game(), view.viewer()));
                 }
             }
         }

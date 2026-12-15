@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -98,7 +99,7 @@ public class ArvaxiBreakthroughHandler {
                 Msg.of("common.arvaxiEngine.remove.button"),
                 Lang.of(game)));
 
-        Msg current = attachedTo(game)
+        Msg current = attachedTo(game, player)
                 .map(where -> Msg.of("common.arvaxiEngine.current").with("where", where))
                 .orElse(Msg.EMPTY);
         String msg = Msg.of("common.arvaxiEngine.choose")
@@ -109,10 +110,10 @@ public class ArvaxiBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
-    public static MessageEmbed mobilizationEngineStatusEmbed(Game game) {
+    public static MessageEmbed mobilizationEngineStatusEmbed(Game game, @Nullable Player viewer) {
         EmbedBuilder eb = new EmbedBuilder();
         eb.setTitle(FactionEmojis.arvaxi + " Mobilization Engine");
-        eb.setDescription(attachedTo(game)
+        eb.setDescription(attachedTo(game, viewer)
                 .map(where -> Msg.of("common.arvaxiEngine.attached")
                         .with("where", where)
                         .build(game))
@@ -126,7 +127,7 @@ public class ArvaxiBreakthroughHandler {
                 : Msg.of("common.arvaxiEngine.curse").build(game);
     }
 
-    private static Optional<String> attachedTo(Game game) {
+    private static Optional<String> attachedTo(Game game, @Nullable Player viewer) {
         String existing = game.getStoredValue(STORED_KEY);
         int firstSep = existing.indexOf('_');
         int lastSep = existing.lastIndexOf('_');
@@ -138,13 +139,19 @@ public class ArvaxiBreakthroughHandler {
         String side = existing.substring(lastSep + 1);
         Player owner = game.getPlayerFromColorOrFaction(faction);
         TechnologyModel tech = Mapper.getTech(techID);
-        String ownerName = owner != null ? owner.getRepresentationNoPing() : faction;
+        String ownerName = ownerName(game, owner, faction, viewer);
         String techName = tech != null ? tech.localizedName(Lang.of(game)) : techID;
         return Optional.of(Msg.of("common.arvaxiEngine.location")
                 .with("owner", ownerName)
                 .with("tech", techName)
                 .with("side", StringUtils.capitalize(sideName(game, side)))
                 .build(game));
+    }
+
+    private static String ownerName(Game game, @Nullable Player owner, String faction, @Nullable Player viewer) {
+        if (!game.isFowMode()) return owner != null ? owner.getRepresentationNoPing() : faction;
+        if (owner == null || viewer == null) return "???";
+        return FoWHelper.identityOrColorIfCanSeeStats(game, owner, viewer, owner.getRepresentationNoPing());
     }
 
     @ButtonHandler("arvaxiEnginePlayer_")

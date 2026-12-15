@@ -69,7 +69,7 @@ class ComponentCardsTest extends BaseTi4Test {
     @Test
     void showsGameStateOnlyWithAGame() {
         assertThat(breakthroughs(List.of("arvaxibt"), SEARCH)).doesNotContain("Not attached.");
-        ComponentCards.View inGame = ComponentCards.View.inGame(new Game(), null, SupportedLanguage.EN);
+        ComponentCards.View inGame = ComponentCards.View.inGame(new Game(), null, null, SupportedLanguage.EN);
         assertThat(breakthroughs(List.of("arvaxibt"), inGame)).contains("Not attached.");
     }
 
@@ -85,7 +85,7 @@ class ComponentCardsTest extends BaseTi4Test {
     // The in-game views (cards-info, Player Info, the map panel) carry the extras too.
     @Test
     void extrasFollowComponentsInAGame() {
-        ComponentCards.View inGame = ComponentCards.View.inGame(new Game(), null, SupportedLanguage.EN);
+        ComponentCards.View inGame = ComponentCards.View.inGame(new Game(), null, null, SupportedLanguage.EN);
         assertThat(text(ComponentCards.unitIds(List.of("xin_mech"), inGame))).contains(name("xin_mechsteel"));
     }
 
