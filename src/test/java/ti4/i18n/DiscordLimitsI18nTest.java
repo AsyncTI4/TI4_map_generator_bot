@@ -74,6 +74,7 @@ class DiscordLimitsI18nTest {
             Map.entry("common.commanders.sardakk.move.button", 12),
             Map.entry("common.twilightsFallAc.locust.space.button", 30),
             Map.entry("common.componentAction.tcs.button", 20),
+            Map.entry("common.agents.arborec.remove.button", 30),
             Map.entry("common.faction.vortex.capture.button", 30),
             Map.entry("common.faction.swapStrategyCards.swap.button", 30),
             Map.entry("common.faction.creussIff.position.modalLabel", 12));
