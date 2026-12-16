@@ -31,7 +31,6 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -79,7 +78,7 @@ public final class CryypterHelper {
         game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_cryypter"));
         // TODO: swap Xxcha and Keleres!Xxcha heroes
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Texts.getBean().render(Msg.of("common.game.voices"), Lang.of(game), game));
+                event.getMessageChannel(), Msg.of("common.game.voices").build(game));
     }
 
     // Envoys

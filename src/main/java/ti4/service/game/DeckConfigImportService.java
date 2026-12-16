@@ -14,9 +14,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -37,12 +35,9 @@ public class DeckConfigImportService {
         } catch (Exception e) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.deckConfigImport.failedParseDeckConfigJson")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.deckConfigImport.failedParseDeckConfigJson")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
             return false;
         }
 
@@ -53,12 +48,9 @@ public class DeckConfigImportService {
             BotLogger.error(new LogOrigin(game), "Failed to import deck config " + Constants.solaxPing(), e);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.deckConfigImport.failedImportDeckConfigSolax")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.deckConfigImport.failedImportDeckConfigSolax")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
             return false;
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), summary);

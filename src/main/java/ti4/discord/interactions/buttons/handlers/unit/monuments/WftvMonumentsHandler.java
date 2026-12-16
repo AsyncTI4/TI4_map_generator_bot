@@ -26,9 +26,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -371,12 +369,9 @@ public class WftvMonumentsHandler {
         int votes = getRostrumOfDuesVotes(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.wftvMonuments.willRostrumDuesButtonOther")
-                                        .with("count", votes),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.wftvMonuments.willRostrumDuesButtonOther")
+                        .with("count", votes)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

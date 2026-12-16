@@ -14,7 +14,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -25,7 +24,7 @@ public class NaaluCommanderService {
     public static void secondHalfOfNaaluCommander(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.naaluOnly"), Lang.of(game), game));
+                    event, Msg.of("common.game.naaluOnly").build(game));
             return;
         }
 
@@ -64,15 +63,13 @@ public class NaaluCommanderService {
         buttons.add(Buttons.blue("naaluCPN", Msg.of("common.game.notes.button"), Lang.of(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToEventChannelWithButtons(
-                event,
-                Texts.getBean().render(Msg.of("common.naaluCommander.canPressButtonIfWish"), Lang.of(game), game),
-                buttons);
+                event, Msg.of("common.naaluCommander.canPressButtonIfWish").build(game), buttons);
     }
 
     public static void naaluCommanderPN(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.naaluOnly"), Lang.of(game), game));
+                    event, Msg.of("common.game.naaluOnly").build(game));
             return;
         }
 

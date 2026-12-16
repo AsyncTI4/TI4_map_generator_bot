@@ -13,7 +13,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -50,8 +49,7 @@ class PoSetDeck extends GameStateSubcommand {
             }
             getGame().setPublicObjectives1(stage1IdList);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.firstStage"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Msg.of("common.game.firstStage").build(getGame()));
         }
 
         if (!stage2IdList.isEmpty()) {
@@ -60,24 +58,16 @@ class PoSetDeck extends GameStateSubcommand {
             }
             getGame().setPublicObjectives2(stage2IdList);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.secondStage"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Msg.of("common.game.secondStage").build(getGame()));
         }
 
         if (stage1IdList.isEmpty() && stage2IdList.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
-                                            .with(
-                                                    "getGame",
-                                                    String.valueOf(getGame().getPublicObjectives1()))
-                                            .with(
-                                                    "getGame2",
-                                                    String.valueOf(getGame().getPublicObjectives2())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
+                            .with("getGame", String.valueOf(getGame().getPublicObjectives1()))
+                            .with("getGame2", String.valueOf(getGame().getPublicObjectives2()))
+                            .build(getGame()));
         }
     }
 
@@ -92,12 +82,9 @@ class PoSetDeck extends GameStateSubcommand {
             if (!Mapper.getPublicObjectives().containsKey(id)) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("status.poSetDeck.invalidPublicObjectiveId")
-                                                .with("id", String.valueOf(id)),
-                                        Lang.of(event, null),
-                                        null));
+                        Msg.of("status.poSetDeck.invalidPublicObjectiveId")
+                                .with("id", String.valueOf(id))
+                                .build(Lang.of(event, null)));
                 return false;
             }
         }

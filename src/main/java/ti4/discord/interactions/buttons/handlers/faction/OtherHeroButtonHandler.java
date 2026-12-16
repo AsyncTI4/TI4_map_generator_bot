@@ -20,9 +20,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.PurgeHeroService;
@@ -86,7 +84,7 @@ class OtherHeroButtonHandler {
         if (unitHolder == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetLookup"), Lang.of(game), game));
+                    Msg.of("common.game.planetLookup").build(game));
             return;
         }
 
@@ -132,8 +130,7 @@ class OtherHeroButtonHandler {
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.otherHero.useButtonsRemoveCommandToken"), Lang.of(game), game),
+                    Msg.of("common.otherHero.useButtonsRemoveCommandToken").build(game),
                     buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);

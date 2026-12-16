@@ -10,7 +10,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.SearchGameForFactionHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -33,12 +32,9 @@ class FactionGames extends Subcommand {
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.factionGames.factionNotValid")
-                                            .with("rawFaction", String.valueOf(rawFaction)),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.factionGames.factionNotValid")
+                            .with("rawFaction", String.valueOf(rawFaction))
+                            .build(Lang.of(event, null)));
             return;
         }
         SearchGameForFactionHelper.searchGames(faction, event, includeEndedGames);

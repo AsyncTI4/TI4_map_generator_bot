@@ -10,9 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -32,23 +30,13 @@ class SCUnplay extends GameStateSubcommand {
         Set<Integer> playersSCs = player.getSCs();
         if (playersSCs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.game.strategyMissing"),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                    event, Msg.of("common.game.strategyMissing").build(player.getGame()));
             return;
         }
 
         if (playersSCs.size() != 1 && event.getOption(Constants.STRATEGY_CARD) == null) { // Only one SC selected
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.game.strategySpecify"),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                    event, Msg.of("common.game.strategySpecify").build(player.getGame()));
             return;
         }
 
@@ -69,13 +57,8 @@ class SCUnplay extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.sCUnplay.strategyCardHasBeenFlipped")
-                                        .with(
-                                                "cardEmojis",
-                                                String.valueOf(CardEmojis.getSCFrontFromInteger(scToUnplay))),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.sCUnplay.strategyCardHasBeenFlipped")
+                        .with("cardEmojis", String.valueOf(CardEmojis.getSCFrontFromInteger(scToUnplay)))
+                        .build(game));
     }
 }

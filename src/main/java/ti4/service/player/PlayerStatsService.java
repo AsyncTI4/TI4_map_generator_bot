@@ -17,7 +17,6 @@ import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.emoji.ColorEmojis;
@@ -42,20 +41,19 @@ public class PlayerStatsService {
     }
 
     private static String statLabel(Game game, Msg label) {
-        return Texts.getBean().render(label, Lang.of(game), game);
+        return label.build(game);
     }
 
     private static String flag(Game game, boolean value) {
-        return Texts.getBean()
-                .render(Msg.of("cardsinfo.stats.flag").with("value", Boolean.toString(value)), Lang.of(game), game);
+        return Msg.of("cardsinfo.stats.flag")
+                .with("value", Boolean.toString(value))
+                .build(game);
     }
 
     public String getPlayersCurrentStatsText(Player player, Game game) {
-        StringBuilder sb = new StringBuilder(Texts.getBean()
-                .render(
-                        Msg.of("cardsinfo.stats.header").with("player", player.getRepresentationNoPing()),
-                        Lang.of(game),
-                        game));
+        StringBuilder sb = new StringBuilder(Msg.of("cardsinfo.stats.header")
+                .with("player", player.getRepresentationNoPing())
+                .build(game));
 
         sb.append("> ")
                 .append(statLabel(game, Msg.of("cardsinfo.stats.vp")))
@@ -217,13 +215,10 @@ public class PlayerStatsService {
         SupportedLanguage gameLanguage = Lang.of(game);
         SupportedLanguage channelLanguage = Lang.forCorrectChannel(player);
         if (game.isFowMode()) {
-            String messageToSend = Texts.getBean()
-                    .render(
-                            Msg.of("scs.pick.chosen")
-                                    .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
-                                    .with("card", game.getSCName(scNumber, gameLanguage)),
-                            gameLanguage,
-                            game);
+            String messageToSend = Msg.of("scs.pick.chosen")
+                    .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                    .with("card", game.getSCName(scNumber, gameLanguage))
+                    .build(gameLanguage);
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
         }
 
@@ -262,12 +257,9 @@ public class PlayerStatsService {
                             .with("card", game.getSCName(scNumber, channelLanguage)),
                     game);
             if (game.isFowMode()) {
-                String messageToSend = Texts.getBean()
-                        .render(
-                                gain.with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
-                                        .with("card", game.getSCName(scNumber, gameLanguage)),
-                                gameLanguage,
-                                game);
+                String messageToSend = gain.with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                        .with("card", game.getSCName(scNumber, gameLanguage))
+                        .build(gameLanguage);
                 FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
             }
             player.setTg(tg);
@@ -343,12 +335,9 @@ public class PlayerStatsService {
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.playerStats.couldNotParseNumber")
-                                            .with("optionName", String.valueOf(optionName)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.playerStats.couldNotParseNumber")
+                            .with("optionName", String.valueOf(optionName))
+                            .build(game));
         }
     }
 

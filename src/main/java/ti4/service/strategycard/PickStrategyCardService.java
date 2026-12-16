@@ -14,9 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.megagame.MegagameGroupService;
@@ -54,12 +52,9 @@ public class PickStrategyCardService {
             }
             int playerScCount = currentPlayer.getSCs().size();
             if (nextCorrectPing && playerScCount < maxSCsPerPlayer && currentPlayer.getFaction() != null) {
-                msgExtra += Texts.getBean()
-                        .render(
-                                Msg.of("status.transition.firstPick")
-                                        .with("player", currentPlayer.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game);
+                msgExtra += Msg.of("status.transition.firstPick")
+                        .with("player", currentPlayer.getRepresentationUnfogged())
+                        .build(game);
                 game.setPhaseOfGame("strategy");
                 privatePlayer = currentPlayer;
                 allPicked = false;

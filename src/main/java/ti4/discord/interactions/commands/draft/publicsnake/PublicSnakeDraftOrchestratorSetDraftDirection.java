@@ -4,9 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.orchestrators.PublicSnakeDraftOrchestrator;
 
@@ -25,8 +23,7 @@ class PublicSnakeDraftOrchestratorSetDraftDirection extends GameStateSubcommand 
         PublicSnakeDraftOrchestrator orchestrator = PublicSnakeDraftGroup.getOrchestrator(getGame());
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.snakeRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Msg.of("common.game.snakeRequired").build(getGame()));
             return;
         }
 
@@ -34,8 +31,7 @@ class PublicSnakeDraftOrchestratorSetDraftDirection extends GameStateSubcommand 
                 event.getOption(Constants.DRAFT_DIRECTION_FORWARD_OPTION).getAsBoolean();
         orchestrator.setReversing(!directionForward);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Texts.getBean().render(Msg.of("common.game.direction"), Lang.of(getGame()), getGame()));
+                event.getChannel(), Msg.of("common.game.direction").build(getGame()));
         orchestrator.validateState(getGame().getDraftManager());
     }
 }

@@ -16,9 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -67,7 +65,7 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targetMissing"), Lang.of(game), game));
+                    Msg.of("common.game.targetMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -110,21 +108,20 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targetLookup"), Lang.of(game), game));
+                    Msg.of("common.game.targetLookup").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileLookup"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.tileLookup").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.commandAbsent"), Lang.of(game), game));
+                    Msg.of("common.game.commandAbsent").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -155,11 +152,8 @@ public class ArdentiaBreakthroughHandler {
         if (target == null || tile == null || !tile.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

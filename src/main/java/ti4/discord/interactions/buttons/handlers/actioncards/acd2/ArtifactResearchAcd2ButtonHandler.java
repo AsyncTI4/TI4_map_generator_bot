@@ -14,7 +14,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -31,12 +30,9 @@ class ArtifactResearchAcd2ButtonHandler {
         if (player.getFragments().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.emptyResearch")
-                                            .with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                    Msg.of("ac.effect.emptyResearch")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(player.getGame()));
             return;
         }
         sendDiscardButtons(player, 0);
@@ -72,14 +68,11 @@ class ArtifactResearchAcd2ButtonHandler {
         discarded++;
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.discarded")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("emoji", fragmentEmoji(fragId))
-                                        .with("fragment", fragmentLabel(player.getGame(), fragId)),
-                                Lang.of(game),
-                                game));
+                Msg.of("ac.effect.discarded")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("emoji", fragmentEmoji(fragId))
+                        .with("fragment", fragmentLabel(player.getGame(), fragId))
+                        .build(game));
         if (player.getFragments().isEmpty()) {
             sendTechButtons(player, game, discarded);
         } else {
@@ -117,13 +110,10 @@ class ArtifactResearchAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.researchDiscard")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("count", discarded),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                Msg.of("ac.effect.researchDiscard")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("count", discarded)
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -133,24 +123,18 @@ class ArtifactResearchAcd2ButtonHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.unavailable")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("count", discarded),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.unavailable")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("count", discarded)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.researchTech")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("count", discarded),
-                                Lang.of(game),
-                                game),
+                Msg.of("ac.effect.researchTech")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("count", discarded)
+                        .build(game),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 
@@ -170,10 +154,10 @@ class ArtifactResearchAcd2ButtonHandler {
 
     private static String fragmentLabel(Game game, String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> Texts.getBean().render(Msg.of("ac.effect.cultural"), Lang.of(game), game);
-            case "industrial" -> Texts.getBean().render(Msg.of("ac.effect.industrial"), Lang.of(game), game);
-            case "hazardous" -> Texts.getBean().render(Msg.of("ac.effect.hazardous"), Lang.of(game), game);
-            default -> Texts.getBean().render(Msg.of("ac.effect.unknown"), Lang.of(game), game);
+            case "cultural" -> Msg.of("ac.effect.cultural").build(game);
+            case "industrial" -> Msg.of("ac.effect.industrial").build(game);
+            case "hazardous" -> Msg.of("ac.effect.hazardous").build(game);
+            default -> Msg.of("ac.effect.unknown").build(game);
         };
     }
 

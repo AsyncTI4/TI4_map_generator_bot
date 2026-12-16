@@ -26,9 +26,7 @@ import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
@@ -50,8 +48,7 @@ class CabalButtonHandler {
         if (capture.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.cabal.unableResolvePlayerResolveManually"), Lang.of(game), game));
+                    Msg.of("common.cabal.unableResolvePlayerResolveManually").build(game));
             return;
         }
         String unit = capture.get().unit();

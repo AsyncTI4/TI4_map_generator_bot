@@ -12,9 +12,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.TransactionHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.LieInWaitService;
 import ti4.service.emoji.MiscEmojis;
@@ -66,35 +64,26 @@ class SendTG extends GameStateSubcommand {
         String p1 = player.getRepresentation();
         String p2 = targetPlayer.getRepresentation();
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
-        String tgString = Texts.getBean()
-                .render(
-                        Msg.of("common.action.tradeGoods")
-                                .with("count", sendTG)
-                                .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game)),
-                        Lang.of(game),
-                        game);
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.action.sendTG.sentGoods")
-                                .with("p1", p1)
-                                .with("tgString", tgString)
-                                .with("p2", p2),
-                        Lang.of(game),
-                        game);
+        String tgString = Msg.of("common.action.tradeGoods")
+                .with("count", sendTG)
+                .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game))
+                .build(game);
+        String message = Msg.of("common.action.sendTG.sentGoods")
+                .with("p1", p1)
+                .with("tgString", tgString)
+                .with("p2", p2)
+                .build(game);
         MessageHelper.sendMessageToEventChannel(event, message);
 
         if (event.getOption(Constants.CLEAR_DEBT, Boolean.FALSE, OptionMapping::getAsBoolean)) {
             targetPlayer.clearDebt(player, sendTG);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.sendCommodities.paid")
-                                            .with("player", targetPlayer.getRepresentation())
-                                            .with("count", sendTG)
-                                            .with("recipient", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.action.sendCommodities.paid")
+                            .with("player", targetPlayer.getRepresentation())
+                            .with("count", sendTG)
+                            .with("recipient", player.getRepresentation())
+                            .build(game));
         }
 
         if (game.isFowMode()) {

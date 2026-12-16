@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.abilities.MahactTokenService;
 
@@ -33,7 +31,7 @@ public class AddAllianceMember extends GameStateSubcommand {
         Player player = getPlayer();
         if (!player.isRealPlayer()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.playerLookup"), Lang.of(game), game));
+                    event, Msg.of("common.game.playerLookup").build(game));
             return;
         }
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
@@ -88,51 +86,37 @@ public class AddAllianceMember extends GameStateSubcommand {
             MahactTokenService.addMahactToken(game, player, otherPlayer.getColor());
             MessageHelper.sendMessageToChannel(
                     otherPlayer.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahact")
-                                            .with("otherPlayer", String.valueOf(otherPlayer.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahact")
+                            .with("otherPlayer", String.valueOf(otherPlayer.getRepresentation()))
+                            .build(game));
         }
         if (otherPlayer.hasAbility("edict")) {
             MahactTokenService.addMahactToken(game, otherPlayer, player.getColor());
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahactAs")
-                                            .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahactAs")
+                            .with("player", String.valueOf(player.getRepresentation()))
+                            .build(game));
         }
-        String msg = Texts.getBean()
-                .render(
-                        Msg.of("common.action.addAllianceMember.notify")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("target", otherPlayer.getRepresentationUnfogged()),
-                        Lang.of(game),
-                        game);
+        String msg = Msg.of("common.action.addAllianceMember.notify")
+                .with("player", player.getRepresentationUnfogged())
+                .with("target", otherPlayer.getRepresentationUnfogged())
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
         MessageHelper.sendMessageToChannel(otherPlayer.getCardsInfoThread(), msg);
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.addAllianceMember.allied")
-                                        .with("player", otherPlayer.getFaction())
-                                        .with("target", player.getFaction()),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.action.addAllianceMember.allied")
+                        .with("player", otherPlayer.getFaction())
+                        .with("target", player.getFaction())
+                        .build(game));
 
         if (game.getStoredValue("allianceMsgSent").isEmpty()) {
             game.setStoredValue("allianceMsgSent", "Yes");
-            String msg2 = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.addAllianceMember.handbook").with("actor", game.getPing()),
-                            Lang.of(game),
-                            game);
+            String msg2 = Msg.of("common.action.addAllianceMember.handbook")
+                    .with("actor", game.getPing())
+                    .build(game);
             if (game.getTableTalkChannel() != null) {
                 MessageHelper.sendMessageToChannelAndPin(game.getTableTalkChannel(), msg2);
             }

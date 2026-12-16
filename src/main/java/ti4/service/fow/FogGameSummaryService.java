@@ -34,7 +34,6 @@ import ti4.helpers.DisplayType;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.image.map.MapSegment;
@@ -58,7 +57,7 @@ public class FogGameSummaryService {
     }
 
     private static String fogVariant(Game game, SupportedLanguage language) {
-        String variant = Texts.getBean().render(baseFogVariant(game), language, game);
+        String variant = baseFogVariant(game).build(language);
         return game.isFrankenGame() ? "Franken " + variant : variant;
     }
 
@@ -239,7 +238,7 @@ public class FogGameSummaryService {
     }
 
     public static MessageEmbed fogOptionsEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed(Texts.getBean().render(Msg.of("fow.panel.summary"), Lang.of(game), game));
+        EmbedBuilder eb = baseEmbed(Msg.of("fow.panel.summary").build(game));
         for (FOWOptionCategory category : FOWOptionCategory.values()) {
             String lines = Arrays.stream(FOWOption.values())
                     .filter(option -> option.isVisible() && option.getCategory() == category)
@@ -254,12 +253,9 @@ public class FogGameSummaryService {
                 .map(option -> optionLine(game, option))
                 .collect(Collectors.joining("\n"));
         if (!hiddenEnabled.isEmpty()) {
-            eb.addField(Texts.getBean().render(Msg.of("fow.panel.hidden"), Lang.of(game), game), hiddenEnabled, true);
+            eb.addField(Msg.of("fow.panel.hidden").build(game), hiddenEnabled, true);
         }
-        eb.addField(
-                Texts.getBean().render(Msg.of("fow.panel.settings"), Lang.of(game), game),
-                fieldValue(game, settingsLines(game)),
-                true);
+        eb.addField(Msg.of("fow.panel.settings").build(game), fieldValue(game, settingsLines(game)), true);
         return eb.build();
     }
 

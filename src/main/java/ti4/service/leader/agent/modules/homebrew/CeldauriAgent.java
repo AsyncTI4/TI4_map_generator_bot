@@ -17,9 +17,7 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -83,7 +81,7 @@ public final class CeldauriAgent extends TargetedAgent {
         if (game.getTileFromPlanet(planet) == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetUnknown"), Lang.of(game), game));
+                    Msg.of("common.game.planetUnknown").build(game));
             return;
         }
         if (!canPay(player)) {

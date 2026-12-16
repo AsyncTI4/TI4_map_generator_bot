@@ -7,9 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class DraftManagerSetupNucleusCommand extends GameStateSubcommand {
@@ -36,11 +34,8 @@ class DraftManagerSetupNucleusCommand extends GameStateSubcommand {
         if (players.size() > 8) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerSetupNucleusCommand.nucleusTemplatesOnlyGoUp"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.draftManagerSetupNucleusCommand.nucleusTemplatesOnlyGoUp")
+                            .build(game));
         }
         DraftSystemSettings settings = new DraftSystemSettings(game, null);
         settings.setupNucleusPreset();

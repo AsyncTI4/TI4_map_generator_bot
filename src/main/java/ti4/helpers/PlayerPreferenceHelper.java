@@ -15,7 +15,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -132,7 +131,7 @@ public final class PlayerPreferenceHelper {
             case SPLIT -> Msg.of("cardsinfo.preferences.split.button");
             case SPLIT_PRIVATE -> Msg.of("cardsinfo.preferences.private.button");
         };
-        return Texts.getBean().render(label, Lang.of(player), player.getGame());
+        return label.build(player);
     }
 
     private static void offerRefreshMapStyles(Player player) {
@@ -191,12 +190,9 @@ public final class PlayerPreferenceHelper {
         var userSettings = UserSettingsManager.get(player.getUserID());
         userSettings.setPrefersWrongButtonEphemeral(prefersEphemeral);
         UserSettingsManager.save(userSettings);
-        String confirmation = Texts.getBean()
-                .render(
-                        Msg.of("cardsinfo.preferences.warning")
-                                .with("visibility", prefersEphemeral ? "private" : "channel"),
-                        Lang.of(player),
-                        player.getGame());
+        String confirmation = Msg.of("cardsinfo.preferences.warning")
+                .with("visibility", prefersEphemeral ? "private" : "channel")
+                .build(player);
         event.getMessage()
                 .editMessage(confirmation)
                 .setComponents(Collections.emptyList())

@@ -21,7 +21,7 @@ class CombatHitAssignmentTextTest extends BaseTi4Test {
     private static final int[] HITS = {0, 1, 2, 3, 12};
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private static String en(String key, int hits) {

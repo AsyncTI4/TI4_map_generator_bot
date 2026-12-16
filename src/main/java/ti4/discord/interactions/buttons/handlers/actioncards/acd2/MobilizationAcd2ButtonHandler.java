@@ -16,7 +16,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -41,21 +40,17 @@ class MobilizationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.noTokens").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.noTokens")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.produceIn").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                Msg.of("ac.effect.produceIn")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -72,20 +67,16 @@ class MobilizationAcd2ButtonHandler {
         }
         if (!CommandCounterHelper.hasCC(player, tile) || FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("ac.effect.ineligible"), Lang.of(game), game));
+                    player.getCorrectChannel(), Msg.of("ac.effect.ineligible").build(game));
             return;
         }
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "mobilization", "place");
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("ac.effect.mobilize")
-                                .with("player", player.getRepresentation())
-                                .with("system", tile.getRepresentationForButtons(game, player))
-                                .with("spend", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true)),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("ac.effect.mobilize")
+                .with("player", player.getRepresentation())
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("spend", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true))
+                .build(game);
         MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 }

@@ -7,9 +7,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeter
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class RemoveCryptToken extends GameStateSubcommand {
@@ -25,11 +23,7 @@ class RemoveCryptToken extends GameStateSubcommand {
         if (!AeternaUnitsHandler.changeCryptTokens(getGame(), player, -1)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.removeCryptToken.playerDoesNotCryptControl"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Msg.of("common.removeCryptToken.playerDoesNotCryptControl").build(getGame()));
             return;
         }
         MessageHelper.sendMessageToChannel(

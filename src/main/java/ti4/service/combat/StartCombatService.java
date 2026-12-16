@@ -125,7 +125,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.tile.SystemContextImage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -461,14 +460,14 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannelWithButton(
                         player1.getCardsInfoThread(),
                         player1.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.vorun"), Lang.of(game), game),
+                                + Msg.of("combat.extra.vorun").build(game),
                         AeternaLeadersHandler.offerAeternaCommanderUnlockButton(player1));
             }
             if (player2.hasLeader("aeternacommander") && !player2.hasLeaderUnlocked("aeternacommander")) {
                 MessageHelper.sendMessageToChannelWithButton(
                         player2.getCardsInfoThread(),
                         player2.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.vorun"), Lang.of(game), game),
+                                + Msg.of("combat.extra.vorun").build(game),
                         AeternaLeadersHandler.offerAeternaCommanderUnlockButton(player2));
             }
             if ("ground".equalsIgnoreCase(spaceOrGround)) {
@@ -558,8 +557,7 @@ public class StartCombatService {
         }
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
-                player.getRepresentation()
-                        + Texts.getBean().render(Msg.of("combat.extra.michael"), Lang.of(player), player.getGame()),
+                player.getRepresentation() + Msg.of("combat.extra.michael").build(player),
                 unlockButton);
     }
 
@@ -647,7 +645,7 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player.getRepresentation() + " "
-                                    + Texts.getBean().render(Msg.of("combat.extra.changer"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.changer").build(game));
                 }
             }
         }
@@ -693,8 +691,8 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + " " + Texts.getBean().render(Msg.of("combat.extra.citadel"), Lang.of(game), game)
-                                    + Texts.getBean().render(Msg.of("combat.extra.manual"), Lang.of(game), game));
+                                    + " " + Msg.of("combat.extra.citadel").build(game)
+                                    + Msg.of("combat.extra.manual").build(game));
                 }
                 Planet player2MonumentPlanet = MonumentsService.getPlayerMonumentPlanet(game, player2);
                 if (isGroundCombat
@@ -704,8 +702,8 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + " " + Texts.getBean().render(Msg.of("combat.extra.citadel"), Lang.of(game), game)
-                                    + Texts.getBean().render(Msg.of("combat.extra.manual"), Lang.of(game), game));
+                                    + " " + Msg.of("combat.extra.citadel").build(game)
+                                    + Msg.of("combat.extra.manual").build(game));
                 }
             }
             if (player1.hasTech("nfc")) {
@@ -749,75 +747,75 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.khage"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.khage").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("qhet_flagship", player1, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.khage"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.khage").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("florzen_flagship", player2, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.manOWar"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.manOWar").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("florzen_flagship", player1, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.manOWar"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.manOWar").build(game));
                 }
                 if (VaettirUnitHandler.getMimisBoughCombatBonus(player2, tile) > 0) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.mimis"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.mimis").build(game));
                 }
                 if (VaettirUnitHandler.getMimisBoughCombatBonus(player1, tile) > 0) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.mimis"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.mimis").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveMechHere("morpha_mech", player2, tile) && opponentHasTwoMechsInSystem) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.vacuole"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.vacuole").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveMechHere("morpha_mech", player1, tile) && hasTwoMechsInSystem) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.vacuole"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.vacuole").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("migo_flagship", player2, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.whisper"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.whisper").build(game));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("migo_flagship", player1, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.whisper"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.whisper").build(game));
                 }
                 if (player1.hasAbility("rime_shields")
                         && JotunnAbilityHandler.hasJotunnStructure(player1, game, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player2.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.rime"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.rime").build(game));
                 }
                 if (player2.hasAbility("rime_shields")
                         && JotunnAbilityHandler.hasJotunnStructure(player2, game, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player1.getRepresentation()
-                                    + Texts.getBean().render(Msg.of("combat.extra.rime"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.rime").build(game));
                 }
             }
         }
@@ -844,13 +842,13 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannel(
                         threadChannel,
                         player1.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.vacuole"), Lang.of(game), game));
+                                + Msg.of("combat.extra.vacuole").build(game));
             }
             if (ButtonHelper.doesPlayerHaveMechHere("morpha_mech", player1, tile) && hasTwoMechsInSystem) {
                 MessageHelper.sendMessageToChannel(
                         threadChannel,
                         player2.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.vacuole"), Lang.of(game), game));
+                                + Msg.of("combat.extra.vacuole").build(game));
             }
         }
 
@@ -941,9 +939,7 @@ public class StartCombatService {
                 || (player2.hasTech("dslaner") && player2.getAtsCount() > 0)) {
             List<Button> lanefirATSButtons = ButtonHelperFactionSpecific.getLanefirATSButtons(player1, player2);
             MessageHelper.sendMessageToChannelWithButtons(
-                    threadChannel,
-                    Texts.getBean().render(Msg.of("combat.extra.ats"), Lang.of(game), game),
-                    lanefirATSButtons);
+                    threadChannel, Msg.of("combat.extra.ats").build(game), lanefirATSButtons);
         }
 
         if (firstCombatThread) {
@@ -997,15 +993,15 @@ public class StartCombatService {
             MessageHelper.sendMessageToChannel(
                     threadChannel,
                     player1.getRepresentation()
-                            + Texts.getBean().render(Msg.of("combat.extra.duranium"), Lang.of(game), game)
-                            + Texts.getBean().render(Msg.of("combat.extra.track"), Lang.of(game), game));
+                            + Msg.of("combat.extra.duranium").build(game)
+                            + Msg.of("combat.extra.track").build(game));
         }
         if (player2.hasUnlockedBreakthrough("qhetbt") && isGroundCombat) {
             MessageHelper.sendMessageToChannel(
                     threadChannel,
                     player2.getRepresentation()
-                            + Texts.getBean().render(Msg.of("combat.extra.duranium"), Lang.of(game), game)
-                            + Texts.getBean().render(Msg.of("combat.extra.track"), Lang.of(game), game));
+                            + Msg.of("combat.extra.duranium").build(game)
+                            + Msg.of("combat.extra.track").build(game));
         }
 
         if (tile.isHomeSystem(game)
@@ -1140,7 +1136,7 @@ public class StartCombatService {
                         .append(playerWithPds.getRepresentation())
                         .append('\n');
                 if (JotunnLeadersHandler.hasDeepFrostCoverage(game, playerWithPds)) {
-                    pdsMessage.append(Texts.getBean().render(Msg.of("combat.extra.frost"), Lang.of(game), game));
+                    pdsMessage.append(Msg.of("combat.extra.frost").build(game));
                 }
             }
         }
@@ -1165,17 +1161,17 @@ public class StartCombatService {
             if (JotunheimLegendaryService.isActive(game, activePlayer)) {
                 MessageHelper.sendMessageToChannel(
                         threadChannel,
-                        Texts.getBean().render(Msg.of("combat.extra.cannon"), Lang.of(game), game) + " "
+                        Msg.of("combat.extra.cannon").build(game) + " "
                                 + activePlayer.getFactionEmojiOrColor()
-                                + " " + Texts.getBean().render(Msg.of("combat.extra.husk"), Lang.of(game), game));
+                                + " " + Msg.of("combat.extra.husk").build(game));
             }
             if (game.isOrdinianC1Mode()
                     && (tile.getSpaceUnitHolder().getTokenList().contains("token_custc1.png")
                             || tile.getSpaceUnitHolder().getTokenList().contains("token_custvpc1.png"))) {
                 MessageHelper.sendMessageToChannel(
                         threadChannel,
-                        Texts.getBean().render(Msg.of("combat.extra.coatl"), Lang.of(game), game) + " " + " "
-                                + Texts.getBean().render(Msg.of("combat.extra.coatlReason"), Lang.of(game), game));
+                        Msg.of("combat.extra.coatl").build(game) + " " + " "
+                                + Msg.of("combat.extra.coatlReason").build(game));
             }
         }
     }
@@ -1224,7 +1220,7 @@ public class StartCombatService {
         }
         MessageHelper.sendMessageToChannelWithButton(
                 game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                player.getRepresentation() + Texts.getBean().render(Msg.of("combat.extra.dax"), Lang.of(game), game),
+                player.getRepresentation() + Msg.of("combat.extra.dax").build(game),
                 Buttons.green(
                         player.factionButtonChecker() + "dxaBrStartGroundCombat_" + planet,
                         Helper.getPlanetRepresentation(planet, game)));
@@ -1254,9 +1250,9 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         msg
-                                + Texts.getBean().render(Msg.of("combat.extra.cymiae"), Lang.of(game), game)
+                                + Msg.of("combat.extra.cymiae").build(game)
                                 + " "
-                                + Texts.getBean().render(Msg.of("combat.extra.cymiaeEffect"), Lang.of(game), game),
+                                + Msg.of("combat.extra.cymiaeEffect").build(game),
                         buttons);
             }
             SupportedLanguage lang = Lang.of(player);
@@ -1311,12 +1307,12 @@ public class StartCombatService {
                         buttons2);
             }
             if (player.hasAbility("war_stories")) {
-                msg += Texts.getBean().render(Msg.of("combat.extra.stories"), Lang.of(game), game);
+                msg += Msg.of("combat.extra.stories").build(game);
                 buttons = new ArrayList<>();
                 buttons.add(
                         Buttons.green("warStoriesPlanetExplore", Msg.of("combat.extra.explore.button"), Lang.of(game)));
                 if (tile.getPlanetUnitHolders().isEmpty()) {
-                    msg += " " + Texts.getBean().render(Msg.of("combat.extra.frontierOption"), Lang.of(game), game);
+                    msg += " " + Msg.of("combat.extra.frontierOption").build(game);
                     buttons.add(Buttons.gray(
                             "warStoriesFrontier_" + game.getActiveSystem(),
                             Msg.of("combat.extra.exploreFrontier.button"),
@@ -1332,7 +1328,7 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.reinforce"), Lang.of(game), game),
+                                + Msg.of("combat.extra.reinforce").build(game),
                         List.of(
                                 Buttons.green(
                                         player.factionButtonChecker() + "useVanguardReinforce",
@@ -1364,7 +1360,7 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCardsInfoThread(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.plunder"), Lang.of(game), game),
+                                + Msg.of("combat.extra.plunder").build(game),
                         SarcosaPnHandler.offerPlunderersButton(player, otherPlayer));
             }
             if ((player.hasAbility("primacy")
@@ -1430,7 +1426,7 @@ public class StartCombatService {
                         "exhaustTech_dskortg_" + tile.getPosition(), "Tempest Drive", FactionEmojis.kortali));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        msg + Texts.getBean().render(Msg.of("combat.extra.remove"), Lang.of(game), game),
+                        msg + Msg.of("combat.extra.remove").build(game),
                         buttons);
             }
             if (player == p2
@@ -1484,7 +1480,7 @@ public class StartCombatService {
                         Msg.of("combat.extra.mech.button"),
                         Lang.of(game),
                         FactionEmojis.ghemina);
-                String message = msg + Texts.getBean().render(Msg.of("combat.extra.mech"), Lang.of(game), game);
+                String message = msg + Msg.of("combat.extra.mech").build(game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCardsInfoThread(), message, explore);
             }
             if (player.hasUnlockedBreakthrough("obsidianbt") && player.isOtherPlayerPuppeted(otherPlayer)) {
@@ -1572,7 +1568,7 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().render(Msg.of("combat.extra.alloy"), Lang.of(game), game));
+                                + Msg.of("combat.extra.alloy").build(game));
             }
             if (player.hasAbility("moult") && player != game.getActivePlayer() && "space".equalsIgnoreCase(type)) {
                 String factionChecker = player.factionButtonChecker();
@@ -1621,7 +1617,7 @@ public class StartCombatService {
                         FactionEmojis.augers));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        msg + Texts.getBean().render(Msg.of("combat.extra.ilyxum"), Lang.of(game), game),
+                        msg + Msg.of("combat.extra.ilyxum").build(game),
                         buttons);
             }
             if (player.getLeaderIDs().contains("qhetcommander") && !player.hasLeaderUnlocked("qhetcommander")) {
@@ -1630,7 +1626,7 @@ public class StartCombatService {
                         "unlockCommander_qhet", Msg.of("combat.extra.qhet.button"), Lang.of(game), FactionEmojis.qhet));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        msg + Texts.getBean().render(Msg.of("combat.extra.qhet"), Lang.of(game), game),
+                        msg + Msg.of("combat.extra.qhet").build(game),
                         buttons);
             }
             if (player.getLeaderIDs().contains("belkoseahero")
@@ -1644,7 +1640,7 @@ public class StartCombatService {
                         FactionEmojis.belkosea));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        msg + Texts.getBean().render(Msg.of("combat.extra.spike"), Lang.of(game), game),
+                        msg + Msg.of("combat.extra.spike").build(game),
                         buttons);
             }
             if ("space".equalsIgnoreCase(type)
@@ -1698,7 +1694,7 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.readyDax"), Lang.of(game), game),
+                                + Msg.of("combat.extra.readyDax").build(game),
                         buttons);
             }
             if (!"space".equalsIgnoreCase(type) && player.hasTech("bevalhavng") && !player.hasTechReady("bevalhavng")) {
@@ -1711,14 +1707,13 @@ public class StartCombatService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.readyVol"), Lang.of(game), game),
+                                + Msg.of("combat.extra.readyVol").build(game),
                         buttons);
             }
             if (player.hasAbility("gald_tithe") && BrynfolkAbilityHandler.hasBlotCapacity(player)) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.extra.blot"), Lang.of(game), game),
+                        player.getRepresentation() + Msg.of("combat.extra.blot").build(game),
                         BrynfolkAbilityHandler.selectBlotPlayer(player, game));
             }
             if (!"space".equalsIgnoreCase(type) && player.hasAbility("thrall_conscription")) {
@@ -1731,7 +1726,7 @@ public class StartCombatService {
                     Msg.of("combat.extra.bounty.button"),
                     Lang.of(game));
             String message = mentakOpponent.getRepresentation()
-                    + Texts.getBean().render(Msg.of("combat.extra.bounty"), Lang.of(game), game);
+                    + Msg.of("combat.extra.bounty").build(game);
             MessageHelper.sendMessageToChannelWithButton(mentakOpponent.getCardsInfoThread(), message, steal);
         }
         if ("space".equalsIgnoreCase(type)) {
@@ -1771,13 +1766,13 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player.getRepresentationUnfogged() + " "
-                                    + Texts.getBean().render(Msg.of("combat.extra.metali"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.metali").build(game));
                 }
                 if (player.hasTech("tf-projectionofpow")) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player.getRepresentationUnfogged() + " "
-                                    + Texts.getBean().render(Msg.of("combat.extra.projection"), Lang.of(game), game));
+                                    + Msg.of("combat.extra.projection").build(game));
                 }
                 if (player.hasAbility("projection_of_power")) {
                     boolean adj = false;
@@ -1792,8 +1787,7 @@ public class StartCombatService {
                         MessageHelper.sendMessageToChannel(
                                 threadChannel,
                                 player.getRepresentationUnfogged() + " "
-                                        + Texts.getBean()
-                                                .render(Msg.of("combat.extra.projectionOne"), Lang.of(game), game));
+                                        + Msg.of("combat.extra.projectionOne").build(game));
                     }
                 }
                 if ((ButtonHelper.doesPlayerHaveMechHere("naalu_mech_omega", player, tile)
@@ -2861,8 +2855,7 @@ public class StartCombatService {
                 String pp = planet.getName();
                 Button inf2Button = Buttons.green(
                         factionChecker + "placeOneNDone_skipbuild_gf_" + pp,
-                        Texts.getBean().render(Msg.of("combat.extra.infantry"), lang, game)
-                                + Helper.getPlanetRepresentation(pp, game),
+                        Msg.of("combat.extra.infantry").build(lang) + Helper.getPlanetRepresentation(pp, game),
                         FactionEmojis.Sol);
                 buttons.add(inf2Button);
             }
@@ -2881,8 +2874,7 @@ public class StartCombatService {
                 String pp = planet.getName();
                 buttons.add(Buttons.green(
                         factionChecker + "placeOneNDone_skipbuild_gf_" + pp,
-                        Texts.getBean().render(Msg.of("combat.extra.infantry"), lang, game)
-                                + Helper.getPlanetRepresentation(pp, game),
+                        Msg.of("combat.extra.infantry").build(lang) + Helper.getPlanetRepresentation(pp, game),
                         FactionEmojis.Sol));
             }
         }
@@ -3232,8 +3224,7 @@ public class StartCombatService {
                             && isGroundCombat
                             && unitH.getUnitCount(UnitType.Infantry, p) > 0) {
                         String id = p.factionButtonChecker() + "utilizeSolCommander_" + unitH.getName();
-                        String label =
-                                Texts.getBean().render(Msg.of("combat.extra.genesis"), lang, game) + " " + nameOfHolder;
+                        String label = Msg.of("combat.extra.genesis").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, FactionEmojis.Sol));
                     }
                     if (p != game.getActivePlayer()
@@ -3241,8 +3232,7 @@ public class StartCombatService {
                             && p.getNombox().getUnitCount(UnitType.Infantry, p) > 0
                             && isGroundCombat) {
                         String id = p.factionButtonChecker() + "utilizeMykoBT_" + unitH.getName();
-                        String label =
-                                Texts.getBean().render(Msg.of("combat.extra.roll"), lang, game) + " " + nameOfHolder;
+                        String label = Msg.of("combat.extra.roll").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, FactionEmojis.mykomentori));
                     }
                     if (p.hasUnit("blacktf_mech")
@@ -3252,7 +3242,7 @@ public class StartCombatService {
                         buttons.add(Buttons.gray(
                                 p.factionButtonChecker() + "blackTFMechReroll_" + tile.getPosition() + "_"
                                         + unitH.getName(),
-                                Texts.getBean().render(Msg.of("combat.extra.reroll"), lang, game) + " " + nameOfHolder,
+                                Msg.of("combat.extra.reroll").build(lang) + " " + nameOfHolder,
                                 FactionEmojis.blacktf));
                     }
                     if (p.hasUnit("ralnel_mech")
@@ -3284,8 +3274,7 @@ public class StartCombatService {
                             && p.getReadiedPlanets().contains(unitH.getName())
                             && unitH.getUnitCount(UnitType.Mech, p) > 0) {
                         String id = p.factionButtonChecker() + "utilizeAtokeraMech_" + unitH.getName();
-                        String label =
-                                Texts.getBean().render(Msg.of("combat.extra.atokera"), lang, game) + " " + nameOfHolder;
+                        String label = Msg.of("combat.extra.atokera").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, FactionEmojis.atokera));
                     }
                     if (p != game.getActivePlayer()
@@ -3294,8 +3283,7 @@ public class StartCombatService {
                             && (unitH.getUnitCount(UnitType.Pds, p) > 0
                                     || unitH.getUnitCount(UnitType.Spacedock, p) > 0)) {
                         String id = p.factionButtonChecker() + "utilizePharadnHero_" + unitH.getName();
-                        String label =
-                                Texts.getBean().render(Msg.of("combat.extra.pharadn"), lang, game) + " " + nameOfHolder;
+                        String label = Msg.of("combat.extra.pharadn").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, FactionEmojis.pharadn));
                     }
                     if (p != game.getActivePlayer()
@@ -3303,8 +3291,7 @@ public class StartCombatService {
                             && isGroundCombat
                             && unitH.getUnitCount(Units.UnitType.Infantry, otherP.getColor()) > 0) {
                         String id = p.factionButtonChecker() + "utilizePharadnCommander_" + unitH.getName();
-                        String label = Texts.getBean().render(Msg.of("combat.extra.commander"), lang, game) + " "
-                                + nameOfHolder;
+                        String label = Msg.of("combat.extra.commander").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, FactionEmojis.pharadn));
                     }
                     // Yin Indoctrinate
@@ -3334,16 +3321,14 @@ public class StartCombatService {
                     if (p.hasUnit("tk-blacktrenchbulwark")
                             && unitH.getUnitCount(Units.UnitType.Pds, p.getColor()) > 0) {
                         String id = p.factionButtonChecker() + "magenHit_" + unitH.getName();
-                        String label =
-                                Texts.getBean().render(Msg.of("combat.extra.trench"), lang, game) + " " + nameOfHolder;
+                        String label = Msg.of("combat.extra.trench").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, UnitEmojis.pds));
                     }
                     if (p.hasAbility("ruthless")
                             && isGroundCombat
                             && otherP.getExhaustedPlanets().contains(unitH.getName())) {
                         String id = p.factionButtonChecker() + "ruthlessHit_" + unitH.getName();
-                        String label = Texts.getBean().render(Msg.of("combat.extra.ruthless"), lang, game) + " "
-                                + nameOfHolder;
+                        String label = Msg.of("combat.extra.ruthless").build(lang) + " " + nameOfHolder;
                         buttons.add(Buttons.gray(id, label, FactionEmojis.kortali));
                     }
                     // Letnev Mech
@@ -3379,8 +3364,7 @@ public class StartCombatService {
                         && isGroundCombat
                         && p1.getDebtTokenCount(p2.getColor(), Constants.VADEN_DEBT_POOL) > 0) {
                     String id = p1.factionButtonChecker() + "resolveVadenMech_" + unitH.getName() + "_" + p2.getColor();
-                    String label =
-                            Texts.getBean().render(Msg.of("combat.extra.vaden"), lang, game) + " " + nameOfHolder;
+                    String label = Msg.of("combat.extra.vaden").build(lang) + " " + nameOfHolder;
                     buttons.add(Buttons.gray(id, label, FactionEmojis.vaden));
                 }
                 if (p2.hasUnit("vaden_mech")
@@ -3388,8 +3372,7 @@ public class StartCombatService {
                         && isGroundCombat
                         && p2.getDebtTokenCount(p1.getColor(), Constants.VADEN_DEBT_POOL) > 0) {
                     String id = p2.factionButtonChecker() + "resolveVadenMech_" + unitH.getName() + "_" + p1.getColor();
-                    String label =
-                            Texts.getBean().render(Msg.of("combat.extra.vaden"), lang, game) + " " + nameOfHolder;
+                    String label = Msg.of("combat.extra.vaden").build(lang) + " " + nameOfHolder;
                     buttons.add(Buttons.gray(id, label, FactionEmojis.vaden));
                 }
             }
@@ -3541,7 +3524,7 @@ public class StartCombatService {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     private static Msg representation(String key, Player player) {

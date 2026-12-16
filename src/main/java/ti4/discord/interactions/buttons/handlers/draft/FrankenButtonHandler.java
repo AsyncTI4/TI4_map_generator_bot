@@ -35,7 +35,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
@@ -82,9 +81,7 @@ public class FrankenButtonHandler {
         if (item.getItemCategory() == DraftCategory.MONUMENT
                 && !MonumentDraftItem.isAvailable(player.getGame(), item.getItemId())) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.bag.unavailable"), Lang.of(player.getGame()), player.getGame()));
+                    event, Msg.of("setup.bag.unavailable").build(player.getGame()));
             return;
         }
         applyFrankenItemToPlayer(event, player, item);
@@ -92,17 +89,15 @@ public class FrankenButtonHandler {
         if (!player.getGame().isTwilightsFallMode()) {
             if (item.hasAdditionalComponents()) { // Auto-add Additional Components
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(Msg.of("setup.bag.extras"), Lang.of(player.getGame()), player.getGame()));
+                        event, Msg.of("setup.bag.extras").build(player.getGame()));
                 for (DraftErrataModel i : item.getErrata().getAdditionalComponents()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     applyFrankenItemToPlayer(event, player, addl);
                 }
             }
             if (item.hasOptionalSwaps()) { // Offer Optional Swaps
-                StringBuilder msg = new StringBuilder(Texts.getBean()
-                        .render(Msg.of("setup.bag.optional"), Lang.of(player.getGame()), player.getGame()));
+                StringBuilder msg =
+                        new StringBuilder(Msg.of("setup.bag.optional").build(player.getGame()));
                 for (DraftErrataModel i : item.getErrata().getOptionalSwaps()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     if (addl.getItemCategory() == DraftCategory.MONUMENT
@@ -137,17 +132,14 @@ public class FrankenButtonHandler {
         if (!player.getGame().isTwilightsFallMode()) {
             if (item.hasAdditionalComponents()) { // Auto-add Additional Components
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(Msg.of("setup.bag.removed"), Lang.of(player.getGame()), player.getGame()));
+                        event, Msg.of("setup.bag.removed").build(player.getGame()));
                 for (DraftErrataModel i : item.getErrata().getAdditionalComponents()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     removeFrankenItemFromPlayer(event, player, addl);
                 }
             }
             if (item.hasOptionalSwaps()) { // Remove Optional Swaps
-                StringBuilder msg = new StringBuilder(
-                        Texts.getBean().render(Msg.of("setup.bag.swaps"), Lang.of(player.getGame()), player.getGame()));
+                StringBuilder msg = new StringBuilder(Msg.of("setup.bag.swaps").build(player.getGame()));
                 for (DraftErrataModel i : item.getErrata().getOptionalSwaps()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     msg.append("\n> ").append(addl.getTitle(player.getGame()));
@@ -156,12 +148,7 @@ public class FrankenButtonHandler {
                     if (!player.getDraftHand().Contents.contains(addl)) {
                         // doesn't have the item available from multiple sources
                         removeFrankenItemFromPlayer(event, player, addl);
-                        msg.append(" "
-                                + Texts.getBean()
-                                        .render(
-                                                Msg.of("setup.bag.removedFaction"),
-                                                Lang.of(player.getGame()),
-                                                player.getGame()));
+                        msg.append(" " + Msg.of("setup.bag.removedFaction").build(player.getGame()));
                     }
                 }
                 MessageHelper.sendEphemeralMessageToEventChannel(event, msg.toString());
@@ -219,8 +206,7 @@ public class FrankenButtonHandler {
         if (game.isTwilightsFallMode()) {
             return;
         }
-        builder.append(
-                Texts.getBean().render(Msg.of("setup.bag.ready").with("ping", game.getPing()), Lang.of(game), game));
+        builder.append(Msg.of("setup.bag.ready").with("ping", game.getPing()).build(game));
         builder.append(Buttons.green(
                 "deal2SOToAll", Msg.of("setup.map.deal.button"), Lang.of(game), CardEmojis.SecretObjectiveAlt));
         builder.send();
@@ -260,11 +246,9 @@ public class FrankenButtonHandler {
             default ->
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.add").with("category", item.getItemCategory()),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        Msg.of("setup.bag.add")
+                                .with("category", item.getItemCategory())
+                                .build(player.getGame()));
         }
     }
 
@@ -291,11 +275,9 @@ public class FrankenButtonHandler {
             default ->
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.remove").with("category", item.getItemCategory()),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        Msg.of("setup.bag.remove")
+                                .with("category", item.getItemCategory())
+                                .build(player.getGame()));
         }
     }
 
@@ -405,7 +387,7 @@ public class FrankenButtonHandler {
 
                     MessageHelper.sendMessageToChannel(
                             draft.findExistingBagChannel(player),
-                            Texts.getBean().render(Msg.of("setup.bag.wait"), Lang.of(game), game));
+                            Msg.of("setup.bag.wait").build(game));
                     MessageHelper.sendMessageToChannel(
                             player.getCardsInfoThread(),
                             Msg.of("setup.bag.passing").with("cards", FrankenDraftBagService.getBagReceipt(player)),
@@ -419,11 +401,9 @@ public class FrankenButtonHandler {
                                     "startOfGameStrategyPhase", Msg.of("status.reactions.start.button"), Lang.of(game));
                             MessageHelper.sendMessageToChannel(
                                     game.getActionsChannel(),
-                                    Texts.getBean()
-                                            .render(
-                                                    Msg.of("setup.bag.splice").with("ping", game.getPing()),
-                                                    Lang.of(game),
-                                                    game),
+                                    Msg.of("setup.bag.splice")
+                                            .with("ping", game.getPing())
+                                            .build(game),
                                     List.of(startStrategyPhaseButton));
                             FrankenDraftBagService.applyDraftBags(event, game, false);
                         } else {
@@ -434,13 +414,10 @@ public class FrankenButtonHandler {
                             if (draft instanceof TwilightsFallFrankenDraft) {
                                 draftType = "Twilight's Fall Draft";
                             }
-                            String msg = Texts.getBean()
-                                    .render(
-                                            Msg.of("setup.bag.complete")
-                                                    .with("ping", game.getPing())
-                                                    .with("draft", draftType),
-                                            Lang.of(game),
-                                            game);
+                            String msg = Msg.of("setup.bag.complete")
+                                    .with("ping", game.getPing())
+                                    .with("draft", draftType)
+                                    .build(game);
 
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(Buttons.green(
@@ -466,12 +443,9 @@ public class FrankenButtonHandler {
                                         Lang.of(game));
                                 MessageHelper.sendMessageToChannel(
                                         game.getActionsChannel(),
-                                        Texts.getBean()
-                                                .render(
-                                                        Msg.of("setup.bag.splice")
-                                                                .with("ping", game.getPing()),
-                                                        Lang.of(game),
-                                                        game),
+                                        Msg.of("setup.bag.splice")
+                                                .with("ping", game.getPing())
+                                                .build(game),
                                         List.of(startStrategyPhaseButton));
                                 FrankenDraftBagService.applyDraftBags(event, game, false);
                             } else {
@@ -484,11 +458,9 @@ public class FrankenButtonHandler {
                                         "startFrankenMantisBuild", Msg.of("setup.bag.mantis.button"), Lang.of(game));
                                 MessageHelper.sendMessageToChannel(
                                         game.getActionsChannel(),
-                                        Texts.getBean()
-                                                .render(
-                                                        Msg.of("setup.bag.map").with("ping", game.getPing()),
-                                                        Lang.of(game),
-                                                        game),
+                                        Msg.of("setup.bag.map")
+                                                .with("ping", game.getPing())
+                                                .build(game),
                                         List.of(randomizeButton, mantisButton));
 
                                 FrankenDraftBagService.applyDraftBags(event, game);
@@ -500,11 +472,9 @@ public class FrankenButtonHandler {
                         if (passCounter > game.getRealPlayers().size() * 2) {
                             MessageHelper.sendMessageToChannel(
                                     game.getActionsChannel(),
-                                    Texts.getBean()
-                                            .render(
-                                                    Msg.of("setup.bag.blocked").with("ping", game.getPing()),
-                                                    Lang.of(game),
-                                                    game));
+                                    Msg.of("setup.bag.blocked")
+                                            .with("ping", game.getPing())
+                                            .build(game));
                             break;
                         }
                     }
@@ -523,21 +493,17 @@ public class FrankenButtonHandler {
             if (player.getDraftHand().Contents.contains(selectedItem)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.automatic").with("item", selectedItem.getShortDescription()),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("setup.bag.automatic")
+                                .with("item", selectedItem.getShortDescription())
+                                .build(game));
                 ButtonHelper.deleteAllButtons(event);
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.bag.illegal").with("item", selectedItem.getShortDescription()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.bag.illegal")
+                            .with("item", selectedItem.getShortDescription())
+                            .build(game));
             return;
         }
         currentBag.Contents.removeIf((DraftItem bagItem) -> bagItem.getAlias().equals(action));

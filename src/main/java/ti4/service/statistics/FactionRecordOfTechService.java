@@ -18,7 +18,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -45,12 +44,9 @@ public class FactionRecordOfTechService {
         if (factionModel == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.factionRecordOfStrategyCardPick.noFactionKnownAs")
-                                            .with("faction", String.valueOf(faction)),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.factionRecordOfStrategyCardPick.noFactionKnownAs")
+                            .with("faction", String.valueOf(faction))
+                            .build(Lang.of(event, null)));
             return "UNKNOWN FACTION";
         }
         Map<String, Integer> techsResearched = new HashMap<>();

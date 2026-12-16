@@ -130,11 +130,7 @@ trap - INT TERM HUP
 while IFS= read -r old_container_id; do
   [ -z "$old_container_id" ] && continue
 
-  echo "Draining old $service container $old_container_id"
-  docker exec "$old_container_id" sh -c 'wget -qO- --post-data="" http://127.0.0.1:8081/api/public/deploy/drain || true; for i in $(seq 1 15); do wget -q -O - http://127.0.0.1:8081/api/public/ready >/dev/null 2>&1 || break; sleep 1; done' || true
-
-  echo "Stopping and removing old $service container $old_container_id"
-  docker stop --time "$stop_timeout_seconds" "$old_container_id" || true
+  STOP_TIMEOUT_SECONDS="$stop_timeout_seconds" bash "$(dirname "$0")/drain_and_stop_tibot.sh" "$old_container_id" || true
   docker rm "$old_container_id" || true
 done < "$old_ids_file"
 

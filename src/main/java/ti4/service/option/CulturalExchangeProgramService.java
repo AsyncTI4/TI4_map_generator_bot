@@ -12,7 +12,6 @@ import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.UnlockLeaderService;
@@ -33,22 +32,18 @@ public class CulturalExchangeProgramService {
             takeLeadersOf(game, player, faction);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.choice.exchange")
-                                            .with("player", player.getRepresentation())
-                                            .with(
-                                                    "faction",
-                                                    Mapper.getLocalizedText()
-                                                            .field(
-                                                                    ModelType.FACTION,
-                                                                    faction,
-                                                                    "name",
-                                                                    Mapper.getFaction(faction)
-                                                                            .getFactionName(),
-                                                                    Lang.of(game))),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.choice.exchange")
+                            .with("player", player.getRepresentation())
+                            .with(
+                                    "faction",
+                                    Mapper.getLocalizedText()
+                                            .field(
+                                                    ModelType.FACTION,
+                                                    faction,
+                                                    "name",
+                                                    Mapper.getFaction(faction).getFactionName(),
+                                                    Lang.of(game)))
+                            .build(game));
         }
     }
 

@@ -17,7 +17,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
@@ -48,20 +47,12 @@ class PublicSnakePickQueue {
         List<String> queue = getQueue(draftManager, playerUserId);
         if (queue.contains(command)) {
             return DraftButtonService.USER_MISTAKE_PREFIX
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.queue.duplicate"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Msg.of("setup.draft.queue.duplicate").build(draftManager.getGame());
         }
         DraftChoice choice = draftManager.findDraftChoice(command);
         if (choice == null) {
             return DraftButtonService.USER_MISTAKE_PREFIX
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.queue.invalid"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Msg.of("setup.draft.queue.invalid").build(draftManager.getGame());
         }
         String unavailable = whyUnavailable(draftManager, playerUserId, choice);
         if (unavailable != null) {
@@ -154,19 +145,13 @@ class PublicSnakePickQueue {
 
     private String whyQueueIsLocked(DraftManager draftManager, String playerUserId, String currentPlayerUserId) {
         if (getQueue(draftManager, playerUserId) == null) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("setup.draft.queue.outside"),
-                            Lang.of(draftManager.getGame()),
-                            draftManager.getGame());
+            return Msg.of("setup.draft.queue.outside").build(draftManager.getGame());
         }
         if (draftManager.whatsStoppingDraftEnd() == null) {
-            return Texts.getBean()
-                    .render(Msg.of("setup.draft.queue.ended"), Lang.of(draftManager.getGame()), draftManager.getGame());
+            return Msg.of("setup.draft.queue.ended").build(draftManager.getGame());
         }
         if (playerUserId.equals(currentPlayerUserId)) {
-            return Texts.getBean()
-                    .render(Msg.of("setup.draft.queue.now"), Lang.of(draftManager.getGame()), draftManager.getGame());
+            return Msg.of("setup.draft.queue.now").build(draftManager.getGame());
         }
         return null;
     }
@@ -180,8 +165,7 @@ class PublicSnakePickQueue {
         if (!draftManager
                 .getPlayersWithChoiceKey(choice.type(), choice.choiceKey())
                 .isEmpty()) {
-            return Texts.getBean()
-                    .render(Msg.of("setup.draft.queue.taken"), Lang.of(draftManager.getGame()), draftManager.getGame());
+            return Msg.of("setup.draft.queue.taken").build(draftManager.getGame());
         }
         String invalid =
                 draftManager.getDraftable(choice.type()).isValidDraftChoice(draftManager, playerUserId, choice);
@@ -203,18 +187,12 @@ class PublicSnakePickQueue {
 
     private String describeQueue(DraftManager draftManager, Player player, List<String> queue, boolean ping) {
         StringBuilder sb = new StringBuilder(ping ? player.getRepresentation() : player.getRepresentationNoPing());
-        sb.append(Texts.getBean()
-                .render(Msg.of("setup.draft.queue.offer"), Lang.of(draftManager.getGame()), draftManager.getGame()));
+        sb.append(Msg.of("setup.draft.queue.offer").build(draftManager.getGame()));
         if (queue.isEmpty()) {
-            sb.append(Texts.getBean()
-                    .render(
-                            Msg.of("setup.draft.queue.empty"),
-                            Lang.of(draftManager.getGame()),
-                            draftManager.getGame()));
+            sb.append(Msg.of("setup.draft.queue.empty").build(draftManager.getGame()));
             return sb.toString();
         }
-        sb.append(Texts.getBean()
-                .render(Msg.of("setup.draft.queue.title"), Lang.of(draftManager.getGame()), draftManager.getGame()));
+        sb.append(Msg.of("setup.draft.queue.title").build(draftManager.getGame()));
         int position = 1;
         for (String command : queue) {
             sb.append("\n").append(position++).append(". ");

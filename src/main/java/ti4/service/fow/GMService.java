@@ -40,7 +40,6 @@ import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -111,7 +110,7 @@ public final class GMService {
                 getGMChannel(game),
                 Lang.of(game) == SupportedLanguage.EN
                         ? title + " Buttons"
-                        : Texts.getBean().render(Msg.of("fow.gm.heading"), Lang.of(game), game),
+                        : Msg.of("fow.gm.heading").build(game),
                 gmButtons(game));
     }
 
@@ -293,9 +292,7 @@ public final class GMService {
             }
             factionButtons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("fow.gM.choosePlayerWhoViewGame"), Lang.of(game), game),
-                    factionButtons);
+                    event.getChannel(), Msg.of("fow.gM.choosePlayerWhoViewGame").build(game), factionButtons);
         }
     }
 
@@ -305,9 +302,7 @@ public final class GMService {
         List<String> reports = HandCheckService.reports(game, option);
         if (reports.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.lookFor"), Lang.of(game), game),
-                    handCheckButtons(game));
+                    event.getChannel(), Msg.of("common.game.lookFor").build(game), handCheckButtons(game));
             return;
         }
         reports.forEach(report -> MessageHelper.sendMessageToChannel(event.getChannel(), report));
@@ -331,11 +326,9 @@ public final class GMService {
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("fow.gM.positionInvalid").with("position", String.valueOf(position)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("fow.gM.positionInvalid")
+                            .with("position", String.valueOf(position))
+                            .build(game));
             return;
         }
 
@@ -376,13 +369,10 @@ public final class GMService {
         game.setStoredValue(FowAutoDeclineService.SPREAD_HOURS_KEY, String.valueOf(spread));
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("fow.gM.playersWhoCannotFollowStrategy")
-                                        .with("base", String.valueOf(base))
-                                        .with("spread", String.valueOf(spread)),
-                                Lang.of(game),
-                                game));
+                Msg.of("fow.gM.playersWhoCannotFollowStrategy")
+                        .with("base", String.valueOf(base))
+                        .with("spread", String.valueOf(spread))
+                        .build(game));
     }
 
     public static void createFOWStatusSummary(Game game) {
@@ -449,16 +439,12 @@ public final class GMService {
         CreateFoWGameService.createPrivateChannelForPlayer(player.getMember(), game);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("fow.gM.createdPrivateChannel")
-                                        .with("player", String.valueOf(player.getUserName()))
-                                        .with(
-                                                "player2",
-                                                String.valueOf(player.getPrivateChannel()
-                                                        .getAsMention())),
-                                Lang.of(game),
-                                game));
+                Msg.of("fow.gM.createdPrivateChannel")
+                        .with("player", String.valueOf(player.getUserName()))
+                        .with(
+                                "player2",
+                                String.valueOf(player.getPrivateChannel().getAsMention()))
+                        .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event, false);
     }
 }

@@ -14,9 +14,7 @@ import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -55,13 +53,12 @@ public final class GolgiAgent extends AgentModule<Player> {
         List<Button> buttons = targetButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.noOthers"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.noOthers").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.golgiAgent.choosePlayerGolgiMorphaAgent"), Lang.of(game), game),
+                Msg.of("common.golgiAgent.choosePlayerGolgiMorphaAgent").build(game),
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

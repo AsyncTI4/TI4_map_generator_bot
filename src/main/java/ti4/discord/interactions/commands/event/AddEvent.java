@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AddEvent extends GameStateSubcommand {
@@ -27,11 +25,10 @@ class AddEvent extends GameStateSubcommand {
         boolean success = game.addEventInEffect(eventID);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventAdded"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.eventAdded").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventIdMissing"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.eventIdMissing").build(game));
         }
     }
 }

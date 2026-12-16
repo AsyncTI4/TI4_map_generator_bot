@@ -11,9 +11,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.map.OneWayAdjacencyHintService;
 
@@ -38,11 +36,8 @@ class AddCustomAdjacentTile extends GameStateSubcommand {
         if (primaryTile.isBlank() || adjacentTiles.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addCustomAdjacentTile.badDataTryAgainExample"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Msg.of("common.addCustomAdjacentTile.badDataTryAgainExample")
+                            .build(getGame()));
             return;
         }
 

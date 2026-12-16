@@ -27,9 +27,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -187,8 +185,7 @@ public class TeHelperGeneral {
                     buttons2.add(Buttons.red("deleteButtons", "Decline"));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("common.teHelperGeneral.canUseButtonUseTe"), Lang.of(game), game),
+                            Msg.of("common.teHelperGeneral.canUseButtonUseTe").build(game),
                             buttons2);
                 }
             }

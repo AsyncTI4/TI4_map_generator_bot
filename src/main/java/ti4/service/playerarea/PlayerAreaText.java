@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
@@ -15,7 +16,6 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.SupportedLanguage;
-import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
 import ti4.model.ExploreModel;
@@ -23,7 +23,6 @@ import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
-import ti4.model.PromissoryNoteModel;
 import ti4.model.RelicModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
@@ -38,7 +37,7 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
-import ti4.service.franken.FrankenAlternateTextService;
+import ti4.service.info.ComponentCards;
 import ti4.service.playerarea.PlanetDetails.Marker;
 import ti4.service.playerarea.PlayerAreaExtras.CapturedUnit;
 import ti4.service.playerarea.PlayerAreaExtras.ColorToken;
@@ -436,66 +435,47 @@ class PlayerAreaText {
                         .orElse(null);
     }
 
-    @Nullable
-    static MessageEmbed embed(Game game, Player seat, Item item) {
-        return embed(game, seat, item, SupportedLanguage.EN);
+    static List<MessageEmbed> embeds(Game game, Player seat, Item item) {
+        return embeds(game, seat, seat, item, SupportedLanguage.EN);
     }
 
-    @Nullable
-    static MessageEmbed embed(Game game, Player seat, Item item, SupportedLanguage language) {
+    static List<MessageEmbed> embeds(
+            Game game, Player seat, @Nullable Player viewer, Item item, SupportedLanguage language) {
+        ComponentCards.View view = ComponentCards.View.inGame(game, seat, viewer, language);
         return switch (item.kind()) {
-            case TECH, FACTION_TECH_NOT_RESEARCHED -> {
-                TechnologyModel model = Mapper.getTech(item.id());
-                yield model == null ? null : FrankenAlternateTextService.getTechnologyEmbed(game, model, false, true);
-            }
-            case PLANET -> {
-                PlanetModel model = Mapper.getPlanet(item.id());
-                yield model == null ? null : model.getRepresentationEmbed();
-            }
+            case TECH, FACTION_TECH_NOT_RESEARCHED -> ComponentCards.techs(List.of(item.id()), view);
+            case PLANET -> single(Mapper.getPlanet(item.id()), PlanetModel::getRepresentationEmbed);
             case LEADER ->
-                seat.getLeaders().stream()
-                        .filter(leader -> leader.getId().equals(item.id()))
-                        .findFirst()
-                        .map(leader -> leader.getLeaderEmbed(game))
-                        .orElse(null);
+                ComponentCards.leaders(
+                        seat.getLeaders().stream()
+                                .filter(leader -> leader.getId().equals(item.id()))
+                                .limit(1)
+                                .toList(),
+                        view);
             case BORROWED_COMMANDER ->
-                game.getPlayers().values().stream()
-                        .flatMap(owner -> owner.getLeaders().stream())
-                        .filter(leader -> leader.getId().equals(item.id()))
-                        .findFirst()
-                        .map(leader -> leader.getLeaderEmbed(game))
-                        .orElse(null);
-            case RELIC -> {
-                RelicModel model = Mapper.getRelic(item.id());
-                yield model == null ? null : model.getRepresentationEmbed();
-            }
-            case PROMISSORY, OWN_PROMISSORY -> {
-                if (item.kind() == Kind.PROMISSORY && PlayerAreaFacts.isAlliance(item.id())) {
-                    yield allianceCommanderEmbed(game, item.id());
-                }
-                PromissoryNoteModel model = Mapper.getPromissoryNote(item.id());
-                yield model == null
-                        ? null
-                        : FrankenAlternateTextService.getPromissoryNoteEmbed(game, model, false, false, false);
-            }
-            case UNIT -> {
-                UnitModel model = Mapper.getUnit(item.id());
-                yield model == null ? null : FrankenAlternateTextService.getUnitEmbed(game, model, false);
-            }
-            case ABILITY -> {
-                AbilityModel model = Mapper.getAbility(item.id());
-                yield model == null ? null : FrankenAlternateTextService.getAbilityEmbed(game, model);
-            }
-            case SECRET -> {
-                SecretObjectiveModel model = Mapper.getSecretObjective(item.id());
-                yield model == null ? null : model.getRepresentationEmbed();
-            }
+                ComponentCards.leaders(
+                        game.getPlayers().values().stream()
+                                .flatMap(owner -> owner.getLeaders().stream())
+                                .filter(leader -> leader.getId().equals(item.id()))
+                                .limit(1)
+                                .toList(),
+                        view);
+            case RELIC -> single(Mapper.getRelic(item.id()), RelicModel::getRepresentationEmbed);
+            case PROMISSORY, OWN_PROMISSORY ->
+                item.kind() == Kind.PROMISSORY && PlayerAreaFacts.isAlliance(item.id())
+                        ? single(allianceCommanderEmbed(game, item.id()), embed -> embed)
+                        : ComponentCards.promissoryNotes(List.of(item.id()), view);
+            case UNIT -> ComponentCards.unitIds(List.of(item.id()), view);
+            case ABILITY -> ComponentCards.abilities(List.of(item.id()), view);
+            case SECRET -> single(Mapper.getSecretObjective(item.id()), SecretObjectiveModel::getRepresentationEmbed);
             case BREAKTHROUGH -> {
                 BreakthroughModel model = seat.getBreakthroughModel(item.id());
-                yield model == null
-                        ? null
-                        : FrankenAlternateTextService.getBreakthroughEmbed(game, model, false, language);
+                yield model == null ? List.of() : ComponentCards.breakthroughs(List.of(model), view);
             }
         };
+    }
+
+    private static <T> List<MessageEmbed> single(@Nullable T model, Function<T, MessageEmbed> toEmbed) {
+        return model == null ? List.of() : List.of(toEmbed.apply(model));
     }
 }

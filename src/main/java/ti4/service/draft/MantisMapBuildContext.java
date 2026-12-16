@@ -18,9 +18,7 @@ import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -131,11 +129,8 @@ public record MantisMapBuildContext(
         if (draftManager.getDraftable(SpeakerOrderDraftable.TYPE) == null) {
             MessageHelper.sendMessageToChannel(
                     draftManager.getGame().getMainGameChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.mantisMapBuildContext.errorSpeakerOrderDraftableNot"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame()));
+                    Msg.of("setup.mantisMapBuildContext.errorSpeakerOrderDraftableNot")
+                            .build(draftManager.getGame()));
             return Optional.empty();
         }
 

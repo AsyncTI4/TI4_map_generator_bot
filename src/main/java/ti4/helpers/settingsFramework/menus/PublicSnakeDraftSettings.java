@@ -21,7 +21,6 @@ import ti4.helpers.settingsFramework.settings.ReadOnlyTextSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import tools.jackson.databind.JsonNode;
 
@@ -236,16 +235,13 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
             }
 
             int draftSize = orderedPlayerIds.size();
-            String content = Texts.getBean()
-                    .render(
-                            Msg.of("setup.draft.nextPlayer")
-                                    .with(
-                                            "ordinal",
-                                            menuLanguage.isEnglish()
-                                                    ? StringHelper.ordinal(draftSize + 1)
-                                                    : String.valueOf(draftSize + 1)),
-                            menuLanguage,
-                            null);
+            String content = Msg.of("setup.draft.nextPlayer")
+                    .with(
+                            "ordinal",
+                            menuLanguage.isEnglish()
+                                    ? StringHelper.ordinal(draftSize + 1)
+                                    : String.valueOf(draftSize + 1))
+                    .build(menuLanguage);
             if (event instanceof ButtonInteractionEvent buttonEvent) {
                 List<MessageTopLevelComponent> components = new ArrayList<>();
                 for (List<Button> row : ListUtils.partition(buttons, 5)) {

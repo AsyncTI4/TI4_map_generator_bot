@@ -21,9 +21,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -125,8 +123,7 @@ public class ThurvialiTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure"), Lang.of(game), game));
+                    Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -391,7 +388,7 @@ public class ThurvialiTechHandler {
             game.removeStoredValue(RESTRUCTURING_SELECTED + player.getFaction());
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.turnChoice"), Lang.of(game), game),
+                    Msg.of("common.game.turnChoice").build(game),
                     StartTurnService.getStartOfTurnButtons(player, game, true, event));
             return;
         }

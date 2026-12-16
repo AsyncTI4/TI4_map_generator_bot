@@ -25,9 +25,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKAcState;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
@@ -708,11 +706,9 @@ public class ThirtyKBoardAcButtonHandler {
         if (onlyStructures) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.structures").with("planet", planetRepresentation),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.structures")
+                            .with("planet", planetRepresentation)
+                            .build(game));
             return;
         }
         if (defenders.isEmpty()) return;
@@ -720,11 +716,9 @@ public class ThirtyKBoardAcButtonHandler {
         if (defenders.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.survivors").with("planet", planetRepresentation),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.survivors")
+                            .with("planet", planetRepresentation)
+                            .build(game));
         }
     }
 

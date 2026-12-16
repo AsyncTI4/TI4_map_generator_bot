@@ -13,7 +13,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -42,11 +41,9 @@ class MysteriousBrokersAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.brokers").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                Msg.of("ac.effect.brokers")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -68,20 +65,15 @@ class MysteriousBrokersAcd2ButtonHandler {
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.purgedRelic")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("relic", relicName),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                Msg.of("ac.effect.purgedRelic")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("relic", relicName)
+                        .build(player.getGame()));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.drawRelic").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                Msg.of("ac.effect.drawRelic")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player.getGame()),
                 Buttons.green(
                         player.factionButtonChecker() + "drawRelic",
                         Msg.of("scs.actions.relic.button"),
@@ -95,11 +87,9 @@ class MysteriousBrokersAcd2ButtonHandler {
         if (tgGain == 0) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.noGoods").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.noGoods")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
             return;
         }
         ButtonHelperStats.gainTGs(event, game, player, tgGain, false);

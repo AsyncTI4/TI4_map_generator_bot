@@ -31,7 +31,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -86,16 +85,13 @@ public class EdictResolveButtonHandler {
 
         boolean isOrangeBonusResolution = buttonID.contains("orangetf");
         String fogPhrase = !isOrangeBonusResolution && player.isTyrant()
-                ? Texts.getBean().render(Msg.of("agenda.edict.tyrant"), Lang.of(game), game)
-                : Texts.getBean().render(Msg.of("agenda.edict.someone"), Lang.of(game), game);
+                ? Msg.of("agenda.edict.tyrant").build(game)
+                : Msg.of("agenda.edict.someone").build(game);
         String resolverRep = FoWHelper.actorOrAnon(game, player, fogPhrase);
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("agenda.edict.resolving")
-                                .with("player", resolverRep)
-                                .with("edict", model.getName()),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("agenda.edict.resolving")
+                .with("player", resolverRep)
+                .with("edict", model.getName())
+                .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getMainGameChannel(), message, model.getRepresentationEmbed(Lang.of(game)));
 
@@ -116,11 +112,9 @@ public class EdictResolveButtonHandler {
                     }
 
                     orangeResolving = true;
-                    String msg = Texts.getBean()
-                            .render(
-                                    Msg.of("agenda.edict.flagship").with("player", aur.getRepresentation()),
-                                    Lang.of(game),
-                                    game);
+                    String msg = Msg.of("agenda.edict.flagship")
+                            .with("player", aur.getRepresentation())
+                            .build(game);
 
                     List<String> edicts = EdictPhaseHandler.getEdictDeck(game);
                     removeFromRemaining.forEach(edicts::remove);
@@ -137,18 +131,15 @@ public class EdictResolveButtonHandler {
                 }
             }
             if (!orangeResolving) {
-                String msg2 = Texts.getBean()
-                        .render(
-                                Msg.of("agenda.edict.proceed").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                String msg2 = Msg.of("agenda.edict.proceed")
+                        .with("player", player.getRepresentation())
+                        .build(game);
                 Button proceed =
                         Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(event.getChannel(), msg2, proceed);
             } else if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getMainGameChannel(),
-                        Texts.getBean().render(Msg.of("agenda.edict.second"), Lang.of(game), game));
+                        game.getMainGameChannel(), Msg.of("agenda.edict.second").build(game));
             }
         }
     }

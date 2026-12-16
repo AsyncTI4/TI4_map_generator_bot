@@ -10,7 +10,6 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
 import ti4.model.Mapper;
@@ -25,7 +24,7 @@ class EventInfo extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         sendEventInfo(getPlayer(), event);
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().render(Msg.of("common.eventInfo.eventInfoSent"), Lang.of(getGame()), getGame()));
+                event, Msg.of("common.eventInfo.eventInfoSent").build(getGame()));
     }
 
     public static void sendEventInfo(Player player, SlashCommandInteractionEvent event) {

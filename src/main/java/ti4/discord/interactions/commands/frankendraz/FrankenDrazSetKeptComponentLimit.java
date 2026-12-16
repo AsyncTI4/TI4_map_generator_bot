@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.draft.FrankenDrazDraft;
 import ti4.game.Game;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
@@ -30,11 +28,8 @@ class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
         if (!(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.frankenDrazSetKeptComponentLimit.commandCanOnlyBeUsed"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.frankenDrazSetKeptComponentLimit.commandCanOnlyBeUsed")
+                            .build(game));
             return;
         }
 
@@ -43,21 +38,14 @@ class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
             game.setStoredValue(FrankenDrazDraft.UNLIMITED_KEPT_COMPONENTS_KEY, "true");
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of(
-                                            "setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsRemoved"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsRemoved")
+                            .build(game));
         } else {
             game.removeStoredValue(FrankenDrazDraft.UNLIMITED_KEPT_COMPONENTS_KEY);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsNow"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsNow")
+                            .build(game));
         }
     }
 }

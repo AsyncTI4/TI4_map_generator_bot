@@ -19,9 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -314,7 +312,7 @@ public class KairnLeadershandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.turnChoice"), Lang.of(game), game),
+                Msg.of("common.game.turnChoice").build(game),
                 StartTurnService.getStartOfTurnButtons(player, game, true, event));
 
         ButtonHelper.deleteMessage(event);
@@ -352,8 +350,7 @@ public class KairnLeadershandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetName"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.planetName").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

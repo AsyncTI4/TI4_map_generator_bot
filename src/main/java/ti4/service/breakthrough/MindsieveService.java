@@ -14,9 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -110,11 +108,8 @@ public class MindsieveService {
                     if (primary == null || scModel == null) {
                         MessageHelper.sendMessageToChannel(
                                 event.getMessageChannel(),
-                                Texts.getBean()
-                                        .render(
-                                                Msg.of("common.mindsieve.noPlayerCurrentlyHoldsStrategy"),
-                                                Lang.of(game),
-                                                game));
+                                Msg.of("common.mindsieve.noPlayerCurrentlyHoldsStrategy")
+                                        .build(game));
                         ButtonHelper.deleteMessage(event);
                         return;
                     }

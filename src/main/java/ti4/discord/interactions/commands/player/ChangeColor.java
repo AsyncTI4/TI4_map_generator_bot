@@ -10,9 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -34,8 +32,7 @@ class ChangeColor extends GameStateSubcommand {
                 event.getOption(Constants.COLOR).getAsString().toLowerCase());
         if (!Mapper.isValidColor(newColor)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.changeColor.colorNotValid"), Lang.of(getGame()), getGame()));
+                    event, Msg.of("common.changeColor.colorNotValid").build(getGame()));
             return;
         }
 
@@ -47,31 +44,17 @@ class ChangeColor extends GameStateSubcommand {
                 if (newColor.equals(playerInfo.getColor())) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.action.changeColor.taken")
-                                                    .with(
-                                                            "actor",
-                                                            game.isFowMode()
-                                                                    ? Texts.getBean()
-                                                                            .render(
-                                                                                    Msg.of(
-                                                                                            "common.action.changeColor.anonymous"),
-                                                                                    Lang.of(game),
-                                                                                    game)
-                                                                    : Texts.getBean()
-                                                                            .render(
-                                                                                    Msg.of(
-                                                                                                    "common.action.changeColor.player")
-                                                                                            .with(
-                                                                                                    "name",
-                                                                                                    playerInfo
-                                                                                                            .getUserName()),
-                                                                                    Lang.of(game),
-                                                                                    game))
-                                                    .with("newColor", newColor),
-                                            Lang.of(game),
-                                            game));
+                            Msg.of("common.action.changeColor.taken")
+                                    .with(
+                                            "actor",
+                                            game.isFowMode()
+                                                    ? Msg.of("common.action.changeColor.anonymous")
+                                                            .build(game)
+                                                    : Msg.of("common.action.changeColor.player")
+                                                            .with("name", playerInfo.getUserName())
+                                                            .build(game))
+                                    .with("newColor", newColor)
+                                    .build(game));
                     return;
                 }
             }
@@ -79,8 +62,7 @@ class ChangeColor extends GameStateSubcommand {
 
         if (!ColorChangeHelper.isColorAllowedForPlayer(newColor, player)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.changeColor.cannotUseColorHasBeen"), Lang.of(game), game));
+                    event, Msg.of("common.changeColor.cannotUseColorHasBeen").build(game));
             return;
         }
 
@@ -89,12 +71,9 @@ class ChangeColor extends GameStateSubcommand {
         ColorChangeHelper.changePlayerColor(game, player, oldColor, newColor);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.changeColor.changed")
-                                        .with("oldRepresentation", oldRepresentation)
-                                        .with("target", player.getRepresentationNoPing()),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.action.changeColor.changed")
+                        .with("oldRepresentation", oldRepresentation)
+                        .with("target", player.getRepresentationNoPing())
+                        .build(game));
     }
 }

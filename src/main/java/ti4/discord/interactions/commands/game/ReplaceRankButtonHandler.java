@@ -17,9 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -31,16 +29,13 @@ public class ReplaceRankButtonHandler {
             MessageChannel channel, Game game, Player replacedPlayer, User replacementUser, TIGLRank incomingRank) {
         TIGLRank gameRank = game.getMinimumTIGLRankAtGameStart();
 
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.action.replaceRankButtonHandler.rank")
-                                .with("actor", ti4.service.emoji.MiscEmojis.TIGL)
-                                .with("name", replacementUser.getName())
-                                .with("detail", incomingRank.getShortName())
-                                .with("rank", gameRank.getShortName())
-                                .with("result", incomingRank.getShortName()),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("common.action.replaceRankButtonHandler.rank")
+                .with("actor", ti4.service.emoji.MiscEmojis.TIGL)
+                .with("name", replacementUser.getName())
+                .with("detail", incomingRank.getShortName())
+                .with("rank", gameRank.getShortName())
+                .with("result", incomingRank.getShortName())
+                .build(game);
 
         String buttonId = CONFIRM_PREFIX + replacedPlayer.getUserID() + "_" + replacementUser.getId();
         MessageHelper.sendMessageToChannelWithButtons(
@@ -57,14 +52,11 @@ public class ReplaceRankButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 channel,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.replaceRankButtonHandler.unavailable")
-                                        .with("name", replacementUser.getName())
-                                        .with("required", required)
-                                        .with("detail", Helper.getDateRepresentation(game.getCreationDateTime())),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.action.replaceRankButtonHandler.unavailable")
+                        .with("name", replacementUser.getName())
+                        .with("required", required)
+                        .with("detail", Helper.getDateRepresentation(game.getCreationDateTime()))
+                        .build(game));
     }
 
     @ButtonHandler(CONFIRM_PREFIX)
@@ -72,7 +64,7 @@ public class ReplaceRankButtonHandler {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.replaceRank.buttonOnlyWorksGameS"), Lang.of(game), game));
+                    Msg.of("setup.replaceRank.buttonOnlyWorksGameS").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -89,8 +81,7 @@ public class ReplaceRankButtonHandler {
                 || isAlreadySeated(game, replacementUserId)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("setup.replaceRank.couldNotResolveReplacementAny"), Lang.of(game), game));
+                    Msg.of("setup.replaceRank.couldNotResolveReplacementAny").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -100,7 +91,7 @@ public class ReplaceRankButtonHandler {
         if (newMember == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.replaceRank.addedPlayerMustBeGame"), Lang.of(game), game));
+                    Msg.of("setup.replaceRank.addedPlayerMustBeGame").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

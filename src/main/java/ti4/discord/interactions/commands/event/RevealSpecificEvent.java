@@ -12,7 +12,6 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -34,11 +33,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         if (!Mapper.isValidEvent(eventID)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound").build(getGame()));
             return;
         }
 
@@ -46,7 +41,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventRetry"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.eventRetry").build(game));
             return;
         }
 
@@ -61,11 +56,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.revealSpecificEvent.somethingWentWrong"),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.revealSpecificEvent.somethingWentWrong").build(Lang.of(event, null)));
         }
     }
 }

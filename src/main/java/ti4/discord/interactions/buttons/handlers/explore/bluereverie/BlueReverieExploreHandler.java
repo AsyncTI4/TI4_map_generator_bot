@@ -25,9 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -90,12 +88,9 @@ public class BlueReverieExploreHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.blueReverieExplore.placedIngressToken")
-                                            .with("tile", String.valueOf(tile.getRepresentationForButtons())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("explore.blueReverieExplore.placedIngressToken")
+                            .with("tile", String.valueOf(tile.getRepresentationForButtons()))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -114,11 +109,8 @@ public class BlueReverieExploreHandler {
         if (structures.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.blueReverieExplore.noStructuresAvailablePlace"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("explore.blueReverieExplore.noStructuresAvailablePlace")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -189,8 +181,7 @@ public class BlueReverieExploreHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("explore.blueReverieExplore.noUnitsProductionBoard"), Lang.of(game), game));
+                    Msg.of("explore.blueReverieExplore.noUnitsProductionBoard").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -415,11 +406,8 @@ public class BlueReverieExploreHandler {
         StartCombatService.startGroundCombat(player, game.getNeutral(), game, event, planet, tile);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.blueReverieExplore.pressButtonEachNeutralInfantry"),
-                                Lang.of(game),
-                                game),
+                Msg.of("explore.blueReverieExplore.pressButtonEachNeutralInfantry")
+                        .build(game),
                 List.of(
                         Buttons.green(player.factionButtonChecker() + CLAIM_FORGOTTEN_LEGION_TG, "Gain 1 Trade Good"),
                         Buttons.red(player.factionButtonChecker() + DECLINE_FORGOTTEN_LEGION_TG, "Done")));
@@ -458,11 +446,8 @@ public class BlueReverieExploreHandler {
         if (choice == null || !canResolveExtractionChoice(game, player, choice)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.blueReverieExplore.noLongerRequiredUnitPlanet"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("explore.blueReverieExplore.noLongerRequiredUnitPlanet")
+                            .build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
@@ -470,11 +455,8 @@ public class BlueReverieExploreHandler {
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.blueReverieExplore.doNotLockedCommanderUnlock"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("explore.blueReverieExplore.doNotLockedCommanderUnlock")
+                            .build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }

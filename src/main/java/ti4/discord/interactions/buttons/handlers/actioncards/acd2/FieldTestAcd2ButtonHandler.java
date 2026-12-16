@@ -12,7 +12,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -45,11 +44,9 @@ class FieldTestAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.fieldType").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                Msg.of("ac.effect.fieldType")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -67,13 +64,10 @@ class FieldTestAcd2ButtonHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.noField")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("type", type),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.noField")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("type", type)
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -84,11 +78,9 @@ class FieldTestAcd2ButtonHandler {
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.back.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.temporary").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                Msg.of("ac.effect.temporary")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -105,13 +97,10 @@ class FieldTestAcd2ButtonHandler {
         if (player.hasTech(techID)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.owned")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("tech", tech.getName()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("ac.effect.owned")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("tech", tech.getName())
+                            .build(game));
             return;
         }
 
@@ -119,12 +108,9 @@ class FieldTestAcd2ButtonHandler {
         game.setStoredValue(STORED_KEY_PREFIX + player.getFaction(), techID);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.gained")
-                                        .with("player", player.getRepresentationNoPing())
-                                        .with("tech", tech.getName()),
-                                Lang.of(game),
-                                game));
+                Msg.of("ac.effect.gained")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("tech", tech.getName())
+                        .build(game));
     }
 }

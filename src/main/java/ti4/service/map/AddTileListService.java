@@ -49,8 +49,7 @@ public class AddTileListService {
 
         Map<String, String> mappedTilesToPosition = MapStringMapper.getMappedTilesToPosition(tileList, game);
         if (mappedTilesToPosition.isEmpty()) {
-            MessageHelper.replyToMessage(
-                    event, Texts.getBean().render(Msg.of("setup.map.invalid"), Lang.of(game), game));
+            MessageHelper.replyToMessage(event, Msg.of("setup.map.invalid").build(game));
             return false;
         }
 
@@ -165,13 +164,13 @@ public class AddTileListService {
         Texts texts = Texts.getBean();
         String mapString = game.getMapString();
         TextInput tags = TextInput.create(fieldId, TextInputStyle.PARAGRAPH)
-                .setPlaceholder(texts.render(Msg.of("setup.map.paste"), lang, game))
+                .setPlaceholder(texts.build(Msg.of("setup.map.paste"), lang))
                 .setValue(mapString.substring(0, Math.min(mapString.length(), 4000)))
                 .setRequired(true)
                 .build();
-        String title = texts.render(Msg.of("setup.map.title").with("game", game.getName()), lang, game);
+        String title = texts.build(Msg.of("setup.map.title").with("game", game.getName()), lang);
         return Modal.create(modalId, title.substring(0, Math.min(title.length(), 45)))
-                .addComponents(Label.of(texts.render(Msg.of("setup.map.enter"), lang, game), tags))
+                .addComponents(Label.of(texts.build(Msg.of("setup.map.enter"), lang), tags))
                 .build();
     }
 

@@ -12,7 +12,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.BorderAnomalyModel;
 import ti4.model.Mapper;
@@ -100,13 +99,10 @@ public class AddBorderAnomaly extends GameStateSubcommand {
                 .collect(Collectors.joining(", "));
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.addBorderAnomaly.unknownBorderAnomalyTypeValid")
-                                        .with("anomalyTypeString", String.valueOf(anomalyTypeString))
-                                        .with("validTypes", String.valueOf(validTypes)),
-                                Lang.of(event, null),
-                                null));
+                Msg.of("common.addBorderAnomaly.unknownBorderAnomalyTypeValid")
+                        .with("anomalyTypeString", String.valueOf(anomalyTypeString))
+                        .with("validTypes", String.valueOf(validTypes))
+                        .build(Lang.of(event, null)));
     }
 
     public static Set<Integer> resolveDirections(SlashCommandInteractionEvent event) {
@@ -118,12 +114,9 @@ public class AddBorderAnomaly extends GameStateSubcommand {
             if (direction == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.addBorderAnomaly.invalidDirection")
-                                                .with("dir", String.valueOf(dir)),
-                                        Lang.of(event, null),
-                                        null));
+                        Msg.of("common.addBorderAnomaly.invalidDirection")
+                                .with("dir", String.valueOf(dir))
+                                .build(Lang.of(event, null)));
             } else {
                 directions.add(direction);
             }

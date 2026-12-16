@@ -26,7 +26,6 @@ import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -66,12 +65,7 @@ public abstract class SettingsMenu {
     }
 
     SettingsMenu(String menuId, Msg title, Msg description, SettingsMenu parent, SupportedLanguage language) {
-        this(
-                menuId,
-                Texts.getBean().render(title, language, null),
-                Texts.getBean().render(description, language, null),
-                parent,
-                language);
+        this(menuId, title.build(language), description.build(language), parent, language);
     }
 
     private SettingsMenu(
@@ -131,7 +125,7 @@ public abstract class SettingsMenu {
     }
 
     protected final String draftText(String key) {
-        return Texts.getBean().render(Msg.of(key), menuLanguage, null);
+        return Msg.of(key).build(menuLanguage);
     }
 
     List<SettingInterface> enabledSettings() {
@@ -451,12 +445,9 @@ public abstract class SettingsMenu {
         ButtonStyle style = fromChild ? ButtonStyle.PRIMARY : ButtonStyle.SECONDARY;
         Emoji emoji = Emoji.fromUnicode(fromChild ? "💾" : "✏️");
         String id = menuNav + "_" + navId() + "_0";
-        String label = Texts.getBean()
-                .render(
-                        (fromChild ? Msg.of("setup.navigation.back.button") : Msg.of("setup.navigation.edit.button"))
-                                .with("menu", menuName),
-                        menuLanguage,
-                        null);
+        String label = ((fromChild ? Msg.of("setup.navigation.back.button") : Msg.of("setup.navigation.edit.button"))
+                        .with("menu", menuName))
+                .build(menuLanguage);
         return Button.of(style, id, label, emoji);
     }
 

@@ -20,9 +20,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
@@ -60,7 +58,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (owner == null || tile == null || planet == null || planet.getUnitCount(UnitType.Infantry, owner) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.infantryMissing"), Lang.of(game), game));
+                    Msg.of("common.game.infantryMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -93,26 +91,18 @@ class ThirtyKRelicBoardButtonHandler {
         if (tile == null || planet == null || ThirtyKRelicHooks.blockedForChronoReturn(game, player, planet)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.thirtyKRelicBoard.infantryCannotBePlacedBack"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.thirtyKRelicBoard.infantryCannotBePlacedBack")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.thirtyKRelicBoard.chronoStasisFieldCollapsesPlaced")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with(
-                                                "planet",
-                                                String.valueOf(Helper.getPlanetRepresentation(planetName, game))),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.thirtyKRelicBoard.chronoStasisFieldCollapsesPlaced")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetName, game)))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -134,20 +124,17 @@ class ThirtyKRelicBoardButtonHandler {
         if (!eligible || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetIneligible"), Lang.of(game), game));
+                    Msg.of("common.game.planetIneligible").build(game));
             return;
         }
         if (!ThirtyKRelics.exhaustIfReady(game, player, event, ThirtyKRelics.DEEP_NETWORKS)) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + choice);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.thirtyKRelicBoard.sleeperCellStirsPlaced1")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(choice, game))),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.thirtyKRelicBoard.sleeperCellStirsPlaced1")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(choice, game)))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -204,11 +191,8 @@ class ThirtyKRelicBoardButtonHandler {
         if (tokens.contains(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.thirtyKRelicBoard.alreadyOwnershipTokenSocialDissonance"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.thirtyKRelicBoard.alreadyOwnershipTokenSocialDissonance")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

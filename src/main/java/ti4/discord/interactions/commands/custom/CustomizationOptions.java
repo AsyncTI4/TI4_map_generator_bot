@@ -10,9 +10,7 @@ import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.SpinService;
@@ -190,11 +188,8 @@ class CustomizationOptions extends GameStateSubcommand {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("status.customizationOptions.fogGamesUseFogOption"),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("status.customizationOptions.fogGamesUseFogOption")
+                                .build(game));
             } else {
                 game.setNewTransactionMethod(transMethod);
             }
@@ -224,8 +219,7 @@ class CustomizationOptions extends GameStateSubcommand {
         if (oneWayAdjacency != null) {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean().render(Msg.of("common.game.fogAdjacent"), Lang.of(game), game));
+                        event.getChannel(), Msg.of("common.game.fogAdjacent").build(game));
             } else {
                 game.setOneWayAdjacency(oneWayAdjacency);
             }

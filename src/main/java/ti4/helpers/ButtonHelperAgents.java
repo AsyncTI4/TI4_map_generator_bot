@@ -24,9 +24,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -442,7 +440,7 @@ public final class ButtonHelperAgents {
         if (!FlorzenAgent.moveAttachment(game, planet, planet2, attachment)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.attachmentGone"), Lang.of(game), game));
+                    Msg.of("common.game.attachmentGone").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

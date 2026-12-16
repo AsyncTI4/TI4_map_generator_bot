@@ -15,7 +15,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.AddUnitService;
@@ -36,9 +35,7 @@ class QhetButtonHandler {
         Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.resource"), Lang.of(game), game),
-                buttons);
+                player.getCorrectChannel(), Msg.of("common.game.resource").build(game), buttons);
         if (player.hasTech("yso")) {
             List<Button> unitButtons2 = new ArrayList<>();
             unitButtons2.add(Buttons.gray(

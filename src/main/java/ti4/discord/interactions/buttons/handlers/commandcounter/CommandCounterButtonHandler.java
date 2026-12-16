@@ -23,7 +23,6 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
@@ -70,11 +69,9 @@ public class CommandCounterButtonHandler {
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.tokens.regulations").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+            String msg = Msg.of("common.tokens.regulations")
+                    .with("player", player.getRepresentation())
+                    .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         }
     }
@@ -110,36 +107,28 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("lose1CC")
     public static void lose1CC(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.current")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("tokens", player.getCCRepresentation()),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("common.tokens.current")
+                .with("player", player.getRepresentationUnfogged())
+                .with("tokens", player.getCCRepresentation())
+                .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
 
         List<Button> buttons = ButtonHelper.getLoseCCButtons(player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.tokens.lost").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.tokens.lost")
+                        .with("player", player.getRepresentation())
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("redistributeCCButtons") // Buttons.REDISTRIBUTE_CCs
     public static void redistributeCCButtons(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.redistribute")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("tokens", player.getCCRepresentation()),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("common.tokens.redistribute")
+                .with("player", player.getRepresentationUnfogged())
+                .with("tokens", player.getCCRepresentation())
+                .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
 
         String factionChecker = player.factionButtonChecker();
@@ -220,7 +209,7 @@ public class CommandCounterButtonHandler {
                 if (game.playerHasLeaderUnlockedOrAlliance(player, "ardentiacommander")) {
                     properGain += 1;
                     reasons += (properGain == 3 ? "" : ", ")
-                            + Texts.getBean().render(Msg.of("common.tokens.commander"), Lang.of(game), game);
+                            + Msg.of("common.tokens.commander").build(game);
                 }
                 if (cyber) {
                     properGain += 1;
@@ -232,14 +221,11 @@ public class CommandCounterButtonHandler {
                 }
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tokens.expected")
-                                                .with("player", player.getRepresentationUnfogged())
-                                                .with("count", properGain)
-                                                .with("reasons", reasons),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("common.tokens.expected")
+                                .with("player", player.getRepresentationUnfogged())
+                                .with("count", properGain)
+                                .with("reasons", reasons)
+                                .build(game));
                 if (!player.getMahactCC().isEmpty() && mahactMalev) {
                     ObsidianPromissoryHandler.sendMahactFleetTokenReminder(player);
                 }
@@ -247,12 +233,9 @@ public class CommandCounterButtonHandler {
             if (game.isCcNPlasticLimit()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tokens.fleetMinimum")
-                                                .with("count", ButtonHelper.checkFleetInEveryTile(player, game)),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("common.tokens.fleetMinimum")
+                                .with("count", ButtonHelper.checkFleetInEveryTile(player, game))
+                                .build(game));
             }
         }
         if (player.hasAbility("multitasking")) {
@@ -282,17 +265,14 @@ public class CommandCounterButtonHandler {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.tokens.tile").with("tile", tileID), Lang.of(game), game));
+                    Msg.of("common.tokens.tile").with("tile", tileID).build(game));
             return;
         }
         CommandCounterHelper.addCC(event, player, tile);
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.placed")
-                                .with("player", player.getFactionEmojiOrColor())
-                                .with("system", Helper.getPlanetRepresentation(planet, game)),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("common.tokens.placed")
+                .with("player", player.getFactionEmojiOrColor())
+                .with("system", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         if (!game.isFowMode()) {
             ButtonHelper.updateMap(game, event);
         }
@@ -310,13 +290,10 @@ public class CommandCounterButtonHandler {
     public static void gainCCNoDelete(ButtonInteractionEvent event, Player player, Game game) {
         String message = "";
 
-        String message2 = Texts.getBean()
-                .render(
-                        Msg.of("scs.commandTokens.current")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("tokens", player.getCCRepresentation()),
-                        Lang.of(game),
-                        game);
+        String message2 = Msg.of("scs.commandTokens.current")
+                .with("player", player.getRepresentationUnfogged())
+                .with("tokens", player.getCCRepresentation())
+                .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
@@ -337,7 +314,7 @@ public class CommandCounterButtonHandler {
                 player,
                 true,
                 false,
-                Texts.getBean().render(Msg.of("common.tokens.confirmed").with("tokens", message), Lang.of(game), game));
+                Msg.of("common.tokens.confirmed").with("tokens", message).build(game));
     }
 
     @ButtonHandler("removeCCFromBoard_")
@@ -349,13 +326,10 @@ public class CommandCounterButtonHandler {
     @ButtonHandler("placeCCBack_")
     public static void placeCCBack(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
         String position = buttonID.split("_")[1];
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.errant")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("position", position),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("common.tokens.errant")
+                .with("player", player.getRepresentationUnfogged())
+                .with("position", position)
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteMessage(event);
         CommandCounterHelper.addCC(event, player, game.getTileByPosition(position));

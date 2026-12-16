@@ -9,7 +9,6 @@ import ti4.draft.FrankenDrazDraft;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -27,9 +26,7 @@ public class ShowFactionDraftables extends Subcommand {
         String faction = event.getOption(Constants.FACTION, OptionMapping::getAsString);
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.showFactionDraftables.notValidFaction"), Lang.of(event, null), null));
+                    event, Msg.of("setup.showFactionDraftables.notValidFaction").build(Lang.of(event, null)));
             return;
         }
 

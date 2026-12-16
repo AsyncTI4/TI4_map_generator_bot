@@ -34,7 +34,6 @@ import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.SearchGameHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.PanelPickers;
@@ -414,8 +413,7 @@ public class CreateGameButtonHandler {
         if (CreateGameService.isLockedFromCreatingGames(event)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.createGame.createdGameWithinLast10"), Lang.of(event, null), null));
+                    Msg.of("common.createGame.createdGameWithinLast10").build(Lang.of(event, null)));
             return;
         }
 
@@ -425,8 +423,7 @@ public class CreateGameButtonHandler {
         if (members.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.createGame.noValidMembersFound"), Lang.of(event, null), null));
+                    Msg.of("common.createGame.noValidMembersFound").build(Lang.of(event, null)));
             return;
         }
 
@@ -463,7 +460,7 @@ public class CreateGameButtonHandler {
         if (game == null) {
             resetPbdNumber(gameName);
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.error"), Lang.of(event, game), game));
+                    event, Msg.of("common.game.error").build(Lang.of(event, game)));
             return;
         }
 
@@ -472,12 +469,9 @@ public class CreateGameButtonHandler {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.createGame.messagePosterity")
-                                        .with("buttonMessage", String.valueOf(buttonMessage)),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.createGame.messagePosterity")
+                        .with("buttonMessage", String.valueOf(buttonMessage))
+                        .build(game));
         GameManager.save(game, "Created game channels");
     }
 
@@ -634,11 +628,7 @@ public class CreateGameButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.createGame.membersGameIdenticalMembersLast"),
-                                Lang.of(event, null),
-                                null));
+                Msg.of("common.createGame.membersGameIdenticalMembersLast").build(Lang.of(event, null)));
         return true;
     }
 }

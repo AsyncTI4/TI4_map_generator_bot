@@ -15,7 +15,6 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -102,7 +101,7 @@ class CymiaeButtonHandler {
         if (!picked) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.cymiae.noSuchActionCardId"), Lang.of(game), game));
+                    Msg.of("common.cymiae.noSuchActionCardId").build(game));
             return;
         }
         ActionCardHelper.sendActionCardInfo(game, p2, event);
@@ -120,15 +119,11 @@ class CymiaeButtonHandler {
         if (p2 != player && "action".equalsIgnoreCase(game.getPhaseOfGame())) {
             MessageHelper.sendMessageToChannel(
                     p2.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.cymiae.voiceUnitedCymiaeHeroHas")
-                                            .with(
-                                                    "actioncard",
-                                                    String.valueOf(Mapper.getActionCard(acID)
-                                                            .getName())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.cymiae.voiceUnitedCymiaeHeroHas")
+                            .with(
+                                    "actioncard",
+                                    String.valueOf(Mapper.getActionCard(acID).getName()))
+                            .build(game));
             String msg = p2.getRepresentationUnfogged() + " use buttons to discard.";
             List<Button> buttons = ActionCardHelper.getDiscardActionCardButtons(p2, false);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);

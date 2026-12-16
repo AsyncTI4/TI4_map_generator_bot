@@ -10,9 +10,7 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.URLReaderHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.DeckConfigImportService;
 
@@ -45,8 +43,7 @@ class ImportDeckConfig extends GameStateSubcommand {
             if (!"json".equalsIgnoreCase(attachment.getFileExtension())) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(Msg.of("common.importDeckConfig.deckConfigMustBeJson"), Lang.of(game), game));
+                        Msg.of("common.importDeckConfig.deckConfigMustBeJson").build(game));
                 return;
             }
             url = attachment.getUrl();
@@ -55,11 +52,8 @@ class ImportDeckConfig extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.importDeckConfig.provideEitherFileAttachmentOr"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.importDeckConfig.provideEitherFileAttachmentOr")
+                            .build(game));
             return;
         }
 

@@ -13,7 +13,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.DeckModel;
@@ -43,9 +42,7 @@ public class EdictPhaseHandler {
             Button proceedToStrategyPhase =
                     Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
             MessageHelper.sendMessageToChannelWithButton(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("agenda.edict.noTyrant"), Lang.of(game), game),
-                    proceedToStrategyPhase);
+                    event.getMessageChannel(), Msg.of("agenda.edict.noTyrant").build(game), proceedToStrategyPhase);
             return;
         }
         ActionGenome.offerWhileEdictsAreDrawn(game, tyrant, edicts.subList(0, 3));
@@ -55,8 +52,9 @@ public class EdictPhaseHandler {
                     Buttons.green(tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x), edict.getName()));
             embeds.add(edict.getRepresentationEmbed(Lang.of(game)));
         }
-        String msg = Texts.getBean()
-                .render(Msg.of("agenda.edict.choose").with("player", tyrant.getRepresentation()), Lang.of(game), game);
+        String msg = Msg.of("agenda.edict.choose")
+                .with("player", tyrant.getRepresentation())
+                .build(game);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(tyrant.getCorrectChannel(), msg, embeds, buttons);
         ButtonHelper.deleteMessage(event);
     }

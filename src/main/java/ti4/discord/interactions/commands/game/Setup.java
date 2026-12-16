@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
 import ti4.service.tigl.TiglSetupService;
@@ -47,7 +45,7 @@ class Setup extends GameStateSubcommand {
             int count = playerCount.getAsInt();
             if (count < 1 || count > 30) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Texts.getBean().render(Msg.of("common.game.count"), Lang.of(game), game));
+                        event.getChannel(), Msg.of("common.game.count").build(game));
             } else {
                 game.setPlayerCountForMap(count);
             }
@@ -77,7 +75,7 @@ class Setup extends GameStateSubcommand {
             if (game.getRound() > 1) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("setup.setup.anySecretObjectiveQueueHas"), Lang.of(game), game));
+                        Msg.of("setup.setup.anySecretObjectiveQueueHas").build(game));
             }
         }
 

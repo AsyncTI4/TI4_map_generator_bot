@@ -16,9 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -45,13 +43,13 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                Texts.getBean().render(Msg.of("common.ardentiaLeaders.chooseWhereGain1Command"), Lang.of(game), game),
+                Msg.of("common.ardentiaLeaders.chooseWhereGain1Command").build(game),
                 ButtonHelper.getGainCCButtons(player));
 
         if (player.hasAbility("seize_command")) {
             MessageHelper.sendMessageToChannelWithButton(
                     game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.seize"), Lang.of(game), game),
+                    Msg.of("common.game.seize").build(game),
                     ArdentiaAbilityHandler.getSeizeCommandButton(player));
         }
     }
@@ -95,7 +93,7 @@ public class ArdentiaLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targetMissing"), Lang.of(game), game));
+                    Msg.of("common.game.targetMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -141,21 +139,20 @@ public class ArdentiaLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targetLookup"), Lang.of(game), game));
+                    Msg.of("common.game.targetLookup").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileLookup"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.tileLookup").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.commandAbsent"), Lang.of(game), game));
+                    Msg.of("common.game.commandAbsent").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -176,12 +173,9 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.ardentiaLeaders.chooseWhereGain1CommandToken")
-                                        .with("target", String.valueOf(target.getRepresentationNoPing())),
-                                Lang.of(game),
-                                game),
+                Msg.of("common.ardentiaLeaders.chooseWhereGain1CommandToken")
+                        .with("target", String.valueOf(target.getRepresentationNoPing()))
+                        .build(game),
                 ButtonHelper.getGainCCButtons(player));
 
         ButtonHelper.deleteMessage(event);

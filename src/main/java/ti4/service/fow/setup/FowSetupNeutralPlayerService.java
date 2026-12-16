@@ -18,7 +18,6 @@ import ti4.helpers.Constants;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ColorModel;
 import ti4.service.emoji.ColorEmojis;
@@ -51,12 +50,9 @@ final class FowSetupNeutralPlayerService {
         game.setupNeutralPlayer(color);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
-                                        .with("color", String.valueOf(color)),
-                                Lang.of(game),
-                                game));
+                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
+                        .with("color", String.valueOf(color))
+                        .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -69,8 +65,7 @@ final class FowSetupNeutralPlayerService {
                 .toList();
         if (options.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.colors"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.colors").build(game));
             return;
         }
         // The colour palette is well over Discord's per-menu option cap, so this spans several menus.
@@ -96,12 +91,9 @@ final class FowSetupNeutralPlayerService {
         game.setupNeutralPlayer(color);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
-                                        .with("color", String.valueOf(color)),
-                                Lang.of(game),
-                                game));
+                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
+                        .with("color", String.valueOf(color))
+                        .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }
 }

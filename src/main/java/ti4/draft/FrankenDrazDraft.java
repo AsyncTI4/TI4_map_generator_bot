@@ -34,9 +34,7 @@ import ti4.game.Player;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -287,11 +285,8 @@ public class FrankenDrazDraft extends FrankenDraft {
         expandFactionPackages(player.getGame());
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.frankenDrazDraft.chooseDraftedComponentCategoryView"),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                Msg.of("setup.frankenDrazDraft.chooseDraftedComponentCategoryView")
+                        .build(player.getGame()),
                 getPostDraftCategoryButtons(player));
     }
 
@@ -328,11 +323,7 @@ public class FrankenDrazDraft extends FrankenDraft {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.frankenDrazDraft.closeViewerWhenFinished"),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                Msg.of("setup.frankenDrazDraft.closeViewerWhenFinished").build(player.getGame()),
                 List.of(Buttons.red(
                         player.factionButtonChecker()
                                 + "frankenDrazCloseFactionComponents;"
@@ -420,12 +411,9 @@ public class FrankenDrazDraft extends FrankenDraft {
         if (containers.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     cardsInfoThread,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.frankenDrazDraft.noDrafted")
-                                            .with("categoryLabel", String.valueOf(categoryLabel(category))),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                    Msg.of("setup.frankenDrazDraft.noDrafted")
+                            .with("categoryLabel", String.valueOf(categoryLabel(category)))
+                            .build(player.getGame()));
             return;
         }
 

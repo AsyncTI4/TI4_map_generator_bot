@@ -25,7 +25,6 @@ import ti4.helpers.settingsFramework.menus.SourceSettings;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
@@ -202,11 +201,7 @@ public class FactionDraftable extends SinglePickDraftable {
             }
             if (informFactions.isEmpty()) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.keleres.none"),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame());
+                        + Msg.of("setup.draft.keleres.none").build(draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -225,11 +220,7 @@ public class FactionDraftable extends SinglePickDraftable {
             }
             if (informFactions.isEmpty()) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.keleres.empty"),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame());
+                        + Msg.of("setup.draft.keleres.empty").build(draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -256,13 +247,10 @@ public class FactionDraftable extends SinglePickDraftable {
                 FactionModel flavorFaction = Mapper.getFaction(flavoredKeleres);
                 MessageHelper.sendMessageToChannel(
                         draftManager.getGame().getPlayer(playerUserId).getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.keleres.selected")
-                                                .with("emoji", flavorFaction.getFactionEmoji())
-                                                .with("name", flavorFaction.getFactionName()),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame()));
+                        Msg.of("setup.draft.keleres.selected")
+                                .with("emoji", flavorFaction.getFactionEmoji())
+                                .with("name", flavorFaction.getFactionName())
+                                .build(draftManager.getGame()));
             }
 
             return DraftButtonService.DELETE_MESSAGE;
@@ -449,17 +437,9 @@ public class FactionDraftable extends SinglePickDraftable {
         String message;
         if (!draftEnded) {
             message = player.getPing() + " "
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.keleres.preset"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Msg.of("setup.draft.keleres.preset").build(draftManager.getGame());
             if (hasDraftableFlavor) {
-                message += Texts.getBean()
-                        .render(
-                                Msg.of("setup.draft.keleres.warn"),
-                                Lang.of(draftManager.getGame()),
-                                draftManager.getGame());
+                message += Msg.of("setup.draft.keleres.warn").build(draftManager.getGame());
             }
         } else if (buttons.isEmpty()) {
             for (String flavor : keleresFlavors) {
@@ -472,18 +452,9 @@ public class FactionDraftable extends SinglePickDraftable {
                 summarizeFlavors.add(getKeleresSummaryString(flavorFaction));
             }
             message = "*Hrrnnggh*\n" + player.getPing() + " "
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.keleres.any"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Msg.of("setup.draft.keleres.any").build(draftManager.getGame());
         } else {
-            message = player.getPing()
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.keleres.choose"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+            message = player.getPing() + Msg.of("setup.draft.keleres.choose").build(draftManager.getGame());
         }
 
         message += "\n\n" + String.join("\n\n", summarizeFlavors);
@@ -537,8 +508,7 @@ public class FactionDraftable extends SinglePickDraftable {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged() + " "
-                            + Texts.getBean()
-                                    .render(Msg.of("setup.milty.queue.factions"), Lang.of(player), player.getGame()),
+                            + Msg.of("setup.milty.queue.factions").build(player),
                     embeds);
             Game game = player.getGame();
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
@@ -557,8 +527,7 @@ public class FactionDraftable extends SinglePickDraftable {
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             player.getCardsInfoThread(),
                             player.getRepresentationUnfogged()
-                                    + Texts.getBean()
-                                            .render(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game), game),
+                                    + Msg.of("setup.milty.queue.breakthroughs").build(game),
                             teEmbeds);
                 }
             }

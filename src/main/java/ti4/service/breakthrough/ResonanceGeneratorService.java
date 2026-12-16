@@ -17,9 +17,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.StartCombatService;
@@ -69,9 +67,7 @@ public class ResonanceGeneratorService {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.breach"), Lang.of(game), game),
-                buttons);
+                player.getCorrectChannel(), Msg.of("common.game.breach").build(game), buttons);
     }
 
     @ButtonHandler("flipBreach_")
@@ -133,8 +129,7 @@ public class ResonanceGeneratorService {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.resonanceGenerator.selectInactiveBreachRemove"), Lang.of(game), game),
+                Msg.of("common.resonanceGenerator.selectInactiveBreachRemove").build(game),
                 buttons);
     }
 

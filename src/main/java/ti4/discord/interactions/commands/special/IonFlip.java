@@ -9,9 +9,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 
@@ -31,7 +29,7 @@ class IonFlip extends GameStateSubcommand {
         OptionMapping tileOption = event.getOption(Constants.TILE_NAME);
         if (tileOption == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.tileSpecify"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.tileSpecify").build(game));
             return;
         }
         String tileID = tileOption.getAsString().toLowerCase();
@@ -39,18 +37,15 @@ class IonFlip extends GameStateSubcommand {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
-                                            .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
+                            .with("tileID", String.valueOf(tileID))
+                            .build(game));
             return;
         }
         UnitHolder spaceUnitHolder = tile.getUnitHolders().get(Constants.SPACE);
         if (spaceUnitHolder == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.space"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.space").build(game));
             return;
         }
         if (spaceUnitHolder.getTokenList().contains(Constants.TOKEN_ION_ALPHA_PNG)) {

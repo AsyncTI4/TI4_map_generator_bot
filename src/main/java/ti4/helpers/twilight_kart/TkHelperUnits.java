@@ -14,7 +14,6 @@ import ti4.helpers.ButtonHelperTwilightsFall;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -26,9 +25,7 @@ public class TkHelperUnits {
     public static void heartOfDominion(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "heartOfDominion");
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.removeCommand"), Lang.of(game), game),
-                buttons);
+                event.getMessageChannel(), Msg.of("common.game.removeCommand").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 

@@ -8,14 +8,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RussianActionCardEffectsTest {
     private static String ru(Msg message) {
-        return Texts.getBean().render(message, SupportedLanguage.RU, null);
+        return Texts.getBean().build(message, SupportedLanguage.RU);
     }
 
     @Test
     void leavesCardNamesIntactInResolutionErrors() {
         Msg message = Msg.of("ac.effect.failed").with("card", "_Artifact Research_");
         assertThat(ru(message)).isEqualTo("Не удалось применить _Artifact Research_.");
-        assertThat(Texts.getBean().render(message, SupportedLanguage.EN, null))
+        assertThat(Texts.getBean().build(message, SupportedLanguage.EN))
                 .isEqualTo("Could not resolve _Artifact Research_.");
     }
 

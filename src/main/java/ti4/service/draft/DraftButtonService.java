@@ -8,9 +8,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -43,8 +41,7 @@ public class DraftButtonService {
         DraftManager draftManager = game.getDraftManager();
         if (draftManager.getDraftables().isEmpty() && draftManager.getOrchestrator() == null) {
             handleButtonResult(
-                    event,
-                    USER_MISTAKE_PREFIX + Texts.getBean().render(Msg.of("setup.draft.cleared"), Lang.of(game), game));
+                    event, USER_MISTAKE_PREFIX + Msg.of("setup.draft.cleared").build(game));
             return;
         }
         String outcome = draftManager.routeCommand(event, player, innerButtonID, DraftManager.CommandSource.BUTTON);

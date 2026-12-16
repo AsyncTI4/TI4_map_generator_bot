@@ -11,9 +11,9 @@ class RussianActivationTest extends BaseTi4Test {
     @Test
     void showsTheNumberOfCommoditiesBeingConverted() {
         Msg convert = Msg.of("common.gameplay.convert.button");
-        assertThat(Texts.getBean().render(convert.with("count", 1), SupportedLanguage.RU, null))
+        assertThat(Texts.getBean().build(convert.with("count", 1), SupportedLanguage.RU))
                 .isEqualTo("Обменять 1 ед. продукции на товар");
-        assertThat(Texts.getBean().render(convert.with("count", 2), SupportedLanguage.RU, null))
+        assertThat(Texts.getBean().build(convert.with("count", 2), SupportedLanguage.RU))
                 .isEqualTo("Обменять 2 ед. продукции на товары");
     }
 
@@ -37,8 +37,8 @@ class RussianActivationTest extends BaseTi4Test {
         Msg warning = Msg.of("tactical.reaction.influenceWarning")
                 .with("unit", "Artemiris")
                 .with("amount", 4);
-        assertThat(Texts.getBean().render(warning, SupportedLanguage.RU, null)).contains("Artemiris", "4 ед. влияния");
-        assertThat(Texts.getBean().render(warning, SupportedLanguage.EN, null))
+        assertThat(Texts.getBean().build(warning, SupportedLanguage.RU)).contains("Artemiris", "4 ед. влияния");
+        assertThat(Texts.getBean().build(warning, SupportedLanguage.EN))
                 .isEqualTo("Warning: you would have to pay 4 influence to activate this system due to Artemiris.");
     }
 
@@ -53,7 +53,7 @@ class RussianActivationTest extends BaseTi4Test {
                 case 2 -> "планеты";
                 default -> "планет";
             };
-            assertThat(Texts.getBean().render(prompt, SupportedLanguage.RU, null))
+            assertThat(Texts.getBean().build(prompt, SupportedLanguage.RU))
                     .contains("Истощите " + count + " " + planets + " (");
         }
     }

@@ -15,7 +15,6 @@ import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -37,7 +36,7 @@ public class LeaderInfoService {
         List<MessageEmbed> leaderEmbeds = getPlayersLeaderEmbeds(player, language);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("cardsinfo.leader.title"), Lang.of(player), game),
+                Msg.of("cardsinfo.leader.title").build(player),
                 leaderEmbeds,
                 getLeaderButtons(player));
 
@@ -68,7 +67,7 @@ public class LeaderInfoService {
         if (!allianceEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("cardsinfo.leader.alliance"), Lang.of(player), game),
+                    Msg.of("cardsinfo.leader.alliance").build(player),
                     allianceEmbeds);
         }
 
@@ -97,7 +96,7 @@ public class LeaderInfoService {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     LeaderEmojis.YssarilAgent
-                            + Texts.getBean().render(Msg.of("cardsinfo.leader.agents"), Lang.of(player), game),
+                            + Msg.of("cardsinfo.leader.agents").build(player),
                     yssarilEmbeds);
         }
 
@@ -119,11 +118,9 @@ public class LeaderInfoService {
         if (!imperiaEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("cardsinfo.leader.Mahact").with("icon", FactionEmojis.Mahact.toString()),
-                                    Lang.of(player),
-                                    game),
+                    Msg.of("cardsinfo.leader.Mahact")
+                            .with("icon", FactionEmojis.Mahact.toString())
+                            .build(player),
                     imperiaEmbeds);
         }
 
@@ -145,11 +142,9 @@ public class LeaderInfoService {
         if (!lichEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("cardsinfo.leader.revenant").with("icon", FactionEmojis.revenant.toString()),
-                                    Lang.of(player),
-                                    game),
+                    Msg.of("cardsinfo.leader.revenant")
+                            .with("icon", FactionEmojis.revenant.toString())
+                            .build(player),
                     lichEmbeds);
         }
     }
@@ -161,10 +156,7 @@ public class LeaderInfoService {
     }
 
     private static List<MessageEmbed> getPlayersLeaderEmbeds(Player player, SupportedLanguage language) {
-        List<MessageEmbed> embeds = new ArrayList<>();
-        for (Leader leader : player.getLeaders()) {
-            embeds.add(leader.getLeaderEmbed(player.getGame(), language));
-        }
-        return embeds;
+        return ComponentCards.leaders(
+                player.getLeaders(), new ComponentCards.View(player.getGame(), player, language, false));
     }
 }

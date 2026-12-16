@@ -15,9 +15,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.MapTemplateHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -71,10 +69,10 @@ class FinishDraftService {
                         }
                         List<Button> buttons = new ArrayList<>();
                         String message = player.getPing() + " "
-                                + Texts.getBean().render(Msg.of("setup.milty.end.choose"), Lang.of(game), game);
+                                + Msg.of("setup.milty.end.choose").build(game);
                         if (allowed.isEmpty()) {
                             MessageHelper.sendMessageToPlayerCardsInfoThread(
-                                    player, Texts.getBean().render(Msg.of("setup.milty.end.any"), Lang.of(game), game));
+                                    player, Msg.of("setup.milty.end.any").build(game));
                             allowed.addAll(Set.of("mentak", "xxcha", "argent"));
                         }
                         for (String flavor : allowed) {
@@ -103,12 +101,12 @@ class FinishDraftService {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         "## " + game.getPing() + " "
-                                + Texts.getBean().render(Msg.of("setup.milty.end.wait"), Lang.of(game), game));
+                                + Msg.of("setup.milty.end.wait").build(game));
             }
             game.getMiltyDraftManager().setFinished(true);
         } catch (Exception e) {
-            StringBuilder error = new StringBuilder(
-                    Texts.getBean().render(Msg.of("setup.milty.end.manual"), Lang.of(game), game) + " ");
+            StringBuilder error =
+                    new StringBuilder(Msg.of("setup.milty.end.manual").build(game) + " ");
             List<PlayerDraft> speakerOrdered = manager.getDraft().values().stream()
                     .sorted(Comparator.comparing(PlayerDraft::getPosition))
                     .toList();

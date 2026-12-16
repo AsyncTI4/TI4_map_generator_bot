@@ -25,9 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -330,8 +328,8 @@ public class BeansRelicHandler {
             buttons.add(Buttons.red(owner.factionButtonChecker() + DECLINE_OUROBOROS_FRAGMENT, "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments"), Lang.of(game), game),
+                    Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments")
+                            .build(game),
                     buttons);
         }
     }
@@ -424,8 +422,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.beansRelic.thereNoEligibleStrategyCards"), Lang.of(game), game));
+                    Msg.of("common.beansRelic.thereNoEligibleStrategyCards").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -658,7 +655,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.beansRelic.thereNoLegalOutcomesHand"), Lang.of(game), game));
+                    Msg.of("common.beansRelic.thereNoLegalOutcomesHand").build(game));
             return true;
         }
         MessageHelper.sendMessageToChannelWithButtons(

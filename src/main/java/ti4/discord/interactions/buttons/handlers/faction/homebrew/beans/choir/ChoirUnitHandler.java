@@ -17,9 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -116,8 +114,7 @@ public class ChoirUnitHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.choirUnit.thereNoEligibleOpposingGround"), Lang.of(game), game));
+                    Msg.of("common.choirUnit.thereNoEligibleOpposingGround").build(game));
             return;
         }
         String action = LAMENT.equals(side) ? "destroy an opposing ground force" : "place 1 infantry";

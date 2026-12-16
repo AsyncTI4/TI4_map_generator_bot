@@ -4,9 +4,7 @@ import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class CommandTokenChangeMessage {
@@ -19,15 +17,12 @@ public class CommandTokenChangeMessage {
     public record Change(String originalCCs, boolean showsNetGain) {}
 
     static String render(Game game, Player player, String originalCCs, int netGain) {
-        return Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.change")
-                                .with("player", player.getRepresentation())
-                                .with("original", originalCCs)
-                                .with("current", player.getCCRepresentation())
-                                .with("gain", netGain),
-                        Lang.of(game),
-                        game);
+        return Msg.of("common.tokens.change")
+                .with("player", player.getRepresentation())
+                .with("original", originalCCs)
+                .with("current", player.getCCRepresentation())
+                .with("gain", netGain)
+                .build(game);
     }
 
     static void remember(Game game, Player player, String messageId, String originalCCs) {

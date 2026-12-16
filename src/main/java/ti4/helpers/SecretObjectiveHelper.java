@@ -24,7 +24,6 @@ import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -56,7 +55,7 @@ public class SecretObjectiveHelper {
         }
         if (game.isSecretsOnlyMode() && SecretsOnlyService.hasAlreadyScored(player, soID)) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("status.secret.duplicate"), Lang.of(game), game));
+                    channel, Msg.of("status.secret.duplicate").build(game));
             return false;
         }
         SecretObjectiveModel scoring = player.getSecret(soID);
@@ -64,19 +63,17 @@ public class SecretObjectiveHelper {
         boolean scored = game.scoreSecretObjective(player.getUserID(), soID);
         if (!scored) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("status.secret.missing"), Lang.of(game), game));
+                    channel, Msg.of("status.secret.missing").build(game));
             return false;
         }
         if (game.isSecretsOnlyMode() && scoring != null) {
             SecretsOnlyService.recordScore(game, player, scoring.getAlias());
         }
 
-        StringBuilder message = new StringBuilder(Texts.getBean()
-                        .render(
-                                Msg.of("status.secret.scored").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game)
-                + " ");
+        StringBuilder message =
+                new StringBuilder(Msg.of("status.secret.scored")
+                                .with("player", player.getRepresentation())
+                                .build(game) + " ");
         for (Map.Entry<String, Integer> entry : player.getSecretsScored().entrySet()) {
             if (alreadyScoredSO.contains(entry.getKey())) {
                 continue;
@@ -105,11 +102,9 @@ public class SecretObjectiveHelper {
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("status.secret.zealous").with("player", player.getRepresentation()),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("status.secret.zealous")
+                                .with("player", player.getRepresentation())
+                                .build(game));
                 for (Leader leaderP : player.getLeaders()) {
                     if (leaderP.getId().contains("commander")) {
                         leader = leaderP.getId();
@@ -141,16 +136,10 @@ public class SecretObjectiveHelper {
                                                     .localizedName(Lang.of(game))),
                             Lang.of(game)));
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-                    String msg = Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.tnelis")
-                                            .with("player", p2.getRepresentationUnfogged())
-                                            .with(
-                                                    "name",
-                                                    Mapper.getSecretObjective(soStringID)
-                                                            .localizedName(Lang.of(game))),
-                                    Lang.of(game),
-                                    game);
+                    String msg = Msg.of("status.secret.tnelis")
+                            .with("player", p2.getRepresentationUnfogged())
+                            .with("name", Mapper.getSecretObjective(soStringID).localizedName(Lang.of(game)))
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
                 }
             }
@@ -206,13 +195,10 @@ public class SecretObjectiveHelper {
                     }
                     StonebornAbilityHandler.offerFragmentumTokenPlacement(game, player, event, fragmentsToPurge);
                     CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
-                    String message2 = Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.purged")
-                                            .with("player", player.getRepresentation())
-                                            .with("icons", fragments.toString()),
-                                    Lang.of(game),
-                                    game);
+                    String message2 = Msg.of("status.secret.purged")
+                            .with("player", player.getRepresentation())
+                            .with("icons", fragments.toString())
+                            .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message2);
                 } else {
                     String factionChecker = player.factionButtonChecker();
@@ -255,26 +241,21 @@ public class SecretObjectiveHelper {
 
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("status.secret.purge")
-                                                    .with("player", player.getRepresentationUnfogged()),
-                                            Lang.of(game),
-                                            game),
+                            Msg.of("status.secret.purge")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .build(game),
                             purgeFragButtons);
                 }
             } else if ("fsn".equalsIgnoreCase(entry.getKey())) { // form a spy network
-                String msg = Texts.getBean()
-                        .render(
-                                Msg.of("status.secret.discard").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game);
+                String msg = Msg.of("status.secret.discard")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game);
                 List<Button> buttons = ActionCardHelper.getDiscardActionCardButtonsWithSuffix(player, "retain");
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             }
         }
         if (game.isSecretsOnlyMode()) {
-            message.append(Texts.getBean().render(Msg.of("status.secret.shuffled"), Lang.of(game), game));
+            message.append(Msg.of("status.secret.shuffled").build(game));
         }
         if (event != null
                 && channel.getName().equalsIgnoreCase(event.getChannel().getName())) {
@@ -290,9 +271,9 @@ public class SecretObjectiveHelper {
                     event,
                     player,
                     message.toString(),
-                    Texts.getBean().render(Msg.of("status.secret.changed"), Lang.of(game), game));
+                    Msg.of("status.secret.changed").build(game));
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("status.secret.notified"), Lang.of(game), game));
+                    channel, Msg.of("status.secret.notified").build(game));
         }
         String headerText = player.getRepresentation();
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, headerText);
@@ -301,19 +282,14 @@ public class SecretObjectiveHelper {
         if (player.hasAbility("dark_purpose")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.dark").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("status.secret.dark")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = Texts.getBean()
-                    .render(
-                            Msg.of("status.secret.tokens")
-                                    .with("player", player.getRepresentationUnfogged())
-                                    .with("tokens", player.getCCRepresentation()),
-                            Lang.of(game),
-                            game);
+            String message2 = Msg.of("status.secret.tokens")
+                    .with("player", player.getRepresentationUnfogged())
+                    .with("tokens", player.getCCRepresentation())
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
 
@@ -324,11 +300,9 @@ public class SecretObjectiveHelper {
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.plausible").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game),
+                    Msg.of("status.secret.plausible")
+                            .with("player", player.getRepresentation())
+                            .build(game),
                     buttons);
         }
         if (game.isMuaatManiaMode()) {
@@ -337,24 +311,20 @@ public class SecretObjectiveHelper {
         if (player.hasTech("tf-yinascendant")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.yin").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("status.secret.yin")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.DRAW_1_ABILITY.withLabel(
-                    Texts.getBean().render(Msg.of("status.secret.ability.button"), Lang.of(game), game)));
+                    Msg.of("status.secret.ability.button").build(game)));
             buttons.add(Buttons.DRAW_1_UNIT_UPGRADE.withLabel(
-                    Texts.getBean().render(Msg.of("status.secret.upgrade.button"), Lang.of(game), game)));
+                    Msg.of("status.secret.upgrade.button").build(game)));
             buttons.add(Buttons.green(
                     "drawSingularNewSpliceCard_genome", Msg.of("status.secret.genome.button"), Lang.of(game)));
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-            String message2 = Texts.getBean()
-                    .render(
-                            Msg.of("status.secret.resolve").with("player", player.getRepresentationUnfogged()),
-                            Lang.of(game),
-                            game);
+            String message2 = Msg.of("status.secret.resolve")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
         CommanderUnlockCheckService.checkPlayer(player, "nomad");
@@ -369,25 +339,21 @@ public class SecretObjectiveHelper {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != player2) {
             MessageHelper.sendMessageToChannel(
                     player2.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.cloak")
-                                            .with("viewer", player2.getRepresentation())
-                                            .with("owner", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("status.secret.cloak")
+                            .with("viewer", player2.getRepresentation())
+                            .with("owner", player.getRepresentationNoPing())
+                            .build(game));
             return;
         }
         KnownCardsService.recordHandShown(player2, player, KnownCardType.SECRET_OBJECTIVE);
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().render(Msg.of("status.secret.game"), Lang.of(game), game) + " ")
+        sb.append(Msg.of("status.secret.game").build(game) + " ")
                 .append(game.getName())
                 .append('\n');
-        sb.append(Texts.getBean().render(Msg.of("status.secret.player"), Lang.of(game), game) + " ")
+        sb.append(Msg.of("status.secret.player").build(game) + " ")
                 .append(player.getUserName())
                 .append('\n');
-        sb.append(Texts.getBean().render(Msg.of("status.secret.shown"), Lang.of(game), game))
-                .append('\n');
+        sb.append(Msg.of("status.secret.shown").build(game)).append('\n');
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         Collections.shuffle(secrets, RandomHelper.current());
         SupportedLanguage language = Lang.of(player2);
@@ -399,13 +365,10 @@ public class SecretObjectiveHelper {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
                 game.isFowMode()
-                        ? Texts.getBean().render(Msg.of("status.secret.shownFog"), Lang.of(game), game)
-                        : Texts.getBean()
-                                .render(
-                                        Msg.of("status.secret.shownTo")
-                                                .with("target", player2.getRepresentationNoPing()),
-                                        Lang.of(game),
-                                        game));
+                        ? Msg.of("status.secret.shownFog").build(game)
+                        : Msg.of("status.secret.shownTo")
+                                .with("target", player2.getRepresentationNoPing())
+                                .build(game));
     }
 
     public static List<Button> getUnscoredSecretObjectiveButtons(Player player) {
@@ -434,10 +397,9 @@ public class SecretObjectiveHelper {
 
     public static void sendSODiscardButtons(Player player, String suffix) {
         List<Button> buttons = getSODiscardButtonsWithSuffix(player, suffix);
-        String message =
-                Texts.getBean().render(Msg.of("cardsinfo.secret.discardPrompt"), Lang.of(player), player.getGame());
+        String message = Msg.of("cardsinfo.secret.discardPrompt").build(player);
         if ("redraw".equals(suffix)) {
-            message += Texts.getBean().render(Msg.of("cardsinfo.secret.redraw"), Lang.of(player), player.getGame());
+            message += Msg.of("cardsinfo.secret.redraw").build(player);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
@@ -471,8 +433,7 @@ public class SecretObjectiveHelper {
     public static void showUnscored(Game game, GenericInteractionCreateEvent event) {
         if (game.isFowMode() && !isGmRoom(game, event.getMessageChannel())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("status.secret.fog"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("status.secret.fog").build(game));
             return;
         }
         List<String> defaultSecrets =
@@ -499,16 +460,13 @@ public class SecretObjectiveHelper {
 
     static String unscoredReport(Game game, List<String> secrets) {
         SupportedLanguage language = Lang.of(game);
-        StringBuilder sb = new StringBuilder(Texts.getBean()
-                .render(Msg.of("status.secret.report").with("name", game.getName()), Lang.of(game), game));
+        StringBuilder sb = new StringBuilder(
+                Msg.of("status.secret.report").with("name", game.getName()).build(game));
         for (String phase : List.of("Action", "Status", "Agenda")) {
             sb.append('\n')
-                    .append(Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.heading")
-                                            .with("label", SecretObjectiveInfoService.phaseLabel(phase, language)),
-                                    Lang.of(game),
-                                    game))
+                    .append(Msg.of("status.secret.heading")
+                            .with("label", SecretObjectiveInfoService.phaseLabel(phase, language))
+                            .build(game))
                     .append('\n');
             int index = 1;
             for (String id : secrets) {
@@ -561,32 +519,23 @@ public class SecretObjectiveHelper {
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         if (secrets.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("status.secret.none"), Lang.of(game), game));
+                    event, Msg.of("status.secret.none").build(game));
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     otherPlayer,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.empty")
-                                            .with("player", otherPlayer.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("status.secret.empty")
+                            .with("player", otherPlayer.getRepresentationUnfogged())
+                            .build(game));
             return;
         }
 
         Collections.shuffle(secrets, RandomHelper.current());
         String soID = secrets.getFirst();
 
-        String sb = Texts.getBean()
-                .render(
-                        Msg.of("status.secret.random")
-                                .with("viewer", otherPlayer.getRepresentationUnfogged())
-                                .with("owner", player.getColorIfCanSeeStats(otherPlayer))
-                                .with(
-                                        "objective",
-                                        SecretObjectiveInfoService.getSecretObjectiveRepresentation(
-                                                soID, Lang.of(game))),
-                        Lang.of(game),
-                        game);
+        String sb = Msg.of("status.secret.random")
+                .with("viewer", otherPlayer.getRepresentationUnfogged())
+                .with("owner", player.getColorIfCanSeeStats(otherPlayer))
+                .with("objective", SecretObjectiveInfoService.getSecretObjectiveRepresentation(soID, Lang.of(game)))
+                .build(game);
 
         player.setSecret(soID);
         KnownCardsService.recordCardShown(
@@ -594,12 +543,9 @@ public class SecretObjectiveHelper {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("status.secret.randomShown")
-                                        .with("viewer", otherPlayer.getColorIfCanSeeStats(player)),
-                                Lang.of(game),
-                                game));
+                Msg.of("status.secret.randomShown")
+                        .with("viewer", otherPlayer.getColorIfCanSeeStats(player))
+                        .build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(otherPlayer, sb);
     }

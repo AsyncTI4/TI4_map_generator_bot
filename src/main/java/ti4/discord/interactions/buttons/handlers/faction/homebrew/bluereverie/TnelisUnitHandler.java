@@ -19,9 +19,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -82,17 +80,11 @@ public class TnelisUnitHandler {
         if (target != player) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.tnelisUnit.oneWasDestroyedByOther")
-                                            .with("unit", String.valueOf(unit.humanReadableName()))
-                                            .with(
-                                                    "planet",
-                                                    String.valueOf(
-                                                            Helper.getPlanetRepresentation(planet.getName(), game)))
-                                            .with("fog", game.isFowMode() ? "yes" : "no"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.tnelisUnit.oneWasDestroyedByOther")
+                            .with("unit", String.valueOf(unit.humanReadableName()))
+                            .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet.getName(), game)))
+                            .with("fog", game.isFowMode() ? "yes" : "no")
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

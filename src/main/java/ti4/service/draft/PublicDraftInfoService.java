@@ -27,7 +27,6 @@ import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -191,9 +190,9 @@ public class PublicDraftInfoService {
             if (userId.equals(currentPlayer)) sb.append("**__");
             sb.append(player.getUserName());
             if (userId.equals(currentPlayer))
-                sb.append("   <- " + Texts.getBean().render(Msg.of("setup.draft.current"), Lang.of(game), game));
+                sb.append("   <- " + Msg.of("setup.draft.current").build(game));
             if (userId.equals(nextPlayer))
-                sb.append("   <- " + Texts.getBean().render(Msg.of("setup.draft.next"), Lang.of(game), game));
+                sb.append("   <- " + Msg.of("setup.draft.next").build(game));
             if (userId.equals(currentPlayer)) sb.append("__**");
             if (userId.equals(nextPlayer)) sb.append("*");
 

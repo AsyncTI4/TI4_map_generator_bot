@@ -16,9 +16,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -76,7 +74,7 @@ public class ZelianHeroService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.zelianHero.zelianRZelianHeroWas"), Lang.of(game), game));
+                        Msg.of("common.zelianHero.zelianRZelianHeroWas").build(game));
             }
         }
     }

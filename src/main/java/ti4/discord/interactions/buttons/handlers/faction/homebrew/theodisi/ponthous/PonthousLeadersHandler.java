@@ -17,9 +17,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.unit.DestroyUnitService;
@@ -96,13 +94,10 @@ public class PonthousLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.ponthousLeaders.destroyedAllUnitsPurgedAll")
-                                        .with("planet", planet.getRepresentation(game))
-                                        .with("count", h),
-                                Lang.of(game),
-                                game),
+                Msg.of("common.ponthousLeaders.destroyedAllUnitsPurgedAll")
+                        .with("planet", planet.getRepresentation(game))
+                        .with("count", h)
+                        .build(game),
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -131,8 +126,7 @@ public class PonthousLeadersHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.ponthousLeaders.noOpposingShipsWereFound"), Lang.of(game), game));
+                    Msg.of("common.ponthousLeaders.noOpposingShipsWereFound").build(game));
             return;
         }
 

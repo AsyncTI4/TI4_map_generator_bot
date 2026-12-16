@@ -44,9 +44,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -637,12 +635,9 @@ public class AddPlanetService {
                     FactionEmojis.Bastion));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addPlanet.resolveLiberateBeforeOrAfter")
-                                            .with("planetName", String.valueOf(planetName)),
-                                    Lang.of(game),
-                                    game),
+                    Msg.of("common.addPlanet.resolveLiberateBeforeOrAfter")
+                            .with("planetName", String.valueOf(planetName))
+                            .build(game),
                     liberateButtons);
         }
 

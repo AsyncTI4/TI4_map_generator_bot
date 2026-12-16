@@ -9,7 +9,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.TechEmojis;
@@ -54,13 +53,10 @@ public class TfArbitrateResolver implements EdictResolver {
     }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
-        String resolverRep = game.isFowMode()
-                ? Texts.getBean().render(Msg.of("agenda.edict.hidden"), Lang.of(game), game)
-                : player.getRepresentation();
+        String resolverRep = game.isFowMode() ? Msg.of("agenda.edict.hidden").build(game) : player.getRepresentation();
         String msg = gamePing(
                 game,
-                Texts.getBean()
-                        .render(Msg.of("agenda.edict.permission").with("player", resolverRep), Lang.of(game), game));
+                Msg.of("agenda.edict.permission").with("player", resolverRep).build(game));
         MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, buttons(game));
     }
 }

@@ -22,9 +22,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -41,7 +39,7 @@ public class RematchService {
         } else if (channelsMayStillBeMovingToArchive(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.rematch.gameOnlyJustEndedAnd"), Lang.of(game), game));
+                    Msg.of("setup.rematch.gameOnlyJustEndedAnd").build(game));
             return;
         }
         secondHalfOfRematch(event, game);
@@ -180,12 +178,9 @@ public class RematchService {
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
         MessageHelper.sendMessageToChannelAndPin(
                 botThread,
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.rematch.websiteLiveMapHttpsAsyncti4")
-                                        .with("newName", String.valueOf(newName)),
-                                Lang.of(game),
-                                game));
+                Msg.of("setup.rematch.websiteLiveMapHttpsAsyncti4")
+                        .with("newName", String.valueOf(newName))
+                        .build(game));
 
         if (game.isCompetitiveTIGLGame()) {
             TIGLHelper.initializeTIGLGame(newGame, TIGLHelper.isFracturedTIGLGame(game));

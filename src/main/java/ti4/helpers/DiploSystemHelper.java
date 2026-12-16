@@ -6,9 +6,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veryd
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 
@@ -21,12 +19,9 @@ public class DiploSystemHelper {
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.diploSystem.couldNotResolveTileidTile")
-                                            .with("tileToResolve", String.valueOf(tileToResolve)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.diploSystem.couldNotResolveTileidTile")
+                            .with("tileToResolve", String.valueOf(tileToResolve))
+                            .build(game));
             return false;
         }
 

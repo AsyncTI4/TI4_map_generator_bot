@@ -3,6 +3,8 @@ package ti4.model;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import ti4.draft.DraftItem;
 
@@ -16,32 +18,32 @@ class DraftErrataModelTest extends ModelTest<DraftErrataModel> {
 
     @Test
     void testDraftErrata() {
+        Set<String> draftItems =
+                DraftItem.generateAllCards().stream().map(DraftItem::getAlias).collect(Collectors.toSet());
         for (DraftErrataModel model : getModelList()) {
             assertTrue(model.isValid(), model.getAlias() + ": object is invalid");
-            assertTrue(validateAlias(model), model.getAlias() + ": invalid Alias: ");
-            assertTrue(validateAdditionalComponents(model), model.getAlias() + ": invalid Additional Components");
-            assertTrue(validateOptionalComponents(model), model.getAlias() + ": invalid Optional Components");
+            assertTrue(validateAlias(model, draftItems), model.getAlias() + ": invalid Alias: ");
+            assertTrue(
+                    validateAdditionalComponents(model, draftItems),
+                    model.getAlias() + ": invalid Additional Components");
+            assertTrue(
+                    validateOptionalComponents(model, draftItems), model.getAlias() + ": invalid Optional Components");
         }
     }
 
-    private static boolean validateAlias(DraftErrataModel model) {
-        List<DraftItem> draftItems = DraftItem.generateAllCards();
-        for (DraftItem item : draftItems) {
-            if (item.getAlias().equals(model.getAlias())) {
-                return true;
-            }
+    private static boolean validateAlias(DraftErrataModel model, Set<String> draftItems) {
+        if (draftItems.contains(model.getAlias())) {
+            return true;
         }
         System.out.println("FrankenErrata **" + model.getAlias() + "** failed validation due to invalid Alias: `"
                 + model.getAlias() + "`");
         return false;
     }
 
-    private static boolean validateAdditionalComponents(DraftErrataModel model) {
+    private static boolean validateAdditionalComponents(DraftErrataModel model, Set<String> draftItems) {
         if (model.getAdditionalComponents() == null) {
             return true;
         }
-        List<String> draftItems =
-                DraftItem.generateAllCards().stream().map(DraftItem::getAlias).toList();
         List<String> additionalComponents = model.getAdditionalComponents().stream()
                 .map(DraftErrataModel::getAlias)
                 .toList();
@@ -58,12 +60,10 @@ class DraftErrataModelTest extends ModelTest<DraftErrataModel> {
         return false;
     }
 
-    private static boolean validateOptionalComponents(DraftErrataModel model) {
+    private static boolean validateOptionalComponents(DraftErrataModel model, Set<String> draftItems) {
         if (model.getOptionalSwaps() == null) {
             return true;
         }
-        List<String> draftItems =
-                DraftItem.generateAllCards().stream().map(DraftItem::getAlias).toList();
         List<String> optionalComponents = model.getOptionalSwaps().stream()
                 .map(DraftErrataModel::getAlias)
                 .toList();

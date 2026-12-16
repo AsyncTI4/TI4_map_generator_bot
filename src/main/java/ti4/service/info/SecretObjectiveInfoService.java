@@ -17,7 +17,6 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -37,7 +36,7 @@ public class SecretObjectiveInfoService {
             ButtonInteractionEvent event,
             boolean autoDiscardButtons,
             boolean autoScoreButtons) {
-        String headerText = Texts.getBean().render(CardsInfoService.header(player, event), Lang.of(player), game);
+        String headerText = CardsInfoService.header(player, event).build(player);
         sendSecretObjectiveInfoWithHeaderText(game, player, headerText, autoDiscardButtons, autoScoreButtons);
     }
 
@@ -51,7 +50,7 @@ public class SecretObjectiveInfoService {
             SlashCommandInteractionEvent event,
             boolean autoDiscardButtons,
             boolean autoScoreButtons) {
-        String headerText = Texts.getBean().render(CardsInfoService.header(player, event), Lang.of(player), game);
+        String headerText = CardsInfoService.header(player, event).build(player);
         sendSecretObjectiveInfoWithHeaderText(game, player, headerText, autoDiscardButtons, autoScoreButtons);
     }
 
@@ -108,7 +107,7 @@ public class SecretObjectiveInfoService {
     }
 
     public static String phaseLabel(String phase, SupportedLanguage language) {
-        return Texts.getBean().render(Msg.of("cardsinfo.secret.phase").with("phase", phase), language, null);
+        return Msg.of("cardsinfo.secret.phase").with("phase", phase).build(language);
     }
 
     private static String getSecretObjectiveCardInfo(Game game, Player player, SupportedLanguage language) {
@@ -121,14 +120,13 @@ public class SecretObjectiveInfoService {
         int index = 1;
 
         // SCORED SECRET OBJECTIVES
-        sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.scored"), language, game))
-                .append(player.getSoScored());
+        sb.append(Msg.of("cardsinfo.secret.scored").build(language)).append(player.getSoScored());
         if (!game.isSecretsOnlyMode()) {
             sb.append('/').append(player.getMaxSOCount());
         }
         sb.append("):").append('\n');
         if (scoredSecretObjective.isEmpty()) {
-            sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.none"), language, game));
+            sb.append(Msg.of("cardsinfo.secret.none").build(language));
         } else {
             for (Map.Entry<String, Integer> so : scoredSecretObjective.entrySet()) {
                 SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -152,7 +150,7 @@ public class SecretObjectiveInfoService {
         StringBuilder sb = new StringBuilder();
         Map<String, Integer> secretObjective = player.getSecrets();
         // UNSCORED SECRET OBJECTIVES
-        sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.unscored"), language, game));
+        sb.append(Msg.of("cardsinfo.secret.unscored").build(language));
         if (game.isSecretsOnlyMode()) {
             sb.append(" (")
                     .append(player.getSecretsUnscored().size())
@@ -163,7 +161,7 @@ public class SecretObjectiveInfoService {
         sb.append(":__").append('\n');
         if (secretObjective != null) {
             if (secretObjective.isEmpty()) {
-                sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.none"), language, game));
+                sb.append(Msg.of("cardsinfo.secret.none").build(language));
             } else {
                 for (Map.Entry<String, Integer> so : secretObjective.entrySet()) {
                     SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -181,8 +179,7 @@ public class SecretObjectiveInfoService {
                     if (soModel.getPoints() > 1) {
                         sb.append(" (")
                                 .append(soModel.getPoints())
-                                .append(" "
-                                        + Texts.getBean().render(Msg.of("cardsinfo.secret.points"), language, game));
+                                .append(" " + Msg.of("cardsinfo.secret.points").build(language));
                     }
                     index++;
 

@@ -10,9 +10,7 @@ import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -41,26 +39,19 @@ class BuildMap extends GameStateSubcommand {
             if (defaultTemplate == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.buildMap.noMapTemplateSetAnd")
-                                                .with(
-                                                        "game",
-                                                        String.valueOf(game.getRealPlayers()
-                                                                .size())),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("setup.buildMap.noMapTemplateSetAnd")
+                                .with(
+                                        "game",
+                                        String.valueOf(game.getRealPlayers().size()))
+                                .build(game));
                 return;
             }
             game.setMapTemplateID(defaultTemplate.getID());
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.buildMap.noMapTemplateWasSet")
-                                            .with("defaultTemplate", String.valueOf(defaultTemplate.getAlias())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.buildMap.noMapTemplateWasSet")
+                            .with("defaultTemplate", String.valueOf(defaultTemplate.getAlias()))
+                            .build(game));
             return;
         }
 
@@ -70,14 +61,14 @@ class BuildMap extends GameStateSubcommand {
         BagDraft draft = game.getActiveBagDraft();
         if (draft == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.draftMissing"), Lang.of(game), game));
+                    event, Msg.of("common.game.draftMissing").build(game));
             return;
         }
 
         // Check that the draft is complete
         if (!draft.isDraftStageComplete()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.draftIncomplete"), Lang.of(game), game));
+                    event, Msg.of("common.game.draftIncomplete").build(game));
             return;
         }
         // Check that all players have an expected number of tiles

@@ -11,7 +11,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.settings.users.UserSettingsManager;
 
@@ -25,8 +24,7 @@ class PlayerPreferenceButtonHandler {
         UserSettingsManager.save(userSettings);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.game.saved"), Lang.of(player.getGame()), player.getGame()));
+                player.getCardsInfoThread(), Msg.of("common.game.saved").build(player.getGame()));
     }
 
     @ButtonHandler("setAutoPassMedian_")
@@ -36,12 +34,9 @@ class PlayerPreferenceButtonHandler {
         player.setAutoSaboPassMedian(median);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.playerPreference.setMedianTimeHours")
-                                        .with("median", String.valueOf(median)),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                Msg.of("common.playerPreference.setMedianTimeHours")
+                        .with("median", String.valueOf(median))
+                        .build(player.getGame()));
         var userSettings = UserSettingsManager.get(player.getUserID());
         userSettings.setAutoNoSaboInterval(median);
         UserSettingsManager.save(userSettings);

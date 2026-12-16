@@ -11,7 +11,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.model.StrategyCardModel;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -127,6 +126,6 @@ public class StrategyCardSecondaryButtonService {
     }
 
     private static Button localized(Game game, Button button, Msg label) {
-        return button.withLabel(Texts.getBean().render(label, Lang.of(game), game));
+        return button.withLabel(label.build(game));
     }
 }

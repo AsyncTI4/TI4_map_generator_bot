@@ -23,9 +23,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -128,19 +126,15 @@ public class OPlusPlusCouncilService {
         if (player == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.oPlusPlusCouncil.couldnTFindGameAnymore"), Lang.of(game), game));
+                    Msg.of("common.oPlusPlusCouncil.couldnTFindGameAnymore").build(game));
             return;
         }
 
         if (player.isOplusplusCouncilConfirmed()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.oPlusPlusCouncil.veAlreadyConfirmedObjectiveChoices"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.oPlusPlusCouncil.veAlreadyConfirmedObjectiveChoices")
+                            .build(game));
             return;
         }
 
@@ -326,12 +320,9 @@ public class OPlusPlusCouncilService {
         if (thread == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.oPlusPlusCouncil.couldnTFindOrCreate")
-                                            .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.oPlusPlusCouncil.couldnTFindOrCreate")
+                            .with("player", String.valueOf(player.getRepresentation()))
+                            .build(game));
             return;
         }
 

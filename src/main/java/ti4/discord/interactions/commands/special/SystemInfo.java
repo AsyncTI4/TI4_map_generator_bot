@@ -18,9 +18,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.tile.SystemContextImage;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
@@ -95,12 +93,9 @@ class SystemInfo extends GameStateSubcommand {
                         || !FoWHelper.getTilePositionsToShow(game, ogPlayer).contains(tile.getPosition()))) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.systemInfo.noVisibility")
-                                            .with("tile", String.valueOf(tile.getPosition())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.systemInfo.noVisibility")
+                            .with("tile", String.valueOf(tile.getPosition()))
+                            .build(game));
             return;
         }
 

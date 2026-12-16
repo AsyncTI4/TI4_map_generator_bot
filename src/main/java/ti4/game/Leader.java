@@ -15,7 +15,6 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -143,12 +142,12 @@ public class Leader {
 
         if (locked) {
             eb.setColor(Color.RED);
-            eb.setAuthor(Texts.getBean().render(Msg.of("cardsinfo.leader.locked"), language, game));
+            eb.setAuthor(Msg.of("cardsinfo.leader.locked").build(language));
         }
 
         if (active) {
             eb.setColor(Color.BLUE);
-            eb.setAuthor(Texts.getBean().render(Msg.of("cardsinfo.leader.active"), language, game));
+            eb.setAuthor(Msg.of("cardsinfo.leader.active").build(language));
         }
 
         return eb.build();

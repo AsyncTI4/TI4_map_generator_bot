@@ -7,9 +7,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -42,13 +40,11 @@ public class StatsTrackingButtonHandler {
             String trackedName = replacementPlayer.getUser().getName();
             replacementPlayer.setStatsTrackedUserName(trackedName);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.stats"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.stats").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.statsTracking.statsWillBeTrackedReplaced"), Lang.of(game), game));
+                    Msg.of("common.statsTracking.statsWillBeTrackedReplaced").build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

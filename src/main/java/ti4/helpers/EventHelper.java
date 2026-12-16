@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -34,20 +33,16 @@ public class EventHelper {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.event.somethingWentWrongRevealingEvent")
-                                            .with("eventID", String.valueOf(eventID)),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.event.somethingWentWrongRevealingEvent")
+                            .with("eventID", String.valueOf(eventID))
+                            .build(Lang.of(event, null)));
         }
     }
 
     public static void showRemainingTiles(Game game, ButtonInteractionEvent event) {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.fogDisabled"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.fogDisabled").build(game));
             return;
         }
         StringBuilder sb = new StringBuilder();

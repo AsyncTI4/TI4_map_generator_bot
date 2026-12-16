@@ -8,9 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 
@@ -49,11 +47,9 @@ class UnscoreSO extends GameStateSubcommand {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("status.unscoreSO.unscoredSo").with("soId", String.valueOf(soId)),
-                                Lang.of(game),
-                                game));
+                Msg.of("status.unscoreSO.unscoredSo")
+                        .with("soId", String.valueOf(soId))
+                        .build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player, event);
     }
 }

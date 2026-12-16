@@ -9,9 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsOptInOutService;
 import ti4.settings.users.UserSettingsManager;
@@ -21,11 +19,9 @@ public class PlayerTitleHelper {
 
     public static void offerEveryoneTitlePossibilities(Game game) {
         for (Player player : game.getRealAndEliminatedPlayers()) {
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.playerTitle.invitation").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+            String msg = Msg.of("common.playerTitle.invitation")
+                    .with("player", player.getRepresentation())
+                    .build(game);
             List<Button> buttons = new ArrayList<>();
             // buttons.add(Buttons.green("bestowTitleStep1_Life Of The Table", "Life Of The Table"));
             buttons.add(Buttons.green("bestowTitleStep1_Fun To Be Around", titleLabel(game, "Fun To Be Around")));
@@ -68,24 +64,21 @@ public class PlayerTitleHelper {
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.playerTitle.titlesHere"), Lang.of(game), game),
+                    Msg.of("common.playerTitle.titlesHere").build(game),
                     buttons);
             var userSettings = UserSettingsManager.get(player.getUserID());
             if (!userSettings.isHasIndicatedStatPreferences()) {
                 buttons = StatisticsOptInOutService.getOptInButtons(game, player);
-                msg = Texts.getBean()
-                        .render(
-                                Msg.of("common.playerTitle.permission").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                msg = Msg.of("common.playerTitle.permission")
+                        .with("player", player.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(Msg.of("common.playerTitle.submitDecisionTheseButtons"), Lang.of(game), game),
+                        Msg.of("common.playerTitle.submitDecisionTheseButtons").build(game),
                         buttons);
             } else {
-                msg = Texts.getBean().render(Msg.of("common.playerTitle.statistics"), Lang.of(game), game);
+                msg = Msg.of("common.playerTitle.statistics").build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
             }
         }
@@ -95,13 +88,10 @@ public class PlayerTitleHelper {
     public static void resolveBestowTitleStep1(
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String title = buttonID.split("_")[1];
-        String msg = Texts.getBean()
-                .render(
-                        Msg.of("common.playerTitle.recipient")
-                                .with("player", player.getRepresentation())
-                                .with("title", titleLabel(game, title)),
-                        Lang.of(game),
-                        game);
+        String msg = Msg.of("common.playerTitle.recipient")
+                .with("player", player.getRepresentation())
+                .with("title", titleLabel(game, title))
+                .build(game);
         List<Button> buttons = new ArrayList<>();
         for (Player player2 : game.getRealPlayersNDummies()) {
             if (player2 == player) {
@@ -121,13 +111,10 @@ public class PlayerTitleHelper {
         String title = buttonID.split("_")[1];
         String faction = buttonID.split("_")[2];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
-        String msg = Texts.getBean()
-                .render(
-                        Msg.of("common.playerTitle.received")
-                                .with("player", p2.getRepresentation())
-                                .with("title", titleLabel(game, title)),
-                        Lang.of(game),
-                        game);
+        String msg = Msg.of("common.playerTitle.received")
+                .with("player", p2.getRepresentation())
+                .with("title", titleLabel(game, title))
+                .build(game);
         String titles = game.getStoredValue("TitlesFor" + p2.getUserID());
         if (titles.isEmpty()) {
             game.setStoredValue("TitlesFor" + p2.getUserID(), title);
@@ -136,7 +123,7 @@ public class PlayerTitleHelper {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.playerTitle.successfullyBestowedTitle"), Lang.of(game), game));
+                Msg.of("common.playerTitle.successfullyBestowedTitle").build(game));
         MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), msg);
         ButtonHelper.deleteMessage(event);
     }
@@ -167,6 +154,6 @@ public class PlayerTitleHelper {
             case "One To Be Feared" -> Msg.of("common.playerTitle.oneBeFeared.button");
             default -> null;
         };
-        return label == null ? title : Texts.getBean().render(label, Lang.of(game), game);
+        return label == null ? title : label.build(game);
     }
 }

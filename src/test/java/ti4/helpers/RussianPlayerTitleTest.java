@@ -24,11 +24,11 @@ class RussianPlayerTitleTest extends BaseTi4Test {
     @Test
     void rollCostsUseTheRussianResourceForms() {
         Msg cost = Msg.of("common.deorbitBarrage.payOtherRolledDice");
-        assertThat(Texts.getBean().render(cost.with("count", 1), SupportedLanguage.RU, null))
+        assertThat(Texts.getBean().build(cost.with("count", 1), SupportedLanguage.RU))
                 .contains("1 ресурс ");
-        assertThat(Texts.getBean().render(cost.with("count", 3), SupportedLanguage.RU, null))
+        assertThat(Texts.getBean().build(cost.with("count", 3), SupportedLanguage.RU))
                 .contains("3 ресурса ");
-        assertThat(Texts.getBean().render(cost.with("count", 11), SupportedLanguage.RU, null))
+        assertThat(Texts.getBean().build(cost.with("count", 11), SupportedLanguage.RU))
                 .contains("11 ресурсов ");
     }
 }

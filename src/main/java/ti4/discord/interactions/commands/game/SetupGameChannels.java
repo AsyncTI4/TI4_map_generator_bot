@@ -10,9 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SetupGameChannels extends GameStateSubcommand {
@@ -64,13 +62,13 @@ class SetupGameChannels extends GameStateSubcommand {
         if (channel == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.setupGameChannels.main"), Lang.of(game), game));
+                    Msg.of("common.action.setupGameChannels.main").build(game));
             return;
         }
         if (channel.getChannelType() != ChannelType.TEXT) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.setupGameChannels.text"), Lang.of(game), game));
+                    Msg.of("common.action.setupGameChannels.text").build(game));
             return;
         }
 
@@ -107,7 +105,7 @@ class SetupGameChannels extends GameStateSubcommand {
         if (player == null || channel == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.setupGameChannels.both"), Lang.of(game), game));
+                    Msg.of("common.action.setupGameChannels.both").build(game));
             return;
         }
         User asUser = player.getAsUser();
@@ -115,12 +113,9 @@ class SetupGameChannels extends GameStateSubcommand {
         if (player_ == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.setupGameChannels.invalid")
-                                            .with("playerConstant", playerConstant),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.action.setupGameChannels.invalid")
+                            .with("playerConstant", playerConstant)
+                            .build(game));
             return;
         }
 
@@ -135,12 +130,9 @@ class SetupGameChannels extends GameStateSubcommand {
         if (channel.getChannelType() != ChannelType.TEXT) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.setupGameChannels.channel")
-                                            .with("channelConstant", channelConstant),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.action.setupGameChannels.channel")
+                            .with("channelConstant", channelConstant)
+                            .build(game));
             return;
         }
         player_.setPrivateChannelID(channel.getAsChannel().getId());

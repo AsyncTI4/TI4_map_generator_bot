@@ -18,9 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -243,8 +241,7 @@ public class KairnAbilityHandler {
         if (exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.kairnAbility.activePlayerControlsNoPlanets"), Lang.of(game), game));
+                    Msg.of("common.kairnAbility.activePlayerControlsNoPlanets").build(game));
             if (isPrompt) {
                 ButtonHelper.deleteMessage(event);
             } else {

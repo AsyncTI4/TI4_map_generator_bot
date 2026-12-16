@@ -14,7 +14,6 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
 
@@ -56,11 +55,7 @@ class CreateGameButton extends Subcommand {
         if (members.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.createGameButton.provideAtLeastOneValid"),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("setup.createGameButton.provideAtLeastOneValid").build(Lang.of(event, null)));
             return;
         }
 
@@ -78,12 +73,9 @@ class CreateGameButton extends Subcommand {
         buttons.add(Buttons.gray(
                 "addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), Lang.of(event, null)));
 
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.action.createGameButton.verify")
-                                .with("actor", CreateGameButtonHandler.generateMemberListMessage(members, gameFunName)),
-                        Lang.of(event, null),
-                        null);
+        String message = Msg.of("common.action.createGameButton.verify")
+                .with("actor", CreateGameButtonHandler.generateMemberListMessage(members, gameFunName))
+                .build(Lang.of(event, null));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
     }
 }

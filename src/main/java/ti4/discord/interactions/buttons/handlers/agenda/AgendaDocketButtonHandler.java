@@ -16,7 +16,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -33,11 +32,9 @@ class AgendaDocketButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("agenda.ballot.offer").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                Msg.of("agenda.ballot.offer")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -69,13 +66,10 @@ class AgendaDocketButtonHandler {
         buttons.add(Buttons.gray("reviseBid", Msg.of("agenda.ballot.revise.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("agenda.ballot.bid")
-                                        .with("player", player.getRepresentation())
-                                        .with("amount", influence),
-                                Lang.of(game),
-                                game),
+                Msg.of("agenda.ballot.bid")
+                        .with("player", player.getRepresentation())
+                        .with("amount", influence)
+                        .build(game),
                 buttons);
 
         if (amount == game.getRealPlayers().size()) {
@@ -95,11 +89,9 @@ class AgendaDocketButtonHandler {
                                 game.getSpeaker().factionButtonChecker() + "breakDocketTie_2_" + player2.getFaction(),
                                 player2.getDisplayName()));
                     }
-                    String msg = Texts.getBean()
-                            .render(
-                                    Msg.of("agenda.ballot.second").with("speaker", game.getSpeaker()),
-                                    Lang.of(game),
-                                    game);
+                    String msg = Msg.of("agenda.ballot.second")
+                            .with("speaker", game.getSpeaker())
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             game.getSpeaker().getCorrectChannel(), msg, buttons);
                 }
@@ -112,8 +104,9 @@ class AgendaDocketButtonHandler {
                             game.getSpeaker().factionButtonChecker() + "breakDocketTie_1_" + player2.getFaction(),
                             player2.getDisplayName()));
                 }
-                String msg = Texts.getBean()
-                        .render(Msg.of("agenda.ballot.first").with("speaker", game.getSpeaker()), Lang.of(game), game);
+                String msg = Msg.of("agenda.ballot.first")
+                        .with("speaker", game.getSpeaker())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
                 buttons = new ArrayList<>();
                 for (Player player2 : second) {
@@ -121,8 +114,9 @@ class AgendaDocketButtonHandler {
                             game.getSpeaker().factionButtonChecker() + "breakDocketTie_2_" + player2.getFaction(),
                             player2.getDisplayName()));
                 }
-                msg = Texts.getBean()
-                        .render(Msg.of("agenda.ballot.second").with("speaker", game.getSpeaker()), Lang.of(game), game);
+                msg = Msg.of("agenda.ballot.second")
+                        .with("speaker", game.getSpeaker())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
             }
 
@@ -139,16 +133,12 @@ class AgendaDocketButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("agenda.ballot.winner")
-                                        .with("position", pos)
-                                        .with(
-                                                "player",
-                                                game.getPlayerFromColorOrFaction(faction)
-                                                        .getRepresentation()),
-                                Lang.of(game),
-                                game));
+                Msg.of("agenda.ballot.winner")
+                        .with("position", pos)
+                        .with(
+                                "player",
+                                game.getPlayerFromColorOrFaction(faction).getRepresentation())
+                        .build(game));
 
         if (!game.getStoredValue("docketSpace1").isEmpty()
                 && !game.getStoredValue("docketSpace2").isEmpty()) {

@@ -13,7 +13,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -70,8 +69,7 @@ public class SendRelicService {
 
         if (player1.hasRelic(relicID) || !player2.hasRelic(relicID)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("explore.relic.send.checkRelics"), Lang.of(event, game), game));
+                    event, Msg.of("explore.relic.send.checkRelics").build(Lang.of(event, game)));
             return;
         }
 

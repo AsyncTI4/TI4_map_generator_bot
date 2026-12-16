@@ -4,9 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.FactionDraftable;
 
@@ -22,8 +20,7 @@ class FactionDraftableRemoveFaction extends GameStateSubcommand {
         FactionDraftable draftable = FactionDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.factionRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Msg.of("common.game.factionRequired").build(getGame()));
             return;
         }
         String factionAlias = event.getOption(Constants.DRAFT_FACTION_OPTION).getAsString();
@@ -31,12 +28,9 @@ class FactionDraftableRemoveFaction extends GameStateSubcommand {
             draftable.removeFaction(factionAlias);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.factionDraftableRemoveFaction.removedFactionFromDraft")
-                                            .with("factionAlias", String.valueOf(factionAlias)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Msg.of("setup.factionDraftableRemoveFaction.removedFactionFromDraft")
+                            .with("factionAlias", String.valueOf(factionAlias))
+                            .build(getGame()));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

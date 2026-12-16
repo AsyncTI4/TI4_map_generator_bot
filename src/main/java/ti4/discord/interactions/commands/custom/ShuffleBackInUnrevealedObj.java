@@ -8,9 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
@@ -33,7 +31,7 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         int stage = event.getOption(Constants.STAGE_1_OR_2).getAsInt();
         if (stage != 1 && stage != 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.stage"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.stage").build(game));
             return;
         }
         List<String> unrevealed =
@@ -50,24 +48,18 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         if (deck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.shuffleBackInUnrevealedObj.stageObjectiveDeckEmptyNothing")
-                                            .with("stage", String.valueOf(stage)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("status.shuffleBackInUnrevealedObj.stageObjectiveDeckEmptyNothing")
+                            .with("stage", String.valueOf(stage))
+                            .build(game));
             return;
         }
         String id = game.getTopPublicObjective(stage);
         game.swapPublicObjectiveOut(stage, location - 1, id);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("status.shuffleBackInUnrevealedObj.shuffleObjectiveAtPositionBack")
-                                        .with("location", String.valueOf(location)),
-                                Lang.of(game),
-                                game));
+                Msg.of("status.shuffleBackInUnrevealedObj.shuffleObjectiveAtPositionBack")
+                        .with("location", String.valueOf(location))
+                        .build(game));
     }
 
     @Override

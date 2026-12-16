@@ -16,9 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -65,15 +63,9 @@ public class ThirtyKPlayAreaExploreHandler {
         player.addRelic(baseId);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKPlayAreaExplore.findCratedCataloguedAndKept")
-                                        .with(
-                                                "relic",
-                                                String.valueOf(
-                                                        Mapper.getRelic(baseId).getName())),
-                                Lang.of(game),
-                                game));
+                Msg.of("explore.thirtyKPlayAreaExplore.findCratedCataloguedAndKept")
+                        .with("relic", String.valueOf(Mapper.getRelic(baseId).getName()))
+                        .build(game));
     }
 
     public static List<Button> getStartOfTurnButtons(Player player) {
@@ -133,11 +125,8 @@ public class ThirtyKPlayAreaExploreHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKPlayAreaExplore.meetPrerequisitesNoTechnologyColour"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("explore.thirtyKPlayAreaExplore.meetPrerequisitesNoTechnologyColour")
+                            .build(game));
             return;
         }
         purgeCard(event, player, cardID);
@@ -236,13 +225,10 @@ public class ThirtyKPlayAreaExploreHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKPlayAreaExplore.hostagesGoHomeHandsomeFee")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with("name", String.valueOf(name)),
-                                Lang.of(game),
-                                game));
+                Msg.of("explore.thirtyKPlayAreaExplore.hostagesGoHomeHandsomeFee")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .with("name", String.valueOf(name))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -263,12 +249,9 @@ public class ThirtyKPlayAreaExploreHandler {
         if (winner.isNeutral()) {
             MessageHelper.sendMessageToChannel(
                     loser.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKPlayAreaExplore.crewsSalvageWreckageMacguffinOutpost")
-                                            .with("loser", String.valueOf(loser.getRepresentationNoPing())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("explore.thirtyKPlayAreaExplore.crewsSalvageWreckageMacguffinOutpost")
+                            .with("loser", String.valueOf(loser.getRepresentationNoPing()))
+                            .build(game));
             return;
         }
         ButtonHelperStats.gainTGs(event, game, winner, 2, false);

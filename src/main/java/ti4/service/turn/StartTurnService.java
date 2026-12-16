@@ -67,7 +67,6 @@ import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -240,7 +239,7 @@ public class StartTurnService {
             boolean finalGoingToPass = goingToPass;
             Runnable sendTurnPrompt = () -> {
                 SupportedLanguage lang = Lang.of(player);
-                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), TurnMessages.render(text, lang, game));
+                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), TurnMessages.build(text, lang));
                 if (!finalGoingToPass) {
                     MessageHelper.sendTurnButtonsToChannel(player.getPrivateChannel(), buttonText, lang, game, buttons);
                 }
@@ -257,7 +256,7 @@ public class StartTurnService {
 
         } else {
             SupportedLanguage lang = Lang.of(game);
-            MessageHelper.sendMessageToChannel(gameChannel, TurnMessages.render(text, lang, game));
+            MessageHelper.sendMessageToChannel(gameChannel, TurnMessages.build(text, lang));
             sendMissedSCFollows(gameChannel, game, player, lang);
             reviveInfantryII(player);
             if (!goingToPass) {
@@ -290,12 +289,9 @@ public class StartTurnService {
         for (Player p2 : game.getRealPlayers()) {
             if (!game.getStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction())
                     .isEmpty()) {
-                String msg2 = Texts.getBean()
-                        .render(
-                                StartTurnMessages.futureMessageFromThePast(game.getStoredValue(
-                                        "futureMessageFor_" + player.getFaction() + "_" + p2.getFaction())),
-                                Lang.of(player),
-                                game);
+                String msg2 = StartTurnMessages.futureMessageFromThePast(
+                                game.getStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction()))
+                        .build(player);
                 MessageHelper.sendMessageToPlayerCardsInfoThread(p2, StartTurnMessages.futureMessageDelivered(p2));
                 WhisperService.sendWhisper(game, p2, player, msg2, "n", p2.getCardsInfoThread(), event.getGuild());
                 game.setStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction(), "");
@@ -395,7 +391,7 @@ public class StartTurnService {
         if (!player.isRealPlayer()) return "";
 
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().render(StartTurnMessages.missedFollowsHeader(player), lang, game));
+        sb.append(StartTurnMessages.missedFollowsHeader(player).build(lang));
         sb.append('\n');
 
         Map<Long, String> thingsToFollow = new LinkedHashMap<>();
@@ -525,7 +521,7 @@ public class StartTurnService {
 
                 SupportedLanguage lang = Lang.of(p2);
                 StringBuilder sb = new StringBuilder(
-                        render(StartTurnMessages.followReminder(p2, Helper.getSCName(sc, game)), lang, game));
+                        build(StartTurnMessages.followReminder(p2, Helper.getSCName(sc, game)), lang));
                 appendMessageLink(sb, game, sc, lang);
                 appendStrategyPoolReminderIfHelpful(sb, game, p2, lang);
                 MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
@@ -540,13 +536,12 @@ public class StartTurnService {
 
     private static void appendMessageLink(StringBuilder sb, Game game, GameMessage message, SupportedLanguage lang) {
         sb.append(' ')
-                .append(render(
-                        StartTurnMessages.messageLink(message.asJumpLink(game.getMainGameChannel())), lang, game))
+                .append(build(StartTurnMessages.messageLink(message.asJumpLink(game.getMainGameChannel())), lang))
                 .append('\n');
     }
 
-    private static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+    private static String build(Msg msg, SupportedLanguage lang) {
+        return msg.build(lang);
     }
 
     public static void appendStrategyPoolReminderIfHelpful(StringBuilder sb, Game game, Player player) {
@@ -558,7 +553,7 @@ public class StartTurnService {
         if (shouldSkipStrategyPoolReminder(game, player)) {
             return;
         }
-        sb.append(render(StartTurnMessages.strategyPoolReminder(player.getStrategicCC()), lang, game));
+        sb.append(build(StartTurnMessages.strategyPoolReminder(player.getStrategicCC()), lang));
     }
 
     private static boolean shouldSkipStrategyPoolReminder(Game game, Player player) {
@@ -936,23 +931,19 @@ public class StartTurnService {
                     if (!player.getExhaustedSCs().contains(sc) || p2.hasFollowedSC(sc)) continue;
 
                     SupportedLanguage pingLang = Lang.of(p2);
-                    StringBuilder sb = new StringBuilder(render(
-                            StartTurnMessages.exhaustedStrategyCardPing(p2, Helper.getSCName(sc, game)),
-                            pingLang,
-                            game));
+                    StringBuilder sb = new StringBuilder(build(
+                            StartTurnMessages.exhaustedStrategyCardPing(p2, Helper.getSCName(sc, game)), pingLang));
                     appendMessageLink(sb, game, sc, pingLang);
                     appendStrategyPoolReminderIfHelpful(sb, game, p2, pingLang);
                     MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
                 }
                 if (player.hasBreakthrough("deepwroughtbt") && player.isBreakthroughExhausted("deepwroughtbt")) {
                     SupportedLanguage pingLang = Lang.of(p2);
-                    StringBuilder sb = new StringBuilder(render(
-                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep()),
-                            pingLang,
-                            game));
+                    StringBuilder sb = new StringBuilder(build(
+                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep()), pingLang));
                     GameMessageManager.getOne(game.getName(), GameMessageType.VISIONARIA)
                             .ifPresent(gm -> appendMessageLink(sb, game, gm, pingLang));
-                    sb.append(render(StartTurnMessages.visionariaPingTradeGoods(p2.getTg()), pingLang, game));
+                    sb.append(build(StartTurnMessages.visionariaPingTradeGoods(p2.getTg()), pingLang));
                     if (!VisionariaSelectService.hasRespondedToVisionaria(game, p2)) {
                         MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
                     }
@@ -979,7 +970,7 @@ public class StartTurnService {
             }
             if (player.hasAbility("matters_of_state")) {
                 String message2 = player.getRepresentationUnfogged() + " "
-                        + Texts.getBean().render(Msg.of("turn.options.balance"), lang, game);
+                        + Msg.of("turn.options.balance").build(lang);
                 List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
             }

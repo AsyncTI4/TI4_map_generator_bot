@@ -24,7 +24,6 @@ import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -135,7 +134,7 @@ public class PlotCardsService {
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     obsidian.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.plotCards.canUseTheseButtonsPay"), Lang.of(game), game),
+                    Msg.of("common.plotCards.canUseTheseButtonsPay").build(game),
                     buttons);
         });
     }

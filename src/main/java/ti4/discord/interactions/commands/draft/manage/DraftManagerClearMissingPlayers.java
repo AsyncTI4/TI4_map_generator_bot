@@ -6,9 +6,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -35,20 +33,14 @@ class DraftManagerClearMissingPlayers extends GameStateSubcommand {
         if (removed.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerClearMissingPlayers.allDraftingPlayersCurrentGame"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.draftManagerClearMissingPlayers.allDraftingPlayersCurrentGame")
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerClearMissingPlayers.clearedAllMissingPlayersFrom")
-                                            .with("removed", String.join(", ", removed)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.draftManagerClearMissingPlayers.clearedAllMissingPlayersFrom")
+                            .with("removed", String.join(", ", removed))
+                            .build(game));
         }
     }
 }

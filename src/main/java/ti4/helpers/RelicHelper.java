@@ -35,7 +35,6 @@ import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.ExploreModel;
@@ -462,15 +461,12 @@ public class RelicHelper {
         SupportedLanguage lang = player == null ? Lang.of(game) : Lang.of(player);
         StringBuilder text;
         if (allRelics.isEmpty()) {
-            text = new StringBuilder(Texts.getBean().render(Msg.of("explore.relic.remaining.none"), lang, game));
+            text = new StringBuilder(Msg.of("explore.relic.remaining.none").build(lang));
         } else {
-            text = new StringBuilder(Texts.getBean()
-                    .render(
-                            Msg.of("explore.relic.remaining.header")
-                                    .with("count", Arg.raw(String.valueOf(deckCount)))
-                                    .with("chance", Arg.raw(formatPercent.format(deckDrawChance))),
-                            lang,
-                            game));
+            text = new StringBuilder(Msg.of("explore.relic.remaining.header")
+                    .with("count", Arg.raw(String.valueOf(deckCount)))
+                    .with("chance", Arg.raw(formatPercent.format(deckDrawChance)))
+                    .build(lang));
             Collections.sort(allRelics);
             int x = 1;
             for (String relicId : allRelics) {

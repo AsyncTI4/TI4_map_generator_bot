@@ -6,9 +6,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.orchestrators.PublicSnakeDraftOrchestrator;
 
@@ -31,8 +29,7 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
         PublicSnakeDraftOrchestrator orchestrator = PublicSnakeDraftGroup.getOrchestrator(getGame());
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.snakeRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Msg.of("common.game.snakeRequired").build(getGame()));
             return;
         }
         List<String> userIds = new ArrayList<>();
@@ -63,18 +60,14 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
         try {
             PublicSnakeDraftOrchestrator.setDraftOrder(getGame().getDraftManager(), userIds);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.order"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Msg.of("common.game.order").build(getGame()));
             orchestrator.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.publicSnakeDraftOrchestratorSetOrder.couldNotSetDraftOrder")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Msg.of("setup.publicSnakeDraftOrchestratorSetOrder.couldNotSetDraftOrder")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(getGame()));
         }
     }
 }

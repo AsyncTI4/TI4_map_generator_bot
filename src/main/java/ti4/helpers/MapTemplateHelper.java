@@ -11,9 +11,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.draft.TemplatePreview;
 import ti4.image.io.ImageUploads;
 import ti4.message.MessageHelper;
@@ -51,12 +49,9 @@ public final class MapTemplateHelper {
         if (!badTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.mapTemplate.thereWereSomeBadTiles")
-                                            .with("badTiles", String.valueOf(badTiles)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.mapTemplate.thereWereSomeBadTiles")
+                            .with("badTiles", String.valueOf(badTiles))
+                            .build(game));
             throw new Exception("Bad tiles, aborting setup: " + game.getName());
         }
         AddTileListService.finishSetup(game, null);

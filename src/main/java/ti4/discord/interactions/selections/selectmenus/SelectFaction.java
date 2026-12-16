@@ -17,7 +17,6 @@ import ti4.game.Game;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -38,23 +37,18 @@ public class SelectFaction implements Selection {
         Game game = context.getGame();
         if (game == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.gameMissing"), Lang.of(event, game), game));
+                    event.getMessageChannel(), Msg.of("common.game.gameMissing").build(Lang.of(event, game)));
             return;
         }
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.selectFaction.selected")
-                                        .with(
-                                                "event",
-                                                String.valueOf(event.getSelectedOptions()
-                                                        .getFirst()
-                                                        .getLabel())),
-                                Lang.of(game),
-                                game));
+                Msg.of("common.selectFaction.selected")
+                        .with(
+                                "event",
+                                String.valueOf(
+                                        event.getSelectedOptions().getFirst().getLabel()))
+                        .build(game));
 
         String fakeButtonID = selectionID + "_" + event.getUser().getId() + "_"
                 + event.getValues().getFirst();

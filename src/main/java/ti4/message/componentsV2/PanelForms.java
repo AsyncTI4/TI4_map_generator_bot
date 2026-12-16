@@ -16,9 +16,7 @@ import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.game.Game;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 
 @UtilityClass
@@ -70,10 +68,8 @@ public class PanelForms {
         return Modal.create(modalId, title)
                 .addComponents(
                         TextDisplay.of(explanation),
-                        Label.of(Texts.getBean().render(Msg.of("fow.wizard.url.modalLabel"), Lang.of(game), game), url),
-                        Label.of(
-                                Texts.getBean().render(Msg.of("fow.wizard.file.modalLabel"), Lang.of(game), game),
-                                file))
+                        Label.of(Msg.of("fow.wizard.url.modalLabel").build(game), url),
+                        Label.of(Msg.of("fow.wizard.file.modalLabel").build(game), file))
                 .build();
     }
 

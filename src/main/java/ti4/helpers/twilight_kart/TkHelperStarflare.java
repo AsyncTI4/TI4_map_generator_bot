@@ -30,9 +30,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -166,11 +164,8 @@ public class TkHelperStarflare {
                 != 4) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.tkHelperStarflare.somethingWentWrongTkStarflare"),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.tkHelperStarflare.somethingWentWrongTkStarflare")
+                            .build(game));
         }
 
         String position = buttonIdSplit[1];

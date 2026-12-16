@@ -130,7 +130,7 @@ public class FastScFollowCron {
                     game.setStoredValue("scPlayPingCount" + sc + player.getFaction(), "2");
                     changed = true;
                     afterSave.accept(() -> {
-                        String message = Texts.getBean().render(notFollowing, Lang.forCorrectChannel(player), game);
+                        String message = notFollowing.build(Lang.forCorrectChannel(player));
                         ButtonHelper.sendMessageToRightStratThread(
                                 player, game, message, ButtonHelper.getStratName(sc));
                         ReactionService.addReaction(player, true, "not following.", "", scMessage.messageId(), game);
@@ -161,11 +161,9 @@ public class FastScFollowCron {
         SupportedLanguage lang = Lang.of(player);
         Texts texts = Texts.getBean();
         StringBuilder sb = new StringBuilder()
-                .append(texts.render(CronMessages.strategyCardHalfTime(player, strategyCardName), lang, game))
-                .append(texts.render(
-                        CronMessages.strategyCardMessageLink(scMessage.asJumpLink(game.getMainGameChannel())),
-                        lang,
-                        game))
+                .append(texts.build(CronMessages.strategyCardHalfTime(player, strategyCardName), lang))
+                .append(texts.build(
+                        CronMessages.strategyCardMessageLink(scMessage.asJumpLink(game.getMainGameChannel())), lang))
                 .append('\n');
         StartTurnService.appendStrategyPoolReminderIfHelpful(sb, game, player, lang);
 

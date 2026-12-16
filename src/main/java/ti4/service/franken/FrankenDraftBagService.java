@@ -39,7 +39,6 @@ import ti4.game.Player;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -144,24 +143,18 @@ public class FrankenDraftBagService {
                 embeds.add(Mapper.getTech("wavelength").getRepresentationEmbed(false, false, Lang.of(game)));
                 embeds.add(Mapper.getTech("antimatter").getRepresentationEmbed(false, false, Lang.of(game)));
 
-                String msg = Texts.getBean()
-                        .render(
-                                Msg.of("setup.bag.keep").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                String msg = Msg.of("setup.bag.keep")
+                        .with("player", player.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithEmbeds(cardsInfoThread, msg, embeds);
                 buttons.add(Buttons.green(
                         "getTech_wavelength__noPay__comp", Msg.of("setup.bag.wavelength.button"), Lang.of(game)));
                 buttons.add(Buttons.green(
                         "getTech_antimatter__noPay__comp", Msg.of("setup.bag.antimatter.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannel(
-                        cardsInfoThread,
-                        Texts.getBean().render(Msg.of("setup.bag.tech"), Lang.of(game), game),
-                        buttons);
+                        cardsInfoThread, Msg.of("setup.bag.tech").build(game), buttons);
                 MessageHelper.sendMessageToChannel(
-                        cardsInfoThread,
-                        Texts.getBean().render(Msg.of("setup.bag.tech"), Lang.of(game), game),
-                        buttons);
+                        cardsInfoThread, Msg.of("setup.bag.tech").build(game), buttons);
             }
 
             MessageV2Builder builder = new MessageV2Builder(cardsInfoThread);
@@ -177,7 +170,7 @@ public class FrankenDraftBagService {
 
             MessageChannel channel = game.isFowMode() ? GMService.getGMChannel(game) : game.getMainGameChannel();
             MessageV2Builder builder = new MessageV2Builder(channel);
-            builder.append(Texts.getBean().render(Msg.of("setup.bag.after"), Lang.of(game), game));
+            builder.append(Msg.of("setup.bag.after").build(game));
             builder.append(Buttons.green(
                     "deal2SOToAll", Msg.of("setup.map.deal.button"), Lang.of(game), CardEmojis.SecretObjectiveAlt));
             builder.send();
@@ -209,11 +202,9 @@ public class FrankenDraftBagService {
     }
 
     public static void displayPlayerHand(Game game, Player player) {
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("setup.bag.hand").with("cards", getCurrentHandRepresentation(game, player)),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("setup.bag.hand")
+                .with("cards", getCurrentHandRepresentation(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
     }
 
@@ -223,11 +214,9 @@ public class FrankenDraftBagService {
         if (player.isReadyToPassBag()) {
             MessageHelper.sendMessageToChannel(
                     draft.findExistingBagChannel(player),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.bag.waiting").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.bag.waiting")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
             return;
         }
 
@@ -273,10 +262,10 @@ public class FrankenDraftBagService {
 
         String actor = player.getRepresentationUnfogged();
         if (draftables.isEmpty()) {
-            String msg = Texts.getBean().render(Msg.of("setup.bag.none").with("player", actor), Lang.of(game), game);
+            String msg = Msg.of("setup.bag.none").with("player", actor).build(game);
             MessageHelper.sendMessageToChannel(bagChannel, msg);
         } else if (!isQueueFull) {
-            String msg = Texts.getBean().render(Msg.of("setup.bag.pick").with("player", actor), Lang.of(game), game);
+            String msg = Msg.of("setup.bag.pick").with("player", actor).build(game);
             MessageHelper.sendMessageToChannel(bagChannel, msg);
         }
 
@@ -294,21 +283,17 @@ public class FrankenDraftBagService {
                     Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     bagChannel,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.bag.queue").with("cards", getDraftQueueRepresentation(player)),
-                                    Lang.of(game),
-                                    game),
+                    Msg.of("setup.bag.queue")
+                            .with("cards", getDraftQueueRepresentation(player))
+                            .build(game),
                     queueButtons);
 
             if (isQueueFull || draftables.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         bagChannel,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.confirm").with("player", player.getRepresentationUnfogged()),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("setup.bag.confirm")
+                                .with("player", player.getRepresentationUnfogged())
+                                .build(game));
             }
         }
     }
@@ -321,7 +306,7 @@ public class FrankenDraftBagService {
             showPlayerBag(game, p2);
         }
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().render(Msg.of("setup.bag.passed"), Lang.of(game), game));
+                game.getMainGameChannel(), Msg.of("setup.bag.passed").build(game));
         updateDraftStatusMessage(game);
     }
 
@@ -349,7 +334,7 @@ public class FrankenDraftBagService {
         components.add(TextDisplay.of(cat.title(game) + progress + titleSuffix));
 
         if (items.isEmpty()) {
-            components.add(TextDisplay.of(Texts.getBean().render(Msg.of("setup.bag.empty"), Lang.of(game), game)));
+            components.add(TextDisplay.of(Msg.of("setup.bag.empty").build(game)));
         } else {
             // Add each item to the container
             for (DraftItem item : items) {
@@ -564,24 +549,18 @@ public class FrankenDraftBagService {
 
         String message;
         if (first == next) {
-            message = Texts.getBean()
-                    .render(
-                            Msg.of("setup.bag.same")
-                                    .with("ping", game.getPing())
-                                    .with("draft", draftName)
-                                    .with("first", first),
-                            Lang.of(game),
-                            game);
+            message = Msg.of("setup.bag.same")
+                    .with("ping", game.getPing())
+                    .with("draft", draftName)
+                    .with("first", first)
+                    .build(game);
         } else {
-            message = Texts.getBean()
-                    .render(
-                            Msg.of("setup.bag.different")
-                                    .with("ping", game.getPing())
-                                    .with("draft", draftName)
-                                    .with("first", first)
-                                    .with("next", next),
-                            Lang.of(game),
-                            game);
+            message = Msg.of("setup.bag.different")
+                    .with("ping", game.getPing())
+                    .with("draft", draftName)
+                    .with("first", first)
+                    .with("next", next)
+                    .build(game);
         }
 
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
@@ -595,19 +574,16 @@ public class FrankenDraftBagService {
                     .toList());
         }
         int index = 1;
-        StringBuilder sb =
-                new StringBuilder(Texts.getBean().render(Msg.of("setup.bag.preparing"), Lang.of(game), game));
+        StringBuilder sb = new StringBuilder(Msg.of("setup.bag.preparing").build(game));
         List<Integer> emojiNum = new ArrayList<>(
                 List.of(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26));
         Collections.shuffle(emojiNum, RandomHelper.current());
         boolean skipped = false;
         for (Player player : players) {
             if (player.isRealPlayer() && !force) {
-                sb.append(Texts.getBean()
-                        .render(
-                                Msg.of("setup.bag.already").with("player", player.getRepresentationNoPing()),
-                                Lang.of(game),
-                                game));
+                sb.append(Msg.of("setup.bag.already")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game));
                 skipped = true;
                 continue;
             }
@@ -623,9 +599,9 @@ public class FrankenDraftBagService {
             index++;
         }
         if (skipped && !game.isTwilightsFallMode()) {
-            sb.append(Texts.getBean().render(Msg.of("setup.bag.skipped"), Lang.of(game), game));
+            sb.append(Msg.of("setup.bag.skipped").build(game));
         }
-        sb.append(Texts.getBean().render(Msg.of("setup.bag.finished"), Lang.of(game), game));
+        sb.append(Msg.of("setup.bag.finished").build(game));
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), sb.toString());
     }
 

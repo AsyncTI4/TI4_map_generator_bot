@@ -14,9 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.CombatRollService;
@@ -56,14 +54,14 @@ public class DreamAbilitiesHandler {
     public static void removeNexusToken(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (game.getRealPlayers().stream().noneMatch(dreamPlayer -> dreamPlayer.hasAbility("the_waking"))) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.waking"), Lang.of(game), game));
+                    event, Msg.of("common.game.waking").build(game));
             return;
         }
         String position = buttonID.replace("dream_remove_nexus_", "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
+                    event, Msg.of("common.game.systemMissing").build(game));
             return;
         }
 
@@ -72,14 +70,13 @@ public class DreamAbilitiesHandler {
         if (!hasShips || !hasNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.dreamAbilities.canOnlyResolveWakingSystem"), Lang.of(game), game));
+                    Msg.of("common.dreamAbilities.canOnlyResolveWakingSystem").build(game));
             return;
         }
 
         if (!removePhysicalNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.nexusRemove"), Lang.of(game), game));
+                    event, Msg.of("common.game.nexusRemove").build(game));
             return;
         }
 
@@ -141,14 +138,14 @@ public class DreamAbilitiesHandler {
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (!player.hasAbility("incomprehensible_form")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.formOnly"), Lang.of(game), game));
+                    event, Msg.of("common.game.formOnly").build(game));
             return;
         }
         String pos = buttonID.replace("incomprehensible_form_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
+                    event, Msg.of("common.game.systemMissing").build(game));
             return;
         }
 
@@ -156,8 +153,7 @@ public class DreamAbilitiesHandler {
         boolean hasFlagship = getDreamFlagshipPlayerInTile(game, tile) != null;
         if (!hasToken && !hasFlagship) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.dreamAbilities.thereNoNexusTokenOr"), Lang.of(game), game));
+                    event, Msg.of("common.dreamAbilities.thereNoNexusTokenOr").build(game));
             return;
         }
 
@@ -188,7 +184,7 @@ public class DreamAbilitiesHandler {
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (!player.hasAbility("incomprehensible_form")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.formOnly"), Lang.of(game), game));
+                    event, Msg.of("common.game.formOnly").build(game));
             return;
         }
         boolean choiceFlagship = buttonID.contains("_use_flagship_");
@@ -198,7 +194,7 @@ public class DreamAbilitiesHandler {
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
+                    event, Msg.of("common.game.systemMissing").build(game));
             return;
         }
 
@@ -208,11 +204,8 @@ public class DreamAbilitiesHandler {
             if (dreamPlayer == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.dreamAbilities.thereNoDreamFlagshipSystem"),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("common.dreamAbilities.thereNoDreamFlagshipSystem")
+                                .build(game));
                 return;
             }
             var removedFlagship = RemoveUnitService.removeUnit(
@@ -220,19 +213,15 @@ public class DreamAbilitiesHandler {
             if (removedFlagship.isEmpty()) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.dreamAbilities.failedRemoveDreamFlagshipFrom"),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("common.dreamAbilities.failedRemoveDreamFlagshipFrom")
+                                .build(game));
                 return;
             }
             usedFlagship = true;
         } else if (!removePhysicalNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.dreamAbilities.failedRemoveNexusTokenFrom"), Lang.of(game), game));
+                    Msg.of("common.dreamAbilities.failedRemoveNexusTokenFrom").build(game));
             return;
         }
 

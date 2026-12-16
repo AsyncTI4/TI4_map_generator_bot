@@ -6,9 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftComponentFactory;
 import ti4.service.draft.DraftManager;
@@ -39,12 +37,9 @@ class DraftManagerAddDraftable extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerAddDraftable.unknownDraftableType")
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.draftManagerAddDraftable.unknownDraftableType")
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
             return;
         }
         draftManager.addDraftable(draftable);
@@ -54,21 +49,15 @@ class DraftManagerAddDraftable extends GameStateSubcommand {
             draftable.validateState(draftManager);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerAddDraftable.addedAndLoadedDraftableType")
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.draftManagerAddDraftable.addedAndLoadedDraftableType")
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerAddDraftable.addedDraftableTypeBeSure")
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("setup.draftManagerAddDraftable.addedDraftableTypeBeSure")
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
         }
     }
 }

@@ -23,7 +23,6 @@ import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
@@ -225,11 +224,7 @@ public class GameSettings extends SettingsMenu {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.gameSettings.numberBlueTilesPerPlayer"),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.gameSettings.numberBlueTilesPerPlayer").build(Lang.of(event, null)));
         }
     }
 

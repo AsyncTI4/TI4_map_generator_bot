@@ -14,7 +14,6 @@ import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.map.TileCatalogueImage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -141,8 +140,7 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
         if (shown.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(Msg.of("common.searchTiles.noTilesMatchThoseFilters"), Lang.of(event, null), null));
+                    Msg.of("common.searchTiles.noTilesMatchThoseFilters").build(Lang.of(event, null)));
             return;
         }
         if (CircuitBreaker.checkIsOpenAndPostWarningIfTrue(channel)) {
@@ -160,20 +158,13 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                             upload -> MessageHelper.sendFileUploadToChannel(channel, upload),
                             () -> MessageHelper.sendMessageToChannel(
                                     channel,
-                                    Texts.getBean()
-                                            .render(
-                                                    Msg.of("common.searchTiles.anotherTilePictureBeingDrawn"),
-                                                    Lang.forChannel(channel),
-                                                    null)));
+                                    Msg.of("common.searchTiles.anotherTilePictureBeingDrawn")
+                                            .build(Lang.forChannel(channel))));
         } catch (Exception e) {
             BotLogger.error("Could not draw the tile catalogue.", e);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.searchTiles.couldNotDrawTilePicture"),
-                                    Lang.forChannel(channel),
-                                    null));
+                    Msg.of("common.searchTiles.couldNotDrawTilePicture").build(Lang.forChannel(channel)));
         }
     }
 }

@@ -9,9 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 
@@ -26,8 +24,7 @@ public class ValefarZService {
         UnitModel fs = victim.getUnitByBaseType("flagship");
         if (fs == null) {
             MessageHelper.sendMessageToChannel(
-                    nekro.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.flagship"), Lang.of(game), game));
+                    nekro.getCorrectChannel(), Msg.of("common.game.flagship").build(game));
             return;
         }
         String ability = fs.getAbility().orElse("Cataclysmic Error: " + fs.getName() + " has no text ability.");

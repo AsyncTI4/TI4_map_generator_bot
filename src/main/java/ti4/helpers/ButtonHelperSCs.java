@@ -47,7 +47,6 @@ import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -97,10 +96,9 @@ public final class ButtonHelperSCs {
         ButtonHelper.sendMessageToRightStratThread(
                 player,
                 game,
-                StrategyCardFollowMessages.render(
+                StrategyCardFollowMessages.build(
                         StrategyCardFollowMessages.constructionBuilding(player, tile.getRepresentation()),
-                        Lang.of(game),
-                        game),
+                        Lang.of(game)),
                 "construction");
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "construction", "place");
@@ -143,7 +141,7 @@ public final class ButtonHelperSCs {
         }
         List<String> rendered = new ArrayList<>();
         for (Msg line : lines) {
-            rendered.add(StrategyCardFollowMessages.render(line, lang, game));
+            rendered.add(StrategyCardFollowMessages.build(line, lang));
         }
         return String.join("\n", rendered);
     }
@@ -281,10 +279,10 @@ public final class ButtonHelperSCs {
         buttons.add(StrategyCardFollowMessages.doneReadying(player, lang));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                    event, StrategyCardFollowMessages.render(message, lang, game), buttons);
+                    event, StrategyCardFollowMessages.build(message, lang), buttons);
         } else {
             ButtonHelper.sendMessageToRightStratThread(
-                    player, game, StrategyCardFollowMessages.render(message, lang, game), "diplomacy", buttons);
+                    player, game, StrategyCardFollowMessages.build(message, lang), "diplomacy", buttons);
         }
         if (player.hasAbility("peace_accords") && !game.isTwilightsFallMode()) {
             List<Button> buttons2 = ButtonHelperAbilities.getXxchaPeaceAccordsButtons(
@@ -370,7 +368,7 @@ public final class ButtonHelperSCs {
             game.setStoredValue("prePassOnSC" + sc + "Round" + game.getRound() + player.getFaction(), "yes");
         }
         event.getMessage()
-                .editMessage(StrategyCardFollowMessages.render(msg, lang, game))
+                .editMessage(StrategyCardFollowMessages.build(msg, lang))
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(scButtons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -385,7 +383,7 @@ public final class ButtonHelperSCs {
                 sc, game.getStrategyCardModelByInitiative(sc).get().getName(), lang));
         scButtons.add(StrategyCardFollowMessages.decideLater(sc, lang));
         event.getMessage()
-                .editMessage(StrategyCardFollowMessages.render(StrategyCardFollowMessages.decideAgain(), lang, game))
+                .editMessage(StrategyCardFollowMessages.build(StrategyCardFollowMessages.decideAgain(), lang))
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(scButtons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -505,9 +503,8 @@ public final class ButtonHelperSCs {
                 game.drawSecretObjective(player.getUserID());
                 if (player.hasAbility("plausible_deniability")) {
                     game.drawSecretObjective(player.getUserID());
-                    message += " "
-                            + StrategyCardFollowMessages.render(
-                                    StrategyCardFollowMessages.drewSecondSecret(), lang, game);
+                    message +=
+                            " " + StrategyCardFollowMessages.build(StrategyCardFollowMessages.drewSecondSecret(), lang);
                 }
                 if (player.hasAbility("multitasking")) {
                     LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -519,23 +516,23 @@ public final class ButtonHelperSCs {
                 break;
             }
             if (game.getStoredValue(key3).contains(player2.getFaction() + "*")) {
-                message = StrategyCardFollowMessages.render(StrategyCardFollowMessages.secretQueued(), lang, game);
+                message = StrategyCardFollowMessages.build(StrategyCardFollowMessages.secretQueued(), lang);
                 if (!game.isFowMode()) {
                     message += "\n"
-                            + StrategyCardFollowMessages.render(
-                                    StrategyCardFollowMessages.secretQueueWaitingOn(player2), lang, game);
+                            + StrategyCardFollowMessages.build(
+                                    StrategyCardFollowMessages.secretQueueWaitingOn(player2), lang);
                     if (player2.getSecretsCountedTowardLimit() >= player2.getMaxSOCount()) {
                         message += " "
-                                + StrategyCardFollowMessages.render(
-                                        StrategyCardFollowMessages.secretQueueMustDiscard(), lang, game);
+                                + StrategyCardFollowMessages.build(
+                                        StrategyCardFollowMessages.secretQueueMustDiscard(), lang);
                     }
                 }
                 if (FoWHelper.isFogQol01(game)) {
                     GMService.logPlayerActivity(
                             game,
                             player2,
-                            StrategyCardFollowMessages.render(
-                                    StrategyCardFollowMessages.blockingSecretQueue(player2), Lang.of(game), game));
+                            StrategyCardFollowMessages.build(
+                                    StrategyCardFollowMessages.blockingSecretQueue(player2), Lang.of(game)));
                 }
                 game.setStoredValue(key2, game.getStoredValue(key2) + player.getFaction() + "*");
                 break;
@@ -761,13 +758,10 @@ public final class ButtonHelperSCs {
         ButtonHelperAbilities.pillageCheck(player, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.trade")
-                                        .with("player", player.getRepresentation())
-                                        .with("change", tradeGoodChange),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.trade")
+                        .with("player", player.getRepresentation())
+                        .with("change", tradeGoodChange)
+                        .build(game));
 
         int oldCommodities = tradeOwner.getCommodities();
         tradeOwner.gainCommodities(1);
@@ -775,14 +769,11 @@ public final class ButtonHelperSCs {
         ButtonHelperStats.afterGainCommsChecks(game, tradeOwner, commoditiesGained);
         MessageHelper.sendMessageToChannel(
                 tradeOwner.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.comms")
-                                        .with("owner", tradeOwner.getRepresentation())
-                                        .with("count", commoditiesGained)
-                                        .with("player", player.getRepresentationNoPing()),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.comms")
+                        .with("owner", tradeOwner.getRepresentation())
+                        .with("count", commoditiesGained)
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game));
     }
 
     @ButtonHandler("anarchy7Build_")
@@ -807,8 +798,9 @@ public final class ButtonHelperSCs {
         game.setStoredValue("lumi7System", pos);
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "lumi7Build", "place");
-        String message = Texts.getBean()
-                .render(Msg.of("scs.options.produce").with("player", player.getRepresentation()), Lang.of(game), game);
+        String message = Msg.of("scs.options.produce")
+                .with("player", player.getRepresentation())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -836,14 +828,14 @@ public final class ButtonHelperSCs {
         if (!Helper.getRemainingSCs(game).contains(1)
                 || (game.getScPlayed().get(1) != null && game.getScPlayed().get(1))) {
             scButtons.add(Buttons.SPEND_AND_GAIN_COMMAND_TOKENS.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.leadership.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.leadership.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(2)
                 || (game.getScPlayed().get(2) != null && game.getScPlayed().get(2))) {
             scButtons.add(Buttons.READY_A_COMPONENT.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.component.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.component.button").build(game)));
             scButtons.add(Buttons.DIPLO_READY_PLANETS.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.planets.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.planets.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(4)
                 || (game.getScPlayed().get(4) != null && game.getScPlayed().get(4))) {
@@ -853,19 +845,19 @@ public final class ButtonHelperSCs {
         if (!Helper.getRemainingSCs(game).contains(5)
                 || (game.getScPlayed().get(5) != null && game.getScPlayed().get(5))) {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.dock.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.dock.button").build(game)));
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.pds.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.pds.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(6)
                 || (game.getScPlayed().get(6) != null && game.getScPlayed().get(6))) {
             scButtons.add(Buttons.REPLENISH_COMMODITIES.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.replenish.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.replenish.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(7)
                 || (game.getScPlayed().get(7) != null && game.getScPlayed().get(7))) {
             scButtons.add(Buttons.WARFARE_BUILD_AT_HOME.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.build.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.build.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(8)
                 || (game.getScPlayed().get(8) != null && game.getScPlayed().get(8))) {
@@ -875,12 +867,12 @@ public final class ButtonHelperSCs {
         if (!Helper.getRemainingSCs(game).contains(9)
                 || (game.getScPlayed().get(9) != null && game.getScPlayed().get(9))) {
             scButtons.add(Buttons.GET_A_TECH.withLabel(
-                    Texts.getBean().render(Msg.of("scs.technology.getTechnology.button"), Lang.of(game), game)));
+                    Msg.of("scs.technology.getTechnology.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(11)
                 || (game.getScPlayed().get(11) != null && game.getScPlayed().get(11))) {
             scButtons.add(Buttons.NON_SC_DRAW_SECRET_OBJECTIVE.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.drawSecret.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.drawSecret.button").build(game)));
         }
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
@@ -915,25 +907,19 @@ public final class ButtonHelperSCs {
             Game game, Player player, Player owner, String agent, ButtonInteractionEvent event) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.prepared")
-                                        .with("player", player.getFactionEmoji())
-                                        .with("agent", agent)
-                                        .with("owner", owner.getColor()),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.prepared")
+                        .with("player", player.getFactionEmoji())
+                        .with("agent", agent)
+                        .with("owner", owner.getColor())
+                        .build(game));
         if (owner != player) {
             MessageHelper.sendMessageToChannel(
                     owner.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.owner")
-                                            .with("owner", owner.getRepresentationUnfogged())
-                                            .with("player", player.getColor())
-                                            .with("agent", agent),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("scs.options.owner")
+                            .with("owner", owner.getRepresentationUnfogged())
+                            .with("player", player.getColor())
+                            .with("agent", agent)
+                            .build(game));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -971,11 +957,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = getAnarchy2ReadyComponentButtons(game, player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.ready").with("player", player.getRepresentation(true, true)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.ready")
+                        .with("player", player.getRepresentation(true, true))
+                        .build(game),
                 buttons);
     }
 
@@ -986,9 +970,9 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(2)
                 && (game.getScPlayed().get(2) == null || !game.getScPlayed().get(2))) {
             scButtons.add(Buttons.READY_A_COMPONENT.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.component.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.component.button").build(game)));
             scButtons.add(Buttons.DIPLO_READY_PLANETS.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.planets.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.planets.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(3)
                 && (game.getScPlayed().get(3) == null || !game.getScPlayed().get(3))) {
@@ -1002,19 +986,19 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(5)
                 && (game.getScPlayed().get(5) == null || !game.getScPlayed().get(5))) {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.dock.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.dock.button").build(game)));
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.pds.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.pds.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(6)
                 && (game.getScPlayed().get(6) == null || !game.getScPlayed().get(6))) {
             scButtons.add(Buttons.REPLENISH_COMMODITIES.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.replenish.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.replenish.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(7)
                 && (game.getScPlayed().get(7) == null || !game.getScPlayed().get(7))) {
             scButtons.add(Buttons.WARFARE_BUILD_AT_HOME.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.build.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.build.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(8)
                 && (game.getScPlayed().get(8) == null || !game.getScPlayed().get(8))) {
@@ -1024,12 +1008,12 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(9)
                 && (game.getScPlayed().get(9) == null || !game.getScPlayed().get(9))) {
             scButtons.add(Buttons.GET_A_TECH.withLabel(
-                    Texts.getBean().render(Msg.of("scs.technology.getTechnology.button"), Lang.of(game), game)));
+                    Msg.of("scs.technology.getTechnology.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(11)
                 && (game.getScPlayed().get(11) == null || !game.getScPlayed().get(11))) {
             scButtons.add(Buttons.NON_SC_DRAW_SECRET_OBJECTIVE.withLabel(
-                    Texts.getBean().render(Msg.of("scs.controls.drawSecret.button"), Lang.of(game), game)));
+                    Msg.of("scs.controls.drawSecret.button").build(game)));
         }
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
@@ -1041,11 +1025,9 @@ public final class ButtonHelperSCs {
         Helper.reverseSpeakerOrder(game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.reverse").with("player", player.getFactionEmoji()),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.reverse")
+                        .with("player", player.getFactionEmoji())
+                        .build(game));
     }
 
     @ButtonHandler("primaryOfAnarchy1")
@@ -1053,11 +1035,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = getAnarchy1PrimaryButtons(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.spend").with("player", player.getRepresentation(true, true)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.spend")
+                        .with("player", player.getRepresentation(true, true))
+                        .build(game),
                 buttons);
     }
 
@@ -1066,11 +1046,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = getAnarchy3SecondaryButtons(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.secondary").with("player", player.getRepresentation(true, true)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.secondary")
+                        .with("player", player.getRepresentation(true, true))
+                        .build(game),
                 buttons);
     }
 
@@ -1079,11 +1057,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = getAnarchy7Buttons(game, player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.build").with("player", player.getRepresentation(true, true)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.build")
+                        .with("player", player.getRepresentation(true, true))
+                        .build(game),
                 buttons);
     }
 
@@ -1093,11 +1069,9 @@ public final class ButtonHelperSCs {
         game.setStoredValue("manifestDiscount", player.getFaction());
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.build").with("player", player.getRepresentation(true, true)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.build")
+                        .with("player", player.getRepresentation(true, true))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -1107,11 +1081,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = getLumi7Buttons(game, player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.build").with("player", player.getRepresentation(true, true)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.build")
+                        .with("player", player.getRepresentation(true, true))
+                        .build(game),
                 buttons);
     }
 
@@ -1120,11 +1092,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "unexpected");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.remove").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.remove")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -1240,17 +1210,15 @@ public final class ButtonHelperSCs {
         ReactionService.addReaction(event, game, player);
         String unit = buttonID.replace("construction_", "");
         if ("facility".equalsIgnoreCase(unit)) {
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("scs.options.facility").with("player", player.getRepresentationUnfogged()),
-                            Lang.of(game),
-                            game);
+            String message = Msg.of("scs.options.facility")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             if (!player.getSCs().contains(4)
                     && !"te4construction".equals(scModel.getBotSCAutomationID())
                     && (!game.isMonumentsMode()
                             || (!"monuments4construction".equals(scModel.getBotSCAutomationID())
                                     && !"monumentstf4".equals(scModel.getBotSCAutomationID())))) {
-                message += Texts.getBean().render(Msg.of("scs.options.token"), Lang.of(game), game) + " ";
+                message += Msg.of("scs.options.token").build(game) + " ";
             }
             List<Button> buttons = getPossibleFacilities(game, player);
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons);
@@ -1259,12 +1227,9 @@ public final class ButtonHelperSCs {
                 if (player.getTg() < 5) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("scs.options.cost")
-                                                    .with("player", player.getRepresentationUnfogged()),
-                                            Lang.of(game),
-                                            game));
+                            Msg.of("scs.options.cost")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .build(game));
                     return;
                 }
                 if (ButtonHelper.getNumberOfUnitsOnTheBoard(
@@ -1272,27 +1237,21 @@ public final class ButtonHelperSCs {
                         > 2) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("scs.options.full")
-                                                    .with("player", player.getRepresentationUnfogged()),
-                                            Lang.of(game),
-                                            game));
+                            Msg.of("scs.options.full")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .build(game));
                     return;
                 }
-                String message = Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.monument").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game);
+                String message = Msg.of("scs.options.monument")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game);
                 if (!player.getSCs().contains(4)
                         && !"te4construction".equals(scModel.getBotSCAutomationID())
                         && (!game.isMonumentsMode()
                                 || (!"monuments4construction".equals(scModel.getBotSCAutomationID())
                                         && !"monumentstf4".equals(scModel.getBotSCAutomationID())))) {
-                    message += "\n"
-                            + Texts.getBean()
-                                    .render(Msg.of("scs.construction.placesCommandToken"), Lang.of(game), game);
+                    message +=
+                            "\n" + Msg.of("scs.construction.placesCommandToken").build(game);
                 }
                 List<Button> buttons = new ArrayList<>();
                 for (String planet : player.getPlanetsAllianceMode()) {
@@ -1309,17 +1268,14 @@ public final class ButtonHelperSCs {
                     List<Button> buttons = MonumentsBRButtonHandler.getSarcosaMonumentPlacementButtons(game, player);
                     if (buttons.isEmpty()) {
                         MessageHelper.sendEphemeralMessageToEventChannel(
-                                event, Texts.getBean().render(Msg.of("scs.options.noRaider"), Lang.of(game), game));
+                                event, Msg.of("scs.options.noRaider").build(game));
                         return;
                     }
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("scs.options.raider")
-                                                    .with("player", player.getRepresentationNoPing()),
-                                            Lang.of(game),
-                                            game),
+                            Msg.of("scs.options.raider")
+                                    .with("player", player.getRepresentationNoPing())
+                                    .build(game),
                             buttons);
                     return;
                 }
@@ -1330,16 +1286,13 @@ public final class ButtonHelperSCs {
                     List<Button> buttons = BeansMonumentHandler.getDreamMonumentPlacementButtons(game, player);
                     if (buttons.isEmpty()) {
                         MessageHelper.sendEphemeralMessageToEventChannel(
-                                event, Texts.getBean().render(Msg.of("scs.options.noPlateau"), Lang.of(game), game));
+                                event, Msg.of("scs.options.noPlateau").build(game));
                         return;
                     }
-                    String message = Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.space")
-                                            .with("player", player.getRepresentationNoPing())
-                                            .with("name", "Plateau of Leng"),
-                                    Lang.of(game),
-                                    game);
+                    String message = Msg.of("scs.options.space")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("name", "Plateau of Leng")
+                            .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             message,
@@ -1354,16 +1307,13 @@ public final class ButtonHelperSCs {
                     List<Button> buttons = BeansMonumentHandler.getDeepMonumentPlacementButtons(game, player);
                     if (buttons.isEmpty()) {
                         MessageHelper.sendEphemeralMessageToEventChannel(
-                                event, Texts.getBean().render(Msg.of("scs.options.noAnchor"), Lang.of(game), game));
+                                event, Msg.of("scs.options.noAnchor").build(game));
                         return;
                     }
-                    String message = Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.space")
-                                            .with("player", player.getRepresentationNoPing())
-                                            .with("name", "Ether Anchor"),
-                                    Lang.of(game),
-                                    game);
+                    String message = Msg.of("scs.options.space")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("name", "Ether Anchor")
+                            .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             message,
@@ -1378,16 +1328,13 @@ public final class ButtonHelperSCs {
                     List<Button> buttons = MonumentsTEButtonHandler.getSDCPlacementButtons(game, player);
                     if (buttons.isEmpty()) {
                         MessageHelper.sendEphemeralMessageToEventChannel(
-                                event, Texts.getBean().render(Msg.of("scs.options.noCenter"), Lang.of(game), game));
+                                event, Msg.of("scs.options.noCenter").build(game));
                         return;
                     }
-                    String message = Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.space")
-                                            .with("player", player.getRepresentationNoPing())
-                                            .with("name", "Seraph Data Center"),
-                                    Lang.of(game),
-                                    game);
+                    String message = Msg.of("scs.options.space")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("name", "Seraph Data Center")
+                            .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             message,
@@ -1401,14 +1348,12 @@ public final class ButtonHelperSCs {
                     List<Button> buttons = MonumentsPoKButtonHandler.getPanopticonPlacementButtons(game, player);
                     if (buttons.isEmpty()) {
                         MessageHelper.sendEphemeralMessageToEventChannel(
-                                event, Texts.getBean().render(Msg.of("scs.options.noPanopticon"), Lang.of(game), game));
+                                event, Msg.of("scs.options.noPanopticon").build(game));
                         return;
                     }
-                    String message = Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.panopticon").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game);
+                    String message = Msg.of("scs.options.panopticon")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             message,
@@ -1423,24 +1368,21 @@ public final class ButtonHelperSCs {
                             TwilightsFallMonumentsButtonHandler.getPurpleTfMonumentPlacementButtons(game, player);
                     if (buttons.isEmpty()) {
                         MessageHelper.sendEphemeralMessageToEventChannel(
-                                event, Texts.getBean().render(Msg.of("scs.options.noCortex"), Lang.of(game), game));
+                                event, Msg.of("scs.options.noCortex").build(game));
                         return;
                     }
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("scs.options.cortex")
-                                                    .with("player", player.getRepresentationUnfogged()),
-                                            Lang.of(game),
-                                            game),
+                            Msg.of("scs.options.cortex")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .build(game),
                             buttons);
                     return;
                 }
                 UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID());
                 if ("monument".equalsIgnoreCase(unit) && player.getUnitByBaseType("monument") == null) {
                     MessageHelper.sendEphemeralMessageToEventChannel(
-                            event, Texts.getBean().render(Msg.of("scs.options.noMonument"), Lang.of(game), game));
+                            event, Msg.of("scs.options.noMonument").build(game));
                     return;
                 }
                 if (unitKey == null) {
@@ -1449,16 +1391,15 @@ public final class ButtonHelperSCs {
                     return;
                 }
                 SupportedLanguage lang = Lang.of(event, game);
-                String message = StrategyCardFollowMessages.render(
-                        StrategyCardFollowMessages.constructionChoosePlanet(player, unitKey.unitName()), lang, game);
+                String message = StrategyCardFollowMessages.build(
+                        StrategyCardFollowMessages.constructionChoosePlanet(player, unitKey.unitName()), lang);
                 if (!player.getSCs().contains(4)
                         && !"te4construction".equals(scModel.getBotSCAutomationID())
                         && (!game.isMonumentsMode()
                                 || (!"monuments4construction".equals(scModel.getBotSCAutomationID())
                                         && !"monumentstf4".equals(scModel.getBotSCAutomationID())))) {
                     message += "\n"
-                            + StrategyCardFollowMessages.render(
-                                    StrategyCardFollowMessages.placesCommandToken(), lang, game);
+                            + StrategyCardFollowMessages.build(StrategyCardFollowMessages.placesCommandToken(), lang);
                 }
                 List<Button> buttons = ConstructionPlacementIds.forConstructionPrompt(
                         Helper.getPlanetPlaceUnitButtons(player, game, unit, "place"));
@@ -1478,13 +1419,10 @@ public final class ButtonHelperSCs {
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, game.getNeutralColor(), "1 sd " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.placed")
-                                        .with("player", player.getRepresentation(true, false))
-                                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.placed")
+                        .with("player", player.getRepresentation(true, false))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         player.setTg(player.getTg() - 5);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -1514,11 +1452,9 @@ public final class ButtonHelperSCs {
             buttons.add(Buttons.green(
                     "addFacility_" + planet + "_" + facility, Helper.getPlanetRepresentation(planet, game)));
         }
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("scs.options.planet").with("player", player.getRepresentationUnfogged()),
-                        Lang.of(game),
-                        game);
+        String message = Msg.of("scs.options.planet")
+                .with("player", player.getRepresentationUnfogged())
+                .build(game);
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons);
     }
 
@@ -1662,23 +1598,17 @@ public final class ButtonHelperSCs {
             }
         }
         String message = plan == null
-                ? Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.added")
-                                        .with("player", player.getRepresentation())
-                                        .with("facility", facilityName),
-                                Lang.of(game),
-                                game)
-                : Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.addedTo")
-                                        .with("player", player.getRepresentation())
-                                        .with("facility", facilityName)
-                                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
-                                Lang.of(game),
-                                game);
+                ? Msg.of("scs.options.added")
+                        .with("player", player.getRepresentation())
+                        .with("facility", facilityName)
+                        .build(game)
+                : Msg.of("scs.options.addedTo")
+                        .with("player", player.getRepresentation())
+                        .with("facility", facilityName)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game);
         if (plan != null && facility.contains("logistics")) {
-            message += " " + Texts.getBean().render(Msg.of("scs.options.logistics"), Lang.of(game), game);
+            message += " " + Msg.of("scs.options.logistics").build(game);
         }
 
         if (event instanceof ButtonInteractionEvent bEvent) {
@@ -1702,11 +1632,9 @@ public final class ButtonHelperSCs {
         List<Button> buttons = peekButtons(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.peek").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.peek")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -1734,11 +1662,9 @@ public final class ButtonHelperSCs {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.peeked").with("player", player.getFactionEmoji()),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.peeked")
+                        .with("player", player.getFactionEmoji())
+                        .build(game));
         PublicObjectiveModel po = Mapper.getPublicObjective(objID);
         player.getCardsInfoThread()
                 .sendMessageEmbeds(po.getRepresentationEmbed())
@@ -1747,11 +1673,9 @@ public final class ButtonHelperSCs {
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.decision").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.decision")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -1785,8 +1709,8 @@ public final class ButtonHelperSCs {
         }
         player.addFollowedSC(leadershipInitiative, event);
         SupportedLanguage lang = Lang.of(player);
-        String message = StrategyCardFollowMessages.render(
-                StrategyCardFollowMessages.choosePlanetsToExhaust(player), lang, game);
+        String message =
+                StrategyCardFollowMessages.build(StrategyCardFollowMessages.choosePlanetsToExhaust(player), lang);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         if (unfinished) {
             message = Helper.buildSpentThingsMessage(player, game, "inf");
@@ -1865,35 +1789,27 @@ public final class ButtonHelperSCs {
         if (buttonID.contains("scepterE")) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.exhausted")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("name", RelicHelper.sillySpelling())
-                                            .with("card", Helper.getSCName(scNum, game)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("scs.options.exhausted")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("name", RelicHelper.sillySpelling())
+                            .with("card", Helper.getSCName(scNum, game))
+                            .build(game));
             player.addExhaustedRelic("emelpar");
             if (game.isTwilightsFallMode() && (scNum == 2 || scNum == 6 || scNum == 7)) {
                 MessageHelper.sendMessageToChannel(
                         channel,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("scs.options.splice").with("player", player.getRepresentation()),
-                                        Lang.of(game),
-                                        game));
+                        Msg.of("scs.options.splice")
+                                .with("player", player.getRepresentation())
+                                .build(game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("scs.options.exhausted")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("name", "Cognitive Parallax Engine")
-                                            .with("card", Helper.getSCName(scNum, game)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("scs.options.exhausted")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("name", "Cognitive Parallax Engine")
+                            .with("card", Helper.getSCName(scNum, game))
+                            .build(game));
             player.exhaustTech("thardentiag");
         }
         if (game.isFowMode()) {
@@ -1911,8 +1827,7 @@ public final class ButtonHelperSCs {
         if (!player.hasPlanet("alexandria")
                 || player.getExhaustedPlanetsAbilities().contains("alexandria")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("scs.options.notReady"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("scs.options.notReady").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1943,20 +1858,16 @@ public final class ButtonHelperSCs {
             game.removeStoredValue(pendingKey);
             player.refreshPlanet("alexandria");
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("scs.options.empty"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("scs.options.empty").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.pool")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("card", Helper.getSCName(scNum, game)),
-                                Lang.of(game),
-                                game),
+                Msg.of("scs.options.pool")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("card", Helper.getSCName(scNum, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -1975,15 +1886,13 @@ public final class ButtonHelperSCs {
                 || !player.hasPlanet("alexandria")
                 || !player.getExhaustedPlanetsAbilities().contains("alexandria")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("scs.options.expired"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("scs.options.expired").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!spendAlexandriaCommandToken(player, parts[2])) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("scs.options.noToken"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("scs.options.noToken").build(game));
             return;
         }
         game.removeStoredValue(pendingKey);
@@ -2003,14 +1912,11 @@ public final class ButtonHelperSCs {
         MessageChannel channel = ButtonHelper.getSCFollowChannel(game, player, scNum);
         MessageHelper.sendMessageToChannel(
                 channel,
-                Texts.getBean()
-                        .render(
-                                Msg.of("scs.options.paid")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("pool", parts[2])
-                                        .with("card", Helper.getSCName(scNum, game)),
-                                Lang.of(game),
-                                game));
+                Msg.of("scs.options.paid")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("pool", parts[2])
+                        .with("card", Helper.getSCName(scNum, game))
+                        .build(game));
         if (game.isFowMode()) {
             reactToStrategyCardMessage(game, player, scNum, null);
         } else {
@@ -2194,7 +2100,7 @@ public final class ButtonHelperSCs {
     }
 
     static String reactionText(Msg msg, Player player, Game game) {
-        return StrategyCardFollowMessages.render(msg, Lang.forCorrectChannel(player), game);
+        return StrategyCardFollowMessages.build(msg, Lang.forCorrectChannel(player));
     }
 
     static FollowTokenSpend spendFollowToken(Game game, Player player, int scNum) {
@@ -2208,8 +2114,7 @@ public final class ButtonHelperSCs {
             GMService.logPlayerActivity(
                     game,
                     player,
-                    player.getRepresentationUnfoggedNoPing()
-                            + StrategyCardFollowMessages.render(msg, Lang.of(game), game));
+                    player.getRepresentationUnfoggedNoPing() + StrategyCardFollowMessages.build(msg, Lang.of(game)));
         }
         return new FollowTokenSpend(outcome, text);
     }
@@ -2304,24 +2209,18 @@ public final class ButtonHelperSCs {
             if (!buttons2.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("scs.options.contagion")
-                                                .with("player", player.getRepresentationUnfogged()),
-                                        Lang.of(game),
-                                        game),
+                        Msg.of("scs.options.contagion")
+                                .with("player", player.getRepresentationUnfogged())
+                                .build(game),
                         buttons2);
 
                 if (Helper.getDateDifference(game.getCreationDate(), Helper.getDateRepresentation(1711997257707L))
                         > 0) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("scs.options.again")
-                                                    .with("player", player.getRepresentationUnfogged()),
-                                            Lang.of(game),
-                                            game),
+                            Msg.of("scs.options.again")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .build(game),
                             buttons2);
                 }
             }

@@ -13,7 +13,6 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -57,19 +56,16 @@ class YssarilButtonHandler {
         if (acStringID == null) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.yssaril.unableFindAcId")
-                                            .with("acID", String.valueOf(acID))
-                                            .with("player", String.valueOf(player.getUserName())),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.yssaril.unableFindAcId")
+                            .with("acID", String.valueOf(acID))
+                            .with("player", String.valueOf(player.getUserName()))
+                            .build(game));
             return;
         }
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.yssaril.referenceTextActionCardsOffered"), Lang.of(game), game),
+                Msg.of("common.yssaril.referenceTextActionCardsOffered").build(game),
                 ac.getRepresentationEmbed(false, false, game, Lang.of(yssaril)));
     }
 

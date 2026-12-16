@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
@@ -56,9 +54,7 @@ class ShowSOToAll extends GameStateSubcommand {
                 && event.getOption(Constants.ONLY_PHASE).getAsBoolean();
         if (soID == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.secretRetry"), Lang.of(player.getGame()), player.getGame()));
+                    event, Msg.of("common.game.secretRetry").build(player.getGame()));
             return;
         }
 

@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SetUpPeakableObjectives extends GameStateSubcommand {
@@ -39,10 +37,7 @@ class SetUpPeakableObjectives extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("status.setUpPeakableObjectives.setUpObjectiveDecksCheck"),
-                                Lang.of(game),
-                                game));
+                Msg.of("status.setUpPeakableObjectives.setUpObjectiveDecksCheck")
+                        .build(game));
     }
 }

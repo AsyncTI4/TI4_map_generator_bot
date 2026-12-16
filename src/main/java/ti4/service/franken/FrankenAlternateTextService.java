@@ -9,7 +9,6 @@ import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.DraftErrataModel;
@@ -109,12 +108,9 @@ public class FrankenAlternateTextService {
 
         EmbedBuilder eb = new EmbedBuilder();
         eb.copyFrom(embed);
-        eb.setDescription(Texts.getBean()
-                        .render(
-                                Msg.of("common.embed.synergy").with("symbols", model.getSynergyEmojis()),
-                                language,
-                                game)
-                + "\n" + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
+        eb.setDescription(Msg.of("common.embed.synergy")
+                        .with("symbols", model.getSynergyEmojis())
+                        .build(language) + "\n" + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
         return eb.build();
     }
 
@@ -147,7 +143,7 @@ public class FrankenAlternateTextService {
 
         if (abilityFieldIndex < 0) {
             eb.addField(
-                    Texts.getBean().render(Msg.of("common.embed.ability"), language, game),
+                    Msg.of("common.embed.ability").build(language),
                     getAlternateText(category, model.getAlias()),
                     false);
         }
@@ -239,7 +235,17 @@ public class FrankenAlternateTextService {
 
     public static MessageEmbed getPromissoryNoteEmbed(
             Game game, PromissoryNoteModel model, boolean justShowName, boolean includeID, boolean includeHelpfulText) {
-        MessageEmbed embed = model.getRepresentationEmbed(justShowName, includeID, includeHelpfulText);
+        return getPromissoryNoteEmbed(game, model, justShowName, includeID, includeHelpfulText, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getPromissoryNoteEmbed(
+            Game game,
+            PromissoryNoteModel model,
+            boolean justShowName,
+            boolean includeID,
+            boolean includeHelpfulText,
+            SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(justShowName, includeID, includeHelpfulText, language);
         if (justShowName || !hasAlternateText(game, DraftCategory.PN, model.getAlias())) {
             return embed;
         }

@@ -7,9 +7,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -32,20 +30,16 @@ class RevealSpecificStage2 extends GameStateSubcommand {
         if (po == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.revealSpecificStage1.publicObjectiveIdDoesNot")
-                                            .with("objectiveId", String.valueOf(objectiveId)),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("status.revealSpecificStage1.publicObjectiveIdDoesNot")
+                            .with("objectiveId", String.valueOf(objectiveId))
+                            .build(game));
             return;
         }
 
         boolean revealed = game.revealSpecificStage2(objectiveId);
         if (!revealed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.publicMissing"), Lang.of(game), game));
+                    event.getChannel(), Msg.of("common.game.publicMissing").build(game));
             return;
         }
 

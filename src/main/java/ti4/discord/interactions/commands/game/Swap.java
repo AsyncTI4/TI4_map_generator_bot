@@ -12,9 +12,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.SwapFactionService;
 
@@ -38,7 +36,7 @@ class Swap extends GameStateSubcommand {
         if (players.stream().noneMatch(player -> player.getUserID().equals(callerUser.getId())) && !isAdmin) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("setup.swap.onlyGamePlayersCanSwap"), Lang.of(game), game));
+                    Msg.of("setup.swap.onlyGamePlayersCanSwap").build(game));
             return;
         }
         OptionMapping removeOption = event.getOption(Constants.FACTION_COLOR);

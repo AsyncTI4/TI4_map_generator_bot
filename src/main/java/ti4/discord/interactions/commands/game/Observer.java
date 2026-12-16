@@ -18,7 +18,6 @@ import ti4.game.persistence.ManagedGame;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
@@ -46,18 +45,16 @@ class Observer extends Subcommand {
         if (!GameManager.isValid(gameName)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.missing").with("gameName", gameName),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.action.observer.missing")
+                            .with("gameName", gameName)
+                            .build(Lang.of(event, null)));
             return;
         }
 
         if (!"add".equals(addOrRemove) && !"remove".equals(addOrRemove)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.observer.operation"), Lang.of(event, null), null));
+                    Msg.of("common.action.observer.operation").build(Lang.of(event, null)));
             return;
         }
 
@@ -66,11 +63,9 @@ class Observer extends Subcommand {
         if (guild == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.server").with("gameName", gameName),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.action.observer.server")
+                            .with("gameName", gameName)
+                            .build(Lang.of(event, null)));
             return;
         }
 
@@ -86,11 +81,9 @@ class Observer extends Subcommand {
                         .isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.join").with("name", guild.getName()),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.action.observer.join")
+                            .with("name", guild.getName())
+                            .build(Lang.of(event, null)));
             return;
         }
 
@@ -134,14 +127,11 @@ class Observer extends Subcommand {
         if (!skipMessage) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.grant")
-                                            .with("player", user.getAsMention())
-                                            .with("name", channel.getName())
-                                            .with("detail", channel.getJumpUrl()),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.action.observer.grant")
+                            .with("player", user.getAsMention())
+                            .with("name", channel.getName())
+                            .with("detail", channel.getJumpUrl())
+                            .build(Lang.of(event, null)));
         }
     }
 
@@ -160,14 +150,11 @@ class Observer extends Subcommand {
         if (!skipMessage) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.revoke")
-                                            .with("player", user.getAsMention())
-                                            .with("name", channel.getName())
-                                            .with("detail", channel.getJumpUrl()),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.action.observer.revoke")
+                            .with("player", user.getAsMention())
+                            .with("name", channel.getName())
+                            .with("detail", channel.getJumpUrl())
+                            .build(Lang.of(event, null)));
         }
     }
 }

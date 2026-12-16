@@ -89,7 +89,7 @@ class CronMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private void inBothFogModes(Runnable check) {
@@ -161,11 +161,10 @@ class CronMessagesTest extends BaseTi4Test {
     void russianRemindersPreserveTheRepeatedPingAndGroupFormatting() {
         var language = SupportedLanguage.RU;
         Texts texts = Texts.getBean();
-        String ping = texts.render(CronMessages.turnPing(player, 14), language, game);
+        String ping = texts.build(CronMessages.turnPing(player, 14), language);
         assertThat(ping).startsWith(player.getRepresentationUnfogged() + ", черепахи");
-        assertThat(texts.render(CronMessages.turnPing(player, 15), language, game))
-                .isEqualTo(ping);
-        assertThat(texts.render(CronMessages.allocateTokensGroupReminder("<@123>, "), language, game))
+        assertThat(texts.build(CronMessages.turnPing(player, 15), language)).isEqualTo(ping);
+        assertThat(texts.build(CronMessages.allocateTokensGroupReminder("<@123>, "), language))
                 .isEqualTo("<@123>, распределите жетоны приказов.\n");
     }
 

@@ -25,7 +25,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.springframework.stereotype.Service;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.persistence.PlayerEntity;
@@ -79,12 +78,9 @@ public class MatchmakingRatingEventService {
         if (history.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.matchmakingRatingEvent.noCompletedNonAllianceGames")
-                                            .with("username", String.valueOf(username)),
-                                    Lang.of(event, null),
-                                    null));
+                    Msg.of("common.matchmakingRatingEvent.noCompletedNonAllianceGames")
+                            .with("username", String.valueOf(username))
+                            .build(Lang.of(event, null)));
             return;
         }
 

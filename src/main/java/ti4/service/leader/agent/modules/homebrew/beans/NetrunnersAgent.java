@@ -17,9 +17,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -87,8 +85,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targets"), Lang.of(game), game));
+                    event.getMessageChannel(), Msg.of("common.game.targets").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -234,12 +231,9 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         if (eligibleGains(game, target, sourceTech).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.netrunnersAgent.thereNoEligibleTechnologyGrant")
-                                            .with("agentNameShownTo", String.valueOf(agentNameShownTo(game, target))),
-                                    Lang.of(game),
-                                    game));
+                    Msg.of("common.netrunnersAgent.thereNoEligibleTechnologyGrant")
+                            .with("agentNameShownTo", String.valueOf(agentNameShownTo(game, target)))
+                            .build(game));
             return;
         }
         NewStuffHelper.sendPaginated(

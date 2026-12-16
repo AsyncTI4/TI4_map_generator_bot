@@ -36,9 +36,7 @@ import ti4.discord.utility.DiscordThreadUtility;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.TransactionHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.service.game.MegagameUndoService;
@@ -160,28 +158,21 @@ public class MegagameTradeOverviewService {
 
     private static String roundAndPhase(Game game, String label) {
         String phase = switch (label) {
-            case "Action Phase" -> Texts.getBean().render(Msg.of("common.tradeOverview.action"), Lang.of(game), game);
-            case "Agenda Phase" -> Texts.getBean().render(Msg.of("common.tradeOverview.agenda"), Lang.of(game), game);
-            case "Strategy Phase" ->
-                Texts.getBean().render(Msg.of("common.tradeOverview.strategy"), Lang.of(game), game);
-            case "Status Phase" -> Texts.getBean().render(Msg.of("common.tradeOverview.status"), Lang.of(game), game);
-            case "Setup" -> Texts.getBean().render(Msg.of("common.tradeOverview.setup"), Lang.of(game), game);
-            case "Unknown Phase" -> Texts.getBean().render(Msg.of("common.tradeOverview.unknown"), Lang.of(game), game);
+            case "Action Phase" -> Msg.of("common.tradeOverview.action").build(game);
+            case "Agenda Phase" -> Msg.of("common.tradeOverview.agenda").build(game);
+            case "Strategy Phase" -> Msg.of("common.tradeOverview.strategy").build(game);
+            case "Status Phase" -> Msg.of("common.tradeOverview.status").build(game);
+            case "Setup" -> Msg.of("common.tradeOverview.setup").build(game);
+            case "Unknown Phase" -> Msg.of("common.tradeOverview.unknown").build(game);
             default ->
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.tradeOverview.other")
-                                        .with("phase", StringUtils.removeEnd(label, " Phase")),
-                                Lang.of(game),
-                                game);
+                Msg.of("common.tradeOverview.other")
+                        .with("phase", StringUtils.removeEnd(label, " Phase"))
+                        .build(game);
         };
-        return Texts.getBean()
-                .render(
-                        Msg.of("common.tradeOverview.header")
-                                .with("round", game.getRound())
-                                .with("phase", phase),
-                        Lang.of(game),
-                        game);
+        return Msg.of("common.tradeOverview.header")
+                .with("round", game.getRound())
+                .with("phase", phase)
+                .build(game);
     }
 
     private static MessageEmbed sectionHeaderIfNew(Game game) {
@@ -201,8 +192,9 @@ public class MegagameTradeOverviewService {
         if (round.equals(game.getStoredValue(key))) return null;
         game.setStoredValue(key, round);
         return new EmbedBuilder()
-                .setTitle(Texts.getBean()
-                        .render(Msg.of("common.tradeOverview.round").with("round", round), Lang.of(game), game))
+                .setTitle(Msg.of("common.tradeOverview.round")
+                        .with("round", round)
+                        .build(game))
                 .setColor(phaseColour(""))
                 .build();
     }
@@ -213,19 +205,15 @@ public class MegagameTradeOverviewService {
         return new EmbedBuilder()
                 .setDescription(labelWithEmoji(p1) + TRADE_ARROWS + labelWithEmoji(p2))
                 .addField(
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tradeOverview.gives").with("player", shortName(p1)),
-                                        Lang.of(game),
-                                        game),
+                        Msg.of("common.tradeOverview.gives")
+                                .with("player", shortName(p1))
+                                .build(game),
                         contribution(game, items, p1),
                         true)
                 .addField(
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tradeOverview.gives").with("player", shortName(p2)),
-                                        Lang.of(game),
-                                        game),
+                        Msg.of("common.tradeOverview.gives")
+                                .with("player", shortName(p2))
+                                .build(game),
                         contribution(game, items, p2),
                         true)
                 .setColor(phaseColour(label))
@@ -236,9 +224,7 @@ public class MegagameTradeOverviewService {
 
     private static String contribution(Game game, List<String> items, Player sender) {
         List<String> lines = TransactionHelper.describePublicContribution(game, items, sender);
-        return lines.isEmpty()
-                ? Texts.getBean().render(Msg.of("common.tradeOverview.empty"), Lang.of(game), game)
-                : fieldValue(lines);
+        return lines.isEmpty() ? Msg.of("common.tradeOverview.empty").build(game) : fieldValue(lines);
     }
 
     private static String labelWithEmoji(Player player) {
@@ -385,22 +371,17 @@ public class MegagameTradeOverviewService {
         return links.isEmpty()
                 ? trade
                 : new EmbedBuilder(trade)
-                        .addField(
-                                Texts.getBean().render(Msg.of("common.tradeOverview.threads"), Lang.of(game), game),
-                                links,
-                                false)
+                        .addField(Msg.of("common.tradeOverview.threads").build(game), links, false)
                         .build();
     }
 
     private static MessageEmbed linkedToOverview(Game game, MessageEmbed trade, Message posted) {
         return new EmbedBuilder(trade)
                 .addField(
-                        Texts.getBean().render(Msg.of("common.tradeOverview.overview"), Lang.of(game), game),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tradeOverview.jump").with("url", posted.getJumpUrl()),
-                                        Lang.of(game),
-                                        game),
+                        Msg.of("common.tradeOverview.overview").build(game),
+                        Msg.of("common.tradeOverview.jump")
+                                .with("url", posted.getJumpUrl())
+                                .build(game),
                         false)
                 .build();
     }
@@ -462,9 +443,10 @@ public class MegagameTradeOverviewService {
 
     private static CompletableFuture<Message> sendIntro(Game game, TextChannel channel, Role gameRole) {
         MessageEmbed intro = new EmbedBuilder()
-                .setTitle(Texts.getBean().render(Msg.of("common.tradeOverview.overviewTitle"), Lang.of(game), game))
-                .setDescription(Texts.getBean()
-                        .render(Msg.of("common.tradeOverview.intro").with("thread", PANEL_THREAD), Lang.of(game), game))
+                .setTitle(Msg.of("common.tradeOverview.overviewTitle").build(game))
+                .setDescription(Msg.of("common.tradeOverview.intro")
+                        .with("thread", PANEL_THREAD)
+                        .build(game))
                 .setColor(phaseColour(""))
                 .build();
         return gameRole == null

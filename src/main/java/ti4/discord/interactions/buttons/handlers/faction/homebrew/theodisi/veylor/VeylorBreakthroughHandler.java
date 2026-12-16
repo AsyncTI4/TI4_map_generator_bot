@@ -13,7 +13,6 @@ import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -51,7 +50,7 @@ public class VeylorBreakthroughHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.veylorBreakthrough.allPlayersMayReady1"), Lang.of(game), game));
+                Msg.of("common.veylorBreakthrough.allPlayersMayReady1").build(game));
 
         for (Player p : game.getRealPlayers()) {
             List<Button> buttons = Helper.getPlanetRefreshButtons(p, game);
