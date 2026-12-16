@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import lombok.Getter;
 import ti4.helpers.settingsFramework.settings.IntegerRangeSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Msg;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import tools.jackson.databind.JsonNode;
@@ -41,9 +42,10 @@ public class FactionSourceSettings extends SettingsMenu {
     FactionSourceSettings(JsonNode json, SettingsMenu parent) {
         super(
                 "factionSources",
-                "Faction Expansion Limits",
-                "Set min/max factions from each expansion in the draft pool",
-                parent);
+                Msg.of("setup.menu.limits.title"),
+                Msg.of("setup.menu.limits.description"),
+                parent,
+                parent.menuLanguage);
 
         int baseCount = countFactions(ComponentSource.base);
         int pokCount = countFactions(
@@ -61,22 +63,48 @@ public class FactionSourceSettings extends SettingsMenu {
         int lostLegaciesCount = countFactions(ComponentSource.theodisi);
 
         base = new IntegerRangeSetting(
-                "FactionBase", "Base Game factions", 0, 0, baseCount, baseCount, 0, baseCount, 1);
-        pok = new IntegerRangeSetting("FactionPoK", "PoK factions", 0, 0, pokCount, pokCount, 0, pokCount, 1);
-        ds = new IntegerRangeSetting("FactionDS", "Discordant Stars factions", 0, 0, dsCount, dsCount, 0, dsCount, 1);
-        blueReverie =
-                new IntegerRangeSetting("FactionBR", "Blue Reverie factions", 0, 0, brCount, brCount, 0, brCount, 1);
-        thundersEdge =
-                new IntegerRangeSetting("FactionTE", "Thunder's Edge factions", 0, 0, teCount, teCount, 0, teCount, 1);
+                "FactionBase", draftText("setup.setting.FactionBase"), 0, 0, baseCount, baseCount, 0, baseCount, 1);
+        pok = new IntegerRangeSetting(
+                "FactionPoK", draftText("setup.setting.FactionPoK"), 0, 0, pokCount, pokCount, 0, pokCount, 1);
+        ds = new IntegerRangeSetting(
+                "FactionDS", draftText("setup.setting.FactionDS"), 0, 0, dsCount, dsCount, 0, dsCount, 1);
+        blueReverie = new IntegerRangeSetting(
+                "FactionBR", draftText("setup.setting.FactionBR"), 0, 0, brCount, brCount, 0, brCount, 1);
+        thundersEdge = new IntegerRangeSetting(
+                "FactionTE", draftText("setup.setting.FactionTE"), 0, 0, teCount, teCount, 0, teCount, 1);
         ignisAurora = new IntegerRangeSetting(
-                "FactionIgnis", "Ignis Aurora factions", 0, 0, ignisCount, ignisCount, 0, ignisCount, 1);
+                "FactionIgnis",
+                draftText("setup.setting.FactionIgnis"),
+                0,
+                0,
+                ignisCount,
+                ignisCount,
+                0,
+                ignisCount,
+                1);
         whispers = new IntegerRangeSetting(
-                "FactionWhispers", "Whispers from the Void factions", 0, 0, wftvCount, wftvCount, 0, wftvCount, 1);
+                "FactionWhispers",
+                draftText("setup.setting.FactionWhispers"),
+                0,
+                0,
+                wftvCount,
+                wftvCount,
+                0,
+                wftvCount,
+                1);
         deepreaches = new IntegerRangeSetting(
-                "FactionDeepReaches", "Deep Reaches factions", 0, 0, beansCount, beansCount, 0, beansCount, 1);
+                "FactionDeepReaches",
+                draftText("setup.setting.FactionDeepReaches"),
+                0,
+                0,
+                beansCount,
+                beansCount,
+                0,
+                beansCount,
+                1);
         lostLegacies = new IntegerRangeSetting(
                 "FactionLostLegacies",
-                "Lost Legacies factions",
+                draftText("setup.setting.FactionLostLegacies"),
                 0,
                 0,
                 lostLegaciesCount,

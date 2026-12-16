@@ -29,6 +29,7 @@ public class SREStats {
 
     private static final String REQUESTS_TOTAL_NAME = "ti4.bot.requests.total";
     private static final String ERRORS_TOTAL_NAME = "ti4.bot.errors.total";
+    private static final String LOCALIZED_MESSAGES_TOTAL_NAME = "ti4.bot.i18n.messages.total";
     private static final String WEBSERVER_REQUEST_ERROR_TOTAL_NAME = "ti4.bot.webserver.http.errors.total";
     private static final String WEBSERVER_REQUESTS_TOTAL_NAME = "ti4.bot.webserver.http.requests.total";
 
@@ -312,6 +313,15 @@ public class SREStats {
 
     public static long getRequestCount() {
         return (long) requestsCounter().count();
+    }
+
+    public static void incrementLocalizedMessageCount(boolean containsEnglish) {
+        Counter.builder(LOCALIZED_MESSAGES_TOTAL_NAME)
+                .tags(BOT_TAGS)
+                .tag("contains_english", Boolean.toString(containsEnglish))
+                .description("Messages sent to Russian games, by whether English text was left in them")
+                .register(registry())
+                .increment();
     }
 
     // Error counters

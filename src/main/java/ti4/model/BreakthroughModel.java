@@ -19,6 +19,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TechnologyModel.TechnologyType;
@@ -186,7 +187,9 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(localizedName(language), titleLimit) + suffix);
 
         // DESCRIPTION
-        String description = "SYNERGY: " + getSynergyEmojis() + "\n" + text;
+        String description = Msg.of("common.embed.synergy")
+                        .with("symbols", getSynergyEmojis())
+                        .build(language) + "\n" + text;
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }
@@ -195,7 +198,10 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append("ID: ").append(alias).append("    Source: ").append(source);
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());

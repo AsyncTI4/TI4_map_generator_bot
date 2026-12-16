@@ -14,6 +14,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -57,7 +59,7 @@ class ShowGameButtonHandler {
                 Buttons.gray(MapSegmentService.withSegment(PREVIEW_CLASSIC, segment), "Classic Map"),
                 Buttons.blue(MapSegmentService.withSegment(PREVIEW_V2, segment), "Player Area V2 (only you)"));
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                event, "Which player areas do you want to see?", buttons);
+                event, Msg.of("common.showGame.whichPlayerAreasDoWant").build(Lang.of(event, null)), buttons);
     }
 
     @ButtonHandler(value = PREVIEW_CLASSIC, save = false)

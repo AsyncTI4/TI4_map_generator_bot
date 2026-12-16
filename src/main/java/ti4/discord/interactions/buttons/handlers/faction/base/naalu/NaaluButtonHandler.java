@@ -9,6 +9,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.NaaluCommanderService;
 import ti4.service.leader.PlayHeroService;
@@ -30,7 +31,8 @@ class NaaluButtonHandler {
                             + " - The Oracle, the Naalu hero, has been purged. \n\n Sent buttons to resolve to everyone's channels");
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The Oracle, the Naalu hero, was not purged - something went wrong");
+                    event.getMessageChannel(),
+                    Msg.of("common.naalu.oracleNaaluHeroWasNot").build(game));
         }
         ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
                 game,

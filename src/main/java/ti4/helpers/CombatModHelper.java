@@ -317,7 +317,14 @@ public class CombatModHelper {
                 .toList();
         for (CombatModifierModel relevantMod : customAlwaysRelveantMods) {
             if (checkModPassesCondition(
-                    relevantMod, tile, player, opponent, unitsByQuantity, opponentUnitsByQuantity, game)) {
+                    relevantMod,
+                    tile,
+                    player,
+                    opponent,
+                    unitsByQuantity,
+                    opponentUnitsByQuantity,
+                    "beans_fortifications".equals(relevantMod.getCondition()) ? unitHolder : null,
+                    game)) {
                 String displayName = relevantMod.getRelated().getFirst().getMessage();
                 if (relevantMod.getDisplayUnitAlias() != null) {
                     UnitModel unitModel = Mapper.getUnit(relevantMod.getDisplayUnitAlias());
@@ -347,6 +354,21 @@ public class CombatModHelper {
         int modsValue = 0;
         for (NamedCombatModifierModel namedModifier : modifiers) {
             CombatModifierModel modifier = namedModifier.getModifier();
+            if ("beans_fortifications".equals(modifier.getCondition())
+                    && (tile == null
+                            || unitHolder == null
+                            || tile.getUnitHolders().values().stream().noneMatch(holder -> holder == unitHolder)
+                            || (unitHolder.getUnitsByStateForPlayer(player).keySet().stream()
+                                            .noneMatch(key -> key.asyncID().equals(unit.getAsyncId()))
+                                    && (rollType != CombatRollType.bombardment
+                                            || tile
+                                                    .getSpaceUnitHolder()
+                                                    .getUnitsByStateForPlayer(player)
+                                                    .keySet()
+                                                    .stream()
+                                                    .noneMatch(
+                                                            key -> key.asyncID().equals(unit.getAsyncId()))))))
+                continue;
             if (modifier.isInScopeForUnit(unit, playerUnits, rollType, game, player)) {
                 Integer modValue =
                         getVariableModValue(modifier, player, opponent, game, unit, tile, rollType, unitHolder);
@@ -410,6 +432,19 @@ public class CombatModHelper {
             condition = modifier.getCondition();
         }
         switch (condition) {
+            case "beans_fortifications" -> {
+                Tile source = unitHolder == null
+                        ? combatTile
+                        : game.getTileMap().values().stream()
+                                .filter(candidate -> candidate.getUnitHolders().values().stream()
+                                        .anyMatch(holder -> holder == unitHolder))
+                                .findFirst()
+                                .orElse(null);
+                meetsCondition = source != null
+                        && source.getPlanetUnitHolders().stream()
+                                .anyMatch(planet -> player.getPlanets().contains(planet.getName())
+                                        && planet.getTokenList().contains("attachment_beansfortifications.png"));
+            }
             case Constants.MOD_OPPONENT_TEKKLAR_PLAYER_OWNER -> {
                 if (opponent != null
                         && (player.getPromissoryNotesOwned().stream().anyMatch("tekklar"::equals)

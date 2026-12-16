@@ -7,40 +7,37 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
-import ti4.service.franken.FrankenAlternateTextService;
 import ti4.service.franken.FrankenUnitService;
-import ti4.service.unit.UnitModelValueInjectionService;
 
 @UtilityClass
 public class UnitInfoService {
 
     public static void sendUnitInfo(
             Game game, Player player, GenericInteractionCreateEvent event, boolean showAllUnits) {
-        String headerText = player.getRepresentationNoPing() + " Somebody" + CommandHelper.getHeaderText(event);
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, headerText);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, CardsInfoService.header(player, event));
         sendUnitInfo(player, showAllUnits);
     }
 
     public static void sendUnitInfo(Player player, boolean showAllUnits) {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                "__**Unit Info:**__",
+                Msg.of("cardsinfo.hand.units").build(player),
                 getUnitMessageEmbeds(player, showAllUnits, Lang.of(player)),
-                getUnitInfoButtons());
+                getUnitInfoButtons(player));
     }
 
-    private static List<Button> getUnitInfoButtons() {
+    private static List<Button> getUnitInfoButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.REFRESH_UNIT_INFO);
-        buttons.add(Buttons.REFRESH_ALL_UNIT_INFO);
+        buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_UNIT_INFO, Lang.of(player)));
+        buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_ALL_UNIT_INFO, Lang.of(player)));
         return buttons;
     }
 
@@ -50,8 +47,12 @@ public class UnitInfoService {
 
     public static List<MessageEmbed> getUnitMessageEmbeds(
             Player player, boolean includeAllUnits, SupportedLanguage language) {
-        List<MessageEmbed> messageEmbeds = new ArrayList<>();
+        return ComponentCards.units(
+                unitModels(player, includeAllUnits),
+                new ComponentCards.View(player.getGame(), player, language, false));
+    }
 
+    public static List<UnitModel> unitModels(Player player, boolean includeAllUnits) {
         List<String> unitList = new ArrayList<>();
         if (includeAllUnits) {
             unitList.addAll(player.getUnitsOwned());
@@ -67,13 +68,6 @@ public class UnitInfoService {
                     .map(asyncId -> player.getPriorityUnitByAsyncID(asyncId, null))
                     .toList();
         }
-        for (UnitModel unitModel : unitModels.stream()
-                .map(unit -> UnitModelValueInjectionService.injectPlayerUnitValues(player, unit))
-                .toList()) {
-            MessageEmbed unitRepresentationEmbed =
-                    FrankenAlternateTextService.getUnitEmbed(player.getGame(), unitModel, false, language);
-            messageEmbeds.add(unitRepresentationEmbed);
-        }
-        return messageEmbeds;
+        return unitModels;
     }
 }

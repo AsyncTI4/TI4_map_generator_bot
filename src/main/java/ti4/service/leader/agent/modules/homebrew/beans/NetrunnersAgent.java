@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -83,7 +84,8 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                         game.isFowMode() ? target.getColor() : target.getUserName()))
                 .toList();
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There are no eligible players to target.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.targets").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -229,7 +231,9 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         if (eligibleGains(game, target, sourceTech).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "There is no eligible technology for " + agentNameShownTo(game, target) + " to grant.");
+                    Msg.of("common.netrunnersAgent.thereNoEligibleTechnologyGrant")
+                            .with("agentNameShownTo", String.valueOf(agentNameShownTo(game, target)))
+                            .build(game));
             return;
         }
         NewStuffHelper.sendPaginated(

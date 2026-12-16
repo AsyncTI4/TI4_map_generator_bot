@@ -5,15 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import ti4.discord.interactions.buttons.ids.DoneLandingIds;
-import ti4.game.Game;
 import ti4.i18n.SupportedLanguage;
 import ti4.testUtils.BaseTi4Test;
 
 class FinishLandingEchoTest extends BaseTi4Test {
 
     private static String finishMovementMessage(boolean movedAllUnits) {
-        return TacticalMessages.render(
-                TacticalActionService.finishMovementMessage(movedAllUnits), SupportedLanguage.EN, new Game());
+        return TacticalMessages.build(TacticalActionService.finishMovementMessage(movedAllUnits), SupportedLanguage.EN);
     }
 
     private static final String MOVED_ALL = "Moved all units to the space area.";

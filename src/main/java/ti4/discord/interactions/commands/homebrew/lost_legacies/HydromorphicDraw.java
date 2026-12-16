@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class HydromorphicDraw extends GameStateSubcommand {
@@ -32,7 +33,8 @@ class HydromorphicDraw extends GameStateSubcommand {
             }
         }
         if (drawn == 0) {
-            MessageHelper.sendMessageToEventChannel(event, "No Hydromorphic cards remain in the deck.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.hydroEmpty").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

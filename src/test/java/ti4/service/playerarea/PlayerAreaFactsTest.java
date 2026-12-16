@@ -259,7 +259,8 @@ class PlayerAreaFactsTest extends BaseTi4Test {
                 .hasSize(2);
         // ids end up in select-menu values, so they must not carry the real note id either
         assertThat(hidden).extracting(Item::id).doesNotHaveDuplicates().doesNotContain("convoys", "yellow_an");
-        assertThat(hidden).allMatch(item -> PlayerAreaText.embed(game, sol, item) == null);
+        assertThat(hidden)
+                .allMatch(item -> PlayerAreaText.embeds(game, sol, item).isEmpty());
 
         // the viewer can see Hacan: the alliance shows the commander it grants
         List<Item> shown =
@@ -270,7 +271,7 @@ class PlayerAreaFactsTest extends BaseTi4Test {
                 .singleElement()
                 .satisfies(alliance -> {
                     assertThat(alliance.name()).startsWith("Alliance: ");
-                    assertThat(PlayerAreaText.embed(game, sol, alliance)).isNotNull();
+                    assertThat(PlayerAreaText.embeds(game, sol, alliance)).isNotEmpty();
                 });
     }
 

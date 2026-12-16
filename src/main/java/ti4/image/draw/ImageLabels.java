@@ -2,7 +2,6 @@ package ti4.image.draw;
 
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 
 public final class ImageLabels {
 
@@ -49,6 +48,6 @@ public final class ImageLabels {
     }
 
     public static String text(SupportedLanguage language, Msg label) {
-        return Texts.getBean().render(label, language, null);
+        return label.build(language);
     }
 }

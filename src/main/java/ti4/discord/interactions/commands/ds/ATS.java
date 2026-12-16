@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class ATS extends GameStateSubcommand {
@@ -23,6 +24,9 @@ class ATS extends GameStateSubcommand {
             getPlayer().setAtsCount(count);
         }
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Set commodities count to " + count + " on _ATS Armaments_.");
+                event.getChannel(),
+                Msg.of("common.aTS.setCommoditiesCountAtsArmaments")
+                        .with("count", String.valueOf(count))
+                        .build(getGame()));
     }
 }

@@ -26,6 +26,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -368,8 +369,9 @@ public class WftvMonumentsHandler {
         int votes = getRostrumOfDuesVotes(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                "You will have a _Rostrum of Dues_ button for " + votes + " extra vote" + (votes == 1 ? "" : "s")
-                        + " when you vote on this agenda.");
+                Msg.of("common.wftvMonuments.willRostrumDuesButtonOther")
+                        .with("count", votes)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

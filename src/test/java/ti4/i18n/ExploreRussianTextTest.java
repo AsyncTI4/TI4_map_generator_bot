@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class ExploreRussianTextTest {
 
     private static String ru(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.RU, null);
+        return Texts.getBean().build(msg, SupportedLanguage.RU);
     }
 
     // Russian counts take one/few/many forms; 11 is "many" even though it ends in 1.

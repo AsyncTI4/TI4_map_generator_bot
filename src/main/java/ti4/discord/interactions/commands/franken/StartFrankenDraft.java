@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.franken.FrankenDraftMode;
 import ti4.service.franken.FrankenDraftStartService;
@@ -30,12 +31,15 @@ class StartFrankenDraft extends GameStateSubcommand {
         String draftOption = event.getOption(Constants.DRAFT_MODE, "", OptionMapping::getAsString);
         FrankenDraftMode draftMode = FrankenDraftMode.fromString(draftOption);
         if (!"".equals(draftOption) && draftMode == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Invalid draft mode.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.draftMode").build(game));
             return;
         }
         if (draftMode == FrankenDraftMode.AUCTION) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Start Auction Draft from the Franken settings menu.");
+                    event.getMessageChannel(),
+                    Msg.of("setup.startFrankenDraft.startAuctionDraftFromFranken")
+                            .build(game));
             return;
         }
 

@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SCRemoveFromGame extends GameStateSubcommand {
@@ -21,9 +22,17 @@ class SCRemoveFromGame extends GameStateSubcommand {
         Game game = getGame();
         Integer sc = event.getOption(Constants.STRATEGY_CARD).getAsInt();
         if (game.removeSC(sc)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Removed Strategy Card: " + sc);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("status.sCRemoveFromGame.removedStrategyCard")
+                            .with("sc", String.valueOf(sc))
+                            .build(game));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Strategy Card did not exist: " + sc);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("status.sCRemoveFromGame.strategyCardDidNotExist")
+                            .with("sc", String.valueOf(sc))
+                            .build(game));
         }
     }
 }

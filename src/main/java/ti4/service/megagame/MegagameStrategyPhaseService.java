@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageUploads;
 import ti4.image.map.MegagameGroupsImage;
 import ti4.message.MessageHelper;
@@ -22,7 +23,9 @@ public class MegagameStrategyPhaseService {
         MegagameGroupService.rotate(game);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                "Strategy card groups have shifted one column.\n" + MegagameGroupService.summary(game));
+                Msg.of("common.megagameStrategyPhase.strategyCardGroupsShiftedOne")
+                        .with("megagameGroupService", String.valueOf(MegagameGroupService.summary(game)))
+                        .build(game));
         sendGroupsImage(game, game.getMainGameChannel());
     }
 

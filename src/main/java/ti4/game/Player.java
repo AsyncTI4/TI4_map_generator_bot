@@ -92,6 +92,7 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessage;
@@ -788,7 +789,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void sendCardsInfoThreadGreeting(ThreadChannel thread) {
-        MessageHelper.sendMessageToChannel(thread, "Hello " + getPing() + "! This is your private channel.");
+        MessageHelper.sendMessageToChannel(
+                thread, Msg.of("setup.player.private").with("ping", getPing()), game);
     }
 
     @Nullable

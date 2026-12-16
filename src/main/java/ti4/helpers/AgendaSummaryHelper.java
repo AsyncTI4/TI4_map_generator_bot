@@ -14,7 +14,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -138,7 +137,7 @@ public class AgendaSummaryHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     private static String resolveAgendaName(String agendaDetails, SupportedLanguage lang, Game game) {

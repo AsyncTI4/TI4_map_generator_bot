@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.player.RefreshCardsService;
@@ -24,7 +25,8 @@ class StrategyPhaseButtonHandler {
         if (game.hasAnyPriorityTrackMode()
                 && PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Please fill the priority track before starting the Strategy Phase.");
+                    event.getMessageChannel(),
+                    Msg.of("status.phaseControl.priority").build(game));
             PriorityTrackHelper.PrintPriorityTrack(game);
             return;
         }
@@ -35,15 +37,15 @@ class StrategyPhaseButtonHandler {
     @ButtonHandler("proceed_to_strategy")
     public static void proceedToStrategy(ButtonInteractionEvent event, Game game) {
         RelitigateLLButtonHandler.clearExtraAgenda(game);
-        String readiedCardsString = "All planets have been readied at the end of the Agenda Phase.";
+        String readiedCardsString = Msg.of("status.phaseControl.planets").build(game);
         if (game.isOmegaPhaseMode()) {
-            readiedCardsString = "All cards have been readied at the end of the Omega Phase.";
+            readiedCardsString = Msg.of("status.phaseControl.cards").build(game);
         }
         if (game.hasAnyPriorityTrackMode()) {
             if (PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Please fill the priority track before starting the Strategy Phase.");
+                        Msg.of("status.phaseControl.priority").build(game));
                 PriorityTrackHelper.PrintPriorityTrack(game);
                 return;
             }
@@ -58,10 +60,7 @@ class StrategyPhaseButtonHandler {
                 MessageHelper.sendMessageToChannel(event.getChannel(), readiedCardsString);
             }
         } else {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    "Did not automatically ready planets due to _Checks and Balances_ resolving \"against\"."
-                            + " Players have been sent buttons to ready up to 3 planets.");
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("status.phaseControl.against"), game);
         }
         VeylorAbilitiesHandler.offerTightSchedulingCleanup(game);
         StartPhaseService.startStrategyPhase(event, game);

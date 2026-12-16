@@ -16,7 +16,7 @@ import ti4.testUtils.BaseTi4Test;
 class TacticalRussianTextTest extends BaseTi4Test {
 
     private static String ru(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.RU, null);
+        return Texts.getBean().build(msg, SupportedLanguage.RU);
     }
 
     @Test

@@ -13,6 +13,8 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -52,7 +54,7 @@ class PrivateersAcd2ButtonHandler {
                             + ", you have no non-home systems containing your non-fighter ships for _Privateers_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
@@ -67,7 +69,8 @@ class PrivateersAcd2ButtonHandler {
         Tile tile = game.getTileByPosition(pos);
         ButtonHelper.deleteMessage(event);
         if (tile == null || tile.isHomeSystem(game)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Privateers_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Privateers_"), game);
             return;
         }
         UnitHolder space = tile.getSpaceUnitHolder();
@@ -82,7 +85,7 @@ class PrivateersAcd2ButtonHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "That system has no non-fighter ships for _Privateers_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.nonFighter").with("card", "_Privateers_"), game);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -105,7 +108,8 @@ class PrivateersAcd2ButtonHandler {
         Tile tile = game.getTileByPosition(pos);
         ButtonHelper.deleteMessage(event);
         if (tile == null || tile.isHomeSystem(game)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Privateers_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Privateers_"), game);
             return;
         }
         UnitHolder space = tile.getSpaceUnitHolder();

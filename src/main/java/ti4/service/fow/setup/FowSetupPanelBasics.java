@@ -25,8 +25,9 @@ import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.helpers.URLReaderHelper;
 import ti4.helpers.async.JimboHandlers;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
-import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelForms;
 import ti4.message.componentsV2.PanelView;
 import ti4.service.game.StartPhaseService;
@@ -58,38 +59,42 @@ final class FowSetupPanelBasics {
 
     static PanelView gameType(Game game, FowSetupWizardState state) {
         if (BASE_SUBVIEW.equals(state.getSubView())) {
-            return baseGameConfirm();
+            return baseGameConfirm(game);
         }
         if (FowSetupPanelTacticalFog.SUBVIEW.equals(state.getSubView())) {
             return FowSetupPanelTacticalFog.view(game);
         }
         List<ContainerChildComponent> body = new ArrayList<>();
-        body.add(TextDisplay.of("**Expansion:** " + FowSetupPanel.expansionLabel(game)
-                + "\n-# New PoK and Old PoK pick the card art and errata. Thunder's Edge also adds the Thunder's Edge"
-                + " action cards and the Silver Flame and Quantumcore relics."));
+        body.add(TextDisplay.of(Msg.of("fow.wizard.expansion")
+                .with("expansion", FowSetupPanel.expansionLabel(game))
+                .build(game)));
         String note = state.getScenarioNote();
         body.add(Section.of(
-                Buttons.blue(SCENARIO_MODAL, "Edit note"),
-                TextDisplay.of("**Scenario note**\n"
+                Buttons.blue(SCENARIO_MODAL, Msg.of("fow.wizard.edit.button"), Lang.of(game)),
+                TextDisplay.of(Msg.of("fow.wizard.note").build(game)
                         + (StringUtils.isBlank(note)
-                                ? "-# None. Free text for house rules or the scenario name; no game logic reads it."
+                                ? Msg.of("fow.wizard.blank").build(game)
                                 : StringUtils.abbreviate(note, 1000)))));
-        body.add(TextDisplay.of("**Tactical Fog:** " + (game.isTacticalFogMode() ? "on" : "off")
-                + "\n-# Fog scenario: the map as it stands when setup ends is charted for every player."));
-        body.add(TextDisplay.of("**Alternate modes** hand off to their own setup flows. Twilight's Fall and Franken"
-                + " post their later messages by their own rules, not only in this GM room."));
+        body.add(TextDisplay.of(Msg.of("fow.wizard.tactical")
+                .with(
+                        "mode",
+                        game.isTacticalFogMode()
+                                ? Msg.of("fow.wizard.on").build(game)
+                                : Msg.of("fow.wizard.off").build(game))
+                .build(game)));
+        body.add(TextDisplay.of(Msg.of("fow.wizard.alternateInfo").build(game)));
 
         String current = currentExpansion(game);
         List<Button> expansions = List.of(
-                expansionButton("newPoK", "New PoK", current),
-                expansionButton("oldPoK", "Old PoK", current),
-                expansionButton("te", "Thunder's Edge + New PoK", current),
-                Buttons.red(EXPANSION_PREFIX + "base", "Base game only"));
+                expansionButton("newPoK", Msg.of("fow.wizard.new").build(game), current),
+                expansionButton("oldPoK", Msg.of("fow.wizard.old").build(game), current),
+                expansionButton("te", Msg.of("fow.wizard.thunder").build(game), current),
+                Buttons.red(EXPANSION_PREFIX + "base", Msg.of("fow.wizard.base.button"), Lang.of(game)));
         List<Button> modes = List.of(
-                Buttons.green("getHomebrewButtons", "Supported Homebrew"),
-                Buttons.green("offerTEOptionButtons", "Galactic Events"),
-                Buttons.green("startTFGame", "Start Twilight's Fall"),
-                Buttons.green("frankenSetup", "Start Franken"),
+                Buttons.green("getHomebrewButtons", Msg.of("setup.create.homebrew.button"), Lang.of(game)),
+                Buttons.green("offerTEOptionButtons", Msg.of("setup.create.events.button"), Lang.of(game)),
+                Buttons.green("startTFGame", Msg.of("fow.wizard.twilight.button"), Lang.of(game)),
+                Buttons.green("frankenSetup", Msg.of("fow.wizard.franken.button"), Lang.of(game)),
                 FowSetupPanelTacticalFog.openButton());
         return PanelView.of(body, List.of(ActionRow.of(expansions), ActionRow.of(modes)));
     }
@@ -107,14 +112,12 @@ final class FowSetupPanelBasics {
                 : Buttons.blue(EXPANSION_PREFIX + choice, label);
     }
 
-    private static PanelView baseGameConfirm() {
-        List<ContainerChildComponent> body = List.of(TextDisplay.of("""
-                ### Switch to base game only?
-                This removes all PoK expansion content from the game.
-                - Don't continue if you plan to use PoK, Discordant Stars, Blue Reverie, Thunder's Edge or other homebrew content.
-                - This only sets the base game flag. It does **not** open the Milty draft settings, since fog games don't use Milty."""));
-        ActionRow confirm =
-                ComponentPanel.confirmRow(Buttons.red(BASE_CONFIRM, "Switch to base game"), FowSetupPanel.BACK);
+    private static PanelView baseGameConfirm(Game game) {
+        List<ContainerChildComponent> body =
+                List.of(TextDisplay.of(Msg.of("fow.wizard.baseWarning").build(game)));
+        ActionRow confirm = ActionRow.of(
+                Buttons.red(BASE_CONFIRM, Msg.of("fow.wizard.switch.button"), Lang.of(game)),
+                Buttons.gray(FowSetupPanel.BACK, Msg.of("common.cancel.button"), Lang.of(game)));
         return PanelView.subView(body, List.of(confirm), true);
     }
 
@@ -126,7 +129,7 @@ final class FowSetupPanelBasics {
             case "te" -> {
                 game.setBaseGameMode(false);
                 FowSetupWizardService.applyThundersEdge(event, game);
-                FowSetupPanel.show(event, game, "Set game to use Thunder's Edge + New PoK components.");
+                FowSetupPanel.show(event, game, Msg.of("fow.wizard.thunderSet").build(game));
             }
             default -> {
                 game.setBaseGameMode(false);
@@ -139,20 +142,22 @@ final class FowSetupPanelBasics {
     @ButtonHandler(BASE_CONFIRM)
     static void confirmBaseGame(ButtonInteractionEvent event, Game game) {
         game.setBaseGameMode(true);
-        FowSetupPanel.openSubView(event, game, null, "Game switched to base-game-only mode.");
+        FowSetupPanel.openSubView(
+                event, game, null, Msg.of("fow.wizard.switched").build(game));
     }
 
     @ButtonHandler(SCENARIO_MODAL)
     static void openScenarioModal(ButtonInteractionEvent event, Game game) {
         String note = FowSetupWizardService.loadState(game).getScenarioNote();
         TextInput.Builder input = TextInput.create("scenarioNote", TextInputStyle.PARAGRAPH)
-                .setPlaceholder("House rules or scenario for this game")
+                .setPlaceholder(Msg.of("fow.wizard.scenario.placeholder").build(game))
                 .setRequired(false);
         if (StringUtils.isNotBlank(note)) {
             input.setValue(StringUtils.left(note, TextInput.MAX_VALUE_LENGTH));
         }
-        Modal modal = Modal.create(SCENARIO_RESOLVE, "Scenario Note")
-                .addComponents(Label.of("Scenario / House Rules", input.build()))
+        Modal modal = Modal.create(
+                        SCENARIO_RESOLVE, Msg.of("fow.wizard.note.modalTitle").build(game))
+                .addComponents(Label.of(Msg.of("fow.wizard.note.modalLabel").build(game), input.build()))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -162,7 +167,7 @@ final class FowSetupPanelBasics {
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
         state.setScenarioNote(PanelForms.value(event, "scenarioNote"));
         FowSetupWizardService.saveState(game, state);
-        FowSetupPanel.show(event, game, "Scenario note saved.");
+        FowSetupPanel.show(event, game, Msg.of("fow.wizard.saved").build(game));
     }
 
     static PanelView mapLoad(Game game) {
@@ -170,50 +175,53 @@ final class FowSetupPanelBasics {
         long homeSystems =
                 game.getTileMap().values().stream().filter(Tile::isHomeSystem).count();
         List<ContainerChildComponent> body = List.of(TextDisplay.of((tiles == 0
-                        ? "**No map yet.**"
-                        : "**Map:** " + tiles + " tiles, " + homeSystems + " home-system tiles.")
-                + "\n⚠ Both imports **replace the entire map**, including home systems that placed players. Load the map"
-                + " before you place anyone; players placed earlier need a new position.\n"
-                + "-# The info thread lists the map-editing commands for tokens, lore and border anomalies."));
+                        ? Msg.of("fow.wizard.noMap").build(game)
+                        : Msg.of("fow.wizard.tiles")
+                                .with("tiles", tiles)
+                                .with("home", homeSystems)
+                                .build(game))
+                + Msg.of("fow.wizard.replace").build(game)));
         List<Button> buttons = List.of(
-                Buttons.blue(MAP_JSON_MODAL, "Import JSON (URL or file)"),
-                Buttons.blue(MAP_STRING_MODAL, "Import map string"),
-                Buttons.green(MAP_BUILDER, "Interactive builder"),
+                Buttons.blue(MAP_JSON_MODAL, Msg.of("fow.wizard.upload.button"), Lang.of(game)),
+                Buttons.blue(MAP_STRING_MODAL, Msg.of("fow.wizard.importString.button"), Lang.of(game)),
+                Buttons.green(MAP_BUILDER, Msg.of("fow.wizard.editor.button"), Lang.of(game)),
                 Buttons.gray(MAP_DEV_TILES, "Dev: test tiles"));
         return PanelView.of(body, List.of(ActionRow.of(buttons)));
     }
 
-    static Modal mapJsonModal() {
+    static Modal mapJsonModal(Game game) {
         return PanelForms.urlOrFileModal(
+                game,
                 MAP_JSON_RESOLVE,
-                "Import Map from JSON",
-                "This **replaces the entire map**. Paste the URL of an exported map or upload the `.json` file,"
-                        + " e.g. from https://stabar-ti.github.io/hex-Custom-async-ti-hyperlink/",
+                Msg.of("fow.wizard.upload.modalTitle").build(game),
+                Msg.of("fow.wizard.jsonHelp").build(game),
                 "https://your.url/fow123_map.json");
     }
 
     @ButtonHandler(MAP_JSON_MODAL)
-    static void openMapJsonModal(ButtonInteractionEvent event) {
-        event.replyModal(mapJsonModal()).queue(Consumers.nop(), BotLogger::catchRestError);
+    static void openMapJsonModal(ButtonInteractionEvent event, Game game) {
+        event.replyModal(mapJsonModal(game)).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ModalHandler(MAP_JSON_RESOLVE)
     static void resolveMapJsonModal(ModalInteractionEvent event, Game game) {
         String source = PanelForms.urlOrFile(event);
         if (source.isEmpty()) {
-            FowSetupPanel.show(event, game, "Give a URL or upload a file. Nothing was imported.");
+            FowSetupPanel.show(event, game, Msg.of("fow.wizard.uploadMissing").build(game));
             return;
         }
         String json = URLReaderHelper.readFromURL(source, event.getMessageChannel());
         if (json == null) {
-            FowSetupPanel.show(event, game, "Could not read the map JSON. Nothing was imported.");
+            FowSetupPanel.show(event, game, Msg.of("fow.wizard.readError").build(game));
             return;
         }
         boolean imported = MapJsonIOService.importMapFromJson(game, json, event.getMessageChannel());
         FowSetupPanel.show(
                 event,
                 game,
-                imported ? "Map imported." : "The map import failed. The error is posted in this channel.");
+                imported
+                        ? Msg.of("fow.wizard.success").build(game)
+                        : Msg.of("fow.wizard.failed").build(game));
     }
 
     @ButtonHandler(MAP_STRING_MODAL)
@@ -226,7 +234,7 @@ final class FowSetupPanelBasics {
     static void resolveMapStringModal(ModalInteractionEvent event, Game game) {
         String mapString = PanelForms.value(event, "mapString");
         if (mapString.isEmpty()) {
-            FowSetupPanel.show(event, game, "The map string was empty. Nothing was imported.");
+            FowSetupPanel.show(event, game, Msg.of("fow.wizard.emptyString").build(game));
             return;
         }
         boolean imported = AddTileListService.addTileListToMap(game, mapString, event);
@@ -234,14 +242,14 @@ final class FowSetupPanelBasics {
                 event,
                 game,
                 imported
-                        ? "Map string imported."
-                        : "The map string import failed. The error is posted in this channel.");
+                        ? Msg.of("fow.wizard.importedString").build(game)
+                        : Msg.of("fow.wizard.stringError").build(game));
     }
 
     @ButtonHandler(MAP_BUILDER)
     static void openMapBuilder(ButtonInteractionEvent event, Game game) {
         JimboHandlers.sendMainMenu(event.getMessageChannel(), game);
-        FowSetupPanel.show(event, game, "Interactive builder posted below.");
+        FowSetupPanel.show(event, game, Msg.of("fow.wizard.posted").build(game));
     }
 
     @ButtonHandler(MAP_DEV_TILES)
@@ -255,19 +263,19 @@ final class FowSetupPanelBasics {
     static PanelView start(Game game, FowSetupWizardState state) {
         Checklist checklist = checklist(game, state);
         if (START_SUBVIEW.equals(state.getSubView())) {
-            List<ContainerChildComponent> body = List.of(TextDisplay.of(checklist.text()
-                    + "\n**Start the game?** This moves it into the strategy phase, the same as `/game start_phase`."
-                    + " Players can act right away."));
-            ActionRow confirm =
-                    ComponentPanel.confirmRow(Buttons.green(START_CONFIRM, "Start the game"), FowSetupPanel.BACK);
+            List<ContainerChildComponent> body = List.of(TextDisplay.of(
+                    checklist.text() + Msg.of("fow.wizard.confirm").build(game)));
+            ActionRow confirm = ActionRow.of(
+                    Buttons.green(START_CONFIRM, Msg.of("fow.wizard.begin.button"), Lang.of(game)),
+                    Buttons.gray(FowSetupPanel.BACK, Msg.of("common.cancel.button"), Lang.of(game)));
             return PanelView.subView(body, List.of(confirm), checklist.warning());
         }
-        List<ContainerChildComponent> body = List.of(TextDisplay.of(checklist.text()
-                + "\n-# Dealing gives every real player 2 secret objectives. It only works while nobody has any"
-                + " yet; give a player who is missing them some with `/so draw`."));
-        Button deal = Buttons.green(DEAL_SO, "Deal 2 secret objectives to all");
-        List<Button> buttons =
-                List.of(anyoneHasSecrets(game) ? deal.asDisabled() : deal, Buttons.green(START, "Start game"));
+        List<ContainerChildComponent> body = List.of(
+                TextDisplay.of(checklist.text() + Msg.of("fow.wizard.dealInfo").build(game)));
+        Button deal = Buttons.green(DEAL_SO, Msg.of("fow.wizard.secrets.button"), Lang.of(game));
+        List<Button> buttons = List.of(
+                anyoneHasSecrets(game) ? deal.asDisabled() : deal,
+                Buttons.green(START, Msg.of("fow.wizard.play.button"), Lang.of(game)));
         return PanelView.of(body, List.of(ActionRow.of(buttons)), checklist.warning());
     }
 
@@ -288,20 +296,42 @@ final class FowSetupPanelBasics {
         boolean neutralHasColor = neutral != null && StringUtils.isNotBlank(neutral.getColor());
         boolean allPlaced = !candidates.isEmpty() && placed == candidates.size();
 
-        String text = "### Ready to start?\n"
-                + check(tiles > 0, tiles > 0 ? "Map loaded (" + tiles + " tiles)" : "No map loaded") + "\n"
-                + check(allPlaced, placed + "/" + candidates.size() + " players placed with faction and colour")
+        String text = Msg.of("fow.wizard.ready").build(game)
+                + check(
+                        tiles > 0,
+                        tiles > 0
+                                ? Msg.of("fow.wizard.loaded")
+                                        .with("tiles", tiles)
+                                        .build(game)
+                                : Msg.of("fow.wizard.absent").build(game))
                 + "\n"
-                + check(speaker != null, speaker == null ? "No speaker set" : "Speaker: " + speaker.getUserName())
+                + check(
+                        allPlaced,
+                        Msg.of("fow.wizard.placed")
+                                .with("count", placed)
+                                .with("total", candidates.size())
+                                .build(game))
+                + "\n"
+                + check(
+                        speaker != null,
+                        speaker == null
+                                ? Msg.of("fow.wizard.speaker").build(game)
+                                : Msg.of("fow.wizard.selected")
+                                        .with("name", speaker.getUserName())
+                                        .build(game))
                 + "\n"
                 + (neutralHasColor
-                        ? "✅ Neutral player: " + neutral.getColor()
-                        : "▫️ Neutral player: optional, no colour")
+                        ? Msg.of("fow.wizard.neutralColor")
+                                .with("color", neutral.getColor())
+                                .build(game)
+                        : Msg.of("fow.wizard.optional").build(game))
                 + "\n"
                 + check(
                         withSecrets > 0 && withSecrets == game.getRealPlayers().size(),
-                        "Secret objectives dealt to " + withSecrets + "/"
-                                + game.getRealPlayers().size() + " players")
+                        Msg.of("fow.wizard.secretCount")
+                                .with("count", withSecrets)
+                                .with("total", game.getRealPlayers().size())
+                                .build(game))
                 + "\n";
         boolean warning = tiles == 0 || !allPlaced || speaker == null;
         return new Checklist(text, warning);
@@ -323,15 +353,11 @@ final class FowSetupPanelBasics {
     @ButtonHandler(DEAL_SO)
     static void dealSecrets(ButtonInteractionEvent event, Game game) {
         if (anyoneHasSecrets(game)) {
-            FowSetupPanel.show(
-                    event,
-                    game,
-                    "Secret objectives were already dealt, so nothing was dealt again. Use `/so draw` for a"
-                            + " player who is missing them.");
+            FowSetupPanel.show(event, game, Msg.of("fow.wizard.alreadyDealt").build(game));
             return;
         }
         DrawSecretService.dealSOToAll(event, 2, game);
-        FowSetupPanel.show(event, game, "Dealt 2 secret objectives to every player.");
+        FowSetupPanel.show(event, game, Msg.of("fow.wizard.dealt").build(game));
     }
 
     @ButtonHandler(START)
@@ -346,14 +372,12 @@ final class FowSetupPanelBasics {
         state.setStep(FowSetupStep.DONE);
         state.setSubView(null);
         FowSetupWizardService.saveState(game, state);
-        FowSetupPanel.show(event, game, "Game started.");
+        FowSetupPanel.show(event, game, Msg.of("fow.wizard.started").build(game));
     }
 
-    static PanelView done() {
-        List<ContainerChildComponent> body = List.of(
-                TextDisplay.of("Setup is complete. Use the step list to revisit anything; the wizard does not lock.\n"
-                        + "**Close Wizard** removes this panel, archives its info threads and makes the next"
-                        + " `/fow setup` start at step 1. Your answers (factions, map, rolls, options) stay as set."));
+    static PanelView done(Game game) {
+        List<ContainerChildComponent> body =
+                List.of(TextDisplay.of(Msg.of("fow.wizard.final").build(game)));
         return PanelView.of(body, List.of());
     }
 }

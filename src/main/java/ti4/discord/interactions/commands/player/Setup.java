@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.draft.PlayerSetupService;
@@ -45,8 +46,9 @@ class Setup extends GameStateSubcommand {
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Faction `" + faction
-                            + "` is not valid. Most likely, discord auto-complete failed you. Try again, it normally doesnt fail twice in a row. ");
+                    Msg.of("common.setup.factionNotValidMostLikely")
+                            .with("faction", String.valueOf(faction))
+                            .build(game));
             return;
         }
 
@@ -56,7 +58,11 @@ class Setup extends GameStateSubcommand {
         String color = eventColor == null ? null : AliasHandler.resolveColor(eventColor.toLowerCase());
         if (color != null && !Mapper.isValidColor(color)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Color `" + color + "` is not valid. Options are: " + Mapper.getColors());
+                    event,
+                    Msg.of("common.setup.colorNotValidOptions")
+                            .with("color", String.valueOf(color))
+                            .with("colors", String.valueOf(Mapper.getColors()))
+                            .build(game));
             return;
         }
 

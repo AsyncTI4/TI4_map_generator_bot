@@ -10,6 +10,8 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -38,7 +40,10 @@ class WinningPathsStatisticsService {
                         .append(entry.getKey())
                         .append('\n'));
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Winning Paths", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("common.listWinningPaths.winningPaths"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void getWinningPath(Game game, Map<String, Integer> winningPathCount) {

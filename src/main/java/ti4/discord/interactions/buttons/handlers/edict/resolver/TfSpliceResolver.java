@@ -8,6 +8,8 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.TechEmojis;
@@ -20,9 +22,18 @@ public class TfSpliceResolver implements EdictResolver {
     private static List<Button> buttons(Player player) {
         String id = player.factionButtonChecker() + "startSplice_";
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(id + "7_all", "Initiate Ability Splice", MiscEmojis.tf_ability));
-        buttons.add(Buttons.gray(id + "2_all", "Initiate Genome Splice", MiscEmojis.tf_genome));
-        buttons.add(Buttons.blue(id + "6_all", "Initiate Unit Upgrade Splice", TechEmojis.UnitUpgradeTech));
+        buttons.add(Buttons.green(
+                id + "7_all",
+                Msg.of("agenda.edict.abilities.button"),
+                Lang.of(player.getGame()),
+                MiscEmojis.tf_ability));
+        buttons.add(Buttons.gray(
+                id + "2_all", Msg.of("agenda.edict.genomes.button"), Lang.of(player.getGame()), MiscEmojis.tf_genome));
+        buttons.add(Buttons.blue(
+                id + "6_all",
+                Msg.of("agenda.edict.upgrades.button"),
+                Lang.of(player.getGame()),
+                TechEmojis.UnitUpgradeTech));
         return buttons;
     }
 

@@ -36,6 +36,7 @@ import ti4.discord.utility.DiscordThreadUtility;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.TransactionHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.service.game.MegagameUndoService;
@@ -88,10 +89,10 @@ public class MegagameTradeOverviewService {
                     channel -> threadOrNull(channel, p1ThreadName)
                             .thenCompose(p1Thread -> threadOrNull(channel, p2ThreadName)
                                     .thenCompose(p2Thread -> channel.sendMessageEmbeds(withHeader(
-                                                    sectionHeader, linkedToThreads(trade, p1Thread, p2Thread)))
+                                                    sectionHeader, linkedToThreads(game, trade, p1Thread, p2Thread)))
                                             .submit()
                                             .thenAccept(posted -> {
-                                                MessageEmbed backLink = linkedToOverview(trade, posted);
+                                                MessageEmbed backLink = linkedToOverview(game, trade, posted);
                                                 sendIfPresent(p1Thread, withHeader(p1Header, backLink));
                                                 sendIfPresent(p2Thread, withHeader(p2Header, backLink));
                                             }))));
@@ -155,13 +156,32 @@ public class MegagameTradeOverviewService {
         return StringUtils.abbreviate(joined, MessageEmbed.VALUE_MAX_LENGTH);
     }
 
+    private static String roundAndPhase(Game game, String label) {
+        String phase = switch (label) {
+            case "Action Phase" -> Msg.of("common.tradeOverview.action").build(game);
+            case "Agenda Phase" -> Msg.of("common.tradeOverview.agenda").build(game);
+            case "Strategy Phase" -> Msg.of("common.tradeOverview.strategy").build(game);
+            case "Status Phase" -> Msg.of("common.tradeOverview.status").build(game);
+            case "Setup" -> Msg.of("common.tradeOverview.setup").build(game);
+            case "Unknown Phase" -> Msg.of("common.tradeOverview.unknown").build(game);
+            default ->
+                Msg.of("common.tradeOverview.other")
+                        .with("phase", StringUtils.removeEnd(label, " Phase"))
+                        .build(game);
+        };
+        return Msg.of("common.tradeOverview.header")
+                .with("round", game.getRound())
+                .with("phase", phase)
+                .build(game);
+    }
+
     private static MessageEmbed sectionHeaderIfNew(Game game) {
         String label = phaseLabel(game.getPhaseOfGame());
         String key = sectionKey(game.getRound(), label);
         if (key.equals(game.getStoredValue(SECTION_KEY))) return null;
         game.setStoredValue(SECTION_KEY, key);
         return new EmbedBuilder()
-                .setTitle("Round " + game.getRound() + " · " + label)
+                .setTitle(roundAndPhase(game, label))
                 .setColor(phaseColour(label))
                 .build();
     }
@@ -172,7 +192,9 @@ public class MegagameTradeOverviewService {
         if (round.equals(game.getStoredValue(key))) return null;
         game.setStoredValue(key, round);
         return new EmbedBuilder()
-                .setTitle("Round " + round)
+                .setTitle(Msg.of("common.tradeOverview.round")
+                        .with("round", round)
+                        .build(game))
                 .setColor(phaseColour(""))
                 .build();
     }
@@ -182,16 +204,27 @@ public class MegagameTradeOverviewService {
         List<String> items = p1.getTransactionItemsWithPlayer(p2);
         return new EmbedBuilder()
                 .setDescription(labelWithEmoji(p1) + TRADE_ARROWS + labelWithEmoji(p2))
-                .addField(shortName(p1) + " gives", contribution(game, items, p1), true)
-                .addField(shortName(p2) + " gives", contribution(game, items, p2), true)
+                .addField(
+                        Msg.of("common.tradeOverview.gives")
+                                .with("player", shortName(p1))
+                                .build(game),
+                        contribution(game, items, p1),
+                        true)
+                .addField(
+                        Msg.of("common.tradeOverview.gives")
+                                .with("player", shortName(p2))
+                                .build(game),
+                        contribution(game, items, p2),
+                        true)
                 .setColor(phaseColour(label))
-                .setFooter("Round " + game.getRound() + " · " + label)
+                .setFooter(roundAndPhase(game, label))
                 .setTimestamp(Instant.now())
                 .build();
     }
 
     private static String contribution(Game game, List<String> items, Player sender) {
-        return fieldValue(TransactionHelper.describePublicContribution(game, items, sender));
+        List<String> lines = TransactionHelper.describePublicContribution(game, items, sender);
+        return lines.isEmpty() ? Msg.of("common.tradeOverview.empty").build(game) : fieldValue(lines);
     }
 
     private static String labelWithEmoji(Player player) {
@@ -329,7 +362,8 @@ public class MegagameTradeOverviewService {
                 : thread.getName().equals(message.getContentRaw());
     }
 
-    private static MessageEmbed linkedToThreads(MessageEmbed trade, ThreadChannel p1Thread, ThreadChannel p2Thread) {
+    private static MessageEmbed linkedToThreads(
+            Game game, MessageEmbed trade, ThreadChannel p1Thread, ThreadChannel p2Thread) {
         String links = Stream.of(p1Thread, p2Thread)
                 .filter(Objects::nonNull)
                 .map(ThreadChannel::getAsMention)
@@ -337,13 +371,18 @@ public class MegagameTradeOverviewService {
         return links.isEmpty()
                 ? trade
                 : new EmbedBuilder(trade)
-                        .addField("Faction threads", links, false)
+                        .addField(Msg.of("common.tradeOverview.threads").build(game), links, false)
                         .build();
     }
 
-    private static MessageEmbed linkedToOverview(MessageEmbed trade, Message posted) {
+    private static MessageEmbed linkedToOverview(Game game, MessageEmbed trade, Message posted) {
         return new EmbedBuilder(trade)
-                .addField("Overview", "[Jump to this trade](" + posted.getJumpUrl() + ")", false)
+                .addField(
+                        Msg.of("common.tradeOverview.overview").build(game),
+                        Msg.of("common.tradeOverview.jump")
+                                .with("url", posted.getJumpUrl())
+                                .build(game),
+                        false)
                 .build();
     }
 
@@ -371,7 +410,7 @@ public class MegagameTradeOverviewService {
             action = action.addRolePermissionOverride(gameRole.getIdLong(), PLAYER_ALLOW, PLAYER_DENY);
         }
         return action.submit()
-                .thenCompose(channel -> sendIntro(channel, gameRole)
+                .thenCompose(channel -> sendIntro(game, channel, gameRole)
                         .thenCompose(intro -> initialPanel == null
                                 ? CompletableFuture.completedFuture(null)
                                 : postPanelUnder(game, channel, intro, initialPanel))
@@ -402,13 +441,12 @@ public class MegagameTradeOverviewService {
         return action;
     }
 
-    private static CompletableFuture<Message> sendIntro(TextChannel channel, Role gameRole) {
+    private static CompletableFuture<Message> sendIntro(Game game, TextChannel channel, Role gameRole) {
         MessageEmbed intro = new EmbedBuilder()
-                .setTitle("Trade overview")
-                .setDescription("Every ratified trade appears here, split by round and phase.\n"
-                        + "Each faction has its own thread with its trades, split by round.\n"
-                        + "The **" + PANEL_THREAD + "** thread under this message shows each faction's public"
-                        + " supply, neighbours and debt, kept up to date.")
+                .setTitle(Msg.of("common.tradeOverview.overviewTitle").build(game))
+                .setDescription(Msg.of("common.tradeOverview.intro")
+                        .with("thread", PANEL_THREAD)
+                        .build(game))
                 .setColor(phaseColour(""))
                 .build();
         return gameRole == null

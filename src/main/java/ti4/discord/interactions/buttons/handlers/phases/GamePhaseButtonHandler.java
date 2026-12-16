@@ -18,6 +18,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.PlayerPreferenceHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.StatusCleanupService;
@@ -36,10 +37,10 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("componentAction")
     public static void componentAction(ButtonInteractionEvent event, Player player, Game game) {
-        String message = "Please choose what kind of component action you wish to do.";
+        String message = Msg.of("status.phaseControl.action").build(game);
         if (IsPlayerElectedService.isPlayerElected(game, player, "censure")
                 || IsPlayerElectedService.isPlayerElected(game, player, "absol_censure")) {
-            message += "\n-# You have been _Political Censure_'d, and thus cannot play action cards.";
+            message += Msg.of("status.phaseControl.censure").build(game);
         }
         List<Button> systemButtons = ComponentActionHelper.getAllPossibleCompButtons(game, player, event);
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, systemButtons);
@@ -91,7 +92,13 @@ class GamePhaseButtonHandler {
         StatusCleanupService.runStatusCleanup(game);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         ReactionService.addReaction(
-                event, game, player, false, true, "Running Status Cleanup. ", "Status Cleanup Run!");
+                event,
+                game,
+                player,
+                false,
+                true,
+                Msg.of("status.phaseControl.cleanup").build(game) + " ",
+                Msg.of("status.phaseControl.cleaned").build(game));
     }
 
     @ButtonHandler("startOfGameObjReveal")
@@ -99,7 +106,7 @@ class GamePhaseButtonHandler {
         if (game.isSecretsOnlyMode() && SecretsOnlyService.anyPlayerHasPendingOffer(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Please ensure everyone has chosen their starting secret objectives before hitting this button.");
+                    Msg.of("status.phaseControl.starting").build(game));
             return;
         }
         for (Player p : game.getRealPlayers()) {
@@ -109,7 +116,7 @@ class GamePhaseButtonHandler {
                     && (!game.isErwansGambitMode() || !"mentak".equalsIgnoreCase(p.getFaction()))) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Please ensure everyone has discarded secret objectives before hitting this button. ");
+                        Msg.of("status.phaseControl.discarded").build(game) + " ");
                 return;
             }
         }
@@ -120,7 +127,8 @@ class GamePhaseButtonHandler {
         }
         if (speaker == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Please assign speaker before hitting this button.");
+                    event.getMessageChannel(),
+                    Msg.of("status.phaseControl.speaker").build(game));
             ButtonHelper.offerSpeakerButtons(game);
             return;
         }
@@ -130,18 +138,19 @@ class GamePhaseButtonHandler {
             if (PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Failed to fill the Priority Track with the default seating order. Use `/homebrew omegaphase assign_player_priority` to fill the track before proceeding.");
+                        Msg.of("status.phaseControl.failed").build(game));
                 PriorityTrackHelper.PrintPriorityTrack(game);
                 return;
             }
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Set up the Priority Track in the default seating order.");
+                    event.getMessageChannel(),
+                    Msg.of("status.phaseControl.filled").build(game));
             PriorityTrackHelper.PrintPriorityTrack(game);
         }
         if (!game.getStoredValue("revealedFlop" + game.getRound()).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    "The bot thinks that public objectives were already revealed. Try doing `/status reveal` if this was a mistake.");
+                    Msg.of("status.phaseControl.revealed").build(game));
             return;
         } else {
             game.setStoredValue("revealedFlop" + game.getRound(), "Yes");
@@ -149,7 +158,8 @@ class GamePhaseButtonHandler {
 
         if (game.isSecretsOnlyMode()) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "No public objectives are revealed in a Secrets Only game.");
+                    game.getMainGameChannel(),
+                    Msg.of("status.phaseControl.secret").build(game));
         } else if (game.isCivilizedSocietyMode()) {
             RevealPublicObjectiveService.revealAllObjectives(game);
         } else {
@@ -184,17 +194,18 @@ class GamePhaseButtonHandler {
     @ButtonHandler("temporaryPingDisable")
     public static void temporaryPingDisable(ButtonInteractionEvent event, Game game) {
         game.setTemporaryPingDisable(true);
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Disabled autopings for this turn.");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(), Msg.of("status.phaseControl.pings").build(game));
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("non_sc_draw_so")
     public static void nonSCDrawSO(ButtonInteractionEvent event, Player player, Game game) {
-        String message = "drew a secret objective.";
+        String message = Msg.of("status.phaseControl.draw").build(game);
         game.drawSecretObjective(player.getUserID());
         if (player.hasAbility("plausible_deniability")) {
             game.drawSecretObjective(player.getUserID());
-            message += ". Drew a second secret objective due to **Plausible Deniability**.";
+            message += " " + Msg.of("status.phaseControl.second").build(game);
         }
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -208,7 +219,7 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("genericReact")
     public static void genericReact(ButtonInteractionEvent event, Game game, Player player) {
-        String message = game.isFowMode() ? "Turned down window" : null;
+        String message = game.isFowMode() ? Msg.of("status.phaseControl.pass").build(game) : null;
         ReactionService.addReaction(event, game, player, message);
     }
 }

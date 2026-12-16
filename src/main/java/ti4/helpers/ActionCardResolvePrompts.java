@@ -104,7 +104,7 @@ public final class ActionCardResolvePrompts {
     }
 
     public String text(Msg msg) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private String declareSentence(Target target) {

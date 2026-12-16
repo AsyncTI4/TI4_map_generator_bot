@@ -27,6 +27,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -201,7 +202,8 @@ public class LostLegciesExploreHandler {
 
         if (player.getTg() < 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You do not have enough trade goods to spend.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.lostLegciesExplore.doNotEnoughTradeGoods").build(game));
             return;
         }
 
@@ -620,12 +622,15 @@ public class LostLegciesExploreHandler {
         String tilePos = payload[1];
         Tile tile = game.getTileByPosition(tilePos);
         if (asyncId == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that ship.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.shipMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that system.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.systemMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -643,7 +648,8 @@ public class LostLegciesExploreHandler {
                     adjacentTile.getRepresentationForButtons(game, player)));
         }
         if (destinations.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There are no eligible adjacent systems.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.adjacent").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -666,7 +672,10 @@ public class LostLegciesExploreHandler {
         String payload = buttonID.replace(DISPLACE, "");
         String[] parts = payload.split("\\|", 3);
         if (parts.length != 3) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve that movement selection.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("explore.lostLegciesExplore.couldNotResolveMovementSelection")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -680,18 +689,22 @@ public class LostLegciesExploreHandler {
         Tile destTile = game.getTileByPosition(destPos);
         if (origTile == null || destTile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find original or destination tile.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.lostLegciesExplore.couldNotFindOriginalOr").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (unit == null || unitKey == null || origTile.getSpaceUnitHolder().getUnitCount(unitKey) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that ship.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.shipMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!Adjacency.of(game, player).forMovement().from(origPos).contains(destPos)
                 || FoWHelper.otherPlayersHaveShipsInSystem(player, destTile, game)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That system is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.systemIneligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -6,6 +6,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.HyperlaneStyle;
 import ti4.settings.users.RefreshMapStyle;
@@ -132,7 +134,10 @@ class SetPreferredSettings extends Subcommand {
         if (sabo != null) {
             userSettings.setAutoNoSaboInterval(sabo);
         }
-        MessageHelper.sendMessageToEventChannel(event, "Successfully set user settings");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("common.setPreferredSettings.successfullySetUserSettings")
+                        .build(Lang.of(event, null)));
         UserSettingsManager.save(userSettings);
     }
 }

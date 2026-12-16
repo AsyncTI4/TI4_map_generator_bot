@@ -92,6 +92,7 @@ Times marked ET are `America/New_York`.
 | [`LogCacheStatsCron`](LogCacheStatsCron.java) | 1 h | 4 h | Log cache statistics. |
 | [`LogButtonRuntimeStatisticsCron`](LogButtonRuntimeStatisticsCron.java) | 1 h | 4 h | Log button processing statistics. |
 | [`KeepThreadsAliveCron`](KeepThreadsAliveCron.java) | 10 min | 6 h | Refresh threads registered with `KeepThreadAliveService` so Discord doesn't archive them. |
+| [`EnglishLeakReportCron`](EnglishLeakReportCron.java) | 6 h | 6 h | Log how much English text reached Russian games and which code sent it, then restart the count. |
 
 ### Daily
 

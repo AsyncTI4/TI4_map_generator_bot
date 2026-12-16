@@ -16,6 +16,7 @@ import ti4.helpers.settingsFramework.menus.NucleusSliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings.MapGenerationMode;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -232,15 +233,17 @@ public class SliceDraftable extends SinglePickDraftable {
             if (outcome.failureReason() != null) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "We couldn't generate an acceptable map+slices. You can adjust and try again. The most common problem with the maps was: "
-                                + outcome.failureReason());
+                        Msg.of("setup.sliceDraftable.weCouldnTGenerateAcceptable")
+                                .with("outcome", String.valueOf(outcome.failureReason()))
+                                .build(game));
                 BotLogger.info(new LogOrigin(game), "Nucleus generation failed: " + outcome.failureReason());
                 return;
             }
             if (outcome.slices() == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "We couldn't generate an acceptable map+slices. You can adjust and try again.");
+                        Msg.of("setup.sliceDraftable.weCouldnTGenerateAcceptableMap")
+                                .build(game));
                 BotLogger.error(new LogOrigin(game), "Nucleus generation failed without giving a reason.");
                 return;
             }
@@ -310,7 +313,8 @@ public class SliceDraftable extends SinglePickDraftable {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Could not generate slices with the current settings. Try adjusting the settings and generating again.");
+                        Msg.of("setup.sliceDraftable.couldNotGenerateSlicesCurrent")
+                                .build(game));
             }
         });
 

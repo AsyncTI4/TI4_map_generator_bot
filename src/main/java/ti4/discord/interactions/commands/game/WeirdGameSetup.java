@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.Mapper;
@@ -112,7 +113,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (tfMode != null) {
             game.setTwilightsFallMode(tfMode);
             if (game.isTwilightsFallMode()) {
-                String msg = "Use the buttons to enable or disable various homebrew options:";
+                String msg = Msg.of("common.action.weirdGameSetup.options").build(game);
                 List<ContainerChildComponent> sections = TEOptionService.getTFHomebrewInfo(game);
                 // This used to always post to the public main channel, leaking TF homebrew setup chatter in
                 // FoW games (this command has no FoW-specific gating, so it's reachable on any game). Same
@@ -129,7 +130,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (!setGameMode(event, game)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Something went wrong and the game modes could not be set, please see error above.");
+                    Msg.of("setup.weirdGameSetup.somethingWentWrongAndGame").build(game));
         }
 
         Boolean betaTestMode = event.getOption(Constants.BETA_TEST_MODE, null, OptionMapping::getAsBoolean);
@@ -188,17 +189,16 @@ public class WeirdGameSetup extends GameStateSubcommand {
                 }
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Added Monuments+ cards and strategy cards"
-                                + (game.isFrankenGame()
-                                        ? ". Faction monuments are not added in Franken games."
-                                        : ", and added each player's faction monument."));
+                        Msg.of("setup.weirdGameSetup.addedMonumentsCardsAndStrategy")
+                                .with("franken", game.isFrankenGame() ? "yes" : "no")
+                                .build(game));
             }
         }
 
         Boolean secretsOnlyMode = event.getOption(Constants.SECRETS_ONLY_MODE, null, OptionMapping::getAsBoolean);
         if (Boolean.TRUE.equals(secretsOnlyMode) && !game.isFowMode()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Secrets Only can only be used in Fog of War games. It was not enabled.");
+                    event, Msg.of("setup.weirdGameSetup.secretsOnlyCanOnlyBe").build(game));
         } else if (secretsOnlyMode != null) {
             SecretsOnlyService.setActive(event, game, secretsOnlyMode);
         }
@@ -206,7 +206,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
         Boolean tacticalFogMode = event.getOption(Constants.TACTICAL_FOG_MODE, null, OptionMapping::getAsBoolean);
         if (Boolean.TRUE.equals(tacticalFogMode) && !game.isFowMode()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Tactical Fog can only be used in Fog of War games. It was not enabled.");
+                    event, Msg.of("setup.weirdGameSetup.tacticalFogCanOnlyBe").build(game));
         } else if (tacticalFogMode != null) {
             TacticalFogService.setActiveAndAnnounce(event, game, tacticalFogMode);
         }
@@ -223,15 +223,16 @@ public class WeirdGameSetup extends GameStateSubcommand {
             if (game.isCompetitiveTIGLGame()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "TIGL Games cannot be mixed with other game modes. Priority Track is unchanged.");
+                        Msg.of("setup.weirdGameSetup.tiglGamesCannotBeMixed").build(game));
             } else if (game.isOmegaPhaseMode() && priorityTrackMode != PriorityTrackMode.FULL) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Omega Phase requires the __full__ Priority Track. Priority Track is unchanged.");
+                        Msg.of("setup.weirdGameSetup.omegaPhaseRequiresFullPriority")
+                                .build(game));
             } else if ("strategy".equals(game.getPhaseOfGame())) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Cannot add or remove the Priority Track during the Strategy Phase. Either UNDO out of it or wait for after it. Priority Track is unchanged.");
+                        Msg.of("setup.weirdGameSetup.cannotAddOrRemovePriority").build(game));
             } else {
                 game.setPriorityTrackMode(priorityTrackMode);
             }
@@ -259,9 +260,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Fog of War is on, but this game has no GM room and no fog preset yet. For a full fog setup"
-                        + " (GM room, Standard preset, setup wizard) use `/fow create_fow_game_button` instead."
-                        + " To keep this game, you can still apply a preset here.",
+                Msg.of("setup.weirdGameSetup.fogWarButGameHas").build(game),
                 List.of(Buttons.blue("fowPresetPreview_" + FogPreset.STANDARD.getId(), "Preview Standard preset")));
     }
 
@@ -271,14 +270,15 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (enable && !game.getActionCards().contains("brilliance")) {
             game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_te"));
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The Thunder's Edge action card deck has been set.");
+                    event.getMessageChannel(),
+                    Msg.of("setup.weirdGameSetup.thunderSEdgeActionCard").build(game));
         }
         if (enable && !game.getAllRelics().contains("thesilverflame")) {
             game.addRelicToGame("quantumcore");
             game.addRelicToGame("thesilverflame");
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "_The Silver Flame_ and _The Quantumcore_ relics have been added back to the relic deck.");
+                    Msg.of("common.action.weirdGameSetup.returned").build(game));
         }
     }
 
@@ -328,14 +328,14 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (miltyModMode && !baseGameMode) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Milty Mod Mode can only be combined with No Expansion Mode. Please set the game to No Expansion Mode first.");
+                    Msg.of("setup.weirdGameSetup.miltyModModeCanOnly").build(game));
             return false;
         }
 
         if (baseGameMode && (absolMode || discordantStarsMode || blueReverieMode)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "No Expansion Mode is not supported with Discordant Stars, Blue Reverie, or Absol Mode");
+                    Msg.of("setup.weirdGameSetup.noExpansionModeNotSupported").build(game));
             return false;
         } else if (baseGameMode && miltyModMode) {
             if (!game.validateAndSetAgendaDeck(event, Mapper.getDeck("agendas_miltymod"))) return false;

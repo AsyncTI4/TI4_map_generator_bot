@@ -597,7 +597,7 @@ public class TheodisiMonumentsHandler {
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + ", produce 1 unit with _Salvage Workshop_ in "
                         + tile.getRepresentationForButtons(game, player) + ".\n> "
-                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game),
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

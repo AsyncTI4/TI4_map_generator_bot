@@ -34,8 +34,7 @@ class ArgRenderTest extends BaseTi4Test {
         Player player = player(game);
         Texts texts = texts();
 
-        assertThat(texts.render(Msg.of("fow.someone"), SupportedLanguage.EN, game))
-                .isEqualTo("someone");
+        assertThat(texts.build(Msg.of("fow.someone"), SupportedLanguage.EN)).isEqualTo("someone");
         assertThat(resolve(texts, Arg.player(player), game)).isEqualTo("someone");
         assertThat(resolve(texts, Arg.playerPing(player), game)).isEqualTo("someone");
         // Without an explicit game the player's own game decides.
@@ -186,10 +185,10 @@ class ArgRenderTest extends BaseTi4Test {
 
         try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS)) {
             mapper.when(Mapper::getLocalizedText).thenReturn(localized);
-            assertThat(texts.render(translated, SupportedLanguage.RU, null)).endsWith("Проверка карты");
-            assertThat(texts.render(translated, SupportedLanguage.EN, null))
+            assertThat(texts.build(translated, SupportedLanguage.RU)).endsWith("Проверка карты");
+            assertThat(texts.build(translated, SupportedLanguage.EN))
                     .endsWith(Mapper.getActionCard("sabo1extra1").getName());
-            assertThat(texts.render(missing, SupportedLanguage.RU, null))
+            assertThat(texts.build(missing, SupportedLanguage.RU))
                     .endsWith(Mapper.getActionCard("sabo2").getName());
         }
     }
@@ -205,9 +204,9 @@ class ArgRenderTest extends BaseTi4Test {
     void numberFormatsDecimalsForEnglish() {
         Texts texts = texts();
 
-        assertThat(texts.render(Msg.of("sample.decimal").with("d", Arg.number(1.5)), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.decimal").with("d", Arg.number(1.5)), SupportedLanguage.EN))
                 .isEqualTo("Value 1.5");
-        assertThat(texts.render(Msg.of("sample.count").with("n", Arg.count(1)), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.count").with("n", Arg.count(1)), SupportedLanguage.EN))
                 .isEqualTo("1 item");
     }
 
@@ -215,15 +214,15 @@ class ArgRenderTest extends BaseTi4Test {
     void rawAndPlainValuesPassThrough() {
         Texts texts = texts();
 
-        assertThat(texts.render(Msg.of("sample.braces").with("name", Arg.raw("**bold**")), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.braces").with("name", Arg.raw("**bold**")), SupportedLanguage.EN))
                 .isEqualTo("Literal {braces} around **bold**");
-        assertThat(texts.render(Msg.of("sample.braces").with("name", "plain"), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.braces").with("name", "plain"), SupportedLanguage.EN))
                 .isEqualTo("Literal {braces} around plain");
     }
 
     /** Renders a single value through a tiny pattern from the sample test bundle. */
     private static String resolve(Texts texts, Arg.Value value, Game game) {
-        String rendered = texts.render(Msg.of("sample.braces").with("name", value), SupportedLanguage.EN, game);
+        String rendered = texts.build(Msg.of("sample.braces").with("name", value), SupportedLanguage.EN);
         return rendered.substring("Literal {braces} around ".length());
     }
 

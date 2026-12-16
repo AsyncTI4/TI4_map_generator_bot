@@ -106,7 +106,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -247,12 +246,13 @@ public final class Helper {
 
     public static void giveMeBackMyAgendaButtons(Game game) {
         List<Button> proceedButtons = new ArrayList<>();
-        String msg = "These buttons can help with bugs/issues that occur during the Agenda Phase.";
-        proceedButtons.add(Buttons.red("proceedToVoting", "Skip Waiting"));
+        Msg msg = Msg.of("agenda.helpButtons.restored");
+        proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("common.game.skipWait.button"), Lang.of(game)));
         proceedButtons.add(Buttons.transaction(Lang.of(game)));
         proceedButtons.add(Buttons.ERASE_MY_VOTE);
         proceedButtons.add(Buttons.ERASE_MY_RIDERS);
-        MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, proceedButtons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                game.getMainGameChannel(), msg, Lang.of(game), game, proceedButtons);
     }
 
     public static void resolveQueueSavingFirst(Game game, String saveReason) {
@@ -361,10 +361,9 @@ public final class Helper {
         }
         SupportedLanguage lang = Lang.of(game);
         if (game.getRealPlayers().size() > 10) {
-            return Texts.getBean().render(Msg.of("status.summary.tooLarge"), lang, game);
+            return Msg.of("status.summary.tooLarge").build(lang);
         }
-        StringBuilder rep =
-                new StringBuilder(Texts.getBean().render(Msg.of("status.summary.header"), lang, game) + "\n");
+        StringBuilder rep = new StringBuilder(Msg.of("status.summary.header").build(lang) + "\n");
         var playersInScoringOrder = game.hasFullPriorityTrackMode()
                 ? PriorityTrackHelper.getPriorityTrack(game)
                 : game.getActionPhaseTurnOrder();
@@ -391,7 +390,7 @@ public final class Helper {
     }
 
     public static String getPlayerScoringStatus(Game game, Player player, SupportedLanguage lang) {
-        String queued = Texts.getBean().render(Msg.of("status.summary.queued"), lang, game);
+        String queued = Msg.of("status.summary.queued").build(lang);
         String poMessage = "";
         String soMessage = CardEmojis.SecretObjective + " ";
         String po = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "PO");
@@ -523,23 +522,23 @@ public final class Helper {
             } else {
                 if (game.getStoredValue(key3).contains(player.getFaction() + "*")
                         && game.getStoredValue(key2).length() > 2) {
-                    String message = player.getRepresentationUnfogged()
-                            + " is the one the game is currently waiting on before advancing to the next player, with regards to queued scoring.";
-                    if (game.isFowMode()) {
-                        message = "Waiting on someone else before proceeding with scoring.";
-                    }
-                    MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+                    Msg message = game.isFowMode()
+                            ? Msg.of("status.scoring.queuedWaitingOnSomeone")
+                            : queuedScoringWaitingOn(player);
+                    MessageHelper.sendMessageToCorrectChannel(player, message);
                     break;
                 }
                 if (game.getStoredValue(key3b).contains(player.getFaction() + "*")
                         && game.getStoredValue(key2).length() > 2) {
-                    String message = player.getRepresentationUnfogged()
-                            + " is the one the game is currently waiting on before advancing to the next player, with regards to queued scoring.";
-                    MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+                    MessageHelper.sendMessageToCorrectChannel(player, queuedScoringWaitingOn(player));
                     break;
                 }
             }
         }
+    }
+
+    private static Msg queuedScoringWaitingOn(Player player) {
+        return Msg.of("status.scoring.queuedWaitingOn").with("player", Arg.raw(player.getRepresentationUnfogged()));
     }
 
     public static Player getPlayerWithThisSC(Game game, int sc) {
@@ -1235,7 +1234,10 @@ public final class Helper {
     public static String buildSpentThingsMessageForVoting(Player player, Game game, boolean justVoteTotal) {
         List<String> spentThings = player.getSpentThingsThisWindow();
         Set<String> set = new HashSet<>(spentThings);
-        StringBuilder msg = new StringBuilder(player.getFactionEmoji() + " used the following: \n");
+        SupportedLanguage lang = Lang.of(game);
+        StringBuilder msg = new StringBuilder(build(
+                        Msg.of("agenda.spentVotes.header").with("player", Arg.raw(player.getFactionEmoji())), lang))
+                .append('\n');
         int votes = 0;
         int tg = player.getSpentTgsThisWindow();
         for (String thing : set) {
@@ -1272,32 +1274,21 @@ public final class Helper {
             msg.append("> ");
             switch (flavor) {
                 case "tg" -> {
-                    if (game.playerHasLeaderUnlockedOrAlliance(player, "hacancommander")) {
-                        msg.append("Spent ")
-                                .append(tg)
-                                .append(" trade good")
-                                .append(tg == 1 ? "" : "s")
-                                .append(" for ")
-                                .append(tg * 2)
-                                .append(" votes.\n");
-                    } else {
-                        msg.append("Spent ")
-                                .append(tg)
-                                .append(" trade good")
-                                .append(tg == 1 ? "" : "s")
-                                .append(" for ")
-                                .append(tg)
-                                .append(" votes.\n");
-                    }
+                    int tgVotes = game.playerHasLeaderUnlockedOrAlliance(player, "hacancommander") ? tg * 2 : tg;
+                    appendVoteLine(
+                            msg,
+                            Msg.of("agenda.spentVotes.tradeGoods")
+                                    .with("count", tg)
+                                    .with("votes", tgVotes),
+                            lang,
+                            game);
                 }
                 case "infantry" ->
-                    msg.append("Spent ")
-                            .append(player.getSpentInfantryThisWindow())
-                            .append(" infantry for ")
-                            .append(player.getSpentInfantryThisWindow())
-                            .append(" vote")
-                            .append(player.getSpentInfantryThisWindow() == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg,
+                            Msg.of("agenda.spentVotes.infantry").with("count", player.getSpentInfantryThisWindow()),
+                            lang,
+                            game);
                 case "xanships" ->
                     msg.append("Damaged ")
                             .append(count / 4)
@@ -1307,11 +1298,11 @@ public final class Helper {
                             .append(count)
                             .append(" votes via _Transformation Protocol_.\n");
                 case "planet" -> {
-                    msg.append(getPlanetRepresentation(secondHalf, game))
-                            .append(" for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s");
+                    msg.append(build(
+                            Msg.of("agenda.spentVotes.planet")
+                                    .with("planet", Arg.raw(getPlanetRepresentation(secondHalf, game)))
+                                    .with("count", count),
+                            lang));
                     int extra = TheodisiMonumentsHandler.cathedralExtraVotes(game, player, secondHalf, count);
                     if (extra > 0)
                         msg.append(" (including ").append(extra).append(" extra votes from _Cathedral of the Synod_)");
@@ -1342,17 +1333,9 @@ public final class Helper {
                             .append(count == 1 ? "" : "s")
                             .append(".\n");
                 case "zeal" ->
-                    msg.append("Used **Zeal** ability for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.zeal").with("count", count), lang, game);
                 case "predictive" ->
-                    msg.append("Used _Predictive Intelligence_ for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.predictive").with("count", count), lang, game);
                 case "specialVotes" ->
                     msg.append("Used Special Votes for ")
                             .append(count)
@@ -1393,13 +1376,14 @@ public final class Helper {
                             .append(".\n");
                 case "muaatMonument" ->
                     msg.append("Used _Glory Furnace_ for ").append(count).append(" votes.\n");
-                case "representative" -> msg.append("Got 1 vote for _Representative Government_.\n");
-                case "distinguished" -> msg.append("Used _Distinguished Councilor_ for 5 votes.\n");
+                case "representative" ->
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.representativeGovernment"), lang, game);
+                case "distinguished" ->
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.distinguishedCouncilor"), lang, game);
                 case "absolRexControlRepresentative" ->
                     msg.append(
                             "Got 1 vote for controlling Mecatol Rex while _Representative Government_ is in play.\n");
-                case "bloodPact" ->
-                    msg.append("Got 4 votes from voting the same way as another _Blood Pact_ member.\n");
+                case "bloodPact" -> appendVoteLine(msg, Msg.of("agenda.spentVotes.bloodPact"), lang, game);
             }
         }
         int atokeraVotes = AtokeraAgent.getVotes(player, game);
@@ -1431,36 +1415,29 @@ public final class Helper {
         String formattedOutcome = AgendaHelper.getAgendaOutcomeName(game, outcome, true);
         boolean isSecretOutcome = game.getCurrentAgendaInfo().contains("Secret")
                 && Mapper.getSecretObjectivesJustNames().containsKey(outcome);
+        String outcomeStyle;
         if (isSecretOutcome) {
-            msg.append("For a total of **")
-                    .append(votes)
-                    .append("** vote")
-                    .append(votes == 1 ? "" : "s")
-                    .append(" on the outcome \"_")
-                    .append(formattedOutcome)
-                    .append("_\".");
+            outcomeStyle = "secret";
         } else if (game.getCurrentAgendaInfo().contains("Elect Strategy Card")) {
-            msg.append("For a total of **")
-                    .append(votes)
-                    .append("** vote")
-                    .append(votes == 1 ? "" : "s")
-                    .append(" on the outcome \"**")
-                    .append(formattedOutcome)
-                    .append("**\".");
+            outcomeStyle = "strategyCard";
         } else {
-            msg.append("For a total of **")
-                    .append(votes)
-                    .append("** vote")
-                    .append(votes == 1 ? "" : "s")
-                    .append(" on the outcome \"")
-                    .append(formattedOutcome)
-                    .append("\".");
+            outcomeStyle = "plain";
         }
         if (justVoteTotal) {
             return "" + votes;
         }
+        msg.append(build(
+                Msg.of("agenda.spentVotes.total")
+                        .with("count", votes)
+                        .with("style", outcomeStyle)
+                        .with("outcome", Arg.raw(formattedOutcome)),
+                lang));
 
         return msg.toString();
+    }
+
+    private static void appendVoteLine(StringBuilder msg, Msg line, SupportedLanguage lang, Game game) {
+        msg.append(build(line, lang)).append('\n');
     }
 
     public static void refreshPlanetsOnTheRevote(Player player, Game game) {
@@ -1529,15 +1506,17 @@ public final class Helper {
             return prompt;
         }
         String header =
-                render(Msg.of("tactical.production.discountsAlreadyApplied"), Lang.forCorrectChannel(player), game)
-                        + "\n";
+                build(Msg.of("tactical.production.discountsAlreadyApplied"), Lang.forCorrectChannel(player)) + "\n";
         String withSpentThings = prompt + "\n" + buildSpentThingsMessage(player, game, resOrInfOrBoth, header);
         return withSpentThings.length() <= Message.MAX_CONTENT_LENGTH ? withSpentThings : prompt;
     }
 
     public static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth) {
-        return buildSpentThingsMessage(
-                player, game, resOrInfOrBoth, player.getRepresentationNoPing() + " exhausted the following: \n");
+        String header = build(
+                        Msg.of("common.payment.header").with("player", Arg.raw(player.getRepresentationNoPing())),
+                        Lang.of(game))
+                + "\n";
+        return buildSpentThingsMessage(player, game, resOrInfOrBoth, header);
     }
 
     private static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth, String header) {
@@ -1560,6 +1539,7 @@ public final class Helper {
                 ? planet -> getPlanetRepresentation(planet, game)
                 : planet -> getPlanetRepresentationPlusEmojiPlusInfluence(planet, game);
         List<String> spentThings = player.getSpentThingsThisWindow();
+        SupportedLanguage lang = Lang.of(game);
         StringBuilder msg = new StringBuilder(header);
         int res = 0;
         int inf = 0;
@@ -1581,13 +1561,23 @@ public final class Helper {
         List<String> planetsSpent = new ArrayList<>();
         for (String thing : spentThings) {
             boolean found = false;
+            if (thing.startsWith("beansResearchGrant_")) {
+                int amount = Integer.parseInt(thing.substring("beansResearchGrant_".length()));
+                msg.append("> Used _Research Grant_ for ").append(amount).append(" resources\n");
+                res += amount;
+                found = true;
+            }
             switch (thing) {
                 case "bepnmigo" -> {
                     msg.append("> Used _Extraction Science_ as a technology specialty\n");
                     found = true;
                 }
                 case "sarween" -> {
-                    msg.append("> Used _Sarween Tools_ " + TechEmojis.CyberneticTech + "\n");
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.sarweenTools").with("emoji", Arg.emoji(TechEmojis.CyberneticTech)),
+                            lang,
+                            game);
                     res += 1;
                     found = true;
                 }
@@ -1701,12 +1691,9 @@ public final class Helper {
                 msg.append("> ");
                 if (planet == null) {
                     if (thing.contains("comm")) {
-                        String comms = StringUtils.substringAfter(thing, "_");
-                        keleresAgent += Integer.parseInt(comms);
-                        msg.append("Xander Alexin Victori III, the Keleres agent, for ")
-                                .append(comms)
-                                .append(" commodit")
-                                .append("1".equals(comms) ? "y" : "ies")
+                        int comms = Integer.parseInt(StringUtils.substringAfter(thing, "_"));
+                        keleresAgent += comms;
+                        msg.append(build(Msg.of("common.payment.keleresAgent").with("count", comms), lang))
                                 .append('\n');
                     } else {
                         msg.append(thing).append('\n');
@@ -1825,9 +1812,11 @@ public final class Helper {
                     res += 1;
                 }
                 if (thing.contains("warmachine")) {
-                    msg.append("> Used _War Machine_ ")
-                            .append(CardEmojis.getACEmoji(game))
-                            .append('\n');
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.warMachine").with("emoji", Arg.emoji(CardEmojis.getACEmoji(game))),
+                            lang,
+                            game);
                     res += 1;
                     if (game.isWildWildGalaxyMode()) {
                         res += 4;
@@ -1853,11 +1842,13 @@ public final class Helper {
                     int wormholes =
                             thing.replace("ghostbt", "").isEmpty() ? 0 : Integer.parseInt(thing.replace("ghostbt", ""));
                     res += wormholes;
-                    msg.append("> Used _Particle Synthesis_ for a ")
-                            .append(wormholes)
-                            .append(" resource discount. ")
-                            .append(FactionEmojis.Ghost)
-                            .append('\n');
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.particleSynthesis")
+                                    .with("count", wormholes)
+                                    .with("emoji", Arg.emoji(FactionEmojis.Ghost)),
+                            lang,
+                            game);
                 }
                 if (thing.contains("liquidation")) {
                     int reduce = thing.replace("liquidation", "").isEmpty()
@@ -1867,15 +1858,16 @@ public final class Helper {
                     msg.append("> Used _Liquidation_ for a ").append(reduce * 2).append(" resource discount.\n");
                 }
                 if (thing.contains("aida")) {
-                    msg.append("Exhausted ").append(TechEmojis.WarfareTech).append("_AI Development Algorithm_ ");
+                    Msg aida = Msg.of("common.payment.aiDevelopmentAlgorithm")
+                            .with("emoji", Arg.emoji(TechEmojis.WarfareTech));
                     if (thing.contains("_")) {
                         int upgrades = ButtonHelper.getNumberOfUnitUpgrades(player);
                         res += upgrades;
-                        msg.append("for ").append(upgrades).append(" resource").append(upgrades == 1 ? "" : "s");
+                        aida = aida.with("use", "resources").with("count", upgrades);
                     } else {
-                        msg.append("to ignore a prerequisite on a unit upgrade technology");
+                        aida = aida.with("use", "prerequisite").with("count", 0);
                     }
-                    msg.append(".\n");
+                    msg.append(build(aida, lang)).append('\n');
                 }
                 if (thing.contains("arcanumRunebound")) {
                     msg.append("> Damaged _Rune-Bound Sentinel_ to ignore a prerequisite on a technology.\n");
@@ -1883,7 +1875,7 @@ public final class Helper {
                 if (thing.contains("commander") || thing.contains("Gledge Agent")) {
                     msg.append("> ").append(thing).append('\n');
                 } else if (thing.contains("winnuagent")) {
-                    msg.append("> Used Winnu agent for 2 resources").append('\n');
+                    appendPaymentLine(msg, Msg.of("common.payment.winnuAgent"), lang, game);
                     res += 2;
                 } else if (thing.contains("lunariumagent")) {
                     msg.append("> Used Lunarium agent for 1 resource").append('\n');
@@ -1911,17 +1903,15 @@ public final class Helper {
         res += tg + keleresAgent + kaldurCapturedInfantry;
         inf += tg + keleresAgent + kaldurCapturedInfantry;
         if (regularTradeGoods > 0) {
-            msg.append("> Spent ")
-                    .append(regularTradeGoods)
-                    .append(" trade good")
-                    .append(regularTradeGoods == 1 ? "" : "s")
-                    .append(' ')
-                    .append(MiscEmojis.getTGorNomadCoinEmoji(game))
-                    .append(" (")
-                    .append(player.getTg() + regularTradeGoods)
-                    .append("->")
-                    .append(player.getTg())
-                    .append(") \n");
+            appendPaymentLine(
+                    msg,
+                    Msg.of("common.payment.tradeGoods")
+                            .with("count", regularTradeGoods)
+                            .with("emoji", Arg.raw(MiscEmojis.getTGorNomadCoinEmoji(game)))
+                            .with("before", player.getTg() + regularTradeGoods)
+                            .with("after", player.getTg()),
+                    lang,
+                    game);
         }
         if (hamitsTreasureTradeGoods > 0) {
             msg.append("> Spent ")
@@ -1941,7 +1931,7 @@ public final class Helper {
         if (player.hasTech("mc") && regularTradeGoods + keleresAgent + kaldurCapturedInfantry > 0) {
             res += regularTradeGoods + keleresAgent + kaldurCapturedInfantry;
             inf += regularTradeGoods + keleresAgent + kaldurCapturedInfantry;
-            msg.append("> Counted the trade goods twice due to _Mirror Computing_\n");
+            appendPaymentLine(msg, Msg.of("common.payment.mirrorComputing"), lang, game);
         }
 
         if ("res".equalsIgnoreCase(resOrInfOrBoth)) {
@@ -1950,9 +1940,7 @@ public final class Helper {
                 double existingDiscount = Double.parseDouble(game.getStoredValue("amalgAmount")) + 0.5;
                 int discount = (int) existingDiscount;
                 res += discount;
-                msg.append("> Released units with a total resource value of ")
-                        .append(discount)
-                        .append('\n');
+                appendPaymentLine(msg, Msg.of("common.payment.amalgamation").with("count", discount), lang, game);
             }
             int blacktfInfantry = TwilightsFallMonumentsButtonHandler.getBlacktfCapturedInfantrySpent(game, player);
             if (blacktfInfantry > 0) {
@@ -1969,19 +1957,20 @@ public final class Helper {
                         .append(tombResonanceDiscount)
                         .append(" resource discount.\n");
             }
-            msg.append("for a total spend of ").append(res).append(" resource").append(res == 1 ? "" : "s");
-
-            if (!game.getStoredValue("producedUnitCostFor" + player.getFaction())
-                    .isEmpty()) {
-                int amount = Integer.parseInt(game.getStoredValue("producedUnitCostFor" + player.getFaction()));
-                msg.append(" (preceding build cost ").append(amount).append(" resources)");
-                if (amount > res) {
-                    msg.append(".\n### WARNING: Have not spent enough resources yet");
-                }
+            String buildCost = game.getStoredValue("producedUnitCostFor" + player.getFaction());
+            Integer amount = buildCost.isEmpty() ? null : Integer.parseInt(buildCost);
+            msg.append(build(
+                    Msg.of("common.payment.totalResources")
+                            .with("count", res)
+                            .with("buildCost", amount == null ? "none" : "known")
+                            .with("cost", amount == null ? 0 : amount),
+                    lang));
+            if (amount != null && amount > res) {
+                msg.append(".\n").append(build(Msg.of("common.payment.notEnoughResources"), lang));
             }
             msg.append(".");
         } else if ("inf".equalsIgnoreCase(resOrInfOrBoth)) {
-            msg.append("for a total spend of ").append(inf).append(" influence.");
+            msg.append(build(Msg.of("common.payment.totalInfluence").with("count", inf), lang));
         } else if ("freelancers".equalsIgnoreCase(resOrInfOrBoth)) {
             msg.append("for a total spend of ")
                     .append(res)
@@ -1989,18 +1978,21 @@ public final class Helper {
                     .append(res == 1 ? "" : "s")
                     .append(" (counting influence as resources).");
         } else {
-            msg.append("for a total spend of ")
-                    .append(res)
-                    .append(" resource")
-                    .append(res == 1 ? "" : "s")
-                    .append(xxchaHero ? " and " : " or ")
-                    .append(inf)
-                    .append(" influence.");
+            msg.append(build(
+                    Msg.of("common.payment.totalBoth")
+                            .with("count", res)
+                            .with("influence", inf)
+                            .with("combined", xxchaHero ? "yes" : "no"),
+                    lang));
             if (xxchaBt && !xxchaHero) {
-                msg.append("\n-# _Archon's Gift_: each planet counts as resources or as influence, not both.");
+                msg.append('\n').append(build(Msg.of("common.payment.archonsGift"), lang));
             }
         }
         return msg.toString();
+    }
+
+    private static void appendPaymentLine(StringBuilder msg, Msg line, SupportedLanguage lang, Game game) {
+        msg.append("> ").append(build(line, lang)).append('\n');
     }
 
     private static void appendFleetAndCapacitySummaries(
@@ -2042,7 +2034,7 @@ public final class Helper {
             tile = game.getTileByPosition(tilePos2);
             StringBuilder localPlace = new StringBuilder();
             localPlace
-                    .append(render(producingPlaceHeader(player, game, tile, planetOrSpace2, msg.isEmpty()), lang, game))
+                    .append(build(producingPlaceHeader(player, game, tile, planetOrSpace2, msg.isEmpty()), lang))
                     .append('\n');
             for (Map.Entry<String, Integer> entry : producedUnits.entrySet()) {
                 String unit = entry.getKey();
@@ -2077,7 +2069,7 @@ public final class Helper {
         int cost = calculateCostOfProducedUnits(player, game, true);
         int unitCount = calculateCostOfProducedUnits(player, game, false);
         if (unitCount <= 1) {
-            msg.append(render(Msg.of("tactical.production.summary.cost").with("cost", Arg.count(cost)), lang, game));
+            msg.append(build(Msg.of("tactical.production.summary.cost").with("cost", Arg.count(cost)), lang));
         } else {
             int solBtLimit = 0;
             if (player.hasUnlockedBreakthrough("solbt")) {
@@ -2090,18 +2082,16 @@ public final class Helper {
                         .orElse(0);
             }
             if (solBtLimit > 0) {
-                msg.append(render(
+                msg.append(build(
                         productionTotal("tactical.production.summary.totalBellumLimit", unitCount, cost)
                                 .with("limit", String.valueOf(solBtLimit)),
-                        lang,
-                        game));
+                        lang));
                 if (solBtLimit < unitCount) {
                     msg.append('\n')
-                            .append(render(
+                            .append(build(
                                     Msg.of("tactical.production.summary.overBellumLimit")
                                             .with("limit", String.valueOf(solBtLimit)),
-                                    lang,
-                                    game));
+                                    lang));
                 }
             } else if (activeSystem != null
                     && ((tile == activeSystem && getProductionValue(player, game, tile, false) > 0)
@@ -2130,22 +2120,20 @@ public final class Helper {
                     if (game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
                         productionLimit += 2;
                     }
-                    msg.append(render(
+                    msg.append(build(
                             productionTotal("tactical.production.summary.totalProductionLimit", unitCount, cost)
                                     .with("limit", String.valueOf(productionLimit)),
-                            lang,
-                            game));
+                            lang));
                     if (productionLimit < unitCount) {
                         msg.append('\n')
-                                .append(render(
+                                .append(build(
                                         Msg.of("tactical.production.summary.overProductionLimit")
                                                 .with("limit", String.valueOf(productionLimit)),
-                                        lang,
-                                        game));
+                                        lang));
                     }
                 }
             } else {
-                msg.append(render(productionTotal("tactical.production.summary.total", unitCount, cost), lang, game));
+                msg.append(build(productionTotal("tactical.production.summary.total", unitCount, cost), lang));
             }
         }
         if (ArcanumBreakthroughHandler.hasPowerWordWishProductionDiscount(game, player)) {
@@ -2212,8 +2200,8 @@ public final class Helper {
         return Msg.of(key).with("count", Arg.count(unitCount)).with("cost", Arg.count(cost));
     }
 
-    private static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+    private static String build(Msg msg, SupportedLanguage lang) {
+        return msg.build(lang);
     }
 
     public static void resetProducedUnits(Player player, Game game, GenericInteractionCreateEvent event) {
@@ -2364,6 +2352,11 @@ public final class Helper {
                 if (productionValue > 0 && player.hasTech("pm_br")) {
                     productionValue += 2;
                 }
+                if (productionValue > 0
+                        && uH instanceof Planet planet
+                        && planet.getTokenList().contains("attachment_beansworkforce.png")) {
+                    productionValue += Math.max(1, planet.getInfluence());
+                }
                 productionValueTotal += productionValue * uH.getUnits().get(unit);
                 productionValueTotal += XytherisLeadersHandler.getMyrixAgentBonus(game, player, tile, uH, unit);
             } else {
@@ -2418,6 +2411,11 @@ public final class Helper {
                     }
                     if (productionValue > 0 && player.hasAbility("synthesis")) {
                         productionValue++;
+                    }
+                    if (productionValue > 0
+                            && uH instanceof Planet planet
+                            && planet.getTokenList().contains("attachment_beansworkforce.png")) {
+                        productionValue += Math.max(1, planet.getInfluence());
                     }
                     productionValueTotal += productionValue * uH.getUnits().get(unit);
                 }
@@ -3268,12 +3266,9 @@ public final class Helper {
                 ActionCardHelper.sendActionCardInfo(game, player, event);
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("tactical.production.warMachine")
-                                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
-                                        Lang.of(player),
-                                        game));
+                        Msg.of("tactical.production.warMachine")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                                .build(player));
             }
         }
         if (player.ownsUnit("greentf_mech") && !"sling".equalsIgnoreCase(warfareNOtherstuff)) {
@@ -3485,12 +3480,9 @@ public final class Helper {
                 unitButtons2.add(yinSpinnerButton(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("tactical.production.yinSpinner")
-                                                .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                                        lang,
-                                        game),
+                        Msg.of("tactical.production.yinSpinner")
+                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .build(lang),
                         unitButtons2);
             } else {
                 unitButtons.add(yinSpinnerButton(lang));
@@ -3501,14 +3493,16 @@ public final class Helper {
                     || "freelancers".equalsIgnoreCase(warfareNOtherstuff)
                     || "chaosM".equalsIgnoreCase(warfareNOtherstuff)) {
                 List<Button> unitButtons2 = new ArrayList<>();
-                unitButtons2.add(Buttons.gray("startMoyinsChosen", "Use Moyin's Chosen", FactionEmojis.Yin));
+                unitButtons2.add(Buttons.gray(
+                        "startMoyinsChosen", Msg.of("common.game.moyin.button"), Lang.of(game), FactionEmojis.Yin));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
                                 + " if you made a destroyer, you may use this to place 1 fighter using the _Moyin's Chosen_ ability.",
                         unitButtons2);
             } else {
-                unitButtons.add(Buttons.gray("startMoyinsChosen", "Use Moyin's Chosen", FactionEmojis.Yin));
+                unitButtons.add(Buttons.gray(
+                        "startMoyinsChosen", Msg.of("common.game.moyin.button"), Lang.of(game), FactionEmojis.Yin));
             }
         }
 
@@ -3725,10 +3719,13 @@ public final class Helper {
         }
         int limit = player.getCommandTokenLimit();
         if (ccCount > limit) {
-            String msg = player.getRepresentationUnfogged() + " is over the command token limit of " + limit
-                    + ". Command tokens used: " + ccCount;
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "## " + msg);
-            GMService.logPlayerActivity(game, player, msg);
+            Msg msg = Msg.of("tactical.commandTokens.overLimit")
+                    .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                    .with("limit", limit)
+                    .with("count", ccCount);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), "## " + build(msg, Lang.forCorrectChannel(player)));
+            GMService.logPlayerActivity(game, player, build(msg, SupportedLanguage.EN));
         }
     }
 
@@ -4150,7 +4147,9 @@ public final class Helper {
             hsLocations = template.getSortedHomeSystemLocations();
         }
 
-        StringBuilder msg = new StringBuilder(game.getPing() + " set order in the following way: \n");
+        StringBuilder msg = new StringBuilder(build(
+                        Msg.of("common.speakerOrder.set").with("ping", Arg.raw(game.getPing())), Lang.of(game))
+                + "\n");
         if (!different || template != null) {
             List<Player> sortedPlayers = new ArrayList<>();
             for (Integer location : hsLocations) {
@@ -4180,8 +4179,7 @@ public final class Helper {
                 game.setPlayers(playersBackup);
             }
         } else {
-            msg = new StringBuilder(
-                    "Detected an abnormal map, so did not assign speaker order automatically. Set the speaker order with `/game set_order`, with the speaker as the first player.");
+            msg = new StringBuilder(build(Msg.of("common.speakerOrder.abnormalMap"), Lang.of(game)));
         }
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg.toString());
@@ -4230,9 +4228,10 @@ public final class Helper {
 
                         Integer poIndex = game.addCustomPO(CustomObjective.CROWN_OF_EMPHIDIA, 1);
                         game.scorePublicObjective(player.getUserID(), poIndex);
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentation() + " scored _The Crown of Emphidia_.");
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
+                                Msg.of("explore.relic.crownOfEmphidia.scored")
+                                        .with("player", Arg.raw(player.getRepresentation())));
                     }
                 }
             }
@@ -4253,17 +4252,15 @@ public final class Helper {
             if (player.getTg() + getPlayerInfluenceTotal(player, game) == highestInf) {
                 List<Button> buttons = new ArrayList<>();
                 if (!game.isFowMode()) {
-                    buttons.add(Buttons.green("gameEnd", "End Game"));
-                    buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                    buttons.add(Buttons.green("gameEnd", Msg.of("common.game.end.button"), Lang.of(game)));
+                    buttons.add(Buttons.blue("rematch", Msg.of("common.game.rematch.button"), Lang.of(game)));
                 } else {
-                    buttons.add(Buttons.green("gameEndConfirmation", "End and Delete Game"));
+                    buttons.add(Buttons.green(
+                            "gameEndConfirmation", Msg.of("common.game.deleteGame.button"), Lang.of(game)));
                 }
-                buttons.add(Buttons.red("deleteButtons", "Mistake, delete these"));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.mistake.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        game.getMainGameChannel(),
-                        "# " + game.getPing() + " it appears as though " + player.getRepresentationNoPing()
-                                + " has won the game!\nPress the **End Game** button when you are done with the channels, or ignore this if it was a mistake/more complicated.",
-                        buttons);
+                        game.getMainGameChannel(), victoryMessage(game, player), Lang.of(game), game, buttons);
                 return;
             }
         }
@@ -4292,31 +4289,27 @@ public final class Helper {
             }
             List<Button> buttons = new ArrayList<>();
             if (!game.isFowMode()) {
-                buttons.add(Buttons.green("gameEnd", "End Game"));
-                buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                buttons.add(Buttons.green("gameEnd", Msg.of("common.game.end.button"), Lang.of(game)));
+                buttons.add(Buttons.blue("rematch", Msg.of("common.game.rematch.button"), Lang.of(game)));
             } else {
-                buttons.add(Buttons.green("gameEndConfirmation", "End and Delete Game"));
+                buttons.add(
+                        Buttons.green("gameEndConfirmation", Msg.of("common.game.deleteGame.button"), Lang.of(game)));
             }
-            buttons.add(Buttons.red("deleteButtons", "Mistake, delete these"));
+            buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.mistake.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
-                    game.getMainGameChannel(),
-                    "# " + game.getPing() + " it appears as though " + player.getRepresentationNoPing()
-                            + " has won the game!\nPress the **End Game** button when you are done with the channels, or ignore this if it was a mistake/more complicated.",
-                    buttons);
+                    game.getMainGameChannel(), victoryMessage(game, player), Lang.of(game), game, buttons);
             if (game.isFowMode()) {
                 GMService.sendMessageToGMChannel(game, "# GAME HAS ENDED", true);
-                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), """
-                        ## Note about FoW
-                        When you press **End Game** all the game channels will be deleted immediately!
-                        A new thread will be generated under the **#fow-war-stories** channel.
-                        Round Summaries will be shared there. So it is advised to hold end-of-game chat until then.""");
+                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), Msg.of("common.gameEnd.fowNote"), game);
                 List<Button> titleButton = new ArrayList<>();
-                titleButton.add(Buttons.blue("offerToGiveTitles", "Offer to bestow a Title"));
-                titleButton.add(Buttons.gray("deleteButtons", "No titles for this game"));
+                titleButton.add(
+                        Buttons.blue("offerToGiveTitles", Msg.of("common..offerBestowTitle.button"), Lang.of(game)));
+                titleButton.add(Buttons.gray("deleteButtons", Msg.of("common..noTitlesGame.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.getMainGameChannel(),
-                        "### Offer everyone a chance to bestow a title. This is totally optional.\n"
-                                + "Press **End Game** only after done giving titles.",
+                        Msg.of("common.gameEnd.offerTitles"),
+                        Lang.of(game),
+                        game,
                         titleButton);
             }
             return true;
@@ -4324,6 +4317,12 @@ public final class Helper {
         return game.getRealPlayers().size() == 1
                 && player.isRealPlayer()
                 && game.getRealAndEliminatedPlayers().size() > 1;
+    }
+
+    private static Msg victoryMessage(Game game, Player player) {
+        return Msg.of("common.browse.victory")
+                .with("ping", Arg.raw(game.getPing()))
+                .with("winner", Arg.raw(player.getRepresentationNoPing()));
     }
 
     public static boolean mechCheck(String planetName, Game game, Player player) {

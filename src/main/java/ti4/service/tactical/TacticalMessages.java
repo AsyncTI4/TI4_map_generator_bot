@@ -1,13 +1,11 @@
 package ti4.service.tactical;
 
 import lombok.experimental.UtilityClass;
-import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class TacticalMessages {
@@ -16,12 +14,12 @@ public class TacticalMessages {
         return Lang.forCorrectChannel(player);
     }
 
-    public static String render(Msg msg, Player player, Game game) {
-        return render(msg, lang(player), game);
+    public static String build(Msg msg, Player player) {
+        return build(msg, lang(player));
     }
 
-    public static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+    public static String build(Msg msg, SupportedLanguage lang) {
+        return msg.build(lang);
     }
 
     public static Msg reversedAll(String playerEmoji) {

@@ -1,5 +1,56 @@
 [
     {
+        "alias": "beans_fortifications_combat",
+        "type": "mods",
+        "value": 1,
+        "valueScalingType": "number_of_planets_in_system",
+        "persistenceType": "CONDITIONAL",
+        "condition": "beans_fortifications",
+        "scope": "all",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "custom",
+                "alias": "custom",
+                "message": "Fortifications"
+            }
+        ]
+    },
+    {
+        "alias": "beans_fortifications_bombardment",
+        "type": "mods",
+        "value": 1,
+        "valueScalingType": "number_of_planets_in_system",
+        "persistenceType": "CONDITIONAL",
+        "condition": "beans_fortifications",
+        "scope": "all",
+        "forCombatAbility": "bombardment",
+        "related": [
+            {
+                "type": "custom",
+                "alias": "custom",
+                "message": "Fortifications"
+            }
+        ]
+    },
+    {
+        "alias": "beans_fortifications_space_cannon_defence",
+        "type": "mods",
+        "value": 1,
+        "valueScalingType": "number_of_planets_in_system",
+        "persistenceType": "CONDITIONAL",
+        "condition": "beans_fortifications",
+        "scope": "all",
+        "forCombatAbility": "SpaceCannonDefence",
+        "related": [
+            {
+                "type": "custom",
+                "alias": "custom",
+                "message": "Fortifications"
+            }
+        ]
+    },
+    {
         "alias": "midum_additional_die",
         "type": "extrarolls",
         "value": "1",

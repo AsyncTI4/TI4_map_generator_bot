@@ -148,7 +148,7 @@ public class GmViewService {
                 layouts);
         List<ActionRow> controls = List.of(ActionRow.of(
                 Buttons.blue(POST_BUTTON, "Post to Activity Log Now"),
-                FOWOptionService.backToOptions(FOWOptionCategory.FLOW)));
+                FOWOptionService.backToOptions(game, FOWOptionCategory.FLOW)));
         String shownNotice = notice != null || game.getFowOption(FOWOption.GM_TURN_MAP) ? notice : TURN_MAP_OFF;
         return ComponentPanel.compose(HEADER, shownNotice, PanelView.of(body, controls), List.of());
     }

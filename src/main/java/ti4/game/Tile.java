@@ -517,7 +517,8 @@ public class Tile {
 
     @JsonIgnore
     public boolean isAsteroidField() {
-        if (hasAnyToken("token_asteroids_async.png", "token_asteroids_zelian.png")) return true;
+        if (hasAnyToken("token_asteroids_async.png", "token_asteroids_zelian.png", "token_beans_enigma_asteroids.png"))
+            return true;
         return getTileModel().isAsteroidField();
     }
 
@@ -533,7 +534,7 @@ public class Tile {
 
     @JsonIgnore
     public boolean isSupernova(Game game, Player player) {
-        if (hasAnyToken("token_supernova_async.png")) return true;
+        if (hasAnyToken("token_supernova_async.png", "token_beans_enigma_supernova.png")) return true;
         return getTileModel().isSupernova() || TheodisiMonumentsHandler.isThroneSupernova(game, player, this);
     }
 
@@ -543,7 +544,8 @@ public class Tile {
                 "token_ds_wound.png",
                 "attachment_superweapon_availyn.png",
                 "token_nebula_async.png",
-                "token_beans_nexus.png")) return true;
+                "token_beans_nexus.png",
+                "token_beans_enigma_nebula.png")) return true;
         return getTileModel().isNebula();
     }
 
@@ -553,7 +555,8 @@ public class Tile {
                 "token_ds_wound.png",
                 "attachment_superweapon_availyn.png",
                 "token_nebula_async.png",
-                "token_beans_nexus.png")) return true;
+                "token_beans_nexus.png",
+                "token_beans_enigma_nebula.png")) return true;
         if (game != null) {
             if (MonumentsBRButtonHandler.makesTileNebula(game, this)) {
                 return true;
@@ -575,13 +578,21 @@ public class Tile {
 
     @JsonIgnore
     public boolean isGravityRift() {
-        if (hasAnyToken("token_gravityrift.png", "token_ds_wound.png", "token_vortex.png")) return true;
+        if (hasAnyToken(
+                "token_gravityrift.png",
+                "token_ds_wound.png",
+                "token_vortex.png",
+                "token_beans_enigma_gravityrift.png")) return true;
         return getTileModel().isGravityRift() || hasCabalSpaceDockOrGravRiftToken();
     }
 
     @JsonIgnore
     public boolean isGravityRift(Game game, Player player) {
-        if (hasAnyToken("token_gravityrift.png", "token_ds_wound.png", "token_vortex.png")) return true;
+        if (hasAnyToken(
+                "token_gravityrift.png",
+                "token_ds_wound.png",
+                "token_vortex.png",
+                "token_beans_enigma_gravityrift.png")) return true;
         if (player != null
                 && (player.hasTech("tf-fraactalspikedrives") || player.hasTech("fsd"))
                 && !getWormholes(game).isEmpty()) {
@@ -592,13 +603,13 @@ public class Tile {
 
     @JsonIgnore
     public boolean isScar() {
-        if (hasAnyToken("token_entropicscar_async.png")) return true;
+        if (hasAnyToken("token_entropicscar_async.png", "token_beans_enigma_scar.png")) return true;
         return getTileModel().isScar();
     }
 
     @JsonIgnore
     public boolean isScar(Game game) {
-        if (hasAnyToken("token_entropicscar_async.png")) return true;
+        if (hasAnyToken("token_entropicscar_async.png", "token_beans_enigma_scar.png")) return true;
         if (game != null) {
             for (Player p2 : game.getPlayers().values()) {
                 if ((p2.hasUnlockedBreakthrough("nivynbt") || p2.hasTech("tf-singularitypoint"))

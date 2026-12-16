@@ -25,7 +25,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.SabotageService;
@@ -62,7 +61,7 @@ class ActionCardButtonHandler {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     private static void recordCanceled(Game game, Player canceler, Player target, String cardName, String method) {

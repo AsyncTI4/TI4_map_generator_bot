@@ -30,6 +30,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -64,8 +65,7 @@ public class CreateFoWGameService {
         if (CreateGameService.isLockedFromCreatingGames(event)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You created a game within the last 10 minutes and thus are being stopped from creating more until some time "
-                            + "has passed. You can have someone else in the game press the button instead.");
+                    Msg.of("fow.createFoWGame.createdGameWithinLast10").build(Lang.of(event, null)));
             return;
         }
 
@@ -85,8 +85,7 @@ public class CreateFoWGameService {
             if (game != null && game.getCustomName().equalsIgnoreCase(gameSillyName)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "The custom name of the last game is the same as the one for this game, so the bot suspects a double press "
-                                + "occurred and is cancelling the creation of another game.");
+                        Msg.of("fow.createFoWGame.customNameLastGameSame").build(game));
                 return;
             }
         }
@@ -205,22 +204,24 @@ public class CreateFoWGameService {
                 .addRolePermissionOverride(gameRoleID, PERMISSIONS, 0)
                 .complete(); // Must `complete` if we're using this channel as part of an interaction that saves the
         // game
-        StringBuilder sb = new StringBuilder(role.getAsMention() + " - announcements channel\n");
+        StringBuilder sb = new StringBuilder(Msg.of("fow.wizard.announcements")
+                .with("role", role.getAsMention())
+                .build(newGame));
         SupportedLanguage language = Lang.of(newGame);
         sb.append(getInfoTextFromFile("FoWMainChannelIntro.txt", language));
         MessageHelper.sendMessageToChannel(actionsChannel, sb.toString());
         newGame.setMainChannelID(actionsChannel.getId());
 
-        sb = new StringBuilder(roleGM.getAsMention() + " - gm room\n");
+        sb = new StringBuilder(
+                Msg.of("fow.wizard.room").with("role", roleGM.getAsMention()).build(newGame));
         sb.append(getInfoTextFromFile("FoWGMIntro.txt", language));
         MessageHelper.sendMessageToChannel(gmChannel, sb.toString());
         MessageHelper.sendMessageToChannelWithButton(
                 gmChannel,
-                "## FoW Setup Wizard\nFor new and old GMs - set up nearly all Fog related things in a "
-                        + "non-obligatory pipeline. Set homebrew, scenarios, deal factions, set player "
-                        + "positions, all in one flow!\n\n### Steps\n"
-                        + FowSetupWizardService.stepOverview(),
-                Buttons.blue("fowSetupOpenWizard", "FoW Setup Wizard"));
+                Msg.of("fow.wizard.welcome")
+                        .with("steps", FowSetupWizardService.stepOverview(newGame))
+                        .build(newGame),
+                Buttons.blue("fowSetupOpenWizard", Msg.of("fow.wizard.open.button"), language));
         // The standalone homebrew prompt is redundant now: the wizard's Game Options step covers 11 of the
         // 14 homebrew options as categorised toggles, and its Game Type step still exposes the full flat
         // list (including Red Tape / Ignis Aurora / Omega Phase) via the "Supported Homebrew" button.

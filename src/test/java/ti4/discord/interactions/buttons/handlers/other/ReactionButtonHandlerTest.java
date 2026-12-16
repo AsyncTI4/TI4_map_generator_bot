@@ -46,10 +46,9 @@ class ReactionButtonHandlerTest extends BaseTi4Test {
 
     private static String buttonLabel(Game game) {
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("status.end.readyFor.button").with("phase", StartPhaseService.statusEndNextPhase(game)),
-                        SupportedLanguage.EN,
-                        game);
+                        SupportedLanguage.EN);
     }
 
     private static Game game() {

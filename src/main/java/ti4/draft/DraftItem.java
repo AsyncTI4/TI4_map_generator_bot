@@ -32,6 +32,7 @@ import ti4.draft.items.TechDraftItem;
 import ti4.draft.items.UnitDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -357,9 +358,10 @@ public abstract class DraftItem {
 
     public static String undraftableReason(Player player, DraftCategory category) {
         if (isDraftable(player, category)) return null;
-        if (isFinishedWithBag(player)) return "⚠️ Cannot draft more components from this bag. ⚠️";
-        if (isAtHandLimit(player, category)) return "⚠️ Already at hand limit for this component. ⚠️";
-        if (alreadyDraftedThisCategory(player, category)) return "⚠️ Already drafted a component of this type. ⚠️";
+        if (isFinishedWithBag(player)) return Msg.of("setup.bag.full").build(player.getGame());
+        if (isAtHandLimit(player, category)) return Msg.of("setup.bag.limit").build(player.getGame());
+        if (alreadyDraftedThisCategory(player, category))
+            return Msg.of("setup.bag.duplicate").build(player.getGame());
         return null;
     }
 

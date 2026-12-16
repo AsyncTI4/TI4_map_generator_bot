@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -102,10 +103,18 @@ public class ZephyrionBountyHandler {
         if (owner == null) {
             return false;
         }
-        return units.stream()
-                .map(unit -> unit.getUnitType().humanReadableName().toLowerCase())
-                .anyMatch(unitTypeString -> !game.getStoredValue("bounties" + owner.getFaction() + unitTypeString)
-                        .isEmpty());
+        return units.stream().anyMatch(unit -> hasBounty(game, owner, unit.getUnitType()));
+    }
+
+    public static boolean hasBounty(Game game, Player owner, UnitType unitType) {
+        if (owner == null || unitType == null || owner.getFaction() == null) {
+            return false;
+        }
+        return !game.getStoredValue(bountyKey(owner, unitType)).isEmpty();
+    }
+
+    private static String bountyKey(Player owner, UnitType unitType) {
+        return "bounties" + owner.getFaction() + unitType.humanReadableName().toLowerCase();
     }
 
     @ButtonHandler("bountyPickPlayer_")
@@ -114,7 +123,8 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.game.playerManual").build(game));
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -149,12 +159,14 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(colorPlayer);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.game.playerManual").build(game));
             return;
         }
 
         if (getBountiesForPlayer(game).size() >= 3) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "You already have 3 bounties placed.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("common.game.bounties").build(game));
             return;
         }
         game.setStoredValue("bounties" + p2.getFaction() + unitTypeString, unitTypeString);
@@ -172,7 +184,8 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.game.playerManual").build(game));
             return;
         }
         game.removeStoredValue("bounties" + p2.getFaction() + unitTypeString);

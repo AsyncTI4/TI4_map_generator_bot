@@ -23,6 +23,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.SusSlashCommandService;
@@ -105,7 +107,7 @@ class Stats extends GameStateSubcommand {
         OptionMapping optionS = event.getOption(Constants.STRATEGY);
         if (optionCC != null && (optionT != null || optionF != null || optionS != null)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Use format 3/3/3 for command counters or individual values, not both");
+                    event, Msg.of("common.stats.useFormat333").build(game));
         } else {
             String originalCCString =
                     player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
@@ -113,7 +115,9 @@ class Stats extends GameStateSubcommand {
                 String cc = AliasHandler.resolveFaction(optionCC.getAsString().toLowerCase());
                 StringTokenizer tokenizer = new StringTokenizer(cc, "/");
                 if (tokenizer.countTokens() != 3) {
-                    MessageHelper.sendMessageToEventChannel(event, "Wrong format for tokens count. Must be 3/3/3.");
+                    MessageHelper.sendMessageToEventChannel(
+                            event,
+                            Msg.of("common.stats.wrongFormatTokensCountMust").build(game));
                 } else {
                     try {
                         PlayerStatsService.setValue(
@@ -145,7 +149,9 @@ class Stats extends GameStateSubcommand {
                                 true);
                     } catch (Exception e) {
                         MessageHelper.sendMessageToEventChannel(
-                                event, "Not number entered, check command token count again.");
+                                event,
+                                Msg.of("common.stats.notNumberEnteredCheckCommand")
+                                        .build(game));
                     }
                 }
                 Helper.isCCCountCorrect(player);
@@ -165,8 +171,11 @@ class Stats extends GameStateSubcommand {
                 String newCCString = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        player.getRepresentation() + " updated command tokens: " + originalCCString + " -> "
-                                + newCCString + ".");
+                        Msg.of("common.action.stats.tokens")
+                                .with("player", player.getRepresentation())
+                                .with("originalCCString", originalCCString)
+                                .with("newCCString", newCCString)
+                                .build(game));
             }
             if (optionT != null || optionF != null || optionS != null) {
                 Helper.isCCCountCorrect(player);
@@ -178,7 +187,11 @@ class Stats extends GameStateSubcommand {
         optionMappings.remove(optionS);
         if (optionMappings.isEmpty()) return;
 
-        MessageHelper.sendMessageToEventChannel(event, player.getRepresentationUnfogged() + " player stats changed:");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("common.action.stats.changedStats")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game));
 
         OptionMapping optionTG = event.getOption(Constants.TG);
         if (optionTG != null) {
@@ -199,7 +212,9 @@ class Stats extends GameStateSubcommand {
                     && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged() + ", you have the opportunity to buy _Axis Orders_.",
+                        Msg.of("common.action.stats.orders")
+                                .with("player", player.getRepresentationUnfogged())
+                                .build(game),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
             }
             CommanderUnlockCheckService.checkPlayer(player, "mykomentori");
@@ -225,7 +240,9 @@ class Stats extends GameStateSubcommand {
         Integer turnCount = event.getOption(Constants.TURN_COUNT, null, OptionMapping::getAsInt);
         if (turnCount != null) {
             player.setInRoundTurnCount(turnCount);
-            String message = ">  set **Turn Count** to " + turnCount;
+            String message = Msg.of("common.action.stats.count")
+                    .with("turnCount", turnCount)
+                    .build(game);
             MessageHelper.sendMessageToEventChannel(event, message);
         }
 
@@ -320,8 +337,7 @@ class Stats extends GameStateSubcommand {
             boolean value = optionNPC.getAsBoolean();
             if (game.isCompetitiveTIGLGame() && value) {
                 MessageHelper.sendMessageToEventChannel(
-                        event,
-                        "NPC status is not allowed in competitive TIGL games. Please see the game out or petition a bothelper for permission to seek a replacement.");
+                        event, Msg.of("common.action.stats.league").build(game));
                 return;
             }
             player.setNpc(value);
@@ -357,17 +373,20 @@ class Stats extends GameStateSubcommand {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
                         "Remove View Permissions For " + player.getUserName()));
-                buttons.add(Buttons.red("deleteButtons", "Stay in channels"));
-                String msg = player.getRepresentation()
-                        + ", do you wish to remove yourself from the game channels? If so, press this button.";
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
+                String msg = Msg.of("common.action.stats.leave")
+                        .with("player", player.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
-                msg = player.getRepresentation()
-                        + ", you should know that NPC is only to be used in doomed scenarios, where your chances of winning are seemingly below 1%. You should be near eliminated or several rounds behind in scoring before using this (or perhaps have a real life reason to dip).";
+                msg = Msg.of("common.action.stats.warning")
+                        .with("player", player.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = game.getPing()
-                        + ", a player has turned NPC. NPCs will auto pass on everything, and their only actions will be to pick the lowest initiative strategy card, play it as soon as possible, and then pass. If this doesn't sound quite right for this situation, we invite you to seek a replacement on the hub server channel #finding-replacements.";
+                msg = Msg.of("common.action.stats.notice")
+                        .with("actor", game.getPing())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }

@@ -8,6 +8,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -17,9 +18,7 @@ class MahactCommanderButtonHandler {
     public static void mahactCommander(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "mahactCommander");
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                "Please choose which system you wish to remove your command token from.",
-                buttons);
+                event.getMessageChannel(), Msg.of("common.game.removeCommand").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

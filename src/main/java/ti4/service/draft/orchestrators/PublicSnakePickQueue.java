@@ -15,11 +15,14 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.Draftable;
 import ti4.service.draft.PlayerDraftState;
 
@@ -43,11 +46,13 @@ class PublicSnakePickQueue {
         }
         List<String> queue = getQueue(draftManager, playerUserId);
         if (queue.contains(command)) {
-            return DraftButtonService.USER_MISTAKE_PREFIX + "That pick is already in your queue.";
+            return DraftButtonService.USER_MISTAKE_PREFIX
+                    + Msg.of("setup.draft.queue.duplicate").build(draftManager.getGame());
         }
         DraftChoice choice = draftManager.findDraftChoice(command);
         if (choice == null) {
-            return DraftButtonService.USER_MISTAKE_PREFIX + "That choice isn't part of this draft.";
+            return DraftButtonService.USER_MISTAKE_PREFIX
+                    + Msg.of("setup.draft.queue.invalid").build(draftManager.getGame());
         }
         String unavailable = whyUnavailable(draftManager, playerUserId, choice);
         if (unavailable != null) {
@@ -116,10 +121,12 @@ class PublicSnakePickQueue {
 
         List<Button> buttons = new ArrayList<>();
         for (DraftChoice choice : getQueueableChoices(draftManager, playerUserId)) {
-            buttons.add(choice.button().withCustomId(queueButtonId(draftManager, choice)));
+            buttons.add(DraftMessages.choiceButton(draftManager.getGame(), choice)
+                    .withCustomId(queueButtonId(draftManager, choice)));
         }
         if (!queue.isEmpty()) {
-            buttons.add(Buttons.red(CLEAR_QUEUE_BUTTON_ID, "Clear Queue"));
+            buttons.add(Buttons.red(
+                    CLEAR_QUEUE_BUTTON_ID, Msg.of("setup.draft.queue.clear.button"), Lang.of(draftManager.getGame())));
         }
         ThreadChannel thread = buttons.isEmpty() ? player.getExistingCardsInfoThread() : player.getCardsInfoThread();
         if (thread == null) {
@@ -138,13 +145,13 @@ class PublicSnakePickQueue {
 
     private String whyQueueIsLocked(DraftManager draftManager, String playerUserId, String currentPlayerUserId) {
         if (getQueue(draftManager, playerUserId) == null) {
-            return "You aren't part of this draft.";
+            return Msg.of("setup.draft.queue.outside").build(draftManager.getGame());
         }
         if (draftManager.whatsStoppingDraftEnd() == null) {
-            return "The draft is over.";
+            return Msg.of("setup.draft.queue.ended").build(draftManager.getGame());
         }
         if (playerUserId.equals(currentPlayerUserId)) {
-            return "It's your turn, so make your pick with the draft buttons instead.";
+            return Msg.of("setup.draft.queue.now").build(draftManager.getGame());
         }
         return null;
     }
@@ -158,7 +165,7 @@ class PublicSnakePickQueue {
         if (!draftManager
                 .getPlayersWithChoiceKey(choice.type(), choice.choiceKey())
                 .isEmpty()) {
-            return "That choice has already been taken.";
+            return Msg.of("setup.draft.queue.taken").build(draftManager.getGame());
         }
         String invalid =
                 draftManager.getDraftable(choice.type()).isValidDraftChoice(draftManager, playerUserId, choice);
@@ -180,17 +187,16 @@ class PublicSnakePickQueue {
 
     private String describeQueue(DraftManager draftManager, Player player, List<String> queue, boolean ping) {
         StringBuilder sb = new StringBuilder(ping ? player.getRepresentation() : player.getRepresentationNoPing());
-        sb.append(", you can queue picks for your upcoming draft turns.")
-                .append(" When your turn comes, the bot makes the first queued pick that is still available.\n");
+        sb.append(Msg.of("setup.draft.queue.offer").build(draftManager.getGame()));
         if (queue.isEmpty()) {
-            sb.append("You have nothing queued.");
+            sb.append(Msg.of("setup.draft.queue.empty").build(draftManager.getGame()));
             return sb.toString();
         }
-        sb.append("**Your queue:**");
+        sb.append(Msg.of("setup.draft.queue.title").build(draftManager.getGame()));
         int position = 1;
         for (String command : queue) {
             sb.append("\n").append(position++).append(". ");
-            sb.append(draftManager.findDraftChoice(command).formattedName());
+            sb.append(DraftMessages.choice(draftManager.getGame(), draftManager.findDraftChoice(command)));
         }
         return sb.toString();
     }

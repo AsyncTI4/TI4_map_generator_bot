@@ -11,6 +11,8 @@ import lombok.Getter;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import software.amazon.awssdk.utils.StringUtils;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 
 @Data
@@ -116,6 +118,10 @@ public class EventModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID, Integer numericalID) {
+        return getRepresentationEmbed(includeID, numericalID, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, Integer numericalID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         StringBuilder sb = new StringBuilder();
@@ -124,8 +130,18 @@ public class EventModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(sb.toString());
 
         eb.setColor(Color.black);
-        eb.addField(StringUtils.capitalize(getCategoryDescription()) + " " + getType(), getText(), false);
-        if (includeID) eb.setFooter("ID: " + alias + "  Source: " + source);
+        String heading = switch (getCategoryDescription()) {
+            case "immediate" -> Msg.of("common.embed.event.immediate").build(language);
+            case "temporary" -> Msg.of("common.embed.event.temporary").build(language);
+            case "permanent" -> Msg.of("common.embed.event.permanent").build(language);
+            default -> StringUtils.capitalize(getCategoryDescription()) + " " + getType();
+        };
+        eb.addField(heading, getText(), false);
+        if (includeID)
+            eb.setFooter(Msg.of("common.embed.source")
+                    .with("id", alias)
+                    .with("source", String.valueOf(source))
+                    .build(language));
         return eb.build();
     }
 

@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.LeaderModel;
@@ -141,12 +142,12 @@ public class Leader {
 
         if (locked) {
             eb.setColor(Color.RED);
-            eb.setAuthor("🔒 Locked");
+            eb.setAuthor(Msg.of("cardsinfo.leader.locked").build(language));
         }
 
         if (active) {
             eb.setColor(Color.BLUE);
-            eb.setAuthor("🔒 ACTIVE - Leader will be purged during Status Phase cleanup");
+            eb.setAuthor(Msg.of("cardsinfo.leader.active").build(language));
         }
 
         return eb.build();

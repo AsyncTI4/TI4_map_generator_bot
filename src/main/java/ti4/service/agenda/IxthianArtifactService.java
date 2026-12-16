@@ -27,7 +27,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.async.DrumrollService;
 import ti4.service.emoji.MiscEmojis;
@@ -109,14 +108,14 @@ public class IxthianArtifactService {
                 .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
                 .with("legacy", game.isTwilightsFallMode() ? "yes" : "no")
                 .with("icons", Arg.raw(icons));
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     private String watchPartyMessage(Game game, Die result, boolean heartUsed) {
         Msg msg = Msg.of("agenda.ixthian.watchParty")
                 .with("game", Arg.raw(game.getName()))
                 .with("result", Arg.raw(resultMessage(game, result, heartUsed, SupportedLanguage.EN)));
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return msg.build(SupportedLanguage.EN);
     }
 
     private int getIxthianThreshold(Game game) {
@@ -189,8 +188,7 @@ public class IxthianArtifactService {
                 } else {
                     MessageHelper.sendMessageToChannelWithButton(
                             p.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("agenda.ixthian.getTechnologies"), Lang.forCorrectChannel(p), game),
+                            Msg.of("agenda.ixthian.getTechnologies").build(Lang.forCorrectChannel(p)),
                             Buttons.GET_A_TECH);
                 }
             }
@@ -202,7 +200,7 @@ public class IxthianArtifactService {
         }
         MessageHelper.sendMessageToChannelWithButton(
                 game.getMainGameChannel(),
-                Texts.getBean().render(Msg.of("agenda.ixthian.getTechnologies"), Lang.of(game), game),
+                Msg.of("agenda.ixthian.getTechnologies").build(game),
                 Buttons.GET_A_TECH);
     }
 

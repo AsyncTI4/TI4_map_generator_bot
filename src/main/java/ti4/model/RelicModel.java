@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
@@ -136,7 +137,10 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         // Footer
         StringBuilder footer = new StringBuilder();
         if (includeID) {
-            footer.append("ID: ").append(alias).append("  Source: ").append(source);
+            footer.append(Msg.of("common.embed.source")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         }
         if (isFakeRelic()) footer.append("\nNOTE: NOT ACTUALLY A RELIC");
         if (!footer.isEmpty()) eb.setFooter(footer.toString());

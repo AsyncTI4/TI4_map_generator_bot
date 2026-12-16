@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SetPlanetTradeGoods extends GameStateSubcommand {
@@ -39,7 +40,10 @@ class SetPlanetTradeGoods extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Set commodities on " + Helper.getPlanetRepresentation(planet, getGame()) + " to " + count
-                        + " (used to be " + old + ").");
+                Msg.of("common.setPlanetTradeGoods.setCommoditiesUsedBe")
+                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet, getGame())))
+                        .with("count", String.valueOf(count))
+                        .with("old", String.valueOf(old))
+                        .build(getGame()));
     }
 }

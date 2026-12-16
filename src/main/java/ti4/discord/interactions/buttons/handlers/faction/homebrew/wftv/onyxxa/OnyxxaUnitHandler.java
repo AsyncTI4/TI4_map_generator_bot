@@ -14,6 +14,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -68,7 +69,7 @@ public class OnyxxaUnitHandler {
     public static void onyxxaFlagshipWin(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please spend 1 influence.", spendButtons);
+                player.getCorrectChannel(), Msg.of("common.game.influence").build(game), spendButtons);
         List<Button> ccButtons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

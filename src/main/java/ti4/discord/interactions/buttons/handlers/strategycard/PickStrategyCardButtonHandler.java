@@ -21,6 +21,8 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ColorEmojis;
@@ -38,8 +40,7 @@ public class PickStrategyCardButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         if (game.getActivePlayer() == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    "You are currently up to pick a strategy card, and should just do that instead of queueing.");
+                    player.getCardsInfoThread(), Msg.of("scs.queue.turn").build(game));
         }
         String num = buttonID.split("_")[1];
         game.setStoredValue(
@@ -57,13 +58,11 @@ public class PickStrategyCardButtonHandler {
         List<Button> buttons = StartPhaseService.getQueueSCPickButtons(game, player);
         String msg = StartPhaseService.getQueueSCMessage(game, player);
         if (number <= numQueued) {
-            msg +=
-                    "You can use this button to restart if some mistake was made. Otherwise one of these cards should be selected for you when it is your turn to pick a strategy card.";
+            msg += "\n" + Msg.of("scs.queue.restart").build(game);
             buttons = new ArrayList<>();
-            buttons.add(Buttons.gray("restartSCQueue", "Restart Queue"));
+            buttons.add(Buttons.gray("restartSCQueue", Msg.of("status.actions.restart.button"), Lang.of(game)));
         } else {
-            msg +=
-                    "You can use these buttons to queue another card in case all the ones you currently have queued are taken.";
+            msg += "\n" + Msg.of("scs.queue.more").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -74,7 +73,7 @@ public class PickStrategyCardButtonHandler {
         game.setStoredValue(player.getFaction() + "scpickqueue", "");
         List<Button> buttons = StartPhaseService.getQueueSCPickButtons(game, player);
         String msg = StartPhaseService.getQueueSCMessage(game, player);
-        msg += "You can use these buttons to queue your strategy card picks.";
+        msg += "\n" + Msg.of("scs.queue.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

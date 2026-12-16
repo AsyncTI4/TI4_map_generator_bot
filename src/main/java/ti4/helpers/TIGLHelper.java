@@ -30,6 +30,8 @@ import ti4.executors.ExecutorServiceManager;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.LeaderEmojis;
@@ -319,7 +321,7 @@ public final class TIGLHelper {
                 cause);
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                "The TIGL league could not be reached, so this game has no ranks recorded yet.",
+                Msg.of("common.tIGL.tiglLeagueCouldNotBe").build(Lang.forChannel(channel)),
                 List.of(Buttons.green(RETRY_RANK_SNAPSHOT_BUTTON, "Retry the league lookup"), Buttons.CANCEL));
     }
 

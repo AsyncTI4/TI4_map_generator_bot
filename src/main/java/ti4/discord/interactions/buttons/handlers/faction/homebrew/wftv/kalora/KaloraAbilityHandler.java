@@ -23,6 +23,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -220,7 +221,7 @@ public class KaloraAbilityHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Could not find that player. Please resolve _Chitin Shielding_ manually.");
+                    Msg.of("common.kaloraAbility.couldNotFindPlayerResolve").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

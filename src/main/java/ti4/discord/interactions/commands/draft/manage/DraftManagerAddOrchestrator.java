@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftComponentFactory;
 import ti4.service.draft.DraftManager;
@@ -33,7 +34,11 @@ class DraftManagerAddOrchestrator extends GameStateSubcommand {
             orchestrator = DraftComponentFactory.createOrchestrator(orchestratorType + "Orchestrator");
         }
         if (orchestrator == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown orchestrator type: " + orchestratorType);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerAddOrchestrator.unknownOrchestratorType")
+                            .with("orchestratorType", String.valueOf(orchestratorType))
+                            .build(game));
             return;
         }
         draftManager.setOrchestrator(orchestrator);
@@ -42,10 +47,16 @@ class DraftManagerAddOrchestrator extends GameStateSubcommand {
             orchestrator.load(saveData);
             orchestrator.validateState(draftManager);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Set and loaded orchestrator of type: " + orchestratorType);
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerAddOrchestrator.setAndLoadedOrchestratorType")
+                            .with("orchestratorType", String.valueOf(orchestratorType))
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Set orchestrator of type: " + orchestratorType + "; be sure to configure it!");
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerAddOrchestrator.setOrchestratorTypeBeSure")
+                            .with("orchestratorType", String.valueOf(orchestratorType))
+                            .build(game));
         }
     }
 }

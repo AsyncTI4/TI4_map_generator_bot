@@ -16,6 +16,8 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -42,12 +44,15 @@ public class ShowActionCardsService {
                     .forEach(unplayedACs::add);
             Collections.sort(unplayedACs);
         }
-        String title = game.getName() + " - Unplayed Action Cards";
+        String title =
+                Msg.of("common.browse.acTitle").with("name", game.getName()).build(game);
         String actionCardString = unplayedActionCardsText(unplayedACs, title, showFullText, game);
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 actionCardString,
-                showFullText ? null : Buttons.green("ACShowUnplayedFullText", "Show Full Text"));
+                showFullText
+                        ? null
+                        : Buttons.green("ACShowUnplayedFullText", Msg.of("common.browse.full.button"), Lang.of(game)));
     }
 
     public static void showDiscard(Game game, GenericInteractionCreateEvent event, boolean showFullText) {
@@ -88,7 +93,11 @@ public class ShowActionCardsService {
         }
 
         MessageHelper.sendMessageToChannelWithButton(
-                channel, sb.toString(), showFullText ? null : Buttons.green("ACShowDiscardFullText", "Show Full Text"));
+                channel,
+                sb.toString(),
+                showFullText
+                        ? null
+                        : Buttons.green("ACShowDiscardFullText", Msg.of("common.browse.full.button"), Lang.of(game)));
     }
 
     private static Player viewer(Game game, GenericInteractionCreateEvent event) {
@@ -102,7 +111,9 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == null)
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
-        String title = hideUnplayed ? "Action cards played" : "Action card discard list";
+        String title = hideUnplayed
+                ? Msg.of("common.browse.played").build(game)
+                : Msg.of("common.browse.discard").build(game);
         return acDiscardText(showFullText, discards, title, game);
     }
 
@@ -113,7 +124,7 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         if (!purged.isEmpty()) {
-            String title = "Purged action cards";
+            String title = Msg.of("common.browse.removed").build(game);
             return acDiscardText(showFullText, purged, title, game);
         }
         return null;
@@ -124,7 +135,9 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.ralnelbt)
                 .toList();
         if (!dataSkimmer.isEmpty()) {
-            String title = "Action cards on " + FactionEmojis.Ralnel + " _Data Skimmer_";
+            String title = Msg.of("common.browse.on")
+                    .with("card", FactionEmojis.Ralnel + " _Data Skimmer_")
+                    .build(game);
             return acDiscardText(showFullText, dataSkimmer, title, game);
         }
         return null;
@@ -135,7 +148,9 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.morphabt)
                 .toList();
         if (!metamorphic.isEmpty()) {
-            String title = "Action cards on " + FactionEmojis.morpha + " _Metamorphic_";
+            String title = Msg.of("common.browse.on")
+                    .with("card", FactionEmojis.morpha + " _Metamorphic_")
+                    .build(game);
             return acDiscardText(showFullText, metamorphic, title, game);
         }
         return null;
@@ -146,7 +161,9 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.garbozia)
                 .toList();
         if (!garbozia.isEmpty()) {
-            String title = "Action cards on " + MiscEmojis.LegendaryPlanet + " _Dok 'N Pic's Salvage Yard_";
+            String title = Msg.of("common.browse.on")
+                    .with("card", MiscEmojis.LegendaryPlanet + " _Dok 'N Pic's Salvage Yard_")
+                    .build(game);
             return acDiscardText(showFullText, garbozia, title, game);
         }
         return null;
@@ -236,7 +253,11 @@ public class ShowActionCardsService {
                 String name = Mapper.getActionCard(ac).getName();
                 cardsByName.computeIfAbsent(name, key -> new ArrayList<>()).addFirst(ac);
             } else {
-                MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Null action card with id `" + ac + "`.");
+                MessageHelper.sendMessageToChannel(
+                        game.getActionsChannel(),
+                        Msg.of("common.showActionCards.nullActionCardId")
+                                .with("ac", String.valueOf(ac))
+                                .build(game));
             }
         });
 

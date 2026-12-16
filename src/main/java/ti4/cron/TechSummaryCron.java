@@ -64,15 +64,15 @@ public class TechSummaryCron {
             Game game, List<TechSummariesMetadataManager.FactionTechSummary> techSummaries) {
         SupportedLanguage lang = Lang.of(game);
         Texts texts = Texts.getBean();
-        StringBuilder msg = new StringBuilder(texts.render(CronMessages.techSummaryHeader(game.getRound()), lang, game))
-                .append('\n');
+        StringBuilder msg =
+                new StringBuilder(texts.build(CronMessages.techSummaryHeader(game.getRound()), lang)).append('\n');
         for (var techSummary : techSummaries) {
             Player player = game.getPlayerFromColorOrFaction(techSummary.getFaction());
             if (player == null) continue;
 
             msg.append(player.getFactionEmoji()).append(":");
             if (techSummary.getResearchAgreementTech() != null) {
-                msg.append(' ').append(texts.render(CronMessages.techSummaryResearchAgreement(), lang, game));
+                msg.append(' ').append(texts.build(CronMessages.techSummaryResearchAgreement(), lang));
                 for (String tech : techSummary.getResearchAgreementTech()) {
                     msg.append(' ').append(Mapper.getTech(tech).getNameRepresentation());
                 }
@@ -83,7 +83,7 @@ public class TechSummaryCron {
                     msg.append(' ').append(Mapper.getTech(tech).getNameRepresentation());
                 }
             } else {
-                msg.append(' ').append(texts.render(CronMessages.techSummaryNoTechnology(), lang, game));
+                msg.append(' ').append(texts.build(CronMessages.techSummaryNoTechnology(), lang));
             }
             msg.append('\n');
         }

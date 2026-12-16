@@ -26,6 +26,7 @@ import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
@@ -46,7 +47,8 @@ class CabalButtonHandler {
         Optional<Capture> capture = parseCapture(game, buttonID);
         if (capture.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Unable to resolve player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.cabal.unableResolvePlayerResolveManually").build(game));
             return;
         }
         String unit = capture.get().unit();

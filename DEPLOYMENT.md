@@ -9,6 +9,7 @@ The pieces:
 | --- | --- |
 | Deploy workflow | [.github/workflows/deploy-to-production.yml](.github/workflows/deploy-to-production.yml) |
 | Rollout script (run on the host) | [scripts/deploy_tibot_single_instance.sh](scripts/deploy_tibot_single_instance.sh) |
+| Drain and stop script (run on the host) | [scripts/drain_and_stop_tibot.sh](scripts/drain_and_stop_tibot.sh) |
 | Container setup (Traefik + `tibot`) | [docker-compose.production.yml](docker-compose.production.yml) |
 | Image build | [Dockerfile](Dockerfile) |
 | Startup order | [AsyncTI4DiscordBot.java](src/main/java/ti4/AsyncTI4DiscordBot.java) |
@@ -86,7 +87,10 @@ flowchart TD
     healthy -->|No| rollback(["Print health + last 200 log lines<br/>remove the new container, exit 1<br/>old container untouched"])
     healthy -->|Yes| pause[Wait 2 s]
     pause --> drain["For each old container:<br/>POST /api/public/deploy/drain from inside it<br/>then poll /api/public/ready up to 15 s until it fails"]
-    drain --> stop["docker stop --time 600, docker rm"]
+    drain --> answered{Drain call answered<br/>within 20 s?}
+    answered -->|Yes| stop["docker stop --timeout 600, docker rm"]
+    answered -->|No, it is hung| save["Save logs and thread dumps on the host<br/>docker stop --timeout 60, docker rm"]
+    save --> check
     stop --> check{Exactly one<br/>tibot running?}
     check -->|Yes| done([Rollout complete])
     check -->|No| bad([exit 1])
@@ -103,19 +107,28 @@ its games already built.
 The drain endpoint only accepts loopback callers, which is why the script calls it with
 `docker exec` inside the old container.
 
+Both the rollout and `StopBot` stop containers through `drain_and_stop_tibot.sh`. A container that
+doesn't answer the drain call within 20 s is treated as hung. Before force-stopping it, the script
+saves its log (`container.log`, including a SIGQUIT thread dump) and a `jcmd` dump that also covers
+virtual threads (`threads.txt`) to `~/tibot-diagnostics/<time>-<container>` on the host, and keeps
+the last 5. Only the path is printed, because the Actions logs are public.
+
 ## 3. Rollover inside the bot: the active lease
 
 During every rollover two bot processes are connected to Discord with the same token at the
 same time, and both receive every event. One row in the Postgres `active_lease` table decides
 which process acts. Each process has a random `INSTANCE_ID` (a new UUID per JVM start).
 
-| Setting | Default | Property |
+| Setting | Value | Property |
 | --- | --- | --- |
 | Lease key | `discord-bot` | `ti4.deploy.lease-key` |
-| Lease duration | 3600 s | `ti4.deploy.lease-duration-seconds` |
-| Heartbeat / renew interval | 5 s | `ti4.deploy.heartbeat-interval-seconds` |
+| Lease duration | 30 s | `ti4.deploy.lease-duration-seconds` |
+| Heartbeat / renew interval | 1 s | `ti4.deploy.heartbeat-interval-seconds` |
 
-The active process renews the lease every heartbeat, so it stays about an hour ahead of
+The values are set in [application.yml](src/main/resources/config/application.yml), which overrides
+the fallbacks in `LeaseProperties`.
+
+The active process renews the lease every heartbeat, so it stays about 30 s ahead of
 expiry. A standby process can only claim the lease when the row is empty, already its own,
 or expired.
 
@@ -128,7 +141,7 @@ sequenceDiagram
     participant Old as Old tibot (active)
     participant Traefik
 
-    Note over Old,DB: Old renews the lease every 5 s
+    Note over Old,DB: Old renews the lease every 1 s
     Script->>New: compose up --scale (start new container)
     New->>New: Spring up, start managed game preload,<br/>JDA login, guilds, build ManagedGames from the preload,<br/>static data, warm handlers
     New->>DB: tryAcquireLease
@@ -150,10 +163,10 @@ sequenceDiagram
     Traefik->>New: GET /api/public/ready
     New-->>Traefik: 200 (Traefik routes to New)
     Old->>Old: drain render, stats, web state, DB sync,<br/>send logs, shut down JDA, exit
-    Script->>Old: docker stop --time 600, docker rm
+    Script->>Old: docker stop --timeout 600, docker rm
 ```
 
-If the `LISTEN` connection is down, the 5 s heartbeat poll on the standby (`maintainLease`)
+If the `LISTEN` connection is down, the 1 s heartbeat poll on the standby (`maintainLease`)
 picks up the released lease instead, so the notification only makes the handover faster.
 
 ### What each process is allowed to do
@@ -179,7 +192,7 @@ stateDiagram-v2
     [*] --> Starting: JVM start
     Starting --> Standby: lease held by another process<br/>ping 200, ready, not active
     Starting --> Active: lease free at startup
-    Standby --> Active: release notification or 5 s poll<br/>claims the lease
+    Standby --> Active: release notification or 1 s poll<br/>claims the lease
     Active --> Standby: renew failed (lease lost)
     Active --> Draining: POST /deploy/drain<br/>or /admin disable_bot
     Draining --> Released: game writers and flush drained,<br/>lease expired + pg_notify
@@ -318,10 +331,14 @@ An executor that doesn't drain cleanly is marked in the summary, for example
   Discord events the moment it starts draining, and the new one only starts once it holds the
   lease, after the old one has drained the steps that must finish first (see Shutdown steps).
   Interactions in between get no reply.
-- **A crashed active process blocks takeover for up to an hour.** Only a clean shutdown
+- **A crashed active process blocks takeover for up to 30 s.** Only a clean shutdown
   releases the lease. If the active JVM dies without running its shutdown steps, the lease
-  stays valid until it expires (up to 3600 s after the last renewal). A restarted container
+  stays valid until it expires (up to 30 s after the last renewal). A restarted container
   gets a new `INSTANCE_ID`, so it cannot reclaim the old lease either.
+- **A process that stalls inside a lease transaction blocks takeover for up to 2 minutes.** The
+  open transaction locks the `active_lease` row, so a new process waits on it even after the
+  lease has expired. Postgres ends the stalled session after
+  `idle_in_transaction_session_timeout` (set in `application.yml`), which frees the row.
 - **Shutdown ordering is bounded by timeouts.** An executor that hits its timeout may still be
   running when the next phase starts. A worker or cron that runs past its timeout can still save
   a game after the lease is released, overwriting the new process's change to that game file.

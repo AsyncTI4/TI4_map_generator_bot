@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -70,8 +71,7 @@ public class PrototypeDeploymentLLButtonHandler {
         game.setStoredValue(STATE + player.getFaction(), techId);
         List<Button> buttons = getPlacementButtons(game, player, unit);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No legal placement is currently available for that unit.");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("ac.effect.noPlacement"), game);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

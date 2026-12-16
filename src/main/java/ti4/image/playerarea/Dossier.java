@@ -18,6 +18,7 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -26,6 +27,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.SupportedLanguage;
+import ti4.image.draw.BountyMarker;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.ImageLabels;
@@ -73,6 +75,7 @@ final class Dossier {
     private static final int UNIT_CORNER_BADGE = 16;
     private static final int UNIT_BADGE_BESIDE_CELL = 104;
     private static final int UNIT_ICON = 30;
+    private static final int UNIT_BOUNTY_MARKER = 18;
     private static final Color UNIT_UPGRADED = new Color(0xe0b13c);
     private static final Color UPGRADED_FILL = new Color(0x70581e);
     private static final Color FACTION_UPGRADED_FILL = new Color(0x205f35);
@@ -1234,6 +1237,9 @@ final class Dossier {
                 drawUnitBadge(g2, model, iconX + UNIT_ICON + 4, cellY + 4 + (UNIT_ICON - UNIT_BADGE) / 2, UNIT_BADGE);
             } else if (model != null) {
                 drawUnitBadge(g2, model, iconX + UNIT_ICON - UNIT_CORNER_BADGE + 6, cellY, UNIT_CORNER_BADGE);
+            }
+            if (model != null && ZephyrionBountyHandler.hasBounty(game, player, model.getUnitType())) {
+                BountyMarker.draw(g2, iconX - 4, cellY, UNIT_BOUNTY_MARKER);
             }
             Color colour = unit.amount() <= 0 ? DossierPaint.WARNING : DossierPaint.TEXT;
             int end = DossierPaint.text(g2, String.valueOf(unit.amount()), 20, colour, textX, cellY + 27);

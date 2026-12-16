@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.RemoveUnitService;
@@ -64,7 +65,9 @@ public class KairnTechHandler {
 
         Tile activeTile = game.getTileByPosition(game.getActiveSystem());
         if (activeTile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There is no active system to explore.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.exploreActive").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -79,7 +82,8 @@ public class KairnTechHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There are no explorable planets in the active system.");
+                    event.getMessageChannel(),
+                    Msg.of("common.kairnTech.thereNoExplorablePlanetsActive").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -109,14 +113,16 @@ public class KairnTechHandler {
                 || planet == null
                 || !tile.getPosition().equals(game.getActiveSystem())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That planet is no longer eligible for Surveyor's Lens.");
+                    event.getMessageChannel(),
+                    Msg.of("common.kairnTech.planetNoLongerEligibleSurveyor").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet has no explorable trait.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.trait").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -189,7 +195,7 @@ public class KairnTechHandler {
         if (tile == null || planet == null || planet.getUnitCount(UnitType.Infantry, player) < 1) {
             game.removeStoredValue(FRAGMENT_WINDOW + player.getFaction());
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is no longer an infantry on that planet to remove.");
+                    event.getMessageChannel(), Msg.of("common.game.noInfantry").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -200,7 +206,7 @@ public class KairnTechHandler {
         game.removeStoredValue(FRAGMENT_WINDOW + player.getFaction());
         if (removed < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is no longer an infantry on that planet to remove.");
+                    event.getMessageChannel(), Msg.of("common.game.noInfantry").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -8,6 +8,7 @@ import lombok.Setter;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import ti4.i18n.Msg;
 import tools.jackson.databind.JsonNode;
 
 @Getter
@@ -59,14 +60,16 @@ public class BooleanSetting extends SettingInterface {
 
     protected String longValue() {
         String val = shortValue();
-        val += " *(default=" + (defaultValue ? "✅" : "❌") + ")*";
+        val += " " + display(Msg.of("setup.control.defaultValue").with("value", defaultValue ? "✅" : "❌"));
         return val;
     }
 
     protected List<Button> buttons(String idPrefix) {
         ButtonStyle style = val ? ButtonStyle.DANGER : ButtonStyle.SUCCESS;
         String labelPre = (val ? whenTrue : whenFalse);
-        String label = (labelPre == null ? "Toggle" : labelPre) + " " + name;
+        String label = displayLanguage.isEnglish()
+                ? (labelPre == null ? "Toggle" : labelPre) + " " + name
+                : val ? control("setup.control.disable") : control("setup.control.enable");
 
         Button tog = Button.of(style, idPrefix + "tog" + id, label, emojiToggle);
         return new ArrayList<>(List.of(tog));

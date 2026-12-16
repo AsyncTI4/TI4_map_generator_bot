@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -219,7 +220,8 @@ public class FractureService {
                     if (redTilesToPullFrom.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                "Every Fracture system tile is already in play, so there is no new tile to draw.");
+                                Msg.of("common.fracture.everyFractureSystemTileAlready")
+                                        .build(game));
                         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
                         return;
                     }
@@ -331,12 +333,15 @@ public class FractureService {
             int layout = new Die(0).getResult();
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                    "Refracture layout roll: " + DiceEmojis.getGrayDieEmoji(layout) + ".");
+                    Msg.of("common.fracture.refractureLayoutRoll")
+                            .with("diceEmojis", String.valueOf(DiceEmojis.getGrayDieEmoji(layout)))
+                            .build(game));
             if (!RefractureLayoutRegistry.isConfigured(layout)) {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                        "Refracture layout " + layout
-                                + " was rolled, but that layout has not been configured. The Fracture does not enter play.");
+                        Msg.of("common.fracture.refractureLayoutWasRolledBut")
+                                .with("layout", String.valueOf(layout))
+                                .build(game));
                 return false;
             }
             boolean entered = layout == 1

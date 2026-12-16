@@ -11,6 +11,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -63,10 +64,12 @@ abstract class TechAddRemove extends GameStateSubcommand {
                     }
                 }
                 if (mutableList.isEmpty()) {
-                    MessageHelper.sendMessageToEventChannel(event, "No matching technology found.");
+                    MessageHelper.sendMessageToEventChannel(
+                            event, Msg.of("common.game.techMissing").build(player.getGame()));
                     return;
                 } else if (mutableList.size() > 1) {
-                    MessageHelper.sendMessageToEventChannel(event, "More that one matching technology found.");
+                    MessageHelper.sendMessageToEventChannel(
+                            event, Msg.of("common.game.techMultiple").build(player.getGame()));
                     return;
                 }
                 doAction(player, mutableList.getFirst(), event);
