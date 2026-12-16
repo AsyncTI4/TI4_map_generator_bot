@@ -18,6 +18,7 @@ import ti4.discord.interactions.listeners.ModalListener;
 import ti4.discord.interactions.selections.SelectionMenuProcessor;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.migration.DataMigrationManager;
+import ti4.i18n.IcuMessageSource;
 import ti4.logging.BotLogger;
 import ti4.settings.GlobalSettings;
 import ti4.spring.service.deploy.ActiveLeaseService;
@@ -64,6 +65,8 @@ public class AsyncTI4DiscordBot {
         SelectionMenuProcessor.checkSelectionMenuHandlersSetup();
         ModalListener.checkModalHandlersSetup();
         startup.mark("WARMING INTERACTION HANDLERS");
+        IcuMessageSource.getBean().warmUp();
+        startup.mark("WARMING LOCALIZATION");
         activeLeaseService.beginLeaseParticipation(AsyncTI4DiscordBot::runLeaseOwnedStartupWork);
         JdaService.registerAndStartCronJobs();
         startup.mark("JOINING THE LEASE AND REGISTERING CRONS");
