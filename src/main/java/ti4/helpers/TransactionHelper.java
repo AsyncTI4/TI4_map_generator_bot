@@ -81,6 +81,7 @@ import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.relic.SendRelicService;
 import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendPromissoryService;
+import ti4.service.transaction.SentOfferService;
 import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.gameevent.GameEventService;
 import ti4.spring.service.gameevent.GameEventType;
@@ -224,7 +225,7 @@ public class TransactionHelper {
     }
 
     static List<Shortfall> findUncoverableItems(Player offerer, Player accepter, boolean blackMarket) {
-        List<String> items = offerer.getTransactionItemsWithPlayer(accepter);
+        List<String> items = SentOfferService.getSentItems(offerer, accepter);
         List<Shortfall> shortfalls = new ArrayList<>();
         for (Player sender : List.of(offerer, accepter)) {
             Player receiver = sender == offerer ? accepter : offerer;
@@ -2048,14 +2049,12 @@ public class TransactionHelper {
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
 
-        int offerNumber = 1;
-        String key = "offerFrom" + player.getFaction() + "To" + p2.getFaction();
-        if (!game.getStoredValue(key).isEmpty()) {
-            offerNumber = Integer.parseInt(game.getStoredValue(key)) + 1;
-        }
-        game.setStoredValue(key, offerNumber + "");
-
         SupportedLanguage receiverLang = Lang.of(p2);
+        String p2OfferMsg = receivedOffer(game, player, p2, pillageNotice, receiverLang);
+        String privateChannelOffer = receivedOffer(game, player, p2, pillageNotice, Lang.forCorrectChannel(p2));
+        String commThreadOffer = receivedOffer(game, player, p2, pillageNotice, Lang.of(game));
+        int offerNumber = SentOfferService.moveDraftToSentOffer(game, player, p2);
+
         buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 "acceptOffer_" + player.getColor() + "_" + offerNumber + bmdSuffix,
@@ -2069,13 +2068,13 @@ public class TransactionHelper {
                 "resetOffer_" + player.getColor() + bmdSuffix,
                 Msg.of("transaction.send.counter.button"),
                 receiverLang));
-        String p2OfferMsg = receivedOffer(game, player, p2, pillageNotice, receiverLang);
         if (game.isFowMode()) {
             MessageHelper.splitAndSentWithAction(
                     p2OfferMsg,
                     p2.getCardsInfoThread(),
                     buttons,
-                    message -> postFogOfferPointer(game, player, p2, pillageNotice, message.getJumpUrl()));
+                    message -> postFogOfferPointer(
+                            game, player, p2, privateChannelOffer, commThreadOffer, message.getJumpUrl()));
         } else {
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), p2OfferMsg, buttons);
         }
@@ -2092,26 +2091,22 @@ public class TransactionHelper {
                 game);
     }
 
-    private static String fogOfferPointer(
-            Game game, Player p1, Player p2, PillageNotice pillageNotice, String jumpUrl, SupportedLanguage lang) {
-        return receivedOffer(game, p1, p2, pillageNotice, lang) + "\n"
-                + text(withRaw(Msg.of("transaction.send.fogPointer"), "url", jumpUrl), lang, game);
+    private static String fogOfferPointer(Game game, String offer, String jumpUrl, SupportedLanguage lang) {
+        return offer + "\n" + text(withRaw(Msg.of("transaction.send.fogPointer"), "url", jumpUrl), lang, game);
     }
 
     private static void postFogOfferPointer(
-            Game game, Player p1, Player p2, PillageNotice pillageNotice, String jumpUrl) {
+            Game game, Player p1, Player p2, String privateChannelOffer, String commThreadOffer, String jumpUrl) {
+        String privateChannelPointer = fogOfferPointer(game, privateChannelOffer, jumpUrl, Lang.forCorrectChannel(p2));
         if (AnonymousCommsService.isActive(game)) {
-            AnonymousCommsService.postToConversationLater(
-                    game, p2, p1, fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.forCorrectChannel(p2)));
+            AnonymousCommsService.postToConversationLater(game, p2, p1, privateChannelPointer);
             return;
         }
         FowCommunicationThreadService.findOpenCommThread(game, p1, p2)
                 .ifPresentOrElse(
                         thread -> MessageHelper.sendMessageToChannel(
-                                thread, fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.of(game))),
-                        () -> MessageHelper.sendMessageToChannel(
-                                p2.getPrivateChannel(),
-                                fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.forCorrectChannel(p2))));
+                                thread, fogOfferPointer(game, commThreadOffer, jumpUrl, Lang.of(game))),
+                        () -> MessageHelper.sendMessageToChannel(p2.getPrivateChannel(), privateChannelPointer));
     }
 
     private static String buildTradeOfferText(
@@ -3519,7 +3514,10 @@ public class TransactionHelper {
                     player,
                     withPlayer(Msg.of("transaction.rescind.sent"), player, PlayerForm.REPRESENTATION)
                             .with("target", Arg.raw(p2.getRepresentation(false, false))));
-            player.clearTransactionItemsWithPlayer(p2);
+            if (!SentOfferService.hasSentItems(player, p2)) {
+                player.clearTransactionItemsWithPlayer(p2);
+            }
+            SentOfferService.closeSentOffer(game, player, p2);
             clearEntanglement(game, player, p2);
             ButtonHelper.deleteMessage(event);
         }
@@ -3560,9 +3558,7 @@ public class TransactionHelper {
 
         if (buttonID.split("_").length > 2) {
             String offerNum = buttonID.split("_")[2];
-            String key = "offerFrom" + p1.getFaction() + "To" + player.getFaction();
-            String oldOffer = game.getStoredValue(key);
-            if (!offerNum.equalsIgnoreCase(oldOffer)) {
+            if (!SentOfferService.isLatestOffer(game, p1, player, offerNum)) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
                 return;
@@ -3576,7 +3572,11 @@ public class TransactionHelper {
                 return;
             }
         }
+        List<String> unsentItems = SentOfferService.getUnsentItems(p1, player);
+        p1.replaceTransactionItemsWithPlayer(player, SentOfferService.getSentItems(p1, player));
+        SentOfferService.closeSentOffer(game, p1, player);
         acceptTransactionOffer(p1, player, game, event);
+        p1.replaceTransactionItemsWithPlayer(player, unsentItems);
         ButtonHelper.deleteMessage(event);
     }
 

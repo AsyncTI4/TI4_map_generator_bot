@@ -429,6 +429,13 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         setTransactionItems(newTransactionItems);
     }
 
+    public void replaceTransactionItemsWithPlayer(Player player, List<String> replacements) {
+        List<String> newTransactionItems = new ArrayList<>(getTransactionItems());
+        newTransactionItems.removeAll(getTransactionItemsWithPlayer(player));
+        newTransactionItems.addAll(replacements);
+        setTransactionItems(newTransactionItems);
+    }
+
     public void addTransactionItem(String thing) {
         getTransactionItems().add(thing);
     }
