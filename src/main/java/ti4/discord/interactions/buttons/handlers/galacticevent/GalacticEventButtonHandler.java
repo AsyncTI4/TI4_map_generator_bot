@@ -55,7 +55,7 @@ class GalacticEventButtonHandler {
         }
         if ("artificialGods".equalsIgnoreCase(mode)) {
             game.setArtificialGodsMode(enable);
-            message += "Age of Artificial Gods Mode.";
+            message = Msg.of("setup.events.artificialGods.result");
         }
         if ("totalWar".equalsIgnoreCase(mode)) {
             game.setTotalWarMode(enable);
