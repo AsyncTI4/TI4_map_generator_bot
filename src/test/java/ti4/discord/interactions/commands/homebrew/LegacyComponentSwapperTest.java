@@ -41,6 +41,22 @@ class LegacyComponentSwapperTest extends BaseTi4Test {
                 .isFalse();
     }
 
+    // Player info lists the faction's starting leaders so purged heroes still show; after the switch that list still
+    // names the new agent, which made switched games show both the new and the legacy Rhino.
+    @Test
+    void switchedPlayerListsOnlyTheLegacyAgent() {
+        Game game = new Game();
+        Player player = game.addPlayer("user", "user");
+        player.setFaction("zephyrion");
+        player.initLeaders();
+
+        LegacyComponentSwapper.switchToLegacy(game, "zephyrion");
+
+        assertThat(player.getLeadersIncludingPurged().stream().map(Leader::getId))
+                .contains("zephyrionagentlegacy", "zephyrionhero")
+                .doesNotContain("zephyrionagent");
+    }
+
     // Each run names one faction, so a later rework cannot switch an earlier rework's cards a second time.
     @Test
     void onlyTheNamedFactionsComponentsAreSwitched() {
