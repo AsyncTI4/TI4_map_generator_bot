@@ -1106,9 +1106,15 @@ public class ButtonHelper {
             Map<String, Integer> acs = new LinkedHashMap<>(player.getActionCards());
             for (Map.Entry<String, Integer> ac : acs.entrySet()) {
                 game.discardActionCard(player.getUserID(), ac.getValue());
-                String sb = "Player: " + player.getUserName() + " - " + "Discarded action card:" + "\n"
-                        + Mapper.getActionCard(ac.getKey()).getRepresentation(game) + "\n";
-                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), sb);
+                MessageHelper.sendMessageToChannel(
+                        game.getMainGameChannel(),
+                        Msg.of("common.elimination.discardedActionCard")
+                                .with("name", Arg.raw(player.getUserName()))
+                                .with(
+                                        "card",
+                                        Arg.raw(Mapper.getActionCard(ac.getKey())
+                                                .getRepresentation(game))),
+                        game);
             }
             ActionCardHelper.serveReverseEngineerButtons(game, player, new ArrayList<>(acs.keySet()));
 

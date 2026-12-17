@@ -922,7 +922,7 @@ public class ActionCardHelper {
                 && game.getPhaseOfGame().toLowerCase().contains("agenda")
                 && game.isHiddenAgendaMode()
                 && game.getStoredValue("executiveOrder").isEmpty()) {
-            return "You cannot make transactions during the agenda phase in Hidden Agenda mode. Cancelling this action card automatically";
+            return text(Msg.of("ac.errors.hiddenAgendaTransactions"), Lang.forCorrectChannel(player), game);
         }
 
         if (isDeadlyPlotOutsideAgendaPhase(game, acID)) {
@@ -945,8 +945,10 @@ public class ActionCardHelper {
                 && "agenda".equalsIgnoreCase(actionCard.getPhase())
                 && game.isRevealed(CustomObjective.STELLAR_ATOMICS)) {
             if (!game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())) {
-                return player.getRepresentationUnfogged() + ", the bot thinks you have committed some light war crimes,"
-                        + " thus you no longer have your token on the _Stellar Atomics_ event card, and therefore cannot play action cards during the Agenda Phase.";
+                return text(
+                        withPlayer(Msg.of("ac.errors.stellarAtomicsTokenRemoved"), player, PlayerForm.UNFOGGED),
+                        Lang.forCorrectChannel(player),
+                        game);
             }
         }
         // // Async leniency: reveal-window agenda cards may still be played anywhere before outcome resolution.
@@ -1122,8 +1124,11 @@ public class ActionCardHelper {
                 Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.game.firstCard.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", please pick up the Sabo'd card from the discard, per the _Wild, Wild Galaxy_ galactic event.",
+                        text(
+                                withPlayer(
+                                        Msg.of("ac.sabotage.wildWildGalaxyPickUp"), player, PlayerForm.REPRESENTATION),
+                                Lang.forCorrectChannel(player),
+                                game),
                         List.of(codex1));
             }
         } else {

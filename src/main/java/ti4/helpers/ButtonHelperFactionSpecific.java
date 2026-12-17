@@ -3480,10 +3480,9 @@ public final class ButtonHelperFactionSpecific {
     }
 
     public static void offerMahactInfButtons(Player player, Game game) {
-        String message =
-                player.getRepresentationUnfogged() + ", please resolve Crimson Legionnaire loss using the buttons.";
         List<Button> buttons = gainOrConvertCommButtons(player, false);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        sendToCorrectChannel(
+                player, Msg.of("common.faction.mahact.crimsonLoss").with("player", unfoggedArg(player)), buttons);
     }
 
     public static void offerHoldingCompanyButtons(Player player, Game game) {
