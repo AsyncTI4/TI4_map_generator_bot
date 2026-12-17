@@ -35,8 +35,11 @@ class WinnuButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), unit + " " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed a " + unit + " on " + Helper.getPlanetRepresentation(planet, game)
-                        + ".");
+                Msg.of("common.faction.winnu.structurePlaced")
+                        .with("player", player.getFactionEmoji())
+                        .with("unit", unit)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "titans", "saar", "rohdhna", "cheiran", "celdauri");
     }
 

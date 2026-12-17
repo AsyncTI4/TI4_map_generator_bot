@@ -21,8 +21,9 @@ class KeleresButtonHandler {
     public static void useLawsOrder(ButtonInteractionEvent event, Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmojiOrColor()
-                        + " is paying 1 trade good or 1 commodity to ignore laws for the turn.");
+                Msg.of("common.faction.keleres.lawsOrder")
+                        .with("player", player.getFactionEmojiOrColor())
+                        .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(doneExhausting);
@@ -44,8 +45,12 @@ class KeleresButtonHandler {
                 "2 cruiser, 1 flagship");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + ", 2 cruisers and a flagship have been added to "
-                        + game.getTileByPosition(game.getActiveSystem()).getRepresentation() + ".");
+                Msg.of("common.faction.keleres.hero.added")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with(
+                                "system",
+                                game.getTileByPosition(game.getActiveSystem()).getRepresentation())
+                        .build(game));
         ButtonHelper.checkFleetInEveryTile(player, game);
     }
 }

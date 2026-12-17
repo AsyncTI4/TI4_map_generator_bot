@@ -19,6 +19,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -38,10 +39,11 @@ class MahactHeroButtonHandler {
         String pos2 = buttonID.split("_")[2];
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " moved all units in space from "
-                        + game.getTileByPosition(pos1).getRepresentationForButtons(game, player) + " to "
-                        + game.getTileByPosition(pos2).getRepresentationForButtons(game, player)
-                        + " using Airo Shir Aur, the Mahact hero. If they moved themselves and wish to move ground forces, they may do so either with slash command or modify units button.");
+                Msg.of("common.faction.mahact.hero.moved")
+                        .with("player", player.getFactionEmojiOrColor())
+                        .with("from", game.getTileByPosition(pos1).getRepresentationForButtons(game, player))
+                        .with("to", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -146,8 +148,10 @@ class MahactHeroButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + " please choose the system you wish to send the ships in "
-                        + game.getTileByPosition(pos1).getRepresentationForButtons(game, player) + " to.",
+                Msg.of("common.faction.mahact.hero.chooseDestination")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("system", game.getTileByPosition(pos1).getRepresentationForButtons(game, player))
+                        .build(game),
                 getBenediction2ndTileOptions(player, game, pos1));
         ButtonHelper.deleteMessage(event);
     }

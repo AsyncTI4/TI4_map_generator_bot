@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -26,14 +27,16 @@ class PrismButtonHandler {
         TechnologyModel techM1 = Mapper.getTech(techOut);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation(false, false) + " has purged their " + techM1.getNameRepresentation()
-                        + " technology.\n-# \"Purged\" means that it is completely gone from the game. "
-                        + player.getRepresentation(false, false)
-                        + " will not be able to gain it again at a later point.");
+                Msg.of("common.prism.purged")
+                        .with("player", player.getRepresentation(false, false))
+                        .with("tech", techM1.getNameRepresentation())
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
-                player.getRepresentation() + ", please choose a technology to gain that also has "
-                        + techM1.getRequirements().orElse("").length() + " prerequisites.",
+                Msg.of("common.prism.chooseTech")
+                        .with("player", player.getRepresentation())
+                        .with("count", techM1.getRequirements().orElse("").length())
+                        .build(game),
                 Buttons.GET_A_FREE_TECH);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);

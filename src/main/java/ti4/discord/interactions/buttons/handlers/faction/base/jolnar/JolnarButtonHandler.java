@@ -10,6 +10,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -52,8 +54,11 @@ class JolnarButtonHandler {
         player.removeTech(techOut);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " swapped the technology _" + techM1.getName() + "_ for _" + techM2.getName()
-                        + "_.");
+                Msg.of("common.faction.jolnar.techSwapped")
+                        .with("player", player.getFactionEmoji())
+                        .with("out", techM1.localizedName(Lang.of(player)))
+                        .with("in", techM2.localizedName(Lang.of(player)))
+                        .build(player));
         ButtonHelper.deleteMessage(event);
     }
 }
