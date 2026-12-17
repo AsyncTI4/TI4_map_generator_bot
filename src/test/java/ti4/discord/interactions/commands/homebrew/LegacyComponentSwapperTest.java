@@ -1,4 +1,4 @@
-package ti4.discord.interactions.commands.developer;
+package ti4.discord.interactions.commands.homebrew;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -15,8 +15,8 @@ import ti4.game.Player;
 import ti4.game.persistence.ManagedGame;
 import ti4.testUtils.BaseTi4Test;
 
-// A rework keeps the new cards on the old ids and adds _legacy copies of the old ones. After deploying, a developer
-// runs /developer switch_to_legacy for that faction so running games keep the cards they started with.
+// A rework keeps the new cards on the old ids and adds _legacy copies of the old ones. After deploying, someone
+// runs /homebrew switch_to_legacy for that faction so running games keep the cards they started with.
 class LegacyComponentSwapperTest extends BaseTi4Test {
 
     @Test

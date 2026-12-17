@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import ti4.discord.interactions.commands.ParentCommand;
+import ti4.discord.interactions.commands.Subcommand;
 import ti4.discord.interactions.commands.SubcommandGroup;
 import ti4.discord.interactions.commands.homebrew.lost_legacies.LostLegaciesGroup;
 import ti4.discord.interactions.commands.homebrew.monuments.MonumentsGroup;
@@ -16,6 +17,9 @@ public class HomebrewCommand implements ParentCommand {
                     new LostLegaciesGroup(), new MonumentsGroup(), new OmegaPhaseGroup(), new RefractureGroup())
             .collect(Collectors.toMap(SubcommandGroup::getName, subcommandGroup -> subcommandGroup));
 
+    private final Map<String, Subcommand> subcommands = Stream.of(new SwitchToLegacyComponents())
+            .collect(Collectors.toMap(Subcommand::getName, subcommand -> subcommand));
+
     @Override
     public String getName() {
         return "homebrew";
@@ -24,6 +28,11 @@ public class HomebrewCommand implements ParentCommand {
     @Override
     public String getDescription() {
         return "Homebrew game mode commands";
+    }
+
+    @Override
+    public Map<String, Subcommand> getSubcommands() {
+        return subcommands;
     }
 
     @Override

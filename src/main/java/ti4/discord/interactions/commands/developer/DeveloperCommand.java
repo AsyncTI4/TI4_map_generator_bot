@@ -22,7 +22,6 @@ public class DeveloperCommand implements ParentCommand {
                     new ReloadCorruptedSaves(),
                     new RunCron(),
                     new RunAgainstAllGames(),
-                    new SwitchToLegacyComponents(),
                     new CustomCommand(),
                     new RunAgainstSpecificGame(),
                     new ProduceNucleusGenStats(),

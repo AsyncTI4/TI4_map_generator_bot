@@ -1,4 +1,4 @@
-package ti4.discord.interactions.commands.developer;
+package ti4.discord.interactions.commands.homebrew;
 
 import java.time.Instant;
 import java.time.LocalDate;
