@@ -489,7 +489,7 @@ public final class TeHelperAbilities {
         return Msg.of("common.unitType.name").with("unit", type.plainName()).with("name", type.humanReadableName());
     }
 
-    private static Msg place(Game game, String unitHolderName) {
+    static Msg place(Game game, String unitHolderName) {
         boolean space = "space".equals(unitHolderName);
         return Msg.of("common.teAbilities.place")
                 .with("where", space ? "space" : "planet")

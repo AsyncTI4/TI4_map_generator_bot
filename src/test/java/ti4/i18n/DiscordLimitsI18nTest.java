@@ -84,6 +84,7 @@ class DiscordLimitsI18nTest {
             Map.entry("common.teAbilities.survival.move.button", 30),
             Map.entry("common.teAbilities.survival.return.button", 30),
             Map.entry("common.teAbilities.miniLanding.button", 20),
+            Map.entry("common.teCommanders.ojz.move.button", 30),
             Map.entry("common.cabal.removeUnit.button", 30),
             Map.entry("common.fracture.ingress.add.button", 30),
             Map.entry("common.faction.vortex.capture.button", 30),

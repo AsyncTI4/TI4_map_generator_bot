@@ -101,6 +101,16 @@ ti4.helpers.ButtonHelperExplore 10
 ti4.service.unit.DestroyUnitService 11
 # ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler: the Sardakk, Orlando and Bastion hero prompts moved to common.otherHero.*; left are the homebrew heroes and the hero names passed to PurgeHeroService.
 ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler 7
+# ti4.discord.interactions.buttons.handlers.game.ShowGameButtonHandler: the show-map prompts and buttons moved to common.showGame.*.
+ti4.discord.interactions.buttons.handlers.game.ShowGameButtonHandler 0
+# ti4.service.breakthrough.ThundersParadoxService: texts moved to common.thundersParadox.*; what is left is the JR-XS455-O relic name and the emoji and name joins.
+ti4.service.breakthrough.ThundersParadoxService 7
+# ti4.service.breakthrough.DeorbitBarrageService: texts moved to common.deorbitBarrage.*.
+ti4.service.breakthrough.DeorbitBarrageService 1
+# ti4.helpers.thundersedge.TeHelperCommanders: the Aello, Ahk Siever and Watchful Ojz texts moved to common.teCommanders.*; left are the developer error pings and a unit id.
+ti4.helpers.thundersedge.TeHelperCommanders 3
+# ti4.discord.interactions.buttons.handlers.faction.base.yin.YinHeroButtonHandler: the Yin hero texts moved to common.yinHero.*.
+ti4.discord.interactions.buttons.handlers.faction.base.yin.YinHeroButtonHandler 0
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
