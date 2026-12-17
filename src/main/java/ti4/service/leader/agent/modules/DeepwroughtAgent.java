@@ -39,14 +39,13 @@ public final class DeepwroughtAgent extends TargetedAgent {
         return AgentOutcome.offer(
                         Message.addressedTo(
                                 use.user(),
-                                ", after " + use.payload().getRepresentationNoPing()
-                                        + " ignores a prerequisite, please choose the planet of theirs that you will coexist on.",
+                                Msg.of("common.agent.deepwrought.coexist")
+                                        .with("target", use.payload().getRepresentationNoPing()),
                                 coexistButtons(use.game(), use.user(), researcher)),
-                        Message.addressedTo(use.user(), ", there is no non-home planet of theirs to coexist on."))
+                        Message.addressedTo(use.user(), Msg.of("common.agent.deepwrought.noPlanet")))
                 .and(Message.addressedTo(
                         researcher,
-                        ", you may ignore 1 prerequisite on the technology you are researching, due to "
-                                + use.agentNameFor(researcher) + "."));
+                        Msg.of("common.agent.deepwrought.ignore").with("agent", use.agentNameFor(researcher))));
     }
 
     private static List<Button> coexistButtons(Game game, Player deepwrought, Player researcher) {

@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -40,10 +41,7 @@ public final class RebellionAgent extends TargetedAgent {
                         tile.getRepresentationForButtons(use.game(), swapper)))
                 .toList();
         return AgentOutcome.offer(
-                Message.addressedTo(
-                        swapper,
-                        ", please choose the first system that you wish to swap a ship between (and transport).",
-                        systems),
-                use.noteToUser(swapper, " has no ships to swap."));
+                Message.addressedTo(swapper, Msg.of("common.agent.rebellion.choose"), systems),
+                use.noteToUser(swapper, Msg.of("common.agent.rebellion.none")));
     }
 }

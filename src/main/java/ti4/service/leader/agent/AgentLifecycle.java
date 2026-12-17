@@ -119,7 +119,7 @@ public class AgentLifecycle {
     public static String agentNameShownTo(
             Game game, Player reader, Player holder, String leaderId, boolean viaYssaril) {
         if (game.isFowMode() && reader != holder) {
-            return AgentUse.FOG_SAFE_AGENT_NAME;
+            return AgentUse.fogSafeAgentName(game);
         }
         return agentName(game, leaderId, viaYssaril);
     }

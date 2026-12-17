@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentModule;
@@ -105,7 +106,7 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                ", use buttons to resolve " + use.agentNameFor(target) + ".",
+                Msg.of("common.agent.resolveWithButtons").with("agent", use.agentNameFor(target)),
                 mechSwapButtons(use.game(), target)));
     }
 
@@ -117,8 +118,11 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
         AddUnitService.addUnits(use.event(), replace.tile(), game, user.getColor(), "1 mech " + replace.planet());
         return AgentOutcome.of(Message.plain(
                 user,
-                user.getFactionEmojiOrColor() + " replaced 1 " + UnitEmojis.infantry + " on "
-                        + Helper.getPlanetRepresentation(replace.planet(), game) + " with 1 " + UnitEmojis.mech
-                        + "."));
+                Msg.of("common.agent.l1z1x.replaced")
+                        .with("player", user.getFactionEmojiOrColor())
+                        .with("infantry", UnitEmojis.infantry.toString())
+                        .with("planet", Helper.getPlanetRepresentation(replace.planet(), game))
+                        .with("mech", UnitEmojis.mech.toString())
+                        .build(user)));
     }
 }

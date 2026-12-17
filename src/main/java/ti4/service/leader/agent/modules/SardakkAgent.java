@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentModule;
@@ -70,7 +71,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                ", use buttons to resolve " + use.agentNameFor(target) + ".",
+                Msg.of("common.agent.resolveWithButtons").with("agent", use.agentNameFor(target)),
                 placementButtons(use.game(), target)));
     }
 
@@ -79,7 +80,10 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
         AddUnitService.addUnits(use.event(), place.tile(), use.game(), user.getColor(), "2 gf " + place.planet());
         return AgentOutcome.of(Message.plain(
                 user,
-                user.getFactionEmoji() + " placed " + UnitEmojis.infantry + UnitEmojis.infantry + " on "
-                        + Helper.getPlanetRepresentation(place.planet(), use.game()) + "."));
+                Msg.of("common.agent.sardakk.placed")
+                        .with("player", user.getFactionEmoji())
+                        .with("infantry", UnitEmojis.infantry.toString())
+                        .with("planet", Helper.getPlanetRepresentation(place.planet(), use.game()))
+                        .build(user)));
     }
 }

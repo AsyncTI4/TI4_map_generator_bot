@@ -131,7 +131,26 @@ ti4.service.leader.agent.modules.MahactAgent 1
 ti4.service.leader.agent.modules.CabalAgent 1
 ti4.service.leader.agent.modules.DeepwroughtAgent 0
 ti4.service.leader.agent.modules.KeleresAgent 0
-ti4.service.leader.agent.modules.NaaluTeAgent 1
+ti4.service.leader.agent.modules.NaaluTeAgent 0
+ti4.service.leader.agent.modules.XxchaAgent 0
+ti4.service.leader.agent.modules.SardakkAgent 1
+ti4.service.leader.agent.modules.RebellionAgent 0
+ti4.service.leader.agent.modules.RalNelAgent 0
+ti4.service.leader.agent.modules.ObsidianAgent 0
+ti4.service.leader.agent.modules.NextRollAgent 0
+ti4.service.leader.agent.modules.NekroAgent 0
+ti4.service.leader.agent.modules.NaazAgent 1
+ti4.service.leader.agent.modules.NaaluAgent 0
+ti4.service.leader.agent.modules.MuaatAgent 0
+ti4.service.leader.agent.modules.MercerAgent 1
+ti4.service.leader.agent.modules.L1z1xAgent 1
+ti4.service.leader.agent.modules.HacanAgent 0
+ti4.service.leader.agent.modules.BastionAgent 0
+ti4.service.leader.agent.modules.ArtunoAgent 0
+ti4.service.leader.agent.modules.ArborecAgent 0
+ti4.service.leader.agent.AgentUse 0
+ti4.service.leader.agent.PlayerPickerAgent 0
+ti4.service.leader.agent.AgentPrompts 0
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).

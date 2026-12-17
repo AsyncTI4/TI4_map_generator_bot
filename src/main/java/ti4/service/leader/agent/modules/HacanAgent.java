@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -31,11 +32,14 @@ public final class HacanAgent extends PlayerPickerAgent {
         }
         ButtonHelperStats.replenishComms(use.event(), use.game(), target, true);
         return AgentOutcome.of(
-                Message.addressedTo(target, ", your commodities were replenished by " + use.agentNameFor(target) + "."),
+                Message.addressedTo(
+                        target, Msg.of("common.agent.hacan.replenished").with("agent", use.agentNameFor(target))),
                 Message.plain(
                         hacan,
-                        hacan.getFactionEmojiOrColor() + " replenished " + target.getFactionEmojiOrColor()
-                                + "'s commodities."));
+                        Msg.of("common.agent.hacan.replenishedNote")
+                                .with("player", hacan.getFactionEmojiOrColor())
+                                .with("target", target.getFactionEmojiOrColor())
+                                .build(hacan)));
     }
 
     private static AgentOutcome gainCommodities(AgentUse<Player> use, Player hacan) {
@@ -44,7 +48,9 @@ public final class HacanAgent extends PlayerPickerAgent {
         int gained = hacan.getCommodities() - before;
         return AgentOutcome.of(Message.addressedTo(
                 hacan,
-                " gained " + gained + " commodit" + (gained == 1 ? "y" : "ies") + " (" + before + "->"
-                        + hacan.getCommoditiesRepresentation() + ")."));
+                Msg.of("common.agent.hacan.gained")
+                        .with("count", gained)
+                        .with("before", before)
+                        .with("after", hacan.getCommoditiesRepresentation())));
     }
 }

@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -31,8 +32,8 @@ public final class NaazAgent extends SelfOrTargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         explorer,
-                        ", please choose which planet you wish to explore.",
+                        Msg.of("common.agent.naaz.choose"),
                         ButtonHelper.getButtonsToExploreAllPlanets(explorer, use.game())),
-                use.noteToUser(explorer, " has no planets to explore."));
+                use.noteToUser(explorer, Msg.of("common.agent.naaz.none")));
     }
 }

@@ -3,14 +3,25 @@ package ti4.service.leader.agent;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 
 public record AgentUse<P>(
         Game game, Player user, P payload, String agentName, boolean viaYssaril, GenericInteractionCreateEvent event) {
 
-    static final String FOG_SAFE_AGENT_NAME = "an agent";
-
     public String agentNameFor(Player reader) {
-        return game.isFowMode() && reader != user ? FOG_SAFE_AGENT_NAME : agentName;
+        return game.isFowMode() && reader != user ? fogSafeAgentName(game) : agentName;
+    }
+
+    static String fogSafeAgentName(Game game) {
+        return Msg.of("common.agent.fogSafeName").build(game);
+    }
+
+    public AgentOutcome.Message noteToUser(Player about, Msg template) {
+        if (about == user) {
+            return AgentOutcome.Message.addressedTo(user, template);
+        }
+        return AgentOutcome.Message.plain(
+                user, template.with("player", about.getFactionEmojiOrColor()).build(user));
     }
 
     public AgentOutcome.Message noteToUser(Player about, String textAfterName) {

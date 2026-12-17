@@ -11,6 +11,8 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.unit.CheckUnitContainmentService;
 
@@ -23,8 +25,7 @@ public class AgentPrompts {
         game.setStoredValue(ORIGINAL_COMMAND_TOKENS_KEY_PREFIX + target.getFaction(), target.getCCRepresentation());
         return Message.addressedTo(
                 target,
-                ", your current command tokens are " + target.getCCRepresentation()
-                        + ". Use buttons to gain command tokens.",
+                Msg.of("common.agent.prompts.gainTokens").with("tokens", target.getCCRepresentation()),
                 ButtonHelper.getGainCCButtons(target));
     }
 
@@ -32,13 +33,13 @@ public class AgentPrompts {
         game.setStoredValue(ORIGINAL_COMMAND_TOKENS_KEY_PREFIX + target.getFaction(), target.getCCRepresentation());
         return Message.addressedTo(
                 target,
-                ", your current command tokens are " + target.getCCRepresentation() + ". Use buttons to lose tokens.",
+                Msg.of("common.agent.prompts.loseTokens").with("tokens", target.getCCRepresentation()),
                 ButtonHelper.getLoseCCButtons(target));
     }
 
     public static Message removeInfantry(Game game, Player target) {
         return Message.addressedTo(
-                target, ", you may use the buttons to remove infantry.", infantryRemovalButtons(game, target));
+                target, Msg.of("common.agent.prompts.removeInfantry"), infantryRemovalButtons(game, target));
     }
 
     private static List<Button> infantryRemovalButtons(Game game, Player target) {
@@ -49,11 +50,14 @@ public class AgentPrompts {
                     buttons.add(Buttons.green(
                             target.factionButtonChecker() + "jolNarAgentRemoval_" + tile.getPosition() + "_"
                                     + unitHolder.getName(),
-                            "Remove infantry from " + ButtonHelper.getUnitHolderRep(unitHolder, tile, game)));
+                            Msg.of("common.agent.prompts.removeInfantryFrom.button")
+                                    .with("place", ButtonHelper.getUnitHolderRep(unitHolder, tile, game)),
+                            Lang.of(game)));
                 }
             }
         }
-        buttons.add(Buttons.red(target.factionButtonChecker() + "deleteButtons", "Done"));
+        buttons.add(Buttons.red(
+                target.factionButtonChecker() + "deleteButtons", Msg.of("common.done.button"), Lang.of(game)));
         return buttons;
     }
 }
