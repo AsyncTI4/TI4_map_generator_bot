@@ -111,6 +111,16 @@ ti4.service.breakthrough.DeorbitBarrageService 1
 ti4.helpers.thundersedge.TeHelperCommanders 3
 # ti4.discord.interactions.buttons.handlers.faction.base.yin.YinHeroButtonHandler: the Yin hero texts moved to common.yinHero.*.
 ti4.discord.interactions.buttons.handlers.faction.base.yin.YinHeroButtonHandler 0
+# ti4.service.planet.EmelparService: the Scepter of Emelpar texts moved to common.emelpar.*; the counter still sees the button id prefixes.
+ti4.service.planet.EmelparService 6
+# ti4.service.breakthrough.ResonanceGeneratorService: the breach texts moved to common.resonanceGenerator.*.
+ti4.service.breakthrough.ResonanceGeneratorService 0
+# ti4.service.breakthrough.DataSkimmerService: texts moved to common.dataSkimmer.*.
+ti4.service.breakthrough.DataSkimmerService 1
+# ti4.service.unit.GalvanizeService: the galvanize toggle texts moved to common.galvanize.*.
+ti4.service.unit.GalvanizeService 1
+# ti4.service.leader.PurgeHeroService: texts moved to common.purgeHero.*; the hero titles callers pass in are still English.
+ti4.service.leader.PurgeHeroService 1
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
