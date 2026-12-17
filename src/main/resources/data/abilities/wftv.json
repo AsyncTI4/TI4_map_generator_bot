@@ -138,7 +138,7 @@
         "id": "marked_prey",
         "name": "Marked Prey",
         "faction": "zephyrion",
-        "permanentEffect": "At the start of the strategy phase, place 1 bounty token from your reinforcements on each of any number of unit spaces of non-fighter ships on other players’ faction sheets that do not already have 1 of your bounty tokens.",
+        "permanentEffect": "At the start of the strategy phase, place 1 bounty token on each of any number of unit spaces of non-fighter ships on other players’ faction sheets that do not already have 1 of your bounty tokens.",
         "notes": "You have 3 bounty tokens.",
         "source": "wftv"
     },
