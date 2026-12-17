@@ -187,13 +187,11 @@ public class Expeditions {
         Player player = game.getPlayerFromColorOrFaction(faction);
         if (player != null && player.isRealPlayer()) {
             if (exp.getRemainingExpeditionCount() == 0) {
-                String message = !game.isFowMode() ? "# ATTENTION " + game.getPing() + "\n" : "";
-                message += player.getRepresentation()
-                        + " has completed the last expedition! They can now place the Thunder's Edge planet on the board:";
-                message +=
-                        "\n-# Thunder's Edge must be placed on a tile that does not have any planets or printed wormholes, and cannot be placed in a supernova or The Fracture.";
-                Button button =
-                        Buttons.green(player.factionButtonChecker() + "placeThundersEdge", "Place Thunder's Edge");
+                String message = lastExpeditionMessage(game, player);
+                Button button = Buttons.green(
+                        player.factionButtonChecker() + "placeThundersEdge",
+                        Msg.of("common.expeditions.placeEdge.button"),
+                        Lang.of(game));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
@@ -204,6 +202,14 @@ public class Expeditions {
         }
     }
 
+    static String lastExpeditionMessage(Game game, Player player) {
+        return Msg.of("common.expeditions.last")
+                .with("fog", game.isFowMode() ? "yes" : "no")
+                .with("ping", game.getPing())
+                .with("player", player.getRepresentation())
+                .build(game);
+    }
+
     @ButtonHandler("TEexpedition_")
     private static void handleExpeditionButtonPress(
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
@@ -212,14 +218,16 @@ public class Expeditions {
         MessageChannel channel = player.getCorrectChannel();
         String output;
         boolean success = false;
-        String whichExp = "### " + player.getRepresentation() + " completed the **%s** expedition!";
+        String completed = Msg.of("common.expeditions.completed")
+                .with("player", player.getRepresentation())
+                .with("expedition", expeditionType)
+                .build(game);
         switch (expeditionType) {
             case "techSkip" -> {
                 success = true;
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "skips");
-                buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), String.format(whichExp, "technology specialty"));
+                buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), completed);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish")
@@ -229,43 +237,45 @@ public class Expeditions {
             case "tradeGoods" -> {
                 success = true;
                 int oldTg = player.getTg();
-                MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "3 trade goods"));
+                MessageHelper.sendMessageToChannel(channel, completed);
                 List<Button> buttons = null;
                 if (oldTg < 3) {
-                    output =
-                            "You do not have enough trade goods to do this automatically. Use these buttons to spend trade goods.";
+                    output = Msg.of("common.expeditions.notEnoughGoods").build(game);
                     buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "tgsonly");
                     buttons.add(Buttons.red(
                             "deleteButtons_spitItOut", Msg.of("common.game.goodsDone.button"), Lang.of(game)));
                 } else {
                     player.setTg(player.getTg() - 3);
-                    output = player.getRepresentation() + " Automatically deducted 3 trade goods (" + oldTg + "->"
-                            + player.getTg() + ")";
+                    output = Msg.of("common.expeditions.goodsDeducted")
+                            .with("player", player.getRepresentation())
+                            .with("old", oldTg)
+                            .with("new", player.getTg())
+                            .build(game);
                 }
                 MessageHelper.sendMessageToChannelWithButtons(channel, output, buttons);
             }
             case "fiveRes" -> {
                 success = true;
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-                buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
-                MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "5 resources"));
+                buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
+                MessageHelper.sendMessageToChannel(channel, completed);
                 MessageHelper.sendMessageToChannelWithButtons(
                         channel, Msg.of("common.game.fiveResources").build(game), buttons);
             }
             case "fiveInf" -> {
                 success = true;
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-                buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
-                MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "5 influence"));
+                buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
+                MessageHelper.sendMessageToChannel(channel, completed);
                 MessageHelper.sendMessageToChannelWithButtons(
                         channel, Msg.of("common.game.fiveInfluence").build(game), buttons);
             }
             case "secret" -> {
                 success = true;
-                output = String.format(whichExp, "secret objective");
+                output = completed;
                 List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
                 if (!soButtons.isEmpty()) {
-                    output += "\n-# Use the buttons below to discard an unscored secret objective.";
+                    output += "\n" + Msg.of("common.expeditions.secret.hint").build(game);
                     MessageHelper.sendMessageToChannel(channel, output);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
@@ -273,24 +283,27 @@ public class Expeditions {
                                     .build(game),
                             soButtons);
                 } else {
-                    output +=
-                            "\n-# you may not have an unscored secret to discard... use `/game undo` if this was a mistake";
+                    output += "\n" + Msg.of("common.expeditions.secret.none").build(game);
                     MessageHelper.sendMessageToChannel(channel, output);
                 }
             }
             case "actionCards" -> {
                 success = true;
-                output = String.format(whichExp, "2 action cards");
+                output = completed;
                 List<Button> acButtons = ActionCardHelper.getDiscardActionCardButtons(player, false);
                 if (acButtons.size() >= 2) {
-                    output += "\n-# Use the buttons in your private channel to discard 2 action cards.";
+                    output +=
+                            "\n" + Msg.of("common.expeditions.actionCards.hint").build(game);
                     MessageHelper.sendMessageToChannel(channel, output);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            player.getRepresentation() + ", please discard 2 action cards.",
+                            Msg.of("common.expeditions.actionCards.discard")
+                                    .with("player", player.getRepresentation())
+                                    .build(game),
                             acButtons);
                 } else {
-                    output += "\n-# you may not have enough action cards... use `/game undo` if this was a mistake.";
+                    output +=
+                            "\n" + Msg.of("common.expeditions.actionCards.none").build(game);
                     MessageHelper.sendMessageToChannel(channel, output);
                 }
             }
@@ -300,13 +313,11 @@ public class Expeditions {
         if (success) {
             exp.expeditionFactions.put(expeditionType, player.getFaction());
             if (exp.getRemainingExpeditionCount() == 0) {
-                String message = !game.isFowMode() ? "# ATTENTION " + game.getPing() + "\n" : "";
-                message += player.getRepresentation()
-                        + " has completed the last expedition! They can now place the Thunder's Edge planet on the board:";
-                message +=
-                        "\n-# Thunder's Edge must be placed on a tile that does not have any planets or printed wormholes, and cannot be placed in a supernova or The Fracture.";
-                Button button =
-                        Buttons.green(player.factionButtonChecker() + "placeThundersEdge", "Place Thunder's Edge");
+                String message = lastExpeditionMessage(game, player);
+                Button button = Buttons.green(
+                        player.factionButtonChecker() + "placeThundersEdge",
+                        Msg.of("common.expeditions.placeEdge.button"),
+                        Lang.of(game));
                 MessageHelper.sendMessageToChannel(channel, message);
                 MessageHelper.sendMessageToChannelWithButton(
                         channel, Msg.of("common.game.edgeStart").build(game), button);

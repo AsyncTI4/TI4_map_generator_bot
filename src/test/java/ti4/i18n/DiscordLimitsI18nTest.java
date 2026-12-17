@@ -81,6 +81,11 @@ class DiscordLimitsI18nTest {
             Map.entry("common.voidTether.remove.button", 30),
             Map.entry("common.voidTether.place.button", 30),
             Map.entry("common.techUse.juggernaut.dock.button", 30),
+            Map.entry("common.teAbilities.survival.move.button", 30),
+            Map.entry("common.teAbilities.survival.return.button", 30),
+            Map.entry("common.teAbilities.miniLanding.button", 20),
+            Map.entry("common.cabal.removeUnit.button", 30),
+            Map.entry("common.fracture.ingress.add.button", 30),
             Map.entry("common.faction.vortex.capture.button", 30),
             Map.entry("common.faction.swapStrategyCards.swap.button", 30),
             Map.entry("common.faction.creussIff.position.modalLabel", 12));

@@ -26,6 +26,7 @@ import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -56,11 +57,19 @@ class CabalButtonHandler {
         int commodities = p2.getCommodities();
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
-                p2.getRepresentationUnfogged() + " a " + unit
-                        + " of yours has been captured by "
-                        + AgentLifecycle.agentNameShownTo(
-                                game, p2, player, "cabalagent", capture.get().viaYssaril()) + ". "
-                        + "Rejoice, for your " + commodities + " commodities been washed.");
+                Msg.of("common.cabal.agentCaptured")
+                        .with("victim", p2.getRepresentationUnfogged())
+                        .with("unit", unit)
+                        .with(
+                                "agent",
+                                AgentLifecycle.agentNameShownTo(
+                                        game,
+                                        p2,
+                                        player,
+                                        "cabalagent",
+                                        capture.get().viaYssaril()))
+                        .with("commodities", commodities)
+                        .build(p2));
         p2.setTg(p2.getTg() + commodities);
         p2.setCommodities(0);
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event, true);
@@ -94,8 +103,10 @@ class CabalButtonHandler {
             }
             if (FoWHelper.playerHasShipsInSystem(p2, tile)
                     && ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)) {
-                String msg = player.getRepresentationUnfogged() + " has failed to eat units owned by "
-                        + p2.getRepresentation() + " because they were blockaded. Womp Womp.";
+                String msg = Msg.of("common.cabal.heroBlockaded")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("victim", p2.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }
@@ -529,24 +540,25 @@ class CabalButtonHandler {
                                 "removeNCaptureThisTypeOfUnit_"
                                         + key.unitType().humanReadableName() + "_" + tile.getPosition() + "_"
                                         + unitHolder.getName() + "_" + player.getColor(),
-                                key.unitType().humanReadableName() + " from " + tile.getRepresentation()
-                                        + " in Space"));
+                                removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                Lang.of(game)));
                     } else {
                         buttons.add(Buttons.blue(
                                 "removeThisTypeOfUnit_" + key.unitType().humanReadableName() + "_" + tile.getPosition()
                                         + "_" + unitHolder.getName(),
-                                key.unitType().humanReadableName() + " from " + tile.getRepresentation()
-                                        + " in Space"));
+                                removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                Lang.of(game)));
                     }
                 }
             }
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
-                    p2.getRepresentation() + ", you are exceeding your fleet pool "
-                            + (resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "and capacity limits" : "limit")
-                            + " in tile " + tile.getRepresentationForButtons()
-                            + ". Please remove some units.",
+                    Msg.of("common.cabal.overLimit")
+                            .with("player", p2.getRepresentation())
+                            .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
+                            .with("tile", tile.getRepresentationForButtons())
+                            .build(game),
                     buttons);
         }
 
@@ -581,27 +593,40 @@ class CabalButtonHandler {
                             buttons.add(Buttons.blue(
                                     "removeThisTypeOfUnit_" + key.unitType().humanReadableName() + "_"
                                             + tile.getPosition() + "_" + unitHolder.getName(),
-                                    key.unitType().humanReadableName() + " from " + tile.getRepresentation()
-                                            + " in Space"));
+                                    removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                    Lang.of(game)));
                         } else {
                             buttons.add(Buttons.red(
                                     "removeNCaptureThisTypeOfUnit_"
                                             + key.unitType().humanReadableName() + "_" + tile.getPosition() + "_"
                                             + unitHolder.getName() + "_" + player.getColor(),
-                                    key.unitType().humanReadableName() + " from " + tile.getRepresentation()
-                                            + " in Space"));
+                                    removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                    Lang.of(game)));
                         }
                     }
                 }
             }
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
-                    p2.getRepresentation() + ", you are exceeding your capacity limit in tile "
-                            + tile.getRepresentationForButtons() + ". Please remove some units.",
+                    Msg.of("common.cabal.overLimit")
+                            .with("player", p2.getRepresentation())
+                            .with("limit", "capacity")
+                            .with("tile", tile.getRepresentationForButtons())
+                            .build(game),
                     buttons);
         }
 
         ButtonHelper.deleteMessage(event);
+    }
+
+    static Msg removeUnitLabel(Units.UnitType type, String tile) {
+        return Msg.of("common.cabal.removeUnit.button")
+                .with(
+                        "unit",
+                        Msg.of("common.unitType.name")
+                                .with("unit", type.plainName())
+                                .with("name", type.humanReadableName()))
+                .with("tile", tile);
     }
 }

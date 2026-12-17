@@ -81,6 +81,14 @@ ti4.service.leader.UnlockLeaderService 5
 ti4.discord.interactions.buttons.handlers.relics.RelicButtonHandler 2
 # ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler: the Malevolency texts moved to common.obsidianPromissory.*.
 ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler 0
+# ti4.game.Expeditions: the expedition completion, last-expedition and cost texts moved to common.expeditions.*.
+ti4.game.Expeditions 0
+# ti4.helpers.thundersedge.TeHelperTechs: Magen Defense Grid, Nanomachines, Neural Parasite, Planesplitter and Executive Order texts moved to common.teTechs.*; left are the Neural Parasite location labels and the homebrew Blue Reverie Executive Order line.
+ti4.helpers.thundersedge.TeHelperTechs 2
+# ti4.helpers.thundersedge.TeHelperAbilities: Liberate, Miniaturization landing, Survival Instinct and stranded-structure texts moved to common.teAbilities.* and common.unitType.name; left are the homebrew Radiant Grafting landing label and the developer error pings.
+ti4.helpers.thundersedge.TeHelperAbilities 4
+# ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler: the agent capture, hero blockade, over-limit notices and remove-unit buttons moved to common.cabal.*. TODO: the amended-capacity summary built with StringBuilder appends is still English.
+ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler 0
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
