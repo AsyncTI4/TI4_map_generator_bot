@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BorderAnomalyHolder;
@@ -33,16 +34,8 @@ public class VoidTetherService {
         return Mapper.getBreakthrough("empyreanbt").getNameRepresentation();
     }
 
-    private String directionStr(int dir) {
-        return switch (dir) {
-            case 0 -> "North";
-            case 1 -> "Northeast";
-            case 2 -> "Southeast";
-            case 3 -> "South";
-            case 4 -> "Southwest";
-            case 5 -> "Northwest";
-            default -> "";
-        };
+    Msg direction(int dir) {
+        return Msg.of("common.voidTether.direction").with("dir", String.valueOf(dir));
     }
 
     public boolean meetsCriteria(Game game, Player player, Tile activeSystem) {
@@ -65,8 +58,9 @@ public class VoidTetherService {
 
     public void postInitialButtons(Game game, Player player, Tile activeSystem) {
         List<Button> buttons = getInitialVoidTetherButtons(game, player, activeSystem.getPosition());
-        String message = player.getRepresentationNoPing()
-                + ", please use these buttons to place or move a Void Tether token using your breakthrough.";
+        String message = Msg.of("common.voidTether.initial")
+                .with("player", player.getRepresentationNoPing())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -87,9 +81,13 @@ public class VoidTetherService {
             prefixRemove = player.factionButtonChecker() + "removeVoidTether";
         }
         for (BorderAnomalyHolder border : getTethersOnMap(game)) {
-            String dir = "(" + directionStr(border.getDirection()) + ")";
             String id = prefixRemove + "_" + border.getTile() + "_" + border.getDirection();
-            buttons.add(Buttons.red(id, "Remove From " + border.getTile() + " " + dir));
+            buttons.add(Buttons.red(
+                    id,
+                    Msg.of("common.voidTether.remove.button")
+                            .with("tile", border.getTile())
+                            .with("direction", direction(border.getDirection())),
+                    Lang.of(game)));
         }
         return buttons;
     }
@@ -99,10 +97,14 @@ public class VoidTetherService {
         // If there are Tethers left in reinforcements...
         if (buttons.size() < 2) {
             String prefixNew = player.factionButtonChecker() + "newVoidTether_" + pos;
-            buttons.add(Buttons.green(prefixNew, "Use New Token"));
+            buttons.add(Buttons.green(prefixNew, Msg.of("common.voidTether.newToken.button"), Lang.of(game)));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
+        buttons.add(noThanks(game));
         return buttons;
+    }
+
+    private Button noThanks(Game game) {
+        return Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game));
     }
 
     public void fixVoidTether(Game game, Player empyrean) {
@@ -110,10 +112,14 @@ public class VoidTetherService {
         String factionChecker = empyrean.factionButtonChecker();
 
         List<Button> buttons = new ArrayList<>(getRemoveVoidTetherButtons(game, empyrean, null));
-        buttons.add(Buttons.blue(factionChecker + "addVoidTetherStep1", "Add Void Tether", FactionEmojis.Empyrean));
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.blue(
+                factionChecker + "addVoidTetherStep1",
+                Msg.of("common.voidTether.add.button"),
+                Lang.of(game),
+                FactionEmojis.Empyrean));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
-        String message = "Use the buttons to interact with your Void Tether tokens.";
+        String message = Msg.of("common.voidTether.manage").build(game);
         MessageHelper.sendMessageToChannelWithButtons(empyrean.getCorrectChannel(), message, buttons);
     }
 
@@ -142,12 +148,17 @@ public class VoidTetherService {
             if (game.getTileByPosition(position_) == null) continue;
             String tileBlocked = game.getTileByPosition(position_).getRepresentationForButtons(game, player);
             // there is a tile that exists in that direction
-            buttons.add(Buttons.blue(prefix + dir, directionStr(dir) + ", Blocking " + tileBlocked));
+            buttons.add(Buttons.blue(
+                    prefix + dir,
+                    Msg.of("common.voidTether.place.button")
+                            .with("direction", direction(dir))
+                            .with("tile", tileBlocked),
+                    Lang.of(game)));
         }
         return buttons;
     }
 
-    private String getVoidTetherBetweenText(Game game, Player player, String position, int direction) throws Exception {
+    private Msg getVoidTetherBetweenText(Game game, Player player, String position, int direction) throws Exception {
         Tile t1 = game.getTileByPosition(position);
         Tile t2 = game.getTileByPosition(
                 MapPositionMapper.getAdjacentTilePositions(position).get(direction));
@@ -155,7 +166,9 @@ public class VoidTetherService {
             RegexService.throwFailure();
             return null;
         }
-        return t1.getRepresentationForButtons(game, player) + " and " + t2.getRepresentationForButtons(game, player);
+        return Msg.of("common.voidTether.between")
+                .with("first", t1.getRepresentationForButtons(game, player))
+                .with("second", t2.getRepresentationForButtons(game, player));
     }
 
     @ButtonHandler("moveVoidTether_")
@@ -168,11 +181,13 @@ public class VoidTetherService {
             int removeDir = Integer.parseInt(matcher.group("removedir"));
             game.removeBorderAnomaly(removePos, removeDir);
             List<Button> buttons = getPlaceVoidTetherButtons(game, player, position);
-            String message = "Removed Void Tether token from between "
-                    + getVoidTetherBetweenText(game, player, removePos, removeDir) + ".";
-            message +=
-                    "\nPlease use these buttons to choose where to put your new token, relative to the active system ("
-                            + position + ").";
+            String message = Msg.of("common.voidTether.removed")
+                            .with("between", getVoidTetherBetweenText(game, player, removePos, removeDir))
+                            .build(game)
+                    + "\n"
+                    + Msg.of("common.voidTether.chooseWhere")
+                            .with("position", position)
+                            .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -184,9 +199,9 @@ public class VoidTetherService {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String position = matcher.group("pos");
             List<Button> buttons = getPlaceVoidTetherButtons(game, player, position);
-            String message =
-                    "Please use these buttons to choose where to put your new token, relative to the active system ("
-                            + position + ").";
+            String message = Msg.of("common.voidTether.chooseWhere")
+                    .with("position", position)
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -200,11 +215,11 @@ public class VoidTetherService {
             String position = matcher.group("pos");
             int direction = Integer.parseInt(matcher.group("dir"));
             game.addBorderAnomaly(position, direction, BorderAnomalyIds.VOID_TETHER);
-            String msg = String.format(
-                    "%s placed a %s token between %s.",
-                    player.getRepresentationNoPing(),
-                    tetherRep(),
-                    getVoidTetherBetweenText(game, player, position, direction));
+            String msg = Msg.of("common.voidTether.placed")
+                    .with("player", player.getRepresentationNoPing())
+                    .with("tether", tetherRep())
+                    .with("between", getVoidTetherBetweenText(game, player, position, direction))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             BorderAnomalyHolder placed = findTether(game, position, direction);
             if (placed == null || !placed.isEnforced(game)) {
@@ -214,8 +229,9 @@ public class VoidTetherService {
             List<Button> buttons = List.of(
                     Buttons.gray(
                             player.factionButtonChecker() + "voidTetherAccess_" + position + "_" + direction,
-                            "Allow Players Through"),
-                    Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
+                            Msg.of("common.voidTether.allowThrough.button"),
+                            Lang.of(game)),
+                    noThanks(game));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("common.voidTether.otherPlayersTreatThoseSystems").build(game),
@@ -230,8 +246,12 @@ public class VoidTetherService {
             if (!border.isEnforced(game)) continue;
             String id = player.factionButtonChecker() + "voidTetherAccess_" + border.getTile() + "_"
                     + border.getDirection();
-            buttons.add(
-                    Buttons.gray(id, "Access " + border.getTile() + " (" + directionStr(border.getDirection()) + ")"));
+            buttons.add(Buttons.gray(
+                    id,
+                    Msg.of("common.voidTether.access.button")
+                            .with("tile", border.getTile())
+                            .with("direction", direction(border.getDirection())),
+                    Lang.of(game)));
         }
         return buttons;
     }
@@ -245,10 +265,10 @@ public class VoidTetherService {
         List<Button> buttons = getAccessButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "You have no enforced Void Tether tokens on the map.");
+                    event, Msg.of("common.voidTether.noEnforced").build(game));
             return;
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("common.voidTether.chooseTokenOpenOrClose")
@@ -272,17 +292,20 @@ public class VoidTetherService {
             if (tether.isAllowed(other.getColor())) {
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + "voidTetherRevoke_" + suffix + other.getColor(),
-                        "Revoke " + label));
+                        Msg.of("common.voidTether.revoke.button").with("name", label),
+                        Lang.of(game)));
             } else {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "voidTetherAllow_" + suffix + other.getColor(),
-                        "Allow " + label));
+                        Msg.of("common.voidTether.allow.button").with("name", label),
+                        Lang.of(game)));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
-        String message = "Choose who may treat "
-                + getVoidTetherBetweenText(game, player, tether.getTile(), tether.getDirection())
-                + " as adjacent. Allowances end when this " + tetherRep() + " token is moved or removed.";
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+        String message = Msg.of("common.voidTether.chooseWho")
+                .with("between", getVoidTetherBetweenText(game, player, tether.getTile(), tether.getDirection()))
+                .with("tether", tetherRep())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -292,7 +315,8 @@ public class VoidTetherService {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             BorderAnomalyHolder tether = findTether(game, matcher.group("pos"), Integer.parseInt(matcher.group("dir")));
             if (tether == null) {
-                MessageHelper.sendEphemeralMessageToEventChannel(event, "That Void Tether token is no longer there.");
+                MessageHelper.sendEphemeralMessageToEventChannel(
+                        event, Msg.of("common.voidTether.gone").build(game));
                 return;
             }
             postAccessButtons(game, player, tether);
@@ -318,7 +342,8 @@ public class VoidTetherService {
             BorderAnomalyHolder tether = findTether(game, matcher.group("pos"), Integer.parseInt(matcher.group("dir")));
             Player other = game.getPlayerFromColorOrFaction(matcher.group("color"));
             if (tether == null || other == null) {
-                MessageHelper.sendEphemeralMessageToEventChannel(event, "That Void Tether token is no longer there.");
+                MessageHelper.sendEphemeralMessageToEventChannel(
+                        event, Msg.of("common.voidTether.gone").build(game));
                 return;
             }
             if (allow) {
@@ -326,15 +351,26 @@ public class VoidTetherService {
             } else {
                 tether.revoke(other.getColor());
             }
-            String verb = allow ? "allowed" : "no longer allows";
-            String between = getVoidTetherBetweenText(game, player, tether.getTile(), tether.getDirection());
+            String allowed = allow ? "yes" : "no";
+            Msg between = getVoidTetherBetweenText(game, player, tether.getTile(), tether.getDirection());
             String otherName = game.isFowMode() ? other.getFactionNameOrColor() : other.getRepresentation();
-            String holderMessage = player.getRepresentationNoPing() + " " + verb + " " + otherName + " through the "
-                    + tetherRep() + " between " + between + ".";
-            String otherMessage = other.getRepresentation() + ", "
-                    + FoWHelper.identityOrColorIfCanSeeStats(game, player, other, player.getRepresentationNoPing())
-                    + " " + verb + " you through the " + tetherRep() + " between "
-                    + getVoidTetherBetweenText(game, other, tether.getTile(), tether.getDirection()) + ".";
+            String holderMessage = Msg.of("common.voidTether.holderAccess")
+                    .with("player", player.getRepresentationNoPing())
+                    .with("allow", allowed)
+                    .with("other", otherName)
+                    .with("tether", tetherRep())
+                    .with("between", between)
+                    .build(game);
+            String otherMessage = Msg.of("common.voidTether.otherAccess")
+                    .with("target", other.getRepresentation())
+                    .with(
+                            "player",
+                            FoWHelper.identityOrColorIfCanSeeStats(
+                                    game, player, other, player.getRepresentationNoPing()))
+                    .with("allow", allowed)
+                    .with("tether", tetherRep())
+                    .with("between", getVoidTetherBetweenText(game, other, tether.getTile(), tether.getDirection()))
+                    .build(game);
             FoWHelper.notifyPlayerAndAffectedInFog(game, player, holderMessage, other, otherMessage);
             postAccessButtons(game, player, tether);
             ButtonHelper.deleteMessage(event);
@@ -351,8 +387,9 @@ public class VoidTetherService {
             String removePos = matcher.group("removepos");
             int removeDir = Integer.parseInt(matcher.group("removedir"));
             game.removeBorderAnomaly(removePos, removeDir);
-            String message = "Removed Void Tether token from between "
-                    + getVoidTetherBetweenText(game, player, removePos, removeDir) + ".";
+            String message = Msg.of("common.voidTether.removed")
+                    .with("between", getVoidTetherBetweenText(game, player, removePos, removeDir))
+                    .build(game);
 
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);
@@ -363,7 +400,7 @@ public class VoidTetherService {
     private void addVoidTether(ButtonInteractionEvent event, Game game, Player player) {
         String prefix = "addVoidTetherStep2";
         List<Button> buttons = ButtonHelper.getTilesWithShipsForAction(player, game, prefix, false);
-        String message = "Please choose a system with your ships that you want to place a Void Tether token near.";
+        String message = Msg.of("common.voidTether.addChooseSystem").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -381,7 +418,7 @@ public class VoidTetherService {
                 String label = tile.getRepresentationForButtons(game, player);
                 buttons.add(Buttons.blue(id, label, FactionEmojis.Empyrean));
             }
-            String message = "Please use these buttons to decide where to put your Void Tether token.";
+            String message = Msg.of("common.voidTether.addChooseWhere").build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             ButtonHelper.deleteMessage(event);
         });

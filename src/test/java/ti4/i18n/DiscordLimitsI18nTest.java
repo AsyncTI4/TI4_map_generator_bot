@@ -77,6 +77,10 @@ class DiscordLimitsI18nTest {
             Map.entry("common.agents.arborec.remove.button", 30),
             Map.entry("setup.auctionFrankenDraft.nominate.button", 30),
             Map.entry("common.riftUnits.rift.button", 30),
+            Map.entry("common.voidTether.access.button", 30),
+            Map.entry("common.voidTether.remove.button", 30),
+            Map.entry("common.voidTether.place.button", 30),
+            Map.entry("common.techUse.juggernaut.dock.button", 30),
             Map.entry("common.faction.vortex.capture.button", 30),
             Map.entry("common.faction.swapStrategyCards.swap.button", 30),
             Map.entry("common.faction.creussIff.position.modalLabel", 12));

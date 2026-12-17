@@ -69,6 +69,10 @@ ti4.service.game.StartPhaseService 14
 ti4.helpers.PlayerTitleHelper 24
 # ti4.service.fow.FOWPlusService: the FoW+ blind activation, The Void and FoW+ explore texts moved to fow.fOWPlus.*; only the GM activity log line about units lost to The Void stays English.
 ti4.service.fow.FOWPlusService 0
+# ti4.service.breakthrough.VoidTetherService: the Void Tether (Empyrean breakthrough) prompts, buttons and access notices moved to common.voidTether.*.
+ti4.service.breakthrough.VoidTetherService 0
+# ti4.discord.interactions.buttons.handlers.tech.TechUseButtonHandler: the tech use line, Sarween Tools counter and quips, Industrial Juggernaut and free technology texts moved to common.techUse.*; left are the homebrew Absol Psychoarcheology prompt and Discard button, and the four technology types passed to freeTechLabel, which the counter reads as literals.
+ti4.discord.interactions.buttons.handlers.tech.TechUseButtonHandler 6
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
