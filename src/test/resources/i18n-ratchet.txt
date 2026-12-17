@@ -73,6 +73,14 @@ ti4.service.fow.FOWPlusService 0
 ti4.service.breakthrough.VoidTetherService 0
 # ti4.discord.interactions.buttons.handlers.tech.TechUseButtonHandler: the tech use line, Sarween Tools counter and quips, Industrial Juggernaut and free technology texts moved to common.techUse.*; left are the homebrew Absol Psychoarcheology prompt and Discard button, and the four technology types passed to freeTechLabel, which the counter reads as literals.
 ti4.discord.interactions.buttons.handlers.tech.TechUseButtonHandler 6
+# ti4.service.map.FractureService: the official Fracture roll, ingress and limit texts moved to common.fracture.*; left are the homebrew Styx and Stones and Cosmic Convergence texts.
+ti4.service.map.FractureService 5
+# ti4.service.leader.UnlockLeaderService: unlock, Naalu commander and Xxcha hero texts moved to common.unlockLeader.*; left are the leader-not-found errors and the homebrew Commanding Presence, Ben Tor and Veylor texts.
+ti4.service.leader.UnlockLeaderService 5
+# ti4.discord.interactions.buttons.handlers.relics.RelicButtonHandler: relic exhaust, look-at-top, Dominus Orb and Crown of Emphidia texts moved to common.relicUse.*; left are the homebrew Eye of Vogul and E6-G0 Network texts.
+ti4.discord.interactions.buttons.handlers.relics.RelicButtonHandler 2
+# ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler: the Malevolency texts moved to common.obsidianPromissory.*.
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler 0
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
