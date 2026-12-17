@@ -1,94 +1,124 @@
 package ti4.discord.interactions.commands.developer;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.game.persistence.ManagedGame;
+import ti4.model.BreakthroughModel;
+import ti4.model.Mapper;
+import ti4.model.TechnologyModel;
+import ti4.model.UnitModel;
 
 final class LegacyComponentSwapper {
 
+    private static final List<String> LEGACY_SUFFIXES = List.of("_legacy", "legacy");
+
     private LegacyComponentSwapper() {}
 
-    static List<String> runningGamesCreatedBy(LegacyRework rework, List<ManagedGame> managedGames) {
+    static List<String> runningGamesCreatedBefore(LocalDate date, List<ManagedGame> managedGames) {
         return managedGames.stream()
                 .filter(managedGame -> !managedGame.isHasEnded())
-                .filter(managedGame -> !Instant.ofEpochMilli(managedGame.getCreationDateTime())
+                .filter(managedGame -> Instant.ofEpochMilli(managedGame.getCreationDateTime())
                         .atZone(ZoneId.systemDefault())
                         .toLocalDate()
-                        .isAfter(rework.reworkDate()))
+                        .isBefore(date))
                 .map(ManagedGame::getName)
                 .toList();
     }
 
-    static boolean hasReworkedComponents(Game game, LegacyRework rework) {
-        return game.getPlayers().values().stream().anyMatch(player -> hasReworkedComponents(player, rework));
+    static boolean hasReworkedComponents(Game game, String faction) {
+        return game.getPlayers().values().stream().anyMatch(player -> swap(player, faction, false));
     }
 
-    private static boolean hasReworkedComponents(Player player, LegacyRework rework) {
-        return rework.breakthroughs().keySet().stream().anyMatch(player::hasBreakthrough)
-                || rework.leaders().keySet().stream().anyMatch(player::hasLeader)
-                || rework.units().keySet().stream().anyMatch(player.getUnitsOwned()::contains)
-                || techLists(player).stream()
-                        .anyMatch(techs -> rework.techs().keySet().stream().anyMatch(techs::contains));
-    }
-
-    static boolean switchToLegacy(Game game, LegacyRework rework) {
+    static boolean switchToLegacy(Game game, String faction) {
         boolean changed = false;
         for (Player player : game.getPlayers().values()) {
-            changed |= switchToLegacy(player, rework);
+            changed |= swap(player, faction, true);
         }
         return changed;
     }
 
-    private static boolean switchToLegacy(Player player, LegacyRework rework) {
-        boolean changed = false;
-        for (Map.Entry<String, String> swap : rework.breakthroughs().entrySet()) {
-            changed |= player.changeBreakthrough(swap.getKey(), swap.getValue());
+    private static boolean swap(Player player, String faction, boolean apply) {
+        boolean found = false;
+        for (String id : new ArrayList<>(player.getBreakthroughIDs())) {
+            Optional<String> legacy = legacyId(
+                    id, Mapper::getBreakthrough, BreakthroughModel::getFaction, Mapper::isValidBreakthrough, faction);
+            if (legacy.isEmpty()) continue;
+            found = true;
+            if (apply) player.changeBreakthrough(id, legacy.get());
         }
-        for (Map.Entry<String, String> swap : rework.leaders().entrySet()) {
-            changed |= replaceLeader(player, swap.getKey(), swap.getValue());
-        }
-        for (Map.Entry<String, String> swap : rework.techs().entrySet()) {
-            for (List<String> techs : techLists(player)) {
-                changed |= replaceInList(techs, swap.getKey(), swap.getValue());
+        List<Leader> leaders = player.getLeaders();
+        for (int i = 0; i < leaders.size(); i++) {
+            Leader old = leaders.get(i);
+            Optional<String> legacy = legacyId(
+                    old.getId(),
+                    Mapper::getLeader,
+                    leader -> Optional.ofNullable(leader.getFaction()),
+                    id -> Mapper.getLeader(id) != null,
+                    faction);
+            if (legacy.isEmpty()) continue;
+            found = true;
+            if (apply) {
+                leaders.set(
+                        i,
+                        new Leader(
+                                legacy.get(),
+                                old.getType(),
+                                old.getTgCount(),
+                                old.isExhausted(),
+                                old.isLocked(),
+                                old.isActive()));
             }
         }
-        for (Map.Entry<String, String> swap : rework.units().entrySet()) {
-            if (player.removeOwnedUnitByID(swap.getKey())) {
-                player.addOwnedUnitByID(swap.getValue());
-                changed = true;
+        for (List<String> techs : techLists(player)) {
+            for (int i = 0; i < techs.size(); i++) {
+                Optional<String> legacy = legacyId(
+                        techs.get(i), Mapper::getTech, TechnologyModel::getFaction, Mapper::isValidTech, faction);
+                if (legacy.isEmpty()) continue;
+                found = true;
+                if (apply) techs.set(i, legacy.get());
             }
         }
-        return changed;
+        for (String id : new ArrayList<>(player.getUnitsOwned())) {
+            Optional<String> legacy =
+                    legacyId(id, Mapper::getUnit, UnitModel::getFaction, Mapper::isValidUnit, faction);
+            if (legacy.isEmpty()) continue;
+            found = true;
+            if (apply) {
+                player.removeOwnedUnitByID(id);
+                player.addOwnedUnitByID(legacy.get());
+            }
+        }
+        return found;
+    }
+
+    private static <M> Optional<String> legacyId(
+            String id,
+            Function<String, M> lookup,
+            Function<M, Optional<String>> factionOf,
+            Predicate<String> exists,
+            String faction) {
+        if (id == null || LEGACY_SUFFIXES.stream().anyMatch(id::endsWith)) return Optional.empty();
+        M model = lookup.apply(id);
+        if (model == null || !factionOf.apply(model).orElse("").equalsIgnoreCase(faction)) {
+            return Optional.empty();
+        }
+        return LEGACY_SUFFIXES.stream()
+                .map(suffix -> id + suffix)
+                .filter(exists)
+                .findFirst();
     }
 
     private static List<List<String>> techLists(Player player) {
         return List.of(
                 player.getTechs(), player.getExhaustedTechs(), player.getFactionTechs(), player.getPurgedTechs());
-    }
-
-    private static boolean replaceInList(List<String> list, String oldId, String newId) {
-        int index = list.indexOf(oldId);
-        if (index < 0) return false;
-        list.set(index, newId);
-        return true;
-    }
-
-    private static boolean replaceLeader(Player player, String oldId, String newId) {
-        List<Leader> leaders = player.getLeaders();
-        for (int i = 0; i < leaders.size(); i++) {
-            Leader old = leaders.get(i);
-            if (!oldId.equals(old.getId())) continue;
-            leaders.set(
-                    i,
-                    new Leader(
-                            newId, old.getType(), old.getTgCount(), old.isExhausted(), old.isLocked(), old.isActive()));
-            return true;
-        }
-        return false;
     }
 }

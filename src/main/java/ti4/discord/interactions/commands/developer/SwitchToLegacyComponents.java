@@ -1,7 +1,10 @@
 package ti4.discord.interactions.commands.developer;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -15,18 +18,19 @@ import ti4.message.MessageHelper;
 
 class SwitchToLegacyComponents extends Subcommand {
 
-    private static final String REWORK_OPTION = "rework";
+    private static final String FACTION_OPTION = "faction";
+    private static final String CREATED_BEFORE_OPTION = "created_before";
     private static final String DRY_RUN_OPTION = "dry_run";
 
     SwitchToLegacyComponents() {
-        super(
-                "switch_to_legacy",
-                "Switches running games from a rework's components to their legacy versions, keeping their state.");
-        OptionData rework = new OptionData(
-                OptionType.STRING, REWORK_OPTION, "The rework whose old components running games keep.", true);
-        LegacyReworks.ALL.forEach(legacyRework -> rework.addChoice(legacyRework.name(), legacyRework.id()));
+        super("switch_to_legacy", "Switches a faction's reworked components to their _legacy copies in running games.");
         addOptions(
-                rework,
+                new OptionData(OptionType.STRING, FACTION_OPTION, "Faction whose components were reworked.", true),
+                new OptionData(
+                        OptionType.STRING,
+                        CREATED_BEFORE_OPTION,
+                        "Only games created before this date (YYYY-MM-DD), usually the rework's deploy day.",
+                        true),
                 new OptionData(
                         OptionType.BOOLEAN,
                         DRY_RUN_OPTION,
@@ -35,37 +39,40 @@ class SwitchToLegacyComponents extends Subcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        LegacyRework rework = LegacyReworks.find(event.getOption(REWORK_OPTION, "", OptionMapping::getAsString))
-                .orElse(null);
-        if (rework == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown rework.");
+        String faction = event.getOption(FACTION_OPTION, "", OptionMapping::getAsString)
+                .trim()
+                .toLowerCase(Locale.ROOT);
+        LocalDate createdBefore;
+        try {
+            createdBefore = LocalDate.parse(event.getOption(CREATED_BEFORE_OPTION, "", OptionMapping::getAsString));
+        } catch (DateTimeParseException e) {
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Give the date as YYYY-MM-DD.");
             return;
         }
         boolean dryRun = event.getOption(DRY_RUN_OPTION, true, OptionMapping::getAsBoolean);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Looking for running games with reworked " + rework.name() + " components"
-                        + (dryRun ? " (dry run, nothing will be saved)." : "."));
+                "Looking for running games created before " + createdBefore + " with reworked " + faction
+                        + " components" + (dryRun ? " (dry run, nothing will be saved)." : "."));
 
         List<String> switchedGames = new ArrayList<>();
         ConsumeGameUtility.consumeGames(
-                LegacyComponentSwapper.runningGamesCreatedBy(rework, GameManager.getManagedGames()),
+                LegacyComponentSwapper.runningGamesCreatedBefore(createdBefore, GameManager.getManagedGames()),
                 game -> {
                     if (dryRun) {
-                        if (LegacyComponentSwapper.hasReworkedComponents(game, rework)) {
+                        if (LegacyComponentSwapper.hasReworkedComponents(game, faction)) {
                             switchedGames.add(game.getName());
                         }
-                    } else if (LegacyComponentSwapper.switchToLegacy(game, rework)) {
+                    } else if (LegacyComponentSwapper.switchToLegacy(game, faction)) {
                         switchedGames.add(game.getName());
-                        GameManager.save(
-                                game, "Switched " + rework.name() + " components to their pre-rework versions.");
+                        GameManager.save(game, "Switched " + faction + " components to their legacy copies.");
                     }
                 },
                 dryRun ? ExecutionLockType.READ : ExecutionLockType.WRITE);
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                (dryRun ? "[DRY RUN] Would switch " : "Switched ") + rework.name() + " components in "
+                (dryRun ? "[DRY RUN] Would switch " : "Switched ") + faction + " components in "
                         + StringHelper.pluralize(switchedGames.size(), "game") + ": "
                         + String.join(", ", switchedGames));
     }
