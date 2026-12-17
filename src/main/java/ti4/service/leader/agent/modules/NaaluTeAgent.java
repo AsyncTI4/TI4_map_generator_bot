@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.RemoveCommandCounterService;
@@ -71,9 +72,10 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Removal> use) {
-        return " has exhausted " + use.agentName() + " to remove the just-placed command token from "
-                + use.payload().system().getRepresentationForButtons() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Removal> use) {
+        return Msg.of("common.agent.naaluTe.exhausted")
+                .with("agent", use.agentName())
+                .with("system", use.payload().system().getRepresentationForButtons());
     }
 
     @Override

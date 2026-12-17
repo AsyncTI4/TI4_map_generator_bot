@@ -11,6 +11,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentModule;
@@ -43,7 +45,7 @@ public final class ArgentAgent extends AgentModule<Tile> {
         Player producer = use.user();
         return AgentOutcome.of(Message.addressedTo(
                 producer,
-                ", use buttons to place ground forces via " + use.agentName() + ".",
+                Msg.of("common.agent.argent.place").with("agent", use.agentName()),
                 placementButtons(use.game(), producer, use.payload())));
     }
 
@@ -62,15 +64,20 @@ public final class ArgentAgent extends AgentModule<Tile> {
                 String planetRepresentation = Helper.getPlanetRepresentation(planetName, game);
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + "place_infantry_" + planetName,
-                        "Produce 1 Infantry on " + planetRepresentation,
+                        Msg.of("common.agent.argent.infantry.button").with("planet", planetRepresentation),
+                        Lang.of(game),
                         UnitEmojis.infantry));
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + "place_mech_" + planetName,
-                        "Produce Mech on " + planetRepresentation,
+                        Msg.of("common.agent.argent.mech.button").with("planet", planetRepresentation),
+                        Lang.of(game),
                         UnitEmojis.mech));
             }
         }
-        buttons.add(Buttons.red(producer.factionButtonChecker() + "deleteButtons_spitItOut", "Done With Argent Agent"));
+        buttons.add(Buttons.red(
+                producer.factionButtonChecker() + "deleteButtons_spitItOut",
+                Msg.of("common.agent.argent.done.button"),
+                Lang.of(game)));
         return buttons;
     }
 }

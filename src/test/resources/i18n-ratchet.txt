@@ -121,6 +121,17 @@ ti4.service.breakthrough.DataSkimmerService 1
 ti4.service.unit.GalvanizeService 1
 # ti4.service.leader.PurgeHeroService: texts moved to common.purgeHero.*; the hero titles callers pass in are still English.
 ti4.service.leader.PurgeHeroService 1
+# ti4.service.leader.agent.*: exhaust announcements are now a Msg with a {player} slot (common.agent.*); AgentOutcome.Message.addressedTo takes a Msg too. Homebrew and genome agents wrap their English with englishAfterName. The useLabel button prefix and the "..., so X was not exhausted" line (English reasons from every module) are still English.
+ti4.service.leader.agent.AgentModule 0
+ti4.service.leader.agent.ExhaustOnlyAgent 0
+ti4.service.leader.agent.SpendAgent 0
+ti4.service.leader.agent.modules.ArgentAgent 1
+ti4.service.leader.agent.modules.YinAgent 1
+ti4.service.leader.agent.modules.MahactAgent 1
+ti4.service.leader.agent.modules.CabalAgent 1
+ti4.service.leader.agent.modules.DeepwroughtAgent 0
+ti4.service.leader.agent.modules.KeleresAgent 0
+ti4.service.leader.agent.modules.NaaluTeAgent 1
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).

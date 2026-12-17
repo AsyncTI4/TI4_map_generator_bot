@@ -118,11 +118,11 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Retrieval> use) {
-        return " has exhausted " + use.agentName() + " to allow "
+    public Msg exhaustAnnouncement(AgentUse<Retrieval> use) {
+        return englishAfterName(" has exhausted " + use.agentName() + " to allow "
                 + use.payload().target().getRepresentationNoPing() + " to retrieve _"
                 + cardName(use.game(), use.payload()) + "_ " + CardEmojis.getACEmoji(use.game())
-                + " from the discard pile.";
+                + " from the discard pile.");
     }
 
     @Override

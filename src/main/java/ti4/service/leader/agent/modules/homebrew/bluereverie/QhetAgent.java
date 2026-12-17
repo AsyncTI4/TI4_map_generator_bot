@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -58,8 +59,9 @@ public final class QhetAgent extends AgentModule<Player> {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + " for " + use.payload().getRepresentationNoPing() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return englishAfterName(
+                " has exhausted " + use.agentName() + " for " + use.payload().getRepresentationNoPing() + ".");
     }
 
     @Override

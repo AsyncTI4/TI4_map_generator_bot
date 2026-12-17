@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -59,10 +60,10 @@ public final class ToldarAgent extends TargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
         String onTarget =
                 use.payload() == use.user() ? "" : " on " + use.payload().getRepresentationNoPing();
-        return " has exhausted " + use.agentName() + onTarget + ".";
+        return englishAfterName(" has exhausted " + use.agentName() + onTarget + ".");
     }
 
     @Override

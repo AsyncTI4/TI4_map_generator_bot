@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.TI4Emoji;
@@ -68,8 +69,12 @@ public abstract class AgentModule<P> {
         return Optional.empty();
     }
 
-    public String exhaustAnnouncementAfterName(AgentUse<P> use) {
-        return " has exhausted " + use.agentName() + ".";
+    public Msg exhaustAnnouncement(AgentUse<P> use) {
+        return Msg.of("common.agent.exhausted").with("agent", use.agentName());
+    }
+
+    protected static Msg englishAfterName(String textAfterName) {
+        return Msg.of("common.agent.afterName").with("text", textAfterName);
     }
 
     public abstract AgentOutcome resolve(AgentUse<P> use);
@@ -86,8 +91,8 @@ public abstract class AgentModule<P> {
             ButtonInteractionEvent event, Game game, Player holder, String agentId, String position) {
         AgentOutcome outcome = AgentOutcome.of(Message.addressedTo(
                 holder,
-                ", please choose the faction to give " + AgentLifecycle.agentNameForHolder(game, holder, agentId)
-                        + " to.",
+                Msg.of("common.agent.chooseUnitOwner")
+                        .with("agent", AgentLifecycle.agentNameForHolder(game, holder, agentId)),
                 unitOwnerButtons(game, holder, agentId, position)));
         if (event.getMessage().getContentRaw().isEmpty()) {
             outcome = outcome.withPressedMessageEdit(CONTENT_FOR_EMPTY_MESSAGE);

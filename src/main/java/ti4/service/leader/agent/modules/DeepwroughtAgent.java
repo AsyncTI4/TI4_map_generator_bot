@@ -9,6 +9,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.leader.agent.AgentOutcome;
@@ -26,9 +27,10 @@ public final class DeepwroughtAgent extends TargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + ", to allow "
-                + use.payload().getRepresentationNoPing() + " to ignore 1 prerequisite.";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return Msg.of("common.agent.deepwrought.exhausted")
+                .with("agent", use.agentName())
+                .with("target", use.payload().getRepresentationNoPing());
     }
 
     @Override
