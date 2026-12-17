@@ -52,7 +52,7 @@
         "name": "Pospician Meraldo",
         "title": "Chief Surveyor",
         "abilityWindow": "After you perform a tactical action where you gained control of a planet:",
-        "abilityText": "You may move 1 of your structures from a system that doesn't contain 1 of your command tokens onto 1 of those planets.",
+        "abilityText": "You may remove 1 of your structures from a system that doesn't contain 1 of your command tokens and place it on a planet you control in the active system.",
         "unlockCondition": "Have damaged units with a combined cost of at least 12",
         "flavourText": "Meraldo smiled as the last of the outer walls were assembled. In less than a week a Citadel had been disassembled, moved and reassembled on a planet light years away from Thar. Very ahead of schedule, he thought, very ahead.",
         "source": "wftv"
@@ -270,10 +270,21 @@
         "name": "Rhino the Adventurer",
         "title": "Fortune Seeker",
         "abilityWindow": "ACTION:",
+        "abilityText": "Exhaust this card and choose a ship type with your bounty token on another player’s faction sheet. That player may destroy 1 ship of that type and gain trade goods equal to its cost plus 2; if they do not, move or place another bounty token onto that unit space.",
+        "unlockCondition": "Always Unlocked",
+        "source": "wftv"
+    },
+    {
+        "id": "zephyrionagentlegacy",
+        "faction": "zephyrion",
+        "type": "agent",
+        "name": "Rhino the Adventurer Ψ",
+        "title": "Fortune Seeker",
+        "abilityWindow": "ACTION:",
         "abilityText": "Exhaust this card and choose a ship type that has a bounty token on another player’s faction sheet and costs 4 or less. That player destroys 1 of their ships of that type in a system that contains 1 of their command tokens, if able, gaining trade goods equal to its cost plus 1 for each unit they removed for exceeding capacity.",
         "notes": "Only a ship in a system containing 1 of that player's command tokens can be destroyed. If there is no such ship, nothing happens and no trade goods are gained.",
         "unlockCondition": "Always Unlocked",
-        "source": "wftv"
+        "source": "deprecated"
     },
     {
         "id": "zephyrioncommander",

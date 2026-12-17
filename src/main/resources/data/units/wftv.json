@@ -493,7 +493,8 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "During a tactical action, you may damage this unit to apply +1 to the move value of 1 ship moving through this system. This effect cannot be applied multiple times to the same ship."
+        "ability": "During a tactical action, you may damage this unit to apply +1 to the move value of 1 ship moving through this system. This effect cannot be applied multiple times to the same ship.",
+        "notes": "Only a ship moving through this system can gain the bonus, not a ship moving out of it. This unit can do this even while being transported, as long as the boosted ship moves through the system this unit started in."
     },
     {
         "id": "zephyrion_cruiser",
