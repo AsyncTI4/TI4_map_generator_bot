@@ -591,11 +591,15 @@ public class TEOptionService {
                     Lang.of(game)));
         }
         if (game.isArtificialGodsMode()) {
-            galacticEventButtons.add(
-                    Buttons.red("enableDaneMode_artificialGods_disable", "Disable Age of Artificial Gods"));
+            galacticEventButtons.add(Buttons.red(
+                    "enableDaneMode_artificialGods_disable",
+                    Msg.of("setup.events.artificialGods.disable.button"),
+                    Lang.of(game)));
         } else {
-            galacticEventButtons.add(
-                    Buttons.green("enableDaneMode_artificialGods_enable", "Enable Age of Artificial Gods"));
+            galacticEventButtons.add(Buttons.green(
+                    "enableDaneMode_artificialGods_enable",
+                    Msg.of("setup.events.artificialGods.enable.button"),
+                    Lang.of(game)));
         }
 
         galacticEventButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
