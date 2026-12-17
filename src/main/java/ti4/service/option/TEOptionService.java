@@ -501,6 +501,13 @@ public class TEOptionService {
         } else {
             galacticEventButtons.add(Buttons.green("enableDaneMode_PlayersChoice_enable", "Enable Players' Choice"));
         }
+        if (game.isArtificialGodsMode()) {
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_artificialGods_disable", "Disable Age of Artificial Gods"));
+        } else {
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_artificialGods_enable", "Enable Age of Artificial Gods"));
+        }
 
         galacticEventButtons.add(Buttons.DONE_DELETE_BUTTONS);
 

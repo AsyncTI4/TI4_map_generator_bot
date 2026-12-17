@@ -191,6 +191,7 @@ import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.GMService;
 import ti4.service.fow.PlanetTargetService;
+import ti4.service.game.ArtificialGodsService;
 import ti4.service.game.GameColorsService;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -5357,6 +5358,7 @@ public class ButtonHelper {
                 "primor",
                 "mrte", // Thunders Edge
                 "thundersedge",
+                "apollo",
                 "silence", // DS
                 "prism",
                 "emelpar",
@@ -5388,7 +5390,13 @@ public class ButtonHelper {
         // Expeditions
         String expeditionText = game.getExpeditions().getTopLevelExpeditionButtonText();
         boolean thundersEdgeOnBoard = game.getTileFromPlanet("thundersedge") != null;
-        if (expeditionText != null && !thundersEdgeOnBoard && game.isThundersEdge() && !game.isTwilightsFallMode()) {
+        if (game.isArtificialGodsMode() && !ArtificialGodsService.allPlanetsPlaced(game)) {
+            endButtons.add(ArtificialGodsService.expeditionButton(player));
+        } else if (!game.isArtificialGodsMode()
+                && expeditionText != null
+                && !thundersEdgeOnBoard
+                && game.isThundersEdge()
+                && !game.isTwilightsFallMode()) {
             endButtons.add(Buttons.gray(player.factionButtonChecker() + "expeditionInfoAndButtons", expeditionText));
         }
 

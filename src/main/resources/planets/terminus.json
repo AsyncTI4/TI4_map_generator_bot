@@ -1,0 +1,33 @@
+{
+    "id": "terminus",
+    "name": "Terminus",
+    "shortName": "trmns",
+    "shrinkNamePNAttach": true,
+    "aliases": [
+        "terminus",
+        "treminus",
+        "termmins",
+        "termanus"
+    ],
+    "resources": 2,
+    "influence": 2,
+    "planetTypes": [
+        "INDUSTRIAL"
+    ],
+    "legendaryAbilityName": "The Last Handshake",
+    "legendaryAbilityText": "When a player plays an action card that has a component action, you may exhaust this card to immediately end that player's turn. The action card is not resolved and is returned to that player's hand.",
+    "legendaryAbilityFlavourText": "ERR_HANDSHAKE_TIMEOUT \"Connection terminated by remote host.\"",
+    "planetLayout": {
+        "unitHolderName": "terminus",
+        "resourcesLocation": "BottomLeft",
+        "extraIcons": 1,
+        "centerPosition": {
+            "x": 89,
+            "y": 77
+        },
+        "planetRadius": 65.0
+    },
+    "contrastColor": "orange",
+    "flavourText": "*The Master bequeathed Minerva to the galaxy he had scarred. His final command was a whisper. 'where i left only ashes, let their be gardens'*",
+    "source": "theodisi"
+}

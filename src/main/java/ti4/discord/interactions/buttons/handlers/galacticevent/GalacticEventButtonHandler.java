@@ -55,6 +55,10 @@ class GalacticEventButtonHandler {
             game.setAgeOfCommerceMode(enable);
             message += "Age of Commerce Mode. Nothing more needs to be done.";
         }
+        if ("artificialGods".equalsIgnoreCase(mode)) {
+            game.setArtificialGodsMode(enable);
+            message += "Age of Artificial Gods Mode.";
+        }
         if ("totalWar".equalsIgnoreCase(mode)) {
             game.setTotalWarMode(enable);
             message += "Total War Mode. Nothing more needs to be done.";

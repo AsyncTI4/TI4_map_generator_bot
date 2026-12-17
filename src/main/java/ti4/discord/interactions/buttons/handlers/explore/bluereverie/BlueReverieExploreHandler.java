@@ -34,6 +34,7 @@ import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.fow.PlanetTargetService.ResolvedTarget;
+import ti4.service.game.ArtificialGodsService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.objectives.DrawSecretService;
 import ti4.service.unit.AddUnitService;
@@ -248,7 +249,9 @@ public class BlueReverieExploreHandler {
 
     public static List<Button> getRetiredAdventurersButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        if (game.isThundersEdge()) {
+        if (game.isArtificialGodsMode()) {
+            buttons.addAll(ArtificialGodsService.freeExpeditionButtons(game, player, RETIRED_ADVENTURERS_EXPEDITION));
+        } else if (game.isThundersEdge()) {
             game.getExpeditions().getExpeditionFactions().entrySet().stream()
                     .filter(entry -> entry.getValue() == null)
                     .forEach(entry -> buttons.add(Buttons.green(
@@ -267,6 +270,10 @@ public class BlueReverieExploreHandler {
     public static void resolveRetiredAdventurersExpedition(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String expedition = buttonID.substring(RETIRED_ADVENTURERS_EXPEDITION.length());
+        if (game.isArtificialGodsMode()) {
+            ArtificialGodsService.resolveExpedition(game, player, event, expedition, true);
+            return;
+        }
         if (!game.isThundersEdge()
                 || !game.getExpeditions().getExpeditionFactions().containsKey(expedition)
                 || game.getExpeditions().getExpeditionFactions().get(expedition) != null) {

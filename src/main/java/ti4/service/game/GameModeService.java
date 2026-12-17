@@ -77,6 +77,7 @@ public class GameModeService {
                         Map.entry("Players' Choice", game::isPlayersChoiceMode),
                         Map.entry("No Support Swap", game::isNoSwapMode),
                         Map.entry("Age of Commerce", game::isAgeOfCommerceMode),
+                        Map.entry("Age of Artificial Gods", game::isArtificialGodsMode),
                         Map.entry("Hidden Agenda", game::isHiddenAgendaMode),
                         Map.entry("Ordinian", game::isOrdinianC1Mode),
                         Map.entry("Liberation", game::isLiberationC4Mode),

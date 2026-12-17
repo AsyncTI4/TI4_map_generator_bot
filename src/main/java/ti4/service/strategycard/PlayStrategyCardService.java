@@ -28,6 +28,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veryd
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
+import ti4.discord.interactions.buttons.handlers.planet.ArtificialGodsLegendaryHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -662,6 +663,9 @@ public class PlayStrategyCardService {
                     player.getCorrectChannel(),
                     player.getRepresentation() + " may use _New Moon_ after performing this strategic action.",
                     List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.DECLINE_DELETE_BUTTONS));
+        }
+        if (!winnuHero && !isOverrule) {
+            ArtificialGodsLegendaryHandler.offerMinerva(game, player, scToPlay);
         }
         if (player.hasPlayablePromissoryInHand("thpnverydith")) {
             VerydithPromissoryHandler.usePactRenewed(player);

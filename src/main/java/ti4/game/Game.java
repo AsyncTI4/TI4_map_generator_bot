@@ -1115,6 +1115,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Zealous Orthodoxy", isZealousOrthodoxyMode());
         gameModes.put("Mercenaries For Hire", isMercenariesForHireMode());
         gameModes.put("Age Of Commerce", isAgeOfCommerceMode());
+        gameModes.put("Age of Artificial Gods", isArtificialGodsMode());
 
         gameModes.put("Liberation", isLiberationC4Mode());
         gameModes.put("Erwan's Gambit", isErwansGambitMode());
@@ -1188,6 +1189,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 && !isZealousOrthodoxyMode()
                 && !isMercenariesForHireMode()
                 && !isAgeOfCommerceMode()
+                && !isArtificialGodsMode()
                 && !isLiberationC4Mode()
                 && !isOrdinianC1Mode()
                 && !isAllianceMode()
