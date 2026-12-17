@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -243,7 +244,8 @@ public class BlueReverieArtifactRelicHandler {
         if (player != activePlayer) {
             MessageHelper.sendMessageToChannel(
                     activePlayer.getCorrectChannel(),
-                    "Each of your ships has move value 1 until this tactical action ends.");
+                    Msg.of("common.blueReverieArtifactRelic.eachShipsHasMoveValue")
+                            .build(game));
         }
         ButtonHelper.deleteTheOneButton(event);
     }

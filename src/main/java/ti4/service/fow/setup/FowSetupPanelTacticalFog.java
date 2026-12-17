@@ -35,7 +35,7 @@ final class FowSetupPanelTacticalFog {
     static PanelView view(Game game) {
         List<ContainerChildComponent> body = List.of(TextDisplay.of(TacticalFogPanel.text(game)));
         List<Button> buttons = TacticalFogPanel.settingsButtons(game, PREFIX, true);
-        buttons.add(FowSetupPanel.backButton());
+        buttons.add(FowSetupPanel.backButton(game));
         return PanelView.subView(body, List.of(ActionRow.of(buttons)), false);
     }
 

@@ -26,6 +26,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -192,7 +193,7 @@ public class CombatButtonHandler {
     @ButtonHandler("announceARetreat")
     public static void announceARetreat(ButtonInteractionEvent event, Player player, Game game) {
         String nokarNote = game.playerHasLeaderUnlockedOrAlliance(player, "nokarcommander")
-                ? "\n> Since they have Jack Hallard, the Nokar commander, this means they may cancel 2 hits in this coming combat round."
+                ? Msg.of("combat.retreat.nokar").build(game)
                 : "";
         String msg = text(
                         withPlayer(Msg.of("combat.retreat.announced"), player, PlayerForm.REPRESENTATION_NO_PING),
@@ -207,11 +208,11 @@ public class CombatButtonHandler {
                                 "combatRoundTracker" + activePlayer.getFaction() + game.getActiveSystem() + "space")
                         .isEmpty()) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("pay1tgToAnnounceARetreat", "Pay 1 Trade Good"));
-            buttons.add(Buttons.red("deleteButtons", "I Don't Have to Pay"));
+            buttons.add(Buttons.green("pay1tgToAnnounceARetreat", Msg.of("combat.retreat.pay.button"), Lang.of(game)));
+            buttons.add(Buttons.red("deleteButtons", Msg.of("combat.retreat.exempt.button"), Lang.of(game)));
             String raiders = "\n" + player.getRepresentation()
-                    + ", a reminder that your opponent has the **Cargo Raiders** ability,"
-                    + " which means you might have to pay 1 trade good to announce a retreat if they choose.";
+                    + Msg.of("combat.retreat.raiders").build(game)
+                    + " " + Msg.of("combat.retreat.cost").build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg + raiders, buttons);
         } else {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -440,10 +441,12 @@ public class CombatButtonHandler {
                 game, player, tile, tile.getSpaceUnitHolder(), event)) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + ", assign this hit manually to use _Last Stand_ if needed.",
+                    player.getRepresentationNoPing()
+                            + Msg.of("combat.retreat.lastStand").build(game),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_spacecombat",
-                            "Assign Hits"));
+                            Msg.of("combat.buttons.assignHits.button"),
+                            Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(
@@ -464,10 +467,12 @@ public class CombatButtonHandler {
                 game, player, tile, tile == null ? null : tile.getUnitHolderFromPlanet(hits.planetName()), event)) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + ", assign this hit manually to use _Last Stand_ if needed.",
+                    player.getRepresentationNoPing()
+                            + Msg.of("combat.retreat.lastStand").build(game),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_groundcombat",
-                            "Assign Hits"));
+                            Msg.of("combat.buttons.assignHits.button"),
+                            Lang.of(game)));
             return;
         }
         ButtonHelperModifyUnits.autoAssignGroundCombatHits(player, game, hits.planetName(), hits.hits(), event);
@@ -490,6 +495,6 @@ public class CombatButtonHandler {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 }

@@ -32,6 +32,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -103,14 +104,15 @@ public class ThirtyKFrontierExploreHandler {
         if (tile == null || home == null || home == tile) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The recall signal sputters, but there is nothing to send home (_Faulty Emergency Signal_).");
+                    Msg.of("explore.thirtyKFrontierExplore.recallSignalSputtersButThere")
+                            .build(game));
             return;
         }
         if (ThirtyKExploreSupport.otherPlayersHaveShips(game, player, home)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The faulty signal calls your fleet home, but another player's ships hold your home system, so no"
-                            + " ships can return (_Faulty Emergency Signal_).");
+                    Msg.of("explore.thirtyKFrontierExplore.faultySignalCallsFleetHome")
+                            .build(game));
             return;
         }
         sendFaultySignalButtons(event, game, player, tile, home);
@@ -127,7 +129,10 @@ public class ThirtyKFrontierExploreHandler {
                     "Move 1 " + key.unitType().humanReadableName() + " Home"));
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "You have no ships left in this system to move.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.noShipsLeftSystemMove")
+                            .build(game));
             return;
         }
         List<Button> choices = new ArrayList<>(buttons);
@@ -160,8 +165,10 @@ public class ThirtyKFrontierExploreHandler {
                 > 0) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Answering the faulty recall, " + player.getRepresentationNoPing() + " sends 1 "
-                            + type.humanReadableName() + " back to their home system (_Faulty Emergency Signal_).");
+                    Msg.of("explore.thirtyKFrontierExplore.answeringFaultyRecallSends1")
+                            .with("player", String.valueOf(player.getRepresentationNoPing()))
+                            .with("type", String.valueOf(type.humanReadableName()))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
         sendFaultySignalButtons(event, game, player, tile, home);
@@ -179,14 +186,16 @@ public class ThirtyKFrontierExploreHandler {
         }
         if (affected.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "The fuel source has no command tokens to free in this system (_Insatiable Fuel Source_).");
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.fuelSourceHasNoCommand")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "The fuel source tops up every fleet in reach: " + affected.size()
-                        + " command token(s) return from this system to their owners' tactic pools (_Insatiable Fuel"
-                        + " Source_).");
+                Msg.of("explore.thirtyKFrontierExplore.fuelSourceTopsUpEvery")
+                        .with("affected", String.valueOf(affected.size()))
+                        .build(game));
         for (Player other : affected) {
             if (other == player || !game.isFowMode()) continue;
             MessageHelper.sendMessageToChannel(
@@ -201,14 +210,16 @@ public class ThirtyKFrontierExploreHandler {
         game.setStoredValue(REPLICATION_COUNT_KEY + player.getFaction(), "0");
         if (player.getActionCards().isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "The replication arrays find nothing to consume: you have no action cards to discard.");
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.replicationArraysFindNothingConsume")
+                            .build(game));
             ActionCardHelper.pickACardFromDiscardStep1(game, player);
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "The replication arrays hum to life: discard 2 action cards (if able) in your cards info thread,"
-                        + " then take 1 from the discard pile.");
+                Msg.of("explore.thirtyKFrontierExplore.replicationArraysHumLifeDiscard")
+                        .build(game));
         sendReplicationDiscardButtons(player);
     }
 
@@ -236,7 +247,8 @@ public class ThirtyKFrontierExploreHandler {
                 .findFirst()
                 .orElse(null);
         if (cardID == null || !game.discardActionCard(player.getUserID(), number)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That action card is no longer in hand.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.actionGone").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
@@ -277,9 +289,9 @@ public class ThirtyKFrontierExploreHandler {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "The contagion drifts into the void: " + placed.size() + " frontier token"
-                        + (placed.size() == 1 ? "" : "s") + " placed in adjacent empty systems (_Interesting"
-                        + " Contagion_).");
+                Msg.of("explore.thirtyKFrontierExplore.contagionDriftsIntoVoidOther")
+                        .with("count", placed.size())
+                        .build(game));
     }
 
     public static void resolveItsATrap(GenericInteractionCreateEvent event, Game game, Player player, Tile tile) {
@@ -294,8 +306,7 @@ public class ThirtyKFrontierExploreHandler {
         if (trapper.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The trap is set, but no player's home system is more than 5 hexes away, so nobody springs it"
-                            + " (_It's a Trap!_).");
+                    Msg.of("explore.thirtyKFrontierExplore.trapSetButNoPlayer").build(game));
             return;
         }
         Player chosen = trapper.get();
@@ -345,8 +356,8 @@ public class ThirtyKFrontierExploreHandler {
         DestroyUnitService.destroyAllUnitsInSystem(event, tile, game, false);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "A resonance cascade tears through the system and destroys every unit in it (_Systematic"
-                        + " Sympathies_).");
+                Msg.of("explore.thirtyKFrontierExplore.resonanceCascadeTearsThroughSystem")
+                        .build(game));
         shipCostByPlayer.forEach((other, cost) -> rewardSympathies(event, game, player, other, cost));
     }
 
@@ -409,7 +420,9 @@ public class ThirtyKFrontierExploreHandler {
     public static void resolvePonderingTheNebulae(GenericInteractionCreateEvent event, Game game, Player player) {
         if (player.getSecretsUnscored().isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "You ponder the nebulae, but have no unscored secret objectives to reconsider.");
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.ponderNebulaeButNoUnscored")
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -428,8 +441,7 @@ public class ThirtyKFrontierExploreHandler {
                 choices);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "You gaze into the nebula's slow storms and reconsider your plans; the choice is in your cards info"
-                        + " thread (_Pondering the Nebulae_).");
+                Msg.of("explore.thirtyKFrontierExplore.gazeIntoNebulaSSlow").build(game));
     }
 
     @ButtonHandler(PONDER_DISCARD)
@@ -437,7 +449,9 @@ public class ThirtyKFrontierExploreHandler {
         int number = Integer.parseInt(buttonID.substring(PONDER_DISCARD.length()));
         if (!game.discardSecretObjective(player.getUserID(), number)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That secret objective is no longer in hand.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.thirtyKFrontierExplore.secretObjectiveNoLongerHand")
+                            .build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -448,19 +462,24 @@ public class ThirtyKFrontierExploreHandler {
             GenericInteractionCreateEvent event, Game game, Player player, Tile tile) {
         Player speaker = game.getSpeaker();
         if (tile == null || speaker == null) {
-            MessageHelper.sendMessageToEventChannel(event, "There is no speaker to resolve _We're Lost, Captain_.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.thereNoSpeakerResolveWe")
+                            .build(game));
             return;
         }
         if (!hasUnitsInSpace(player, tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The navigators are hopelessly lost, but you have no units in this system's space area to lead"
-                            + " astray (_We're Lost, Captain_).");
+                    Msg.of("explore.thirtyKFrontierExplore.navigatorsHopelesslyLostButNo")
+                            .build(game));
             return;
         }
         if (!game.isFowMode() && lostCaptainTargets(game, speaker, player, tile).isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "The navigators find no empty system to drift into (_We're Lost, Captain_).");
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.navigatorsFindNoEmptySystem")
+                            .build(game));
             return;
         }
         game.setStoredValue(WERE_LOST_PENDING_KEY, player.getFaction() + "+" + tile.getPosition());
@@ -469,8 +488,8 @@ public class ThirtyKFrontierExploreHandler {
                 : "the ships in " + tile.getRepresentationForButtons(game, speaker);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "The charts are wrong and the stars unfamiliar: the speaker chooses where the lost ships end up"
-                        + " (_We're Lost, Captain_).");
+                Msg.of("explore.thirtyKFrontierExplore.chartsWrongAndStarsUnfamiliar")
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 speaker.getCorrectChannel(),
                 speaker.getRepresentationUnfogged() + ", choose a system without planets or other players' ships; "
@@ -596,8 +615,9 @@ public class ThirtyKFrontierExploreHandler {
         tile.addToken(Mapper.getTokenID("asteroids"), Constants.SPACE);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "An asteroid field no sensor could see tears through " + player.getRepresentationNoPing()
-                        + "'s ships: all are destroyed, and an asteroid field token is placed (_Unseen Danger_).");
+                Msg.of("explore.thirtyKFrontierExplore.asteroidFieldNoSensorCould")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .build(game));
         if (!destroyedAny || player.hasTech("amd")) return;
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
@@ -612,7 +632,9 @@ public class ThirtyKFrontierExploreHandler {
         List<String> relics = game.getAllRelics();
         if (relics.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "The relic deck is empty; nothing remains to be rediscovered (_Foregone Discoveries_).");
+                    event,
+                    Msg.of("explore.thirtyKFrontierExplore.relicDeckEmptyNothingRemains")
+                            .build(game));
             return;
         }
         String revealed = relics.getFirst();
@@ -641,7 +663,9 @@ public class ThirtyKFrontierExploreHandler {
         ButtonHelper.deleteMessage(event);
         if (!game.getAllRelics().remove(parts[1])) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The revealed relic is no longer in the relic deck.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.thirtyKFrontierExplore.revealedRelicNoLongerRelic")
+                            .build(game));
             return;
         }
         RelicHelper.gainRelicAndNotify(

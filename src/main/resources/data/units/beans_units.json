@@ -534,7 +534,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "This unit’s system is treated as having a frontier token. During movement, you may treat this unit’s system as adjacent to your home system."
+        "ability": "This unit’s system is treated as having a frontier token if it does not already contain one. During movement, you may treat this unit’s system as adjacent to your home system."
     },
     {
         "id": "deep_mech",

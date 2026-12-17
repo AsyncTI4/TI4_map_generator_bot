@@ -78,6 +78,6 @@ class ScsRussianTextTest {
     }
 
     private static String ru(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.RU, null);
+        return Texts.getBean().build(msg, SupportedLanguage.RU);
     }
 }

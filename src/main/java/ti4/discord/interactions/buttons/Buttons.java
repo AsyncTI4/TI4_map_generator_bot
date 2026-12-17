@@ -12,7 +12,6 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -145,9 +144,6 @@ public final class Buttons {
     @Deprecated
     public static final Button POST_NOTEPAD = blue("notepadPost", "Post Notes");
 
-    @Deprecated
-    public static final Button REFRESH_INFO = green("refreshInfoButtons", "Other Info");
-
     private static final Button REFRESH_AC_INFO = green("refreshACInfo", "Action Card Info", CardEmojis.ActionCard);
     private static final Button REFRESH_AC_INFO_TF =
             green("refreshACInfo", "Action Card Info", CardEmojis.TF_Action_Card);
@@ -155,6 +151,7 @@ public final class Buttons {
     private static final Button REFRESH_SO_INFO =
             green("refreshSOInfo", "Secret Objectives Info", CardEmojis.SecretObjective);
     private static final Button REFRESH_ABILITY_INFO = green("refreshAbilityInfo", "Ability Info");
+    public static final Button REFRESH_MONUMENT_INFO = green("refreshMonumentInfo", "Monument Info");
     private static final Button REFRESH_BREAKTHROUGH_INFO =
             green(Constants.REFRESH_BREAKTHROUGH_INFO, "Breakthrough Info");
     public static final Button REFRESH_RELIC_INFO =
@@ -210,6 +207,27 @@ public final class Buttons {
             REFRESH_TECH_INFO,
             REFRESH_PLANET_INFO,
             FACTION_EMBED);
+
+    public static Button localizedInfoButton(Button button, SupportedLanguage language) {
+        if (language.isEnglish()) return button;
+        Msg label = switch (button.getCustomId()) {
+            case "refreshACInfo" -> Msg.of("cardsinfo.refresh.ac.button");
+            case "refreshPNInfo" -> Msg.of("cardsinfo.refresh.pn.button");
+            case "refreshSOInfo" -> Msg.of("cardsinfo.refresh.so.button");
+            case "refreshAbilityInfo" -> Msg.of("cardsinfo.refresh.ability.button");
+            case Constants.REFRESH_RELIC_INFO -> Msg.of("cardsinfo.refresh.relic.button");
+            case Constants.REFRESH_LEADER_INFO -> Msg.of("cardsinfo.refresh.leader.button");
+            case Constants.REFRESH_UNIT_INFO -> Msg.of("cardsinfo.refresh.unit.button");
+            case Constants.REFRESH_ALL_UNIT_INFO -> Msg.of("cardsinfo.refresh.all.button");
+            case Constants.REFRESH_TECH_INFO -> Msg.of("cardsinfo.refresh.tech.button");
+            case Constants.REFRESH_BREAKTHROUGH_INFO -> Msg.of("cardsinfo.refresh.breakthrough.button");
+            case Constants.REFRESH_PLANET_INFO -> Msg.of("cardsinfo.refresh.planet.button");
+            case "factionEmbedRefresh" -> Msg.of("cardsinfo.refresh.faction.button");
+            case "refreshMonumentInfo" -> Msg.of("cardsinfo.refresh.monument.button");
+            default -> null;
+        };
+        return label == null ? button : button.withLabel(label.build(language));
+    }
 
     public static List<Button> mapImageButtons(Game game, @Nullable String segment) {
         List<Button> buttons = mapImageButtons(game);
@@ -449,7 +467,7 @@ public final class Buttons {
 
     private static Button makeLocalizedButton(
             ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable String emoji) {
-        String text = Texts.getBean().render(label, lang, null);
+        String text = label.build(lang);
         return makeButton(style, id, text, emoji, "label key [" + label.key() + "] (" + lang.tag() + ")");
     }
 

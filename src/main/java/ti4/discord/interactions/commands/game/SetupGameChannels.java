@@ -10,6 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SetupGameChannels extends GameStateSubcommand {
@@ -59,11 +60,15 @@ class SetupGameChannels extends GameStateSubcommand {
         // Set main channel where SC's get played
         OptionMapping channel = event.getOption(Constants.MAIN_GAME_CHANNEL);
         if (channel == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify main game channel");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.action.setupGameChannels.main").build(game));
             return;
         }
         if (channel.getChannelType() != ChannelType.TEXT) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify text channel");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.action.setupGameChannels.text").build(game));
             return;
         }
 
@@ -98,14 +103,19 @@ class SetupGameChannels extends GameStateSubcommand {
             return;
         }
         if (player == null || channel == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify player and channel");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.action.setupGameChannels.both").build(game));
             return;
         }
         User asUser = player.getAsUser();
         Player player_ = game.getPlayer(asUser.getId());
         if (player_ == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Must specify game player: " + playerConstant + " is invalid.");
+                    event.getChannel(),
+                    Msg.of("common.action.setupGameChannels.invalid")
+                            .with("playerConstant", playerConstant)
+                            .build(game));
             return;
         }
 
@@ -118,7 +128,11 @@ class SetupGameChannels extends GameStateSubcommand {
 
         // set private channel data
         if (channel.getChannelType() != ChannelType.TEXT) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify text channel for " + channelConstant);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.action.setupGameChannels.channel")
+                            .with("channelConstant", channelConstant)
+                            .build(game));
             return;
         }
         player_.setPrivateChannelID(channel.getAsChannel().getId());

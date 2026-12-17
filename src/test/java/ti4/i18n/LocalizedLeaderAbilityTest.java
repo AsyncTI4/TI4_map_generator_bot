@@ -103,7 +103,7 @@ class LocalizedLeaderAbilityTest extends BaseTi4Test {
             LeaderInfoService.sendLeadersInfo(game, player);
 
             messages.verify(() -> MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                    eq(player), eq("__Abilities:__"), sentAbilities.capture()));
+                    eq(player), eq("__Способности:__"), sentAbilities.capture()));
             MessageEmbed ability = sentAbilities.getValue().getFirst();
             String alternate = FrankenAlternateTextService.getAlternateText(DraftCategory.ABILITY, "dark_whispers");
             assertThat(alternate).isNotBlank();
@@ -111,10 +111,10 @@ class LocalizedLeaderAbilityTest extends BaseTi4Test {
             assertThat(ability.getDescription()).isEqualTo(alternate);
 
             messages.verify(() -> MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
-                    eq(thread), eq("**Leaders Information:**"), sentLeaders.capture(), anyList()));
+                    eq(thread), eq("**Лидеры:**"), sentLeaders.capture(), anyList()));
             MessageEmbed leaderEmbed = sentLeaders.getValue().getFirst();
             assertThat(leaderEmbed.getTitle()).contains("Проверка лидера");
-            assertThat(leaderEmbed.getAuthor().getName()).contains("Locked");
+            assertThat(leaderEmbed.getAuthor().getName()).contains("Заблокирован");
         }
     }
 

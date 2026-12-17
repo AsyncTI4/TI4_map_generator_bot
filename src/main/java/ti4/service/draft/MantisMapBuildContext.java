@@ -18,6 +18,7 @@ import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -128,7 +129,8 @@ public record MantisMapBuildContext(
         if (draftManager.getDraftable(SpeakerOrderDraftable.TYPE) == null) {
             MessageHelper.sendMessageToChannel(
                     draftManager.getGame().getMainGameChannel(),
-                    "Error: Speaker order draftable is not enabled, cannot determine player order.");
+                    Msg.of("setup.mantisMapBuildContext.errorSpeakerOrderDraftableNot")
+                            .build(draftManager.getGame()));
             return Optional.empty();
         }
 

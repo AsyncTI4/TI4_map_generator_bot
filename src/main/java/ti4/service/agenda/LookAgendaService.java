@@ -11,7 +11,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -21,13 +20,10 @@ public class LookAgendaService {
 
     public static void lookAtAgendas(Game game, Player player, int count, boolean lookFromBottom) {
         SupportedLanguage language = Lang.of(player);
-        String sb = Texts.getBean()
-                .render(
-                        Msg.of("agenda.look.header")
-                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                                .with("count", Arg.count(count)),
-                        language,
-                        game);
+        String sb = Msg.of("agenda.look.header")
+                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .with("count", Arg.count(count))
+                .build(language);
         List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game, language);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(player, sb, agendaEmbeds);
     }

@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.async.DieRollSequenceService;
 import ti4.service.emoji.ExploreEmojis;
@@ -94,7 +95,7 @@ class PlunderAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (planet == null || !player.hasPlanet(planetName)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Plunder_ for that planet.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Plunder_"), game);
             return;
         }
 
@@ -107,7 +108,8 @@ class PlunderAcd2ButtonHandler {
         int separator = payload.indexOf('_');
         ButtonHelper.deleteMessage(event);
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resume _Plunder_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.resume").with("card", "_Plunder_"), game);
             return;
         }
         int remainingDice = Integer.parseInt(payload.substring(0, separator));

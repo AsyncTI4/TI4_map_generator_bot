@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.info;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -9,19 +10,18 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiBreakthroughHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
-import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
-import ti4.model.BreakthroughModel;
 import ti4.model.Mapper;
-import ti4.service.franken.FrankenAlternateTextService;
+import ti4.service.game.MonumentsService;
+import ti4.service.info.ComponentCards;
 import ti4.service.info.FactionComponentsService;
 import ti4.service.info.ListPlayerInfoService;
 import ti4.service.info.UnitInfoService;
@@ -32,28 +32,53 @@ class ListPlayerInfoButtonHandler {
 
     @ButtonHandler(value = "gameInfoButtons", save = false)
     public static void offerInfoButtons(ButtonInteractionEvent event, Game game) {
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(), Msg.of("cardsinfo.categories.prompt").build(game), infoButtons(game));
+    }
+
+    static List<Button> infoButtons(Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("offerInfoButtonStep2_allFaction", "All Info On A Faction"));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_allFaction", Msg.of("cardsinfo.categories.all.button"), Lang.of(game)));
         if (canShowFactionComponents(game)) {
-            buttons.add(Buttons.green("offerInfoButtonStep2_components", "Faction Components"));
+            buttons.add(Buttons.green(
+                    "offerInfoButtonStep2_components",
+                    Msg.of("cardsinfo.categories.components.button"),
+                    Lang.of(game)));
         }
-        buttons.add(Buttons.green("offerInfoButtonStep2_objective", "Objective Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_abilities", "Ability Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_stats", "Player Stats Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_agent", "Agent Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_commander", "Commander Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_hero", "Hero Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_breakthrough", "Breakthrough Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_relic", "Relic Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_planet", "Planet Info"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_units", "Special Units"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_pn", "Faction Promissory Note"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_tech", "Researched Technologies"));
-        buttons.add(Buttons.green("offerInfoButtonStep2_ftech", "Faction Technologies"));
-        buttons.add(Buttons.REFRESH_INFO);
-        String msg =
-                "Select the category you'd like more info on. You will then be able to select either a specific faction's info, or every faction's.";
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_objective", Msg.of("cardsinfo.categories.objectives.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_abilities", Msg.of("cardsinfo.categories.abilities.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_stats", Msg.of("cardsinfo.categories.stats.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_agent", Msg.of("cardsinfo.categories.agent.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_commander", Msg.of("cardsinfo.categories.commander.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_hero", Msg.of("cardsinfo.categories.hero.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_breakthrough",
+                Msg.of("cardsinfo.categories.breakthrough.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_relic", Msg.of("cardsinfo.categories.relic.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_planet", Msg.of("cardsinfo.categories.planet.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_units", Msg.of("cardsinfo.categories.units.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_pn", Msg.of("cardsinfo.categories.note.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_tech", Msg.of("cardsinfo.categories.tech.button"), Lang.of(game)));
+        buttons.add(Buttons.green(
+                "offerInfoButtonStep2_ftech", Msg.of("cardsinfo.categories.factionTech.button"), Lang.of(game)));
+        if (game.isMonumentsMode()) {
+            buttons.add(Buttons.green(
+                    "offerInfoButtonStep2_monument", Msg.of("cardsinfo.categories.monument.button"), Lang.of(game)));
+        }
+        return buttons;
     }
 
     @ButtonHandler(value = "offerInfoButtonStep2_", save = false)
@@ -62,9 +87,9 @@ class ListPlayerInfoButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String msg = "";
         if ("objective".equalsIgnoreCase(category)) {
-            buttons.add(Buttons.green("showObjInfo_both", "All Objectives in Game"));
-            buttons.add(Buttons.blue("showObjInfo_1", "All Stage 1s Possible"));
-            buttons.add(Buttons.blue("showObjInfo_2", "All Stage 2s Possible"));
+            buttons.add(Buttons.green("showObjInfo_both", Msg.of("cardsinfo.categories.inGame.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("showObjInfo_1", Msg.of("cardsinfo.categories.first.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("showObjInfo_2", Msg.of("cardsinfo.categories.second.button"), Lang.of(game)));
         } else {
             for (Player p2 : game.getRealPlayers()) {
                 Button button = Buttons.gray(
@@ -74,7 +99,10 @@ class ListPlayerInfoButtonHandler {
                 button = button.withEmoji(Emoji.fromFormatted(factionEmojiString));
                 buttons.add(button);
             }
-            buttons.add(Buttons.green("offerInfoButtonStep3_" + category + "_all", "All Factions"));
+            buttons.add(Buttons.green(
+                    "offerInfoButtonStep3_" + category + "_all",
+                    Msg.of("cardsinfo.categories.factions.button"),
+                    Lang.of(game)));
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }
@@ -96,34 +124,13 @@ class ListPlayerInfoButtonHandler {
             if (!"all".equals(faction) && !faction.equalsIgnoreCase(p2.getFaction())) {
                 continue;
             }
+            ComponentCards.View view = ComponentCards.View.inGame(game, p2, player, language);
             switch (category) {
                 case "allFaction" -> {
                     sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
-                    for (String ability : p2.getAbilities()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getAbilityEmbed(
-                                game, Mapper.getAbility(ability), language));
-                    }
-                    for (Leader lead : p2.getLeadersIncludingPurged()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getLeaderEmbed(
-                                game,
-                                lead.getLeaderModel().get(),
-                                true,
-                                true,
-                                true,
-                                true,
-                                game.isTwilightsFallMode(),
-                                language));
-                    }
-                    for (String tech : p2.getFactionTechs()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false, language));
-                    }
-                    for (String unit : p2.getUnitsOwned()) {
-                        if (unit.contains("_") || unit.contains("tf-") || unit.contains("tk-")) {
-                            messageEmbeds.add(FrankenAlternateTextService.getUnitEmbed(
-                                    game, Mapper.getUnit(unit), false, language));
-                        }
-                    }
+                    messageEmbeds.addAll(ComponentCards.abilities(p2.getAbilities(), view));
+                    messageEmbeds.addAll(ComponentCards.leaders(p2.getLeadersIncludingPurged(), view));
+                    messageEmbeds.addAll(ComponentCards.unitIds(frankenUnits(p2), view));
                     for (String relic : p2.getRelics()) {
                         messageEmbeds.add(Mapper.getRelic(relic).getRepresentationEmbed());
                     }
@@ -131,73 +138,41 @@ class ListPlayerInfoButtonHandler {
                         sb.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                                 .append('\n');
                     }
-                    for (String tech : p2.getTechs()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false, language));
-                    }
-                    for (String pn : p2.getPromissoryNotesOwned()) {
-                        if (!pn.contains(p2.getColor() + "_")) {
-                            messageEmbeds.add(FrankenAlternateTextService.getPromissoryNoteEmbed(
-                                    game, Mapper.getPromissoryNote(pn), false, false, false));
-                        }
-                    }
-                    messageEmbeds.addAll(breakthroughEmbeds(game, p2, language));
+                    messageEmbeds.addAll(ComponentCards.techs(factionAndResearchedTechs(p2), view));
+                    messageEmbeds.addAll(ComponentCards.promissoryNotes(factionPromissoryNotes(p2), view));
+                    messageEmbeds.addAll(ComponentCards.breakthroughs(p2.getBreakthroughModels(), view));
                 }
-                case "abilities" -> {
-                    for (String ability : p2.getAbilities()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getAbilityEmbed(
-                                game, Mapper.getAbility(ability), language));
-                    }
-                }
+                case "abilities" -> messageEmbeds.addAll(ComponentCards.abilities(p2.getAbilities(), view));
                 case "stats" -> sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
                 case "relic" -> {
                     for (String relic : p2.getRelics()) {
                         messageEmbeds.add(Mapper.getRelic(relic).getRepresentationEmbed());
                     }
                 }
-                case "ftech" -> {
-                    for (String tech : p2.getFactionTechs()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false, language));
-                    }
-                }
-                case "breakthrough" -> messageEmbeds.addAll(breakthroughEmbeds(game, p2, language));
-                case "tech" -> {
-                    for (String tech : p2.getTechs()) {
-                        messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false, language));
-                    }
-                }
+                case "ftech" -> messageEmbeds.addAll(ComponentCards.techs(p2.getFactionTechs(), view));
+                case "breakthrough" ->
+                    messageEmbeds.addAll(ComponentCards.breakthroughs(p2.getBreakthroughModels(), view));
+                case "tech" -> messageEmbeds.addAll(ComponentCards.techs(p2.getTechs(), view));
                 case "planet" -> {
                     for (String planet : p2.getPlanets()) {
                         sb.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                                 .append('\n');
                     }
                 }
-                case "pn" -> {
-                    for (String pn : p2.getPromissoryNotesOwned()) {
-                        if (!pn.contains(p2.getColor() + "_")) {
-                            messageEmbeds.add(FrankenAlternateTextService.getPromissoryNoteEmbed(
-                                    game, Mapper.getPromissoryNote(pn), false, false, false));
-                        }
+                case "pn" -> messageEmbeds.addAll(ComponentCards.promissoryNotes(factionPromissoryNotes(p2), view));
+                case "agent", "commander", "hero" ->
+                    messageEmbeds.addAll(ComponentCards.leaders(
+                            p2.getLeadersIncludingPurged().stream()
+                                    .filter(lead -> lead.getId().contains(category))
+                                    .toList(),
+                            view));
+                case "monument" -> {
+                    if (MonumentsService.hasMonument(p2)) {
+                        sb.append(MonumentsService.monumentSummary(game, p2)).append('\n');
+                        messageEmbeds.addAll(MonumentsService.monumentCards(game, p2, language));
                     }
                 }
-                case "agent", "commander", "hero" -> {
-                    for (Leader lead : p2.getLeadersIncludingPurged()) {
-                        if (lead.getId().contains(category)) {
-                            messageEmbeds.add(FrankenAlternateTextService.getLeaderEmbed(
-                                    game,
-                                    lead.getLeaderModel().get(),
-                                    true,
-                                    true,
-                                    true,
-                                    true,
-                                    game.isTwilightsFallMode(),
-                                    language));
-                        }
-                    }
-                }
-                case "units" -> messageEmbeds.addAll(UnitInfoService.getUnitMessageEmbeds(p2, false, language));
+                case "units" -> messageEmbeds.addAll(ComponentCards.units(UnitInfoService.unitModels(p2, false), view));
             }
         }
 
@@ -205,16 +180,22 @@ class ListPlayerInfoButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
-    private static List<MessageEmbed> breakthroughEmbeds(Game game, Player player, SupportedLanguage language) {
-        List<MessageEmbed> embeds = new ArrayList<>();
-        for (BreakthroughModel bt : player.getBreakthroughModels()) {
-            embeds.addAll(bt.withLinkedUnitEmbed(
-                    FrankenAlternateTextService.getBreakthroughEmbed(game, bt, false, language), false, language));
-            if ("arvaxibt".equals(bt.getAlias())) {
-                embeds.add(ArvaxiBreakthroughHandler.mobilizationEngineEmbed(game));
-            }
-        }
-        return embeds;
+    private static List<String> frankenUnits(Player player) {
+        return player.getUnitsOwned().stream()
+                .filter(unit -> unit.contains("_") || unit.contains("tf-") || unit.contains("tk-"))
+                .toList();
+    }
+
+    private static List<String> factionPromissoryNotes(Player player) {
+        return player.getPromissoryNotesOwned().stream()
+                .filter(pn -> !pn.contains(player.getColor() + "_"))
+                .toList();
+    }
+
+    private static List<String> factionAndResearchedTechs(Player player) {
+        return Stream.concat(player.getFactionTechs().stream(), player.getTechs().stream())
+                .distinct()
+                .toList();
     }
 
     private static boolean canShowFactionComponents(Game game) {

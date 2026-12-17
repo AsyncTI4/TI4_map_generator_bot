@@ -28,7 +28,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -89,9 +88,11 @@ public class ScorePublicObjectiveService {
                         && p2.getAbilityNeighbours().contains(player)) {
                     p2.setTg(p2.getTg() + 1);
                     // TODO: message names the Tnelis commander (Fillipo Rois); should it be the Syndicate commander?
-                    String msg = p2.getRepresentationUnfogged() + ", you gained 1 trade good"
-                            + " due to your neighbor scoring a public objective while you have Fillipo Rois, the Tnelis commander."
-                            + " Your trade goods went from " + (p2.getTg() - 1) + " -> " + p2.getTg() + ".";
+                    String msg = Msg.of("status.scoringBonus.neighbor")
+                            .with("player", p2.getRepresentationUnfogged())
+                            .with("before", p2.getTg() - 1)
+                            .with("after", p2.getTg())
+                            .build(game);
                     MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg);
                     ButtonHelperAbilities.pillageCheck(p2, game);
                     // TODO: p2 gained the trade good; should this be resolveArtunoCheck(p2, 1)?
@@ -141,14 +142,11 @@ public class ScorePublicObjectiveService {
         String poName = both.split("_")[0];
         String emojiName = both.split("_")[1];
 
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("status.score.scored")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                                .with("emoji", Arg.raw(emojiName))
-                                .with("objective", Arg.raw(poName)),
-                        Lang.forCorrectChannel(player),
-                        game);
+        String message = Msg.of("status.score.scored")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("emoji", Arg.raw(emojiName))
+                .with("objective", Arg.raw(poName))
+                .build(Lang.forCorrectChannel(player));
         MessageHelper.sendMessageToChannel(channel, message);
         if (game.isFowMode()) {
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, message);
@@ -157,10 +155,13 @@ public class ScorePublicObjectiveService {
         if (player.hasAbility("dark_purpose") && !poName.toLowerCase().contains("custodian")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " gains 1 command token from **Dark Purpose**.");
+                    player.getRepresentation() + " "
+                            + Msg.of("status.scoringBonus.dark").build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = player.getRepresentationUnfogged() + ", your current command tokens are "
-                    + player.getCCRepresentation() + ". Use buttons to gain 1 command token.";
+            String message2 = player.getRepresentationUnfogged()
+                    + Msg.of("status.scoringBonus.tokens").build(game) + " "
+                    + player.getCCRepresentation()
+                    + Msg.of("status.scoringBonus.gain").build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
         if (game.isMuaatManiaMode()) {
@@ -207,7 +208,8 @@ public class ScorePublicObjectiveService {
             if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        p2.getRepresentation() + " draws 1 secret objective due to their Toldar hero ability.");
+                        p2.getRepresentation() + " "
+                                + Msg.of("status.scoringBonus.draw").build(game));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }
@@ -222,17 +224,15 @@ public class ScorePublicObjectiveService {
                 || poName.toLowerCase().contains("manipulate galactic law")
                 || poName.toLowerCase().contains("hold vast reserves")) {
             SupportedLanguage lang = Lang.forCorrectChannel(player);
-            String exhaustPrompt = Texts.getBean()
-                    .render(
-                            Msg.of("status.score.exhaustPlanets")
-                                    .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                            lang,
-                            game);
+            String exhaustPrompt = Msg.of("status.score.exhaustPlanets")
+                    .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                    .build(lang);
             String message2 = exhaustPrompt;
             if (player.hasLeaderUnlocked("xxchahero")
                     && (poName.toLowerCase().contains("amass wealth")
                             || poName.toLowerCase().contains("hold vast reserves"))) {
-                message2 += "\n" + Texts.getBean().render(Msg.of("status.score.exhaustPlanets.xxchaHero"), lang, game);
+                message2 +=
+                        "\n" + Msg.of("status.score.exhaustPlanets.xxchaHero").build(lang);
             }
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
             List<Integer> unfollowedSCs = player.getUnfollowedSCs();

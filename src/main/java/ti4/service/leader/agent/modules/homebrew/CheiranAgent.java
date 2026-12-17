@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.emoji.FactionEmojis;
@@ -71,7 +72,9 @@ public final class CheiranAgent extends TargetedAgent {
         AgentStepIds.Parsed step = AgentStepIds.parse(buttonID);
         Tile origin = game.getTileByPosition(StringUtils.substringAfter(step.id(), REMOVE_STEP));
         if (origin == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that system.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.systemMissing").build(game));
             return;
         }
         RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), origin, game);
@@ -103,7 +106,9 @@ public final class CheiranAgent extends TargetedAgent {
         AgentStepIds.Parsed step = AgentStepIds.parse(buttonID);
         Tile destination = game.getTileByPosition(StringUtils.substringAfter(step.id(), PLACE_STEP));
         if (destination == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that system.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.systemMissing").build(game));
             return;
         }
         placeToken(event, game, player, destination, step);

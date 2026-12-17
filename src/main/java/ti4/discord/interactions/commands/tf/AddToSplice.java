@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperTwilightsFall;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class AddToSplice extends GameStateSubcommand {
@@ -37,9 +38,11 @@ class AddToSplice extends GameStateSubcommand {
         if (!currentSpliceType.isEmpty() && !currentSpliceType.equalsIgnoreCase(spliceType)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "The current splice is a " + currentSpliceType + " splice, so a " + spliceType
-                            + " card can't be added to it. Use `/tf start_new_splice` to start a " + spliceType
-                            + " splice instead.");
+                    Msg.of("common.addToSplice.currentSpliceSpliceSoCard")
+                            .with("currentSpliceType", String.valueOf(currentSpliceType))
+                            .with("spliceType", String.valueOf(spliceType))
+                            .with("spliceType3", String.valueOf(spliceType))
+                            .build(game));
             return;
         }
 
@@ -78,12 +81,17 @@ class AddToSplice extends GameStateSubcommand {
             }
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), "The splice participant order has been updated.");
+                        event.getChannel(),
+                        Msg.of("common.addToSplice.spliceParticipantOrderHasBeen")
+                                .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "The splice has the following order of participants:\n"
-                                + ButtonHelperTwilightsFall.getSpliceOrderString(participants));
+                        Msg.of("common.addToSplice.spliceHasFollowingOrderParticipants")
+                                .with(
+                                        "buttonHelperTwilightsFall",
+                                        String.valueOf(ButtonHelperTwilightsFall.getSpliceOrderString(participants)))
+                                .build(game));
             }
         }
         ButtonHelperTwilightsFall.sendPlayerSpliceOptions(game, participants.getFirst());

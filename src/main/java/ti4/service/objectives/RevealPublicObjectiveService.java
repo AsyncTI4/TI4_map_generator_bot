@@ -20,7 +20,6 @@ import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -111,9 +110,8 @@ public class RevealPublicObjectiveService {
                 game.addCustomPO(CustomObjective.CONTROL_ORDINIAN, 2);
                 MessageHelper.sendMessageToChannel(
                         channel,
-                        Texts.getBean().render(pinged("status.reveal.stage2", game), Lang.of(game), game) + "\n"
-                                + Texts.getBean()
-                                        .render(pinged("status.reveal.controlOrdinian", game), Lang.of(game), game));
+                        pinged("status.reveal.stage2", game).build(game) + "\n"
+                                + pinged("status.reveal.controlOrdinian", game).build(game));
                 EmbedBuilder control = new EmbedBuilder();
                 control.setTitle(SourceEmojis.Codex + "__**Control Ordinian**__");
                 control.setDescription("Control Ordinian.");

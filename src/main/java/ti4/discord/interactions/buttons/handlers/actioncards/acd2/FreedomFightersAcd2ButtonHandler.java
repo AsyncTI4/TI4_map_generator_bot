@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -26,7 +28,9 @@ class FreedomFightersAcd2ButtonHandler {
         if (activeSystem == null || activeSystem.getPlanetUnitHolders().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", _Freedom Fighters_ requires an active system with planets.");
+                    Msg.of("ac.effect.planets")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -36,13 +40,14 @@ class FreedomFightersAcd2ButtonHandler {
                         "resolveFreedomFightersStep2_" + planet.getName(),
                         Helper.getPlanetRepresentation(planet.getName(), game)))
                 .toList());
-        buttons.add(Buttons.red("deleteButtons", "Done placing infantry"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.infantry.button"), Lang.of(game)));
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", use the buttons to place up to 1 infantry from reinforcements on each planet in the active system.",
+                Msg.of("ac.effect.fighters")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -53,7 +58,7 @@ class FreedomFightersAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Freedom Fighters_ for that planet.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Freedom Fighters_"), game);
             return;
         }
 
@@ -61,7 +66,9 @@ class FreedomFightersAcd2ButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet, game) + " via _Freedom Fighters_.");
+                Msg.of("ac.effect.placed")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
     }
 }

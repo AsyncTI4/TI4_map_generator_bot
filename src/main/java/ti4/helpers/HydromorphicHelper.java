@@ -16,6 +16,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morph
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.HydromorphicCardModel;
 import ti4.model.Mapper;
@@ -80,7 +82,12 @@ public class HydromorphicHelper {
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 message.toString(),
-                showFullText ? null : Buttons.green("hydromorphicShowUnplayedFullText", "Show Full Text"));
+                showFullText
+                        ? null
+                        : Buttons.green(
+                                "hydromorphicShowUnplayedFullText",
+                                Msg.of("common.game.fullText.button"),
+                                Lang.of(game)));
     }
 
     public static boolean hasPendingCard(Game game, Player player) {
@@ -97,7 +104,8 @@ public class HydromorphicHelper {
         }
         if (drawn.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), "No Hydromorphic cards remain in the deck.");
+                    player.getCardsInfoThread(),
+                    Msg.of("common.game.hydroEmpty").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

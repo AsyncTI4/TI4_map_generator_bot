@@ -380,6 +380,12 @@
   "tech_rider": {
     "name": "Исследовательская Поправка"
   },
+  "tf-transpose1": {
+    "name": "Поменять"
+  },
+  "tf-transpose2": {
+    "name": "Поменять"
+  },
   "trade_rider": {
     "name": "Торговая Поправка"
   },

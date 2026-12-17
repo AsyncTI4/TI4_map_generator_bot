@@ -23,15 +23,14 @@ import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.draft.DraftMessages;
 
 @UtilityClass
 public class MiltyDraftDisplayService {
-    private static final String SLICES = "**__Slices:__**";
-    private static final String FACTIONS = "**__Factions:__**";
-    private static final String POSITION = "**__Speaker Order:__**";
-    private static final String SUMMARY_START = "# **__Draft Picks So Far__**:";
 
     public void updateDraftInformation(
             GenericInteractionCreateEvent event, MiltyDraftManager manager, Game game, String category) {
@@ -45,30 +44,31 @@ public class MiltyDraftDisplayService {
         MessageChannel channel = game.getMainGameChannel();
         if (channel == null) return;
         if (manager.getSlices().isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    channel, "This draft has no slices. File a bug report if this seems incorrect.");
+            MessageHelper.sendMessageToChannel(channel, Msg.of("setup.draft.noSlices"), game);
             return;
         }
 
         String draftSummary = manager.getOverallSummaryString(game);
         MiltyDraftHelper.generateAndPostSlices(game);
         MessageHelper.sendMessageToChannel(channel, draftSummary);
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, SLICES, manager.getSliceButtons());
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, FACTIONS, manager.getFactionButtons());
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, POSITION, manager.getPositionButtons());
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                channel, DraftMessages.Heading.SLICES.text(game), manager.getSliceButtons());
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                channel, DraftMessages.Heading.FACTIONS.text(game), manager.getFactionButtons(Lang.of(game)));
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                channel, DraftMessages.Heading.POSITION.text(game), manager.getPositionButtons());
         pingCurrentDraftPlayer(manager, game, true);
     }
 
     public void pingCurrentDraftPlayer(MiltyDraftManager manager, Game game, boolean clearOldButtons) {
-        String msg = "Nobody is up to draft...";
         Player p = manager.getCurrentDraftPlayer(game);
-        if (p != null) msg = "### " + p.getPing() + " is up to draft!";
+        String msg = DraftMessages.prompt(game, p);
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray("showMiltyDraft", "Show draft again"));
-        buttons.add(Buttons.blue("miltyFactionInfo_remaining", "Remaining faction info"));
-        buttons.add(Buttons.blue("miltyFactionInfo_picked", "Picked faction info"));
-        buttons.add(Buttons.blue("miltyFactionInfo_all", "All faction info"));
+        buttons.add(Buttons.gray("showMiltyDraft", Msg.of("setup.draft.reprint.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("miltyFactionInfo_remaining", Msg.of("setup.draft.remaining.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("miltyFactionInfo_picked", Msg.of("setup.draft.picked.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("miltyFactionInfo_all", Msg.of("setup.draft.all.button"), Lang.of(game)));
         buttons = MessageHelper.addUndoButtonToList(buttons, game.getName());
 
         MessageChannel channel = game.getMainGameChannel();
@@ -91,14 +91,14 @@ public class MiltyDraftDisplayService {
 
     private Consumer<MessageHistory> editDraftInfo(MiltyDraftManager manager, Game game, String category) {
         Predicate<String> isCategory = txt -> switch (category) {
-            case "slice" -> SLICES.equals(txt);
-            case "faction" -> FACTIONS.equals(txt);
-            case "order" -> POSITION.equals(txt);
+            case "slice" -> DraftMessages.Heading.SLICES.matches(txt);
+            case "faction" -> DraftMessages.Heading.FACTIONS.matches(txt);
+            case "order" -> DraftMessages.Heading.POSITION.matches(txt);
             default -> false;
         };
         List<Button> categoryButtons = switch (category) {
             case "slice" -> manager.getSliceButtons();
-            case "faction" -> manager.getFactionButtons();
+            case "faction" -> manager.getFactionButtons(Lang.of(game));
             case "order" -> manager.getPositionButtons();
             default -> Collections.emptyList();
         };
@@ -109,7 +109,7 @@ public class MiltyDraftDisplayService {
                 if (!msg.getAuthor().getId().equals(JdaService.getBotId())) continue;
                 String txt = msg.getContentRaw();
 
-                if (!summaryDone && txt.startsWith(SUMMARY_START)) {
+                if (!summaryDone && DraftMessages.Heading.SUMMARY.matches(txt)) {
                     summaryDone = true;
                     editMessage(msg, newSummary, null);
                 }
@@ -163,25 +163,27 @@ public class MiltyDraftDisplayService {
         boolean removeFactionMsgs = false;
         boolean removePositionMsgs = false;
         for (Message msg : hist.getRetrievedHistory()) {
+            if (!msg.getAuthor().getId().equals(JdaService.getBotId())) continue;
             String msgTxt = msg.getContentRaw();
-            if (msgTxt.contains("is up to draft")) {
+            if (msg.getComponentTree().findAll(Button.class).stream()
+                    .anyMatch(button -> "showMiltyDraft".equals(button.getCustomId()))) {
                 if (removePings) msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 removePings = true;
             }
 
-            if (clearOldDraftInfo && msgTxt.startsWith(SUMMARY_START)) {
+            if (clearOldDraftInfo && DraftMessages.Heading.SUMMARY.matches(msgTxt)) {
                 if (removeSummary) msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 removeSummary = true;
             }
-            if (clearOldDraftInfo && SLICES.equals(msgTxt)) {
+            if (clearOldDraftInfo && DraftMessages.Heading.SLICES.matches(msgTxt)) {
                 if (removeSliceMsgs) msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 removeSliceMsgs = true;
             }
-            if (clearOldDraftInfo && FACTIONS.equals(msgTxt)) {
+            if (clearOldDraftInfo && DraftMessages.Heading.FACTIONS.matches(msgTxt)) {
                 if (removeFactionMsgs) msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 removeFactionMsgs = true;
             }
-            if (clearOldDraftInfo && POSITION.equals(msgTxt)) {
+            if (clearOldDraftInfo && DraftMessages.Heading.POSITION.matches(msgTxt)) {
                 if (removePositionMsgs) msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 removePositionMsgs = true;
             }

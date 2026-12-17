@@ -106,7 +106,7 @@ public class PassService {
         }
 
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), TurnMessages.render(text, Lang.forCorrectChannel(player), game));
+                player.getCorrectChannel(), TurnMessages.build(text, Lang.forCorrectChannel(player)));
         if (player.hasTech("absol_aida")) {
             MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.aiDevelopmentAlgorithmOffer(player));
             if (!player.hasAbility("propagation")) {

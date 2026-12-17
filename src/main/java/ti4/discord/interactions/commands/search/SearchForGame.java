@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SearchForGame extends GameStateSubcommand {
@@ -26,6 +27,10 @@ class SearchForGame extends GameStateSubcommand {
                 ? ""
                 : game.getTableTalkChannel().getAsMention();
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "Here's the requested channels:\n" + tableTalkLink + "\n" + gameChannelLink);
+                event.getMessageChannel(),
+                Msg.of("common.searchForGame.hereSRequestedChannels")
+                        .with("tableTalkLink", String.valueOf(tableTalkLink))
+                        .with("gameChannelLink", String.valueOf(gameChannelLink))
+                        .build(game));
     }
 }

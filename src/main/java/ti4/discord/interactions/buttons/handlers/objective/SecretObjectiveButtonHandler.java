@@ -18,7 +18,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -79,8 +78,7 @@ class SecretObjectiveButtonHandler {
                         && event.getUser().getId().equals(player.getUserID())) {
                     event.getHook()
                             .setEphemeral(true)
-                            .sendMessage(
-                                    Texts.getBean().render(Msg.of("status.secret.sameDrawn"), Lang.of(player), game))
+                            .sendMessage(Msg.of("status.secret.sameDrawn").build(player))
                             .queue(Consumers.nop(), BotLogger::catchRestError);
                 }
                 MessageHelper.sendMessageToCorrectChannel(
@@ -107,11 +105,9 @@ class SecretObjectiveButtonHandler {
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(event, player), "Could not parse SO ID: " + soID, e);
             event.getChannel()
-                    .sendMessage(Texts.getBean()
-                            .render(
-                                    Msg.of("status.secret.discard.parseFailed").with("id", Arg.raw(soID)),
-                                    Lang.of(event, game),
-                                    game))
+                    .sendMessage(Msg.of("status.secret.discard.parseFailed")
+                            .with("id", Arg.raw(soID))
+                            .build(Lang.of(event, game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -169,8 +165,7 @@ class SecretObjectiveButtonHandler {
         }
 
         if (!waitingOn.isEmpty()) {
-            String message = Texts.getBean().render(Msg.of("status.deal.notReady"), lang, game) + "\n> "
-                    + String.join("\n> ", waitingOn);
+            String message = Msg.of("status.deal.notReady").build(lang) + "\n> " + String.join("\n> ", waitingOn);
             if (unsetKeleres != null) {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
                 return;
@@ -205,7 +200,7 @@ class SecretObjectiveButtonHandler {
     }
 
     private static String waitingOnLine(String key, Player player, PlayerForm form, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(Msg.of(key).with("player", Arg.player(player, form)), lang, game);
+        return Msg.of(key).with("player", Arg.player(player, form)).build(lang);
     }
 
     private static Player findUnsetKeleres(Game game) {

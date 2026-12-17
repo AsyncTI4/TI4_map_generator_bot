@@ -12,8 +12,11 @@ import net.dv8tion.jda.api.entities.Message;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.utility.ContainerHelper;
+import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.MessageV2Builder;
 
@@ -24,17 +27,25 @@ public class FrankenFactionDisplay {
 
     public static Container draftPage(Player player, int requestedPage) {
         return draftPage(
-                player.getRepresentationContainer(), requestedPage, !"y".equals(player.getStoredValue("frankenBuilt")));
+                player.getGame(),
+                player.getRepresentationContainer(),
+                requestedPage,
+                !"y".equals(player.getStoredValue("frankenBuilt")));
     }
 
-    static Container draftPage(Container summary, int requestedPage, boolean canFinish) {
+    static Container draftPage(Game game, Container summary, int requestedPage, boolean canFinish) {
         List<Container> pages = paginate(summary, DRAFT_CONTROLS_COMPONENT_COUNT);
         int page = Math.clamp(requestedPage, 0, pages.size() - 1);
-        List<Button> buttons = new ArrayList<>(List.of(Buttons.FACTION_EMBED));
+        List<Button> buttons = new ArrayList<>(
+                List.of(Buttons.green("factionEmbedRefresh", Msg.of("setup.bag.refresh.button"), Lang.of(game))));
         buttons.addAll(ComponentPanel.pageButtons(
-                index -> PAGE_BUTTON_PREFIX + index, page, pages.size(), "Previous", "Next"));
+                index -> PAGE_BUTTON_PREFIX + index,
+                page,
+                pages.size(),
+                Msg.of("setup.bag.back").build(game),
+                Msg.of("setup.bag.next").build(game)));
         if (canFinish) {
-            buttons.add(Buttons.red("finishedBuilding", "Finished Building Faction"));
+            buttons.add(Buttons.red("finishedBuilding", Msg.of("setup.bag.done.button"), Lang.of(game)));
         }
         return ContainerHelper.appendComponents(pages.get(page), ActionRow.of(buttons));
     }

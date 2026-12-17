@@ -41,7 +41,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.render(msg, SupportedLanguage.EN, game);
+        return TacticalMessages.build(msg, SupportedLanguage.EN);
     }
 
     // PlayerForm.FACTION_EMOJI renders fogSafeEmoji(): the faction emoji outside fog, the color chip in fog.

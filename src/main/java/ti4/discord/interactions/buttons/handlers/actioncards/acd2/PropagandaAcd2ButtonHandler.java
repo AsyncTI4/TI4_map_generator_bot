@@ -14,6 +14,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -47,7 +49,8 @@ class PropagandaAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         ButtonHelper.deleteMessage(event);
         if (uH == null || tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Propaganda_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Propaganda_"), game);
             return;
         }
 
@@ -89,7 +92,7 @@ class PropagandaAcd2ButtonHandler {
                     player.getRepresentationUnfogged() + " has no eligible planets remaining for _Propaganda_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         String remainingText = remaining == 1 ? "1 planet remaining" : remaining + " planets remaining";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

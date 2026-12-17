@@ -5,6 +5,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.fow.GMService;
@@ -22,20 +23,23 @@ class PingActivePlayer extends GameStateSubcommand {
 
         String playerID = game.getActivePlayerID();
         if (playerID == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There is no active player right now.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.noActive").build(game));
             return;
         }
         Player activePlayer = game.getPlayer(playerID);
         if (activePlayer == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There is no active player right now.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.noActive").build(game));
             return;
         }
 
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "This is not a fog of war game, just ping the person normally ("
-                            + activePlayer.getRepresentationNoPing() + ").");
+                    Msg.of("setup.pingActivePlayer.notFogWarGameJust")
+                            .with("activePlayer", String.valueOf(activePlayer.getRepresentationNoPing()))
+                            .build(game));
             return;
         }
 
@@ -50,22 +54,34 @@ class PingActivePlayer extends GameStateSubcommand {
             latestPingMilliseconds = game.getLastActivePlayerChange().getTime();
         }
 
-        String isAfk = activePlayer.isAFK() ? " They are currently AFK." : "";
+        String isAfk = activePlayer.isAFK() ? "yes" : "no";
         long milliSinceLastPing = System.currentTimeMillis() - latestPingMilliseconds;
         if (!game.getPlayersWithGMRole().contains(playerThatRanCommand)
                 && milliSinceLastPing < PING_COOLDOWN
                 && !samePlayer) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Active player was pinged recently." + isAfk);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("setup.pingActivePlayer.activePlayerWasPingedRecently")
+                            .with("isAfk", isAfk)
+                            .build(game));
         } else {
-            String ping = activePlayer.getRepresentationUnfogged() + " this is a gentle reminder that it is your turn.";
+            String ping = Msg.of("setup.pingActivePlayer.reminder")
+                    .with("player", activePlayer.getRepresentationUnfogged())
+                    .build(game);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        (event.getChannelIdLong()
-                                                == GMService.getGMChannel(game).getIdLong()
-                                        ? activePlayer.getRepresentationUnfoggedNoPing()
-                                        : "Active player")
-                                + " has been pinged." + isAfk);
+                        Msg.of("setup.pingActivePlayer.sent")
+                                .with(
+                                        "player",
+                                        event.getChannelIdLong()
+                                                        == GMService.getGMChannel(game)
+                                                                .getIdLong()
+                                                ? activePlayer.getRepresentationUnfoggedNoPing()
+                                                : Msg.of("setup.pingActivePlayer.anonymous")
+                                                        .build(game))
+                                .with("isAfk", isAfk)
+                                .build(game));
                 MessageHelper.sendPrivateMessageToPlayer(activePlayer, game, ping);
             } else {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), ping);

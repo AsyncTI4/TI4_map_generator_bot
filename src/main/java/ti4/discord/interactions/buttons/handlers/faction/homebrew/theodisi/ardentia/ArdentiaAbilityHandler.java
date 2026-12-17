@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -59,7 +60,8 @@ public class ArdentiaAbilityHandler {
 
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), "There are no players to use _Seize Command_ on.");
+                    player.getCardsInfoThread(),
+                    Msg.of("common.ardentiaAbility.thereNoPlayersUseSeize").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -86,7 +88,9 @@ public class ArdentiaAbilityHandler {
         Player otherPlayer = game.getPlayerFromColorOrFaction(payload);
 
         if (otherPlayer == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not find player.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("common.game.playerMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -156,7 +160,8 @@ public class ArdentiaAbilityHandler {
 
         if (otherPlayer == null || player.getDebtTokenCount(otherPlayer.getColor(), SEIZE_COMMAND_POOL) < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find a valid borrowed command token.");
+                    event.getMessageChannel(),
+                    Msg.of("common.ardentiaAbility.couldNotFindValidBorrowed").build(game));
             return;
         }
 

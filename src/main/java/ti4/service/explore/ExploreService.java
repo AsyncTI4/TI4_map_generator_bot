@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
 import ti4.discord.interactions.buttons.handlers.explore.bluereverie.BlueReverieExploreHandler;
 import ti4.discord.interactions.buttons.handlers.explore.theodisi.LostLegciesExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepAbilityHandler;
@@ -65,7 +66,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -79,7 +79,6 @@ import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.ExploreModel;
@@ -232,13 +231,15 @@ public class ExploreService {
                 Tile tileWithPlanet = game.getTileFromPlanet(planetName);
                 if (tileWithPlanet == null) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, "An error occurred while placing 1 infantry. Resolve manually.");
+                            event, Msg.of("explore.choices.infantryError").build(game));
                     return;
                 }
                 tileWithPlanet.getUnitHolders().get(planetName).addUnit(infKey, 1);
                 MessageHelper.sendMessageToChannel(
                         (MessageChannel) event.getChannel(),
-                        "Added infantry to " + planetName + " because of Master Halbert, the Lanefir Commander.");
+                        Msg.of("explore.choices.lanefir")
+                                .with("planet", planetName)
+                                .build(game));
             }
             ExploreModel exploreModel1 = Mapper.getExplore(cardID1);
             ExploreModel exploreModel2 = Mapper.getExplore(cardID2);
@@ -346,14 +347,21 @@ public class ExploreService {
                 game);
         if (LanefirAgent.canRedraw(player)) {
             ExploreModel exploreModel = Mapper.getExplore(cardID);
-            String name1 = exploreModel.getName();
+            String name1 = exploreModel.localizedName(lang(player));
             List<Button> buttons = LanefirAgent.planetButtons(player, drawColor, cardID, planetName);
             String message = LanefirAgent.offerMessage(game, player);
             FoWHelper.announcePublicOrLocal(
                     game,
                     event,
-                    player.getFactionEmoji() + " found a " + name1 + " on " + planetName,
-                    "Found a " + name1 + " on " + planetName);
+                    Msg.of("explore.choices.public")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .with("player", player.getFactionEmoji())
+                            .build(game),
+                    Msg.of("explore.choices.private")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .build(game));
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
             List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
@@ -361,19 +369,32 @@ public class ExploreService {
         }
         if (player.hasUnlockedBreakthrough("augersbt")) {
             ExploreModel exploreModel = Mapper.getExplore(cardID);
-            String name1 = exploreModel.getName();
+            String name1 = exploreModel.localizedName(lang(player));
             Button resolveExplore1 = Buttons.green(
-                    "absolsdn_Decline_" + drawColor + "_" + cardID + "_" + planetName, "Resolve " + name1);
+                    "absolsdn_Decline_" + drawColor + "_" + cardID + "_" + planetName,
+                    Msg.of("explore.choices.card.button").with("card", name1),
+                    lang(player));
             Button resolveExplore2 = Buttons.green(
-                    "draw_1_ACDelete", "Draw 1 Action Card Instead With Breakthrough", FactionEmojis.augers);
+                    "draw_1_ACDelete",
+                    Msg.of("explore.choices.breakthrough.button"),
+                    Lang.of(game),
+                    FactionEmojis.augers);
             List<Button> buttons = List.of(resolveExplore1, resolveExplore2);
-            String message = player.getRepresentationUnfogged()
-                    + " You have Augers Breakthrough, and thus may decline this exploration to draw 1 action card instead.";
+            String message = Msg.of("explore.choices.augers")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             FoWHelper.announcePublicOrLocal(
                     game,
                     event,
-                    player.getFactionEmoji() + " found a " + name1 + " on " + planetName + ".",
-                    "Found a " + name1 + " on " + planetName + ".");
+                    Msg.of("explore.choices.public")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .with("player", player.getFactionEmoji())
+                            .build(game),
+                    Msg.of("explore.choices.private")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .build(game));
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
             List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
@@ -381,19 +402,31 @@ public class ExploreService {
         }
         if (player.hasTech("absol_sdn")) {
             ExploreModel exploreModel = Mapper.getExplore(cardID);
-            String name1 = exploreModel.getName();
+            String name1 = exploreModel.localizedName(lang(player));
             Button resolveExplore1 = Buttons.green(
-                    "absolsdn_Decline_" + drawColor + "_" + cardID + "_" + planetName, "Resolve " + name1);
-            Button resolveExplore2 =
-                    Buttons.green("absolsdn_Accept" + drawColor + "_" + planetName, "Gain 1 Trade Good");
+                    "absolsdn_Decline_" + drawColor + "_" + cardID + "_" + planetName,
+                    Msg.of("explore.choices.card.button").with("card", name1),
+                    lang(player));
+            Button resolveExplore2 = Buttons.green(
+                    "absolsdn_Accept" + drawColor + "_" + planetName,
+                    Msg.of("explore.choices.trade.button"),
+                    Lang.of(game));
             List<Button> buttons = List.of(resolveExplore1, resolveExplore2);
-            String message = player.getRepresentationUnfogged()
-                    + " You have _Scanlink Drone Network_, and thus may decline this exploration to gain 1 trade good.";
+            String message = Msg.of("explore.choices.scan")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             FoWHelper.announcePublicOrLocal(
                     game,
                     event,
-                    player.getFactionEmoji() + " found a " + name1 + " on " + planetName + ".",
-                    "Found a " + name1 + " on " + planetName + ".");
+                    Msg.of("explore.choices.public")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .with("player", player.getFactionEmoji())
+                            .build(game),
+                    Msg.of("explore.choices.private")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .build(game));
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
             List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
@@ -401,19 +434,31 @@ public class ExploreService {
         }
         if (player.hasAbility("doctrine_discovery")) {
             ExploreModel exploreModel = Mapper.getExplore(cardID);
-            String name1 = exploreModel.getName();
+            String name1 = exploreModel.localizedName(lang(player));
             Button resolveExplore1 = Buttons.green(
-                    "natauDiscovery_Decline_" + drawColor + "_" + cardID + "_" + planetName, "Resolve " + name1);
-            Button resolveExplore2 =
-                    Buttons.green("natauDiscovery_Accept" + drawColor + "_" + planetName, "Gain 1 Trade Good");
+                    "natauDiscovery_Decline_" + drawColor + "_" + cardID + "_" + planetName,
+                    Msg.of("explore.choices.card.button").with("card", name1),
+                    lang(player));
+            Button resolveExplore2 = Buttons.green(
+                    "natauDiscovery_Accept" + drawColor + "_" + planetName,
+                    Msg.of("explore.choices.trade.button"),
+                    Lang.of(game));
             List<Button> buttons = List.of(resolveExplore1, resolveExplore2);
-            String message = player.getRepresentationUnfogged()
-                    + " You have _Discovery_, and thus may decline this exploration to gain 1 trade good.";
+            String message = Msg.of("explore.choices.discovery")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             FoWHelper.announcePublicOrLocal(
                     game,
                     event,
-                    player.getFactionEmoji() + " found a " + name1 + " on " + planetName + ".",
-                    "Found a " + name1 + " on " + planetName + ".");
+                    Msg.of("explore.choices.public")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .with("player", player.getFactionEmoji())
+                            .build(game),
+                    Msg.of("explore.choices.private")
+                            .with("card", name1)
+                            .with("planet", planetName)
+                            .build(game));
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
             List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
@@ -462,7 +507,7 @@ public class ExploreService {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    "Infantry added due to presence of The Lord (a Ghemina flagship) . Technically happens after exploring.");
+                    Msg.of("setup.explore.infantryAddedDuePresenceLord").build(game));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "florzencommander")
                 && game.getPhaseOfGame().contains("agenda")) {
@@ -477,18 +522,21 @@ public class ExploreService {
             Tile tileWithPlanet = game.getTileFromPlanet(planetName);
             if (tileWithPlanet == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, "An error occurred while placing 1 infantry. Resolve manually.");
+                        event, Msg.of("explore.choices.infantryError").build(game));
                 return;
             }
             tileWithPlanet.getUnitHolders().get(planetName).addUnit(infKey, 1);
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    "Added infantry to " + planetName + " because of Master Halbert, the Lanefir Commander.");
+                    Msg.of("explore.choices.lanefir").with("planet", planetName).build(game));
         }
         if (player.hasTech("dslaner")) {
             player.setAtsCount(player.getAtsCount() + numExplores);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), player.getRepresentation() + " put 1 commodity on _ATS Armaments_.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.choices.ats")
+                            .with("player", player.getRepresentation())
+                            .build(game));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "tacommander")) {
             TaLeadersHandler.resolveTaCommander(player, tile, game, planetName);
@@ -499,7 +547,7 @@ public class ExploreService {
                 if (p2.hasUnexhaustedLeader("augersagent")) {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(AugersAgent.button(p2, player));
-                    buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    buttons.add(Buttons.declineDeleteButtons(lang(player)));
                     String msg2 = p2.getRepresentationUnfogged() + " you may use "
                             + AgentLifecycle.agentNameForHolder(game, p2, "augersagent") + ", on "
                             + player.getFactionEmojiOrColor() + " to give them 2 trade goods.";
@@ -621,7 +669,7 @@ public class ExploreService {
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
                 game.getStoredValue("currentActionSummary" + player.getFaction()) + " "
-                        + StringUtils.capitalize(TacticalMessages.render(found, SupportedLanguage.EN, game)));
+                        + StringUtils.capitalize(TacticalMessages.build(found, SupportedLanguage.EN)));
 
         if (tile == null) {
             tile = game.getTileFromPlanet(planetID);
@@ -637,7 +685,8 @@ public class ExploreService {
             case "leader" -> {
                 String leader = cardID.replace("gain", "");
                 player.addLeader(leader);
-                MessageHelper.sendMessageToEventChannel(event, "Leader has been added to your party");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Msg.of("common.game.party").build(game));
                 game.purgeExplore(ogID);
             }
             case Constants.ATTACH -> {
@@ -674,7 +723,7 @@ public class ExploreService {
                     TaUnitHandler.offerTaMechDeploy(event, player, game, tile, planetID);
                     message = new StringBuilder(text(
                             Msg.of("explore.attachment.added")
-                                    .with("attachment", raw(aModel.getName()))
+                                    .with("attachment", Arg.model(ModelType.ATTACHMENT, aModel.getAlias()))
                                     .with(
                                             "planet",
                                             raw(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(
@@ -777,7 +826,7 @@ public class ExploreService {
                                 player.refreshPlanet("loststation");
                                 MessageHelper.sendMessageToChannel(
                                         event.getMessageChannel(),
-                                        "Lost Station added to map, play area, and readied.");
+                                        Msg.of("explore.choices.station").build(game));
                             }
                             DSHelperBreakthroughs.doLanefirBtCheck(game, player);
                             OblivionUnitHandler.doOblivionMechCheck(game, player);
@@ -881,13 +930,15 @@ public class ExploreService {
             case "lc1", "lc2" -> {
                 ActionCardHelper.drawActionCards(player, 2);
                 if (game.isFowMode()) {
-                    FoWHelper.pingAllPlayersWithFullStats(game, event, player, "Drew 2 action cards.");
+                    FoWHelper.pingAllPlayersWithFullStats(
+                            game, event, player, Msg.of("explore.choices.two").build(game));
                 }
             }
             case "fiveac1", "fiveac2", "fiveac3" -> {
                 ActionCardHelper.drawActionCards(player, 5);
                 if (game.isFowMode()) {
-                    FoWHelper.pingAllPlayersWithFullStats(game, event, player, "Drew 5 action cards.");
+                    FoWHelper.pingAllPlayersWithFullStats(
+                            game, event, player, Msg.of("explore.choices.five").build(game));
                 }
             }
             case "dv1",
@@ -908,7 +959,7 @@ public class ExploreService {
                 }
                 if (player.hasAbility("plausible_deniability")) {
                     game.drawSecretObjective(player.getUserID());
-                    message.append(" Drew a second secret objective due to **Plausible Deniability**.");
+                    message.append(" " + Msg.of("explore.choices.plausible").build(game));
                 }
                 if (player.hasAbility("multitasking")) {
                     LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -1035,8 +1086,11 @@ public class ExploreService {
                 game.setComponentAction(true);
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", please use the button to research a technology.",
-                        Buttons.GET_A_FREE_TECH);
+                        Msg.of("explore.choices.research")
+                                .with("player", player.getRepresentation())
+                                .build(game),
+                        Buttons.GET_A_FREE_TECH.withLabel(
+                                Msg.of("explore.choices.research.button").build(game)));
             }
             case "aw1", "aw2", "aw3", "aw4" -> {
                 int commod = Math.min(player.getCommodities(), 2);
@@ -1105,16 +1159,29 @@ public class ExploreService {
 
                 List<Button> discardButtons = new ArrayList<>();
                 discardButtons.add(Buttons.green(
-                        "discardExploreTop_industrial", "Discard Top Industrial", ExploreEmojis.Industrial));
-                discardButtons.add(
-                        Buttons.red("discardExploreTop_hazardous", "Discard Top Hazardous", ExploreEmojis.Hazardous));
-                discardButtons.add(
-                        Buttons.blue("discardExploreTop_cultural", "Discard Top Cultural", ExploreEmojis.Cultural));
-                discardButtons.add(
-                        Buttons.gray("discardExploreTop_frontier", "Discard Top Frontier", ExploreEmojis.Frontier));
-                discardButtons.add(Buttons.DONE_RED_DELETE_BUTTONS);
-                message = new StringBuilder(player.getRepresentation()
-                        + " you may use the buttons to discard the top of the exploration decks if you choose.");
+                        "discardExploreTop_industrial",
+                        Msg.of("explore.choices.industrial.button"),
+                        Lang.of(game),
+                        ExploreEmojis.Industrial));
+                discardButtons.add(Buttons.red(
+                        "discardExploreTop_hazardous",
+                        Msg.of("explore.choices.hazardous.button"),
+                        Lang.of(game),
+                        ExploreEmojis.Hazardous));
+                discardButtons.add(Buttons.blue(
+                        "discardExploreTop_cultural",
+                        Msg.of("explore.choices.cultural.button"),
+                        Lang.of(game),
+                        ExploreEmojis.Cultural));
+                discardButtons.add(Buttons.gray(
+                        "discardExploreTop_frontier",
+                        Msg.of("explore.choices.frontier.button"),
+                        Lang.of(game),
+                        ExploreEmojis.Frontier));
+                discardButtons.add(Buttons.doneRedDeleteButtons(lang(player)));
+                message = new StringBuilder(Msg.of("explore.choices.discard")
+                        .with("player", player.getRepresentation())
+                        .build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(), message.toString(), discardButtons);
                 List<Button> explorePlanets = new ArrayList<>();
@@ -1129,15 +1196,14 @@ public class ExploreService {
                         explorePlanets.addAll(buttons);
                     }
                 }
-                message = new StringBuilder("Click button to explore a planet after resolving any discards");
+                message = new StringBuilder(Msg.of("explore.choices.explore").build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(), message.toString(), explorePlanets);
-                message = new StringBuilder(
-                        "Use this button to shuffle exploration decks once you're done with the rest");
+                message = new StringBuilder(Msg.of("explore.choices.shuffle").build(game));
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
                         message.toString(),
-                        Buttons.red("shuffleExplores", "Shuffle Exploration Decks"));
+                        Buttons.red("shuffleExplores", Msg.of("explore.choices.shuffle.button"), Lang.of(game)));
             }
             case "lf1", "lf2", "lf3", "lf4" -> {
                 message = new StringBuilder(text(
@@ -1226,9 +1292,10 @@ public class ExploreService {
             }
             case "folderspace", "folderspace2" -> {
                 player.setFleetCC(player.getFleetCC() + 1);
-                message = new StringBuilder(player.getRepresentation()
-                        + ", please resolve _Folded Space_. You have been automatically granted 1 fleet command token. Your current command tokens are now "
-                        + player.getCCRepresentation() + ".");
+                message = new StringBuilder(Msg.of("explore.choices.foldedGain")
+                        .with("player", player.getRepresentation())
+                        .with("tokens", player.getCCRepresentation())
+                        .build(game));
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
                 List<Button> buttons = new ArrayList<>();
                 for (Tile tile2 : game.getTileMap().values()) {
@@ -1249,21 +1316,25 @@ public class ExploreService {
                             tile2.getRepresentationForButtons(game, player)));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
-                        event.getMessageChannel(), "Select a tile to move to with folded space.", buttons);
+                        event.getMessageChannel(),
+                        Msg.of("explore.choices.folded").build(game),
+                        buttons);
             }
             case "scorcheddepot" -> {
-                message = new StringBuilder(
-                        player.getRepresentation() + ", please resolve _Scorched Depot_:\n-# You have ");
-                message.append(
-                        ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(game, player, planetID));
+                message = new StringBuilder(hazardousResolve(player, game, "Scorched Depot", planetID));
                 List<Button> buttons = new ArrayList<>();
                 if (ExploreHelper.checkForMech(planetID, game, player)) {
-                    buttons.add(Buttons.green("resolveScorchedDepot_Mech_" + planetID, "Resolve With A Mech There")
+                    buttons.add(Buttons.green(
+                                    "resolveScorchedDepot_Mech_" + planetID,
+                                    Msg.of("explore.choices.mech.button"),
+                                    Lang.of(game))
                             .withEmoji(UnitEmojis.mech.asEmoji()));
                 }
                 if (ExploreHelper.checkForInf(planetID, game, player)) {
                     buttons.add(Buttons.green(
-                                    "resolveScorchedDepot_Inf_" + planetID, "Resolve By Removing 1 Infantry There")
+                                    "resolveScorchedDepot_Inf_" + planetID,
+                                    Msg.of("explore.choices.infantry.button"),
+                                    Lang.of(game))
                             .withEmoji(UnitEmojis.infantry.asEmoji()));
                 }
                 buttons.add(decline);
@@ -1332,38 +1403,49 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
             }
             case "warforgeruins" -> {
-                message = new StringBuilder(
-                        player.getRepresentation() + ", please resolve _War Forge Ruins_:\n-# You have ");
-                message.append(
-                        ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(game, player, planetID));
+                message = new StringBuilder(hazardousResolve(player, game, "War Forge Ruins", planetID));
                 List<Button> buttons = new ArrayList<>();
                 if (ExploreHelper.checkForMech(planetID, game, player)) {
                     buttons.add(Buttons.green(
                                     "resolveRuinsMech_" + planetID + "_mech",
-                                    "Place A Mech With A Mech On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.mechOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.mech.asEmoji()));
                     buttons.add(Buttons.blue(
                                     "resolveRuinsMech_" + planetID + "_2inf",
-                                    "Place 2 Infantry With A Mech On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.infOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.mech.asEmoji()));
                 }
                 if (ExploreHelper.checkForInf(planetID, game, player)) {
                     buttons.add(Buttons.green(
                                     "resolveRuinsInf_" + planetID + "_mech",
-                                    "Place A Mech By Removing 1 Infantry On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.replaceOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.infantry.asEmoji()));
                     buttons.add(Buttons.blue(
                                     "resolveRuinsInf_" + planetID + "_2inf",
-                                    "Place 2 Infantry By Removing 1 Infantry On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.replaceInf")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.infantry.asEmoji()));
                 }
                 buttons.add(decline);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
             }
             case "seedyspaceport" -> {
-                message = new StringBuilder(player.getRepresentation()
-                        + ", please resolve _Seedy Spaceport_:\n-# You have "
-                        + ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(game, player, planetID));
+                message = new StringBuilder(hazardousResolve(player, game, "Seedy Spaceport", planetID));
                 List<Button> buttons = new ArrayList<>();
                 boolean checkForMech = ExploreHelper.checkForMech(planetID, game, player);
                 boolean checkForInf = ExploreHelper.checkForInf(planetID, game, player);
@@ -1373,13 +1455,23 @@ public class ExploreService {
                         if (checkForMech) {
                             buttons.add(Buttons.green(
                                             "resolveSeedySpaceMech_" + leader.getId() + "_" + planetID,
-                                            "Ready " + leaderM.getName() + " With A Mech On " + planetName)
+                                            StringUtils.abbreviate(
+                                                    Msg.of("explore.choices.readyMech")
+                                                            .with("leader", leaderM.getName())
+                                                            .with("planet", planetName)
+                                                            .build(game),
+                                                    80))
                                     .withEmoji(UnitEmojis.mech.asEmoji()));
                         }
                         if (checkForInf) {
                             buttons.add(Buttons.green(
                                             "resolveSeedySpaceInf_" + leader.getId() + "_" + planetID,
-                                            "Ready " + leaderM.getName() + " By Removing 1 Infantry On " + planetName)
+                                            StringUtils.abbreviate(
+                                                    Msg.of("explore.choices.readyInf")
+                                                            .with("leader", leaderM.getName())
+                                                            .with("planet", planetName)
+                                                            .build(game),
+                                                    80))
                                     .withEmoji(UnitEmojis.infantry.asEmoji()));
                         }
                     }
@@ -1387,13 +1479,21 @@ public class ExploreService {
                 if (checkForMech) {
                     buttons.add(Buttons.blue(
                                     "resolveSeedySpaceMech_AC_" + planetID,
-                                    "Draw 1 Action Card With A Mech On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.drawOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.mech.asEmoji()));
                 }
                 if (checkForInf) {
                     buttons.add(Buttons.blue(
                                     "resolveSeedySpaceInf_AC_" + planetID,
-                                    "Draw 1 Action Card By Removing 1 Infantry On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.drawInf")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.infantry.asEmoji()));
                 }
                 buttons.add(decline);
@@ -1402,7 +1502,7 @@ public class ExploreService {
             }
             case "hiddenlaboratory" -> {
                 MessageHelper.sendMessageToEventChannel(
-                        event, "# Exploring frontier in this system due to finding the _Hidden Laboratory_.");
+                        event, Msg.of("explore.choices.laboratory").build(game));
                 AddTokenCommand.addToken(event, tile, Constants.FRONTIER, game);
                 ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
             }
@@ -1412,10 +1512,11 @@ public class ExploreService {
                         : tile.getUnitHolders().get("space").getUnitColorsOnHolder();
                 if (colors.isEmpty() || colors.contains(player.getColorID())) {
                     AddUnitService.addUnits(event, tile, game, player.getColor(), "cruiser");
-                    MessageHelper.sendMessageToEventChannel(event, "Cruiser added to the system automatically.");
+                    MessageHelper.sendMessageToEventChannel(
+                            event, Msg.of("explore.choices.cruiser").build(game));
                 } else {
                     MessageHelper.sendMessageToEventChannel(
-                            event, "Someone else's ships were in the system, no cruiser added.");
+                            event, Msg.of("explore.choices.blocked").build(game));
                 }
             }
             case "forgottentradestation" -> {
@@ -1424,8 +1525,12 @@ public class ExploreService {
                 player.setTg(oldTg + tgGain);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmojiOrColor() + " gained " + StringHelper.pluralize(tgGain, "trade good")
-                                + " due to the _Forgotten Trade Station_ (" + oldTg + "->" + player.getTg() + ").");
+                        Msg.of("explore.choices.forgotten")
+                                .with("player", player.getFactionEmojiOrColor())
+                                .with("count", tgGain)
+                                .with("before", oldTg)
+                                .with("after", player.getTg())
+                                .build(game));
                 ButtonHelperAbilities.pillageCheck(player, game);
                 ButtonHelperAgents.resolveArtunoCheck(player, tgGain);
             }
@@ -1447,14 +1552,14 @@ public class ExploreService {
                         .contains(cardID)) {
                     LostLegaciesRelicHandler.initializeBoon(game, player, cardID, tile, planetID);
                 }
-                message =
-                        new StringBuilder("Card has been added to play area.\nAdded as a relic (not actually a relic)");
+                message = new StringBuilder(Msg.of("explore.choices.relic").build(game));
                 MessageHelper.sendMessageToEventChannel(event, message.toString());
             }
             case "suspiciouswreckage" -> {
                 Button button = Buttons.green(
                         player.factionButtonChecker() + "resolveDiplomaticPressureStep1",
-                        "Resolve Suspicious Wreckage");
+                        Msg.of("explore.choices.wreck.button"),
+                        Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(event.getMessageChannel(), "", button);
                 MessageHelper.sendMessageToChannelWithButton(event.getMessageChannel(), "", button);
             }
@@ -1462,51 +1567,73 @@ public class ExploreService {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "2 dd, 2 inf " + planetName);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Automatically placed 2 destroyers in the space area, and 2 infantry on the explored planet.");
+                        Msg.of("explore.choices.destroyers").build(game));
             }
             case "distinguishedadmiral" -> {
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-                buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
+                buttons.add(Buttons.doneExhaustingPlanets(lang(player)));
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "You can use these buttons to redistribute or gain a command token, along with spending 2 influence potentially..",
+                        Msg.of("explore.choices.redistribute").build(game),
                         buttons);
-                Button deleteButton =
-                        Buttons.red("FFCC_" + player.getFaction() + "_deleteButtons", "Delete These Buttons");
-                String message2 = player.getRepresentation(false, true) + " cc buttons";
+                Button deleteButton = Buttons.red(
+                        "FFCC_" + player.getFaction() + "_deleteButtons",
+                        Msg.of("explore.choices.delete.button"),
+                        Lang.of(game));
+                String message2 = Msg.of("explore.choices.cc")
+                        .with("player", player.getRepresentation(false, true))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        event.getMessageChannel(), message2, List.of(Buttons.REDISTRIBUTE_CCs, deleteButton));
+                        event.getMessageChannel(),
+                        message2,
+                        List.of(
+                                Buttons.REDISTRIBUTE_CCs.withLabel(
+                                        Msg.of("explore.choices.tokens.button").build(game)),
+                                deleteButton));
             }
             case "spatialdisplacement" ->
                 LostLegciesExploreHandler.resolveSpatialDisplacement(event, game, player, tile);
             case "immediateassembly" -> {
-                message = new StringBuilder(
-                        player.getRepresentation() + ", please resolve _Immediate Assembly_:\n-# You have ");
-                message.append(
-                        ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(game, player, planetID));
+                message = new StringBuilder(hazardousResolve(player, game, "Immediate Assembly", planetID));
 
                 List<Button> buttons = new ArrayList<>();
                 if (ExploreHelper.checkForMech(planetID, game, player)) {
                     buttons.add(Buttons.green(
                                     player.factionButtonChecker() + "resolveImmediateAssemblyMech_" + planetID
                                             + "_production",
-                                    "Gain PRODUCTION 3 With A Mech On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.productionOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.mech.asEmoji()));
                     buttons.add(Buttons.blue(
                                     player.factionButtonChecker() + "resolveImmediateAssemblyMech_" + planetID
                                             + "_mech",
-                                    "Place A Mech With A Mech On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.mechOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.mech.asEmoji()));
                 }
                 if (ExploreHelper.checkForInf(planetID, game, player)) {
                     buttons.add(Buttons.green(
                                     player.factionButtonChecker() + "resolveImmediateAssemblyInf_" + planetID
                                             + "_production",
-                                    "Gain PRODUCTION 3 By Removing 1 Infantry On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.productionInf")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.infantry.asEmoji()));
                     buttons.add(Buttons.blue(
                                     player.factionButtonChecker() + "resolveImmediateAssemblyInf_" + planetID + "_mech",
-                                    "Place A Mech By Removing 1 Infantry On " + planetName)
+                                    StringUtils.abbreviate(
+                                            Msg.of("explore.choices.replaceOn")
+                                                    .with("planet", planetName)
+                                                    .build(game),
+                                            80))
                             .withEmoji(UnitEmojis.infantry.asEmoji()));
                 }
                 buttons.add(decline);
@@ -1515,16 +1642,20 @@ public class ExploreService {
             case "objectivedeliberations" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + ", please resolve _Objective Deliberations_.\n-# You have " + player.getTg() + " "
-                                + (player.getTg() > 1 ? "trade goods." : "trade good."),
+                        Msg.of("explore.choices.balance")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Objective Deliberations")
+                                .with("count", player.getTg())
+                                .build(game),
                         LostLegciesExploreHandler.offerObjectiveDeliberationButtons(event, game, player));
             case "explorationenclave" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + ", please resolve _Exploration Enclave_.\n-# You have " + player.getTg() + " "
-                                + (player.getTg() > 1 ? "trade goods." : "trade good."),
+                        Msg.of("explore.choices.balance")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Exploration Enclave")
+                                .with("count", player.getTg())
+                                .build(game),
                         LostLegciesExploreHandler.getExplorationEnclaveButtons(event, game, player));
             case "synergisticresearch" -> {
                 var breakthrough = player.getBreakthroughModel();
@@ -1546,13 +1677,16 @@ public class ExploreService {
 
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
-                            player.getRepresentation() + ", please choose a technology.",
+                            Msg.of("explore.choices.chooseTech")
+                                    .with("player", player.getRepresentation())
+                                    .build(game),
                             buttons);
                 } else {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
-                            player.getRepresentation()
-                                    + ", you may gain 2 command tokens, since your breakthrough has no tech synergies.",
+                            Msg.of("explore.choices.noSynergy")
+                                    .with("player", player.getRepresentation())
+                                    .build(game),
                             ButtonHelper.getGainCCButtons(player));
                 }
             }
@@ -1563,7 +1697,10 @@ public class ExploreService {
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", please resolve _Disruptive Forces_.",
+                        Msg.of("explore.choices.resolve")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Disruptive Forces")
+                                .build(game),
                         LostLegciesExploreHandler.getDisruptiveForcesButtons(event, game, player, tile));
             }
             case "celestialpath" -> {
@@ -1577,7 +1714,9 @@ public class ExploreService {
                                     + " had their command token removed from the system due to _Celestial Path_. You main now gain a command token.",
                             ButtonHelper.getGainCCButtons(player));
                 } else {
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No token to remove in system.");
+                    MessageHelper.sendMessageToChannel(
+                            event.getMessageChannel(),
+                            Msg.of("explore.choices.noToken").build(game));
                 }
                 Tile homeSystem = player.getHomeSystemTile();
                 homeSystem.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
@@ -1585,19 +1724,26 @@ public class ExploreService {
                         event.getMessageChannel(),
                         player.getRepresentation()
                                 + " placed a frontier token in their home system due to _Celestial Path_.");
-                FoWHelper.pingSystem(game, homeSystem.getPosition(), "A frontier token was placed in this system.");
+                FoWHelper.pingSystem(
+                        game,
+                        homeSystem.getPosition(),
+                        Msg.of("explore.choices.placed").build(game));
             }
             case "nomadictraders" -> {
                 List<Button> buttons =
                         Helper.getHSPlanetPlaceUnitButtons(player, game, "inf", "placeOneNDone_skipBuild");
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "brExploreCoexistenceBegin",
-                        "Place 1 Infantry Into Coexistence"));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        Msg.of("explore.choices.coexist.button"),
+                        Lang.of(game)));
+                buttons.add(Buttons.declineDeleteButtons(lang(player)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", please decide how you want to resolve _Nomadic Traders_.",
+                        Msg.of("explore.choices.resolve")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Nomadic Traders")
+                                .build(game),
                         buttons);
             }
             case "grandbazaar" -> {
@@ -1628,7 +1774,9 @@ public class ExploreService {
                 if (planet == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getRepresentation() + ", the selected planet is no longer in this game.");
+                            Msg.of("explore.choices.planet")
+                                    .with("player", player.getRepresentation())
+                                    .build(game));
                     break;
                 }
 
@@ -1652,11 +1800,13 @@ public class ExploreService {
                             player.getRepresentation() + ", you have no planets with a lower influence value than "
                                     + Helper.getPlanetRepresentation(planetID, game) + ".");
                 } else {
-                    buttons.add(Buttons.red("deleteButtons_spitItOut", "Done Readying"));
+                    buttons.add(Buttons.red(
+                            "deleteButtons_spitItOut", Msg.of("explore.choices.ready.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
-                            player.getRepresentation()
-                                    + ", please select which planet you would like to ready using _Great Work_.",
+                            Msg.of("explore.choices.greatWork")
+                                    .with("player", player.getRepresentation())
+                                    .build(game),
                             buttons);
                 }
             }
@@ -1666,30 +1816,47 @@ public class ExploreService {
                 if (ExploreHelper.checkForMech(planetID, game, player)) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "extractionSecret_mech|" + planetID,
-                            "Draw 1 Secret With A Mech On " + Helper.getPlanetRepresentation(planetID, game),
+                            StringUtils.abbreviate(
+                                    Msg.of("explore.choices.secretOn")
+                                            .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                            .build(game),
+                                    80),
                             UnitEmojis.mech));
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "extractionCommander_mech|" + planetID,
-                            "Unlock Commander With a Mech on " + Helper.getPlanetRepresentation(planetID, game),
+                            StringUtils.abbreviate(
+                                    Msg.of("explore.choices.commanderOn")
+                                            .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                            .build(game),
+                                    80),
                             UnitEmojis.mech));
                 }
                 if (ExploreHelper.checkForInf(planetID, game, player)) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "extractionSecret_inf|" + planetID,
-                            "Draw 1 Secret By Removing An Infantry On "
-                                    + Helper.getPlanetRepresentation(planetID, game),
+                            StringUtils.abbreviate(
+                                    Msg.of("explore.choices.secretInf")
+                                            .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                            .build(game),
+                                    80),
                             UnitEmojis.infantry));
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "extractionCommander_inf|" + planetID,
-                            "Unlock Commander by Removing an Infantry on "
-                                    + Helper.getPlanetRepresentation(planetID, game),
+                            StringUtils.abbreviate(
+                                    Msg.of("explore.choices.commanderInf")
+                                            .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                            .build(game),
+                                    80),
                             UnitEmojis.infantry));
                 }
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons.add(Buttons.declineDeleteButtons(lang(player)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", please decide how you would like to resolve _Extraction Run_.",
+                        Msg.of("explore.choices.resolve")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Extraction Run")
+                                .build(game),
                         buttons);
             }
             case "localinstability" -> {
@@ -1699,15 +1866,20 @@ public class ExploreService {
                 if (!tile.hasIngress()) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "localInstabilityIngress_" + tile.getPosition(),
-                            "Add Ingress Token"));
+                            Msg.of("explore.choices.ingress.button"),
+                            Lang.of(game)));
                 }
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "localInstabilityFrontier_" + tile.getPosition(),
-                        "Explore Frontier"));
+                        Msg.of("explore.choices.border.button"),
+                        Lang.of(game)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", please choose how you want to resolve _Local Instability_.",
+                        Msg.of("explore.choices.resolve")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Local Instability")
+                                .build(game),
                         buttons);
             }
             case "overgrowninfrastructure" -> {
@@ -1717,30 +1889,36 @@ public class ExploreService {
 
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getRepresentation()
-                                    + " gained 2 commodities due to having less than 2 commodities or trade goods to spend.");
+                            Msg.of("explore.choices.automatic")
+                                    .with("player", player.getRepresentation())
+                                    .build(game));
                 } else {
                     buttons.add(Buttons.green(
-                            player.factionButtonChecker() + "gainComms_2", "Gain 2 Commodities", MiscEmojis.comm));
+                            player.factionButtonChecker() + "gainComms_2",
+                            Msg.of("explore.choices.gain.button"),
+                            Lang.of(game),
+                            MiscEmojis.comm));
                     if (player.getCommodities() >= 2) {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + "spendForStruct_comm|" + planetID,
-                                "Spend 2 Commodities"));
+                                Msg.of("explore.choices.spend.button"),
+                                Lang.of(game)));
                     }
                     if (player.getTg() >= 2) {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + "spendForStruct_tg|" + planetID,
-                                "Spend 2 Trade Goods"));
+                                Msg.of("explore.choices.spendGoods.button"),
+                                Lang.of(game)));
                     }
-                    buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+                    buttons.add(Buttons.doneRedDeleteButtons(lang(player)));
                 }
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + ", you may either gain 2 commodities, or spend 2 trade goods or 2 commodities "
-                                + "to place a structure from your reinforcements on "
-                                + Helper.getPlanetRepresentation(planetID, game) + ".",
+                        Msg.of("explore.choices.structure")
+                                .with("player", player.getRepresentation())
+                                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                .build(game),
                         buttons);
             }
             case "materialcache" -> {
@@ -1748,13 +1926,22 @@ public class ExploreService {
                 DeepAbilityHandler.offerEnergySiphon(player);
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "gainComms_3", "Gain 3 Commodities", MiscEmojis.comm));
-                buttons.add(Buttons.green(player.factionButtonChecker() + "useCacheProduction", "Use PRODUCTION"));
-                buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+                        player.factionButtonChecker() + "gainComms_3",
+                        Msg.of("explore.choices.gainThree.button"),
+                        Lang.of(game),
+                        MiscEmojis.comm));
+                buttons.add(Buttons.green(
+                        player.factionButtonChecker() + "useCacheProduction",
+                        Msg.of("explore.choices.production.button"),
+                        Lang.of(game)));
+                buttons.add(Buttons.doneRedDeleteButtons(lang(player)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", please choose how you will resolve _Material Cache_.",
+                        Msg.of("explore.choices.resolve")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Material Cache")
+                                .build(game),
                         buttons);
             }
             case "fallenempire" -> {
@@ -1766,17 +1953,23 @@ public class ExploreService {
                 for (String trait : List.of("cultural", "industrial", "hazardous")) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "movedNExplored_filler_" + planetID + "_" + trait,
-                            "Explore " + planetRepresentation + " as " + StringUtils.capitalize(trait),
+                            ButtonHelper.explorationLabel(game, planetRepresentation, trait, true),
                             ExploreEmojis.getTraitEmoji(trait)));
                 }
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", choose how to explore " + planetRepresentation + ".",
+                        Msg.of("explore.choices.how")
+                                .with("player", player.getRepresentation())
+                                .with("planet", planetRepresentation)
+                                .build(game),
                         buttons);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", choose how to explore " + planetRepresentation + ".",
+                        Msg.of("explore.choices.how")
+                                .with("player", player.getRepresentation())
+                                .with("planet", planetRepresentation)
+                                .build(game),
                         buttons);
             }
             case "retiredadventurers" -> {
@@ -1786,11 +1979,16 @@ public class ExploreService {
                 if (buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getRepresentation() + " could not resolve _Retired Adventurers_.");
+                            Msg.of("explore.choices.retired")
+                                    .with("player", player.getRepresentation())
+                                    .build(game));
                 } else {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
-                            player.getRepresentation() + ", choose how to resolve _Retired Adventurers_.",
+                            Msg.of("explore.choices.resolve")
+                                    .with("player", player.getRepresentation())
+                                    .with("card", "Retired Adventurers")
+                                    .build(game),
                             buttons);
                 }
             }
@@ -1799,7 +1997,10 @@ public class ExploreService {
                 DeepAbilityHandler.offerEnergySiphon(player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation() + ", choose how to resolve _Recovered Memory Core_.",
+                        Msg.of("explore.choices.resolve")
+                                .with("player", player.getRepresentation())
+                                .with("card", "Recovered Memory Core")
+                                .build(game),
                         BlueReverieExploreHandler.getRecoveredMemoryCoreButtons(game, player));
             }
             case "culturalartifact", "hazardousartifact", "industrialartifact", "unknownartifact" -> {
@@ -1811,41 +2012,78 @@ public class ExploreService {
             case "decodedbriefings" -> {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + ", you may resolve the secondary ability of any readied or unchosen strategy card."
-                                + " The bot has given you all of them for convenience. You do not spend a command token.",
+                        Msg.of("explore.choices.secondary")
+                                .with("player", player.getRepresentation())
+                                .build(game),
                         ButtonHelperHeroes.getSecondaryButtons(game));
             }
+            case "anomalousenergy" -> {
+                if (tile != null && tile.getSpaceUnitHolder().getTokenList().contains("token_beans_enigma.png")) {
+                    player.addRelic("beans_anomalous_energy");
+                    BeansExploreHandler.offerEnigmaType(game, player, tile);
+                }
+            }
+            case "wanderingscholars" -> BeansExploreHandler.resolveWanderingScholars(player);
+            case "fieldupgrade" -> BeansExploreHandler.offerFieldUpgrade(game, player, tile);
+            case "lostexpedition" -> {
+                game.purgeExplore(ogID);
+                BeansExploreHandler.offerLostExpedition(game, player, tile, 2, "");
+            }
+            case "decomshipyard" -> BeansExploreHandler.offerDecommissionedShipyard(game, player, tile);
+            case "quantumobservatory" -> {
+                game.purgeExplore(ogID);
+                BeansExploreHandler.offerQuantumObservatory(game, player);
+            }
+            case "politicalasylum" -> BeansExploreHandler.offerPoliticalAsylum(game, player, tile);
+            case "hostileraiders", "buriedsupercomputer" -> {
+                if ("buriedsupercomputer".equals(cardID)) game.purgeExplore(ogID);
+                BeansExploreHandler.offerHazardousExplore(game, player, cardID, ogID, planetID);
+            }
+            case "temporaldistortion", "researchgrant" ->
+                BeansExploreHandler.claimPlayAreaCard(game, player, cardID, ogID);
+            case "seismicactivity" -> BeansExploreHandler.resolveSeismicActivity(event, game, player, tile, planetID);
+            case "census" -> BeansExploreHandler.resolveCensus(event, game, player, planetID);
         }
         RiftSetModeService.resolveExplore(ogID, player, game);
         FOWPlusService.resolveExplore(event, ogID, tile, planetID, player, game);
         ThirtyKExplores.resolveExplore(event, ogID, cardID, tile, planetID, player, game);
+        boolean preserveExtra =
+                planetID != null && BeansExploreHandler.consumePreserveExploration(game, player, planetID);
+        if (planetID != null && !preserveExtra && !"archeologicalpreserve".equals(cardID)) {
+            BeansExploreHandler.offerArcheologicalPreserve(game, player, planetID, exploreModel.getType());
+        }
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
 
-        if (player.hasAbility("fortune_seekers")
+        if (!preserveExtra
+                && player.hasAbility("fortune_seekers")
                 && game.getStoredValue("fortuneSeekers").isEmpty()) {
             List<Button> gainComm = new ArrayList<>();
-            gainComm.add(Buttons.green("gain_1_comms", "Gain 1 Comm", MiscEmojis.comm));
-            gainComm.add(Buttons.DECLINE_DELETE_BUTTONS);
-            String sb = player.getFactionEmoji() + " may use their **Fortune Seekers** ability\n"
-                    + player.getRepresentationUnfogged()
-                    + ", after resolving the exploration, you may use this button to get your commodity from your **Fortune Seekers** ability.";
+            gainComm.add(Buttons.green(
+                    "gain_1_comms", Msg.of("explore.choices.gainOne.button"), Lang.of(game), MiscEmojis.comm));
+            gainComm.add(Buttons.declineDeleteButtons(lang(player)));
+            String sb = Msg.of("explore.choices.fortune")
+                    .with("faction", player.getFactionEmoji())
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), sb, gainComm);
             game.setStoredValue("fortuneSeekers", "Used");
         }
 
         CommanderUnlockCheckService.checkPlayer(player, "kollecc", "bentor", "ghost", "kairn");
-        if (player.getPlanets().contains(planetID)) {
+        if (!preserveExtra && player.getPlanets().contains(planetID)) {
             ButtonHelperAbilities.offerOrladinPlunderButtons(player, game, planetID);
         }
 
-        if (player.getPlanets().contains(planetID) && player.hasAbility("planetary_reconfiguration")) {
+        if (!preserveExtra
+                && player.getPlanets().contains(planetID)
+                && player.hasAbility("planetary_reconfiguration")) {
             TaAbilityHandler.offerPlanetaryReconfigurationButtons(player, game, tile, planetID);
         }
-        if (planetID != null) {
+        if (!preserveExtra && planetID != null) {
             TaLeadersHandler.offerTaAgentAfterExplore(event, game, player, planetID);
         }
-        if (player.hasAbility("awaken")
+        if (!preserveExtra
+                && player.hasAbility("awaken")
                 && !game.getAllPlanetsWithSleeperTokens().contains(planetID)
                 && player.getPlanetsAllianceMode().contains(planetID)
                 && !game.isTwilightsFallMode()) {
@@ -1859,22 +2097,29 @@ public class ExploreService {
             List<Button> buttons = List.of(placeSleeper, declineSleeper);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
         }
-        StonebornTechHandler.offerUnleashedXenolithAfterExplore(
-                event, game, player, tile, planetID, exploreModel.getType());
-        if (planetID != null
+        if (!preserveExtra) {
+            StonebornTechHandler.offerUnleashedXenolithAfterExplore(
+                    event, game, player, tile, planetID, exploreModel.getType());
+        }
+        if (!preserveExtra
+                && planetID != null
                 && player.hasUnlockedBreakthrough("pharadnbt")
                 && player.getNomboxTile().getSpaceUnitHolder().getUnitCount(UnitType.Infantry, player) > 0) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "hiddenVaultsProduce_" + planetID,
-                    "Produce 1 Infantry on " + Helper.getPlanetRepresentation(planetID, game),
+                    Msg.of("explore.choices.produce.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetID, game)),
+                    lang(player),
                     UnitEmojis.infantry));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(lang(player)));
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", you may produce 1 infantry on "
-                            + Helper.getPlanetRepresentation(planetID, game) + " with _Hidden Vaults_.",
+                    Msg.of("explore.choices.vaults")
+                            .with("player", player.getRepresentation())
+                            .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                            .build(game),
                     buttons);
         }
     }
@@ -1913,7 +2158,9 @@ public class ExploreService {
                 player.setAtsCount(player.getAtsCount() + 1);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentationNoPing() + " put 1 commodity on _ATS Armaments_.");
+                        Msg.of("explore.choices.ats")
+                                .with("player", player.getRepresentationNoPing())
+                                .build(game));
             }
             if (player.hasAbility("dark_matter_link")) {
                 DeepAbilityHandler.offerDarkMatterLink(player, tile);
@@ -1943,7 +2190,9 @@ public class ExploreService {
                 player.setAtsCount(player.getAtsCount() + 1);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentationNoPing() + " put 1 commodity on _ATS Armaments_.");
+                        Msg.of("explore.choices.ats")
+                                .with("player", player.getRepresentationNoPing())
+                                .build(game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
@@ -2215,11 +2464,11 @@ public class ExploreService {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static String text(Msg msg, @Nullable Game game) {
-        return Texts.getBean().render(msg, Lang.of(game), game);
+        return msg.build(game);
     }
 
     private static SupportedLanguage lang(Player player) {

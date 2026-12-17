@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.StartCombatService;
@@ -66,7 +67,7 @@ public class ResonanceGeneratorService {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Choose a tile to place or flip a breach.", buttons);
+                player.getCorrectChannel(), Msg.of("common.game.breach").build(game), buttons);
     }
 
     @ButtonHandler("flipBreach_")
@@ -127,7 +128,9 @@ public class ResonanceGeneratorService {
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please select an inactive breach to remove.", buttons);
+                player.getCorrectChannel(),
+                Msg.of("common.resonanceGenerator.selectInactiveBreachRemove").build(game),
+                buttons);
     }
 
     @ButtonHandler("placeBreach_")

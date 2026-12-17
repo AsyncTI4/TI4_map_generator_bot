@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class StonebornUnleash extends GameStateSubcommand {
@@ -22,7 +23,10 @@ class StonebornUnleash extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         if (!StonebornAbilityHandler.offerAdaptiveComponentButtons(game, player, player.getCorrectChannel())) {
-            MessageHelper.sendMessageToEventChannel(event, "That player has no Stoneborn component they can UNLEASH.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("common.stonebornUnleash.playerHasNoStonebornComponent")
+                            .build(game));
         }
     }
 }

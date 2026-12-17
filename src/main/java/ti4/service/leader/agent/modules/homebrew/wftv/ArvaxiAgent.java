@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -64,7 +65,8 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
 
         String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
         if (acID == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Action card no longer in discard pile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.discardGone").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -78,7 +80,9 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
                     target.fogSafeEmoji()));
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "No eligible players found.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("common.game.eligibleMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

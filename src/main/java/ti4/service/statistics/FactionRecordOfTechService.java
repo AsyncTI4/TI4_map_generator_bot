@@ -16,6 +16,8 @@ import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -29,14 +31,22 @@ public class FactionRecordOfTechService {
 
     private void getFactionRecordOfTech(SlashCommandInteractionEvent event) {
         String text = getTechResearched(event);
-        MessageHelper.sendMessageToThread(event.getChannel(), "Technology Acquisition Record", text);
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.factionRecordOfTech.technologyAcquisitionRecord"),
+                Lang.of(event, null),
+                text);
     }
 
     private String getTechResearched(SlashCommandInteractionEvent event) {
         String faction = event.getOption(Constants.FACTION, "", OptionMapping::getAsString);
         FactionModel factionModel = Mapper.getFaction(faction);
         if (factionModel == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No faction known as " + faction);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.factionRecordOfStrategyCardPick.noFactionKnownAs")
+                            .with("faction", String.valueOf(faction))
+                            .build(Lang.of(event, null)));
             return "UNKNOWN FACTION";
         }
         Map<String, Integer> techsResearched = new HashMap<>();

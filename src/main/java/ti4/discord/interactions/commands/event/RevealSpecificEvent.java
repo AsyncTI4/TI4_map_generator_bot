@@ -10,6 +10,8 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -29,14 +31,17 @@ class RevealSpecificEvent extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String eventID = event.getOption(Constants.EVENT_ID, "", OptionMapping::getAsString);
         if (!Mapper.isValidEvent(eventID)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Event ID found, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound").build(getGame()));
             return;
         }
 
         Game game = getGame();
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event not found in deck, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.eventRetry").build(game));
             return;
         }
 
@@ -46,10 +51,12 @@ class RevealSpecificEvent extends GameStateSubcommand {
     private static void revealEvent(GenericInteractionCreateEvent event, MessageChannel channel, String eventID) {
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel != null) {
-            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed())
+            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Something went wrong");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("common.revealSpecificEvent.somethingWentWrong").build(Lang.of(event, null)));
         }
     }
 }

@@ -21,6 +21,7 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -64,7 +65,10 @@ public class JotunnLeadersHandler {
         if (!AgentLifecycle.use(game, player, AGENT, "explore", event)) {
             return;
         }
-        game.discardExplore(payload[0]);
+        if (!game.getAllExploreDiscard().contains(payload[0])
+                && game.getAllExplores().contains(payload[0])) {
+            game.discardExplore(payload[0]);
+        }
         sendPlanetChoices(game, player, tile, event);
     }
 
@@ -179,7 +183,8 @@ public class JotunnLeadersHandler {
             return;
         }
         ButtonHelperStats.gainComms(event, game, player, excessHits, false);
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "This was due to the _Jotunn_ commander.");
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(), Msg.of("common.game.jotunn").build(game));
     }
 
     public static boolean hasDeepFrostCoverage(Game game, Player player) {

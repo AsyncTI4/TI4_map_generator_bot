@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.CombatRollService;
@@ -52,13 +53,15 @@ public class DreamAbilitiesHandler {
     @ButtonHandler("dream_remove_nexus_")
     public static void removeNexusToken(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (game.getRealPlayers().stream().noneMatch(dreamPlayer -> dreamPlayer.hasAbility("the_waking"))) {
-            MessageHelper.sendMessageToEventChannel(event, "The Waking is not in play.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.waking").build(game));
             return;
         }
         String position = buttonID.replace("dream_remove_nexus_", "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.systemMissing").build(game));
             return;
         }
 
@@ -67,12 +70,13 @@ public class DreamAbilitiesHandler {
         if (!hasShips || !hasNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "You can only resolve **The Waking** in a system that contains both your ships and a Dreaming Throne nexus token.");
+                    Msg.of("common.dreamAbilities.canOnlyResolveWakingSystem").build(game));
             return;
         }
 
         if (!removePhysicalNexusToken(tile)) {
-            MessageHelper.sendMessageToEventChannel(event, "Failed to remove the nexus token from that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.nexusRemove").build(game));
             return;
         }
 
@@ -133,20 +137,23 @@ public class DreamAbilitiesHandler {
     public static void presentIncomprehensibleChoices(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (!player.hasAbility("incomprehensible_form")) {
-            MessageHelper.sendMessageToEventChannel(event, "Only a player with Incomprehensible Form may use this.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.formOnly").build(game));
             return;
         }
         String pos = buttonID.replace("incomprehensible_form_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.systemMissing").build(game));
             return;
         }
 
         boolean hasToken = hasNexusToken(tile);
         boolean hasFlagship = getDreamFlagshipPlayerInTile(game, tile) != null;
         if (!hasToken && !hasFlagship) {
-            MessageHelper.sendMessageToEventChannel(event, "There is no nexus token or Dream flagship in that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.dreamAbilities.thereNoNexusTokenOr").build(game));
             return;
         }
 
@@ -176,7 +183,8 @@ public class DreamAbilitiesHandler {
     public static void useIncomprehensibleForm(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (!player.hasAbility("incomprehensible_form")) {
-            MessageHelper.sendMessageToEventChannel(event, "Only a player with Incomprehensible Form may use this.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.formOnly").build(game));
             return;
         }
         boolean choiceFlagship = buttonID.contains("_use_flagship_");
@@ -185,7 +193,8 @@ public class DreamAbilitiesHandler {
                 .replace("incomprehensible_form_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.systemMissing").build(game));
             return;
         }
 
@@ -193,18 +202,26 @@ public class DreamAbilitiesHandler {
         if (choiceFlagship) {
             Player dreamPlayer = getDreamFlagshipPlayerInTile(game, tile);
             if (dreamPlayer == null) {
-                MessageHelper.sendMessageToEventChannel(event, "There is no Dream flagship in that system to use.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Msg.of("common.dreamAbilities.thereNoDreamFlagshipSystem")
+                                .build(game));
                 return;
             }
             var removedFlagship = RemoveUnitService.removeUnit(
                     event, tile, game, dreamPlayer, tile.getSpaceUnitHolder(), UnitType.Flagship, 1);
             if (removedFlagship.isEmpty()) {
-                MessageHelper.sendMessageToEventChannel(event, "Failed to remove the Dream flagship from that system.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Msg.of("common.dreamAbilities.failedRemoveDreamFlagshipFrom")
+                                .build(game));
                 return;
             }
             usedFlagship = true;
         } else if (!removePhysicalNexusToken(tile)) {
-            MessageHelper.sendMessageToEventChannel(event, "Failed to remove the nexus token from the active system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("common.dreamAbilities.failedRemoveNexusTokenFrom").build(game));
             return;
         }
 

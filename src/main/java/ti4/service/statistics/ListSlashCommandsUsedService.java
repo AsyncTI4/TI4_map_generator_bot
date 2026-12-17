@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import ti4.helpers.Constants;
 import ti4.helpers.SortHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.service.usage.InteractionCountService;
 
@@ -32,6 +34,10 @@ public class ListSlashCommandsUsedService {
         for (Map.Entry<String, Long> entry : sorted.entrySet()) {
             msg.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
         }
-        MessageHelper.sendMessageToThread(event.getChannel(), "Slash Commands Used", msg.toString());
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.listSlashCommandsUsed.slashCommandsUsed"),
+                Lang.of(event, null),
+                msg.toString());
     }
 }

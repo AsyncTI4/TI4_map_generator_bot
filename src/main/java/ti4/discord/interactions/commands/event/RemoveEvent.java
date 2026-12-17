@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RemoveEvent extends GameStateSubcommand {
@@ -23,9 +24,11 @@ class RemoveEvent extends GameStateSubcommand {
         Integer eventID = event.getOption(Constants.EVENT_ID, null, OptionMapping::getAsInt);
         boolean success = game.removeEventInEffect(eventID);
         if (success) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event removed.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.eventRemoved").build(game));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event ID not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.eventIdMissing").build(game));
         }
     }
 }

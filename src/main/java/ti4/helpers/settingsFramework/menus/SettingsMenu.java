@@ -23,10 +23,15 @@ import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.listeners.context.ListenerContext;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
+import ti4.model.FactionModel;
+import ti4.model.Mapper;
 
 /**
  * <h1>Jazzxhands Menu Framework</h1>
@@ -47,6 +52,7 @@ public abstract class SettingsMenu {
     private static final @JsonIgnore String menuNav = "jmfN";
     static final @JsonIgnore String menuAction = "jmfA";
 
+    protected final @JsonIgnore SupportedLanguage menuLanguage;
     protected final @JsonIgnore String menuName;
     protected final @JsonIgnore List<String> description = new ArrayList<>();
     protected final @JsonIgnore SettingsMenu parent;
@@ -55,6 +61,16 @@ public abstract class SettingsMenu {
     private String messageId;
 
     SettingsMenu(String menuId, String menuName, String description, SettingsMenu parent) {
+        this(menuId, menuName, description, parent, SupportedLanguage.EN);
+    }
+
+    SettingsMenu(String menuId, Msg title, Msg description, SettingsMenu parent, SupportedLanguage language) {
+        this(menuId, title.build(language), description.build(language), parent, language);
+    }
+
+    private SettingsMenu(
+            String menuId, String menuName, String description, SettingsMenu parent, SupportedLanguage language) {
+        this.menuLanguage = language;
         this.menuId = menuId;
         this.menuName = menuName;
         this.description.add(description);
@@ -91,7 +107,7 @@ public abstract class SettingsMenu {
 
     /** Action Handler. Returns null on a success */
     String resetSettings() {
-        if (enabledSettings().isEmpty()) return "No settings to reset.";
+        if (enabledSettings().isEmpty()) return draftText("setup.navigation.none");
         for (SettingInterface setting : enabledSettings()) setting.reset();
         return null;
     }
@@ -102,9 +118,22 @@ public abstract class SettingsMenu {
     // "Static" methods:
     // - These methods should only rarely need to be overridden
     // ---------------------------------------------------------------------------------------------------------------------------------
+    protected final String factionLabel(FactionModel faction) {
+        if (menuLanguage.isEnglish()) return faction.getAlias();
+        return Mapper.getLocalizedText()
+                .field(ModelType.FACTION, faction.getAlias(), "name", faction.getAlias(), menuLanguage);
+    }
+
+    protected final String draftText(String key) {
+        return Msg.of(key).build(menuLanguage);
+    }
+
     List<SettingInterface> enabledSettings() {
         updateTransientSettings();
-        return settings().stream().filter(x -> !x.isDisabled()).toList();
+        List<SettingInterface> enabled =
+                settings().stream().filter(x -> !x.isDisabled()).toList();
+        enabled.forEach(setting -> setting.setDisplayLanguage(menuLanguage));
+        return enabled;
     }
 
     String menuSummaryString(String lastSettingTouched) {
@@ -154,7 +183,7 @@ public abstract class SettingsMenu {
 
         int maxlength = enabledSettings().stream()
                 .filter(s -> s.getId() != null)
-                .map(s -> s.getId().length())
+                .map(s -> s.summaryLabel().length())
                 .max(Comparator.comparingInt(x -> x))
                 .orElse(5);
         for (SettingInterface setting : enabledSettings()) {
@@ -391,7 +420,7 @@ public abstract class SettingsMenu {
     }
 
     @JsonIgnore
-    private List<Button> getPaginatedButtons(int settingsButtonPage) {
+    List<Button> getPaginatedButtons(int settingsButtonPage) {
         List<Button> buttons = new ArrayList<>();
         buttons.addAll(navButtons());
         buttons.addAll(specialButtons());
@@ -416,7 +445,9 @@ public abstract class SettingsMenu {
         ButtonStyle style = fromChild ? ButtonStyle.PRIMARY : ButtonStyle.SECONDARY;
         Emoji emoji = Emoji.fromUnicode(fromChild ? "💾" : "✏️");
         String id = menuNav + "_" + navId() + "_0";
-        String label = (fromChild ? "Go back to " : "Edit ") + menuName;
+        String label = ((fromChild ? Msg.of("setup.navigation.back.button") : Msg.of("setup.navigation.edit.button"))
+                        .with("menu", menuName))
+                .build(menuLanguage);
         return Button.of(style, id, label, emoji);
     }
 
@@ -445,13 +476,19 @@ public abstract class SettingsMenu {
             List<Button> buttonsToUse = new ArrayList<>();
             if (pageNum > 0) {
                 Button prevPage = Button.of(
-                        ButtonStyle.PRIMARY, navString + (pageNum - 1), "Previous Page", Emoji.fromUnicode("⏪"));
+                        ButtonStyle.PRIMARY,
+                        navString + (pageNum - 1),
+                        draftText("setup.navigation.prev"),
+                        Emoji.fromUnicode("⏪"));
                 buttonsToUse.add(prevPage);
             }
             buttonsToUse.addAll(paginated.get(pageNum));
             if (pageNum < maxPage) {
-                Button nextPage =
-                        Button.of(ButtonStyle.PRIMARY, navString + (pageNum + 1), "Next Page", Emoji.fromUnicode("⏩"));
+                Button nextPage = Button.of(
+                        ButtonStyle.PRIMARY,
+                        navString + (pageNum + 1),
+                        draftText("setup.navigation.next"),
+                        Emoji.fromUnicode("⏩"));
                 buttonsToUse.add(nextPage);
             }
             return buttonsToUse;
@@ -467,7 +504,7 @@ public abstract class SettingsMenu {
                 .toList();
         List<Button> output = new ArrayList<>();
         if (!settingButtons.isEmpty())
-            output.add(Button.of(ButtonStyle.DANGER, prefixID + "reset", "Reset to default settings"));
+            output.add(Button.of(ButtonStyle.DANGER, prefixID + "reset", draftText("setup.navigation.reset")));
         output.addAll(settingButtons);
         return output;
     }

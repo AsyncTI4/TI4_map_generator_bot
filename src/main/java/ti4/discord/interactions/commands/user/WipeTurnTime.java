@@ -11,6 +11,8 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class WipeTurnTime extends Subcommand {
@@ -31,7 +33,9 @@ class WipeTurnTime extends Subcommand {
                 managedPlayer.getGames().stream().map(ManagedGame::getName).toList();
         ConsumeGameUtility.consumeGames(gameNames, game -> wipeTurnTime(game, userId), ExecutionLockType.WRITE);
 
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Wiped all of your turn times");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(),
+                Msg.of("common.wipeTurnTime.wipedAllTurnTimes").build(Lang.of(event, null)));
     }
 
     private static void wipeTurnTime(Game game, String playerId) {

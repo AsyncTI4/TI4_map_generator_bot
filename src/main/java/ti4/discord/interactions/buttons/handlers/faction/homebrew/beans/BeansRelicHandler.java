@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -327,7 +328,8 @@ public class BeansRelicHandler {
             buttons.add(Buttons.red(owner.factionButtonChecker() + DECLINE_OUROBOROS_FRAGMENT, "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    "Another player purged relic fragments. You may place 1 of those fragments on _The Ouroboros_.",
+                    Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments")
+                            .build(game),
                     buttons);
         }
     }
@@ -419,7 +421,8 @@ public class BeansRelicHandler {
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), "There are no eligible strategy cards for _Temporal Dissidence_.");
+                    player.getCardsInfoThread(),
+                    Msg.of("common.beansRelic.thereNoEligibleStrategyCards").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -651,7 +654,8 @@ public class BeansRelicHandler {
         List<Button> buttons = handOfTheEmperorOutcomeButtons(game);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "There are no legal outcomes for _Hand of the Emperor_.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.beansRelic.thereNoLegalOutcomesHand").build(game));
             return true;
         }
         MessageHelper.sendMessageToChannelWithButtons(

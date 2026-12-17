@@ -20,6 +20,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -95,7 +96,9 @@ public class VanguardLeadersHandler {
         if (planet == null
                 || (homeSystem != null && homeSystem.getPosition().equals(tile.getPosition()))
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.planetIneligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -130,7 +133,9 @@ public class VanguardLeadersHandler {
         if (planet == null
                 || (homeSystem != null && homeSystem.getPosition().equals(tile.getPosition()))
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.planetIneligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -249,7 +254,9 @@ public class VanguardLeadersHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is no eligible location in that system.");
+                    event.getMessageChannel(),
+                    Msg.of("common.vanguardLeaders.thereNoEligibleLocationSystem")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

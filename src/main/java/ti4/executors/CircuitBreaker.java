@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.cron.CronManager;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -84,8 +86,12 @@ public class CircuitBreaker {
             Duration durationUntilCircuitCloses = getDurationUtilClose();
             MessageHelper.sendMessageToChannel(
                     messageChannel,
-                    "The bot is taking a breather. Try again in " + durationUntilCircuitCloses.toMinutes()
-                            + " minutes and " + durationUntilCircuitCloses.getSeconds() % 60 + " seconds.");
+                    Msg.of("common.circuitBreaker.botTakingBreatherTryAgain")
+                            .with("durationUntilCircuitCloses", String.valueOf(durationUntilCircuitCloses.toMinutes()))
+                            .with(
+                                    "durationUntilCircuitCloses2",
+                                    String.valueOf(durationUntilCircuitCloses.getSeconds() % 60))
+                            .build(Lang.forChannel(messageChannel)));
         }
         return open;
     }

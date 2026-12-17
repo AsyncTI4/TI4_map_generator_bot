@@ -5,6 +5,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.AgendaHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class AbsolMeasuresAgendaResolver implements ForAgainstAgendaResolver {
@@ -22,8 +23,7 @@ public class AbsolMeasuresAgendaResolver implements ForAgainstAgendaResolver {
             p2.setStrategicCC(p2.getStrategicCC());
         }
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                "Drew 2 action cards for each of the players who voted \"For\" and placed 1 command token in the strategy pool of each player that voted \"Against\".");
+                game.getMainGameChannel(), Msg.of("agenda.ballot.measures").build(game));
     }
 
     @Override
