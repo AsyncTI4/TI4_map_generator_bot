@@ -9,6 +9,7 @@
         "abilityText": "Exhaust this card to choose 1 player: that player may place 1 cruiser or 1 destroyer from their reinforcements in a system that contains their ships. Then, if you chose another player, gain 2 commodities.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/axisagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/AxisAgent.png",
         "source": "ds",
         "shortName": "Shipmngr Zsknck"
     },
@@ -22,6 +23,7 @@
         "abilityText": "Exhaust this card and choose 1 player. For each Fragment token on your faction sheet, that player gains 1 commodity. For each commodity they would gain in excess of their commodity value, they gain 1 trade good instead.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/bentoragent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/BentorAgent.png",
         "source": "ds"
     },
     {
@@ -34,6 +36,7 @@
         "abilityText": "You may exhaust this card to allow that player to spend 2 trade goods or 2 commodities to place 1 space dock from their reinforcements on a planet they control in the active system.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/celdauriagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CeldauriAgent.png",
         "source": "ds"
     },
     {
@@ -46,6 +49,7 @@
         "abilityText": "Exhaust this card to allow that player to remove 1 of their command tokens from the game board and place that token in an adjacent system that contains 1 or more of their structures and none of their command tokens.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/cheiranagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CheiranAgent.png",
         "source": "ds"
     },
     {
@@ -58,6 +62,7 @@
         "abilityText": "You may exhaust this card to allow that player to draw 1 action card.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/cymiaeagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CymiaeAgent.png",
         "source": "ds"
     },
     {
@@ -70,6 +75,7 @@
         "abilityText": "You may exhaust this card to allow that player to place 1 infantry from their reinforcements on that planet.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/dihmohnagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/DihmohnAgent.png",
         "source": "ds"
     },
     {
@@ -82,6 +88,7 @@
         "abilityText": "You may exhaust this card to choose 1 player. That player may perform up to 1 action.Then, look at the top card of the agenda deck; you may discard that agenda card.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/edynagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/EdynAgent.png",
         "source": "ds"
     },
     {
@@ -94,6 +101,7 @@
         "abilityText": "While ready, this card has the text ability of each legendary planet ability card any player controls, even if that card is exhausted. You may allow another player to use this card's ability.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/freesystemsagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/FreesystemsAgent.png",
         "source": "ds"
     },
     {
@@ -106,6 +114,7 @@
         "abilityText": "You may exhaust this card to allow that player to remove an attachment from a non-home planet they control and attach it to a non-home planet they control other than Mecatol Rex adjacent to that planet's system.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/florzenagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/FlorzenAgent.png",
         "source": "ds"
     },
     {
@@ -118,6 +127,7 @@
         "abilityText": "You may exhaust this card to allow that player to produce 1 additional hit.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gheminaagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GheminaAgent.png",
         "source": "ds"
     },
     {
@@ -130,6 +140,7 @@
         "abilityText": "You may exhaust this card to allow that player to either produce 2 additional units or gain 1 trade good.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/ghotiagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GhotiAgent.png",
         "source": "ds"
     },
     {
@@ -142,6 +153,7 @@
         "abilityText": "You may exhaust this card to apply +3 to the total PRODUCTION value of that player's units.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gledgeagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GledgeAgent.png",
         "source": "ds"
     },
     {
@@ -154,6 +166,7 @@
         "abilityText": "You may exhaust this card to allow that player to gain 2 trade goods.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/augersagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/AugersAgent.png",
         "source": "ds"
     },
     {
@@ -166,6 +179,7 @@
         "abilityText": "Exhaust this card to move a Glory token to the active system, if able. Then, the active player may gain a number of commodities equal to the number of neighbors they have.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kjalengardagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KjalengardAgent.png",
         "source": "ds",
         "shrinkName": true,
         "shortName": "Merkism'thr Asvand"
@@ -180,6 +194,7 @@
         "abilityText": "You may exhaust this card to allow that player to reveal the top 2 cards of an exploration deck that matches a planet they control. They gain any relic fragments that they revealed and discard the rest.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kolleccagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KolleccAgent.png",
         "source": "ds"
     },
     {
@@ -192,6 +207,7 @@
         "abilityText": "Exhaust this card to allow a player to redistribute 1 of their command tokens on their command sheet.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kolumeagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KolumeAgent.png",
         "source": "ds"
     },
     {
@@ -204,6 +220,7 @@
         "abilityText": "You may exhaust this card to allow that player to take 1 relic fragment their opponent owns, at random, if able.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kortaliagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KortaliAgent.png",
         "source": "ds"
     },
     {
@@ -216,6 +233,7 @@
         "abilityText": "You may exhaust this card to allow that player to replenish their commodities; place a number of infantry equal to 1 less than their commodity value on 1 planet you control.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kyroagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KyroAgent.png",
         "source": "ds"
     },
     {
@@ -228,6 +246,7 @@
         "abilityText": "you may exhaust this card to allow that player to discard 1 exploration card they drew and draw another.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/lanefiragent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/LanefirAgent.png",
         "source": "ds"
     },
     {
@@ -240,6 +259,7 @@
         "abilityText": "You may exhaust this card to allow that player to place 2 fighters from their reinforcements in the space area of a system that contains 1 or more of their ships.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/lizhoagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/LiZhoAgent.png",
         "source": "ds"
     },
     {
@@ -252,6 +272,7 @@
         "abilityText": "You may exhaust this card to allow that player to spend the resources of 1 non-home planet they control as influence, in addition to its influence.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/khraskagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KhraskAgent.png",
         "source": "ds"
     },
     {
@@ -264,6 +285,7 @@
         "abilityText": "You may exhaust this card to allow that player to spend 1 command token from their strategy pool to research 1 technology of the same color as any 1 of that unit upgrade's prerequisites.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mirvedaagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MirvedaAgent.png",
         "source": "ds"
     },
     {
@@ -276,6 +298,7 @@
         "abilityText": "You may exhaust this card to allow that player to place 1 of the produced units in the space area of an adjacent system that does not contain another player's ships.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mortheusagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MortheusAgent.png",
         "source": "ds"
     },
     {
@@ -288,6 +311,7 @@
         "abilityText": "You may instead exhaust this card and choose 1 Omen die near the Myko-Mentori player's faction sheet. Resolve that die roll as if it had the result of that Omen die.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mykomentoriagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MykoMentoriAgent.png",
         "source": "ds"
     },
     {
@@ -301,6 +325,7 @@
         "notes": "Mech and flagship powers are not unit abilities.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/nivynagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/NivynAgent.png",
         "source": "ds"
     },
     {
@@ -313,6 +338,7 @@
         "abilityText": "You may exhaust this card to allow 1 player with 1 or more ships in the active system to place 1 destroyer from their reinforcements in that system. Then, you may resolve 1 transaction with that player.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/nokaragent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/NokarAgent.png",
         "source": "ds"
     },
     {
@@ -325,6 +351,7 @@
         "abilityText": "You may exhaust this card to allow that player to ready a planet they control of a different trait than that planet.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/olradinagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/OlradinAgent.png",
         "source": "ds"
     },
     {
@@ -337,6 +364,7 @@
         "abilityText": "You may exhaust this card to allow that player to produce 1 ship in their home system or a system that contains a planet they control that has a technology specialty.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/zealotsagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/ZealotsAgent.png",
         "source": "ds"
     },
     {
@@ -349,6 +377,7 @@
         "abilityText": "You may exhaust this card to allow that player to gain 1 command token.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/rohdhnaagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/RohDhnaAgent.png",
         "source": "ds"
     },
     {
@@ -361,6 +390,7 @@
         "abilityText": "You may exhaust this card to choose 1 ship in the active system. During this invasion, that ship may use its ANTI-FIGHTER BARRAGE as if it were BOMBARDMENT.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/tnelisagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/TnelisAgent.png",
         "source": "ds"
     },
     {
@@ -373,6 +403,7 @@
         "abilityText": "You may exhaust this card to allow that player to choose 1 planet they control. That player gains a number of commodities equal to that planet's influence value.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/vadenagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VadenAgent.png",
         "source": "ds"
     },
     {
@@ -386,6 +417,7 @@
         "abilityText": "You may exhaust this card to allow that player to draw 1 action card.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/vaylerianagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VaylerianAgent.png",
         "source": "ds"
     },
     {
@@ -398,6 +430,7 @@
         "abilityText": "You may exhaust this card to allow that player to spend the influence of 1 planet they control as resources.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/veldyragent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VeldyrAgent.png",
         "source": "ds"
     },
     {
@@ -410,6 +443,7 @@
         "abilityText": "You may exhaust this card to allow the active player to replace 1 of their infantry in the space area of the active system with 1 mech from their reinforcements.",
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/zelianagent.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/ZelianAgent.png",
         "source": "ds"
     },
     {
@@ -422,6 +456,7 @@
         "abilityText": "You may spend 6 resources to gain the corresponding unit's unit upgrade technology.",
         "unlockCondition": "Have 4 Axis Order cards of different unit types in 1 or more players' play areas.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/axiscommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/AxisCommander.png",
         "source": "ds"
     },
     {
@@ -434,6 +469,7 @@
         "abilityText": "Your commodity value is increased by 1.",
         "unlockCondition": "Have 3 Fragment tokens on your faction sheet.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/bentorcommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/BentorCommander.png",
         "source": "ds"
     },
     {
@@ -446,6 +482,7 @@
         "abilityText": "After you activate a system that contains 1 or more of your space docks, gain 1 commodity. \n\nYour ships may treat systems that contain 1 or more of your space docks as adjacent to each other.",
         "unlockCondition": "Have 1 space dock on the game board that is not in or adjacent to your home system.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/celdauricommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CeldauriCommander.png",
         "source": "ds"
     },
     {
@@ -458,6 +495,7 @@
         "abilityText": "After another player produces 1 or more hits against your units during ground combat, you may spend 1 commodity or 1 trade good to cancel 1 of those hits.",
         "unlockCondition": "Have 4 structures on non-home planets.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/cheirancommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CheiranCommander.png",
         "source": "ds"
     },
     {
@@ -470,6 +508,7 @@
         "abilityText": "You may discard 1 action card to place or move 1 mech onto that planet.",
         "unlockCondition": "Have 10 or more infantry on the board.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/cymiaecommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CymiaeCommander.png",
         "source": "ds"
     },
     {
@@ -482,6 +521,7 @@
         "abilityText": "This card satisfies a red technology prerequisite. At the start of a space combat in a system that contains 3 or more different types of your non-fighter ships, produce 1 hit against your opponent's ships.",
         "unlockCondition": "Research a ship unit upgrade technology.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/dihmohncommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/DihmohnCommander.png",
         "source": "ds"
     },
     {
@@ -494,6 +534,7 @@
         "abilityText": "You may instead draw 1 secret objective.",
         "unlockCondition": "Have 1 or more laws in play.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/edyncommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/EdynCommander.png",
         "source": "ds"
     },
     {
@@ -506,6 +547,7 @@
         "abilityText": "If you have 1 or more ships in the active system, you may produce 1 ship in that system.",
         "unlockCondition": "Each non-legendary planet on the game board is controlled.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/freesystemscommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/FreesystemsCommander.png",
         "source": "ds"
     },
     {
@@ -518,6 +560,7 @@
         "abilityText": "You may ready 1 planet you control. Explore that planet, if able.",
         "unlockCondition": "Have the outcome you voted for or predicted on an agenda resolved.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/florzencommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/FlorzenCommander.png",
         "source": "ds"
     },
     {
@@ -530,6 +573,7 @@
         "abilityText": "You may gain 1 trade good.",
         "unlockCondition": "Have 2 flagships on the game board.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gheminacommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GheminaCommander.png",
         "source": "ds",
         "shortName": "Jarls Vel & Jotrun"
     },
@@ -543,6 +587,7 @@
         "abilityText": "You may treat systems that contain no planets as adjacent to each other during this tactical action.",
         "unlockCondition": "Have units in 3 systems that do not contain planets.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/ghoticommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GhotiCommander.png",
         "source": "ds"
     },
     {
@@ -555,6 +600,7 @@
         "abilityText": "You may increase the total PRODUCTION value of those units by 1 for each space dock you control.",
         "unlockCondition": "Control non-fighter ships with a total combined cost value of at least 10 in 1 system.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gledgecommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GledgeCommander.png",
         "source": "ds"
     },
     {
@@ -567,6 +613,7 @@
         "abilityText": "This card satisfies a yellow technology prerequisite.When you cast at least 1 vote, cast 1 additional vote for every 2 technologies you own.",
         "unlockCondition": "Win a combat in a system that contains a legendary planet or a planet that has a technology specialty.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/augerscommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/AugersCommander.png",
         "source": "ds"
     },
     {
@@ -579,6 +626,7 @@
         "abilityText": "Each of your unit upgrade technologies may satisfy 1 prerequisite it shares with the technology you are researching",
         "unlockCondition": "Have 2 Glory tokens on the game board.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kjalengardcommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KjalengardCommander.png",
         "source": "ds"
     },
     {
@@ -591,6 +639,7 @@
         "abilityText": "This card satisfies a blue technology prerequisite. When you retreat, if the active system does not contain 1 of your command tokens, you do not place a command token in the system your ships retreated to.",
         "unlockCondition": "Have 4 relic fragments.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kollecccommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KolleccCommander.png",
         "source": "ds"
     },
     {
@@ -603,6 +652,7 @@
         "abilityText": "Apply +1 to each of your unit's ability rolls.",
         "unlockCondition": "During the action phase, ready 1 of your technologies.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kolumecommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KolumeCommander.png",
         "source": "ds"
     },
     {
@@ -615,6 +665,7 @@
         "abilityText": "You may cancel 1 hit produced against your units.",
         "unlockCondition": "Destroy the last of a player's units in a system.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kortalicommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KortaliCommander.png",
         "source": "ds"
     },
     {
@@ -627,6 +678,7 @@
         "abilityText": "When you cast votes: You may remove up to 4 of your infantry from the game board to cast 1 additional vote for each unit removed.",
         "unlockCondition": "Have 6 infantry and 6 fighters on the game board.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kyrocommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KyroCommander.png",
         "source": "ds"
     },
     {
@@ -639,6 +691,7 @@
         "abilityText": "You may place 1 infantry from your reinforcements on that planet.",
         "unlockCondition": "7 relic fragments have been purged.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/lanefircommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/LanefirCommander.png",
         "source": "ds"
     },
     {
@@ -651,6 +704,7 @@
         "abilityText": "You may choose 1 of your units in that combat, that unit rolls 1 additional combat die.",
         "unlockCondition": "Have 3 trap attachments on the game board.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/lizhocommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/LiZhoCommander.png",
         "source": "ds"
     },
     {
@@ -664,6 +718,7 @@
         "notes": "This occurs even if you control all planets in the system.",
         "unlockCondition": "Win a ground combat on a planet you do not control.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/khraskcommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KhraskCommander.png",
         "source": "ds"
     },
     {
@@ -677,6 +732,7 @@
         "abilityText": "For each infantry you transport, you may replace that unit with 1 fighter.\n\nYou may use the SPACE CANNON of 1 of your units against ships that are adjacent to that unit's system.",
         "unlockCondition": "Own 2 unit upgrade technologies.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mirvedacommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MirvedaCommander.png",
         "source": "ds"
     },
     {
@@ -689,6 +745,7 @@
         "abilityText": "Choose 1 of your non-fighter ships in the active system to gain SUSTAIN DAMAGE until the end of combat.",
         "unlockCondition": "Have ships in 3 systems not adjacent to or including your home system",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mortheuscommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MortheusCommander.png",
         "source": "ds"
     },
     {
@@ -701,6 +758,7 @@
         "abilityText": "You may spend 1 commodity or 1 trade good to cancel 1 of those hits.",
         "unlockCondition": "Have 4 commodities on your faction sheet.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mykomentoricommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MykoMentoriCommander.png",
         "source": "ds"
     },
     {
@@ -714,6 +772,7 @@
         "unlockCondition": "Have units in 2 different non-home anomalies.",
         "notes": "\"Different\" means different types of anomaly, e.g. cannot be unlocked via two asteroid fields.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/nivyncommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/NivynCommander.png",
         "source": "ds"
     },
     {
@@ -726,6 +785,7 @@
         "abilityText": "If you announced a retreat, cancel up to 2 hits. During combat, you may treat the active system as adjacent to each system adjacent to your home system.",
         "unlockCondition": "Another player moves 1 of your ships.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/nokarcommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/NokarCommander.png",
         "source": "ds"
     },
     {
@@ -738,6 +798,7 @@
         "abilityText": "You may exhaust 1 non-home planet you control other than Mecatol Rex to gain a number of trade goods equal to that planet's resource or influence value.",
         "unlockCondition": "Control 1 cultural planet, 1 hazardous planet, and 1 industrial planet.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/olradincommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/OlradinCommander.png",
         "source": "ds"
     },
     {
@@ -750,6 +811,7 @@
         "abilityText": "You may use the technology specialty of 1 planet you control to ignore any 1 prerequisite on the technology card you are researching.",
         "unlockCondition": "Have a technology with 2 or more prerequisites.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/zealotscommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/ZealotsCommander.png",
         "source": "ds"
     },
     {
@@ -762,6 +824,7 @@
         "abilityText": "You may resolve the primary ability instead.",
         "unlockCondition": "Have units with a combined PRODUCTION value of at least 7 in a single system.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/rohdhnacommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/RohDhnaCommander.png",
         "source": "ds"
     },
     {
@@ -774,6 +837,7 @@
         "abilityText": "You may produce and assign 1 hit to a non-fighter ship you control in a system to apply +1 to the move value of 1 of your ships in that system until the end of this tactical action.",
         "unlockCondition": "Have 6 of your destroyers on the game board.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/tneliscommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/TnelisCommander.png",
         "source": "ds"
     },
     {
@@ -786,6 +850,7 @@
         "abilityText": "Gain 1 trade good for each secret objective you have scored and 1 commodity for each public objective you have scored.",
         "unlockCondition": "Have 1 or more different players' control tokens on your faction sheet for every 2 players in this game.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/vadencommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VadenCommander.png",
         "source": "ds"
     },
     {
@@ -798,6 +863,7 @@
         "abilityText": "Choose 1 ship you control with a capacity value, apply +2 to that value during this tactical action.",
         "unlockCondition": "Control 3 planets that each have the same trait.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/vayleriancommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VaylerianCommander.png",
         "source": "ds"
     },
     {
@@ -810,6 +876,7 @@
         "abilityText": "You may ignore 1 prerequisite on that technology.",
         "unlockCondition": "2 other players control 1 or more planets that have Branch Office attachments.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/veldyrcommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VeldyrCommander.png",
         "source": "ds"
     },
     {
@@ -822,6 +889,7 @@
         "abilityText": "Each of your Dreadnoughts and War Suns without ANTI-FIGHTER BARRAGE gains ANTI-FIGHTER BARRAGE 5.",
         "unlockCondition": "Have 1 or more ships in 2 systems that contain an asteroid field.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/zeliancommander.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/ZelianCommander.png",
         "source": "ds"
     },
     {
@@ -835,6 +903,7 @@
         "abilityText": "Purge this card and give 1 or more Axis Order cards in your play area to 1 or more other players:for each Axis Order card you give to another player, you may force that player to give you 1 promissory note from their hand.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/axishero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/AxisHero.png",
         "source": "ds"
     },
     {
@@ -848,6 +917,7 @@
         "abilityText": "Purge this card to explore each planet you control in any order.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/bentorhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/BentorHero.png",
         "source": "ds"
     },
     {
@@ -861,6 +931,7 @@
         "abilityText": "You may place 1 space dock on a planet you control in the active system, convert each of your commodities to a trade good, and use the PRODUCTION ability of each of your units in the active system. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/celdaurihero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CeldauriHero.png",
         "source": "ds"
     },
     {
@@ -874,6 +945,7 @@
         "abilityText": "Gather units from your reinforcements up to equal to your starting units. Place these units, in any combination, in the space area of any systems that contain 1 of your structures and no other players' ships, or on planets you control. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/cheiranhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CheiranHero.png",
         "source": "ds"
     },
     {
@@ -887,6 +959,7 @@
         "abilityText": "Draw and reveal a number of action cards from the action card deck equal to 1 more than the number of players in the game, give 1 to each other player in the game and keep the rest. Each other player must discard 1 action card. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/cymiaehero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/CymiaeHero.png",
         "source": "ds"
     },
     {
@@ -900,6 +973,7 @@
         "abilityText": "You may purge this card. If you do, all ships in the active system become damaged. During this round of space combat your ships cannot be destroyed.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/dihmohnhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/DihmohnHero.png",
         "source": "ds"
     },
     {
@@ -913,6 +987,7 @@
         "abilityText": "For each Sigil on the game board, draw 1 Agenda. Reveal and resolve each agenda in any order as if you had cast 1 vote for an outcome of your choice. Other players cannot resolve abilities during this action. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/edynhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/EdynHero.png",
         "source": "ds"
     },
     {
@@ -926,6 +1001,7 @@
         "abilityText": "Ready a non-home planet other than Mecatol Rex that you control, remove all units on that planet and attach this card to it. Units cannot be committed to, produced on, or placed on this planet.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/freesystemshero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/FreesystemsHero.png",
         "source": "ds"
     },
     {
@@ -939,6 +1015,7 @@
         "abilityText": "Place 2 fighters from your reinforcements in each system that contains 1 or more planets you control and no other player's ships. Then, you may remove 1 attachment from any planet in a non-home system that contains 1 or more of your ships and attach it to 1 planet in your home system. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/florzenhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/FlorzenHero.png",
         "source": "ds"
     },
     {
@@ -952,6 +1029,7 @@
         "abilityText": "Purge this card to destroy all units on a non-home planet other than Mecatol Rex that is adjacent to a system that contains 1 of your flagships.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gheminaherolady.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GheminaHeroLady.png",
         "source": "ds"
     },
     {
@@ -965,6 +1043,7 @@
         "abilityText": "Purge this card to choose 1 non-home planet other than Mecatol Rex that does not contain another player's units and is adjacent to a system that contains 1 of your flagships. Gain control of that planet. Then, ready that planet.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gheminaherolord.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GheminaHeroLord.png",
         "source": "ds"
     },
     {
@@ -978,6 +1057,7 @@
         "abilityText": "For each system that contains 1 or more of your ships, you may replace 1 of your non-fighter ships in that system with a ship from your reinforcements that has a cost value of up to 2 greater than the cost value of that ship. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/ghotihero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GhotiHero.png",
         "source": "ds"
     },
     {
@@ -991,6 +1071,7 @@
         "abilityText": "Reveal cards from any non-frontier exploration decks until you reveal up to 3 attachments, if able. Attach those cards to any planets you control of the corresponding planet type, and discard the rest. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/gledgehero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/GledgeHero.png",
         "source": "ds"
     },
     {
@@ -1004,6 +1085,7 @@
         "abilityText": "Draw 3 objective cards from 1 of the public objective decks. Choose up to 1 of those cards to replace an objective card on a player's faction sheet, and return the others to the bottom of their corresponding decks. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/augershero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/AugersHero.png",
         "source": "ds"
     },
     {
@@ -1017,6 +1099,7 @@
         "abilityText": "For each system that contains a Glory token, remove up to 1 command token in or adjacent to that system from the game board and gain 1 command token, if able. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kjalengardhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KjalengardHero.png",
         "source": "ds",
         "shrinkName": true
     },
@@ -1031,6 +1114,7 @@
         "abilityText": "Draw a number of relic cards up to an amount equal to the number of players in the game, choose 1 to gain, and return the rest to the relic deck. Then, shuffle that deck and purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kollecchero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KolleccHero.png",
         "source": "ds"
     },
     {
@@ -1044,6 +1128,7 @@
         "abilityText": "Place this card near the game board. During this game round, at the end of a component action you perform, you may use 1 of your unit's SPACE CANNON against ships in or adjacent to that unit's system, without rolling additional dice. At the end of this game round, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kolumehero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KolumeHero.png",
         "source": "ds"
     },
     {
@@ -1057,6 +1142,7 @@
         "abilityText": "You may purge this card to choose and take up to 1 of your opponent's relics. Then, for each planet you control that is a legendary planet or has a technology specialty, gain 1 command token.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kortalihero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KortaliHero.png",
         "source": "ds"
     },
     {
@@ -1070,6 +1156,7 @@
         "abilityText": "You may attach this card to 1 of your strategy cards. Its initiative value is 9. Non-Kyro Players may only resolve 1 clause of this strategy card's primary ability. The Kyro player gains any trade goods placed on this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/kyrohero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KyroHero.png",
         "source": "ds"
     },
     {
@@ -1083,6 +1170,7 @@
         "abilityText": "Draw and reveal up to 3 relics. For each relic that started this action in a player's play area, gain 1 command token. Then, you may swap that relic for 1 of the revealed relics or relics in a player's play area. Then, shuffle the remaining relics into the relic deck and purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/lanefirhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/LanefirHero.png",
         "source": "ds"
     },
     {
@@ -1096,6 +1184,7 @@
         "abilityText": "You may attach, or remove and attach, each Trap card to a planet on the game board. Place a total of up to 12 fighters in any number of systems that contain 1 or more planets with Trap attachments and no other player's ships. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/lizhohero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/LiZhoHero.png",
         "source": "ds"
     },
     {
@@ -1109,6 +1198,7 @@
         "abilityText": "Purge this card to choose up to 4 planets. Exhaust or ready each of those planets.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/khraskhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/KhraskHero.png",
         "source": "ds"
     },
     {
@@ -1122,6 +1212,7 @@
         "abilityText": "Place up to 3 PDS units from your reinforcements on planets you control and choose 1 system. Your PDS units may use their SPACE CANNON on ships in that system, and BOMBARDMENT against units on 1 planet in that system. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mirvedahero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MirvedaHero.png",
         "source": "ds"
     },
     {
@@ -1135,6 +1226,7 @@
         "abilityText": "Purge this card to choose 1 ship you control in each system. For each of those units, you may place 1 unit of that type from your reinforcements in the space area of that unit's system, if able.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mortheushero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MortheusHero.png",
         "source": "ds"
     },
     {
@@ -1148,6 +1240,7 @@
         "abilityText": "Instead, attach it to this card. You may resolve this card as if it instead had the text of any single hero attached to this card. When this card is purged, purge each of its attachments as well.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/mykomentorihero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/MykoMentoriHero.png",
         "source": "ds"
     },
     {
@@ -1161,6 +1254,7 @@
         "abilityText": "Each unit on the game board with SUSTAIN DAMAGE, other than your mechs, becomes damaged, if able. Place this card near the game board. You may treat each unit you control as adjacent to the system that contains the Wound token until the end of this game round. At the end of this game round, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/nivynhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/NivynHero.png",
         "source": "ds"
     },
     {
@@ -1174,6 +1268,7 @@
         "abilityText": "Place this card near the game board, until the end of this game round, each of your planets gains the PRODUCTION 3 ability as if it were a unit. At the end of this game round, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/nokarhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/NokarHero.png",
         "source": "ds"
     },
     {
@@ -1187,6 +1282,7 @@
         "abilityText": "Place 1 infantry from your reinforcements on each planet you control. You may choose and flip 1 policy card. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/olradinhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/OlradinHero.png",
         "source": "ds"
     },
     {
@@ -1200,6 +1296,7 @@
         "abilityText": "Place this card and up to 3 non-faction technologies near the game board, you gain those technologies. At the start of the next strategy phase, purge all but 1 of those technologies and this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/zealotshero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/ZealotsHero.png",
         "source": "ds"
     },
     {
@@ -1213,6 +1310,7 @@
         "abilityText": "You may purge this card to produce ships using the PRODUCTION abilities of any units in the active system as if they were your own, regardless of whether that system contains another player's ships.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/rohdhnahero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/RohDhnaHero.png",
         "source": "ds"
     },
     {
@@ -1226,6 +1324,7 @@
         "abilityText": "You may attach, or remove and attach, this card to that secret objective. You treat the attached secret objective as if it were a public objective. After you score the attached objective, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/tnelishero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/TnelisHero.png",
         "source": "ds"
     },
     {
@@ -1239,6 +1338,7 @@
         "abilityText": "For each control token that belongs to another player on your faction sheet, you may return that token. If you do, that player must give you 1 of their trade goods, 2 of their commodities, or 1 promissory note from their hand, if able. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/vadenhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VadenHero.png",
         "source": "ds"
     },
     {
@@ -1253,6 +1353,7 @@
         "abilityText": "Remove 1 of your command tokens from the board and gain 1 command token. Until the end of this tactical action, apply +1 to the move value of each of your ships and the result of each of your ships' combat rolls. At the end of this turn, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/vaylerianhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VaylerianHero.png",
         "source": "ds"
     },
     {
@@ -1266,6 +1367,7 @@
         "abilityText": "For each planet that has a Branch Office attachment, you may gain 1 unit upgrade technology of the same unit type as 1 owned by the player that controls that planet. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/veldyrhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/VeldyrHero.png",
         "source": "ds"
     },
     {
@@ -1281,6 +1383,7 @@
         "abilityText": "You may gain trade goods equal to the total combined resource values of planets in that system. If you do, destroy all units on planets in that system and replace that system tile with the Zelian asteroid tile. Then, purge this card and each planet card that corresponds to the replaced system tile.",
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/ds/zelianhero.webp?raw=true",
+        "portraitPath": "/emojis/leaders/ds/ZelianHero.png",
         "source": "ds"
     }
 ]

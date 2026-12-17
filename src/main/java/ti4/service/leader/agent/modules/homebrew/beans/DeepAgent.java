@@ -48,11 +48,13 @@ public final class DeepAgent extends TargetedAgent {
     @Override
     public AgentOutcome resolve(AgentUse<Player> use) {
         Player target = use.payload();
-        return AgentOutcome.of(Message.addressedTo(
-                        target,
-                        ", you may explore a frontier token in or adjacent to a system containing one of your ships with "
-                                + use.agentNameFor(target) + ".",
-                        exploreButtons(use.game(), use.user(), target, 0)))
+        return AgentOutcome.of(Message.plain(
+                                target,
+                                target.getRepresentationUnfogged()
+                                        + ", you may explore a frontier token in or adjacent to a system containing one of your ships with "
+                                        + use.agentNameFor(target) + ".",
+                                exploreButtons(use.game(), use.user(), target, 0))
+                        .inCorrectChannel())
                 .deletingPressedMessage();
     }
 
@@ -91,7 +93,7 @@ public final class DeepAgent extends TargetedAgent {
         AddTokenCommand.addToken(event, homeSystem, Constants.FRONTIER, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed a frontier token in their home system with Nhal.");
+                player.getRepresentationUnfogged() + " placed a frontier token in their home system with Nhal.");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -148,7 +150,7 @@ public final class DeepAgent extends TargetedAgent {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", you may place a frontier token in your home system with Nhal.",
+                player.getRepresentationUnfogged() + ", you may place a frontier token in your home system with Nhal.",
                 List.of(
                         Buttons.green(player.factionButtonChecker() + PLACE_HOME_FRONTIER, "Place Frontier Token"),
                         Buttons.DECLINE_DELETE_BUTTONS));

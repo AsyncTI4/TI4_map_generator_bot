@@ -54,5 +54,14 @@
         "complexity": 2,
         "flavorText": "The Vuil'Raith assault was just the beginning...",
         "source": "expanded_fracture"
+    },
+    {
+        "alias": "age_of_articial_gods",
+        "name": "Age of Artificial Gods",
+        "text": "During setup, replace Thunder's Edge with Minerva, Terminus, and Apollo, expedition side up. The first expedition you complete on any of them unlocks your breakthrough.\n\nWhen you complete a planet's third expedition, you may place that planet in a non-home, non-Fracture system with 1 or fewer planets, other than the Mecatol Rex system.\n\nIf you do, you may choose 1 player who completed the most expeditions on that planet. That player may place up to 1 infantry from their reinforcements on that planet for each expedition they completed there.\n\nWhen you place the last of these planets, put the Fracture into play if it is not already in play."
+,
+        "complexity": 1,
+        "flavorText": "The Master smiled upon his creations one last time. He had built engines to shatter fleets and rekindle dying suns. To guide those he left behind, he gave three worlds the best of himself..",
+        "source": "theodisi"
     }
 ]

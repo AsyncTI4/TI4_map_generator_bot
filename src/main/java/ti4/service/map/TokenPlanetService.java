@@ -41,6 +41,9 @@ public final class TokenPlanetService {
         gyraxis,
         loststation,
         illustrion,
+        apollo,
+        minerva,
+        terminus,
     }
 
     public static String adsf() {
