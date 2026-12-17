@@ -21,8 +21,8 @@ public final class ZephyrionAgent extends UntargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         zephyrion,
-                        ", you may use the buttons to select the ship you want to kill.",
-                        ZephyrionLeaderHandler.agentTargetButtons(use.game(), zephyrion)),
+                        ", choose the ship type whose owner may destroy 1 of those ships or take another bounty token.",
+                        ZephyrionLeaderHandler.bountyOfferButtons(use.game(), zephyrion)),
                 Message.addressedTo(zephyrion, " has no bountied ships to target."));
     }
 }

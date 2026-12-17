@@ -309,6 +309,14 @@ public class ComponentActionHelper {
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
+                        led = "zephyrionagentlegacy";
+                        if (p1.hasExternalAccessToLeader(led)) {
+                            Button lButton = Buttons.gray(
+                                    factionChecker + prefix + "leader_" + led,
+                                    copyAgentLabel(game, leaderName, "Zephyrion"),
+                                    factionEmoji);
+                            compButtons.add(lButton);
+                        }
                         led = "ralnelagent";
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(

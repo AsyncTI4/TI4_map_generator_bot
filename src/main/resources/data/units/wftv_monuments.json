@@ -47,7 +47,7 @@
         ],
         "isStructure": true,
         "isMonument": true,
-        "ability": "When you retreat, you may exhaust this card to treat this system as adjacent to the active system, or ready this card."
+        "ability": "During space combat, you may exhaust this card to treat the active system as adjacent to this system until the end of that combat. When you retreat without doing so, ready this card."
     },
     {
         "id": "arvaxi_monument",

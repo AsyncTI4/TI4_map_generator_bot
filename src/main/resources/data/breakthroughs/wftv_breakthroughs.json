@@ -74,15 +74,27 @@
     },
     {
         "alias": "zephyrionbt",
-        "name": "Subdue Chancellor",
-        "shortName": "Subdue \nChancellor",
+        "name": "Taken Alive",
+        "shortName": "Taken\nAlive",
+        "faction": "zephyrion",
+        "synergy": [
+            "BIOTIC",
+            "WARFARE"
+        ],
+        "text": "During your tactical action, after the last of another player’s ships are destroyed or removed in a system that is in or adjacent to that player’s home system, draw 2 unused agents. Attach 1 of them to this card and return the other. Treat agents attached to this card as if you owned them.",
+        "source": "wftv"
+    },
+    {
+        "alias": "zephyrionbt_legacy",
+        "name": "Subdue Chancellor Ψ",
+        "shortName": "Subdue \nChancellor Ψ",
         "faction": "zephyrion",
         "synergy": [
             "BIOTIC",
             "WARFARE"
         ],
         "text": "During your tactical action, after the last of another player’s ships are destroyed or removed in a system that is in or adjacent to that player’s home system, draw an unused agent. Attach it to this card, or purge it and exhaust 1 of that player’s agents. Treat agents attached to this card as if you owned them.",
-        "source": "wftv"
+        "source": "deprecated"
     },
     {
         "alias": "vyserixbt",
