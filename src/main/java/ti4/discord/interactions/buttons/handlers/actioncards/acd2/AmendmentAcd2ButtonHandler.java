@@ -10,10 +10,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
-import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
 import ti4.service.objectives.CustomObjective;
@@ -24,30 +23,16 @@ class AmendmentAcd2ButtonHandler {
 
     @ButtonHandler("resolveAmendmentStep1")
     public static void resolveAmendmentStep1(Player player, Game game, ButtonInteractionEvent event) {
-        int acIndex = -1;
-        for (Map.Entry<String, Integer> ac : player.getActionCards().entrySet()) {
-            if ("amendment".equals(ac.getKey())) {
-                acIndex = ac.getValue();
-                break;
-            }
-        }
-        if (acIndex == -1) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " does not have _Amendment_ in hand.");
+        String error = ActionCardHelper.playAC(event, game, player, "amendment", game.getMainGameChannel());
+        if (error != null) {
+            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), error);
             return;
         }
+        ButtonHelper.deleteMessage(event);
+    }
 
-        game.discardActionCard(player.getUserID(), acIndex);
-        ActionCardModel actionCard = Mapper.getActionCard("amendment");
-        String actionCardPlayMessage = game.isFowMode()
-                ? "Someone played the action card _Amendment_."
-                : player.getRepresentation() + " played the action card _Amendment_.";
-        MessageHelper.sendMessageToChannelWithEmbed(
-                game.getMainGameChannel(),
-                actionCardPlayMessage,
-                actionCard.getRepresentationEmbed(false, true, game, Lang.of(game)));
-
+    @ButtonHandler("amendmentPickObjective")
+    public static void amendmentPickObjective(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> po : game.getRevealedPublicObjectives().entrySet()) {
             String poID = po.getKey();
@@ -65,13 +50,13 @@ class AmendmentAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " has no scored public objectives to purge for _Amendment_.");
+                    event.getMessageChannel(),
+                    player.getRepresentationNoPing() + " has no scored public objectives to purge for _Amendment_.");
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose a public objective you have scored to purge.",
+                event.getMessageChannel(),
+                player.getRepresentationNoPing() + ", choose a public objective you have scored to purge.",
                 buttons);
     }
 
@@ -108,8 +93,8 @@ class AmendmentAcd2ButtonHandler {
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose which stage public objective to draw and reveal.",
+                event.getMessageChannel(),
+                player.getRepresentationNoPing() + ", choose which stage public objective to draw and reveal.",
                 stageButtons);
     }
 
