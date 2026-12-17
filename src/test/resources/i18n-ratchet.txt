@@ -132,6 +132,9 @@ ti4.service.leader.agent.modules.CabalAgent 1
 ti4.service.leader.agent.modules.DeepwroughtAgent 0
 ti4.service.leader.agent.modules.KeleresAgent 0
 ti4.service.leader.agent.modules.NaaluTeAgent 0
+ti4.discord.interactions.buttons.handlers.faction.FactionMiscButtonHandler 2
+ti4.helpers.thundersedge.BreakthroughCommandHelper 1
+ti4.helpers.ButtonHelperStats 3
 ti4.discord.interactions.buttons.handlers.options.PingIntervalButtonHandler 3
 ti4.helpers.async.RoundSummaryHelper 0
 ti4.helpers.thundersedge.TeHelperGeneral 0
