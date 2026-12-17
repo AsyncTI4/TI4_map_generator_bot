@@ -70,16 +70,18 @@ public class ListTechService {
         String checker = player.factionButtonChecker();
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getPrivateChannel(),
-                player.getRepresentationUnfogged()
-                        + ", with **Propagation** you may gain 3 command tokens instead of researching a technology."
-                        + " Choose one.",
+                Msg.of("common.propagation.choose")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player),
                 List.of(
                         Buttons.green(
                                 checker + "propagationResearch_" + (first ? "first" : "again"),
-                                "Research a Technology"),
+                                Msg.of("common.propagation.research.button"),
+                                Lang.of(player)),
                         Buttons.gray(
                                 checker + "propagationGainCC",
-                                "Gain 3 Command Tokens instead (Propagation)",
+                                Msg.of("common.propagation.gainTokens.button"),
+                                Lang.of(player),
                                 FactionEmojis.Nekro)));
     }
 

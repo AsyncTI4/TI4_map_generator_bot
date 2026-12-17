@@ -159,7 +159,10 @@ public class SecretObjectiveHelper {
                     && !game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "## " + game.getPing() + ", a player has scored an Action Phase secret objective.");
+                        Msg.of("common.secretObjective.scoredNotice")
+                                .with("ping", game.getPing())
+                                .with("phase", "action")
+                                .build(game));
             }
             if (Mapper.getSecretObjective(entry.getKey()) != null
                     && Mapper.getSecretObjective(entry.getKey())
@@ -169,7 +172,10 @@ public class SecretObjectiveHelper {
                     && !game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "## " + game.getPing() + ", a player has scored an Agenda Phase secret objective.");
+                        Msg.of("common.secretObjective.scoredNotice")
+                                .with("ping", game.getPing())
+                                .with("phase", "agenda")
+                                .build(game));
             }
             if ("dhw".equalsIgnoreCase(entry.getKey())) { // destroy heretical works
                 if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2

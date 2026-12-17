@@ -2501,8 +2501,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                     if (p.getSecretsUnscored().containsKey("dp")) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                p.getRepresentationUnfogged()
-                                        + ", a reminder that you have _Dictate Policy_, and a 3rd law just got put into play.");
+                                Msg.of("common.game.dictatePolicyReminder")
+                                        .with("player", p.getRepresentationUnfogged())
+                                        .build(p));
                     }
                 }
             }

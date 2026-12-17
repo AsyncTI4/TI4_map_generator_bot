@@ -172,9 +172,9 @@ public class StatusCleanupService {
                             "undoPassOnAllWhensNAfters", Msg.of("common.game.undoPass.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            player.getRepresentation()
-                                    + ", at the start of the game you indicated a willingness to auto-pass on \"when\"s and \"after\"s if you had none, and so you have been auto-passed."
-                                    + " You can undo this during the agenda if necessary, or with this button.",
+                            Msg.of("common.statusCleanup.autoPassed")
+                                    .with("player", player.getRepresentation())
+                                    .build(player),
                             buttons);
                     game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");
                 } else {
@@ -212,7 +212,10 @@ public class StatusCleanupService {
         TextChannel tableTalkChannel = game.getTableTalkChannel();
         if (!game.isFowMode() && tableTalkChannel != null && !game.isOmegaPhaseMode()) {
             MessageHelper.sendMessageToChannel(
-                    tableTalkChannel, "## End of Round #" + game.getRound() + " Scoring Info");
+                    tableTalkChannel,
+                    Msg.of("common.statusCleanup.scoringInfo")
+                            .with("round", game.getRound())
+                            .build(game));
             ListPlayerInfoService.displayerScoringProgression(game, true, tableTalkChannel, "both");
         }
         game.clearAllEmptyStoredValues();
@@ -264,8 +267,10 @@ public class StatusCleanupService {
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            "_" + pnModel.getName() + "_ has been returned to " + pnOwner.getRepresentationNoPing()
-                                    + ".");
+                            Msg.of("common.statusCleanup.promissoryReturned")
+                                    .with("note", pnModel.localizedName(Lang.of(game)))
+                                    .with("owner", pnOwner.getRepresentationNoPing())
+                                    .build(game));
                 }
                 if ("shareknowledge".equalsIgnoreCase(pn)) {
                     String shareKnowledgeConst = "ShareKnowledge_" + player.getFaction();

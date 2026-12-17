@@ -21,9 +21,10 @@ import ti4.helpers.CombatTempModHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.NamedCombatModifierModel;
@@ -190,19 +191,9 @@ public class BastionTechService {
             if (message.endsWith(";\n")) {
                 message = message.substring(0, message.length() - 2);
             }
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    message + "\nThe above result was rolled against " + p2.getRepresentationNoPing() + ".\n\n");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), rolledAgainst(game, message, p2));
             if (h > 0) {
-                String msg = p2.getRepresentationUnfogged() + ", you may auto-assign "
-                        + StringHelper.pluralize(h, "hit") + ".";
-                List<Button> buttons = new ArrayList<>();
-                String factionChecker = "FFCC_" + p2.getFaction() + "_";
-                buttons.add(Buttons.green(
-                        factionChecker + AutoAssignGroundHitsButtonIds.format(planetN, h),
-                        "Auto-Assign Hit" + (h == 1 ? "" : "s")));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
+                offerAutoAssign(event, game, p2, planetN, h);
             }
             message = CombatMessageHelper.displayCombatSummary(p1, tile, planet, CombatRollType.bombardment);
             roll = CombatRollService.rollForUnitsResult(
@@ -213,30 +204,46 @@ public class BastionTechService {
                 message = message.substring(0, message.length() - 2);
             }
             if (p1.hasTech("tf-proxima") && h > 0) {
-                message += "\n_Proxima Targeting VI_ canceled 1 hit automatically.";
+                message += Msg.of("combat.rollNote.proxima").with("count", 1).build(game);
                 h--;
             } else {
                 if (planet.getGalvanizedUnitCount(p1.getColorID()) > 0 && h > 0) {
                     int oldH = h;
                     h = Math.max(0, h - planet.getGalvanizedUnitCount(p1.getColorID()));
-                    message += "\n_Proxima Targeting VI_ canceled " + StringHelper.pluralize(oldH - h, "hit")
-                            + " automatically.";
+                    message += Msg.of("combat.rollNote.proxima")
+                            .with("count", oldH - h)
+                            .build(game);
                 }
             }
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    message + "\nThe above result was rolled against " + p1.getRepresentationNoPing() + ".\n\n");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), rolledAgainst(game, message, p1));
             if (h > 0) {
-                String msg = p1.getRepresentationUnfogged() + ", you may autoassign " + StringHelper.pluralize(h, "hit")
-                        + ".";
-                List<Button> buttons = new ArrayList<>();
-                String factionChecker = "FFCC_" + p1.getFaction() + "_";
-                buttons.add(Buttons.green(
-                        factionChecker + AutoAssignGroundHitsButtonIds.format(planetN, h),
-                        "Auto-Assign Hit" + (h == 1 ? "" : "s")));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
+                offerAutoAssign(event, game, p1, planetN, h);
             }
         });
+    }
+
+    private static String rolledAgainst(Game game, String message, Player opponent) {
+        return message + "\n"
+                + Msg.of("common.faction.mechReroll.rolledAgainst")
+                        .with("opponent", opponent.getRepresentationNoPing())
+                        .build(game)
+                + "\n\n";
+    }
+
+    private static void offerAutoAssign(
+            ButtonInteractionEvent event, Game game, Player target, String planetN, int hits) {
+        SupportedLanguage lang = Lang.of(game);
+        String msg = Msg.of("common.bastion.mayAutoAssign")
+                .with("player", target.getRepresentationUnfogged())
+                .with("count", hits)
+                .build(lang);
+        List<Button> buttons = new ArrayList<>();
+        String factionChecker = "FFCC_" + target.getFaction() + "_";
+        buttons.add(Buttons.green(
+                factionChecker + AutoAssignGroundHitsButtonIds.format(planetN, hits),
+                Msg.of("common.bastion.autoAssign.button").with("count", hits),
+                lang));
+        buttons.add(Buttons.declineDeleteButtons(lang));
+        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }
 }
