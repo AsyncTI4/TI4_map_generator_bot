@@ -89,6 +89,10 @@ ti4.helpers.thundersedge.TeHelperTechs 2
 ti4.helpers.thundersedge.TeHelperAbilities 4
 # ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler: the agent capture, hero blockade, over-limit notices and remove-unit buttons moved to common.cabal.*. TODO: the amended-capacity summary built with StringBuilder appends is still English.
 ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler 0
+# ti4.discord.interactions.buttons.handlers.strategycard.PickStrategyCardButtonHandler: Public Disgrace, Deflection and Checks and Balances pick texts moved to scs.pick.*.
+ti4.discord.interactions.buttons.handlers.strategycard.PickStrategyCardButtonHandler 0
+# ti4.service.breakthrough.VisionariaSelectService: the Visionaria Select prompts, buttons and notices moved to common.visionariaSelect.*. TODO: the two reaction fragments passed to ReactionService ("declined to use", "is using") are still English.
+ti4.service.breakthrough.VisionariaSelectService 0
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
