@@ -48,7 +48,7 @@ public class PlayerTitleHelper {
             buttons.add(Buttons.blue("bestowTitleStep1_Shard Fumbler", titleLabel(game, "Shard Fumbler")));
             buttons.add(Buttons.blue("bestowTitleStep1_Rules Master", titleLabel(game, "Rules Master")));
             buttons.add(Buttons.blue("bestowTitleStep1_Loose Cannon", titleLabel(game, "Loose Cannon")));
-            buttons.add(Buttons.gray("bestowTitleStep1_Observer", "Observer"));
+            buttons.add(Buttons.gray("bestowTitleStep1_Observer", titleLabel(game, "Observer")));
 
             buttons.add(Buttons.red("bestowTitleStep1_A Sneaky One", titleLabel(game, "A Sneaky One")));
             buttons.add(Buttons.red("bestowTitleStep1_You Made Me Mad", titleLabel(game, "You Made Me Mad")));
@@ -152,6 +152,7 @@ public class PlayerTitleHelper {
             case "A Warlord" -> Msg.of("common.playerTitle.warlord.button");
             case "Word Breaker" -> Msg.of("common.playerTitle.wordBreaker.button");
             case "One To Be Feared" -> Msg.of("common.playerTitle.oneBeFeared.button");
+            case "Observer" -> Msg.of("common.playerTitle.observer.button");
             default -> null;
         };
         return label == null ? title : label.build(game);
