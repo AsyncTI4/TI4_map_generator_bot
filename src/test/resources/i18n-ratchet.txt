@@ -63,6 +63,8 @@ ti4.service.VeiledHeartService 3
 ti4.service.franken.AuctionFrankenDraftService 0
 # ti4.helpers.RiftUnitsHelper: the official gravity rift rolls, buttons and prompts (Circlet of the Void, Crucible, the Wormhole Nexus unflip) moved to common.riftUnits.*; left are the Weird Wormholes rolls and buttons (a galactic event) and the homebrew Celestial Guides, Thrones commander, Bifrost Bridge, Plane Shift and Reality-Field Impactor notes.
 ti4.helpers.RiftUnitsHelper 12
+# ti4.service.game.StartPhaseService: the phase start texts were already on status.* keys; the Priority Track header and the Scepter of Dominion play button moved too. Left are homebrew (Machinations, Pulsar, Allure of Darkness, Saint Binal, Tight Scheduling, Serel Venn, Contractual Obligations, the Imperial Vault monument).
+ti4.service.game.StartPhaseService 14
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
