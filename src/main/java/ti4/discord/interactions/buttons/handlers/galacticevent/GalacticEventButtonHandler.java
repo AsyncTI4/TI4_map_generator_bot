@@ -53,6 +53,10 @@ class GalacticEventButtonHandler {
             game.setAgeOfCommerceMode(enable);
             message = Msg.of("setup.events.ageOfCommerce.result");
         }
+        if ("artificialGods".equalsIgnoreCase(mode)) {
+            game.setArtificialGodsMode(enable);
+            message = Msg.of("setup.events.artificialGods.result");
+        }
         if ("totalWar".equalsIgnoreCase(mode)) {
             game.setTotalWarMode(enable);
             message = Msg.of("setup.events.totalWar.result");

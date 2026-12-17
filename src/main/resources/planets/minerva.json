@@ -1,0 +1,33 @@
+{
+    "id": "minerva",
+    "name": "Minerva",
+    "shortName": "mnrva",
+    "shrinkNamePNAttach": true,
+    "aliases": [
+        "minerva",
+        "minvera",
+        "minivera",
+        "mnerva"
+    ],
+    "resources": 1,
+    "influence": 3,
+    "planetTypes": [
+        "CULTURAL"
+    ],
+    "legendaryAbilityName": "Null Directive",
+    "legendaryAbilityText": "After you perform a strategic action, you may exhaust this card to perform the secondary ability of a different strategy card that is unexhausted or unchosen.",
+    "legendaryAbilityFlavourText": "ERR_NULL_REFERENCE \"order.issuer=null //execution halted\"",
+    "planetLayout": {
+        "unitHolderName": "minerva",
+        "resourcesLocation": "BottomLeft",
+        "extraIcons": 1,
+        "centerPosition": {
+            "x": 89,
+            "y": 77
+        },
+        "planetRadius": 65.0
+    },
+    "contrastColor": "orange",
+    "flavourText": "*The Master watched from orbit as his engines turned cities into constellations of fire. He could tame a thousand suns, yet he could not stay one cruel hand*",
+    "source": "theodisi"
+}
