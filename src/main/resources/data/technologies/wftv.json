@@ -181,7 +181,7 @@
         "requirements": "Y",
         "faction": "zephyrion",
         "source": "wftv",
-        "text": "You may exhaust this card at the end of your turn to place 1 bounty token from your reinforcements, or move 1 from another player's faction sheet, onto each of any number of unit spaces of non-fighter ships on other players' faction sheets that do not have a bounty token. During space combat, your opponent cannot announce retreat unless you allow it."
+        "text": "You may exhaust this card at the end of your turn to place or move 1 bounty token onto each of any number of unit spaces of non-fighter ships on other players' faction sheets that do not have a bounty token. During space combat, your opponent cannot announce retreat unless you allow it."
     },
     {
         "alias": "bazephcr",
