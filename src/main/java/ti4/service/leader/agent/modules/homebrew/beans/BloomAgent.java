@@ -45,10 +45,12 @@ public final class BloomAgent extends TargetedAgent {
     @Override
     public AgentOutcome resolve(AgentUse<Player> use) {
         Player target = use.payload();
-        return AgentOutcome.of(Message.addressedTo(
+        return AgentOutcome.of(Message.plain(
                         target,
-                        ", choose 1 exhausted planet to ready with " + use.agentNameFor(target) + ".",
+                        target.getRepresentationUnfogged() + ", choose 1 exhausted planet to ready with "
+                                + use.agentNameFor(target) + ".",
                         readyPlanetButtons(use.game(), use.user(), target))
+                .inCorrectChannel()
                 .withPagedButtons());
     }
 
@@ -64,8 +66,8 @@ public final class BloomAgent extends TargetedAgent {
 
         target.refreshPlanet(planetName);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                target.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
+                target.getCorrectChannel(),
+                target.getRepresentationUnfogged() + " readied " + Helper.getPlanetRepresentation(planetName, game)
                         + " with " + agentNameShownTo(game, target) + ".");
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);
@@ -102,8 +104,8 @@ public final class BloomAgent extends TargetedAgent {
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
         BloomAbilityHandler.syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
+                owner.getCorrectChannel(),
+                owner.getRepresentationUnfogged() + " placed 1 infantry into coexistence on "
                         + Helper.getPlanetRepresentation(planetName, game) + " with Oo'ka, the Bloom Agent.");
         ButtonHelper.deleteMessage(event);
     }
@@ -120,7 +122,7 @@ public final class BloomAgent extends TargetedAgent {
         String targetName = game.isFowMode() ? "another player" : target.getRepresentationNoPing();
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCorrectChannel(),
-                owner.getRepresentationNoPing() + ", " + targetName
+                owner.getRepresentationUnfogged() + ", " + targetName
                         + " readied a planet with Oo'ka, the Bloom Agent. You may place 1 infantry into coexistence on that planet.",
                 buttons);
     }

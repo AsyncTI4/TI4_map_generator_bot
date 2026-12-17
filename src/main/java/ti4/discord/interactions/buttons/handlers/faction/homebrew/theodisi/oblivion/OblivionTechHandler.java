@@ -221,7 +221,7 @@ public class OblivionTechHandler {
         }
 
         String acId = ActionCardHelper.getDiscardedAcID(game, acIndex);
-        if (!isEligibleComponentAction(game, player, acId) || !game.pickActionCard(player.getUserID(), acIndex)) {
+        if (!isEligibleComponentAction(game, player, acId)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("common.game.actionUnavailable").build(game));
@@ -229,23 +229,9 @@ public class OblivionTechHandler {
             return;
         }
 
-        Integer handIndex = player.getActionCards().get(acId);
-        if (handIndex == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("common.oblivionTech.couldNotPrepareActionCard").build(game));
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-
-        // Mark it before the normal resolver offers response windows, including Reverse Engineer.
-        game.getDiscardACStatus().put(acId, ActionCardHelper.ACStatus.purged);
         String error =
-                ActionCardHelper.playAC(event, game, player, String.valueOf(handIndex), event.getMessageChannel());
+                ActionCardHelper.resolveActionCard(event, game, player, acId, acIndex, event.getMessageChannel(), true);
         if (error != null) {
-            player.removeActionCard(handIndex);
-            game.getDiscardActionCards().put(acId, acIndex);
-            game.getDiscardACStatus().remove(acId);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), error);
         } else {
             DSHelperBreakthroughs.doLanefirBtCheck(game, player);

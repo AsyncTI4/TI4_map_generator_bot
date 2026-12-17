@@ -893,6 +893,17 @@ public class ActionCardHelper {
             String acID,
             int acIndex,
             MessageChannel channel) {
+        return resolveActionCard(event, game, player, acID, acIndex, channel, false);
+    }
+
+    public static String resolveActionCard(
+            GenericInteractionCreateEvent event,
+            Game game,
+            Player player,
+            String acID,
+            int acIndex,
+            MessageChannel channel,
+            boolean purgeFromDiscard) {
         if (player.hasAbility("hydromorphic")) {
             return "You cannot use Action Card effects while you have Hydromorphic.";
         }
@@ -967,11 +978,12 @@ public class ActionCardHelper {
 
         boolean fromGarbozia = false;
         if (!twinned) {
-            if (player.hasPlanet("garbozia")
-                    && game.getDiscardACStatus().getOrDefault(acID, null) == ACStatus.garbozia) {
+            if (purgeFromDiscard
+                    || player.hasPlanet("garbozia")
+                            && game.getDiscardACStatus().getOrDefault(acID, null) == ACStatus.garbozia) {
                 game.getDiscardACStatus().put(acID, ACStatus.purged);
                 game.getPlayedActionCards().add(acID);
-                if (!game.isFowMode()) {
+                if (!purgeFromDiscard && !game.isFowMode()) {
                     fromGarbozia = true;
                 }
             } else if (player.hasAbility("cybernetic_madness")) {
