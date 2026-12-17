@@ -26,6 +26,8 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -54,7 +56,7 @@ public class FogTokenRemovalService {
         Player owner = owner(game, kind, target);
         List<Tile> ownerTokens = owner == null ? List.of() : ButtonHelper.getTilesWithYourCC(owner, game, event);
         if (ownerTokens.isEmpty()) {
-            fizzle(game, remover, kind, target, "there is no command token of that player on the board");
+            fizzle(game, remover, kind, target, "board");
             return;
         }
         String checker = remover.factionButtonChecker();
@@ -65,20 +67,22 @@ public class FogTokenRemovalService {
             if (visible.contains(tile.getPosition())) {
                 buttons.add(Buttons.green(
                         checker + REMOVE + ref + "~" + tile.getPosition(),
-                        "Remove from " + tile.getRepresentationForButtons(game, remover)));
+                        Msg.of("fow.fogToken.remove.button")
+                                .with("tile", tile.getRepresentationForButtons(game, remover)),
+                        Lang.of(game)));
             }
         }
-        buttons.add(Buttons.blue(checker + RANDOM + ref, "Random token"));
-        buttons.add(Buttons.gray(checker + NEGOTIATE + ref + "~MDL", "Negotiate (type a position)"));
+        buttons.add(Buttons.blue(checker + RANDOM + ref, Msg.of("fow.fogToken.random.button"), Lang.of(game)));
+        buttons.add(Buttons.gray(
+                checker + NEGOTIATE + ref + "~MDL", Msg.of("fow.fogToken.negotiate.button"), Lang.of(game)));
         game.setStoredValue(offerKey(ref, remover), "open");
         MessageHelper.sendMessageToChannelWithButtons(
                 remover.getCorrectChannel(),
-                remover.getRepresentationUnfogged() + ", choose which command token of "
-                        + ownerLabel(game, kind, target)
-                        + " to remove: one you can see, a random one, or **Negotiate** and type a position blind."
-                        + " You may agree on it through official communication first (`/fow whisper`), but they are"
-                        + " free to lie. If there is no token at the position you type, " + effectName(kind)
-                        + " fizzles.",
+                Msg.of("fow.fogToken.choose")
+                        .with("player", remover.getRepresentationUnfogged())
+                        .with("owner", ownerLabel(game, kind, target))
+                        .with("effect", effectName(kind))
+                        .build(remover),
                 buttons);
     }
 
@@ -102,14 +106,16 @@ public class FogTokenRemovalService {
     }
 
     @ButtonHandler(value = NEGOTIATE, save = false)
-    public static void openNegotiation(ButtonInteractionEvent event, String buttonID) {
+    public static void openNegotiation(ButtonInteractionEvent event, Game game, String buttonID) {
         String ref = buttonID.replace(NEGOTIATE, "").replace("~MDL", "");
         TextInput position = TextInput.create(POSITION, TextInputStyle.SHORT)
-                .setPlaceholder("e.g. 305")
+                .setPlaceholder(Msg.of("fow.fogToken.modal.placeholder").build(game))
                 .setRequiredRange(2, 6)
                 .build();
-        Modal modal = Modal.create(NEGOTIATE_RESOLVE + ref, "Remove command token at")
-                .addComponents(Label.of("System position", position))
+        Modal modal = Modal.create(
+                        NEGOTIATE_RESOLVE + ref,
+                        Msg.of("fow.fogToken.modal.title").build(game))
+                .addComponents(Label.of(Msg.of("fow.fogToken.modal.position").build(game), position))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -136,13 +142,15 @@ public class FogTokenRemovalService {
         if (game.getStoredValue(offerKey).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     remover.getCorrectChannel(),
-                    remover.getRepresentationUnfogged() + ", that choice was already resolved.");
+                    Msg.of("fow.fogToken.alreadyResolved")
+                            .with("player", remover.getRepresentationUnfogged())
+                            .build(remover));
             return;
         }
         game.removeStoredValue(offerKey);
         Player owner = owner(game, kind, target);
         if (owner == null || tile == null || !CommandCounterHelper.hasCC(owner, tile)) {
-            fizzle(game, remover, kind, target, "there is no command token of that player there");
+            fizzle(game, remover, kind, target, "there");
             return;
         }
         RemoveCommandCounterService.fromTile(owner.getColor(), tile, game, remover);
@@ -150,18 +158,23 @@ public class FogTokenRemovalService {
         String where = nameTileToRemover
                         || FoWHelper.getTilePositionsToShow(game, remover).contains(tile.getPosition())
                 ? tile.getRepresentationForButtons(game, remover)
-                : "a system you can't see";
+                : Msg.of("fow.fogToken.unseenSystem").build(remover);
         if (MAHACT.equals(kind)) {
             completeMahactFollow(event, game, remover, Integer.parseInt(target), where);
         } else {
             MessageHelper.sendMessageToChannel(
                     remover.getCorrectChannel(),
-                    remover.getRepresentationUnfogged() + ", you removed a command token from " + where + ".");
+                    Msg.of("fow.fogToken.removed")
+                            .with("player", remover.getRepresentationUnfogged())
+                            .with("where", where)
+                            .build(remover));
         }
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
-                owner.getRepresentationUnfogged() + ", this is a notice that someone removed your command token from "
-                        + tile.getRepresentationForButtons(game, owner) + ".");
+                Msg.of("fow.fogToken.ownerNotice")
+                        .with("player", owner.getRepresentationUnfogged())
+                        .with("tile", tile.getRepresentationForButtons(game, owner))
+                        .build(owner));
     }
 
     private static void completeMahactFollow(
@@ -174,19 +187,22 @@ public class FogTokenRemovalService {
                 game,
                 mahact,
                 sc,
-                "removed a command token from " + where + " with Jae Mir Kan and followed **"
-                        + Helper.getSCName(sc, game) + "**.");
+                Msg.of("fow.fogToken.mahactFollowed")
+                        .with("where", where)
+                        .with("card", Helper.getSCName(sc, game))
+                        .build(game));
     }
 
     private static void fizzle(Game game, Player remover, String kind, String target, String reason) {
-        String message = remover.getRepresentationUnfogged() + ", " + effectName(kind) + " fizzles: " + reason + ".";
-        if (MAHACT.equals(kind)) {
-            message += " The agent stays exhausted and you have **not** followed **"
-                    + Helper.getSCName(Integer.parseInt(target), game) + "**.";
-            if (remover.getStrategicCC() > 0) {
-                message += " You can still follow normally by spending a strategy token.";
-            }
-        }
+        boolean mahact = MAHACT.equals(kind);
+        String message = Msg.of("fow.fogToken.fizzle")
+                .with("player", remover.getRepresentationUnfogged())
+                .with("effect", effectName(kind))
+                .with("reason", reason)
+                .with("mahact", mahact ? "yes" : "no")
+                .with("card", mahact ? Helper.getSCName(Integer.parseInt(target), game) : "")
+                .with("follow", remover.getStrategicCC() > 0 ? "yes" : "no")
+                .build(remover);
         MessageHelper.sendMessageToChannel(remover.getCorrectChannel(), message);
     }
 
@@ -202,10 +218,12 @@ public class FogTokenRemovalService {
 
     private static String ownerLabel(Game game, String kind, String target) {
         if (MAHACT.equals(kind)) {
-            return "the **" + Helper.getSCName(Integer.parseInt(target), game) + "** player";
+            return Msg.of("fow.fogToken.owner.sc")
+                    .with("card", Helper.getSCName(Integer.parseInt(target), game))
+                    .build(game);
         }
         Player owner = game.getPlayerFromColorOrFaction(target);
-        return owner == null ? "that player" : owner.getFactionEmojiOrColor();
+        return owner == null ? Msg.of("fow.fogToken.owner.unknown").build(game) : owner.getFactionEmojiOrColor();
     }
 
     private static String effectName(String kind) {

@@ -93,6 +93,14 @@ ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler 0
 ti4.discord.interactions.buttons.handlers.strategycard.PickStrategyCardButtonHandler 0
 # ti4.service.breakthrough.VisionariaSelectService: the Visionaria Select prompts, buttons and notices moved to common.visionariaSelect.*. TODO: the two reaction fragments passed to ReactionService ("declined to use", "is using") are still English.
 ti4.service.breakthrough.VisionariaSelectService 0
+# ti4.service.fow.FogTokenRemovalService: the Fog of War command-token removal texts (Jae Mir Kan, Flux) moved to fow.fogToken.*.
+ti4.service.fow.FogTokenRemovalService 0
+# ti4.helpers.ButtonHelperExplore: the relic fragment purge and Freelancers texts moved to common.explore.*; left are the homebrew supermassive fragment and ATS Armaments texts.
+ti4.helpers.ButtonHelperExplore 10
+# ti4.service.unit.DestroyUnitService: the Self-Assembly Routines text moved to common.destroyUnit.*; left are homebrew (Iron Dominion, Shard Swarm, Nauplius, monuments, Null Reference, Total War, Muaat Mania, Age of Fighters) and the Disaster Watch posts, which go to a channel shared by all games.
+ti4.service.unit.DestroyUnitService 11
+# ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler: the Sardakk, Orlando and Bastion hero prompts moved to common.otherHero.*; left are the homebrew heroes and the hero names passed to PurgeHeroService.
+ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler 7
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
