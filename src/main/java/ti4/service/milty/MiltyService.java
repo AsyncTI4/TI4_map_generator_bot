@@ -3,6 +3,7 @@ package ti4.service.milty;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -404,6 +405,25 @@ public class MiltyService {
     }
 
     private static String addAnotherCornerTile(Game game, String tileID, String anchorPos) {
+        if (MapPositionMapper.CORNER_POSITIONS.subList(0, 4).stream()
+                .allMatch(corner -> game.getTileByPosition(corner) != null)) {
+            Point anchor = MapPositionMapper.getTilePosition(anchorPos);
+            String position = MapPositionMapper.CORNER_POSITIONS.subList(4, 8).stream()
+                    .filter(corner -> game.getTileByPosition(corner) == null)
+                    .min(Comparator.comparingDouble(corner -> {
+                        Point point = MapPositionMapper.getTilePosition(corner);
+                        return anchor == null || point == null ? 0 : point.distance(anchor);
+                    }))
+                    .orElse(null);
+            if (position == null) {
+                MessageHelper.sendMessageToChannel(
+                        game.getActionsChannel(),
+                        "# " + game.getPing() + " UNABLE TO ADD ANOTHER CORNER TILE. PLEASE RESOLVE.");
+                return null;
+            }
+            game.setTile(new Tile(tileID, position));
+            return position;
+        }
         record TileAndAnchor(Tile tile, String pos) {}
         List<TileAndAnchor> tilesWithAnchors = Stream.of("tl", "tr", "bl", "br")
                 .map(game::getTileByPosition)

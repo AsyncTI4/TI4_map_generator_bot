@@ -33,6 +33,7 @@ import ti4.image.tile.TileStep;
 import ti4.image.tile.UnexploredBridges;
 import ti4.logging.BotLogger;
 import ti4.model.BoardPosition;
+import ti4.model.MapPositionMapper;
 import ti4.service.fow.FogMemoryService;
 import ti4.service.fow.FogViewer;
 import ti4.service.playerarea.PlayerAreaFacts;
@@ -47,7 +48,7 @@ public final class CompactOverviewGenerator {
     private static final String CORNERS_TITLE = "corners";
     private static final char CORNERS_LETTER = 'X';
     private static final char MAIN_LETTER = 'M';
-    private static final List<String> CORNERS = List.of("tl", "tr", "bl", "br");
+    private static final List<String> CORNERS = MapPositionMapper.CORNER_POSITIONS;
     private static final List<TileStep> STEPS =
             List.of(TileStep.Tile, TileStep.Extras, TileStep.Units, TileStep.TileNumber);
     private static final int BOX_GAP = HexPacker.GUTTER;
