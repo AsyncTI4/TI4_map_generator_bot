@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules;
 import java.util.Optional;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -31,9 +32,9 @@ public final class BastionAgent extends TargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         target,
-                        ", please choose the unit that should be galvanized.",
+                        Msg.of("common.agent.bastion.choose"),
                         GalvanizeService.getToggleGalvanizeButtons(
                                 target, use.game(), activeSystem(use.game()).orElseThrow())),
-                use.noteToUser(target, " has no units that can be galvanized in the active system."));
+                use.noteToUser(target, Msg.of("common.agent.bastion.none")));
     }
 }

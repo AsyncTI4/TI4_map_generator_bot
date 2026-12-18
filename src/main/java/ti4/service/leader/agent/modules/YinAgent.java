@@ -13,6 +13,8 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentModule;
@@ -41,7 +43,8 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
     public static List<Button> fighterButtons(Player owner, Tile system) {
         return List.of(Buttons.green(
                 owner.factionButtonChecker() + PLACE_PREFIX + "_2ff_" + system.getPosition(),
-                "Place 2 Fighters",
+                Msg.of("common.agent.yin.fighters.button"),
+                Lang.of(owner),
                 UnitEmojis.fighter));
     }
 
@@ -51,7 +54,9 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
             String planetName = planet.getName();
             buttons.add(Buttons.green(
                     owner.factionButtonChecker() + PLACE_PREFIX + "_2gf_" + planetName,
-                    "Place 2 Infantry on " + Helper.getPlanetRepresentation(planetName, game),
+                    Msg.of("common.agent.yin.infantry.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)),
+                    Lang.of(game),
                     UnitEmojis.infantry));
         }
         return buttons;
@@ -81,7 +86,7 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
         Player owner = use.payload().owner();
         return AgentOutcome.of(Message.addressedTo(
                 owner,
-                ", use buttons to resolve " + use.agentNameFor(owner) + ".",
+                Msg.of("common.agent.resolveWithButtons").with("agent", use.agentNameFor(owner)),
                 fightersOrInfantryButtons(use.game(), owner, use.payload().system())));
     }
 }

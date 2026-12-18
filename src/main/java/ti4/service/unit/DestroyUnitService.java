@@ -53,7 +53,6 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
@@ -528,12 +527,12 @@ public class DestroyUnitService {
         if (player.hasTech("sar")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " you gained " + StringHelper.pluralize(min, "trade good") + " (" + player.getTg()
-                            + "->" + (player.getTg() + min)
-                            + ") from _Self-Assembly Routines_ because of " + min + " of your mechs dying."
-                            + " This is a mandatory gain" + (min > 1 ? ", and happens 1 trade good at a time" : "")
-                            + ".");
+                    Msg.of("common.destroyUnit.selfAssembly")
+                            .with("player", player.getRepresentation())
+                            .with("count", min)
+                            .with("old", player.getTg())
+                            .with("new", player.getTg() + min)
+                            .build(game));
             for (int x = 0; x < min; x++) {
                 player.setTg(player.getTg() + 1);
                 ButtonHelperAbilities.pillageCheck(player, game);

@@ -40,6 +40,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -48,6 +49,7 @@ import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.RelicModel;
 import ti4.model.SecretObjectiveModel;
+import ti4.model.StrategyCardSetModel;
 import ti4.model.TechnologyModel;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.agenda.IsPlayerElectedService;
@@ -116,7 +118,7 @@ public class ButtonHelperCommanders {
             }
             buttons.add(Buttons.green("olradinCommanderStep2_" + planet, Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         String msg = player.getRepresentationUnfogged()
                 + " you may exhaust 1 planet to gain trade goods equal to its influence or resources.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -711,7 +713,40 @@ public class ButtonHelperCommanders {
     }
 
     public static void resolveMuaatCommanderCheck(Player player, Game game, GenericInteractionCreateEvent event) {
-        resolveMuaatCommanderCheck(player, game, event, "some unknown trigger");
+        resolveMuaatCommanderCheck(player, game, event, Msg.of("common.commanders.muaat.reason.unknown"));
+    }
+
+    public static void resolveMuaatCommanderFollowCheck(
+            Player player, Game game, GenericInteractionCreateEvent event, String strategyCardName) {
+        if (IsPlayerElectedService.isPlayerElected(game, player, "tk-endorse")) {
+            return;
+        }
+        resolveMuaatCommanderCheck(
+                player,
+                game,
+                event,
+                Msg.of("common.commanders.muaat.reason.followed")
+                        .with("strategyCard", strategyCardArg(game, strategyCardName)));
+    }
+
+    private static Object strategyCardArg(Game game, String strategyCardName) {
+        StrategyCardSetModel set = game.getStrategyCardSet();
+        if (set == null) {
+            return strategyCardName;
+        }
+        return set.getStrategyCardModelByName(strategyCardName)
+                .<Object>map(card -> Arg.model(ModelType.STRATEGY_CARD, card.getAlias()))
+                .orElse(strategyCardName);
+    }
+
+    public static void resolveMuaatCommanderCheck(
+            Player player, Game game, GenericInteractionCreateEvent event, String reason) {
+        muaatCommanderCheck(player, game, event, reason);
+    }
+
+    public static void resolveMuaatCommanderCheck(
+            Player player, Game game, GenericInteractionCreateEvent event, Msg reason) {
+        muaatCommanderCheck(player, game, event, reason);
     }
 
     public static List<Button> getPharadnCommanderUnlockButtons(Player player, Game game) {
@@ -726,18 +761,12 @@ public class ButtonHelperCommanders {
                 }
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
-    public static void resolveMuaatCommanderCheck(
-            Player player, Game game, GenericInteractionCreateEvent event, String reason) {
-
-        if (reason != null
-                && reason.contains("followed")
-                && IsPlayerElectedService.isPlayerElected(game, player, "tk-endorse")) {
-            return;
-        }
+    private static void muaatCommanderCheck(
+            Player player, Game game, GenericInteractionCreateEvent event, Object reason) {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "muaatcommander") || player.hasTech("tf-stellargenesis")) {
             switch (ButtonHelperAbilities.resolveOptionalTgGainMode(player, game)) {
                 case FOW_OPT_IN -> {
@@ -769,7 +798,7 @@ public class ButtonHelperCommanders {
                             Msg.of("common.commanders.muaat.gained")
                                     .with("player", unfoggedArg(player))
                                     .with("tradeGoods", Arg.raw(player.gainTG(1)))
-                                    .with("reason", Arg.raw(reason)));
+                                    .with("reason", reason));
                     ButtonHelperAbilities.pillageCheck(player, game);
                     ButtonHelperAgents.resolveArtunoCheck(player, 1);
                 }
@@ -818,15 +847,15 @@ public class ButtonHelperCommanders {
             String msg = "Please choose the system in which you wish to produce a ship using ";
             msg += Mapper.getUnit("tk-sumerianrelay").getNameRepresentation() + ".";
             List<Button> buttons = PlayerTechService.getSlingRelayButtons(game, player);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         }
     }
 
-    private static Msg muaatMayGain(Player player, String reason, boolean pillageRange) {
+    private static Msg muaatMayGain(Player player, Object reason, boolean pillageRange) {
         return Msg.of("common.commanders.muaat.mayGain")
                 .with("player", unfoggedArg(player))
-                .with("reason", Arg.raw(reason))
+                .with("reason", reason)
                 .with("pillageRange", pillageRange ? "yes" : "no");
     }
 
@@ -859,7 +888,7 @@ public class ButtonHelperCommanders {
                 }
             }
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", please choose a planet to coexist on with "
@@ -881,8 +910,8 @@ public class ButtonHelperCommanders {
                     || !player.hasAbility("technological_singularity")) {
                 List<Button> buttons = new ArrayList<>();
 
-                buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 sendToCorrectChannel(
                         player,
                         Msg.of("common.commanders.nekro.drawActionCard").with("player", unfoggedArg(player)),
@@ -907,7 +936,7 @@ public class ButtonHelperCommanders {
                         }
                     }
                     if (removeTechButtons.size() > 2) {
-                        removeTechButtons.add(Buttons.DELETE_BUTTONS);
+                        removeTechButtons.add(Buttons.deleteButtons(Lang.of(game)));
                         sendToCorrectChannel(
                                 player,
                                 Msg.of("common.commanders.nekro.thirdFactionTech")

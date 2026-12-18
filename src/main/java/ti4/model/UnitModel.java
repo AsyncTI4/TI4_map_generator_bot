@@ -274,14 +274,14 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         if (!dice.isEmpty()) eb.addField(Msg.of("common.embed.rolls").build(language), dice, true);
         String other = getOtherText(language);
         if (!other.isEmpty()) eb.addField(Msg.of("common.embed.traits").build(language), other, true);
+        String ability = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", this.ability, language);
         if (notes != null) {
             eb.addField(
                     Msg.of("common.embed.ability").build(language),
-                    getAbility().orElse("") + "\n-# [" + notes + "]",
+                    StringUtils.defaultString(ability) + "\n-# [" + notes + "]",
                     false);
-        } else if (getAbility().isPresent()) {
-            eb.addField(
-                    Msg.of("common.embed.ability").build(language), getAbility().get(), false);
+        } else if (ability != null) {
+            eb.addField(Msg.of("common.embed.ability").build(language), ability, false);
         }
         if (getUnlock().isPresent())
             eb.addField(

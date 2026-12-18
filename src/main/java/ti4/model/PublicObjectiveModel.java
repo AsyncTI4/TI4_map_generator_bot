@@ -50,6 +50,15 @@ public class PublicObjectiveModel implements ModelInterface, EmbeddableModel {
         return getObjectiveEmoji() + "_" + name + "_ - " + text + (vps ? " (" + points + " VP)" : "");
     }
 
+    public String getRepresentation(boolean vps, SupportedLanguage language) {
+        return getObjectiveEmoji() + "_" + localizedName(language) + "_ - " + localizedText(language)
+                + (vps ? " (" + points + " VP)" : "");
+    }
+
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PUBLIC_OBJECTIVE, alias, "text", text, language);
+    }
+
     public static final Comparator<PublicObjectiveModel> sortByPointsAndName = (po1, po2) -> {
         if (Objects.equals(po1.points, po2.points)) {
             return po1.name.compareTo(po2.name);
@@ -88,9 +97,9 @@ public class PublicObjectiveModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         // DESCRIPTION
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
 
         // FOOTER

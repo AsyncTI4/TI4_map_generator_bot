@@ -745,7 +745,7 @@ public final class ButtonHelperTwilightsFall {
 
         if (splice == 7) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -757,7 +757,7 @@ public final class ButtonHelperTwilightsFall {
         }
         if (splice == 6) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -964,7 +964,7 @@ public final class ButtonHelperTwilightsFall {
                                 Msg.of("common.twilightsFall.forbiddenKnowledge.draw.button")
                                         .with("type", type),
                                 Lang.of(game)));
-                        buttons2.add(Buttons.DECLINE_DELETE_BUTTONS_GRAY);
+                        buttons2.add(Buttons.declineDeleteButtonsGray(Lang.of(game)));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 text(
@@ -1212,7 +1212,7 @@ public final class ButtonHelperTwilightsFall {
                 Msg.of("common.buttonHelperTwilightsFall.magusHolderHasChosenPay")
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
-        Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -1243,7 +1243,7 @@ public final class ButtonHelperTwilightsFall {
                 player.addFollowedSC(scNum, event);
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
                 if (player.getStrategicCC() > 0) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Aeterna**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Aeterna");
                 }
 
                 String message = ButtonHelperSCs.deductCC(game, player, scNum);
@@ -1414,8 +1414,7 @@ public final class ButtonHelperTwilightsFall {
                 }
             }
         }
-        String threadName =
-                text(game, Msg.of("common.twilightsFall.deck.threadName").with("type", type));
+        String threadName = "Remaining cards of type: " + type;
         MessageHelper.sendMessageToThread(event.getChannel(), threadName, message);
         MessageHelper.sendMessageEmbedsToThread(event.getChannel(), threadName, embeds);
     }

@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -40,7 +41,7 @@ class RetrofitAcd2ButtonHandler {
                     player.getRepresentationUnfogged() + ", you have no non-fighter ships for _Retrofit_.");
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose 1 of your non-fighter ships for _Retrofit_.",

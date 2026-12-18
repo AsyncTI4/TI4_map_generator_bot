@@ -9,6 +9,9 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.player.PingIntervalService;
@@ -20,18 +23,19 @@ class PingIntervalButtonHandler {
 
     @ButtonHandler(value = "playerPref_personalPingInterval", save = false)
     public static void offerPersonalPingOptions(GenericInteractionCreateEvent event) {
-        List<Button> buttons = getPersonalAutoPingButtons();
+        SupportedLanguage lang = Lang.of(event, null);
+        List<Button> buttons = getPersonalAutoPingButtons(lang);
         UserSettings userSettings = UserSettingsManager.get(event.getUser().getId());
-        String message = event.getUser().getAsMention()
-                + ", please choose the number of hours you would like the bot to wait before it pings you that it is your turn."
-                + "\nThis will apply to __all__ of your games.\nYour current interval is `"
-                + userSettings.getPersonalPingInterval() + "`.";
+        String message = Msg.of("common.pingInterval.choose")
+                .with("user", event.getUser().getAsMention())
+                .with("interval", String.valueOf(userSettings.getPersonalPingInterval()))
+                .build(lang);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
     }
 
-    private static List<Button> getPersonalAutoPingButtons() {
+    private static List<Button> getPersonalAutoPingButtons(SupportedLanguage lang) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("UserSetPersonalPingIntervalTo" + 0, "Turn Off"));
+        buttons.add(Buttons.red("UserSetPersonalPingIntervalTo" + 0, Msg.of("common.pingInterval.off.button"), lang));
         for (int x = 1; x < 13; x++) {
             buttons.add(Buttons.gray("UserSetPersonalPingIntervalTo" + x, "" + x));
         }
@@ -47,7 +51,9 @@ class PingIntervalButtonHandler {
         try {
             pingInterval = Integer.parseInt(pingIntervalRaw);
         } catch (Exception e) {
-            String message = "Error - could not set ping interval to: `" + pingIntervalRaw + "`";
+            String message = Msg.of("common.pingInterval.error")
+                    .with("value", pingIntervalRaw)
+                    .build(Lang.of(event, null));
             MessageHelper.sendMessageToEventChannel(event, message);
             return;
         }

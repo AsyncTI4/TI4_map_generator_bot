@@ -27,6 +27,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -102,7 +103,7 @@ public class BeansExploreHandler {
                     censusMessage,
                     List.of(
                             Buttons.green(player.factionButtonChecker() + "convert_1_comms", "Convert 1 Commodity"),
-                            Buttons.DECLINE_DELETE_BUTTONS));
+                            Buttons.declineDeleteButtons(Lang.of(game))));
         } else {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), censusMessage);
         }
@@ -316,7 +317,7 @@ public class BeansExploreHandler {
                         "Explore " + Helper.getPlanetRepresentation(planet, game)));
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose up to " + remaining
@@ -410,7 +411,7 @@ public class BeansExploreHandler {
                         player.factionButtonChecker() + "beansShipyardPlace_" + planet,
                         "Place 2 Infantry on " + Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose a planet you control for _Decommissioned Shipyard_.",
@@ -483,7 +484,7 @@ public class BeansExploreHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "beansQuantumPick_monument|" + monument.getId(),
                     "Ready " + monument.getName()));
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose a component to ready with _Quantum Observatory_.",
@@ -534,7 +535,7 @@ public class BeansExploreHandler {
             buttons.add(Buttons.blue(
                     player.factionButtonChecker() + "beansAsylumInf_" + tile.getPosition() + "|2", "Place Infantry"));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation()
@@ -552,7 +553,7 @@ public class BeansExploreHandler {
                 player.getCorrectChannel(),
                 player.getRepresentation() + " readied " + leader.getName() + " using _Political Asylum_.");
         List<Button> payment = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "inf"));
-        payment.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
+        payment.add(Buttons.doneExhaustingPlanets(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", please spend 2 influence for _Political Asylum_.",
@@ -575,7 +576,7 @@ public class BeansExploreHandler {
                         "Place 1 Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game)));
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose where to place infantry with _Political Asylum_ (" + parts[1]
@@ -628,7 +629,7 @@ public class BeansExploreHandler {
                 "buriedsupercomputer".equals(card)
                         ? Buttons.red(
                                 player.factionButtonChecker() + "beansDeclineSupercomputer_" + originalCard, "Decline")
-                        : Buttons.DECLINE_DELETE_BUTTONS);
+                        : Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose how to resolve the exploration card.",
@@ -752,7 +753,7 @@ public class BeansExploreHandler {
                         Buttons.green(
                                 player.factionButtonChecker() + "beansPreserve_" + planetName + "|" + trait,
                                 "Use Archeological Preserve"),
-                        Buttons.DECLINE_DELETE_BUTTONS));
+                        Buttons.declineDeleteButtons(Lang.of(game))));
     }
 
     @ButtonHandler("beansPreserve_")
@@ -767,7 +768,7 @@ public class BeansExploreHandler {
                 || !player.getPlanets().contains(parts[0])
                 || !planet.getTokenList().contains("attachment_beanspreserve.png")) return;
         List<Button> payment = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "inf"));
-        payment.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
+        payment.add(Buttons.doneExhaustingPlanets(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", please spend 2 influence for _Archeological Preserve_.",

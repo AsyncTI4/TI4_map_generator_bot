@@ -175,7 +175,7 @@ public class SecretObjectiveInfoService {
                             .append(" `(")
                             .append(Helper.leftpad("" + so.getValue(), 3))
                             .append(")`\n> ")
-                            .append(soModel.getText());
+                            .append(soModel.localizedText(language));
                     if (soModel.getPoints() > 1) {
                         sb.append(" (")
                                 .append(soModel.getPoints())
@@ -238,7 +238,7 @@ public class SecretObjectiveInfoService {
         }
         String soName = so.localizedName(language);
         String soPhase = so.getPhase();
-        String soDescription = so.getText();
+        String soDescription = so.localizedText(language);
         sb.append(CardEmojis.SecretObjectiveAlt)
                 .append("_")
                 .append(soName)

@@ -305,7 +305,8 @@ public class RelicHelper {
                             player);
                     if (techs.isEmpty()) {
                         buttons = List.of(
-                                Buttons.GET_A_FREE_TECH, Buttons.doneDeleteButtons(RelicExploreTexts.lang(player)));
+                                Buttons.getAFreeTech(Lang.of(game)),
+                                Buttons.doneDeleteButtons(RelicExploreTexts.lang(player)));
                         if (game.isTwilightsFallMode()) {
                             buttons = ButtonHelper.getGainCCButtons(player);
                             MessageHelper.sendMessageToCorrectChannelWithButtons(

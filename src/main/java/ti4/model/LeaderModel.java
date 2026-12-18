@@ -263,7 +263,9 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         boolean alternateName = useTwilightsFallText && StringUtils.isNotBlank(tfName);
         String displayName = localized.field(
                 ModelType.LEADER, id, alternateName ? "tfName" : "name", alternateName ? tfName : name, language);
-        String subtitle = useTwilightsFallText && StringUtils.isNotBlank(tfTitle) ? tfTitle : title;
+        String subtitle = useTwilightsFallText && StringUtils.isNotBlank(tfTitle)
+                ? tfTitle
+                : localized.field(ModelType.LEADER, id, "title", title, language);
         String prefix = factionEmoji + " __**";
         String suffix = "**__ " + LeaderEmojis.getLeaderTypeEmoji(type) + " " + subtitle + source.emoji();
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
@@ -291,16 +293,31 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         if (showUnlockConditions && !"agent".equals(type))
             description
                     .append(Msg.of("cardsinfo.leader.unlock").build(language) + " ")
-                    .append(unlockCondition)
+                    .append(localized.field(ModelType.LEADER, id, "unlock", unlockCondition, language))
                     .append("*");
         eb.setDescription(description.toString());
 
         // FIELDS
-        String abilityName = useTwilightsFallText ? " " : getAbilityName().orElse(" ");
-        String abilityWindow = useTwilightsFallText ? getTFAbilityWindowIfAble() : this.abilityWindow;
+        String translatedText =
+                useTwilightsFallText ? null : localized.field(ModelType.LEADER, id, "text", null, language);
+        String abilityName = useTwilightsFallText
+                ? " "
+                : localized.field(
+                        ModelType.LEADER, id, "abilityName", getAbilityName().orElse(" "), language);
+        String abilityWindow;
+        if (translatedText != null) {
+            abilityWindow = null;
+        } else {
+            abilityWindow = useTwilightsFallText ? getTFAbilityWindowIfAble() : this.abilityWindow;
+        }
         String fieldTitle =
                 abilityName + (abilityWindow == null || abilityWindow.isBlank() ? "" : "\n**" + abilityWindow + "**");
-        String fieldContent = useTwilightsFallText ? getTFAbilityTextIfAble() : abilityText;
+        String fieldContent;
+        if (translatedText != null) {
+            fieldContent = translatedText;
+        } else {
+            fieldContent = useTwilightsFallText ? getTFAbilityTextIfAble() : abilityText;
+        }
         if (useTwilightsFallText && (tfNotes != null)) {
             fieldContent += "\n-# [" + tfNotes + "]";
         } else if (notes != null) {

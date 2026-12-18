@@ -9,6 +9,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -36,8 +37,9 @@ public final class KjalengardAgent extends UntargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + ", to potentially move a **Glory** token into the active system.";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return englishAfterName(" has exhausted " + use.agentName()
+                + ", to potentially move a **Glory** token into the active system.");
     }
 
     @Override

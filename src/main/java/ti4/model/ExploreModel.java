@@ -77,10 +77,16 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
     }
 
     public String textRepresentation() {
+        return textRepresentation(SupportedLanguage.EN);
+    }
+
+    public String textRepresentation(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder(getTypeEmoji()).append(' ');
         if (source != null) sb.append(source.emoji()).append(' ');
-        sb.append("_").append(name).append("_\n> ");
-        sb.append(PatternHelper.NEWLINE_OPTIONAL_GT_PATTERN.matcher(text).replaceAll("\n> "));
+        sb.append("_").append(localizedName(language)).append("_\n> ");
+        sb.append(PatternHelper.NEWLINE_OPTIONAL_GT_PATTERN
+                .matcher(localizedText(language))
+                .replaceAll("\n> "));
         if (notes != null) {
             sb.append("\n> -# [").append(notes).append("]");
         }
@@ -107,6 +113,10 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         return getRepresentationEmbed(false, false);
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.EXPLORE, id, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.EXPLORE, id, "name", name, language);
     }
@@ -126,9 +136,9 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix, null);
         eb.setColor(getEmbedColor());
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 

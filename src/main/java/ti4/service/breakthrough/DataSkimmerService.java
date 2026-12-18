@@ -34,22 +34,31 @@ import ti4.service.emoji.FactionEmojis;
 @UtilityClass
 public class DataSkimmerService {
 
+    static String skimmerName(Game game) {
+        return Mapper.getBreakthrough("ralnelbt").localizedName(Lang.of(game));
+    }
+
     public static void fixDataSkimmer(Game game, Player ralnel) {
         if (!ralnel.hasUnlockedBreakthrough("ralnelbt")) return;
         String factionChecker = ralnel.factionButtonChecker();
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(factionChecker + "dataSkimmer_page0", "Use Data Skimmer", FactionEmojis.Ralnel));
+        buttons.add(Buttons.green(
+                factionChecker + "dataSkimmer_page0",
+                Msg.of("common.dataSkimmer.use.button").with("name", skimmerName(game)),
+                Lang.of(game),
+                FactionEmojis.Ralnel));
         buttons.add(Buttons.red(
-                factionChecker + "discardDataSkimmer", "Discard Cards on Data Skimmer", CardEmojis.getACEmoji(game)));
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+                factionChecker + "discardDataSkimmer",
+                Msg.of("common.dataSkimmer.discard.button").with("name", skimmerName(game)),
+                Lang.of(game),
+                CardEmojis.getACEmoji(game)));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
-        String message = "Use these buttons to interact with _Data Skimmer_.";
-        if (!ralnel.isPassed()) {
-            message =
-                    "### __Warning!__ You are not passed, so you probably shouldn't be messing with _Data Skimmer_ yet.\n"
-                            + message;
-        }
+        String message = Msg.of("common.dataSkimmer.interact")
+                .with("warning", ralnel.isPassed() ? "no" : "yes")
+                .with("name", skimmerName(game))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(ralnel.getCorrectChannel(), message, buttons);
     }
 
@@ -79,10 +88,9 @@ public class DataSkimmerService {
         List<Button> peekButton =
                 List.of(Buttons.gray("peekDataSkimmer", Msg.of("common.game.skimmer.button"), Lang.of(game), "👀"));
 
-        String message = "Use these buttons to pick a card from _Data Skimmer_, to add to your hand.";
-        if (pickButtons.isEmpty()) {
-            message = "There are no cards on Data Skimmer at the moment, and so you cannot use it to pick one up.";
-        }
+        String message = Msg.of(pickButtons.isEmpty() ? "common.dataSkimmer.empty" : "common.dataSkimmer.pick")
+                .with("name", skimmerName(game))
+                .build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 null, ralnel.getCorrectChannel(), pickButtons, peekButton, message, buttonPrefix, buttonID)) {
             ButtonHelper.deleteMessage(event);
@@ -104,12 +112,16 @@ public class DataSkimmerService {
 
         if (game.pickActionCard(ralnel.getUserID(), acNum)) {
             ActionCardModel acModel = Mapper.getActionCard(acID);
-            String msg = ralnel.getRepresentation() + " picked up _" + acModel.getName()
-                    + "_ from _Data Skimmer_ and added it to their hand.";
+            String msg = Msg.of("common.dataSkimmer.picked")
+                    .with("player", ralnel.getRepresentation())
+                    .with("card", acModel.getName())
+                    .with("name", skimmerName(game))
+                    .build(game);
             MessageHelper.sendMessageToChannel(ralnel.getCorrectChannel(), msg);
         } else {
-            String msg = "Error: Could not pick up action card from _Data Skimmer_.";
-            msg += "\nUse `/breakthrough activate` to try again.";
+            String msg = Msg.of("common.dataSkimmer.pickFailed")
+                    .with("name", skimmerName(game))
+                    .build(game);
             MessageHelper.sendMessageToChannel(ralnel.getCorrectChannel(), msg);
         }
     }
@@ -135,7 +147,9 @@ public class DataSkimmerService {
         if (ActionCardHelper.hidesUnplayedDiscards(game, player)
                 && (player == null || !player.hasUnlockedBreakthrough("ralnelbt"))) {
             event.getHook()
-                    .sendMessage("Only the holder of _Data Skimmer_ can see the cards on it.")
+                    .sendMessage(Msg.of("common.dataSkimmer.holderOnly")
+                            .with("name", skimmerName(game))
+                            .build(game))
                     .setEphemeral(true)
                     .queue(null, BotLogger::catchRestError);
             return;

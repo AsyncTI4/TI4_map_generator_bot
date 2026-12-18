@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -88,8 +89,9 @@ public class FractureService {
     }
 
     public static String whyFractureCannotEnterPlay(Game game) {
-        if (isFractureInPlay(game)) return "The Fracture is already in play.";
-        if (game.isNoFractureMode()) return "The Fracture is disabled for this game, so it cannot enter play.";
+        if (isFractureInPlay(game))
+            return Msg.of("common.fracture.alreadyInPlay").build(game);
+        if (game.isNoFractureMode()) return Msg.of("common.fracture.disabled").build(game);
         return "";
     }
 
@@ -159,9 +161,9 @@ public class FractureService {
                             + " Ingress tokens will automatically have been placed in their position on the map, if there were no choices to be made.");
             if (spawnFracture(event, game, false)) spawnIngressTokens(event, game, player, bt);
         } else if ("cabalbt".equals(bt)) {
-            String msg = player.getRepresentation(false, false)
-                    + " has _Al'raith Ix Ianovar_ so The Fracture enters automatically"
-                    + "! Ingress tokens will automatically have been placed in their position on the map, if there were no choices to be made.";
+            String msg = Msg.of("common.fracture.alraith")
+                    .with("player", player.getRepresentation(false, false))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             if (spawnFracture(event, game, false)) spawnIngressTokens(event, game, player, bt);
             AlRaithService.serveBeginCabalBreakthroughButtons(event, game, player);
@@ -187,18 +189,21 @@ public class FractureService {
                         List<Button> buttons = new ArrayList<>(tilesWithSkip.stream()
                                 .map(tile -> {
                                     String id = prefix + "addIngressToken_" + tile.getPosition() + "_" + countPer;
-                                    String label = "Add Ingress To " + tile.getRepresentationForButtons(game, player);
-                                    return Buttons.red(id, label, type.emoji());
+                                    return ingressButton(game, player, id, tile, type);
                                 })
                                 .toList());
 
                         String msg = game.isFowMode()
-                                ? GMService.gmPing(game) + ", please choose a system with a " + type.emoji()
-                                        + " to place an Ingress token for "
-                                        + player.getRepresentationUnfoggedNoPing() + "."
-                                : player.getRepresentation() + ", please choose a system with a " + type.emoji()
-                                        + " to place an Ingress token.";
-                        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+                                ? Msg.of("common.fracture.ingress.chooseFog")
+                                        .with("gm", GMService.gmPing(game))
+                                        .with("type", type.emoji())
+                                        .with("player", player.getRepresentationUnfoggedNoPing())
+                                        .build(game)
+                                : Msg.of("common.fracture.ingress.choose")
+                                        .with("player", player.getRepresentation())
+                                        .with("type", type.emoji())
+                                        .build(game);
+                        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 game.isFowMode() ? GMService.getGMChannel(game) : player.getCorrectChannel(),
                                 msg,
@@ -266,8 +271,10 @@ public class FractureService {
 
                 } else {
                     if (spawnFracture(event, game, game.isRefractureMode() && result == 10)) {
-                        String msg = player.getRepresentation(false, false) + " rolled a " + diceDisplay
-                                + "! The Fracture is now in play! Ingress tokens will automatically have been placed in their position on the map, if there were no choices to be made.";
+                        String msg = Msg.of("common.fracture.rolledIn")
+                                .with("player", player.getRepresentation(false, false))
+                                .with("dice", diceDisplay)
+                                .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                         spawnIngressTokens(event, game, player, bt);
                     }
@@ -275,11 +282,14 @@ public class FractureService {
             } else if (result == 6 && RandomHelper.isOneInX(10)) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "> \"Thunder rolled...\n> It rolled a " + DiceEmojis.getGrayDieEmoji(6)
-                                + ".\"\n> \\- Terry Pratchett, _Guards! Guards!_");
+                        Msg.of("common.fracture.thunderRolled")
+                                .with("die", DiceEmojis.getGrayDieEmoji(6))
+                                .build(game));
             } else { // fail
-                String msg =
-                        player.getRepresentation(true, false) + " rolled " + diceDisplay + ", better luck next time.";
+                String msg = Msg.of("common.fracture.rolledOut")
+                        .with("player", player.getRepresentation(true, false))
+                        .with("dice", diceDisplay)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }
@@ -491,11 +501,10 @@ public class FractureService {
             }
         }
 
-        StringBuilder automatic =
-                new StringBuilder("## ").append(game.getPing()).append(" - The Fracture is now in play.");
-        if (!game.isFowMode() && !automaticAdds.isEmpty()) {
-            automatic.append(" Automatically added ingress tokens to the following tiles:");
-        }
+        StringBuilder automatic = new StringBuilder(Msg.of("common.fracture.nowInPlay")
+                .with("ping", game.getPing())
+                .with("listed", !game.isFowMode() && !automaticAdds.isEmpty() ? "yes" : "no")
+                .build(game));
         for (Tile t : automaticAdds) {
             t.addToken(Constants.TOKEN_INGRESS, "space");
             if (!game.isFowMode()) {
@@ -520,37 +529,38 @@ public class FractureService {
             List<Button> buttons = new ArrayList<>(tilesWithSkip.stream()
                     .map(tile -> {
                         String id = prefix + "addIngressToken_" + tile.getPosition() + "_" + countPer;
-                        String label = "Add Ingress To " + tile.getRepresentationForButtons(game, player);
-                        return Buttons.red(id, label, type.emoji());
+                        return ingressButton(game, player, id, tile, type);
                     })
                     .toList());
 
             String msg = game.isFowMode()
-                    ? GMService.gmPing(game) + ", please choose a system with a " + type.emoji()
-                            + " to place an Ingress token for "
-                            + player.getRepresentationUnfoggedNoPing() + "."
-                    : player.getRepresentation() + ", please choose a system with a " + type.emoji()
-                            + " to place an Ingress token.";
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+                    ? Msg.of("common.fracture.ingress.chooseFog")
+                            .with("gm", GMService.gmPing(game))
+                            .with("type", type.emoji())
+                            .with("player", player.getRepresentationUnfoggedNoPing())
+                            .build(game)
+                    : Msg.of("common.fracture.ingress.choose")
+                            .with("player", player.getRepresentation())
+                            .with("type", type.emoji())
+                            .build(game);
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     game.isFowMode() ? GMService.getGMChannel(game) : player.getCorrectChannel(), msg, buttons);
             if (!game.isFowMode() && !goneThrough) {
                 goneThrough = true;
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        "## Please do not place more ingress tokens than legal."
-                                + " If brought in by breakthrough, that means up to 3 planets per technology type of the breakthrough (6 total)."
-                                + " Otherwise, 1 planet per technology type (4 total).");
+                        Msg.of("common.fracture.ingress.limit").build(game));
             }
         }
 
         if (game.isFowMode() && anyChoicesToMake) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", The Fracture is entering play. In fog games Ingress tokens are placed by the GM"
-                            + " — please wait for " + GMService.gmPing(game)
-                            + " to resolve it, and do not place any yourself.");
+                    Msg.of("common.fracture.ingress.fogWait")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("gm", GMService.gmPing(game))
+                            .build(game));
         }
 
         ThundersEdgeRulesService.alertTabletalkWithFractureRules(game);
@@ -567,16 +577,31 @@ public class FractureService {
         }
         tile.addToken(Constants.TOKEN_INGRESS, "space");
 
-        String confirmation = "Placed an ingress token in " + tile.getRepresentationForButtons() + ".";
+        String confirmation = Msg.of("common.fracture.ingress.placed")
+                .with("tile", tile.getRepresentationForButtons())
+                .build(game);
         if (game.isFowMode()) {
             // In fog the presser is the GM, who need not be a seated player
             MessageHelper.sendMessageToChannel(GMService.getGMChannel(game), confirmation);
-            FoWHelper.pingSystem(game, tile.getPosition(), "A new ingress tears into The Fracture.", false);
+            FoWHelper.pingSystem(
+                    game,
+                    tile.getPosition(),
+                    Msg.of("common.fracture.ingress.tears").build(game),
+                    false);
         } else {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), confirmation);
         }
 
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
+    }
+
+    private static Button ingressButton(Game game, Player player, String id, Tile tile, TechnologyType type) {
+        return Buttons.red(
+                id,
+                Msg.of("common.fracture.ingress.add.button")
+                        .with("tile", tile.getRepresentationForButtons(game, player)),
+                Lang.of(game),
+                type.emoji());
     }
 
     private static List<Tile> getTilesWithSkipAndNoIngressAndNotAdding(

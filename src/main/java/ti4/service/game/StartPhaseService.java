@@ -645,7 +645,8 @@ public class StartPhaseService {
             } else {
                 Player speaker = game.getSpeaker();
                 List<Player> priorityTrack = PriorityTrackHelper.getPriorityTrack(game);
-                StringBuilder sb = new StringBuilder("**Priority Track (Speaker first)**\n");
+                StringBuilder sb = new StringBuilder(
+                        Msg.of("status.transition.priorityTrack.header").build(game) + "\n");
                 if (speaker != null) {
                     sb.append(MiscEmojis.SpeakerToken)
                             .append(' ')
@@ -767,7 +768,11 @@ public class StartPhaseService {
                     PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pn);
                     Player owner = game.getPNOwner(pn);
                     Button transact = Buttons.green(
-                            "resolvePNPlay_" + pn, "Play " + promissoryNote.getName(), owner.getFactionEmoji());
+                            "resolvePNPlay_" + pn,
+                            Msg.of("transaction.pn.play.button")
+                                    .with("pn", promissoryNote.localizedName(Lang.of(game))),
+                            Lang.of(game),
+                            owner.getFactionEmoji());
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(transact);
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));

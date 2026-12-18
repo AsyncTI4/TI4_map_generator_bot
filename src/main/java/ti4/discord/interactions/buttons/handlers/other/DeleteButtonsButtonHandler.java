@@ -57,6 +57,7 @@ import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -124,7 +125,11 @@ class DeleteButtonsButtonHandler {
                 if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
                     if (malevolency && !player.getMahactCC().isEmpty()) {
                         malevolency = false;
-                        MahactTokenService.removeFleetCC(game, player, "due to _Malevolency_");
+                        MahactTokenService.removeFleetCC(
+                                game,
+                                player,
+                                Msg.of("common.mahactTokens.reason.malevolency")
+                                        .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "malevolency")));
                     }
                     if (player.hasAbility("versatile")
                             || player.hasTech("hm")
@@ -478,7 +483,7 @@ class DeleteButtonsButtonHandler {
                             + " but does not contain a legendary planet or another player's units. Please use the button to resolve.";
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green("startRallyToTheCause", "Rally To The Cause"));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                 }
                 if (player.hasTech("tf-rallythehorde")) {

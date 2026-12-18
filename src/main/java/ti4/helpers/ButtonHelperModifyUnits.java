@@ -1267,7 +1267,7 @@ public final class ButtonHelperModifyUnits {
                 }
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -1346,7 +1346,7 @@ public final class ButtonHelperModifyUnits {
                 }
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -1784,7 +1784,7 @@ public final class ButtonHelperModifyUnits {
                         && mechCount > 0
                         && !ButtonHelper.isLawInPlay(game, "articles_war")) {
                     List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-                    Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+                    Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
                     buttons.add(DoneExhausting);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
@@ -2508,7 +2508,7 @@ public final class ButtonHelperModifyUnits {
                         List<Button> shroadedFleets = new ArrayList<>();
                         shroadedFleets.add(
                                 Buttons.green("cloakedFleets_" + tile2.getPosition() + "_ff", "Capture 1 fighter"));
-                        shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        shroadedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
                                 Msg.of("common.game.captureProduced").build(game),
@@ -2518,7 +2518,7 @@ public final class ButtonHelperModifyUnits {
                         List<Button> shroadedFleets = new ArrayList<>();
                         shroadedFleets.add(
                                 Buttons.green("cloakedFleets_" + tile2.getPosition() + "_ff", "Capture 1 fighter"));
-                        shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        shroadedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
                                 Msg.of("common.game.captureProduced").build(game),
@@ -2530,7 +2530,7 @@ public final class ButtonHelperModifyUnits {
                                 "cloakedFleets_" + tile2.getPosition() + "_ff",
                                 Msg.of("combat.crimsonHero.captureFighter.button"),
                                 TacticalMessages.lang(player)));
-                        shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        shroadedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(), crimsonHeroPlaceShip(player, game), shroadedFleets);
                         MessageHelper.sendMessageToChannelWithButtons(
@@ -2547,7 +2547,7 @@ public final class ButtonHelperModifyUnits {
                         cloakedFleets.add(Buttons.green(
                                 "cloakedFleets_" + tile.getPosition() + "_" + unitID,
                                 "Capture 1 " + StringUtils.capitalize(Mapper.getUnitBaseTypeFromAsyncID(unitID))));
-                        cloakedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        cloakedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
                                 Msg.of("common.game.captureProduced").build(game),
@@ -2559,7 +2559,7 @@ public final class ButtonHelperModifyUnits {
                                 player,
                                 "cloakedFleets_" + tile.getPosition() + "_" + unitID,
                                 StringUtils.capitalize(Mapper.getUnitBaseTypeFromAsyncID(unitID))));
-                        cloakedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        cloakedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(), crimsonHeroPlaceShip(player, game), cloakedFleets);
                     }
@@ -3044,7 +3044,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.green(
                                 "cloakedFleets_" + tile2.getPosition() + "_" + unitID,
                                 "Capture 1 " + Mapper.getUnitBaseTypeFromAsyncID(unitID)));
-                        shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        shroadedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
                                 Msg.of("common.game.captureProduced").build(game),
@@ -3056,7 +3056,7 @@ public final class ButtonHelperModifyUnits {
                                 player,
                                 "cloakedFleets_" + tile2.getPosition() + "_" + unitID,
                                 Mapper.getUnitBaseTypeFromAsyncID(unitID)));
-                        shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        shroadedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
                                 text(Msg.of("combat.crimsonHero.placeShipLowercaseHero"), player, game),
@@ -3074,7 +3074,7 @@ public final class ButtonHelperModifyUnits {
                                 + " but does not contain a legendary planet or another player's units. Press button to resolve";
                         List<Button> buttons2 = new ArrayList<>();
                         buttons2.add(Buttons.green("startRallyToTheCause", "Rally To The Cause"));
-                        buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                     }
                     if (!willSkipBuild && player.hasTech("tf-rallythehorde")) {
@@ -3432,7 +3432,7 @@ public final class ButtonHelperModifyUnits {
                 buttons.add(Buttons.green("combatDroneConvert_" + x, "" + x));
             }
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
@@ -3455,7 +3455,7 @@ public final class ButtonHelperModifyUnits {
                 buttons.add(Buttons.green("resolveMirvedaCommander_" + x, "" + x));
             }
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
@@ -3515,7 +3515,7 @@ public final class ButtonHelperModifyUnits {
                 buttons.add(button.withEmoji(Emoji.fromFormatted(p.getFactionEmoji())));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 

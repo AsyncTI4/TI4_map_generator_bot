@@ -3,7 +3,6 @@ package ti4.discord.interactions.buttons.handlers.tech;
 import static org.apache.commons.lang3.StringUtils.*;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -20,8 +19,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -41,11 +41,15 @@ class TechUseButtonHandler {
         String tech = buttonID.replace("useTech_", "");
         TechnologyModel techModel = Mapper.getTech(tech);
         if (!"st".equalsIgnoreCase(tech)) {
-            String useMessage =
-                    player.getRepresentation() + " used the " + techModel.getRepresentation(false) + " technology.";
+            String useMessage = Msg.of("common.techUse.used")
+                    .with("player", player.getRepresentation())
+                    .with("tech", techModel.getRepresentation(false, Lang.of(game)))
+                    .build(game);
             if (game.isShowFullComponentTextEmbeds()) {
                 MessageHelper.sendMessageToChannelWithEmbed(
-                        event.getMessageChannel(), useMessage, techModel.getRepresentationEmbed());
+                        event.getMessageChannel(),
+                        useMessage,
+                        techModel.getRepresentationEmbed(false, false, Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), useMessage);
             }
@@ -56,8 +60,6 @@ class TechUseButtonHandler {
                 String exhaustedMessage = Helper.buildSpentThingsMessage(player, game, "res");
                 ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event, false);
                 player.setSarweenCounter(player.getSarweenCounter() + 1);
-                String msg = player.getFactionEmoji() + " has used _Sarween Tools_ to save "
-                        + StringHelper.pluralize(player.getSarweenCounter(), "resource") + " in this game so far. ";
                 int result = RandomHelper.current().nextInt(0, 5);
                 var userSettings = UserSettingsManager.get(player.getUserID());
                 boolean startsWithSarween = false;
@@ -67,42 +69,14 @@ class TechUseButtonHandler {
                         && fmod.getStartingTech().contains("st")) {
                     startsWithSarween = true;
                 }
-                if (userSettings.isPrefersSarweenMsg() && !startsWithSarween) {
-                    if (player.getSarweenCounter() < 6) {
-
-                        List<String> lameMessages = Arrays.asList(
-                                "Not too impressive.",
-                                "The technology has not yet proven its worth.",
-                                "There better be more savings to come.",
-                                "Your faction's stockholders are so far unimpressed.",
-                                "Perhaps _AI Development Algorithm_ or _Scanlink Drone Network_ might have been more useful?");
-                        msg += lameMessages.get(result);
-                    } else if (player.getSarweenCounter() < 11) {
-                        List<String> lameMessages = Arrays.asList(
-                                "Not too shabby.",
-                                "The technology is finally starting to justify its existence.",
-                                "Hopefully there are still even more savings to come.",
-                                "Your faction's stockholders are satisfied with the results of this technology.",
-                                "Some folks still think _Scanlink Drone Network_ might have been more useful.");
-                        msg += lameMessages.get(result);
-                    } else if (player.getSarweenCounter() < 16) {
-                        List<String> lameMessages = Arrays.asList(
-                                "Very impressive.",
-                                "If only all technology was this productive.",
-                                "Surely there can't be even more savings to come?",
-                                "Your faction's stockholders are ecstatic.",
-                                "The _Scanlink Drone Network_ stans have been thoroughly shamed.");
-                        msg += lameMessages.get(result);
-                    } else {
-                        List<String> lameMessages = Arrays.asList(
-                                "Words cannot adequately express how impressive this is.",
-                                "Is _Sarween Tools_ the best technology‽",
-                                "Is this much saving even legal? The international IRS will be doing an audit on your paperwork sometime soon.",
-                                "Your faction's stockholders have erected a statue of you in the city center.",
-                                "Keep this up and we'll have to make a new channel, called \"Sarween Streaks\", just for your numbers.");
-                        msg += lameMessages.get(result);
-                    }
-                }
+                Msg quip = userSettings.isPrefersSarweenMsg() && !startsWithSarween
+                        ? sarweenQuip(player.getSarweenCounter(), result)
+                        : Msg.EMPTY;
+                String msg = Msg.of("common.techUse.sarween.saved")
+                        .with("faction", player.getFactionEmoji())
+                        .with("count", player.getSarweenCounter())
+                        .with("quip", quip)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(event.getChannel(), msg);
                 event.getMessage().editMessage(exhaustedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
             }
@@ -121,21 +95,25 @@ class TechUseButtonHandler {
                     }
                     for (UnitHolder uH : tile.getUnitHolders().values()) {
                         if (uH.getUnitCount(UnitType.Spacedock, player) > 0) {
-                            String uHName = "in space";
-                            if (!"space".equalsIgnoreCase(uH.getName())) {
-                                uHName = "on " + Helper.getPlanetRepresentation(uH.getName(), game);
-                            }
+                            boolean inSpace = "space".equalsIgnoreCase(uH.getName());
                             buttons.add(Buttons.green(
                                     "industrialJugReplace_" + tile.getPosition() + "_" + uH.getName(),
-                                    tile.getRepresentationForButtons() + " " + uHName));
+                                    Msg.of("common.techUse.juggernaut.dock.button")
+                                            .with("tile", tile.getRepresentationForButtons())
+                                            .with("where", inSpace ? "space" : "planet")
+                                            .with(
+                                                    "planet",
+                                                    inSpace ? "" : Helper.getPlanetRepresentation(uH.getName(), game)),
+                                    Lang.of(game)));
                         }
                     }
                 }
 
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentationNoPing()
-                                + " choose a spacedock of yours to replace with a warsun (and spend 6r)",
+                        Msg.of("common.techUse.juggernaut.choose")
+                                .with("player", player.getRepresentationNoPing())
+                                .build(game),
                         buttons);
                 ButtonHelper.deleteTheOneButton(event);
             }
@@ -176,44 +154,66 @@ class TechUseButtonHandler {
         RemoveUnitService.removeUnit(event, tile, game, player, uH, UnitType.Spacedock, 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " used their industrial juggernaut ability to replace a spacedock in tile "
-                        + tile.getRepresentationForButtons() + " with a warsun for the cost of 6r.");
+                Msg.of("common.techUse.juggernaut.replaced")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("tile", tile.getRepresentationForButtons())
+                        .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-        buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
+        buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", use these buttons to pay the 6 resources.",
+                Msg.of("common.techUse.juggernaut.pay")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
-    @ButtonHandler("acquireAFreeTech") // Buttons.GET_A_FREE_TECH
+    @ButtonHandler("acquireAFreeTech") // Buttons.getAFreeTech(Lang.of(game))
     public static void acquireAFreeTech(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> buttons = new ArrayList<>();
         String finsFactionCheckerPrefix = player.factionButtonChecker();
         game.setComponentAction(true);
         buttons.add(Buttons.blue(
                 finsFactionCheckerPrefix + "getAllTechOfType_propulsion_noPay",
-                "Get a Propulsion Technology",
+                freeTechLabel("propulsion"),
+                Lang.of(game),
                 TechEmojis.PropulsionTech));
         buttons.add(Buttons.green(
                 finsFactionCheckerPrefix + "getAllTechOfType_biotic_noPay",
-                "Get a Biotic Technology",
+                freeTechLabel("biotic"),
+                Lang.of(game),
                 TechEmojis.BioticTech));
         buttons.add(Buttons.gray(
                 finsFactionCheckerPrefix + "getAllTechOfType_cybernetic_noPay",
-                "Get a Cybernetic Technology",
+                freeTechLabel("cybernetic"),
+                Lang.of(game),
                 TechEmojis.CyberneticTech));
         buttons.add(Buttons.red(
                 finsFactionCheckerPrefix + "getAllTechOfType_warfare_noPay",
-                "Get a Warfare Technology",
+                freeTechLabel("warfare"),
+                Lang.of(game),
                 TechEmojis.WarfareTech));
         buttons.add(Buttons.gray(
                 finsFactionCheckerPrefix + "getAllTechOfType_unitupgrade_noPay",
-                "Get A Unit Upgrade Technology",
+                Msg.of("common.faction.upgrade.button"),
+                Lang.of(game),
                 TechEmojis.UnitUpgradeTech));
-        String message = player.getRepresentation() + ", please choose what type of technology you wish to get?";
+        String message = Msg.of("common.techUse.freeTech.choose")
+                .with("player", player.getRepresentation())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
+    }
+
+    static Msg freeTechLabel(String type) {
+        return Msg.of("common.techUse.freeTech.button").with("type", type);
+    }
+
+    static Msg sarweenQuip(int savedCount, int pick) {
+        String choice = String.valueOf(pick);
+        if (savedCount < 6) return Msg.of("common.techUse.sarween.quip.low").with("pick", choice);
+        if (savedCount < 11) return Msg.of("common.techUse.sarween.quip.medium").with("pick", choice);
+        if (savedCount < 16) return Msg.of("common.techUse.sarween.quip.high").with("pick", choice);
+        return Msg.of("common.techUse.sarween.quip.legendary").with("pick", choice);
     }
 }

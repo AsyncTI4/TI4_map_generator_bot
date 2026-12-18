@@ -649,7 +649,7 @@ public final class StatusHelper {
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
                                 + Msg.of("status.window.datapool").build(game),
-                        List.of(Buttons.GET_A_TECH, Buttons.DONE_DELETE_BUTTONS));
+                        List.of(Buttons.getATech(Lang.of(game)), Buttons.doneDeleteButtons(Lang.of(game))));
             }
 
             if (player.hasTech("dsaugug")) {
@@ -676,7 +676,7 @@ public final class StatusHelper {
                     && !playerLeader.isLocked()) {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green("kyroHeroInitiation", Msg.of("status.window.kyro.button"), Lang.of(game)));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         player.getRepresentation()
@@ -909,7 +909,8 @@ public final class StatusHelper {
                                 player,
                                 withPlayer("status.middle.entropicScar.commandToken", player, PlayerForm.UNFOGGED));
                         player.setStrategicCC(player.getStrategicCC() + 1);
-                        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, null, "Entropic Scar");
+                        ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                                player, game, null, Msg.of("common.commanders.muaat.reason.entropicScar"));
                     }
                     continue;
                 }
@@ -965,7 +966,7 @@ public final class StatusHelper {
                             Msg.of("status.window.drawInstead.button"),
                             Lang.of(game),
                             FactionEmojis.edyn),
-                    Buttons.DONE_DELETE_BUTTONS);
+                    Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getPrivateChannel(),
                     player.getRepresentationUnfogged()

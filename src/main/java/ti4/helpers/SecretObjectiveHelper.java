@@ -159,7 +159,10 @@ public class SecretObjectiveHelper {
                     && !game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "## " + game.getPing() + ", a player has scored an Action Phase secret objective.");
+                        Msg.of("common.secretObjective.scoredNotice")
+                                .with("ping", game.getPing())
+                                .with("phase", "action")
+                                .build(game));
             }
             if (Mapper.getSecretObjective(entry.getKey()) != null
                     && Mapper.getSecretObjective(entry.getKey())
@@ -169,7 +172,10 @@ public class SecretObjectiveHelper {
                     && !game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "## " + game.getPing() + ", a player has scored an Agenda Phase secret objective.");
+                        Msg.of("common.secretObjective.scoredNotice")
+                                .with("ping", game.getPing())
+                                .with("phase", "agenda")
+                                .build(game));
             }
             if ("dhw".equalsIgnoreCase(entry.getKey())) { // destroy heretical works
                 if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2
@@ -315,10 +321,10 @@ public class SecretObjectiveHelper {
                             .with("player", player.getRepresentation())
                             .build(game));
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.DRAW_1_ABILITY.withLabel(
-                    Msg.of("status.secret.ability.button").build(game)));
-            buttons.add(Buttons.DRAW_1_UNIT_UPGRADE.withLabel(
-                    Msg.of("status.secret.upgrade.button").build(game)));
+            buttons.add(Buttons.drawOneAbility(Lang.of(game))
+                    .withLabel(Msg.of("status.secret.ability.button").build(game)));
+            buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game))
+                    .withLabel(Msg.of("status.secret.upgrade.button").build(game)));
             buttons.add(Buttons.green(
                     "drawSingularNewSpliceCard_genome", Msg.of("status.secret.genome.button"), Lang.of(game)));
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));

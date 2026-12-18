@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -23,9 +24,13 @@ class YinSpinnerButtonHandler {
         player.setYinSpinnerCounter(player.getYinSpinnerCounter() + 2);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                player.getRepresentationNoPing() + " is using _Yin Spinner_."
-                        + "\n-# _Yin Spinner_ has placed " + player.getYinSpinnerCounter()
-                        + " infantry this game so far.");
+                Msg.of("common.faction.yin.spinner.using")
+                                .with("player", player.getRepresentationNoPing())
+                                .build(game)
+                        + "\n"
+                        + Msg.of("common.faction.yin.spinner.counter")
+                                .with("count", player.getYinSpinnerCounter())
+                                .build(game));
         List<Button> buttons =
                 new ArrayList<>(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
         buttons.addAll(Helper.getTileWithShipsPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));

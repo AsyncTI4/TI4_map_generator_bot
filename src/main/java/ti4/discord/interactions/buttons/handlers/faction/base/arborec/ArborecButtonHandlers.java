@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.service.emoji.UnitEmojis;
@@ -31,7 +33,9 @@ public class ArborecButtonHandlers {
                 player, game, event, game.getTileByPosition(pos), unit);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                player.getRepresentationUnfogged() + ", please choose which unit you wish to place down.",
+                Msg.of("common.faction.arborec.agent.choosePlace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -42,7 +46,9 @@ public class ArborecButtonHandlers {
         List<Button> buttons = ButtonHelperAgents.getUnitsToArboAgent(player, game.getTileByPosition(pos));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                player.getRepresentationUnfogged() + ", please choose which unit you'd like to replace.",
+                Msg.of("common.faction.arborec.agent.chooseReplace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -112,7 +118,7 @@ public class ArborecButtonHandlers {
                 poses.add(tile.getPosition());
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return buttons;
     }
 

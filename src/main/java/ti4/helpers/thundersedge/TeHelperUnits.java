@@ -25,6 +25,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -339,7 +340,7 @@ public final class TeHelperUnits {
             if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Decline To Deploy Mech"));
+                buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("Decline To Deploy Mech"));
 
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
                 String msg = player.getRepresentationUnfogged() + ", you have " + icono.getNameRepresentation()

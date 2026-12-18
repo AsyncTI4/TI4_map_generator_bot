@@ -120,6 +120,10 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(synergy.get(1)).orElse(TechnologyType.NONE);
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "name", name, language);
     }
@@ -189,7 +193,7 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         // DESCRIPTION
         String description = Msg.of("common.embed.synergy")
                         .with("symbols", getSynergyEmojis())
-                        .build(language) + "\n" + text;
+                        .build(language) + "\n" + localizedText(language);
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }

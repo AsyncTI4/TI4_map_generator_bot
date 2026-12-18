@@ -35,8 +35,11 @@ class WinnuButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), unit + " " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed a " + unit + " on " + Helper.getPlanetRepresentation(planet, game)
-                        + ".");
+                Msg.of("common.faction.winnu.structurePlaced")
+                        .with("player", player.getFactionEmoji())
+                        .with("unit", unit)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "titans", "saar", "rohdhna", "cheiran", "celdauri");
     }
 
@@ -59,7 +62,7 @@ class WinnuButtonHandler {
         if (isBlueReverieOverrule) {
             player.setStrategicCC(player.getStrategicCC() - 1);
             ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player, game, event, Msg.of("common.faction.winnu.resolved").build(game));
+                    player, game, event, Msg.of("common.faction.winnu.resolved"));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.faction.winnu.spent")

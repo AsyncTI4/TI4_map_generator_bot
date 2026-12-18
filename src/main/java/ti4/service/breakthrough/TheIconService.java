@@ -75,7 +75,7 @@ public class TheIconService {
         List<Button> buttons = new ArrayList<>();
         buttons.add(
                 Buttons.blue("useTheIcon", Msg.of("common.game.icon.button"), Lang.of(game), FactionEmojis.Bastion));
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Decline"));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("Decline"));
 
         String msg = player.getRepresentationUnfogged() + " you can use " + theIcon()
                 + " to place your produced ships in a different eligible system.";

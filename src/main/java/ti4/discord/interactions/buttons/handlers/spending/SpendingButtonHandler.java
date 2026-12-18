@@ -31,6 +31,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -146,7 +147,7 @@ class SpendingButtonHandler {
                         + planetName
                         + ") for its technology speciality.";
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.GAIN_1_COMMODITY);
+                buttons.add(Buttons.gainOneCommodity(Lang.of(game)));
                 buttons.add(Buttons.red("deleteButtons", "N/A"));
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),

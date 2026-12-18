@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.service.emoji.TI4Emoji;
 
 public final class ExhaustOnlyAgent extends AgentModule<ExhaustOnlyAgent.Choice> {
@@ -30,13 +31,12 @@ public final class ExhaustOnlyAgent extends AgentModule<ExhaustOnlyAgent.Choice>
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Choice> use) {
-        String onTarget = use.payload()
-                .target()
-                .filter(target -> target != use.user())
-                .map(target -> " on " + target.getRepresentationNoPing())
-                .orElse("");
-        return " has exhausted " + use.agentName() + onTarget + ".";
+    public Msg exhaustAnnouncement(AgentUse<Choice> use) {
+        Optional<Player> target = use.payload().target().filter(t -> t != use.user());
+        return Msg.of("common.agent.exhaustedOn")
+                .with("agent", use.agentName())
+                .with("targeted", target.isPresent() ? "yes" : "no")
+                .with("target", target.map(Player::getRepresentationNoPing).orElse(""));
     }
 
     @Override

@@ -30,8 +30,11 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -70,16 +73,18 @@ public class ListTechService {
         String checker = player.factionButtonChecker();
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getPrivateChannel(),
-                player.getRepresentationUnfogged()
-                        + ", with **Propagation** you may gain 3 command tokens instead of researching a technology."
-                        + " Choose one.",
+                Msg.of("common.propagation.choose")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player),
                 List.of(
                         Buttons.green(
                                 checker + "propagationResearch_" + (first ? "first" : "again"),
-                                "Research a Technology"),
+                                Msg.of("common.propagation.research.button"),
+                                Lang.of(player)),
                         Buttons.gray(
                                 checker + "propagationGainCC",
-                                "Gain 3 Command Tokens instead (Propagation)",
+                                Msg.of("common.propagation.gainTokens.button"),
+                                Lang.of(player),
                                 FactionEmojis.Nekro)));
     }
 
@@ -118,9 +123,10 @@ public class ListTechService {
     public void acquireAUnitUpgrade(ButtonInteractionEvent event, Game game, Player player) {
         game.setComponentAction(true);
         List<Button> buttons = unitUpgradeButtons(game, player);
-        String message = buttons.isEmpty()
-                ? player.getRepresentation() + ", there is no unit upgrade technology you can research right now."
-                : player.getRepresentation() + ", please choose which unit upgrade technology you wish to research.";
+        String message = Msg.of("common.techChoice.unitUpgrade")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("none", buttons.isEmpty() ? "yes" : "no")
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
 
@@ -162,7 +168,8 @@ public class ListTechService {
                     msg += " Spent 1 token from their strategy pool (" + player.getStrategicCC();
                     player.setStrategicCC(player.getStrategicCC() - 1);
                     msg += "->" + player.getStrategicCC() + ").";
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used the Entropic Scar.");
+                    ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                            player, game, event, Msg.of("common.commanders.muaat.reason.entropicScar"));
                 }
                 player.addTech(tech);
                 CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
@@ -207,7 +214,7 @@ public class ListTechService {
                 player.addFollowedSC(scNum, event);
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
                 if (player.getStrategicCC() > 0) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Technology**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Technology");
                 }
                 String message = ButtonHelperSCs.deductCC(game, player, scNum);
                 ReactionService.addReaction(event, game, player, message);
@@ -237,7 +244,7 @@ public class ListTechService {
             if (techTypes.size() == 1 && type == TechnologyType.UNITUPGRADE) {
                 id += "_inf";
             }
-            String label = "Get a " + type.readableName() + " Technology";
+            String label = typeButtonLabel(type, Lang.of(player));
             switch (type) {
                 case PROPULSION -> buttons.add(Buttons.blue(id, label, type.emoji()));
                 case BIOTIC -> buttons.add(Buttons.green(id, label, type.emoji()));
@@ -249,8 +256,25 @@ public class ListTechService {
         }
         ButtonHelperCommanders.yinCommanderSummary(player, game);
         ButtonHelperCommanders.veldyrCommanderSummary(player, game);
-        String message = player.getRepresentation() + ", what type of technology do you wish to get?";
+        String message = Msg.of("common.techChoice.type")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
+    }
+
+    private static String typeButtonLabel(TechnologyType type, SupportedLanguage lang) {
+        if (type == TechnologyType.UNITUPGRADE) {
+            return Msg.of("common.buttons.getUnitUpgradeTechnology").build(lang);
+        }
+        return Msg.of("common.techUse.freeTech.button")
+                .with("type", type.toString())
+                .build(lang);
+    }
+
+    public static String chooseTechnologyMessage(Player player) {
+        return Msg.of("common.techChoice.choose")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .build(Lang.of(player));
     }
 
     @ButtonHandler(value = "getAllTechOfType_", save = false)
@@ -299,7 +323,7 @@ public class ListTechService {
             buttons.add(
                     Buttons.gray("acquireATechWithSC_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         }
-        String message = player.getRepresentation() + ", please choose which technology you wish to get.";
+        String message = chooseTechnologyMessage(player);
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {
             String reminder =
                     "You have _Extraction Science_; while researching, you may treat 1 of your technology specialties as any color.";
@@ -313,9 +337,9 @@ public class ListTechService {
         if (!techType.contains("allTechResearchable")) {
             ButtonHelper.deleteMessage(event);
         } else {
-            message +=
-                    " The buttons shown correspond to technologies that the bot believes you meet the prerequisites for."
-                            + " To get a technology that isn't shown, please use the \"Get Other Technology\" button.";
+            message += Msg.of("common.techChoice.prerequisitesNote")
+                    .with("otherTech", Msg.of("common.game.otherTech.button"))
+                    .build(Lang.of(player));
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
     }

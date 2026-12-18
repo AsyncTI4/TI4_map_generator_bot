@@ -1064,7 +1064,7 @@ public class CombatRollService {
                     Msg.of("combat.hits.thalnos.button"),
                     rollLang,
                     ExploreEmojis.Relic);
-            Button decline = Buttons.DECLINE_DELETE_BUTTONS_GRAY;
+            Button decline = Buttons.declineDeleteButtonsGray(Lang.of(game));
             String thalnosMessage = text(Msg.of("combat.hits.thalnos"), rollLang);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(), thalnosMessage, List.of(thalnosButton, decline));
@@ -1582,7 +1582,7 @@ public class CombatRollService {
                             Msg.of("combat.rollNote.infantry").build(game) + " "
                                     + Helper.getPlanetRepresentation(planet, game)));
 
-                    buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+                    buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
                     String msg2 = Msg.of("combat.rollNote.bombard")
                             .with("player", player.getRepresentation())
                             .with("count", h)
@@ -1690,7 +1690,7 @@ public class CombatRollService {
                 : "autoAssignSpaceHits_" + tile.getPosition() + "_0";
         List<Button> buttons = List.of(
                 Buttons.green(buttonPrefix + repairId, Msg.of("combat.hits.duraniumRepair.button"), lang),
-                Buttons.DECLINE_DELETE_BUTTONS_GRAY);
+                Buttons.declineDeleteButtonsGray(Lang.of(opponent)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 text(withPlayer("combat.hits.duraniumRepair", opponent, PlayerForm.UNFOGGED), lang),

@@ -13,6 +13,11 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.emoji.UnitEmojis;
@@ -38,8 +43,13 @@ public class HacanFlagshipService {
 
     private static Button hacanFSButton(Player player, String pos, int misses, int hits, int added) {
         String id = player.factionButtonChecker() + "hacanFlagship_" + pos + "_" + misses + "_" + hits;
-        String label = "Add " + added + " hit" + (added > 1 ? "s" : "") + " with Wrath of Kenara";
-        return Buttons.green(id, label, UnitEmojis.flagship);
+        Msg label =
+                Msg.of("common.hacanFlagship.add.button").with("count", added).with("flagship", flagship());
+        return Buttons.green(id, label, Lang.of(player), UnitEmojis.flagship);
+    }
+
+    private static Arg.Value flagship() {
+        return Arg.model(ModelType.UNIT, "hacan_flagship");
     }
 
     private static void sendHacanFlagshipButtons(
@@ -47,8 +57,7 @@ public class HacanFlagshipService {
         List<Button> buttons = new ArrayList<>();
         if (hitsSoFar > 0) {
             String id = "hacanFlagship_" + pos + "_" + (nearMisses + hitsSoFar) + "_0";
-            String label = "Start over";
-            buttons.add(Buttons.gray(id, label));
+            buttons.add(Buttons.gray(id, Msg.of("common.hacanFlagship.startOver.button"), Lang.of(game)));
         }
 
         int tot = hitsSoFar + nearMisses;
@@ -68,19 +77,25 @@ public class HacanFlagshipService {
         }
         if (hitsSoFar > 0) {
             String id = "hacanFlagshipFinish_" + pos + "_" + hitsSoFar;
-            String label = "Finish & Produce " + hitsSoFar + " Hit(s)";
-            buttons.add(Buttons.red(id, label));
+            buttons.add(Buttons.red(
+                    id, Msg.of("common.hacanFlagship.finish.button").with("count", hitsSoFar), Lang.of(game)));
         }
-        String label = hitsSoFar > 0 ? "Cancel" : "Decline";
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(label));
+        Msg closeLabel = Msg.of(hitsSoFar > 0 ? "common.cancel.button" : "common.decline.button");
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel(closeLabel.build(game)));
 
-        String message = player.getRepresentation() + ", there are " + tot + " dice eligible to produce an";
-        message += " additional hit using the _Wrath of Kenara_ flagship ability.";
-        if (!game.isFowMode()) {
-            message += "\n-# You currently have " + player.getTg() + " trade goods.";
-        } else {
-            String msg2 = "You currently have " + player.getTg() + " trade goods to use for the Wrath of Kenara.";
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
+        String message = Msg.of("common.hacanFlagship.prompt")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("dice", String.valueOf(tot))
+                .with("flagship", flagship())
+                .with("fog", game.isFowMode() ? "yes" : "no")
+                .with("tg", String.valueOf(player.getTg()))
+                .build(game);
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("common.hacanFlagship.fogTradeGoods")
+                            .with("tg", String.valueOf(player.getTg()))
+                            .with("flagship", flagship()));
         }
         MessageHelper.sendMessageToEventChannelWithButtons(event, message, buttons);
     }
@@ -116,9 +131,11 @@ public class HacanFlagshipService {
             }
 
             String gain = player.gainTG(-1 * hits);
-            String msg = player.getRepresentationNoPing() + " has spent " + hits + " trade goods";
-            if (!game.isFowMode()) msg += " " + gain;
-            msg += " to score " + hits + " additional hits.";
+            String msg = Msg.of("common.hacanFlagship.spent")
+                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                    .with("hits", hits)
+                    .with("gain", Arg.raw(game.isFowMode() ? "" : " " + gain))
+                    .build(game);
             MessageHelper.sendMessageToEventChannel(event, msg);
 
             ButtonHelper.deleteMessage(event);

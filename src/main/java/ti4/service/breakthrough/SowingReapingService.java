@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -44,7 +45,7 @@ public class SowingReapingService {
                     StringHelper.pluralize(i, "Trade Good"),
                     MiscEmojis.getTGorNomadCoinEmoji(game)));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("No thanks"));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("No thanks"));
 
         String message =
                 firmament.getRepresentation() + " you may place up to 3 of your trade goods on " + sowingRep() + ".";

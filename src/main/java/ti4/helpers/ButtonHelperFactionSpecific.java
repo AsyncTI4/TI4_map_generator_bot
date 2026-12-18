@@ -427,7 +427,7 @@ public final class ButtonHelperFactionSpecific {
                 MessageHelper.sendMessageToChannelWithButtons(
                         p2.getCorrectChannel(),
                         p2.getRepresentationUnfogged() + ", you may use the button to get your technology.",
-                        List.of(Buttons.GET_A_TECH));
+                        List.of(Buttons.getATech(Lang.of(game))));
             }
             case "Secure" -> {
                 player.setStarbalanceCounter(player.getStarbalanceCounter() - 5);
@@ -442,7 +442,7 @@ public final class ButtonHelperFactionSpecific {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green("drawRelic", "Relic"));
                 buttons.add(Buttons.blue("non_sc_draw_so", Msg.of("common.faction.secret.button"), Lang.of(game)));
-                buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+                buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         p2.getCorrectChannel(),
                         p2.getRepresentationUnfogged()
@@ -520,7 +520,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
                 "getAllTechOfType_unitupgrade_noPay", Msg.of("common.faction.upgrade.button"), Lang.of(game)));
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
         player.setStrategicCC(player.getStrategicCC() - 1);
         MessageChannel channel = player.getCorrectChannel();
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used **Glory**");
@@ -567,7 +567,7 @@ public final class ButtonHelperFactionSpecific {
         }
 
         buttons.add(Buttons.gray("resetSpend_" + whatIsItFor, Msg.of("common.faction.reset.button"), Lang.of(player)));
-        Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(player));
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -1335,7 +1335,7 @@ public final class ButtonHelperFactionSpecific {
                 }
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         sendToCardsInfo(
                 player,
                 Msg.of("common.faction.plotsWithinPlots.chooseSecret").with("player", nameArg(player)),
@@ -1727,7 +1727,7 @@ public final class ButtonHelperFactionSpecific {
         UnitHolder space = tile.getUnitHolders().get(unitHolderName);
         space.removeDamagedUnit(Mapper.getUnitKey(AliasHandler.resolveUnit(unit), p2.getColorID()), 1);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
@@ -1867,7 +1867,7 @@ public final class ButtonHelperFactionSpecific {
             player.addFollowedSC(scNum, event);
             resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Construction**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Construction");
             }
             String message = ButtonHelperSCs.deductCC(game, player, scNum);
             if (game.isFowMode()) {
@@ -2097,7 +2097,7 @@ public final class ButtonHelperFactionSpecific {
             Msg msg2 = Msg.of("common.faction.agencySupplyNetwork.productionBiomes")
                     .with("player", nameArg(player));
             List<Button> buttons2 = new ArrayList<>();
-            buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
+            buttons2.add(Buttons.useProductionBiomes(Lang.of(game)));
             sendToCorrectChannel(player, msg2, buttons2);
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -2464,7 +2464,7 @@ public final class ButtonHelperFactionSpecific {
                     game.getTileFromPlanet(planet));
         }
         List<Button> options = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-        options.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
+        options.add(Buttons.doneExhaustingPlanets(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentationUnfogged() + ", please pay 3 resources for the mech.",
@@ -3058,7 +3058,7 @@ public final class ButtonHelperFactionSpecific {
                 }
             }
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -3074,7 +3074,7 @@ public final class ButtonHelperFactionSpecific {
                 }
             }
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -3307,7 +3307,11 @@ public final class ButtonHelperFactionSpecific {
                             .with("owner", nameArg(mahactPlayer)),
                     game);
         } else {
-            MahactTokenService.removeFleetCC(game, player, "due to defying the will of _Genetic Recombination_");
+            MahactTokenService.removeFleetCC(
+                    game,
+                    player,
+                    Msg.of("common.mahactTokens.reason.geneticRecombination")
+                            .with("tech", Arg.model(ModelType.TECHNOLOGY, "gr")));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -3420,7 +3424,7 @@ public final class ButtonHelperFactionSpecific {
                     + " that may replace infantry.";
         }
         buttons.add(Buttons.green("resolveMykoMech", Msg.of("common.faction.replace.button"), Lang.of(game)));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         if (amount > 0) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
@@ -3480,10 +3484,9 @@ public final class ButtonHelperFactionSpecific {
     }
 
     public static void offerMahactInfButtons(Player player, Game game) {
-        String message =
-                player.getRepresentationUnfogged() + ", please resolve Crimson Legionnaire loss using the buttons.";
         List<Button> buttons = gainOrConvertCommButtons(player, false);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        sendToCorrectChannel(
+                player, Msg.of("common.faction.mahact.crimsonLoss").with("player", unfoggedArg(player)), buttons);
     }
 
     public static void offerHoldingCompanyButtons(Player player, Game game) {
@@ -3543,7 +3546,7 @@ public final class ButtonHelperFactionSpecific {
             buttons.add(Buttons.blue(
                     ffcc + "gainComms_1_stay", Msg.of("common.faction.gain.button"), Lang.of(player), MiscEmojis.comm));
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
         return buttons;
     }
 
@@ -3639,7 +3642,7 @@ public final class ButtonHelperFactionSpecific {
                 }
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -4047,7 +4050,7 @@ public final class ButtonHelperFactionSpecific {
             buttons1.add(transact1);
             buttons1.add(transact2);
             buttons1.add(transact3);
-            buttons1.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons1.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons1);
 
             Button transact = Buttons.green(
@@ -4057,7 +4060,7 @@ public final class ButtonHelperFactionSpecific {
             msg2 = player.getRepresentation() + ", you may also look at the top card of the relic deck.";
             List<Button> buttons2 = new ArrayList<>();
             buttons2.add(transact);
-            buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons2);
         }
         if (player.getPromissoryNotes().containsKey("dspnkoll") && !player.ownsPromissoryNote("dspnkoll")) {
@@ -4066,7 +4069,7 @@ public final class ButtonHelperFactionSpecific {
                     Buttons.green("resolvePNPlay_dspnkoll", Msg.of("common.faction.survey.button"), Lang.of(game));
             List<Button> buttons = new ArrayList<>();
             buttons.add(transact);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         }
     }
@@ -4077,7 +4080,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> buttons = new ArrayList<>();
         buttons.add(transact1);
         buttons.add(transact2);
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         String message = "Please choose how to use _AI Survey_.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
@@ -4322,7 +4325,7 @@ public final class ButtonHelperFactionSpecific {
                         .with("unit", Arg.raw(unit))
                         .with("planet", planetArg(planet, game)),
                 game);
-        options.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
+        options.add(Buttons.doneExhaustingPlanets(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("common.faction.letnevMech.pay").with("player", unfoggedArg(player)),
@@ -5492,7 +5495,7 @@ public final class ButtonHelperFactionSpecific {
         String toRemove = buttonID.split("_")[2];
         String planet = toRemove.split(" ")[1];
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-        Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(DoneExhausting);
         AddUnitService.addUnits(event, game.getTileByPosition(tilePos), game, player.getColor(), "warsun");
         RemoveUnitService.removeUnits(event, game.getTileByPosition(tilePos), game, player.getColor(), toRemove);
@@ -5619,7 +5622,12 @@ public final class ButtonHelperFactionSpecific {
                         .with("stratCC", String.valueOf(stratCC))
                         .with("stratCC4", String.valueOf((stratCC - 1)))
                         .build(game));
-        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "**Quash**'d");
+        ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                player,
+                game,
+                event,
+                Msg.of("common.commanders.muaat.reason.quashed")
+                        .with("ability", Arg.model(ModelType.ABILITY, "quash")));
         AgendaHistory.recordQuashed(game, defaultString(AgendaHelper.getCurrentAgendaId(game)));
         AgendaEvents.discarded(game, player, AgendaHelper.getCurrentAgendaId(game), AgendaEvents.QUASH);
         String agendaCount = game.getStoredValue("agendaCount");

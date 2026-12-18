@@ -235,15 +235,15 @@ public class PlayHeroService {
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
                         player.getRepresentation() + ", please choose your first non-faction technology.",
-                        Buttons.GET_A_FREE_TECH);
+                        Buttons.getAFreeTech(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
                         player.getRepresentation() + ", please choose your second non-faction technology.",
-                        Buttons.GET_A_FREE_TECH);
+                        Buttons.getAFreeTech(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
                         player.getRepresentation() + ", please choose your third non-faction technology.",
-                        Buttons.GET_A_FREE_TECH);
+                        Buttons.getAFreeTech(Lang.of(game)));
             }
         } else {
             boolean purged = true;
@@ -702,7 +702,7 @@ public class PlayHeroService {
                             game,
                             Msg.of("common.playHero.sanction.productionBiomes").with("player", rep(player)));
                     List<Button> buttons2 = new ArrayList<>();
-                    buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
+                    buttons2.add(Buttons.useProductionBiomes(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                 }
             }
@@ -724,8 +724,8 @@ public class PlayHeroService {
             }
             case "brilliancehero" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.DRAW_1_ABILITY);
-                buttons.add(Buttons.DRAW_1_UNIT_UPGRADE);
+                buttons.add(Buttons.drawOneAbility(Lang.of(game)));
+                buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
                 buttons.add(Buttons.green(
                         "drawSingularNewSpliceCard_genome", Msg.of("common.game.genome.button"), Lang.of(game)));
                 buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
@@ -836,7 +836,7 @@ public class PlayHeroService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.blue(
                         player.factionButtonChecker() + "yinBrHeroStart", "Invade A Planet With Yin Hero"));
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         player.getRepresentation(true, showFlavourText)
@@ -893,7 +893,7 @@ public class PlayHeroService {
                         player.factionButtonChecker() + "augersHeroStart_" + 1, "Resolve Ilyxum Hero on Stage 1 Deck"));
                 buttons.add(Buttons.blue(
                         player.factionButtonChecker() + "augersHeroStart_" + 2, "Resolve Ilyxum Hero on Stage 2 Deck"));
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         player.getRepresentation(true, showFlavourText)

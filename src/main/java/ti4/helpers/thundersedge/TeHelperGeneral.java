@@ -27,6 +27,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -111,8 +112,10 @@ public class TeHelperGeneral {
             }
             MessageHelper.sendMessageToChannel(
                     newOwner.getCorrectChannel(),
-                    newOwner.getRepresentation() + " acquired control of the " + station.getRepresentation(game)
-                            + " space station.");
+                    Msg.of("common.teGeneral.stationAcquired")
+                            .with("player", newOwner.getRepresentation())
+                            .with("station", station.getRepresentation(game))
+                            .build(game));
         }
         BlueReverieRelicHandler.transferGeduStationIfNecessary(event, game, tile, newOwner);
     }
@@ -139,8 +142,9 @@ public class TeHelperGeneral {
                     .map(t -> Buttons.green(
                             "placeThundersEdge_" + t.getPosition(), t.getRepresentationForButtons(game, player)))
                     .forEach(newButtons::add);
-            newMessage =
-                    player.getRepresentation() + ", please choose which system you wish to place Thunder's Edge in.";
+            newMessage = Msg.of("common.teGeneral.thundersEdge.chooseSystem")
+                    .with("player", player.getRepresentation())
+                    .build(game);
 
         } else if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
             String pos = matcher.group("pos");
@@ -148,10 +152,11 @@ public class TeHelperGeneral {
             String prefix = player.factionButtonChecker() + "placeThundersEdge_" + pos + "_";
 
             int most = exp.getMostCompleteByAny();
-            newMessage = player.getRepresentation() + ", you are placing place Thunder's Edge in "
-                    + tile.getRepresentationForButtons(game, player) + ".";
-            newMessage += "\nYou must select one of the players with the most completed expeditions to place " + most
-                    + " infantry on Thunder's Edge.";
+            newMessage = Msg.of("common.teGeneral.thundersEdge.choosePlayer")
+                    .with("player", player.getRepresentation())
+                    .with("tile", tile.getRepresentationForButtons(game, player))
+                    .with("count", most)
+                    .build(game);
             exp.getFactionsWithMostComplete().forEach(faction -> {
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 if (p2 != null) newButtons.add(Buttons.blue(prefix + faction, p2.getFactionNameOrColor()));
@@ -170,8 +175,11 @@ public class TeHelperGeneral {
                 int most = exp.getMostCompleteByAny();
                 AddUnitService.addUnits(event, tile, game, p2.getColor(), most + " inf thundersedge");
                 ButtonHelper.deleteMessage(event);
-                String message = "Placed Thunder's Edge in " + tile.getRepresentationForButtons(game, player)
-                        + " and added " + most + " " + p2.getRepresentation() + " infantry.";
+                String message = Msg.of("common.teGeneral.thundersEdge.placed")
+                        .with("tile", tile.getRepresentationForButtons(game, player))
+                        .with("count", most)
+                        .with("player", p2.getRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 CommanderUnlockCheckService.checkPlayer(
                         p2, "arborec", "sol", "ghost", "naalu", "sardakk", "xxcha", "cabal");
@@ -181,8 +189,9 @@ public class TeHelperGeneral {
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green(
                             player.factionButtonChecker() + "planetAbilityExhaust_thundersedge",
-                            "Use Thunder Edge's legendary ability"));
-                    buttons2.add(Buttons.red("deleteButtons", "Decline"));
+                            Msg.of("common.teGeneral.thundersEdge.ability.button"),
+                            Lang.of(game)));
+                    buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("common.teHelperGeneral.canUseButtonUseTe").build(game),

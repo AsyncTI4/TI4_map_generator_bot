@@ -248,8 +248,8 @@ public final class Helper {
         Msg msg = Msg.of("agenda.helpButtons.restored");
         proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("common.game.skipWait.button"), Lang.of(game)));
         proceedButtons.add(Buttons.transaction(Lang.of(game)));
-        proceedButtons.add(Buttons.ERASE_MY_VOTE);
-        proceedButtons.add(Buttons.ERASE_MY_RIDERS);
+        proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
+        proceedButtons.add(Buttons.eraseMyRiders(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(), msg, Lang.of(game), game, proceedButtons);
     }

@@ -21,6 +21,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -170,7 +171,7 @@ class RetreatButtonHandler {
                     Msg.of("combat.retreat.avernus.button"),
                     TacticalMessages.lang(player),
                     FactionEmojis.Muaat));
-            breakthroughButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            breakthroughButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String breakthroughMessage = text(
                     withPlayer(Msg.of("combat.retreat.moveAvernus"), player, PlayerForm.UNFOGGED)
                             .with(
@@ -192,7 +193,7 @@ class RetreatButtonHandler {
                     Msg.of("combat.retreat.buildIn.button").with("tile", Arg.raw(pos1)),
                     TacticalMessages.lang(player),
                     FactionEmojis.Muaat));
-            flagButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            flagButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String flagMessage = text(
                     withPlayer(Msg.of("combat.retreat.buildWhereFlagshipLeft"), player, PlayerForm.UNFOGGED),
                     player,

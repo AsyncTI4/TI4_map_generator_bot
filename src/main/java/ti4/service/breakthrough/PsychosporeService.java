@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.RemoveCommandCounterService;
@@ -67,7 +68,7 @@ public class PsychosporeService {
                 String label = Helper.getUnitHolderRepresentation(tile, planetOrSpace, game, player);
                 bonusInfantry.add(Buttons.green(id, label, PlanetEmojis.getPlanetEmoji(planetOrSpace)));
             }
-            bonusInfantry.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Skip placing an infantry"));
+            bonusInfantry.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("Skip placing an infantry"));
             String postPsychosporeMsg = player.getRepresentationUnfogged()
                     + ", please choose where in the system you wish to place an infantry.";
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(

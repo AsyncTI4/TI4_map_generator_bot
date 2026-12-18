@@ -763,7 +763,7 @@ public class ButtonHelperHeroes {
                             "xxchaAgentRemoveInfantry_" + p2.getFaction() + "_" + planet,
                             Msg.of("common.faction.remove.button"),
                             Lang.of(game)));
-                    buttons.add(Buttons.DECLINE_DELETE_BUTTONS_GRAY);
+                    buttons.add(Buttons.declineDeleteButtonsGray(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
                             player.getRepresentation()
@@ -1267,7 +1267,7 @@ public class ButtonHelperHeroes {
         player.setTg(player.getCommodities() + player.getTg());
         Tile tile = game.getTileByPosition(buttonID.split("_")[1]);
         List<Button> buttons = new ArrayList<>();
-        Button tgButton = Buttons.DELETE_BUTTONS;
+        Button tgButton = Buttons.deleteButtons(Lang.of(game));
         for (UnitHolder uH : tile.getPlanetUnitHolders()) {
             if (player.getPlanets().contains(uH.getName())) {
                 String planet = uH.getName();
@@ -1571,7 +1571,7 @@ public class ButtonHelperHeroes {
                     "stealRelic_" + victim.getFaction() + "_" + relic,
                     "Steal " + Mapper.getRelic(relic).getName()));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         String msg = player.getRepresentationUnfogged() + ", please choose the relic you wish to steal.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
@@ -1718,7 +1718,7 @@ public class ButtonHelperHeroes {
         buttons.add(Buttons.green(
                 "olradinHeroFlip_environment", Msg.of("common.faction.environment.button"), Lang.of(player)));
         buttons.add(Buttons.green("olradinHeroFlip_economy", Msg.of("common.faction.economy.button"), Lang.of(player)));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         String msg = player.getRepresentation() + " you may flip one policy.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
@@ -1989,7 +1989,7 @@ public class ButtonHelperHeroes {
         }
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("mykoheroSteal_" + hero, "Copy " + hero));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         for (Player p2 : game.getRealPlayers()) {
             if (p2.hasLeaderUnlocked("mykomentorihero")) {
                 String msg = p2.getRepresentationUnfogged()
@@ -2090,11 +2090,11 @@ public class ButtonHelperHeroes {
     public static List<Button> getNRAHeroButtons(Game game, Player naaz) {
         List<Button> scButtons = new ArrayList<>();
         if (isUnplayedForNaazHero(game, naaz, 1)) {
-            scButtons.add(Buttons.SPEND_AND_GAIN_COMMAND_TOKENS);
+            scButtons.add(Buttons.spendAndGainCommandTokens(Lang.of(game)));
             // scButtons.add(Buttons.red("leadershipExhaust", "Exhaust Planets"));
         }
         if (isUnplayedForNaazHero(game, naaz, 2)) {
-            scButtons.add(Buttons.DIPLO_READY_2_PLANETS);
+            scButtons.add(Buttons.diploReadyTwoPlanets(Lang.of(game)));
         }
         if (isUnplayedForNaazHero(game, naaz, 3)) {
             scButtons.add(Buttons.gray(
@@ -2105,16 +2105,16 @@ public class ButtonHelperHeroes {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS);
         }
         if (isUnplayedForNaazHero(game, naaz, 5)) {
-            scButtons.add(Buttons.REPLENISH_COMMODITIES);
+            scButtons.add(Buttons.replenishCommodities(Lang.of(game)));
         }
         if (isUnplayedForNaazHero(game, naaz, 6)) {
-            scButtons.add(Buttons.WARFARE_BUILD_AT_HOME);
+            scButtons.add(Buttons.warfareBuildAtHome(Lang.of(game)));
         }
         if (isUnplayedForNaazHero(game, naaz, 7)) {
-            scButtons.add(Buttons.GET_A_TECH);
+            scButtons.add(Buttons.getATech(Lang.of(game)));
         }
         if (isUnplayedForNaazHero(game, naaz, 8)) {
-            scButtons.add(Buttons.NON_SC_DRAW_SECRET_OBJECTIVE);
+            scButtons.add(Buttons.nonScDrawSecretObjective(Lang.of(game)));
         }
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
@@ -2128,10 +2128,10 @@ public class ButtonHelperHeroes {
 
     public static List<Button> getSecondaryButtons(Game game) {
         List<Button> scButtons = new ArrayList<>();
-        scButtons.add(Buttons.SPEND_AND_GAIN_COMMAND_TOKENS);
+        scButtons.add(Buttons.spendAndGainCommandTokens(Lang.of(game)));
         // scButtons.add(Buttons.red("leadershipExhaust", "Exhaust Planets"));
 
-        scButtons.add(Buttons.DIPLO_READY_2_PLANETS);
+        scButtons.add(Buttons.diploReadyTwoPlanets(Lang.of(game)));
 
         scButtons.add(Buttons.gray(
                 "draw2 AC", Msg.of("common.faction.draw.button"), Lang.of(game), CardEmojis.getACEmoji(game)));
@@ -2139,13 +2139,13 @@ public class ButtonHelperHeroes {
         scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK);
         scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS);
 
-        scButtons.add(Buttons.REPLENISH_COMMODITIES);
+        scButtons.add(Buttons.replenishCommodities(Lang.of(game)));
 
-        scButtons.add(Buttons.WARFARE_BUILD_AT_HOME);
+        scButtons.add(Buttons.warfareBuildAtHome(Lang.of(game)));
 
-        scButtons.add(Buttons.GET_A_TECH);
+        scButtons.add(Buttons.getATech(Lang.of(game)));
 
-        scButtons.add(Buttons.NON_SC_DRAW_SECRET_OBJECTIVE);
+        scButtons.add(Buttons.nonScDrawSecretObjective(Lang.of(game)));
 
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
