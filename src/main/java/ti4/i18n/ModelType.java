@@ -37,7 +37,7 @@ public enum ModelType {
             "window",
             "text"),
     AGENDA("agendas", Mapper::getAgenda, AgendaModel::getName, "text1", "text2"),
-    PROMISSORY_NOTE("promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName"),
+    PROMISSORY_NOTE("promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName", "text"),
     SECRET_OBJECTIVE("secret_objectives", Mapper::getSecretObjective, SecretObjectiveModel::getName, "text"),
     PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName, "text"),
     RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName"),

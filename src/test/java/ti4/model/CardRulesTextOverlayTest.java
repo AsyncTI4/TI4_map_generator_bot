@@ -87,4 +87,29 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
         assertThat(Mapper.getAgenda("secret").getRepresentation(null, SupportedLanguage.RU))
                 .contains("> Выбранный игрок берёт 1 карту секретной цели.\n");
     }
+
+    @Test
+    void promissoryNotesShowSheetTextAndKeepTheOwnerColour() {
+        PromissoryNoteModel funding = Mapper.getPromissoryNote("war_funding");
+        assertThat(funding.localizedText(SupportedLanguage.EN)).isEqualTo(funding.getText());
+        // The bot uses the Codex Omega text, so the sheet's Omega row is the source.
+        assertThat(funding.localizedText(SupportedLanguage.RU))
+                .startsWith("Во время шага «Боевые проверки» космического боя");
+        assertThat(funding.getRepresentationEmbed(SupportedLanguage.RU).getDescription())
+                .startsWith("Во время шага «Боевые проверки» космического боя");
+
+        PromissoryNoteModel ceasefire =
+                Mapper.getPromissoryNote("<color>_cf").duplicateAndSetColor(Mapper.getColor("red"));
+        assertThat(ceasefire.localizedText(SupportedLanguage.EN)).isEqualTo(ceasefire.getText());
+        assertThat(ceasefire.localizedText(SupportedLanguage.RU))
+                .startsWith("После того как играющий <red> активировал систему")
+                .doesNotContain("<color>");
+    }
+
+    @Test
+    void supportForTheThroneStaysEnglishUntilTheSheetRowIsFixed() {
+        // The sheet row garbles "or if the <color> player is eliminated", so no Russian text is imported for it.
+        PromissoryNoteModel support = Mapper.getPromissoryNote("<color>_sftt");
+        assertThat(support.localizedText(SupportedLanguage.RU)).isEqualTo(support.getText());
+    }
 }
