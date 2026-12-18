@@ -81,7 +81,7 @@ public class WebScoreBreakdown {
     private static final String CUSTOM_PO_STYX = "A Song Like Marrow";
 
     // Hardcoded metadata for losable agendas
-    private static final List<String> LOSABLE_AGENDA_PREFIXES = List.of("political censure", "mutiny");
+    private static final List<String> LOSABLE_AGENDA_PREFIXES = List.of("political censure");
 
     // Known relic and special keys to skip when processing customPublicVP
     private static final Set<String> KNOWN_RELIC_AND_SPECIAL_KEYS = Set.of(
