@@ -29,6 +29,7 @@ import ti4.helpers.ExploreHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -457,7 +458,8 @@ class ExploreButtonHandler {
             ExploreModel exp = Mapper.getExplore(deck.getFirst());
             String header = withRaw(Msg.of("explore.lookAtTop.header"), "trait", traitNameWithEmoji)
                     .build(player);
-            MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + exp.textRepresentation());
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, header + "\n" + exp.textRepresentation(Lang.of(player)));
         }
 
         MessageHelper.sendMessageToCorrectChannel(

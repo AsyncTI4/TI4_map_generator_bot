@@ -98,7 +98,7 @@ class RelicButtonHandler {
                 .with("relic", relic.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(
-                player.getCardsInfoThread(), message, relic.getRepresentationEmbed());
+                player.getCardsInfoThread(), message, relic.getRepresentationEmbed(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 

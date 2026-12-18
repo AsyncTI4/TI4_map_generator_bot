@@ -604,7 +604,7 @@ Exit criteria:
 ### Phase 3: Rules text and the long tail, by ratchet (ongoing)
 
 Tasks:
-1. Official rules-text overlays (base, PoK and codices, about 132k characters). Permission recorded 2026-12-18; the text is imported from the Russian reference workbook into the overlays' text fields, matched by Russian name. Done: action cards (window and effect), public and secret objectives, agendas, promissory notes. Next: exploration and relics, technologies, strategy cards, faction text.
+1. Official rules-text overlays (base, PoK and codices, about 132k characters). Permission recorded 2026-12-18; the text is imported from the Russian reference workbook into the overlays' text fields, matched by Russian name. Done: action cards (window and effect), public and secret objectives, agendas, promissory notes, exploration and relics. Next: technologies, strategy cards, faction text.
 2. Migrate packages in order of the measured leak counter: faction handlers, draft and setup, Components V2 panels, the remaining cron messages, modals, and the remaining ephemerals.
 3. Optional per-language term lists for `RulesLinkInjector`.
 4. Website: `website/AsyncTi4WebsiteHelper.java` and `spring/api/webdata/FogWebDataService.java` export ids alongside or instead of names, and localized payloads follow.

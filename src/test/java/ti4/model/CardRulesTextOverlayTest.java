@@ -112,4 +112,24 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
         PromissoryNoteModel support = Mapper.getPromissoryNote("<color>_sftt");
         assertThat(support.localizedText(SupportedLanguage.RU)).isEqualTo(support.getText());
     }
+
+    @Test
+    void exploresAndRelicsShowSheetTextInRussianOnly() {
+        ExploreModel lostCrew = Mapper.getExplore("lc1");
+        assertThat(lostCrew.getRepresentationEmbed(SupportedLanguage.EN).getDescription())
+                .startsWith(lostCrew.getText());
+        assertThat(lostCrew.getRepresentationEmbed(SupportedLanguage.RU).getDescription())
+                .startsWith("Возьмите 2 карты действий.");
+        assertThat(lostCrew.textRepresentation()).isEqualTo(lostCrew.textRepresentation(SupportedLanguage.EN));
+        assertThat(lostCrew.textRepresentation(SupportedLanguage.RU))
+                .contains("_Потерянный Экипаж_\n> Возьмите 2 карты действий.");
+
+        RelicModel codex = Mapper.getRelic("codex");
+        assertThat(codex.localizedText(SupportedLanguage.EN)).isEqualTo(codex.getText());
+        assertThat(codex.getRepresentationEmbed(SupportedLanguage.RU).getDescription())
+                .startsWith("ДЕЙСТВИЕ: изгоните эту карту, чтобы выбрать в стопке сброса 3 карты действий");
+        // Enigmatic Device is a frontier explore kept as a relic; it reuses the explore row's text.
+        assertThat(Mapper.getRelic("enigmaticdevice").localizedText(SupportedLanguage.RU))
+                .startsWith("Положите эту карту перед собой лицевой стороной вверх.");
+    }
 }
