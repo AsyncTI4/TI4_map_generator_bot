@@ -216,6 +216,11 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
         assertThat(russian.getFields().getFirst().getValue())
                 .isEqualTo("Действие: Произведите любое количество отрядов в любом количестве систем, в которых есть "
                         + "хотя бы 1 ваше наземное войско.\nЗатем изгоните эту карту.");
+        assertThat(Mapper.getLeader("hacanhero")
+                        .getRepresentationEmbed(false, false, true, false, false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Харруг Гефхара")
+                .contains("Зарождающиеся сумерки");
         // Twilight's Fall text has no sheet row and stays English.
         assertThat(letani.getRepresentationEmbed(false, false, false, false, true, SupportedLanguage.RU)
                         .getFields()
