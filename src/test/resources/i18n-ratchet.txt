@@ -52,8 +52,8 @@ ti4.helpers.ButtonHelperTwilightsFall 18
 ti4.helpers.ButtonHelperTwilightsFallActionCards 5
 # ti4.service.planet.AddPlanetService: official planet-gain texts migrated; what is left is homebrew (Blue Reverie, Discordant Stars, Theodisi, Absol, Total War, Dangerous Wilds), stored names and developer logs.
 ti4.service.planet.AddPlanetService 19
-# ti4.helpers.ComponentActionHelper: official component action texts migrated; what is left is homebrew (Discordant Stars, Absol, Theodisi, bounties, Mercenaries For Hire, Total War), component names on buttons, Disaster Watch posts, Muaat commander reasons read by logic, stored names and a developer error.
-ti4.helpers.ComponentActionHelper 32
+# ti4.helpers.ComponentActionHelper: official component action texts migrated; what is left is homebrew (Discordant Stars, Absol, Theodisi, bounties, Mercenaries For Hire, Total War, the Zephyrion legacy agent), component names on buttons, Disaster Watch posts, Muaat commander reasons read by logic, stored names and a developer error.
+ti4.helpers.ComponentActionHelper 33
 # ti4.discord.interactions.commands.planet.PlanetExhaustAbility: official legendary planet texts migrated; what is left is homebrew planets (Goose, Merford, Blue Reverie and the rest below the Homebrew case) and the slash command description.
 ti4.discord.interactions.commands.planet.PlanetExhaustAbility 2
 # ti4.helpers.ButtonHelperAgents: official agent texts migrated; what is left is homebrew (Absol Hypermetabolism, Synchrony Matrix, Pharadn, Florzen, Olradin, Ghoti, Axis, Glory, Smuggler Routes ship move).
@@ -81,8 +81,8 @@ ti4.service.leader.UnlockLeaderService 5
 ti4.discord.interactions.buttons.handlers.relics.RelicButtonHandler 2
 # ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler: the Malevolency texts moved to common.obsidianPromissory.*.
 ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler 0
-# ti4.game.Expeditions: the expedition completion, last-expedition and cost texts moved to common.expeditions.*.
-ti4.game.Expeditions 0
+# ti4.game.Expeditions: the expedition completion, last-expedition and cost texts moved to common.expeditions.*. The one literal left is the homebrew Age of Artificial Gods notice.
+ti4.game.Expeditions 1
 # ti4.helpers.thundersedge.TeHelperTechs: Magen Defense Grid, Nanomachines, Neural Parasite, Planesplitter and Executive Order texts moved to common.teTechs.*; left are the Neural Parasite location labels and the homebrew Blue Reverie Executive Order line.
 ti4.helpers.thundersedge.TeHelperTechs 2
 # ti4.helpers.thundersedge.TeHelperAbilities: Liberate, Miniaturization landing, Survival Instinct and stranded-structure texts moved to common.teAbilities.* and common.unitType.name; left are the homebrew Radiant Grafting landing label and the developer error pings.
