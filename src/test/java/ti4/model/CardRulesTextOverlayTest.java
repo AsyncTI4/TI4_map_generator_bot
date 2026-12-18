@@ -163,4 +163,67 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
                         + "влияния, чтобы получить 1 жетон приказа за каждые 3 потраченных очка влияния.");
         assertThat(russian.get(1).getValue()).startsWith("- Потратьте любое количество очков влияния");
     }
+
+    @Test
+    void factionAbilitiesAndBreakthroughsShowSheetTextInRussianOnly() {
+        // AbilityModelTest edits the shared Mitosis model in place, so this uses Fragile.
+        AbilityModel fragile = Mapper.getAbility("fragile");
+        assertThat(fragile.getRepresentationEmbed(false, SupportedLanguage.EN).getDescription())
+                .isEqualTo(fragile.getRepresentationEmbed(false).getDescription());
+        assertThat(fragile.getRepresentationEmbed(false, SupportedLanguage.RU).getDescription())
+                .isEqualTo("Добавляйте -1 к результатам боевых проверок каждого вашего отряда.");
+        BreakthroughModel psychospores = Mapper.getBreakthrough("arborecbt");
+        assertThat(psychospores.localizedText(SupportedLanguage.EN)).isEqualTo(psychospores.getText());
+        assertThat(psychospores
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getDescription())
+                .endsWith("\nДействие: переверните эту карту, чтобы убрать в своё снабжение жетон приказа из системы, "
+                        + "в которой есть хотя бы 1 ваш отряд пехоты. Затем разместите 1 отряд пехоты в этой системе.");
+    }
+
+    @Test
+    void unitAbilitiesShowSheetTextInRussianOnly() {
+        UnitModel dualsFlagship = Mapper.getUnit("arborec_flagship");
+        assertThat(dualsFlagship
+                        .getRepresentationEmbed(false, SupportedLanguage.EN)
+                        .getFields())
+                .anyMatch(field -> dualsFlagship.getAbility().orElseThrow().equals(field.getValue()));
+        assertThat(dualsFlagship
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getFields())
+                .anyMatch(field -> ("После того как вы активировали систему, вы можете произвести 5 или меньше "
+                                + "отрядов в этой системе.")
+                        .equals(field.getValue()));
+        // The codex mech keeps its own row rather than the Prophecy of Kings one.
+        assertThat(Mapper.getUnit("naalu_mech_omega")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getFields())
+                .anyMatch(field -> field.getValue().startsWith("Другие игроки не могут использовать способность"));
+    }
+
+    @Test
+    void leadersShowSheetTitleUnlockAndAbilityInRussianOnly() {
+        LeaderModel letani = Mapper.getLeader("arborechero");
+        var english = letani.getRepresentationEmbed(false, false, true, false, false, SupportedLanguage.EN);
+        assertThat(english.getTitle()).contains("Strength Through Unity");
+        assertThat(english.getFields().getFirst().getName()).isEqualTo("Ultrasonic Emitter: Overgrowth\n**ACTION:**");
+        assertThat(english.getFields().getFirst().getValue()).isEqualTo(letani.getAbilityText());
+
+        var russian = letani.getRepresentationEmbed(false, false, true, false, false, SupportedLanguage.RU);
+        assertThat(russian.getTitle()).contains("Летани Миасмиала").contains("Сила в Единстве");
+        assertThat(russian.getDescription()).contains("У вас должно быть 3 выполненные цели.");
+        assertThat(russian.getFields().getFirst().getName()).isEqualTo("Излучатель Ультразвука: Разрастание");
+        assertThat(russian.getFields().getFirst().getValue())
+                .isEqualTo("Действие: Произведите любое количество отрядов в любом количестве систем, в которых есть "
+                        + "хотя бы 1 ваше наземное войско.\nЗатем изгоните эту карту.");
+        // Twilight's Fall text has no sheet row and stays English.
+        assertThat(letani.getRepresentationEmbed(false, false, false, false, true, SupportedLanguage.RU)
+                        .getFields()
+                        .getFirst()
+                        .getValue())
+                .isEqualTo(letani.getRepresentationEmbed(false, false, false, false, true, SupportedLanguage.EN)
+                        .getFields()
+                        .getFirst()
+                        .getValue());
+    }
 }

@@ -104,6 +104,7 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
             description += getWindow().get() + "\n" + getWindowEffect().orElse("");
         }
 
+        description = Mapper.getLocalizedText().field(ModelType.ABILITY, id, "text", description, language);
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }
