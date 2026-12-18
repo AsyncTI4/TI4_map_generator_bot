@@ -1246,7 +1246,7 @@ public class StartCombatService {
             ValdyrjurAbilityHandler.offerComposeAnEdda(game, player, tile);
             if (ButtonHelper.doesPlayerHaveFSHere("cymiae_flagship", player, tile)) {
                 buttons.add(Buttons.green("resolveSpyStep1", Msg.of("combat.extra.cymiae.button"), Lang.of(game)));
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         msg
@@ -1335,7 +1335,7 @@ public class StartCombatService {
                                         Msg.of("combat.extra.reinforce.button"),
                                         Lang.of(game),
                                         FactionEmojis.vanguard),
-                                Buttons.DECLINE_DELETE_BUTTONS));
+                                Buttons.declineDeleteButtons(Lang.of(game))));
             }
             if (!"space".equalsIgnoreCase(type) && player.hasAbility("enhanced_fundamentals") && player.getTg() >= 2) {
                 VanguardAbilitiesHandler.sendFundamentalsButton(player);

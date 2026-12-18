@@ -466,7 +466,7 @@ public final class BreakthroughCommandHelper {
                         p2.getFactionEmojiOrColor()));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 

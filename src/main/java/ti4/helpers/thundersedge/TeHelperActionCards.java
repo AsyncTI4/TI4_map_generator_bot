@@ -36,6 +36,7 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -189,7 +190,7 @@ public class TeHelperActionCards {
                     player.getCorrectChannel(), playerText(Msg.of("ac.resolve.te.extremeDuress.noTarget"), player));
             return;
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 playerText(Msg.of("ac.resolve.te.extremeDuress.chooseTarget"), player),
@@ -569,7 +570,7 @@ public class TeHelperActionCards {
                 buttons.add(Buttons.green(
                         "leadershipGenerateCCButtons_", text(Msg.of("ac.resolve.te.strategize.nekro.button"), player)));
             } else {
-                buttons.add(Buttons.GET_A_TECH.withEmoji(CardEmojis.SC7.asEmoji()));
+                buttons.add(Buttons.getATech(Lang.of(game)).withEmoji(CardEmojis.SC7.asEmoji()));
             }
         }
         if (isReadiedForStrategize(game, player, 8)) {
@@ -614,7 +615,7 @@ public class TeHelperActionCards {
         } else {
             msg2 = playerText(Msg.of("ac.resolve.te.strategize.noToken"), player);
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
         ButtonHelper.deleteMessage(event);
@@ -735,7 +736,7 @@ public class TeHelperActionCards {
                 .with("new", Arg.raw(String.valueOf(player.getTg() - cost)));
         if (allowRes) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), text(Msg.of("ac.resolve.te.pirates.pay"), player), buttons);

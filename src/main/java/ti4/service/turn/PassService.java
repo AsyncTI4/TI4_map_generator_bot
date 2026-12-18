@@ -113,7 +113,7 @@ public class PassService {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
                         TurnMessages.aiDevelopmentAlgorithmButtonPrompt(player),
-                        Collections.singletonList(Buttons.GET_A_UNIT_TECH_WITH_INF));
+                        Collections.singletonList(Buttons.getAUnitTechWithInf(Lang.of(game))));
             } else {
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -170,7 +170,7 @@ public class PassService {
         //     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         //     List<Button> buttons = new ArrayList<>();
         //     buttons.add(Buttons.green("startBestow", "Allow Neighbors To Gain 2 Commodities"));
-        //     buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        //     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         //     MessageHelper.sendMessageToChannelWithButtons(
         //             player.getCorrectChannel(), "Use buttons to resolve.", buttons);
         // }

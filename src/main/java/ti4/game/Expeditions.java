@@ -177,7 +177,7 @@ public class Expeditions {
             String msg = getExpeditionMessage(exp.getKey());
             buttons.add(Buttons.green(id, msg, getExpeditionEmoji(exp.getKey(), player.getGame())));
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(player)));
         return buttons;
     }
 

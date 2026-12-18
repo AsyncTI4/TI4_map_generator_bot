@@ -483,7 +483,7 @@ class DeleteButtonsButtonHandler {
                             + " but does not contain a legendary planet or another player's units. Please use the button to resolve.";
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green("startRallyToTheCause", "Rally To The Cause"));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                 }
                 if (player.hasTech("tf-rallythehorde")) {

@@ -173,7 +173,7 @@ public final class DeepgloomService {
                 buttons.add(Buttons.green(id, "Allow " + model.getName() + " For " + name, p2.fogSafeEmoji()));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 

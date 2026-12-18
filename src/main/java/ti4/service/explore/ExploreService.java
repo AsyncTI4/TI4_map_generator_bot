@@ -1078,7 +1078,7 @@ public class ExploreService {
                         Msg.of("explore.functioningBase.actionCard.button"),
                         lang(player),
                         CardEmojis.getACEmoji(game));
-                Button getCommButton = Buttons.GAIN_1_COMMODITY;
+                Button getCommButton = Buttons.gainOneCommodity(Lang.of(game));
                 List<Button> buttons = List.of(getACButton, getCommButton);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
             }
@@ -1089,8 +1089,9 @@ public class ExploreService {
                         Msg.of("explore.choices.research")
                                 .with("player", player.getRepresentation())
                                 .build(game),
-                        Buttons.GET_A_FREE_TECH.withLabel(
-                                Msg.of("explore.choices.research.button").build(game)));
+                        Buttons.getAFreeTech(Lang.of(game))
+                                .withLabel(Msg.of("explore.choices.research.button")
+                                        .build(game)));
             }
             case "aw1", "aw2", "aw3", "aw4" -> {
                 int commod = Math.min(player.getCommodities(), 2);
@@ -1218,7 +1219,7 @@ public class ExploreService {
                         Msg.of("explore.localFabricators.mech.button").with("planet", raw(planetName)),
                         lang(player),
                         UnitEmojis.mech);
-                Button getCommButton3 = Buttons.GAIN_1_COMMODITY;
+                Button getCommButton3 = Buttons.gainOneCommodity(Lang.of(game));
                 List<Button> buttons = List.of(getMechButton, getCommButton3);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
             }

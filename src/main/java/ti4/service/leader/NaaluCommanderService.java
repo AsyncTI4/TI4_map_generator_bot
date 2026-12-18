@@ -61,7 +61,7 @@ public class NaaluCommanderService {
         }
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.blue("naaluCPN", Msg.of("common.game.notes.button"), Lang.of(game)));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event, Msg.of("common.naaluCommander.canPressButtonIfWish").build(game), buttons);
     }

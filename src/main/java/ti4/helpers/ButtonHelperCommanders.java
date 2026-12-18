@@ -118,7 +118,7 @@ public class ButtonHelperCommanders {
             }
             buttons.add(Buttons.green("olradinCommanderStep2_" + planet, Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         String msg = player.getRepresentationUnfogged()
                 + " you may exhaust 1 planet to gain trade goods equal to its influence or resources.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -761,7 +761,7 @@ public class ButtonHelperCommanders {
                 }
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -847,7 +847,7 @@ public class ButtonHelperCommanders {
             String msg = "Please choose the system in which you wish to produce a ship using ";
             msg += Mapper.getUnit("tk-sumerianrelay").getNameRepresentation() + ".";
             List<Button> buttons = PlayerTechService.getSlingRelayButtons(game, player);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         }
     }
@@ -888,7 +888,7 @@ public class ButtonHelperCommanders {
                 }
             }
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", please choose a planet to coexist on with "
@@ -910,8 +910,8 @@ public class ButtonHelperCommanders {
                     || !player.hasAbility("technological_singularity")) {
                 List<Button> buttons = new ArrayList<>();
 
-                buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 sendToCorrectChannel(
                         player,
                         Msg.of("common.commanders.nekro.drawActionCard").with("player", unfoggedArg(player)),
@@ -936,7 +936,7 @@ public class ButtonHelperCommanders {
                         }
                     }
                     if (removeTechButtons.size() > 2) {
-                        removeTechButtons.add(Buttons.DELETE_BUTTONS);
+                        removeTechButtons.add(Buttons.deleteButtons(Lang.of(game)));
                         sendToCorrectChannel(
                                 player,
                                 Msg.of("common.commanders.nekro.thirdFactionTech")

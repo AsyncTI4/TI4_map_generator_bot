@@ -160,7 +160,7 @@ public class ActionCardHelper {
         List<Button> amendmentButtons = new ArrayList<>();
         amendmentButtons.add(Buttons.green(
                 player.factionButtonChecker() + "resolveAmendmentStep1", "Resolve Amendment", CardEmojis.ActionCard));
-        amendmentButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        amendmentButtons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged()
@@ -444,7 +444,7 @@ public class ActionCardHelper {
                 buttons.add(Buttons.green(id, "", p.getFactionEmojiOrColor()));
             }
         });
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -1043,7 +1043,7 @@ public class ActionCardHelper {
                         UnitEmojis.mech);
                 List<Button> empyButtons = new ArrayList<>();
                 empyButtons.add(empyButton);
-                Button refuse = Buttons.DELETE_BUTTONS;
+                Button refuse = Buttons.deleteButtons(Lang.of(game));
                 empyButtons.add(refuse);
                 MessageHelper.sendMessageToChannelWithButtons(
                         empy.getCardsInfoThread(),
@@ -1063,7 +1063,7 @@ public class ActionCardHelper {
                         UnitEmojis.fighter);
                 List<Button> tfButtons = new ArrayList<>();
                 tfButtons.add(tfButton);
-                Button refuse = Buttons.DELETE_BUTTONS;
+                Button refuse = Buttons.deleteButtons(Lang.of(game));
                 tfButtons.add(refuse);
                 MessageHelper.sendMessageToChannelWithButtons(
                         tfTriune.getCardsInfoThread(),
@@ -1085,7 +1085,7 @@ public class ActionCardHelper {
                             withCard(Msg.of("ac.sabotage.cancelWithInstinctTraining.button"), actionCardTitle),
                             Lang.of(player2),
                             FactionEmojis.Xxcha));
-                    xxchaButtons.add(Buttons.DELETE_BUTTONS);
+                    xxchaButtons.add(Buttons.deleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player2.getCardsInfoThread(),
                             withCard(
@@ -1911,7 +1911,7 @@ public class ActionCardHelper {
                 Button resolveButton = FreedomFightersDsActionCardHandler.getResolveButton(game, player);
                 if (resolveButton != null) {
                     codedButtons.add(resolveButton);
-                    codedButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    codedButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
                 }
             }
@@ -2144,16 +2144,16 @@ public class ActionCardHelper {
             if ("tf-mutate1".equals(automationID) || "tf-mutate2".equals(automationID)) {
                 codedButtons.add(Buttons.red(
                         "discardSpliceCard_ability", prompts.text(Msg.of("ac.resolve.discardAbility.button"))));
-                codedButtons.add(Buttons.DRAW_1_ABILITY);
-                codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
+                codedButtons.add(Buttons.drawOneAbility(Lang.of(game)));
+                codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-evolve".equals(automationID)) {
-                codedButtons.add(Buttons.DRAW_1_UNIT_UPGRADE);
+                codedButtons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
                 codedButtons.add(Buttons.green(
                         "drawSingularNewSpliceCard_genome", prompts.text(Msg.of("ac.resolve.drawGenome.button"))));
-                codedButtons.add(Buttons.DRAW_1_ABILITY);
-                codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
+                codedButtons.add(Buttons.drawOneAbility(Lang.of(game)));
+                codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-helix".equals(automationID)) {
@@ -2166,7 +2166,7 @@ public class ActionCardHelper {
                 codedButtons.add(Buttons.blue(
                         player.factionButtonChecker() + "startSplice_6_all",
                         prompts.text(Msg.of("ac.resolve.spliceUnitUpgrade.button"))));
-                codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
+                codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 for (Player p : game.getRealPlayers()) {
                     ButtonHelperActionCards.checkForPlayingSpliceCards(game, p);
                 }
@@ -2278,7 +2278,7 @@ public class ActionCardHelper {
                         player.factionButtonChecker() + "gainComms_1_stay",
                         prompts.text(Msg.of("ac.resolve.gainCommodity.button")),
                         MiscEmojis.comm));
-                codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
+                codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-thieve".equals(automationID)) {
@@ -2615,7 +2615,7 @@ public class ActionCardHelper {
                             Msg.of("ac.play.keleresCommander.button"),
                             Lang.forCorrectChannel(player),
                             LeaderEmojis.KeleresCommander));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(channel2, message2, buttons2);
                 }
                 serveReverseEngineerButtons(game, player, List.of(acID));
@@ -2754,7 +2754,7 @@ public class ActionCardHelper {
             }
 
             if (!reverseButtons.isEmpty()) {
-                reverseButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                reverseButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 Msg msg = withCard(
                                 withPlayer(Msg.of("ac.reverseEngineer.offer"), player, PlayerForm.UNFOGGED),
                                 singleCardName)
@@ -2807,7 +2807,7 @@ public class ActionCardHelper {
                                 withPlayer(Msg.of("ac.twinning.offer"), player, PlayerForm.UNFOGGED),
                                 String.valueOf(lastCardName))
                         .with("many", twinningButtons.size() > 1 ? "yes" : "no");
-                twinningButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                twinningButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(), msg, Lang.of(player), game, twinningButtons);
             }
@@ -3053,7 +3053,7 @@ public class ActionCardHelper {
             buttons.add(Buttons.green(
                     buttonPrefix + acStringID, Mapper.getActionCard(acStringID).getName()));
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
         Msg deleteThese = Msg.of("common.deleteTheseButtons.button");
         if (buttons.size() > 25) {
             buttons.add(25, Buttons.red("deleteButtons_", deleteThese, Lang.of(player)));

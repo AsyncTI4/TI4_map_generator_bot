@@ -227,7 +227,7 @@ public class AddPlanetService {
                         .with("influence", Arg.emoji(MiscEmojis.Influence_6))
                         .build(game);
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-                Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
+                Button doneExhausting = Buttons.doneExhaustingPlanets(Lang.of(game));
                 buttons.add(doneExhausting);
                 if (!player.hasAbility("blood_ties")) {
                     MessageHelper.sendMessageToChannelWithButtons(channel, message2, buttons);
@@ -345,7 +345,7 @@ public class AddPlanetService {
                         buttons.add(Buttons.green(
                                 player_.dummyPlayerSpoof() + "exchangeProgramPart3_" + planet,
                                 "Place Enemy into Coexistence"));
-                        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 (game.isFowMode() ? player.getRepresentationUnfogged() : player.getRepresentation())
@@ -446,7 +446,7 @@ public class AddPlanetService {
                         player.getRepresentationUnfogged()
                                 + ", you may use the button to research your technology (after all combats are done). You may ignore up to "
                                 + unitHolder.getResources() + " prerequisites.",
-                        List.of(Buttons.GET_A_TECH));
+                        List.of(Buttons.getATech(Lang.of(game))));
             } else {
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                 String message2 = player.getRepresentation()
@@ -470,7 +470,7 @@ public class AddPlanetService {
                     player.factionButtonChecker() + "useHydroExtract_" + planet,
                     "Use Hydrospheric Extraction",
                     FactionEmojis.morpha));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentation()
@@ -600,8 +600,8 @@ public class AddPlanetService {
                 && !setup) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("removeCCFromBoard_zealotsbt_" + tile.getPosition(), "Remove Command Token"));
-            buttons.add(Buttons.RESEARCH_A_TECHNOLOGY);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.researchATechnology(Lang.of(game)));
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
 
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -673,7 +673,7 @@ public class AddPlanetService {
                 && !setup) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(VaylerianAgent.button(player));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String msg2 = player.getRepresentationUnfogged() + " you may use "
                     + AgentLifecycle.agentNameForHolder(game, player, "vaylerianagent") + ", to draw 1 action card.";
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons);
@@ -684,7 +684,7 @@ public class AddPlanetService {
                 && !setup) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("scourPlanet_" + planet, "Use Scour", FactionEmojis.vaylerian));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String msg2 = player.getRepresentationUnfogged()
                     + " if you have not already used **Scour** this tactical action, you may discard 1 action card to ready "
                     + Helper.getPlanetRepresentation(planet, game) + ".";
@@ -702,7 +702,7 @@ public class AddPlanetService {
                     "produceOneUnitInTile_" + tile.getPosition() + "_sling",
                     "Produce 1 Ship",
                     FactionEmojis.freesystems));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String msg2 = player.getRepresentationUnfogged()
                     + ", you may produce 1 ship in the system due to President Cyhn, the Free Systems Commander.";
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons);
@@ -713,7 +713,7 @@ public class AddPlanetService {
             saarButton.add(Buttons.green(
                     "cymiaeCommanderRes_" + planet,
                     "Discard Action Card for Mech on " + Helper.getPlanetRepresentation(planet, game)));
-            saarButton.add(Buttons.DECLINE_DELETE_BUTTONS);
+            saarButton.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged()
@@ -734,7 +734,7 @@ public class AddPlanetService {
                 && !doubleCheck) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("deployMykoSD_" + planet, "Deploy Space Dock " + planet));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "sd") < 3) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
@@ -802,7 +802,7 @@ public class AddPlanetService {
                     Msg.of("common.addPlanet.saarMech.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game)),
                     Lang.of(game)));
-            saarButton.add(Buttons.DECLINE_DELETE_BUTTONS);
+            saarButton.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("common.addPlanet.saarMech.prompt")
@@ -821,7 +821,7 @@ public class AddPlanetService {
                     Msg.of("common.addPlanet.integratedEconomy.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game)),
                     Lang.of(game)));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         CommanderUnlockCheckService.checkPlayer(

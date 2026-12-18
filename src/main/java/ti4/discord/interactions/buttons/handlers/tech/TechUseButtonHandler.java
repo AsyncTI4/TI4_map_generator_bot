@@ -166,7 +166,7 @@ class TechUseButtonHandler {
                 buttons);
     }
 
-    @ButtonHandler("acquireAFreeTech") // Buttons.GET_A_FREE_TECH
+    @ButtonHandler("acquireAFreeTech") // Buttons.getAFreeTech(Lang.of(game))
     public static void acquireAFreeTech(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> buttons = new ArrayList<>();
         String finsFactionCheckerPrefix = player.factionButtonChecker();

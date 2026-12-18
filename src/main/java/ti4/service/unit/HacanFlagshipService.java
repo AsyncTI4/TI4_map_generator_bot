@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.emoji.UnitEmojis;
@@ -72,7 +73,7 @@ public class HacanFlagshipService {
             buttons.add(Buttons.red(id, label));
         }
         String label = hitsSoFar > 0 ? "Cancel" : "Decline";
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(label));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel(label));
 
         String message = player.getRepresentation() + ", there are " + tot + " dice eligible to produce an";
         message += " additional hit using the _Wrath of Kenara_ flagship ability.";

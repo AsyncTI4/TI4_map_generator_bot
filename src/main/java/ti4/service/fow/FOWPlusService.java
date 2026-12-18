@@ -426,7 +426,7 @@ public final class FOWPlusService {
                                         Msg.of("fow.fOWPlus.sacrifice.destroy.button")
                                                 .with("planet", Helper.getPlanetRepresentation(planetID, game)),
                                         Lang.of(game)),
-                                Buttons.DONE_RED_DELETE_BUTTONS));
+                                Buttons.doneRedDeleteButtons(Lang.of(game))));
                 break;
         }
     }

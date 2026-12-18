@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -87,8 +88,9 @@ public class MindsieveService {
                     "Send " + model.getName(),
                     PromissoryNoteHelper.ownerEmoji(game, owner, pn)));
         }
-        buttons.add(
-                Buttons.DONE_DELETE_BUTTONS.withLabel("Decline Mindsieve").withEmoji(FactionEmojis.Naalu.asEmoji()));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
+                .withLabel("Decline Mindsieve")
+                .withEmoji(FactionEmojis.Naalu.asEmoji()));
         MessageHelper.sendMessageToChannelWithButtons(naalu.getCardsInfoThread(), msg.toString(), buttons);
     }
 

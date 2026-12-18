@@ -174,8 +174,8 @@ public class ScorePublicObjectiveService {
                     player,
                     Msg.of("status.score.yinAscendant").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.DRAW_1_ABILITY);
-            buttons.add(Buttons.DRAW_1_UNIT_UPGRADE);
+            buttons.add(Buttons.drawOneAbility(Lang.of(game)));
+            buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
             buttons.add(Buttons.green(
                     "drawSingularNewSpliceCard_genome", Msg.of("status.score.yinAscendant.genome.button"), lang));
             buttons.add(Buttons.doneRedDeleteButtons(lang));

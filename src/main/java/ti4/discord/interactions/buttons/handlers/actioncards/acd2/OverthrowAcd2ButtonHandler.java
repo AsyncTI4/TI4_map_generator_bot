@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -27,7 +28,7 @@ class OverthrowAcd2ButtonHandler {
         List<Button> buttons = List.of(
                 Buttons.green(player.factionButtonChecker() + "overthrowChoosePrimary", "Perform Primary"),
                 Buttons.blue(player.factionButtonChecker() + "overthrowChooseSecondary", "Perform Secondary"),
-                Buttons.DONE_RED_DELETE_BUTTONS);
+                Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
@@ -79,14 +80,14 @@ class OverthrowAcd2ButtonHandler {
                 scButtons.add(Buttons.gray(buttonID, sc + " " + label));
             }
         }
-        scButtons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return scButtons;
     }
 
     private static List<Button> getSecondaryAbilityButtons(Game game) {
         List<Button> scButtons =
                 new ArrayList<>(StrategyCardSecondaryButtonService.getSecondaryAbilityButtons(game, game.getSCList()));
-        scButtons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return scButtons;
     }
 }

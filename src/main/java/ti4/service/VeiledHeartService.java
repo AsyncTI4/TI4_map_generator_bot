@@ -346,7 +346,7 @@ public class VeiledHeartService {
         if (buttons.isEmpty()) {
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("common.veiled.choose")

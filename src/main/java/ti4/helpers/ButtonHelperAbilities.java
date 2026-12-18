@@ -284,7 +284,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         String message2 = player.getRepresentation() + ", please choose the planets you wish to exhaust.";
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
+        Button doneExhausting = Buttons.doneExhaustingPlanets(Lang.of(game));
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message2, buttons);
     }
@@ -314,7 +314,7 @@ public final class ButtonHelperAbilities {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 "bestowPart2_" + player.getFaction(), Msg.of("common.faction.gainTwo.button"), Lang.of(player)));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         for (Player p2 : player.getAbilityNeighbours()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
@@ -648,16 +648,16 @@ public final class ButtonHelperAbilities {
         }
         if (scPlayed > 1
                 && (game.getScPlayed().get(1) == null || !game.getScPlayed().get(1))) {
-            scButtons.add(Buttons.SPEND_AND_GAIN_COMMAND_TOKENS);
+            scButtons.add(Buttons.spendAndGainCommandTokens(Lang.of(game)));
             // scButtons.add(Buttons.red("leadershipExhaust", "Exhaust Planets"));
         }
         if (scPlayed > 2
                 && (game.getScPlayed().get(2) == null || !game.getScPlayed().get(2))) {
-            scButtons.add(Buttons.DIPLO_READY_2_PLANETS);
+            scButtons.add(Buttons.diploReadyTwoPlanets(Lang.of(game)));
         }
         if (scPlayed > 3
                 && (game.getScPlayed().get(3) == null || !game.getScPlayed().get(3))) {
-            scButtons.add(Buttons.SC_DRAW_2_ACTION_CARDS);
+            scButtons.add(Buttons.scDrawTwoActionCards(Lang.of(game)));
         }
         if (scPlayed > 4
                 && (game.getScPlayed().get(4) == null || !game.getScPlayed().get(4))) {
@@ -666,21 +666,21 @@ public final class ButtonHelperAbilities {
         }
         if (scPlayed > 5
                 && (game.getScPlayed().get(5) == null || !game.getScPlayed().get(5))) {
-            scButtons.add(Buttons.REPLENISH_COMMODITIES);
+            scButtons.add(Buttons.replenishCommodities(Lang.of(game)));
         }
         if (scPlayed > 6
                 && (game.getScPlayed().get(6) == null || !game.getScPlayed().get(6))) {
-            scButtons.add(Buttons.WARFARE_BUILD_AT_HOME);
+            scButtons.add(Buttons.warfareBuildAtHome(Lang.of(game)));
         }
         if (scPlayed > 7
                 && (game.getScPlayed().get(7) == null || !game.getScPlayed().get(7))) {
-            scButtons.add(Buttons.GET_A_TECH);
+            scButtons.add(Buttons.getATech(Lang.of(game)));
         }
         if (scPlayed > 8
                 && (game.getScPlayed().get(8) == null || !game.getScPlayed().get(8))) {
-            scButtons.add(Buttons.NON_SC_DRAW_SECRET_OBJECTIVE);
+            scButtons.add(Buttons.nonScDrawSecretObjective(Lang.of(game)));
         }
-        scButtons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
         return scButtons;
     }
@@ -1697,7 +1697,7 @@ public final class ButtonHelperAbilities {
                         + Helper.getPlanetName(planetName) + " for a cost of 5 resources or influence."
                         + Mapper.getRelic("superweapon" + superweaponName).getSimpleRepresentation());
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
-        Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION;
+        Button DoneExhausting = Buttons.doneExhaustingPlanetsFinishComponentAction(Lang.of(game));
         buttons.add(DoneExhausting);
         player.addRelic("superweapon" + superweaponName);
         CommanderUnlockCheckService.checkPlayer(player, "belkosea");
@@ -1750,8 +1750,8 @@ public final class ButtonHelperAbilities {
         for (Player p2 : game.getRealPlayers()) {
             if (game.playerHasLeaderUnlockedOrAlliance(p2, "axiscommander") && !p2.hasTech(techName)) {
                 List<Button> buttons2 = new ArrayList<>();
-                buttons2.add(Buttons.GET_A_TECH);
-                buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons2.add(Buttons.getATech(Lang.of(game)));
+                buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         p2.getCorrectChannel(),
                         p2.getRepresentationUnfogged()
@@ -1815,7 +1815,7 @@ public final class ButtonHelperAbilities {
                 }
             }
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
 
         return buttons;
     }
@@ -1847,7 +1847,7 @@ public final class ButtonHelperAbilities {
                         "Return " + Mapper.getRelic(orderName).getName() + " held by " + p3.getColor()));
             }
         }
-        buttons.add(Buttons.DELETE_BUTTONS);
+        buttons.add(Buttons.deleteButtons(Lang.of(game)));
 
         return buttons;
     }
@@ -1916,7 +1916,7 @@ public final class ButtonHelperAbilities {
             buttons.add(Buttons.green(
                     "olradinConnectStep2_" + planetName + "_" + planet, Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -2011,8 +2011,8 @@ public final class ButtonHelperAbilities {
                         "getDamageButtons_" + game.getTileFromPlanet(planet).getPosition() + "_remove",
                         "Remove units in " + game.getTileFromPlanet(planet).getRepresentationForButtons(game, player));
                 buttons.add(remove);
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-                planetButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
+                planetButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(), Msg.of("common.game.remove").build(game), buttons);
                 MessageHelper.sendMessageToChannelWithButtons(
@@ -3008,7 +3008,7 @@ public final class ButtonHelperAbilities {
                         "availynStep2_" + tile2.getPosition(), tile2.getRepresentationForButtons(game, player)));
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         String msg = player.getRepresentation() + ", please choose the system you wish to produce 3 fighters in.";
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);

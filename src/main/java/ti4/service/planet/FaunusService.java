@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -57,7 +58,7 @@ public class FaunusService {
                 buttons.add(Buttons.green(id, label, p.getPlanetModel().getEmoji()));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("No Thanks"));
         return buttons;
     }
 

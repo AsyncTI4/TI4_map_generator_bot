@@ -29,6 +29,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -328,7 +329,7 @@ public class FowCommunicationThreadService {
         for (String color : buttonID.replace("fowComms_", "").split("-")) {
             buttons.add(Buttons.blue("fowCommsSuggest_" + color, StringUtils.capitalize(color)));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         String msg = "Suggest opening a communications thread to: ";
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
@@ -366,7 +367,7 @@ public class FowCommunicationThreadService {
                     + " wishes to open communications thread with you.";
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("fowCommsAccept_" + player.getColor(), "Accept"));
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(targetPlayer.getCorrectChannel(), msg, buttons);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),

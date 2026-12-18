@@ -126,12 +126,12 @@ public class PlotCardsService {
             buttons2.add(Buttons.green(
                     "getTech_" + Mapper.getTech(techID).getAlias() + "__noPay",
                     Mapper.getTech(techID).getName()));
-            buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(obsidian.getCardsInfoThread(), msg, buttons2);
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, obsidian, "res");
-            Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(doneExhausting);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     obsidian.getCardsInfoThread(),
                     Msg.of("common.plotCards.canUseTheseButtonsPay").build(game),

@@ -21,6 +21,7 @@ import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
@@ -145,7 +146,7 @@ public class SettlementsAcd2ButtonHandler {
             // is checked when the placement resolves.
             List<Button> fogButtons = PlanetTargetService.targetButtons(
                     game, player, placeOnSpec(game, player, remaining), new ArrayList<>());
-            fogButtons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+            fogButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
             String fogRemaining = remaining == 1 ? "your last infantry" : "an infantry (" + remaining + " remaining)";
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -175,7 +176,7 @@ public class SettlementsAcd2ButtonHandler {
                     player.factionButtonChecker() + "settlementsPlaceOn_" + remaining + "_" + planet,
                     Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         String remainingText = remaining == 1 ? "your last infantry" : "an infantry (" + remaining + " remaining)";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

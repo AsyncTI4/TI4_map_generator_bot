@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.button.ReactionService;
@@ -46,7 +47,7 @@ public class StoneEmbraceService {
                     "stoneEmbraceFollow_" + sc + "_" + planet,
                     "Exhaust " + Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
                 .withLabel("Decline Stone's Embrace")
                 .withEmoji(FactionEmojis.khrask.asEmoji()));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);

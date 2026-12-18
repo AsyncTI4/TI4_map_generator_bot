@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -37,7 +38,7 @@ class PrismButtonHandler {
                         .with("player", player.getRepresentation())
                         .with("count", techM1.getRequirements().orElse("").length())
                         .build(game),
-                Buttons.GET_A_FREE_TECH);
+                Buttons.getAFreeTech(Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
         TurnMessages.sendEndTurnPrompt(

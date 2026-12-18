@@ -95,7 +95,7 @@ public class CounterfeitAcd2ButtonHandler {
             MessageHelper.sendMessageToCorrectChannel(player, Msg.of("explore.relic.counterfeit.noDraw"));
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player, Msg.of("explore.relic.counterfeit.chooseDraw"), buttons);
     }

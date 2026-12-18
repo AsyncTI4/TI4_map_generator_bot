@@ -165,7 +165,7 @@ public final class AgendaHelper {
                             Msg.of("agenda.debt.eraseThree.button"),
                             lang));
                 }
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
         }
@@ -282,7 +282,7 @@ public final class AgendaHelper {
                                 p2.getColor()));
                     }
                 }
-                buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons2);
             }
         }
@@ -465,7 +465,7 @@ public final class AgendaHelper {
             AtokeraAgent.clearVotes(player, game);
 
             if (!game.isFowMode()) {
-                Button eraseAndReVote = Buttons.ERASE_MY_VOTE;
+                Button eraseAndReVote = Buttons.eraseMyVote(Lang.of(game));
                 String revoteMsg = text(Msg.of("agenda.vote.revote"), player, game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCardsInfoThread(), revoteMsg, eraseAndReVote);
             }
@@ -1143,14 +1143,14 @@ public final class AgendaHelper {
                                                     PlayerForm.UNFOGGED),
                                             winningR,
                                             game),
-                                    List.of(Buttons.GET_A_TECH));
+                                    List.of(Buttons.getATech(Lang.of(game))));
                         }
                         if (specificVote.contains("Schematics Rider")) {
 
                             MessageHelper.sendMessageToChannelWithButtons(
                                     channel,
                                     identity + Msg.of("agenda.extra.schematics").build(game),
-                                    List.of(Buttons.GET_A_TECH));
+                                    List.of(Buttons.getATech(Lang.of(game))));
                         }
                         if (specificVote.contains("Leadership Rider")) {
                             List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
@@ -1850,7 +1850,7 @@ public final class AgendaHelper {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "presetCommitteeFormation", Msg.of("agenda.committee.preset.button"), lang(player)));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         text(
@@ -2283,8 +2283,8 @@ public final class AgendaHelper {
         SupportedLanguage lang = Lang.of(game);
         proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
         proceedButtons.add(Buttons.transaction(lang));
-        if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.ERASE_MY_VOTE);
-        proceedButtons.add(Buttons.ERASE_MY_RIDERS);
+        if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
+        proceedButtons.add(Buttons.eraseMyRiders(Lang.of(game)));
         proceedButtons.add(Buttons.gray("refreshAgenda", Msg.of("agenda.reveal.refresh.button"), lang));
         proceedButtons.add(Buttons.blue("pingNonresponders", Msg.of("agenda.reveal.pingNonResponders.button"), lang));
 
@@ -3304,8 +3304,8 @@ public final class AgendaHelper {
             msg = text(Msg.of("agenda.reveal.helpButtons"), game);
             proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
             proceedButtons.add(Buttons.transaction(lang));
-            if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.ERASE_MY_VOTE);
-            proceedButtons.add(Buttons.ERASE_MY_RIDERS);
+            if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
+            proceedButtons.add(Buttons.eraseMyRiders(Lang.of(game)));
             proceedButtons.add(Buttons.gray("refreshAgenda", Msg.of("agenda.reveal.refresh.button"), lang));
             proceedButtons.add(
                     Buttons.blue("pingNonresponders", Msg.of("agenda.reveal.pingNonResponders.button"), lang));
@@ -3631,7 +3631,7 @@ public final class AgendaHelper {
                 game.getMainGameChannel(),
                 text(Msg.of("agenda.wormholeResearch.shipsRemoved"), game) + " \n"
                         + text(Msg.of("agenda.wormholeResearch.getTechnology"), game),
-                List.of(Buttons.GET_A_TECH));
+                List.of(Buttons.getATech(Lang.of(game))));
         Player nekro = Helper.getPlayerFromAbility(game, "propagation");
         if (game.isFowMode()) {
             for (Player p2 : players) {

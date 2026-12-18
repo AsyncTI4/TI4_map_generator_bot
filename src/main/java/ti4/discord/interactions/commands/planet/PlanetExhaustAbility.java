@@ -121,7 +121,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             case "hopesend" -> {
                 output = Msg.of("common.planetAbility.hopesEnd").build(language);
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
+                buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
             }
             case "alfheim" -> {
                 channel = player.getCardsInfoThread();
@@ -351,7 +351,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             }
         }
 
-        if (!buttons.isEmpty()) buttons.add(Buttons.DELETE_BUTTONS);
+        if (!buttons.isEmpty()) buttons.add(Buttons.deleteButtons(Lang.of(game)));
         if (!"blank".equalsIgnoreCase(output)) {
             MessageHelper.sendMessageToChannelWithButtons(channel, output, buttons);
         }
