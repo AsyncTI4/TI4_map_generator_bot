@@ -348,9 +348,8 @@ public class ScorePublicObjectiveService {
                     player,
                     game,
                     event,
-                    Msg.of("common.commanders.muaat.reason.scored")
-                            .with("emoji", Arg.emoji(CardEmojis.Public1))
-                            .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead")));
+                    Msg.of("common.commanders.muaat.reason.scoredLeadFromTheFront")
+                            .with("emoji", Arg.emoji(CardEmojis.Public1)));
         }
         player.setStrategicCC(currentStrat - spentFromStrat);
 

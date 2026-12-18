@@ -63,11 +63,19 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
         // Was "used the Entropic Scar." from the tech list (a double period inside the sentence) and a bare
         // "Entropic Scar" from the status phase ("when you Entropic Scar."); both now read the same.
         assertThat(en(Msg.of("common.commanders.muaat.reason.entropicScar"))).isEqualTo("used the Entropic Scar");
-        // The objective name now comes from the card data, which capitalizes "From".
-        assertThat(en(Msg.of("common.commanders.muaat.reason.scored")
+    }
+
+    @Test
+    void leadFromTheFrontKeepsLowercaseFrom() {
+        // The card data spells it "Lead From the Front", so this reason has its own key to keep the old wording;
+        // the Russian row carries the overlay name the shared "scored" row would give.
+        Msg lead = Msg.of("common.commanders.muaat.reason.scoredLeadFromTheFront")
+                .with("emoji", Arg.emoji(CardEmojis.Public1));
+        assertThat(en(lead)).isEqualTo("scored " + CardEmojis.Public1 + " _Lead from the Front_.");
+        assertThat(ru(lead))
+                .isEqualTo(ru(Msg.of("common.commanders.muaat.reason.scored")
                         .with("emoji", Arg.emoji(CardEmojis.Public1))
-                        .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead"))))
-                .isEqualTo("scored " + CardEmojis.Public1 + " _Lead From the Front_.");
+                        .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead"))));
     }
 
     @Test
