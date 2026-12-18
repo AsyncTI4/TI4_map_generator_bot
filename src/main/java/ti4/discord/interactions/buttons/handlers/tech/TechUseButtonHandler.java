@@ -43,11 +43,13 @@ class TechUseButtonHandler {
         if (!"st".equalsIgnoreCase(tech)) {
             String useMessage = Msg.of("common.techUse.used")
                     .with("player", player.getRepresentation())
-                    .with("tech", techModel.getRepresentation(false))
+                    .with("tech", techModel.getRepresentation(false, Lang.of(game)))
                     .build(game);
             if (game.isShowFullComponentTextEmbeds()) {
                 MessageHelper.sendMessageToChannelWithEmbed(
-                        event.getMessageChannel(), useMessage, techModel.getRepresentationEmbed());
+                        event.getMessageChannel(),
+                        useMessage,
+                        techModel.getRepresentationEmbed(false, false, Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), useMessage);
             }

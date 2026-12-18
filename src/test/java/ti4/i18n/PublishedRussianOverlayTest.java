@@ -79,7 +79,8 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         assertThat(russian.getTitle()).contains("Алгоритм Развития ИИ");
         assertThat(russian.getDescription()).startsWith("*Требования: ");
         assertThat(russian.getDescription().substring(russian.getDescription().indexOf('\n')))
-                .isEqualTo(english.getDescription()
+                .isEqualTo("\n" + technology.localizedText(SupportedLanguage.RU))
+                .isNotEqualTo(english.getDescription()
                         .substring(english.getDescription().indexOf('\n')));
         assertThat(russian.getFooter().getText())
                 .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));

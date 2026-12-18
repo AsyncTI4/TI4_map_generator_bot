@@ -132,4 +132,35 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
         assertThat(Mapper.getRelic("enigmaticdevice").localizedText(SupportedLanguage.RU))
                 .startsWith("Положите эту карту перед собой лицевой стороной вверх.");
     }
+
+    @Test
+    void technologiesShowSheetTextInRussianOnly() {
+        TechnologyModel gravityDrive = Mapper.getTech("gd");
+        assertThat(gravityDrive.getRepresentation(true, SupportedLanguage.EN))
+                .isEqualTo(gravityDrive.getRepresentation(true));
+        assertThat(gravityDrive.getRepresentation(true, SupportedLanguage.RU))
+                .contains("> После того как вы активировали систему, добавьте +1 к значению полёта");
+        // Codex variants keep their own rows: X-89 base, Omega and Omega-Omega.
+        assertThat(Mapper.getTech("x89_base").localizedText(SupportedLanguage.RU))
+                .startsWith("ДЕЙСТВИЕ:");
+        assertThat(Mapper.getTech("x89c4").localizedText(SupportedLanguage.RU)).startsWith("Удваивайте все попадания");
+        assertThat(Mapper.getTech("cr2").localizedText(SupportedLanguage.RU))
+                .isEqualTo("Цена: 2\nБой: 6\nПолёт: 3\nМесто: 1");
+    }
+
+    @Test
+    void strategyCardsKeepOneBulletPerSheetLine() {
+        StrategyCardModel leadership = Mapper.getStrategyCard("pok1leadership");
+        var english =
+                leadership.getRepresentationEmbed(false, SupportedLanguage.EN).getFields();
+        assertThat(english.get(0).getValue())
+                .isEqualTo("- Gain 3 command tokens.\n- Spend any amount of influence to gain 1 "
+                        + "command token for every 3 influence spent.");
+        var russian =
+                leadership.getRepresentationEmbed(false, SupportedLanguage.RU).getFields();
+        assertThat(russian.get(0).getValue())
+                .isEqualTo("- Получите 3 жетона приказов.\n- Потратьте любое количество очков "
+                        + "влияния, чтобы получить 1 жетон приказа за каждые 3 потраченных очка влияния.");
+        assertThat(russian.get(1).getValue()).startsWith("- Потратьте любое количество очков влияния");
+    }
 }
