@@ -242,10 +242,10 @@ III. The Saar player’s Floating Factories cannot be used to score *Improve Inf
 I. Any ships in the Mecatol Rex system are irrelevant.
 II. Any ground forces or structures are irrelevant.
 
-### Lead From the Front
+### Lead from the Front
 
 I. The command tokens must be spent during the status phase. Any command tokens that were spent during the action phase will have no effect.
-II. Any effect that triggers when a command token is spent will be triggered three times. For example, if the Muaat player has unlocked their commander, Magmus, they will gain three trade goods, one at a time when scoring *Lead From the Front*.
+II. Any effect that triggers when a command token is spent will be triggered three times. For example, if the Muaat player has unlocked their commander, Magmus, they will gain three trade goods, one at a time when scoring *Lead from the Front*.
 
 ### Learn the Secrets of the Cosmos
 

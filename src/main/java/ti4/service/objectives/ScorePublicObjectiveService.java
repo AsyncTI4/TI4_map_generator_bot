@@ -262,7 +262,7 @@ public class ScorePublicObjectiveService {
         if (poName.contains("Centralize Galactic Trade")) {
             deductTradeGoods(player, 10);
         }
-        if (poName.contains("Lead From the Front")) {
+        if ("lead".equals(id)) {
             handleLeadFromTheFront(event, game, player);
         }
         if (poName.contains("Galvanize the People")) {
@@ -348,8 +348,9 @@ public class ScorePublicObjectiveService {
                     player,
                     game,
                     event,
-                    Msg.of("common.commanders.muaat.reason.scoredLeadFromTheFront")
-                            .with("emoji", Arg.emoji(CardEmojis.Public1)));
+                    Msg.of("common.commanders.muaat.reason.scored")
+                            .with("emoji", Arg.emoji(CardEmojis.Public1))
+                            .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead")));
         }
         player.setStrategicCC(currentStrat - spentFromStrat);
 

@@ -66,16 +66,12 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
     }
 
     @Test
-    void leadFromTheFrontKeepsLowercaseFrom() {
-        // The card data spells it "Lead From the Front", so this reason has its own key to keep the old wording;
-        // the Russian row carries the overlay name the shared "scored" row would give.
-        Msg lead = Msg.of("common.commanders.muaat.reason.scoredLeadFromTheFront")
-                .with("emoji", Arg.emoji(CardEmojis.Public1));
+    void leadFromTheFrontUsesTheCardName() {
+        // The card data used to read "Lead From the Front"; it now matches the printed card, lowercase "from".
+        Msg lead = Msg.of("common.commanders.muaat.reason.scored")
+                .with("emoji", Arg.emoji(CardEmojis.Public1))
+                .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead"));
         assertThat(en(lead)).isEqualTo("scored " + CardEmojis.Public1 + " _Lead from the Front_.");
-        assertThat(ru(lead))
-                .isEqualTo(ru(Msg.of("common.commanders.muaat.reason.scored")
-                        .with("emoji", Arg.emoji(CardEmojis.Public1))
-                        .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead"))));
     }
 
     @Test
