@@ -45,6 +45,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.MorphaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
+import ti4.discord.interactions.buttons.handlers.planet.ArtificialGodsLegendaryHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
@@ -892,6 +893,17 @@ public class ActionCardHelper {
             String acID,
             int acIndex,
             MessageChannel channel) {
+        return resolveActionCard(event, game, player, acID, acIndex, channel, false);
+    }
+
+    public static String resolveActionCard(
+            GenericInteractionCreateEvent event,
+            Game game,
+            Player player,
+            String acID,
+            int acIndex,
+            MessageChannel channel,
+            boolean purgeFromDiscard) {
         if (player.hasAbility("hydromorphic")) {
             return "You cannot use Action Card effects while you have Hydromorphic.";
         }
@@ -968,11 +980,12 @@ public class ActionCardHelper {
 
         boolean fromGarbozia = false;
         if (!twinned) {
-            if (player.hasPlanet("garbozia")
-                    && game.getDiscardACStatus().getOrDefault(acID, null) == ACStatus.garbozia) {
+            if (purgeFromDiscard
+                    || player.hasPlanet("garbozia")
+                            && game.getDiscardACStatus().getOrDefault(acID, null) == ACStatus.garbozia) {
                 game.getDiscardACStatus().put(acID, ACStatus.purged);
                 game.getPlayedActionCards().add(acID);
-                if (!game.isFowMode()) {
+                if (!purgeFromDiscard && !game.isFowMode()) {
                     fromGarbozia = true;
                 }
             } else if (player.hasAbility("cybernetic_madness")) {
@@ -983,6 +996,9 @@ public class ActionCardHelper {
             }
         }
         recordTrackedActionCardPlay(game, player, actionCardTitle);
+        if (!twinned && actionCard.hasWindowStartingWithAction() && player.isActivePlayer()) {
+            ArtificialGodsLegendaryHandler.offerTerminus(game, player, acID, actionCardTitle);
+        }
         if (isPlayedAsComponentAction(game, player, actionCard)) {
             TurnActionLog.recordComponent(game, "actionCard");
         }
@@ -1864,6 +1880,11 @@ public class ActionCardHelper {
 
             if ("ixthian_gift".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveIxthianGift", buttonLabel));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+            }
+
+            if ("amendment".equals(automationID)) {
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "amendmentPickObjective", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 

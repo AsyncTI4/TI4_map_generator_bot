@@ -37,6 +37,7 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -71,7 +72,7 @@ public class AuctionFrankenDraftService {
         snapshotCategoryLimits(game);
         List<Player> players = new ArrayList<>(game.getRealPlayers());
         if (players.isEmpty()) return;
-        int first = (int) (Math.random() * players.size());
+        int first = RandomHelper.current().nextInt(players.size());
         Collections.rotate(players, -first);
         setList(game, "players", players.stream().map(Player::getFaction).toList());
         set(game, "phase", "nominate");
@@ -546,7 +547,7 @@ public class AuctionFrankenDraftService {
         List<Player> tied = remaining.stream()
                 .filter(player -> bids(player)[bidIndex] == highBid)
                 .toList();
-        Player chosen = tied.get((int) (Math.random() * tied.size()));
+        Player chosen = RandomHelper.pickRandomFromList(tied);
         remaining.remove(chosen);
         order.add(chosen);
         prices.add(highBid);
@@ -573,11 +574,7 @@ public class AuctionFrankenDraftService {
             return;
         }
         if ("true".equals(value(game, playerKey("auto", picker))) && !pool(game).isEmpty()) {
-            completeAutomaticPickAndAdvance(
-                    game,
-                    picker,
-                    pool(game).get((int) (Math.random() * pool(game).size())),
-                    "RANDOM");
+            completeAutomaticPickAndAdvance(game, picker, RandomHelper.pickRandomFromList(pool(game)), "RANDOM");
             return;
         }
         sendComponentDisplays(picker.getCardsInfoThread(), game, picker, pool(game));
@@ -1185,7 +1182,7 @@ public class AuctionFrankenDraftService {
         unavailable.addAll(excluded);
         unavailable.addAll(list(game, "setAside"));
         candidates.removeIf(item -> unavailable.contains(item.getAlias()));
-        Collections.shuffle(candidates);
+        Collections.shuffle(candidates, RandomHelper.current());
         int reserve = remainingRequired(game, category);
         int count = Math.min(amount, Math.max(0, candidates.size() - reserve));
         return new ArrayList<>(candidates.subList(0, count));

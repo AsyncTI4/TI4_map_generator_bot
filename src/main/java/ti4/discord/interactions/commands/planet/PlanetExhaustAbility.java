@@ -147,10 +147,11 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                 output = Msg.of("common.planetAbility.primor").build(language);
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
             }
-            case "thundersedge" -> {
+            case "thundersedge", "apollo" -> {
                 output = Msg.of("common.planetAbility.thundersEdge").build(language);
                 buttons.addAll(StartTurnService.getStartOfTurnButtons(player, game, true, null, true));
             }
+            case "minerva", "terminus" -> output = "blank";
             case "garbozia" -> {
                 NewStuffHelper.resolveGarboziaTE(event, game, player, "garbozia_page0");
                 output = "blank";

@@ -590,6 +590,17 @@ public class TEOptionService {
                     Msg.of("setup.events.playersChoice.enable.button"),
                     Lang.of(game)));
         }
+        if (game.isArtificialGodsMode()) {
+            galacticEventButtons.add(Buttons.red(
+                    "enableDaneMode_artificialGods_disable",
+                    Msg.of("setup.events.artificialGods.disable.button"),
+                    Lang.of(game)));
+        } else {
+            galacticEventButtons.add(Buttons.green(
+                    "enableDaneMode_artificialGods_enable",
+                    Msg.of("setup.events.artificialGods.enable.button"),
+                    Lang.of(game)));
+        }
 
         galacticEventButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 

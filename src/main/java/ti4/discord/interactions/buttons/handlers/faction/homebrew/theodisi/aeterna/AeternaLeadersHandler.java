@@ -344,7 +344,7 @@ public class AeternaLeadersHandler {
                         .from(sourceTile.getPosition())
                         .contains(destination.getPosition())
                 || destination.getTileModel().isHyperlane()
-                || hasOtherPlayersShips(game, player, destination)) {
+                || hasNonNeutralShips(game, destination)) {
             return;
         }
 
@@ -386,7 +386,7 @@ public class AeternaLeadersHandler {
         List<Button> buttons = new ArrayList<>();
         for (String position : Adjacency.of(game, player).forEffects().from(sourceTile.getPosition())) {
             Tile tile = game.getTileByPosition(position);
-            if (tile == null || tile.getTileModel().isHyperlane() || hasOtherPlayersShips(game, player, tile)) {
+            if (tile == null || tile.getTileModel().isHyperlane() || hasNonNeutralShips(game, tile)) {
                 continue;
             }
             buttons.add(Buttons.green(
@@ -397,9 +397,9 @@ public class AeternaLeadersHandler {
         return buttons;
     }
 
-    private static boolean hasOtherPlayersShips(Game game, Player player, Tile tile) {
-        return game.getRealPlayersNDummies().stream()
-                .anyMatch(otherPlayer ->
-                        otherPlayer != player && FoWHelper.playerHasActualShipsInSystem(otherPlayer, tile));
+    private static boolean hasNonNeutralShips(Game game, Tile tile) {
+        return game.getPlayers().values().stream()
+                .filter(otherPlayer -> !otherPlayer.isNeutral())
+                .anyMatch(otherPlayer -> FoWHelper.playerHasActualShipsInSystem(otherPlayer, tile));
     }
 }

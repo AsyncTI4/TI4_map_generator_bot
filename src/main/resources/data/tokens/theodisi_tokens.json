@@ -99,8 +99,44 @@
         "id": "illustrion",
         "imagePath": "token_theodisi_illustrion.png",
         "spaceOrPlanet": "space",
-        "aliasList": ["illustrion", "alluringthrone"],
+        "aliasList": [
+            "illustrion",
+            "alluringthrone"
+        ],
         "tokenPlanetName": "illustrion",
+        "isPlanet": true,
+        "source": "theodisi"
+    },
+    {
+        "id": "apollo",
+        "imagePath": "token_theodisiapollo.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "apollo"
+        ],
+        "tokenPlanetName": "apollo",
+        "isPlanet": true,
+        "source": "theodisi"
+    },
+    {
+        "id": "minerva",
+        "imagePath": "token_theodisiminerva.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "minerva"
+        ],
+        "tokenPlanetName": "minerva",
+        "isPlanet": true,
+        "source": "theodisi"
+    },
+    {
+        "id": "terminus",
+        "imagePath": "token_theodisiterminus.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "terminus"
+        ],
+        "tokenPlanetName": "terminus",
         "isPlanet": true,
         "source": "theodisi"
     }

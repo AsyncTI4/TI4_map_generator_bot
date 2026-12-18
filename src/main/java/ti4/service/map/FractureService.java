@@ -85,7 +85,7 @@ public class FractureService {
         if (game.isCosmicConvergenceMode()) {
             return true;
         }
-        return !game.isNoFractureMode() && !isFractureInPlay(game);
+        return (!game.isNoFractureMode() || game.isArtificialGodsMode()) && !isFractureInPlay(game);
     }
 
     public static String whyFractureCannotEnterPlay(Game game) {
