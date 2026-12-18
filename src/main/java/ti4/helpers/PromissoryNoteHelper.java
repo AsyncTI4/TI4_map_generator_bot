@@ -57,6 +57,7 @@ import ti4.model.TemporaryCombatModifierModel;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
+import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.DrawSecretService;
@@ -337,12 +338,15 @@ public class PromissoryNoteHelper {
         }
 
         if (owner.hasUnlockedBreakthrough("vadenbt")) {
-            SendDebtService.sendDebt(player, owner, 1);
+            if (game.getDebtPoolIcon(Constants.VADEN_DEBT_POOL) == null) {
+                game.setDebtPoolIcon(Constants.VADEN_DEBT_POOL, MiscEmojis.SharkLoan.toString());
+            }
+            SendDebtService.sendDebt(player, owner, 1, Constants.VADEN_DEBT_POOL);
             CommanderUnlockCheckService.checkPlayer(owner, "vaden");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " you sent 1 debt token to " + owner.getFactionEmojiOrColor()
-                            + ", for their \"Shark Loans\" pool, due to _Arms Brokerage_.");
+                    player.getRepresentationUnfogged() + ", you sent 1 debt token to " + owner.getFactionEmojiOrColor()
+                            + ", for their \"Shark Loans\" pool, due to _High Security Vault_.");
         }
 
         String emojiToUse = game.isFowMode() ? "" : owner.getFactionEmoji();

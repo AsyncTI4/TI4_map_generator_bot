@@ -33,7 +33,8 @@ public class SpecialCommand implements ParentCommand {
                     new MoveCoatl(),
                     new CheckDistance(),
                     new CheckAllDistance(),
-                    new Bounties())
+                    new Bounties(),
+                    new YinDrawCommander())
             .collect(Collectors.toMap(Subcommand::getName, subcommand -> subcommand));
 
     @Override
