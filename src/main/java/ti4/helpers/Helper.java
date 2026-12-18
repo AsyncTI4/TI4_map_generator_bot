@@ -1375,6 +1375,7 @@ public final class Helper {
                 case "absolRexControlRepresentative" ->
                     msg.append(
                             "Got 1 vote for controlling Mecatol Rex while _Representative Government_ is in play.\n");
+                case "publicSupport" -> appendVoteLine(msg, Msg.of("agenda.spentVotes.publicSupport"), lang, game);
                 case "bloodPact" -> appendVoteLine(msg, Msg.of("agenda.spentVotes.bloodPact"), lang, game);
             }
         }
