@@ -909,7 +909,8 @@ public final class StatusHelper {
                                 player,
                                 withPlayer("status.middle.entropicScar.commandToken", player, PlayerForm.UNFOGGED));
                         player.setStrategicCC(player.getStrategicCC() + 1);
-                        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, null, "Entropic Scar");
+                        ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                                player, game, null, Msg.of("common.commanders.muaat.reason.entropicScar"));
                     }
                     continue;
                 }

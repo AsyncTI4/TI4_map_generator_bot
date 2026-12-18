@@ -62,7 +62,7 @@ class WinnuButtonHandler {
         if (isBlueReverieOverrule) {
             player.setStrategicCC(player.getStrategicCC() - 1);
             ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player, game, event, Msg.of("common.faction.winnu.resolved").build(game));
+                    player, game, event, Msg.of("common.faction.winnu.resolved"));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.faction.winnu.spent")

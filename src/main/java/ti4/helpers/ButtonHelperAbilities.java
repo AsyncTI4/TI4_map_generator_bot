@@ -49,6 +49,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -2648,7 +2649,13 @@ public final class ButtonHelperAbilities {
                 .with("before", tokens)
                 .with("after", tokens - 1);
         player.setStrategicCC(tokens - 1);
-        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, FactionEmojis.Muaat + "Star Forge");
+        ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                player,
+                game,
+                event,
+                Msg.of("common.commanders.muaat.reason.starForge")
+                        .with("faction", Arg.emoji(FactionEmojis.Muaat))
+                        .with("ability", Arg.model(ModelType.ABILITY, "star_forge")));
         return spent;
     }
 

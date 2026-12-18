@@ -51,6 +51,7 @@ import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.helpers.thundersedge.TeHelperBreakthroughs;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -898,7 +899,12 @@ public class ComponentActionHelper {
                     if (!p1.hasRelicReady("emelpar")) {
                         p1.setStrategicCC(p1.getStrategicCC() - 1);
                         ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                                p1, game, event, FactionEmojis.Sol + " **Orbital Drop**'d");
+                                p1,
+                                game,
+                                event,
+                                Msg.of("common.commanders.muaat.reason.orbitalDrop")
+                                        .with("faction", Arg.emoji(FactionEmojis.Sol))
+                                        .with("ability", Arg.model(ModelType.ABILITY, "orbital_drop")));
                     } else {
                         p1.addExhaustedRelic("emelpar");
                         successMessage = Msg.of("common.componentAction.orbitalDrop.scepter")
@@ -941,7 +947,10 @@ public class ComponentActionHelper {
                             p1,
                             game,
                             event,
-                            "built with " + FactionEmojis.Muaat + " " + UnitEmojis.flagship + "The Inferno");
+                            Msg.of("common.commanders.muaat.reason.inferno")
+                                    .with("faction", Arg.emoji(FactionEmojis.Muaat))
+                                    .with("unitEmoji", Arg.emoji(UnitEmojis.flagship))
+                                    .with("unit", Arg.model(ModelType.UNIT, "muaat_flagship")));
                     List<Tile> tiles =
                             CheckUnitContainmentService.getTilesContainingPlayersUnits(game, p1, UnitType.Flagship);
                     Tile tile = tiles.getFirst();

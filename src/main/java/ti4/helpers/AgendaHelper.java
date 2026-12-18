@@ -1036,8 +1036,7 @@ public final class AgendaHelper {
                     if (winningR != null && specificVote.contains("Sanction")) {
                         List<Player> loseFleetPlayers = getWinningVoters(winner, game);
                         for (Player p2 : loseFleetPlayers) {
-                            MahactTokenService.removeFleetCC(
-                                    game, p2, Msg.of("agenda.extra.sanction").build(game));
+                            MahactTokenService.removeFleetCC(game, p2, Msg.of("agenda.extra.sanction"));
                         }
                     }
 

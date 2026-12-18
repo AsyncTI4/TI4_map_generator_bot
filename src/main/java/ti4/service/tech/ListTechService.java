@@ -164,7 +164,8 @@ public class ListTechService {
                     msg += " Spent 1 token from their strategy pool (" + player.getStrategicCC();
                     player.setStrategicCC(player.getStrategicCC() - 1);
                     msg += "->" + player.getStrategicCC() + ").";
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used the Entropic Scar.");
+                    ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                            player, game, event, Msg.of("common.commanders.muaat.reason.entropicScar"));
                 }
                 player.addTech(tech);
                 CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
@@ -209,7 +210,7 @@ public class ListTechService {
                 player.addFollowedSC(scNum, event);
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
                 if (player.getStrategicCC() > 0) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Technology**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Technology");
                 }
                 String message = ButtonHelperSCs.deductCC(game, player, scNum);
                 ReactionService.addReaction(event, game, player, message);

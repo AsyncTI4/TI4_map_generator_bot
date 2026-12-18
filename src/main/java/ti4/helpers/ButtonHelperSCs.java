@@ -171,7 +171,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Warfare**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Warfare");
             }
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);
@@ -237,7 +237,7 @@ public final class ButtonHelperSCs {
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (!followsForFree) {
                 if (player.getStrategicCC() > 0) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Diplomacy**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Diplomacy");
                 }
                 String message = deductCC(game, player, scNum);
                 ReactionService.addReaction(event, game, player, message);
@@ -321,7 +321,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Technology**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Technology");
             }
             String message = deductCC(game, player, scNum);
             if (game.isFowMode()) {
@@ -434,7 +434,7 @@ public final class ButtonHelperSCs {
 
         boolean firstFollow = !player.getFollowedSCs().contains(scNum);
         if (player.getStrategicCC() > 0) {
-            ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Trade**");
+            ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Trade");
         }
         String message = deductCC(game, player, scNum);
         if (firstFollow) {
@@ -478,7 +478,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Imperial**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Imperial");
             }
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);
@@ -736,7 +736,7 @@ public final class ButtonHelperSCs {
         }
 
         if (player.getStrategicCC() > 0) {
-            ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Trade**");
+            ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Trade");
         }
 
         FollowTokenSpend spend = spendFollowToken(game, player, tradeInitiative);
@@ -1127,7 +1127,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Warfare**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Warfare");
             }
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);
@@ -1202,7 +1202,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Construction**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Construction");
             }
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);
@@ -1906,8 +1906,7 @@ public final class ButtonHelperSCs {
             if (player.hasAbility("strategic_fluidity")) {
                 OnyxxaAbilityHandler.markFollowTokenPaid(game, player, scNum);
             }
-            ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player, game, event, "followed **" + Helper.getSCName(scNum, game) + "**");
+            ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, Helper.getSCName(scNum, game));
         }
         MessageChannel channel = ButtonHelper.getSCFollowChannel(game, player, scNum);
         MessageHelper.sendMessageToChannel(
@@ -2079,8 +2078,8 @@ public final class ButtonHelperSCs {
                 FollowTokenSpend spend = spendFollowToken(game, player, scNum);
                 message = spend.text();
                 if (spend.outcome() == FollowTokenSpend.Outcome.SPENT) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                            player, game, event, "followed **" + Helper.getSCName(scNum, game) + "**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(
+                            player, game, event, Helper.getSCName(scNum, game));
                 }
             }
 
@@ -2189,7 +2188,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Politics**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Politics");
             }
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);
@@ -2250,7 +2249,7 @@ public final class ButtonHelperSCs {
             player.addFollowedSC(scNum, event);
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Diplomacy**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Diplomacy");
             }
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);

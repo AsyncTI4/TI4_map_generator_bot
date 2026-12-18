@@ -57,6 +57,7 @@ import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -124,7 +125,11 @@ class DeleteButtonsButtonHandler {
                 if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
                     if (malevolency && !player.getMahactCC().isEmpty()) {
                         malevolency = false;
-                        MahactTokenService.removeFleetCC(game, player, "due to _Malevolency_");
+                        MahactTokenService.removeFleetCC(
+                                game,
+                                player,
+                                Msg.of("common.mahactTokens.reason.malevolency")
+                                        .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "malevolency")));
                     }
                     if (player.hasAbility("versatile")
                             || player.hasTech("hm")

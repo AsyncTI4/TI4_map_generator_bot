@@ -1867,7 +1867,7 @@ public final class ButtonHelperFactionSpecific {
             player.addFollowedSC(scNum, event);
             resolveVadenSCDebt(player, scNum, game, event);
             if (player.getStrategicCC() > 0) {
-                ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Construction**");
+                ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Construction");
             }
             String message = ButtonHelperSCs.deductCC(game, player, scNum);
             if (game.isFowMode()) {
@@ -3307,7 +3307,11 @@ public final class ButtonHelperFactionSpecific {
                             .with("owner", nameArg(mahactPlayer)),
                     game);
         } else {
-            MahactTokenService.removeFleetCC(game, player, "due to defying the will of _Genetic Recombination_");
+            MahactTokenService.removeFleetCC(
+                    game,
+                    player,
+                    Msg.of("common.mahactTokens.reason.geneticRecombination")
+                            .with("tech", Arg.model(ModelType.TECHNOLOGY, "gr")));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -5618,7 +5622,12 @@ public final class ButtonHelperFactionSpecific {
                         .with("stratCC", String.valueOf(stratCC))
                         .with("stratCC4", String.valueOf((stratCC - 1)))
                         .build(game));
-        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "**Quash**'d");
+        ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                player,
+                game,
+                event,
+                Msg.of("common.commanders.muaat.reason.quashed")
+                        .with("ability", Arg.model(ModelType.ABILITY, "quash")));
         AgendaHistory.recordQuashed(game, defaultString(AgendaHelper.getCurrentAgendaId(game)));
         AgendaEvents.discarded(game, player, AgendaHelper.getCurrentAgendaId(game), AgendaEvents.QUASH);
         String agendaCount = game.getStoredValue("agendaCount");

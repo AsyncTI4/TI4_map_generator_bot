@@ -36,6 +36,7 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -506,8 +507,11 @@ public class TeHelperActionCards {
 
     @ButtonHandler("loseAFleetCultural")
     private static void loseAFleetCultural(Game game, Player player, ButtonInteractionEvent event) {
-        String mahactReason = "due to failing to reach an agreement on _Exchange Program_";
-        MahactTokenService.removeFleetCC(game, player, mahactReason);
+        MahactTokenService.removeFleetCC(
+                game,
+                player,
+                Msg.of("common.mahactTokens.reason.exchangeProgram")
+                        .with("card", Arg.model(ModelType.ACTION_CARD, "exchangeprogram")));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

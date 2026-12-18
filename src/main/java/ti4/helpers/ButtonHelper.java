@@ -2200,10 +2200,7 @@ public class ButtonHelper {
                     }
                     numberOfAbilities++;
                 } else {
-                    MahactTokenService.removeFleetCC(
-                            game,
-                            player,
-                            Msg.of("tactical.reaction.neuroReason").build(game));
+                    MahactTokenService.removeFleetCC(game, player, Msg.of("tactical.reaction.neuroReason"));
                     if (game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
                                 channel,
@@ -3877,7 +3874,13 @@ public class ButtonHelper {
         mahact.exhaustTech("nf");
         mahact.exhaustTech("tf-nf");
         ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                mahact, game, event, FactionEmojis.Xxcha + " " + TechEmojis.CyberneticTech + "Nullification Field");
+                mahact,
+                game,
+                event,
+                Msg.of("common.commanders.muaat.reason.nullificationField")
+                        .with("faction", Arg.emoji(FactionEmojis.Xxcha))
+                        .with("techEmoji", Arg.emoji(TechEmojis.CyberneticTech))
+                        .with("tech", Arg.model(ModelType.TECHNOLOGY, "nf")));
         if (!game.isNaaluAgent() && !game.isWarfareAction()) {
             CommandCounterHelper.addCC(
                     event, target, tile, true, game.getStoredValue("absolLux").isEmpty());
