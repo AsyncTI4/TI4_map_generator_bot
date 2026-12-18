@@ -1,0 +1,90 @@
+package ti4.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import ti4.game.Game;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
+import ti4.testUtils.BaseTi4Test;
+
+/**
+ * Russian rules text comes from the user's Russian cheat sheet (Hobby World wording), imported into the overlays'
+ * "window" and "text" fields and matched to cards by their Russian overlay name. English output must not change.
+ */
+class CardRulesTextOverlayTest extends BaseTi4Test {
+
+    private static Game game(String language) {
+        Game game = new Game();
+        game.setName("rules-text-" + language);
+        game.setLanguage(language);
+        return game;
+    }
+
+    @Test
+    void englishGameKeepsTheDataText() {
+        ActionCardModel sabotage = Mapper.getActionCard("sabo1");
+        assertThat(sabotage.getRepresentationJustText(game("en")))
+                .isEqualTo(sabotage.getWindow() + ": " + sabotage.getText());
+        assertThat(sabotage.getRepresentationJustText(null))
+                .isEqualTo(sabotage.getWindow() + ": " + sabotage.getText());
+    }
+
+    @Test
+    void russianGameShowsTheSheetText() {
+        ActionCardModel sabotage = Mapper.getActionCard("sabo1");
+        assertThat(sabotage.getRepresentationJustText(game("ru")))
+                .isEqualTo("Когда другой игрок разыгрывает любую карту действия, кроме «Саботажа»: "
+                        + "Отмените эту карту действия.");
+        assertThat(sabotage.getRepresentation(game("ru"))).contains("_Саботаж_");
+        assertThat(sabotage.getRepresentationEmbed(false, false, game("ru")).getDescription())
+                .contains("Отмените эту карту действия.");
+    }
+
+    @Test
+    void everyOfficialActionCardWithARussianNameHasRussianText() {
+        // The two Twilight's Fall "Transpose" cards are not in the Russian sheet yet.
+        List<String> notInSheet = List.of("tf-transpose1", "tf-transpose2");
+        List<String> missing = Mapper.getActionCards().keySet().stream()
+                .filter(id -> !notInSheet.contains(id))
+                .filter(id ->
+                        Mapper.getLocalizedText().field(ModelType.ACTION_CARD, id, "name", null, SupportedLanguage.RU)
+                                != null)
+                .filter(id ->
+                        Mapper.getLocalizedText().field(ModelType.ACTION_CARD, id, "text", null, SupportedLanguage.RU)
+                                        == null
+                                || Mapper.getLocalizedText()
+                                                .field(ModelType.ACTION_CARD, id, "window", null, SupportedLanguage.RU)
+                                        == null)
+                .sorted()
+                .toList();
+        assertThat(missing).isEmpty();
+    }
+
+    @Test
+    void objectivesShowSheetTextInRussianOnly() {
+        PublicObjectiveModel lead = Mapper.getPublicObjective("lead");
+        assertThat(lead.getRepresentationEmbed(SupportedLanguage.EN).getDescription())
+                .isEqualTo(lead.getText());
+        assertThat(lead.getRepresentationEmbed(SupportedLanguage.RU).getDescription())
+                .startsWith("Потратьте суммарно 3 жетона из своего тактического и/или стратегического резерва.");
+        SecretObjectiveModel strategies = Mapper.getSecretObjective("ans");
+        assertThat(strategies.localizedText(SupportedLanguage.EN)).isEqualTo(strategies.getText());
+        assertThat(strategies.localizedText(SupportedLanguage.RU)).startsWith("Владейте 2 фракционными технологиями.");
+    }
+
+    @Test
+    void agendaOutcomesKeepTheirBoldLabels() {
+        AgendaModel revolution = Mapper.getAgenda("revolution");
+        String english = revolution.getRepresentation(null, SupportedLanguage.EN);
+        assertThat(english)
+                .contains("> " + revolution.getText1().replace("For:", "**For:**") + "\n")
+                .contains("> " + revolution.getText2().replace("Against:", "**Against:**") + "\n");
+        assertThat(revolution.getRepresentationEmbed(SupportedLanguage.RU).getDescription())
+                .contains("__**За:**__ После того как игрок исследовал технологию")
+                .contains("__**Против:**__ В начале следующей фазы стратегии");
+        assertThat(Mapper.getAgenda("secret").getRepresentation(null, SupportedLanguage.RU))
+                .contains("> Выбранный игрок берёт 1 карту секретной цели.\n");
+    }
+}
