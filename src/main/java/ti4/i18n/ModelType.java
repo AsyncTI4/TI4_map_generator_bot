@@ -63,7 +63,7 @@ public enum ModelType {
     GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName),
     BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text"),
     ATTACHMENT("attachments", Mapper::getAttachmentInfo, AttachmentModel::getName),
-    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName);
+    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text");
 
     private final String dataFolder;
     private final Function<String, ? extends ModelInterface> modelLookup;

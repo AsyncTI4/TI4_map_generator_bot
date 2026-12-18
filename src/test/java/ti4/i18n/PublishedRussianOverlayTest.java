@@ -42,7 +42,8 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         var plot = Mapper.getPlot("seethe");
         assertThat(plot.getRepresentation(SupportedLanguage.RU))
                 .contains("Вскипеть")
-                .contains(plot.getText());
+                .contains(plot.localizedText(SupportedLanguage.RU))
+                .doesNotContain(plot.getText());
         assertThat(plot.getRepresentation()).contains("Seethe").doesNotContain("Вскипеть");
         assertThat(plot.search("вскипеть", null)).isTrue();
         var attachment = Mapper.getAttachmentInfo("attachment_tombofemphidia.png");

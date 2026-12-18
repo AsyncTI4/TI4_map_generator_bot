@@ -226,4 +226,15 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
                         .getFirst()
                         .getValue());
     }
+
+    @Test
+    void firmamentPlotsShowSheetTextInRussianOnly() {
+        GenericCardModel siphon = Mapper.getPlot("siphon");
+        assertThat(siphon.getRepresentationEmbed(SupportedLanguage.EN).getDescription())
+                .isEqualTo(siphon.getRepresentationEmbed().getDescription());
+        assertThat(siphon.getRepresentationEmbed(SupportedLanguage.RU).getDescription())
+                .isEqualTo("Когда игрок-марионетка получает продукцию, получите столько же товаров.");
+        assertThat(siphon.getRepresentation(SupportedLanguage.RU))
+                .contains("> Когда игрок-марионетка получает продукцию");
+    }
 }
