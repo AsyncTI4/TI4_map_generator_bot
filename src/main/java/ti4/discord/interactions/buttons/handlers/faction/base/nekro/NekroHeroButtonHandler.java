@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -53,12 +55,11 @@ class NekroHeroButtonHandler {
                 emoji.repeat(Objects.requireNonNull(key.unitEmoji().emojiString()), amt);
             }
             if (!emoji.isEmpty()) {
-                message.append(p2.getRepresentation())
-                        .append(", your ")
-                        .append(emoji)
-                        .append(" on ")
-                        .append(planetRep)
-                        .append(" have become the latest casualties in the Nekro Virus War Upon Life.\n");
+                message.append(Msg.of("common.nekroHero.casualties")
+                        .with("player", Arg.player(p2, PlayerForm.REPRESENTATION))
+                        .with("units", Arg.raw(emoji.toString()))
+                        .with("planet", Arg.raw(planetRep))
+                        .build(game));
             }
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), message.toString());
@@ -72,18 +73,13 @@ class NekroHeroButtonHandler {
         int oldTg = player.getTg();
         int count = unitHolder.getResources() + unitHolder.getInfluence();
         player.setTg(oldTg + count);
-        message.append(player.getFactionEmoji())
-                .append(" gained ")
-                .append(count)
-                .append(" trade good")
-                .append(count == 1 ? "" : "s")
-                .append(" (")
-                .append(oldTg)
-                .append("->")
-                .append(player.getTg())
-                .append(") from scouring ")
-                .append(planetRep)
-                .append(".");
+        message.append(Msg.of("common.nekroHero.scoured")
+                .with("emoji", Arg.raw(player.getFactionEmoji()))
+                .with("count", count)
+                .with("before", String.valueOf(oldTg))
+                .with("after", String.valueOf(player.getTg()))
+                .with("planet", Arg.raw(planetRep))
+                .build(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message.toString());
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, count);
@@ -93,8 +89,7 @@ class NekroHeroButtonHandler {
             List<TechnologyModel> techs = new ArrayList<>();
             for (String type : techTypes) techs.addAll(ListTechService.getAllTechOfAType(game, type, player));
             List<Button> buttons = ListTechService.getTechButtons(techs, player, "nekro");
-            message =
-                    new StringBuilder(player.getRepresentation() + ", please choose which technology you wish to get.");
+            message = new StringBuilder(ListTechService.chooseTechnologyMessage(player));
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message.toString(), buttons);
         } else {
             List<Button> buttons = new ArrayList<>();

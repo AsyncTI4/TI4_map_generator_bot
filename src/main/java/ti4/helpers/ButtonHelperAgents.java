@@ -661,8 +661,7 @@ public final class ButtonHelperAgents {
         for (Planet planet : tile.getPlanetUnitHolders()) {
             String planetId = planet.getName();
             if (!player.getPlanetsAllianceMode().contains(planetId)) continue;
-            buttons.add(SardakkAgent.button(
-                    player, game.getActiveSystem(), planetId, Helper.getPlanetRepresentation(planetId, game)));
+            buttons.add(SardakkAgent.button(player, game.getActiveSystem(), planetId));
         }
         return buttons;
     }

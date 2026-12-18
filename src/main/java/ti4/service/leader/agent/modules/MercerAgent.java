@@ -39,7 +39,7 @@ public final class MercerAgent extends AgentModule<String> {
             if (mercer.getPlanetsAllianceMode().contains(planetName)) {
                 buttons.add(Buttons.green(
                         ownedButtonId(mercer, ID, activeSystem.getPosition(), planetName),
-                        useLabel(mercer, ID, "Mercer", " on " + Helper.getPlanetRepresentation(planetName, game)),
+                        useLabelOnPlanet(mercer, ID, "Mercer", planetName),
                         FactionEmojis.Nomad));
             }
         }

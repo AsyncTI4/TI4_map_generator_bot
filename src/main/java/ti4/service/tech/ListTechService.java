@@ -30,8 +30,11 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -120,9 +123,10 @@ public class ListTechService {
     public void acquireAUnitUpgrade(ButtonInteractionEvent event, Game game, Player player) {
         game.setComponentAction(true);
         List<Button> buttons = unitUpgradeButtons(game, player);
-        String message = buttons.isEmpty()
-                ? player.getRepresentation() + ", there is no unit upgrade technology you can research right now."
-                : player.getRepresentation() + ", please choose which unit upgrade technology you wish to research.";
+        String message = Msg.of("common.techChoice.unitUpgrade")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("none", buttons.isEmpty() ? "yes" : "no")
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
 
@@ -240,7 +244,7 @@ public class ListTechService {
             if (techTypes.size() == 1 && type == TechnologyType.UNITUPGRADE) {
                 id += "_inf";
             }
-            String label = "Get a " + type.readableName() + " Technology";
+            String label = typeButtonLabel(type, Lang.of(player));
             switch (type) {
                 case PROPULSION -> buttons.add(Buttons.blue(id, label, type.emoji()));
                 case BIOTIC -> buttons.add(Buttons.green(id, label, type.emoji()));
@@ -252,8 +256,25 @@ public class ListTechService {
         }
         ButtonHelperCommanders.yinCommanderSummary(player, game);
         ButtonHelperCommanders.veldyrCommanderSummary(player, game);
-        String message = player.getRepresentation() + ", what type of technology do you wish to get?";
+        String message = Msg.of("common.techChoice.type")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
+    }
+
+    private static String typeButtonLabel(TechnologyType type, SupportedLanguage lang) {
+        if (type == TechnologyType.UNITUPGRADE) {
+            return Msg.of("common.buttons.getUnitUpgradeTechnology").build(lang);
+        }
+        return Msg.of("common.techUse.freeTech.button")
+                .with("type", type.toString())
+                .build(lang);
+    }
+
+    public static String chooseTechnologyMessage(Player player) {
+        return Msg.of("common.techChoice.choose")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .build(Lang.of(player));
     }
 
     @ButtonHandler(value = "getAllTechOfType_", save = false)
@@ -302,7 +323,7 @@ public class ListTechService {
             buttons.add(
                     Buttons.gray("acquireATechWithSC_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         }
-        String message = player.getRepresentation() + ", please choose which technology you wish to get.";
+        String message = chooseTechnologyMessage(player);
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {
             String reminder =
                     "You have _Extraction Science_; while researching, you may treat 1 of your technology specialties as any color.";
@@ -316,9 +337,9 @@ public class ListTechService {
         if (!techType.contains("allTechResearchable")) {
             ButtonHelper.deleteMessage(event);
         } else {
-            message +=
-                    " The buttons shown correspond to technologies that the bot believes you meet the prerequisites for."
-                            + " To get a technology that isn't shown, please use the \"Get Other Technology\" button.";
+            message += Msg.of("common.techChoice.prerequisitesNote")
+                    .with("otherTech", Msg.of("common.game.otherTech.button"))
+                    .build(Lang.of(player));
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
     }

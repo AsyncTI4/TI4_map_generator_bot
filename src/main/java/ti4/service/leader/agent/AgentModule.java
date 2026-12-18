@@ -3,6 +3,7 @@ package ti4.service.leader.agent;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -14,7 +15,12 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.TI4Emoji;
@@ -117,7 +123,30 @@ public abstract class AgentModule<P> {
     }
 
     protected static String useLabel(Player owner, String agentId, String agentLabel) {
-        return useLabel(owner, agentId, agentLabel, "");
+        return localizedUseLabel(owner, agentId, agentLabel, null);
+    }
+
+    protected static String useLabelOnPlanet(Player owner, String agentId, String agentLabel, String planet) {
+        return localizedUseLabel(owner, agentId, agentLabel, planet);
+    }
+
+    private static String localizedUseLabel(Player owner, String agentId, String agentLabel, @Nullable String planet) {
+        Game game = owner.getGame();
+        SupportedLanguage lang = Lang.of(game);
+        Optional<String> cardName = gameCardName(game, agentId);
+        Object agent = cardName.isPresent() || lang.isEnglish()
+                ? Arg.raw(cardName.orElse(agentLabel))
+                : Arg.model(ModelType.LEADER, agentId);
+        Object target = planet == null
+                ? "none"
+                : lang.isEnglish()
+                        ? Arg.raw(Helper.getPlanetRepresentation(planet, game))
+                        : Arg.model(ModelType.PLANET, planet);
+        return Msg.of("common.agent.use.button")
+                .with("clever", AgentLifecycle.holdsOnlyAYssarilCopy(owner, agentId) ? "yes" : "no")
+                .with("agent", agent)
+                .with("planet", target)
+                .build(lang);
     }
 
     protected static String useLabel(Player owner, String agentId, String agentLabel, String suffix) {

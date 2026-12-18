@@ -7,14 +7,22 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
 
 @UtilityClass
 public class AutoFactoriesService {
 
-    private String autoFactories() {
-        return Mapper.getBreakthrough("hacanbt").getNameRepresentation();
+    private Object autoFactories(Game game) {
+        if (Lang.of(game).isEnglish()) {
+            return Arg.raw(Mapper.getBreakthrough("hacanbt").getNameRepresentation());
+        }
+        return Arg.model(ModelType.BREAKTHROUGH, "hacanbt");
     }
 
     private static int getNumberOfProducedNonFighterShips(Player player) {
@@ -38,15 +46,20 @@ public class AutoFactoriesService {
 
         // Check if Fleet Regulations is in play and player already has 4+ effective fleet CC
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() >= 4) {
-            String msg = player.getRepresentation() + ", you cannot gain a command token from " + autoFactories();
-            msg += " because _Fleet Regulations_ is a law in play, which is limiting fleet pool to 4 tokens.";
+            String msg = Msg.of("common.autoFactories.regulations")
+                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                    .with("breakthrough", autoFactories(game))
+                    .with("law", Arg.model(ModelType.AGENDA, "regulations"))
+                    .build(game);
             ButtonHelper.sendMessageToRightStratThread(player, game, msg, buttonID);
             return;
         }
 
-        String message =
-                player.getPing() + " gained a command token into their fleet pool from " + autoFactories() + ".";
-        message += "\n-# Fleet pool increased from " + player.gainFleetCC(1) + ".";
+        String message = Msg.of("common.autoFactories.gained")
+                .with("player", Arg.raw(player.getPing()))
+                .with("breakthrough", autoFactories(game))
+                .with("change", Arg.raw(player.gainFleetCC(1)))
+                .build(game);
 
         ButtonHelper.sendMessageToRightStratThread(player, game, message, buttonID);
     }

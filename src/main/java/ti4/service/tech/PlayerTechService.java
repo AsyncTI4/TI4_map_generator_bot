@@ -1496,7 +1496,7 @@ public class PlayerTechService {
             buttons.add(Buttons.gray(
                     "yinCommanderStep1_", Msg.of("common.game.yinCommander.button"), Lang.of(game), FactionEmojis.Yin));
         }
-        buttons.add(DoneButtonKind.EXHAUSTING.red("technology"));
+        buttons.add(DoneButtonKind.EXHAUSTING.red("technology", Lang.of(game)));
         if (!player.hasAbility("propagation")) {
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
         }

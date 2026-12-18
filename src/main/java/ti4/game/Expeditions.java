@@ -147,18 +147,6 @@ public class Expeditions {
         };
     }
 
-    private static String getExpeditionMessage(String expeditionID) {
-        return switch (expeditionID) {
-            case "techSkip" -> "Exhaust 1 technology specialty planet";
-            case "tradeGoods" -> "Spend 3 trade goods";
-            case "fiveRes" -> "Spend 5 resources";
-            case "fiveInf" -> "Spend 5 influence";
-            case "secret" -> "Discard 1 secret objective";
-            case "actionCards" -> "Discard 2 action cards";
-            default -> null;
-        };
-    }
-
     public String printExpeditionInfo(Game game, Player player) {
         StringBuilder sb = new StringBuilder("Thunder's Edge Expedition Status:");
         for (Entry<String, String> exp : expeditionFactions.entrySet()) {
@@ -174,8 +162,8 @@ public class Expeditions {
         for (Entry<String, String> exp : expeditionFactions.entrySet()) {
             if (exp.getValue() != null) continue;
             String id = prefix + "TEexpedition_" + exp.getKey();
-            String msg = getExpeditionMessage(exp.getKey());
-            buttons.add(Buttons.green(id, msg, getExpeditionEmoji(exp.getKey(), player.getGame())));
+            Msg label = Msg.of("common.expeditions.option.button").with("expedition", exp.getKey());
+            buttons.add(Buttons.green(id, label, Lang.of(player), getExpeditionEmoji(exp.getKey(), player.getGame())));
         }
         buttons.add(Buttons.deleteButtons(Lang.of(player)));
         return buttons;

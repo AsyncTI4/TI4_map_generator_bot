@@ -540,7 +540,8 @@ class ExploreButtonHandler {
 
     @ButtonHandler("decline_explore")
     static void declineExplore(ButtonInteractionEvent event, Player player, Game game, MessageChannel mainGameChannel) {
-        ReactionService.addReaction(event, game, player, "declined exploration card.");
+        ReactionService.addReaction(
+                event, game, player, Msg.of("explore.declined.reaction").build(game));
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToChannel(

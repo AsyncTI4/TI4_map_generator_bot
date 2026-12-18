@@ -33,10 +33,10 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
 
     record PlaceOnPlanet(Tile tile, String planet) implements Choice {}
 
-    public static Button button(Player sardakk, String position, String planet, String planetRepresentation) {
+    public static Button button(Player sardakk, String position, String planet) {
         return Buttons.green(
                 ownedButtonId(sardakk, ID, position, planet),
-                useLabel(sardakk, ID, "N'orr Agent on " + planetRepresentation),
+                useLabelOnPlanet(sardakk, ID, "N'orr Agent", planet),
                 FactionEmojis.Sardakk);
     }
 
