@@ -119,12 +119,15 @@ final class FrameResolver {
 
     private void makeRoomForPinnedCorners(Rectangle bounds) {
         int column = TileGeometry.TILE_WIDTH + CORNER_MARGIN;
-        if (isPinned("tl") || isPinned("bl")) {
-            bounds.x -= column;
-            bounds.width += column;
+        int leftColumns = isPinned("tl2") || isPinned("bl2") ? 2 : isPinned("tl") || isPinned("bl") ? 1 : 0;
+        int rightColumns = isPinned("tr2") || isPinned("br2") ? 2 : isPinned("tr") || isPinned("br") ? 1 : 0;
+        if (leftColumns > 0) {
+            int width = column + (leftColumns == 2 ? BoardLayout.CORNER_PAIR_SPACING : 0);
+            bounds.x -= width;
+            bounds.width += width;
         }
-        if (isPinned("tr") || isPinned("br")) {
-            bounds.width += column;
+        if (rightColumns > 0) {
+            bounds.width += column + (rightColumns == 2 ? BoardLayout.CORNER_PAIR_SPACING : 0);
         }
     }
 

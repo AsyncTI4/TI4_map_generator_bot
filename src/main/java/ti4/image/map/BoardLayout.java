@@ -22,7 +22,8 @@ final class BoardLayout {
     static final int EXTRA_Y = 200;
     static final int PLAYER_AREAS_LEFT = 10;
     static final int MINIMUM_WIDTH_OF_PLAYER_AREA = 1000;
-    static final Set<String> CORNER_POSITIONS = Set.of("tl", "tr", "bl", "br");
+    static final Set<String> CORNER_POSITIONS = Set.of("tl", "tr", "bl", "br", "tl2", "tr2", "bl2", "br2");
+    static final int CORNER_PAIR_SPACING = 440;
     private static final int FRACTURE_BUMP = 400;
     private static final int EXPANDED_FRACTURE_BUMP = 600;
 
@@ -117,6 +118,11 @@ final class BoardLayout {
             connections = sectorConnections(game, fog, framing);
             connectionStripTop = mapHeight;
             mapHeight += ConnectionStripSection.height(connections, framedWidth);
+        }
+        if (List.of("bl2", "br2").stream()
+                .map(fog.tiles()::get)
+                .anyMatch(tile -> tile != null && !fog.isUnseenBlankFogTile(tile))) {
+            mapHeight += TileGeometry.TILE_HEIGHT;
         }
         return new BoardLayout(
                 game,
@@ -263,9 +269,11 @@ final class BoardLayout {
         Rectangle frameContent = framing.content();
         int contentLeft = Math.max(0, frameContent.x - mapFrame.offsetX());
         int contentRight = Math.min(mapFrame.width(), frameContent.x + frameContent.width - mapFrame.offsetX());
-        boolean left = "tl".equalsIgnoreCase(corner) || "bl".equalsIgnoreCase(corner);
-        boolean top = "tl".equalsIgnoreCase(corner) || "tr".equalsIgnoreCase(corner);
+        String baseCorner = corner.endsWith("2") ? corner.substring(0, corner.length() - 1) : corner;
+        boolean left = "tl".equalsIgnoreCase(baseCorner) || "bl".equalsIgnoreCase(baseCorner);
+        boolean top = "tl".equalsIgnoreCase(baseCorner) || "tr".equalsIgnoreCase(baseCorner);
         int hexLeft = left ? contentLeft + CORNER_MARGIN : contentRight - CORNER_MARGIN - TileGeometry.TILE_WIDTH;
+        if (corner.endsWith("2")) hexLeft += (left ? 1 : -1) * CORNER_PAIR_SPACING;
         int hexTop = top ? CORNER_TOP : mapFrame.height() - CORNER_MARGIN - TileGeometry.TILE_HEIGHT;
         return new Point(hexLeft - TileGeometry.TILE_PADDING, hexTop - TileGeometry.TILE_PADDING);
     }

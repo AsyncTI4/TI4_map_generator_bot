@@ -120,15 +120,21 @@ public class MapOverviewGenerator {
             content.grow(PADDING, PADDING);
             Rectangle leftColumn = null;
             Rectangle rightColumn = null;
-            if (hasCorner(game, "tl") || hasCorner(game, "bl")) {
-                content.x -= CORNER_COLUMN;
-                content.width += CORNER_COLUMN;
-                leftColumn = new Rectangle(content.x, content.y, CORNER_COLUMN, content.height);
+            int leftWidth = hasCorner(game, "tl2") || hasCorner(game, "bl2")
+                    ? CORNER_COLUMN + BoardLayout.CORNER_PAIR_SPACING
+                    : hasCorner(game, "tl") || hasCorner(game, "bl") ? CORNER_COLUMN : 0;
+            int rightWidth = hasCorner(game, "tr2") || hasCorner(game, "br2")
+                    ? CORNER_COLUMN + BoardLayout.CORNER_PAIR_SPACING
+                    : hasCorner(game, "tr") || hasCorner(game, "br") ? CORNER_COLUMN : 0;
+            if (leftWidth > 0) {
+                content.x -= leftWidth;
+                content.width += leftWidth;
+                leftColumn = new Rectangle(content.x, content.y, leftWidth, content.height);
             }
-            if (hasCorner(game, "tr") || hasCorner(game, "br")) {
-                content.width += CORNER_COLUMN;
-                rightColumn = new Rectangle(
-                        content.x + content.width - CORNER_COLUMN, content.y, CORNER_COLUMN, content.height);
+            if (rightWidth > 0) {
+                content.width += rightWidth;
+                rightColumn =
+                        new Rectangle(content.x + content.width - rightWidth, content.y, rightWidth, content.height);
             }
             double scale = Math.min(
                     1.0,
@@ -167,12 +173,16 @@ public class MapOverviewGenerator {
             if (!BoardLayout.CORNER_POSITIONS.contains(corner)) {
                 return MapFrame.hexBounds(game, position, fractureYbump, 0, 0);
             }
-            Rectangle column = corner.endsWith("l") ? leftColumn : rightColumn;
+            String baseCorner = corner.endsWith("2") ? corner.substring(0, corner.length() - 1) : corner;
+            boolean left = baseCorner.endsWith("l");
+            Rectangle column = left ? leftColumn : rightColumn;
             if (column == null) return null;
-            int top = corner.startsWith("t")
+            int top = baseCorner.startsWith("t")
                     ? column.y + PADDING
                     : column.y + column.height - PADDING - TileGeometry.TILE_HEIGHT;
-            return new Rectangle(column.x + CORNER_MARGIN, top, TileGeometry.TILE_WIDTH, TileGeometry.TILE_HEIGHT);
+            int x = left ? column.x + CORNER_MARGIN : column.x + column.width - CORNER_MARGIN - TileGeometry.TILE_WIDTH;
+            if (corner.endsWith("2")) x += (left ? 1 : -1) * BoardLayout.CORNER_PAIR_SPACING;
+            return new Rectangle(x, top, TileGeometry.TILE_WIDTH, TileGeometry.TILE_HEIGHT);
         }
 
         Polygon hexPolygon(Rectangle hex) {

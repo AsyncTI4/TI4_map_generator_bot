@@ -26,6 +26,7 @@ import ti4.model.ShipPositionModel.ShipPosition;
 
 // Handles positions of map
 public final class MapPositionMapper {
+    public static final List<String> CORNER_POSITIONS = List.of("tl", "tr", "bl", "br", "tl2", "tr2", "bl2", "br2");
     private static final int RING_MAX_COUNT = 8;
     private static final int RING_MIN_COUNT = 3;
     private static final int HORIZONTAL_TILE_SPACING = 260;
@@ -151,7 +152,34 @@ public final class MapPositionMapper {
                 refractureHorizontalOffset(game, fractureYbump), refractureVerticalOffset(game, fractureYbump));
         if (isTopRefractureTile(game, position)) scaled.translate(0, -TOP_REFRACTURE_NORTH_OFFSET);
         if (isLowerRefractureTile(game, position)) scaled.translate(0, LOWER_REFRACTURE_SOUTH_OFFSET);
+        if (needsFractureCornerClearance(game, fractureYbump)
+                && !"tl".equalsIgnoreCase(position)
+                && !"tr".equalsIgnoreCase(position)
+                && !"tl2".equalsIgnoreCase(position)
+                && !"tr2".equalsIgnoreCase(position)) {
+            scaled.translate(0, SPACE_FOR_TILE_HEIGHT);
+        }
         return scaled;
+    }
+
+    private static boolean needsFractureCornerClearance(Game game, int fractureYbump) {
+        if (game.isRefractureMode()) return false;
+        for (String corner : List.of("tl2", "tr2")) {
+            if (game.getTileByPosition(corner) == null) continue;
+            Point cornerPoint = getTilePosition(corner);
+            if (cornerPoint == null) continue;
+            Point scaledCorner = scaleTilePosition(game, corner, cornerPoint.x, cornerPoint.y, fractureYbump, false);
+            for (String position : game.getTileMap().keySet()) {
+                if (!position.startsWith("frac")) continue;
+                Point raw = getTilePosition(position);
+                if (raw != null
+                        && tileBoundsOverlap(
+                                scaledCorner, scaleTilePosition(game, position, raw.x, raw.y, fractureYbump, false))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static Point projectedTilePosition(Game game, String position, int x, int y, int fractureYbump) {
@@ -211,12 +239,24 @@ public final class MapPositionMapper {
 
     private static Point dynamicallyPlaceRefractureTile(Game game, String position, int x, int y, int fractureYbump) {
         Point tilePosition = scaleTilePosition(game, position, x, y, fractureYbump, true);
+        boolean hasAdditionalCorner =
+                List.of("tl2", "tr2", "bl2", "br2").stream().anyMatch(corner -> game.getTileByPosition(corner) != null);
         List<Point> refractureTiles = game.getTileMap().keySet().stream()
                 .filter(candidate -> isRefractureTile(game, candidate))
                 .map(candidate -> new PositionedPoint(candidate, getTilePosition(candidate)))
                 .filter(candidate -> candidate.point() != null)
                 .map(candidate -> scaleTilePosition(
                         game, candidate.position(), candidate.point().x, candidate.point().y, fractureYbump, true))
+                .map(point -> {
+                    if (!hasAdditionalCorner) return point;
+                    if ("TOP".equals(game.getStoredValue("refractureLayoutEdge"))) {
+                        point.translate(0, -TOP_REFRACTURE_NORTH_OFFSET);
+                    } else if ("LOWER_RIGHT".equals(game.getStoredValue("refractureLayoutEdge"))
+                            || "LOWER_LEFT".equals(game.getStoredValue("refractureLayoutEdge"))) {
+                        point.translate(0, LOWER_REFRACTURE_SOUTH_OFFSET);
+                    }
+                    return point;
+                })
                 .toList();
         List<Point> mapTiles = game.getTileMap().keySet().stream()
                 .filter(candidate -> !candidate.startsWith("frac"))
@@ -308,16 +348,17 @@ public final class MapPositionMapper {
         }
         if (ringCount < RING_MAX_COUNT) {
             int lower = RING_MAX_COUNT - ringCount;
+            String corner = position.endsWith("2") ? position.substring(0, position.length() - 1) : position;
 
-            if ("tl".equalsIgnoreCase(position)) {
+            if ("tl".equalsIgnoreCase(corner)) {
                 y -= 150;
-            } else if ("bl".equalsIgnoreCase(position)) {
+            } else if ("bl".equalsIgnoreCase(corner)) {
                 y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - 150;
                 y += fractureYbump;
-            } else if ("tr".equalsIgnoreCase(position)) {
+            } else if ("tr".equalsIgnoreCase(corner)) {
                 x -= lower * HORIZONTAL_TILE_SPACING * 2;
                 y -= 150;
-            } else if ("br".equalsIgnoreCase(position)) {
+            } else if ("br".equalsIgnoreCase(corner)) {
                 x -= lower * HORIZONTAL_TILE_SPACING * 2;
                 y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - 150;
                 y += fractureYbump;
@@ -537,7 +578,7 @@ public final class MapPositionMapper {
     public static List<String> getPositionsInRing(String ringNumOrCorners, @Nullable Game game) {
         List<String> positions = new ArrayList<>();
         if ("corners".equals(ringNumOrCorners)) {
-            positions.addAll(List.of("tl", "tr", "bl", "br"));
+            positions.addAll(CORNER_POSITIONS);
         } else {
             try {
                 int ring = Integer.parseInt(ringNumOrCorners);
