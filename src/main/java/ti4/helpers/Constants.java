@@ -1664,6 +1664,7 @@ public final class Constants {
     public static final String FACTION_TECH_ADD = "faction_tech_add";
     public static final String FACTION_TECH_REMOVE = "faction_tech_remove";
     public static final Object MOD_TEMP_ONE_ROUND = "ONE_ROUND";
+    public static final String MOD_TEMP_ONE_UNIT_ABILITY_ROLL = "ONE_UNIT_ABILITY_ROLL";
     public static final String MOD_TEMP_ONE_TACTICAL_ACTION = "ONE_TACTICAL_ACTION";
     public static final String MOD_TEMP_ONE_COMBAT = "ONE_COMBAT";
     public static final String PLAYER_TEMP_MODS = "PLAYER_TEMP_MODS";
