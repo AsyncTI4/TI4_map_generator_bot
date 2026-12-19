@@ -592,11 +592,10 @@ public class ButtonHelper {
                 continue;
             }
             List<Button> stuffToTransButtons = getForcedPNSendButtons(game, receiver, sender, buttonPrefix);
+            if (stuffToTransButtons.isEmpty() || sender.isNpc()) continue;
             String message = sender.getRepresentationUnfogged() + ", " + instructions;
             MessageHelper.sendMessageToChannelWithButtons(sender.getCardsInfoThread(), message, stuffToTransButtons);
-            if (!stuffToTransButtons.isEmpty() && !sender.isNpc()) {
-                playersAwaitingChoice.add(sender);
-            }
+            playersAwaitingChoice.add(sender);
         }
         return playersAwaitingChoice;
     }
