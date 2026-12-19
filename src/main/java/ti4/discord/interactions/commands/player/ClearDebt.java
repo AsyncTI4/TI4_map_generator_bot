@@ -43,7 +43,8 @@ class ClearDebt extends GameStateSubcommand {
         Player clearingPlayer = getPlayer();
         Player clearedPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (clearedPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.command.unknownTarget").build(getGame()));
             return;
         }
         String pool = event.getOption(Constants.DEBT_POOL, Constants.DEBT_DEFAULT_POOL, OptionMapping::getAsString);

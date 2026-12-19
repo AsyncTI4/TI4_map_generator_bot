@@ -34,6 +34,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.model.AbilityModel;
 import ti4.model.AgendaModel;
@@ -327,7 +328,9 @@ public class CombatModHelper {
                     opponentUnitsByQuantity,
                     "beans_fortifications".equals(relevantMod.getCondition()) ? unitHolder : null,
                     game)) {
-                String displayName = relevantMod.getRelated().getFirst().getMessage();
+                String displayName = "letnev_agent".equals(relevantMod.getAlias())
+                        ? Msg.of("combat.rollNote.letnevAgent").build(game)
+                        : relevantMod.getRelated().getFirst().getMessage();
                 if (relevantMod.getDisplayUnitAlias() != null) {
                     UnitModel unitModel = Mapper.getUnit(relevantMod.getDisplayUnitAlias());
                     if (unitModel != null) {

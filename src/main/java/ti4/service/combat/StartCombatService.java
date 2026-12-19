@@ -914,7 +914,13 @@ public class StartCombatService {
                         if (uH.getUnitCount(UnitType.Pds, player) > 0
                                 || uH.getUnitCount(UnitType.Spacedock, player) > 0) {
                             MessageHelper.sendMessageToChannel(
-                                    threadChannel, groundDefenseReminder(player, "Magen Defense Grid", lang, game));
+                                    threadChannel,
+                                    groundDefenseReminder(
+                                            player,
+                                            Mapper.getTech(player.hasTech("md") ? "md" : "md_c1")
+                                                    .localizedName(lang),
+                                            lang,
+                                            game));
                         }
                     }
                 }
@@ -2288,7 +2294,8 @@ public class StartCombatService {
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasRelicReady("heartofixth")) {
                 buttons.add(Buttons.blue(
                         factionChecker + "exhaustRelic_heartofixth",
-                        "Exhaust Heart of Ixth",
+                        Msg.of("explore.relic.heartOfIxth.exhaust.button"),
+                        lang,
                         agentHolder.getFactionEmoji()));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("gheminaagent")) {
@@ -2304,14 +2311,22 @@ public class StartCombatService {
                     && isGroundCombat) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_solagent",
-                        useAgentLabel(agentHolder, "Sol Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Sol Agent"
+                                        : Mapper.getLeader("solagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Sol));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("bastionagent")) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_bastionagent",
-                        useAgentLabel(agentHolder, "Bastion Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Bastion Agent"
+                                        : Mapper.getLeader("bastionagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Bastion));
             }
@@ -2358,7 +2373,11 @@ public class StartCombatService {
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("obsidianagent")) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_obsidianagent",
-                        useAgentLabel(agentHolder, "Obsidian Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Obsidian Agent"
+                                        : Mapper.getLeader("obsidianagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Obsidian));
             }
@@ -2378,7 +2397,11 @@ public class StartCombatService {
                     && "space".equalsIgnoreCase(groundOrSpace)) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_letnevagent",
-                        useAgentLabel(agentHolder, "Letnev Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Letnev Agent"
+                                        : Mapper.getLeader("letnevagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Letnev));
             }

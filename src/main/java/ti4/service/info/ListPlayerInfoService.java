@@ -348,7 +348,7 @@ public class ListPlayerInfoService {
             representation = new StringBuilder();
             if (x > 0) representation.append(x).append(". ");
             representation
-                    .append(model.getRepresentation(false))
+                    .append(model.getRepresentation(false, Lang.of(game)))
                     .append(" ")
                     .append(pointsLabel(game, model.getPoints()))
                     .append("\n> ");

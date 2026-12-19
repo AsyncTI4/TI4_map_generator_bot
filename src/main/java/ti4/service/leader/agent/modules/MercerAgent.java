@@ -55,8 +55,9 @@ public final class MercerAgent extends AgentModule<String> {
     public Optional<String> unusableReason(Game game, Player user, String planet) {
         if (ButtonHelper.getGroundForceMoveButtonsWithoutDone(game, planet, user)
                 .isEmpty()) {
-            return Optional.of(
-                    "You have no ground forces that can move to " + Helper.getPlanetRepresentation(planet, game));
+            return Optional.of(Msg.of("common.agent.noForces")
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game));
         }
         return Optional.empty();
     }

@@ -14,8 +14,9 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -24,12 +25,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class SowingReapingService {
 
-    private String sowingRep() {
-        return Mapper.getBreakthrough("firmamentbt").getNameRepresentation();
-    }
-
-    private String reapingRep() {
-        return Mapper.getBreakthrough("obsidianbt").getNameRepresentation();
+    private Msg goods(int count) {
+        return Msg.of("common.sowing.goods").with("count", Arg.count(count));
     }
 
     public void sendTheSowingButtons(Game game) {
@@ -42,18 +39,19 @@ public class SowingReapingService {
         for (int i = 1; i <= Math.min(3, firmament.getTg()); i++) {
             buttons.add(Buttons.green(
                     firmament.factionButtonChecker() + "theSowingAddTg_" + i,
-                    StringHelper.pluralize(i, "Trade Good"),
+                    Msg.of("common.sowing.amount.button").with("count", Arg.count(i)),
+                    Lang.of(game),
                     MiscEmojis.getTGorNomadCoinEmoji(game)));
         }
-        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("No thanks"));
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
-        String message =
-                firmament.getRepresentation() + " you may place up to 3 of your trade goods on " + sowingRep() + ".";
-        int btTG = firmament.getBreakthroughTGs("firmamentbt");
-        int tg = firmament.getTg();
-        message += "\n-# There are " + StringHelper.pluralize(btTG, "trade good")
-                + " on _The Sowing_, and you currently have " + MiscEmojis.tg(tg) + " "
-                + StringHelper.pluralize(tg, "trade good") + ".";
+        String message = Msg.of("common.sowing.offer")
+                .with("player", firmament.getRepresentation())
+                .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(game)))
+                .with("stored", goods(firmament.getBreakthroughTGs("firmamentbt")))
+                .with("emoji", MiscEmojis.tg(firmament.getTg()))
+                .with("available", goods(firmament.getTg()))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(firmament.getCorrectChannel(), message, buttons);
     }
 
@@ -65,12 +63,13 @@ public class SowingReapingService {
             player.setBreakthroughTGs("firmamentbt", player.getBreakthroughTGs("firmamentbt") + amt);
             player.setTg(player.getTg() - amt);
 
-            String message = player.getRepresentation(false, false) + " added "
-                    + StringHelper.pluralize(amt, "trade good") + " to " + sowingRep() + ".";
-            message += "\n-# _The Sowing_ now has "
-                    + StringHelper.pluralize(player.getBreakthroughTGs("firmamentbt"), "trade good") + ".";
-            message += "\n-# You now have " + StringHelper.pluralize(player.getTg(), "trade good") + ".";
-
+            String message = Msg.of("common.sowing.added")
+                    .with("player", player.getRepresentation(false, false))
+                    .with("amount", goods(amt))
+                    .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(player)))
+                    .with("stored", goods(player.getBreakthroughTGs("firmamentbt")))
+                    .with("available", goods(player.getTg()))
+                    .build(player);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);
         });
@@ -90,10 +89,15 @@ public class SowingReapingService {
         int tgs = obsidian.getBreakthroughTGs("obsidianbt");
         obsidian.setBreakthroughTGs("obsidianbt", 0);
 
-        String message = obsidian.getRepresentation() + " gained the " + StringHelper.pluralize(tgs, "trade good")
-                + " on " + reapingRep() + " as well as " + tgs + " more from the supply.";
-        message += "\n-# " + MiscEmojis.getTGorNomadCoinEmoji(game) + " trade goods went from "
-                + obsidian.gainTG(tgs * 2) + ".";
+        String change = obsidian.gainTG(tgs * 2);
+        String message = Msg.of("common.reaping.collected")
+                .with("player", obsidian.getRepresentation())
+                .with("amount", goods(tgs))
+                .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(game)))
+                .with("extra", tgs)
+                .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game).toString())
+                .with("change", change)
+                .build(game);
         MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), message);
 
         ButtonHelperAgents.resolveArtunoCheck(obsidian, tgs);
@@ -103,11 +107,13 @@ public class SowingReapingService {
 
     @ButtonHandler("theReapingAddTg")
     private void addTgToTheReaping(ButtonInteractionEvent event, Player player) {
-        String message = player.getRepresentation(false, false)
-                + " won combat against a puppeted player and added 1 trade good to " + reapingRep() + ".";
-        player.setBreakthroughTGs("obsidianbt", player.getBreakthroughTGs("obsidianbt") + 1);
-        message += "\n-# _The Reaping_ now has "
-                + StringHelper.pluralize(player.getBreakthroughTGs("obsidianbt"), "trade good") + ".";
+        int total = player.getBreakthroughTGs("obsidianbt") + 1;
+        player.setBreakthroughTGs("obsidianbt", total);
+        String message = Msg.of("common.reaping.added")
+                .with("player", player.getRepresentation(false, false))
+                .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(player)))
+                .with("stored", goods(total))
+                .build(player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteMessage(event);
     }

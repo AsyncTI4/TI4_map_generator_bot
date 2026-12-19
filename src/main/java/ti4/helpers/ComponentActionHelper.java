@@ -576,8 +576,10 @@ public class ComponentActionHelper {
                 && (!CheckUnitContainmentService.getTilesContainingPlayersUnits(game, p1, UnitType.Warsun)
                                 .isEmpty()
                         || game.isTwilightsFallMode())) {
-            Button abilityButton =
-                    Buttons.green(factionChecker + prefix + "ability_starForge", "Star Forge", FactionEmojis.Muaat);
+            Button abilityButton = Buttons.green(
+                    factionChecker + prefix + "ability_starForge",
+                    Mapper.getAbility("star_forge").localizedName(Lang.of(game)),
+                    FactionEmojis.Muaat);
             compButtons.add(abilityButton);
         }
         if (p1.hasAbility("meditation")
@@ -588,8 +590,10 @@ public class ComponentActionHelper {
             compButtons.add(abilityButton);
         }
         if (p1.hasAbility("orbital_drop") && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))) {
-            compButtons.add(
-                    Buttons.green(factionChecker + prefix + "ability_orbitalDrop", "Orbital Drop", FactionEmojis.Sol));
+            compButtons.add(Buttons.green(
+                    factionChecker + prefix + "ability_orbitalDrop",
+                    Mapper.getAbility("orbital_drop").localizedName(Lang.of(game)),
+                    FactionEmojis.Sol));
         }
         if (p1.hasAbility("contraband_auction") && !p1.getExhaustedAbilities().contains("contraband_auction")) {
             compButtons.add(Buttons.green(factionChecker + prefix + "ability_Contraband", "Contraband Auction"));
@@ -640,7 +644,9 @@ public class ComponentActionHelper {
         }
         if (p1.hasAbility("stall_tactics") && !p1.getActionCards().isEmpty()) {
             Button abilityButton = Buttons.green(
-                    factionChecker + prefix + "ability_stallTactics", "Stall Tactics", FactionEmojis.Yssaril);
+                    factionChecker + prefix + "ability_stallTactics",
+                    Mapper.getAbility("stall_tactics").localizedName(Lang.of(game)),
+                    FactionEmojis.Yssaril);
             compButtons.add(abilityButton);
         }
         if (p1.hasAbility("fabrication") && !p1.getFragments().isEmpty()) {

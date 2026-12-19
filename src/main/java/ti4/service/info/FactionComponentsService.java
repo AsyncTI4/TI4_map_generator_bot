@@ -24,6 +24,10 @@ import ti4.draft.DraftItem;
 import ti4.draft.items.FactionDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.BreakthroughModel;
@@ -40,11 +44,20 @@ public class FactionComponentsService {
     private static final Set<DraftCategory> UNIT_CATEGORIES =
             EnumSet.of(DraftCategory.UNIT, DraftCategory.MECH, DraftCategory.FLAGSHIP);
 
-    public static void sendFactionComponents(MessageChannel channel, String factionAlias, boolean showMonument) {
-        String header = "## " + new FactionDraftItem(factionAlias).getTitle(null) + " Components";
+    public static void sendFactionComponents(
+            MessageChannel channel, String factionAlias, boolean showMonument, SupportedLanguage lang) {
+        String header = Msg.of("cardsinfo.components.title")
+                .with(
+                        "faction",
+                        lang.isEnglish()
+                                ? Arg.raw(new FactionDraftItem(factionAlias).getTitle(null))
+                                : Arg.model(ModelType.FACTION, factionAlias))
+                .build(lang);
         List<List<ContainerChildComponent>> cards = cards(factionAlias, showMonument);
         if (cards.isEmpty()) {
-            MessageHelper.sendMessageToChannel(channel, header + "\nNone.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    header + "\n" + Msg.of("cardsinfo.components.empty").build(lang));
             return;
         }
 

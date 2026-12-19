@@ -73,11 +73,14 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
             case ReplaceInfantry replace ->
                 FoWHelper.playerHasInfantryOnPlanet(user, replace.tile(), replace.planet())
                         ? Optional.empty()
-                        : Optional.of(
-                                "You have no infantry on " + Helper.getPlanetRepresentation(replace.planet(), game));
+                        : Optional.of(Msg.of("common.agent.noInfantry")
+                                .with("planet", Helper.getPlanetRepresentation(replace.planet(), game))
+                                .build(game));
             case OfferPlanets offer ->
                 mechSwapButtons(game, offer.target()).isEmpty()
-                        ? Optional.of(offer.target().getFactionEmojiOrColor() + " has no infantry in the active system")
+                        ? Optional.of(Msg.of("common.agent.noActiveInfantry")
+                                .with("target", offer.target().getFactionEmojiOrColor())
+                                .build(game))
                         : Optional.empty();
         };
     }

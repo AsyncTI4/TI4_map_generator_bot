@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SendACRandom extends GameStateSubcommand {
@@ -27,7 +28,8 @@ class SendACRandom extends GameStateSubcommand {
         Game game = getGame();
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.command.unknownTarget").build(getGame()));
             return;
         }
         ActionCardHelper.sendRandomACPart2(event, game, getPlayer(), otherPlayer);

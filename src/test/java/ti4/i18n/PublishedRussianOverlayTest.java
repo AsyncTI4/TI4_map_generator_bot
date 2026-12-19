@@ -15,6 +15,21 @@ import ti4.testUtils.BaseTi4Test;
 class PublishedRussianOverlayTest extends BaseTi4Test {
 
     @Test
+    void supportForTheThronePreservesBothReturnConditionsAndTheOwner() {
+        var note = Mapper.getPromissoryNote("red_sftt");
+        assertThat(note.localizedText(SupportedLanguage.RU))
+                .contains(
+                        "получите 1 победное очко",
+                        "активировали систему",
+                        "отряд играющего <red>",
+                        "или если играющий <red> выбыл из игры",
+                        "потеряйте 1 победное очко",
+                        "верните эту карту обещания играющему <red>")
+                .doesNotContain("<color>", "When you");
+        assertThat(note.localizedText(SupportedLanguage.EN)).isEqualTo(note.getText());
+    }
+
+    @Test
     void thundersEdgeCardsAndTheirReverseSidesUsePublishedNames() {
         assertThat(Mapper.getBreakthrough("obsidianbt")
                         .getRepresentationEmbed(false, SupportedLanguage.RU)

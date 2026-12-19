@@ -265,7 +265,8 @@ public final class AgendaWhensAftersHelper {
     static List<Button> getPossibleWhenButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
         if (player.hasAbility("quash") && (player.getStrategicCC() > 0 || player.hasRelicReady("emelpar"))) {
-            buttons.add(Buttons.red("queueWhen_ability_quash", "Quash"));
+            buttons.add(Buttons.red(
+                    "queueWhen_ability_quash", Mapper.getAbility("quash").localizedName(Lang.of(player))));
         }
         for (String acId : player.getPlayableActionCards()) {
             ActionCardModel actionCard = Mapper.getActionCard(acId);

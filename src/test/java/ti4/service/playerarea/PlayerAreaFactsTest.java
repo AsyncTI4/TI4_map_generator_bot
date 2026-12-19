@@ -25,6 +25,26 @@ import ti4.testUtils.BaseTi4Test;
 class PlayerAreaFactsTest extends BaseTi4Test {
 
     @Test
+    void russianAreaKeepsThePlanetIdAndLocalizesTheSummary() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.setLanguage("ru");
+        game.setFowMode(true);
+        Player player = game.addPlayer("user1", "User 1");
+        player.setFaction("sol");
+        player.setColor("red");
+        player.getPlanets().add("jord");
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, player, PlayerAreaFacts.NOTHING_HIDDEN);
+        Item planet = facts.in(Category.PLANETS).getFirst();
+        assertThat(PlayerAreaText.itemName(game, planet)).isEqualTo("Земра");
+        assertThat(PlayerAreaPanel.optionValue(planet)).isEqualTo("PLANET:jord");
+        assertThat(PlayerAreaText.summary(game, facts.header()))
+                .contains("Жетоны приказов", "Товары", "Секретные цели")
+                .doesNotContain("Command tokens");
+        assertThat(PlayerStatsPanel.openButton(game).orElseThrow().getLabel()).isEqualTo("Статистика игрока");
+    }
+
+    @Test
     void itemsCarryTheirStateAndSortReadyFirst() {
         Game game = new Game();
         game.newGameSetup();

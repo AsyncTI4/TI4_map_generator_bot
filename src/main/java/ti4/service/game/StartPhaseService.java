@@ -68,7 +68,9 @@ import ti4.helpers.StatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
@@ -1393,7 +1395,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Quantum Datahub Node"),
+                                    .with("card", Arg.model(ModelType.TECHNOLOGY, "qdn")),
                             game,
                             buttons);
                 }
@@ -1406,7 +1408,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Imperial Arbiter"),
+                                    .with("card", Arg.model(ModelType.AGENDA, "arbiter")),
                             game,
                             buttons);
                     MessageHelper.sendMessageToChannel(
@@ -1441,7 +1443,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.offer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Quantum Datahub Node"),
+                                    .with("card", Arg.model(ModelType.TECHNOLOGY, "qdn")),
                             game,
                             buttons);
                     hold = new StringBuilder("_Quantum Datahub Node_");
@@ -1455,7 +1457,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.offer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Imperial Arbiter"),
+                                    .with("card", Arg.model(ModelType.AGENDA, "arbiter")),
                             game,
                             buttons);
                     hold.append((hold.isEmpty()) ? "" : " or ").append("_Imperial Arbiter_");

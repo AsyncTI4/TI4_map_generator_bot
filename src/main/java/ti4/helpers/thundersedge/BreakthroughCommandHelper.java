@@ -223,8 +223,7 @@ public final class BreakthroughCommandHelper {
                     .with("name", bt.localizedName(language))
                     .build(game);
             if ("naazbt".equalsIgnoreCase(bt.getID())) {
-                message +=
-                        "\n-# You may choose a style of Eidolon Maximum with the `/user set_preferred_settings voltron_style:` command.";
+                message += Msg.of("common.eidolon.style").build(game);
             }
             List<MessageEmbed> embeds = Collections.singletonList(bt.getRepresentationEmbed(false, language));
             MessageHelper.sendMessageToChannelWithEmbeds(player.getCorrectChannel(), message, embeds);

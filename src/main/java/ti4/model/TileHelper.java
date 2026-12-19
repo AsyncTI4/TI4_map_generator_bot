@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.Storage;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -184,7 +185,10 @@ public final class TileHelper {
         if (game.isTileDuplicated(tileAlias)) {
             if (event != null)
                 MessageHelper.replyToMessage(
-                        event, "Duplicate tile name `" + tileAlias + "` found, please use position coordinates");
+                        event,
+                        Msg.of("common.command.duplicateTile")
+                                .with("tile", tileAlias)
+                                .build(game));
             return null;
         }
 
@@ -194,7 +198,12 @@ public final class TileHelper {
 
         Tile tile = game.getTile(tileAlias);
         if (tile == null) {
-            if (event != null) MessageHelper.replyToMessage(event, "Tile in map not found: " + tileNameOrPos);
+            if (event != null)
+                MessageHelper.replyToMessage(
+                        event,
+                        Msg.of("common.command.missingTile")
+                                .with("tile", String.valueOf(tileNameOrPos))
+                                .build(game));
             return null;
         }
         return tile;

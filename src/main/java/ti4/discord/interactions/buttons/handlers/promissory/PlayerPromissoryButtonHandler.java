@@ -41,9 +41,7 @@ class PlayerPromissoryButtonHandler {
 
         if (!canPlayFromHand(player, pnID)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event,
-                    "You can't play this promissory note: it has already been played, is no longer in your hand,"
-                            + " or is your own.");
+                    event, Msg.of("transaction.pn.cannotPlay").build(player));
             return;
         }
 

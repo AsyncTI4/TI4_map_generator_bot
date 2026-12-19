@@ -5624,6 +5624,7 @@ public final class ButtonHelperFactionSpecific {
                         .with("player", String.valueOf(player.getRepresentationUnfogged()))
                         .with("stratCC", String.valueOf(stratCC))
                         .with("stratCC4", String.valueOf((stratCC - 1)))
+                        .with("ability", Arg.model(ModelType.ABILITY, "quash"))
                         .build(game));
         ButtonHelperCommanders.resolveMuaatCommanderCheck(
                 player,

@@ -333,7 +333,7 @@ public final class ButtonHelperSCs {
         SupportedLanguage lang = Lang.of(player);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         List<Button> buttons = StrategyCardFollowMessages.gainCommandTokenButtons("", lang);
-        buttons.add(DoneButtonKind.GAINING_CC.red("technology"));
+        buttons.add(DoneButtonKind.GAINING_CC.red("technology", lang));
         buttons.add(StrategyCardFollowMessages.resetCommandTokens(player, lang));
         List<Button> buttons2 = Collections.singletonList(StrategyCardFollowMessages.exhaustPlanets(lang));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1717,7 +1717,7 @@ public final class ButtonHelperSCs {
         } else {
             game.setStoredValue("ledSpend" + player.getFaction(), "Yes");
         }
-        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership", lang);
         buttons.add(doneExhausting);
         if (player.hasPlayablePromissoryInHand("thpnardentia")) {
             buttons.add(ArdentiaPromissoryHandler.getUsurpersLeaseButton(player));
@@ -1736,7 +1736,7 @@ public final class ButtonHelperSCs {
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         ThirtyKRelicHooks.onLeadershipGain(game, player);
         List<Button> buttons2 = StrategyCardFollowMessages.gainCommandTokenButtons(player.factionButtonChecker(), lang);
-        buttons2.add(DoneButtonKind.GAINING_CC.red(player.factionButtonChecker(), "leadership"));
+        buttons2.add(DoneButtonKind.GAINING_CC.red(player.factionButtonChecker(), "leadership", lang));
         buttons2.add(StrategyCardFollowMessages.resetCommandTokens(player, lang));
         // MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons2);
         MessageHelper.sendMessageToChannelWithButtons(

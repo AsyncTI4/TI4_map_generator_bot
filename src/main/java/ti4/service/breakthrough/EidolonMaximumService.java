@@ -21,6 +21,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.regex.RegexService;
@@ -38,10 +39,6 @@ public class EidolonMaximumService {
             "> Form feet and legs!",
             "> Form arms and body!",
             "> And I'll form the head!");
-
-    private String eidolonRep(boolean includeCardText) {
-        return Mapper.getBreakthrough("naazbt").getRepresentation(includeCardText);
-    }
 
     private boolean playerHasIdleMax(Player player) {
         return player.hasUnlockedBreakthrough("naazbt") && !player.hasActiveBreakthrough("naazbt");
@@ -72,14 +69,19 @@ public class EidolonMaximumService {
 
     private void sendFlipButtonsToCardsInfo(Player player, Tile tile, List<UnitHolder> unitHolders) {
         String tileRep = tile.getRepresentationForButtons(player.getGame(), player);
-        String msg = player.getRepresentation(true, false) + " you have 4 mechs in " + tileRep
-                + ". You can remove 3 of them to activate " + eidolonRep(true) + ".";
+        String msg = Msg.of("common.eidolon.offer")
+                .with("player", player.getRepresentation(true, false))
+                .with("tile", tileRep)
+                .with("card", Mapper.getBreakthrough("naazbt").getRepresentation(true, Lang.of(player)))
+                .build(player);
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder uh : unitHolders) {
             String id = "activateEidolonMaximum_" + tile.getPosition() + "_" + uh.getName();
-            String label = "Create In Space";
+            String label = Msg.of("common.eidolon.space.button").build(player);
             if (!"space".equals(uh.getName()))
-                label = "Create On " + Helper.getPlanetName(uh.getName(), Lang.of(player));
+                label = Msg.of("common.eidolon.planet.button")
+                        .with("planet", Helper.getPlanetName(uh.getName(), Lang.of(player)))
+                        .build(player);
             buttons.add(Buttons.green(id, label));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -100,7 +102,7 @@ public class EidolonMaximumService {
                     .sum();
             if (mechs < 4) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, "There are no longer 4 mechs at this location.");
+                        event, Msg.of("common.eidolon.unavailable").build(player));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

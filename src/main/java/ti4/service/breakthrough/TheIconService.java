@@ -33,8 +33,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class TheIconService {
 
-    public String theIcon() {
-        return Mapper.getBreakthrough("bastionbt").getNameRepresentation();
+    private String theIcon(Game game) {
+        return Mapper.getBreakthrough("bastionbt").getNameRepresentation(Lang.of(game));
     }
 
     private static boolean playerProducedShips(Game game, Player player) {
@@ -75,10 +75,12 @@ public class TheIconService {
         List<Button> buttons = new ArrayList<>();
         buttons.add(
                 Buttons.blue("useTheIcon", Msg.of("common.game.icon.button"), Lang.of(game), FactionEmojis.Bastion));
-        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("Decline"));
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("common.decline.button"), Lang.of(game)));
 
-        String msg = player.getRepresentationUnfogged() + " you can use " + theIcon()
-                + " to place your produced ships in a different eligible system.";
+        String msg = Msg.of("common.theIcon.offer")
+                .with("player", player.getRepresentationUnfogged())
+                .with("card", theIcon(game))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getChannel(), msg, buttons);
     }
 
@@ -110,9 +112,9 @@ public class TheIconService {
             }
         }
 
-        String msg = "You produced the following ships:" + producedSummary;
-        msg += "\n\nChoose a system that contains your command token, your ground force, and no other player's ships.";
-        msg += "\n> Warning: __All__ of the listed ships will be moved to the destination system.";
+        String msg = Msg.of("common.theIcon.destination")
+                .with("ships", producedSummary.toString())
+                .build(game);
         List<Button> destButtons = new ArrayList<>();
         for (String pos : getEligibleIconDestinations(game, player)) {
             Tile tile = game.getTileByPosition(pos);
@@ -151,8 +153,11 @@ public class TheIconService {
                 }
             }
 
-            String msg = player.getRepresentation() + " produced the following units in "
-                    + dest.getRepresentationForButtons(game, player) + " using " + theIcon() + ":";
+            String msg = Msg.of("common.theIcon.placed")
+                    .with("player", player.getRepresentation())
+                    .with("tile", dest.getRepresentationForButtons(game, player))
+                    .with("card", theIcon(game))
+                    .build(game);
             msg += movedSummary;
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);

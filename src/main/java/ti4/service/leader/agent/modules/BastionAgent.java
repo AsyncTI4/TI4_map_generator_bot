@@ -21,7 +21,7 @@ public final class BastionAgent extends TargetedAgent {
     @Override
     public Optional<String> unusableReason(Game game, Player user, Player target) {
         if (activeSystem(game).isEmpty()) {
-            return Optional.of("There is no active system");
+            return Optional.of(Msg.of("common.agent.noActive").build(game));
         }
         return Optional.empty();
     }

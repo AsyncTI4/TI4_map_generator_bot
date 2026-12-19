@@ -206,7 +206,7 @@ class ListPlayerInfoButtonHandler {
         for (Player p2 : game.getRealPlayers()) {
             if ("all".equals(faction) || faction.equalsIgnoreCase(p2.getFaction())) {
                 FactionComponentsService.sendFactionComponents(
-                        player.getCardsInfoThread(), p2.getFaction(), game.isMonumentsMode());
+                        player.getCardsInfoThread(), p2.getFaction(), game.isMonumentsMode(), Lang.of(player));
             }
         }
     }

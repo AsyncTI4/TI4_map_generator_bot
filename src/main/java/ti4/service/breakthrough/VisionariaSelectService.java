@@ -126,7 +126,7 @@ public class VisionariaSelectService {
             Button getFleet = Buttons.green("increase_fleet_cc", Msg.of("common.game.fleet.button"), Lang.of(game));
             Button getStrat =
                     Buttons.green("increase_strategy_cc", Msg.of("common.game.strategyToken.button"), Lang.of(game));
-            Button doneGainingCC = DoneButtonKind.GAINING_CC.red("spitItOut");
+            Button doneGainingCC = DoneButtonKind.GAINING_CC.red("spitItOut", Lang.of(game));
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             String message = Msg.of("common.visionariaSelect.gainTokens")
                     .with("player", player.getRepresentationUnfogged())

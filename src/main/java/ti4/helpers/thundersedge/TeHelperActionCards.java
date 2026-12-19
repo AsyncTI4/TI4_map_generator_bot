@@ -79,7 +79,8 @@ public class TeHelperActionCards {
 
         switch (DIGIT_PATTERN.matcher(card.getAlias()).replaceAll("")) {
             case "blackmarketdealing" ->
-                buttons.add(Buttons.green(ffcc + "transaction_BMD", "Start Black Market Transaction"));
+                buttons.add(Buttons.green(
+                        ffcc + "transaction_BMD", Msg.of("ac.resolve.te.blackMarket.button"), Lang.of(player)));
             case "brilliance" -> buttons.add(Buttons.green(ffcc + "brilliance", resolve));
             case "crashlanding" ->
                 buttons.add(Buttons.green(

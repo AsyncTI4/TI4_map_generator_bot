@@ -8,6 +8,10 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.AgentLifecycle;
 
@@ -17,11 +21,17 @@ public class TemporalCommandSuiteService {
     private static final int MAX_LABEL_LENGTH = 80;
 
     public static String label(Game game, String agentName) {
-        String label = (game.isTwilightsFallMode() ? "Token: Ready " : "TCS: Ready ") + agentName;
-        if (label.length() <= MAX_LABEL_LENGTH) {
-            return label;
-        }
-        return "TCS: Ready " + StringUtils.removeEnd(agentName, "/Yssaril agent");
+        String label = readyLabel(game, agentName, game.isTwilightsFallMode());
+        if (label.length() <= MAX_LABEL_LENGTH) return label;
+        return StringUtils.abbreviate(
+                readyLabel(game, StringUtils.removeEnd(agentName, "/Yssaril agent"), false), MAX_LABEL_LENGTH);
+    }
+
+    private static String readyLabel(Game game, String agent, boolean token) {
+        return Msg.of("common.tcs.ready.button")
+                .with("agent", agent)
+                .with("token", token ? "yes" : "no")
+                .build(game);
     }
 
     public static void offer(Game game, Player agentHolder, String agentId, boolean viaYssaril) {
@@ -31,24 +41,19 @@ public class TemporalCommandSuiteService {
             }
             List<Button> buttons = new ArrayList<>();
             String agentName = AgentLifecycle.agentNameShownTo(game, p2, agentHolder, agentId, viaYssaril);
-            String msg;
-            if (game.isTwilightsFallMode()) {
-                buttons.add(Buttons.green(
-                        p2.factionButtonChecker() + "useTCS_" + agentId + "_" + agentHolder.getFaction(),
-                        label(game, agentName)));
-                msg = p2.getRepresentationNoPing()
-                        + " you have the opportunity to spend a command token via _Temporal Command Suite_ to ready "
-                        + agentName
-                        + ", and potentially resolve a transaction.";
-            } else {
-                buttons.add(Buttons.green(
-                        p2.factionButtonChecker() + "exhaustTCS_" + agentId + "_" + agentHolder.getFaction(),
-                        label(game, agentName)));
-                msg = p2.getRepresentationNoPing()
-                        + " you have the opportunity to exhaust _Temporal Command Suite_ to ready " + agentName
-                        + ", and potentially resolve a transaction.";
-            }
-            buttons.add(Buttons.red(p2.factionButtonChecker() + "deleteButtons", "Decline"));
+            boolean token = game.isTwilightsFallMode();
+            String prefix = token ? "useTCS_" : "exhaustTCS_";
+            buttons.add(Buttons.green(
+                    p2.factionButtonChecker() + prefix + agentId + "_" + agentHolder.getFaction(),
+                    label(game, agentName)));
+            String msg = Msg.of("common.tcs.offer")
+                    .with("player", p2.getRepresentationNoPing())
+                    .with("agent", agentName)
+                    .with("tech", Arg.model(ModelType.TECHNOLOGY, "tcs"))
+                    .with("token", token ? "yes" : "no")
+                    .build(p2);
+            buttons.add(Buttons.red(
+                    p2.factionButtonChecker() + "deleteButtons", Msg.of("common.decline.button"), Lang.of(p2)));
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
         }
     }

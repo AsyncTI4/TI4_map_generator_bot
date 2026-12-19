@@ -166,7 +166,11 @@ public class AgentLifecycle {
         Optional<String> unusable = module.unusableReason(game, player, payload.get());
         if (unusable.isPresent()) {
             MessageHelper.sendMessageToChannel(
-                    replyChannel, unusable.get() + ", so " + agentName + " was not exhausted.");
+                    replyChannel,
+                    Msg.of("common.agent.notExhausted")
+                            .with("reason", unusable.get())
+                            .with("agent", agentName)
+                            .build(game));
             return false;
         }
 

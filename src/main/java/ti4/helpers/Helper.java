@@ -1987,11 +1987,7 @@ public final class Helper {
         } else if ("inf".equalsIgnoreCase(resOrInfOrBoth)) {
             msg.append(build(Msg.of("common.payment.totalInfluence").with("count", inf), lang));
         } else if ("freelancers".equalsIgnoreCase(resOrInfOrBoth)) {
-            msg.append("for a total spend of ")
-                    .append(res)
-                    .append(" resource")
-                    .append(res == 1 ? "" : "s")
-                    .append(" (counting influence as resources).");
+            msg.append(Msg.of("common.payment.freelancers").with("count", res).build(lang));
         } else {
             msg.append(build(
                     Msg.of("common.payment.totalBoth")
@@ -3037,7 +3033,9 @@ public final class Helper {
                                 String pp = planet.getName();
                                 Button inf1Button = Buttons.green(
                                         player.factionButtonChecker() + placePrefix + "_infantry_" + pp,
-                                        "Produce 1 Infantry on " + getPlanetRepresentation(pp, game),
+                                        planetButtonLabel(
+                                                Msg.of("tactical.production.produceOneInfantryOn.button"), pp, game),
+                                        Lang.of(game),
                                         FactionEmojis.Saar);
                                 unitButtons.add(inf1Button);
                             }
