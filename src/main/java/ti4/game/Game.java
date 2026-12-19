@@ -1408,7 +1408,15 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return getStoredValueMap().remove(key);
     }
 
+    public void recordPublicSupport(String outcome, String factionOrColor) {
+        setStoredValue("publicSupportOutcome", outcome);
+        setStoredValue("publicSupportPlayer", factionOrColor);
+    }
+
     public void resetCurrentAgendaVotes() {
+        removeStoredValue("publicSupportOutcome");
+        removeStoredValue("publicSupportPlayer");
+        removeStoredValue("publicSupportDrawn");
         currentAgendaVotes = new HashMap<>();
     }
 

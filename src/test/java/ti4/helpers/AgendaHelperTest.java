@@ -1,6 +1,8 @@
 package ti4.helpers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,72 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.testUtils.BaseTi4Test;
 
 class AgendaHelperTest extends BaseTi4Test {
+
+    @Test
+    void publicSupportAddsVotesAndDrawsOncePerVoterPerAgenda() {
+        Game game = new Game();
+        game.setCurrentAgendaInfo("Directive_For or Against_1");
+        Player first = game.addPlayer("first", "first");
+        first.setFaction("sol");
+        first.setColor("blue");
+        Player second = game.addPlayer("second", "second");
+        second.setFaction("hacan");
+        second.setColor("yellow");
+        game.recordPublicSupport("Against", "sol");
+        try (var cards = mockStatic(ActionCardHelper.class)) {
+            assertThat(AgendaHelper.recordAgendaVote(game, first, "against", 0)).isZero();
+            assertThat(AgendaHelper.recordAgendaVote(game, second, "for", 2)).isEqualTo(2);
+            cards.verifyNoInteractions();
+            game.removeOutcomeAgendaVote("for");
+            game.setCurrentAgendaVote("against", "sol_Relic Rider");
+            assertThat(AgendaHelper.recordAgendaVote(game, first, "against", 4)).isEqualTo(7);
+            assertThat(first.getSpentThingsThisWindow()).contains("publicSupport_3");
+            assertThat(AgendaHelper.recordAgendaVote(game, second, "against", 1))
+                    .isEqualTo(4);
+            assertThat(game.getCurrentAgendaVotes()).containsEntry("against", "sol_Relic Rider;sol_7;hacan_4");
+            game.setCurrentAgendaVote("against", "sol_Relic Rider;hacan_4");
+            first.resetSpentThings();
+            assertThat(AgendaHelper.recordAgendaVote(game, first, "against", 2)).isEqualTo(5);
+            cards.verify(() -> ActionCardHelper.drawActionCards(first, 1));
+            cards.verify(() -> ActionCardHelper.drawActionCards(second, 1));
+
+            game.resetCurrentAgendaVotes();
+            game.recordPublicSupport("against", "sol");
+            assertThat(AgendaHelper.recordAgendaVote(game, first, "against", 1)).isEqualTo(4);
+            cards.verify(() -> ActionCardHelper.drawActionCards(first, 1), times(2));
+        }
+    }
+
+    @Test
+    void publicSupportHidesThePlayerInFog() {
+        Game game = new Game();
+        game.setCurrentAgendaInfo("Directive_For or Against_1");
+        game.setFowMode(true);
+        game.recordPublicSupport("for", "blue");
+
+        assertThat(AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game))
+                .contains("For: 0. (Someone-Public Support)");
+    }
+
+    @Test
+    void publicSupportIsShownBeforeVotingAndAlongsideRidersWithoutChangingVotes() {
+        Game game = new Game();
+        game.setCurrentAgendaInfo("Directive_For or Against_1");
+        game.recordPublicSupport("against", "sol");
+
+        assertThat(AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game))
+                .contains("Against: 0. (", "-Public Support)");
+        assertThat(game.getCurrentAgendaVotes()).isEmpty();
+
+        game.setCurrentAgendaVote("Against", "hacan_Relic Rider;xxcha_4");
+        assertThat(AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game))
+                .contains("Against: 4. (", "-Relic Rider, ", "-Public Support)")
+                .containsOnlyOnce("Against:");
+        assertThat(AgendaSummaryHelper.getCurrentOutcomeVoteCounts(game)).containsExactly(Map.entry("Against", 4));
+
+        game.resetCurrentAgendaVotes();
+        assertThat(AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game)).doesNotContain("Public Support");
+    }
 
     @Test
     void getPossibleWhenNamesOmitsAgendaActionCardsForCensuredPlayers() {
