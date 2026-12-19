@@ -63,7 +63,6 @@ public enum HeroCardTracker {
 
     String status(Game game, Progress progress) {
         String status = Msg.of("common.heroCards.status")
-                .with("faction", faction)
                 .with("sent", names(game, progress.sent()))
                 .with("pending", names(game, progress.pending()))
                 .build(game);

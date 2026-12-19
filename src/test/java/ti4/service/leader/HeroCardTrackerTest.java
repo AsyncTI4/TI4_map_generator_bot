@@ -19,6 +19,7 @@ class HeroCardTrackerTest extends BaseTi4Test {
         Player first = seat(game, "sol", "red");
         Player second = seat(game, "arborec", "green");
         Progress progress = new Progress("", List.of("sol", "arborec"), List.of());
+        assertThat(hero.status(game, progress)).startsWith("**Sent a card: —**\n**Have not sent a card: ");
         game.setStoredValue(hero.key(owner), progress.encode());
         hero.sent(game, owner, owner);
         hero.sent(game, owner, first);
@@ -37,7 +38,7 @@ class HeroCardTrackerTest extends BaseTi4Test {
         game.setFowMode(false);
         assertThat(updated.record("arborec")).isTrue();
         assertThat(hero.status(game, updated))
-                .contains("hero has finished resolved.")
+                .endsWith("hero has finished resolving.")
                 .doesNotContain("<@");
         hero.sent(game, owner, second);
         assertThat(game.getStoredValue(hero.key(owner))).isEmpty();
