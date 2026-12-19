@@ -51,6 +51,49 @@ class CombatModifierTest extends BaseTi4Test {
     }
 
     @Test
+    void classifiedWeaponsRoutesByEdition() {
+        Assertions.assertEquals(
+                "classified_weapons_ds",
+                Mapper.getActionCard("classified_weapons").getAutomationID());
+        for (int copy = 1; copy <= 4; copy++) {
+            String alias = "classified_weapons" + copy;
+            Assertions.assertEquals(
+                    "classified_weapons", Mapper.getActionCard(alias).getAutomationID());
+            Assertions.assertNull(CombatTempModHelper.getPossibleTempModifier(Constants.AC, alias, 0));
+        }
+    }
+
+    @Test
+    void classifiedWeaponsDsAppliesOnceToAnyUnitAbility() {
+        Tile tile = new Tile("112", getNextPosition());
+        var model = tile.getTileModel();
+        var holder = tile.getSpaceUnitHolder();
+        for (var roll : List.of(
+                CombatRollType.AFB,
+                CombatRollType.bombardment,
+                CombatRollType.SpaceCannonOffence,
+                CombatRollType.SpaceCannonDefence)) {
+            var mod = CombatTempModHelper.getPossibleTempModifier(
+                    Constants.AC, "classified_weapons", bastion.getNumberOfTurns());
+            Assertions.assertNotNull(mod);
+            bastion.addNewTempCombatMod(mod);
+            CombatTempModHelper.initializeNewTempMods(bastion, model, holder);
+            Assertions.assertTrue(CombatTempModHelper.buildCurrentRoundTempNamedModifiers(
+                            bastion, model, holder, false, CombatRollType.combatround)
+                    .isEmpty());
+            Assertions.assertTrue(
+                    CombatTempModHelper.buildCurrentRoundTempNamedModifiers(bastion, model, holder, true, roll)
+                            .isEmpty());
+            var mods = CombatTempModHelper.buildCurrentRoundTempNamedModifiers(bastion, model, holder, false, roll);
+            Assertions.assertEquals(1, mods.size());
+            Assertions.assertEquals(4, mods.getFirst().getModifier().getValue());
+            Assertions.assertTrue(
+                    CombatTempModHelper.buildCurrentRoundTempNamedModifiers(bastion, model, holder, false, roll)
+                            .isEmpty());
+        }
+    }
+
+    @Test
     void testWinnuCombatMods() {
         Tile mecatol = new Tile("112", getNextPosition());
         testGame.setTile(mecatol);

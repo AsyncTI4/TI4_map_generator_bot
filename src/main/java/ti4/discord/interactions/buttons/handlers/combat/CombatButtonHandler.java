@@ -118,8 +118,10 @@ public class CombatButtonHandler {
                 CombatTempModHelper.getPossibleTempModifier(Constants.AC, acAlias, player.getNumberOfTurns());
         if (combatModAC != null) {
             player.addNewTempCombatMod(combatModAC);
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), text(Msg.of("combat.tempMod.nextRoll"), player, player.getGame()));
+            Msg confirmation = "classified_weapons".equals(acAlias)
+                    ? Msg.of("combat.tempMod.classifiedWeapons")
+                    : Msg.of("combat.tempMod.nextRoll");
+            MessageHelper.sendMessageToChannel(event.getChannel(), text(confirmation, player, player.getGame()));
         }
         ButtonHelper.deleteMessage(event);
     }

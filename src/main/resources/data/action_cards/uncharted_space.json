@@ -449,6 +449,7 @@
     },
     {
         "alias": "classified_weapons",
+        "automationID": "classified_weapons_ds",
         "name": "Classified Weapons",
         "phase": "Action",
         "window": "Before 1 or more of your units would make a roll for a unit ability",
