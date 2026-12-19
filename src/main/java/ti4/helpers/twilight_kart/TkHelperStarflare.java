@@ -145,7 +145,7 @@ public class TkHelperStarflare {
                 total,
                 toAnomaly ? "into the anomaly at" : "out of one or more anomalies and into",
                 toTile.getPosition(),
-                toTile.getRepresentation());
+                toTile.getRepresentation(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 acHolder.getCardsInfoThread(),
                 msg,

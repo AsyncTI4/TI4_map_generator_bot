@@ -1040,7 +1040,7 @@ public class StartCombatService {
             String message = text(
                     Msg.of("combat.rebellionCommander")
                             .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                            .with("system", Arg.raw(tile.getRepresentationForButtons()))
+                            .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game))))
                             .with("commodities", Arg.raw(player.getCommoditiesRepresentation())),
                     Lang.of(player),
                     game);
@@ -1532,7 +1532,7 @@ public class StartCombatService {
                 buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
                         factionChecker + "qhetHero_" + tile.getPosition(),
-                        "Unlock " + tile.getRepresentationForButtons(),
+                        "Unlock " + tile.getRepresentationForButtons(Lang.of(game)),
                         FactionEmojis.qhet));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),

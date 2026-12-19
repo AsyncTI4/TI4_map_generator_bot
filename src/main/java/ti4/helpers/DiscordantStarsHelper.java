@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -561,7 +562,7 @@ public final class DiscordantStarsHelper {
                         .append(mechsOnPlanet)
                         .append(UnitEmojis.infantry)
                         .append(" to ")
-                        .append(planet.getPlanetModel().getName())
+                        .append(planet.getPlanetModel().localizedName(Lang.of(game)))
                         .append(" due to ")
                         .append(mechsOnPlanet)
                         .append(" Skald ")

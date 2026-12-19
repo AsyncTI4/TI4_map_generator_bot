@@ -537,7 +537,7 @@ class DeleteButtonsButtonHandler {
                     CommandCounterHelper.addCC(event, player, tile);
                     String message =
                             player.getFactionEmojiOrColor() + " placed 1 command token from reinforcements in the "
-                                    + tile.getRepresentation() + " system.";
+                                    + tile.getRepresentation(Lang.of(game)) + " system.";
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 }
             }

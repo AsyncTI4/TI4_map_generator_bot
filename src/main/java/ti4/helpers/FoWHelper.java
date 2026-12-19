@@ -1034,7 +1034,7 @@ public final class FoWHelper {
             }
             if (getTilePositionsToShow(game, player_).contains(position)) {
                 String playerMessage = player_.getRepresentationUnfogged() + " - System "
-                        + tile.getRepresentationForButtons() + " has been pinged:\n>>> " + message;
+                        + tile.getRepresentationForButtons(Lang.of(game)) + " has been pinged:\n>>> " + message;
                 List<Button> refreshButton = viewSystemButton
                         ? StartCombatService.getGeneralCombatButtons(game, position, player_, player_, "justPicture")
                         : new ArrayList<>();

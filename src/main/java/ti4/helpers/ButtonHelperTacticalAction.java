@@ -748,7 +748,9 @@ public final class ButtonHelperTacticalAction {
                         spaceCannonTitle(playerWithPds, game)
                                 + text(
                                         TacticalActionMessages.spaceCannonCoverage(
-                                                playerWithPds, tile.getRepresentation(), tile.getPosition()),
+                                                playerWithPds,
+                                                tile.getRepresentation(Lang.of(game)),
+                                                tile.getPosition()),
                                         playerWithPds,
                                         game),
                         spaceCannonButtons);
@@ -772,7 +774,7 @@ public final class ButtonHelperTacticalAction {
                 spaceCannonTitle(activePlayer, game)
                         + text(
                                 TacticalActionMessages.dummySpaceCannonCoverage(
-                                        dummy.isNeutral(), tile.getRepresentation(), tile.getPosition()),
+                                        dummy.isNeutral(), tile.getRepresentation(Lang.of(game)), tile.getPosition()),
                                 activePlayer,
                                 game),
                 buttons);
@@ -1218,7 +1220,7 @@ public final class ButtonHelperTacticalAction {
                                     .with(
                                             "system",
                                             MonumentsService.getMonumentTile(game, player, "dihmohn_monument")
-                                                    .getRepresentation())
+                                                    .getRepresentation(Lang.of(game)))
                                     .build(game),
                             MonumentsDSButtonHandler.offerCyclotronButton(player));
                 }
@@ -1229,7 +1231,7 @@ public final class ButtonHelperTacticalAction {
                                     .with(
                                             "system",
                                             MonumentsService.getMonumentTile(game, player, "ghoti_monument")
-                                                    .getRepresentation())
+                                                    .getRepresentation(Lang.of(game)))
                                     .build(game));
                 }
                 if (MonumentsService.isMonumentOnBoard(game, monumentOwner, "lizho_monument")

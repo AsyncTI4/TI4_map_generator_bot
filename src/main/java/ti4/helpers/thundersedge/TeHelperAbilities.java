@@ -125,7 +125,7 @@ public final class TeHelperAbilities {
             Tile systemFrom = game.getTileByPosition(system.getKey());
             sb.append("\n")
                     .append(Msg.of("common.teAbilities.survival.movingFrom")
-                            .with("tile", systemFrom.getRepresentationForButtons())
+                            .with("tile", systemFrom.getRepresentationForButtons(Lang.of(game)))
                             .build(game));
             for (String unit : system.getValue()) {
                 String[] data = unit.split(" ");

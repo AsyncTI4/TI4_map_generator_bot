@@ -34,7 +34,7 @@ class DisableButtonHandler {
                 game.isFowMode() ? player.getCorrectChannel() : event.getChannel(),
                 Msg.of("ac.disable.resolved")
                         .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                        .with("system", Arg.raw(tile.getRepresentation())),
+                        .with("system", Arg.raw(tile.getRepresentation(Lang.of(game)))),
                 Lang.forCorrectChannel(player),
                 game);
     }

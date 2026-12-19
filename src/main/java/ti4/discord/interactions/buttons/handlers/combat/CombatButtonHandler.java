@@ -108,7 +108,7 @@ public class CombatButtonHandler {
 
     private static Msg declinedSpaceCannon(Msg key, Player player, Tile tile) {
         Msg msg = withPlayer(key, player, PlayerForm.REPRESENTATION_NO_PING);
-        return tile == null ? msg : msg.with("system", Arg.raw(tile.getRepresentation()));
+        return tile == null ? msg : msg.with("system", Arg.raw(tile.getRepresentation(Lang.of(player))));
     }
 
     @ButtonHandler("applytempcombatmod__" + Constants.AC + "__")

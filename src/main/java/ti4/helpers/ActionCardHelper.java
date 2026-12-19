@@ -333,7 +333,7 @@ public class ActionCardHelper {
                         ButtonHelperAbilities.getLocationOfSuperweapon(player.getGame(), id.replace("superweapon", ""));
                 if (location != null) {
                     sb.append(Msg.of("cardsinfo.hand.location").build(player) + " ")
-                            .append(location.getRepresentationForButtons());
+                            .append(location.getRepresentationForButtons(Lang.of(player)));
                 }
                 if (MonumentsBRButtonHandler.hasArmageddonProjectSuperweapon(player.getGame(), player, id)) {
                     sb.append(Msg.of("cardsinfo.hand.copied").build(player));

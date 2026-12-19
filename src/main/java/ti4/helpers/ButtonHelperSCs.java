@@ -97,7 +97,7 @@ public final class ButtonHelperSCs {
                 player,
                 game,
                 StrategyCardFollowMessages.build(
-                        StrategyCardFollowMessages.constructionBuilding(player, tile.getRepresentation()),
+                        StrategyCardFollowMessages.constructionBuilding(player, tile.getRepresentation(Lang.of(game))),
                         Lang.of(game)),
                 "construction");
 

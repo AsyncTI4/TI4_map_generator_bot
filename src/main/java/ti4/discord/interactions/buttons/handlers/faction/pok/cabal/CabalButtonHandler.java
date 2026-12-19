@@ -161,7 +161,7 @@ class CabalButtonHandler {
         for (Tile tile : adjTiles) {
             boolean content = false;
             message.append("### Resolving for tile ")
-                    .append(tile.getRepresentationForButtons())
+                    .append(tile.getRepresentationForButtons(Lang.of(game)))
                     .append('\n');
             for (Player p2 : game.getRealPlayersNNeutral()) {
                 if (p2 == player) {
@@ -540,13 +540,13 @@ class CabalButtonHandler {
                                 "removeNCaptureThisTypeOfUnit_"
                                         + key.unitType().humanReadableName() + "_" + tile.getPosition() + "_"
                                         + unitHolder.getName() + "_" + player.getColor(),
-                                removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                removeUnitLabel(key.unitType(), tile.getRepresentation(Lang.of(game))),
                                 Lang.of(game)));
                     } else {
                         buttons.add(Buttons.blue(
                                 "removeThisTypeOfUnit_" + key.unitType().humanReadableName() + "_" + tile.getPosition()
                                         + "_" + unitHolder.getName(),
-                                removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                removeUnitLabel(key.unitType(), tile.getRepresentation(Lang.of(game))),
                                 Lang.of(game)));
                     }
                 }
@@ -557,7 +557,7 @@ class CabalButtonHandler {
                     Msg.of("common.cabal.overLimit")
                             .with("player", p2.getRepresentation())
                             .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
-                            .with("tile", tile.getRepresentationForButtons())
+                            .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
                     buttons);
         }
@@ -593,14 +593,14 @@ class CabalButtonHandler {
                             buttons.add(Buttons.blue(
                                     "removeThisTypeOfUnit_" + key.unitType().humanReadableName() + "_"
                                             + tile.getPosition() + "_" + unitHolder.getName(),
-                                    removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                    removeUnitLabel(key.unitType(), tile.getRepresentation(Lang.of(game))),
                                     Lang.of(game)));
                         } else {
                             buttons.add(Buttons.red(
                                     "removeNCaptureThisTypeOfUnit_"
                                             + key.unitType().humanReadableName() + "_" + tile.getPosition() + "_"
                                             + unitHolder.getName() + "_" + player.getColor(),
-                                    removeUnitLabel(key.unitType(), tile.getRepresentation()),
+                                    removeUnitLabel(key.unitType(), tile.getRepresentation(Lang.of(game))),
                                     Lang.of(game)));
                         }
                     }
@@ -612,7 +612,7 @@ class CabalButtonHandler {
                     Msg.of("common.cabal.overLimit")
                             .with("player", p2.getRepresentation())
                             .with("limit", "capacity")
-                            .with("tile", tile.getRepresentationForButtons())
+                            .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
                     buttons);
         }

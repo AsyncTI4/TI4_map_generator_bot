@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -50,10 +51,12 @@ class MoveCoatl extends GameStateSubcommand {
 
         StringBuilder sb = new StringBuilder(player.getRepresentation());
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        sb.append(" moved the Coatl to ").append(tile.getRepresentation());
+        sb.append(" moved the Coatl to ").append(tile.getRepresentation(Lang.of(game)));
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                sb.append(" (from ").append(tile_.getRepresentation()).append(")");
+                sb.append(" (from ")
+                        .append(tile_.getRepresentation(Lang.of(game)))
+                        .append(")");
                 break;
             }
         }

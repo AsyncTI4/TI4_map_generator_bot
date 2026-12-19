@@ -578,7 +578,7 @@ public class FractureService {
         tile.addToken(Constants.TOKEN_INGRESS, "space");
 
         String confirmation = Msg.of("common.fracture.ingress.placed")
-                .with("tile", tile.getRepresentationForButtons())
+                .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                 .build(game);
         if (game.isFowMode()) {
             // In fog the presser is the GM, who need not be a seated player

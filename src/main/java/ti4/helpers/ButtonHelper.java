@@ -1956,13 +1956,13 @@ public class ButtonHelper {
                 if (p2 != player && player.getAllianceMembers().contains(p2.getFaction()) && p2.getTacticalCC() > 0) {
                     String msg = Msg.of("tactical.reaction.simultaneous")
                             .with("player", p2.getRepresentationNoPing())
-                            .with("system", activeSystem.getRepresentationForButtons())
+                            .with("system", activeSystem.getRepresentationForButtons(Lang.of(game)))
                             .build(game);
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.gray(
                             "startSimultaneousTacticalAction",
                             Msg.of("tactical.reaction.simultaneous.button")
-                                    .with("system", activeSystem.getRepresentationForButtons()),
+                                    .with("system", activeSystem.getRepresentationForButtons(Lang.of(game))),
                             Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
                 }
@@ -3815,7 +3815,7 @@ public class ButtonHelper {
                 }
                 String msg2 = Msg.of("tactical.token.errant")
                         .with("player", player.getRepresentation())
-                        .with("system", tile.getRepresentationForButtons())
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                         .build(game);
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
@@ -4145,7 +4145,7 @@ public class ButtonHelper {
         tileName = tileName.substring(0, tileName.indexOf(".png"));
         tileName = " - " + tileName + "[" + tile.getTileID() + "]";
         if (justUnits) {
-            tileName = tile.getRepresentationForButtons();
+            tileName = tile.getRepresentationForButtons(Lang.of(game));
         } else {
             tileName = tile.getPosition() + tileName;
         }
@@ -5290,12 +5290,12 @@ public class ButtonHelper {
         if (structuresViolated) {
             violations.add(Msg.of("tactical.fleet.floatingStructure")
                     .with("player", unfoggedArg(player))
-                    .with("system", Arg.raw(tile.getRepresentation())));
+                    .with("system", Arg.raw(tile.getRepresentation(Lang.of(game)))));
         }
         if (fleetSupplyViolated) {
             violations.add(Msg.of("tactical.fleet.supplyViolated")
                     .with("player", unfoggedArg(player))
-                    .with("system", Arg.raw(tile.getRepresentation()))
+                    .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
                     .with("tokens", player.getEffectiveFleetCC())
                     .with("extra", Math.max(0, fleetCap / 2 - player.getEffectiveFleetCC()))
                     .with("total", fleetCap / 2)
@@ -5304,7 +5304,7 @@ public class ButtonHelper {
         if (capacityViolated) {
             violations.add(Msg.of("tactical.fleet.capacityViolated")
                     .with("player", unfoggedArg(player))
-                    .with("system", Arg.raw(tile.getRepresentation()))
+                    .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
                     .with("capacity", capacity)
                     .with("count", numInfNFightersNMechs - numFighter2s));
         }
@@ -6850,7 +6850,7 @@ public class ButtonHelper {
                                 .with("player", pF)
                                 .with("first", name1)
                                 .with("second", name2)
-                                .with("system", tile.getRepresentation())
+                                .with("system", tile.getRepresentation(Lang.of(game)))
                                 .build(game));
 
             } else {
@@ -6859,7 +6859,7 @@ public class ButtonHelper {
                         Msg.of("common.gameplay.found")
                                 .with("first", name1)
                                 .with("second", name2)
-                                .with("system", tile.getRepresentation())
+                                .with("system", tile.getRepresentation(Lang.of(game)))
                                 .build(game));
             }
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
@@ -6877,12 +6877,13 @@ public class ButtonHelper {
             if (!game.isFowMode() && event.getChannel() != game.getActionsChannel()) {
                 String pF = player.getFactionEmoji();
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(), pF + " found a " + name1 + " in " + tile.getRepresentation() + ".");
+                        game.getActionsChannel(),
+                        pF + " found a " + name1 + " in " + tile.getRepresentation(Lang.of(game)) + ".");
             } else {
                 String pF = player.getFactionEmoji();
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        pF + "Found a " + name1 + " and in " + tile.getRepresentation() + ".");
+                        pF + "Found a " + name1 + " and in " + tile.getRepresentation(Lang.of(game)) + ".");
             }
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
             String msg2 = "As a reminder of the text, the card reads as: \n";
@@ -7106,7 +7107,7 @@ public class ButtonHelper {
                     && FoWHelper.playerHasUnitsInSystem(player, tile2)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "placeWingTransferCC_" + pos,
-                        tile2.getRepresentationForButtons(),
+                        tile2.getRepresentationForButtons(Lang.of(game)),
                         FactionEmojis.Argent));
             }
         }
@@ -7722,7 +7723,7 @@ public class ButtonHelper {
                                     Msg.of("tactical.groundForceMove.button")
                                             .with("unit", Arg.raw("pds"))
                                             .with("from", Arg.raw("space"))
-                                            .with("source", Arg.raw(tile.getRepresentation()))
+                                            .with("source", Arg.raw(tile.getRepresentation(Lang.of(game))))
                                             .with("planet", Arg.raw(destinationName)),
                                     lang));
                         }
@@ -7850,7 +7851,7 @@ public class ButtonHelper {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("common.gameplay.alpha")
-                            .with("system", tile.getRepresentation())
+                            .with("system", tile.getRepresentation(Lang.of(game)))
                             .with("emoji", MiscEmojis.WHalpha)
                             .build(game));
 
@@ -7860,7 +7861,7 @@ public class ButtonHelper {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("common.gameplay.beta")
-                            .with("system", tile.getRepresentation())
+                            .with("system", tile.getRepresentation(Lang.of(game)))
                             .with("emoji", MiscEmojis.WHbeta)
                             .build(game));
         }
@@ -7908,7 +7909,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("common.gameplay.flipped")
-                        .with("system", tile.getRepresentation())
+                        .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
         deleteButtonAndDeleteMessageIfEmpty(event);
     }
@@ -9055,7 +9056,7 @@ public class ButtonHelper {
                 return;
             }
             if (tile.getTileModel().getTileBack() == TileBack.GREEN) {
-                String rep = tile.getRepresentation();
+                String rep = tile.getRepresentation(Lang.of(game));
                 if (rep == null || rep.isEmpty()) {
                     rep = tile.getTileID() + "(" + tile.getPosition() + ")";
                 }
@@ -9135,7 +9136,9 @@ public class ButtonHelper {
     public static String getUnitHolderRep(UnitHolder unitHolder, Tile tile, Game game) {
         String name = unitHolder.getName();
         if ("space".equalsIgnoreCase(name)) {
-            name = build(Msg.of("tactical.spaceArea").with("system", Arg.raw(tile.getRepresentation())), Lang.of(game));
+            name = build(
+                    Msg.of("tactical.spaceArea").with("system", Arg.raw(tile.getRepresentation(Lang.of(game)))),
+                    Lang.of(game));
         } else {
             if (unitHolder instanceof Planet) {
                 name = Helper.getPlanetRepresentation(name, game);
@@ -10451,7 +10454,7 @@ public class ButtonHelper {
                     player,
                     Msg.of("scs.diplomacy.scepterOfDominion")
                             .with("player", emojiArg(player))
-                            .with("system", Arg.raw(tile.getRepresentation())));
+                            .with("system", Arg.raw(tile.getRepresentation(Lang.of(game)))));
         } else {
             if (!DiploSystemHelper.diploSystem(event, game, player, planet.toLowerCase())) {
                 return;
@@ -10460,7 +10463,8 @@ public class ButtonHelper {
             // isTwilightKart is Deprecated. Once removed, just check for DestroyerCup here
             String action = game.isTwilightKart() || game.isTkDestroyerCup() ? "sanctuary" : "diplomacy";
             Msg systemMessage = tile != null
-                    ? Msg.of("scs.diplomacy.chose").with("system", Arg.raw(tile.getRepresentationForButtons()))
+                    ? Msg.of("scs.diplomacy.chose")
+                            .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game))))
                     : Msg.of("scs.diplomacy.choseContaining").with("planet", planetArg(planet, game));
             Msg message = systemMessage.with("player", emojiArg(player)).with("action", action);
             sendToCorrectChannel(player, message);
@@ -10591,7 +10595,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " used the desperado ability to place a destroyer in tile "
-                        + tile.getRepresentationForButtons());
+                        + tile.getRepresentationForButtons(Lang.of(game)));
     }
 
     @ButtonHandler("sarMechStep1_")

@@ -695,7 +695,7 @@ public class TeHelperActionCards {
             }
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "rescuePart2_" + pos + "_" + tile.getPosition(),
-                    tile.getRepresentationForButtons()));
+                    tile.getRepresentationForButtons(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -711,8 +711,8 @@ public class TeHelperActionCards {
         String pos2 = buttonID.split("_")[1];
         Tile tile2 = game.getTileByPosition(pos2);
         Msg message = withPlayer(Msg.of("ac.resolve.te.rescue.chooseShip"), player, PlayerForm.UNFOGGED)
-                .with("from", Arg.raw(tile.getRepresentation()))
-                .with("to", Arg.raw(tile2.getRepresentation()));
+                .with("from", Arg.raw(tile.getRepresentation(Lang.of(game))))
+                .with("to", Arg.raw(tile2.getRepresentation(Lang.of(game))));
         List<Button> buttons = ButtonHelperHeroes.getArgentHeroStep3Buttons(game, player, "spoof_" + pos2 + "_" + pos);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), text(message, player), buttons);
         ButtonHelper.deleteMessage(event);

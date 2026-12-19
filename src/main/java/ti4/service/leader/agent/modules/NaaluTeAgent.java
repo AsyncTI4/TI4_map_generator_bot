@@ -80,7 +80,7 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
     public Msg exhaustAnnouncement(AgentUse<Removal> use) {
         return Msg.of("common.agent.naaluTe.exhausted")
                 .with("agent", use.agentName())
-                .with("system", use.payload().system().getRepresentationForButtons());
+                .with("system", use.payload().system().getRepresentationForButtons(Lang.of(use.game())));
     }
 
     @Override

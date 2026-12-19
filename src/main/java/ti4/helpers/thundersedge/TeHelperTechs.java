@@ -351,7 +351,7 @@ public final class TeHelperTechs {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.teHelperTechs.ingressTokenAdded")
-                            .with("t", String.valueOf(t.getRepresentation()))
+                            .with("t", String.valueOf(t.getRepresentation(Lang.of(game))))
                             .build(game));
             initializePlanesplitterStep2(game, player, event);
             ButtonHelper.deleteMessage(event);
@@ -424,7 +424,7 @@ public final class TeHelperTechs {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.teHelperTechs.ingressTokenRemovedFrom")
-                            .with("t", String.valueOf(t.getRepresentation()))
+                            .with("t", String.valueOf(t.getRepresentation(Lang.of(game))))
                             .build(game));
             ButtonHelper.deleteMessage(event);
         }

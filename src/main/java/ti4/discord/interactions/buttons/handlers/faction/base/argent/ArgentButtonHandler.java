@@ -8,6 +8,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -19,7 +20,7 @@ class ArgentButtonHandler {
         Tile tile = game.getTileByPosition(position);
         String message =
                 player.getRepresentationUnfogged() + " is using _Wing Transfer_ to place their command token in the "
-                        + tile.getRepresentationForButtons() + " system.";
+                        + tile.getRepresentationForButtons(Lang.of(game)) + " system.";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         CommandCounterHelper.addCC(event, player, tile);

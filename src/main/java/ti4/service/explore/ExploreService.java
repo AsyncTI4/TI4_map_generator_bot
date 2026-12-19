@@ -783,7 +783,7 @@ public class ExploreService {
                         message = new StringBuilder(text(
                                 Msg.of("explore.token.scarBlocked")
                                         .with("token", raw(token))
-                                        .with("tile", raw(tile.getAutoCompleteName())),
+                                        .with("tile", raw(tile.getAutoCompleteName(Lang.of(game)))),
                                 player,
                                 game));
                     } else {
@@ -810,7 +810,7 @@ public class ExploreService {
                             message = new StringBuilder(text(
                                     Msg.of("explore.token.added")
                                             .with("token", raw(token))
-                                            .with("tile", raw(tile.getAutoCompleteName())),
+                                            .with("tile", raw(tile.getAutoCompleteName(Lang.of(game)))),
                                     player,
                                     game));
                             if ("gamma".equalsIgnoreCase(token) && "mallice".equals(planetID) && !game.isFowMode()) {

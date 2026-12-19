@@ -358,7 +358,7 @@ public final class CombatMessageHelper {
     private record RollTitle(
             CombatRollType rollType,
             PlanetModel planet,
-            String system,
+            Tile tile,
             int round,
             boolean thalnosReroll,
             String bombardTarget,
@@ -368,7 +368,7 @@ public final class CombatMessageHelper {
         }
 
         String holderName(SupportedLanguage lang) {
-            return planet == null ? system : planet.localizedName(lang);
+            return planet == null ? tile.getRepresentation(lang) : planet.localizedName(lang);
         }
     }
 
@@ -409,8 +409,7 @@ public final class CombatMessageHelper {
         if (rollType == CombatRollType.bombardment && !storedTarget.isEmpty()) {
             bombardTarget = storedTarget;
         }
-        return new RollTitle(
-                rollType, planet, tile.getRepresentation(), round, thalnosReroll, bombardTarget, player.getGame());
+        return new RollTitle(rollType, planet, tile, round, thalnosReroll, bombardTarget, player.getGame());
     }
 
     private static int advanceCombatRound(Player player, Tile tile, UnitHolder combatOnHolder, boolean thalnosReroll) {
@@ -481,7 +480,7 @@ public final class CombatMessageHelper {
                 Msg.of(key)
                         .with("type", Arg.raw(text(rollTypeName(title.rollType()), lang)))
                         .with("planet", Arg.raw(holder))
-                        .with("system", Arg.raw(title.system())),
+                        .with("system", Arg.raw(title.tile().getRepresentation(lang))),
                 lang);
     }
 

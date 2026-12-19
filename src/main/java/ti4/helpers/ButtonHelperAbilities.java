@@ -483,7 +483,7 @@ public final class ButtonHelperAbilities {
                 player.getRepresentation() + " replaced the only ship owned by "
                         + target.player().getRepresentation()
                         + " in "
-                        + tile.getRepresentation() + " with a neutral ship of that type.");
+                        + tile.getRepresentation(Lang.of(game)) + " with a neutral ship of that type.");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1552,7 +1552,7 @@ public final class ButtonHelperAbilities {
         }
         MessageHelper.sendMessageToChannel(
                 belk.getCorrectChannel(),
-                belk.getFactionEmoji() + " damaged all units in the system " + tile.getRepresentation()
+                belk.getFactionEmoji() + " damaged all units in the system " + tile.getRepresentation(Lang.of(game))
                         + " by exhausting the _Mors_ Superweapon ability.");
         ButtonHelper.deleteMessage(event);
     }
@@ -1624,7 +1624,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getFactionEmoji() + " fired ANTI-FIGHTER BARRAGE 4 against each fighter in the system "
-                        + tile.getRepresentation() + " by exhausting the _Grom_ superweapon ability.");
+                        + tile.getRepresentation(Lang.of(game)) + " by exhausting the _Grom_ superweapon ability.");
         ButtonHelper.deleteMessage(event);
     }
 

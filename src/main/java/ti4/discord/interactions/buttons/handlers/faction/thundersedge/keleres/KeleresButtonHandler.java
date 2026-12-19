@@ -50,7 +50,7 @@ class KeleresButtonHandler {
                         .with("player", player.getRepresentationUnfogged())
                         .with(
                                 "system",
-                                game.getTileByPosition(game.getActiveSystem()).getRepresentation())
+                                game.getTileByPosition(game.getActiveSystem()).getRepresentation(Lang.of(game)))
                         .build(game));
         ButtonHelper.checkFleetInEveryTile(player, game);
     }

@@ -49,7 +49,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Msg.of("common.dSHelperBreakthroughs.addedFrontierToken")
-                        .with("tile", String.valueOf(tile.getRepresentationForButtons()))
+                        .with("tile", String.valueOf(tile.getRepresentationForButtons(Lang.of(game))))
                         .build(game));
     }
 
@@ -382,7 +382,7 @@ public final class DSHelperBreakthroughs {
             }
             buttons.add(Buttons.gray(
                     p1.factionButtonChecker() + "axisBTStep2_" + tile.getPosition(),
-                    tile.getRepresentationForButtons()));
+                    tile.getRepresentationForButtons(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 p1.getCorrectChannel(), p1.getRepresentationUnfogged() + message, buttons);
@@ -579,7 +579,7 @@ public final class DSHelperBreakthroughs {
             }
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "redcreussAgentPart2_" + pos + "_" + tile.getPosition(),
-                    tile.getRepresentationForButtons()));
+                    tile.getRepresentationForButtons(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), player.getRepresentationUnfogged() + message, buttons);

@@ -1255,13 +1255,15 @@ public final class ButtonHelperModifyUnits {
                             || type == UnitType.Infantry
                             || game.getActiveSystem().equalsIgnoreCase(tile.getPosition())) {
                         String planetName =
-                                uH instanceof Planet p ? p.getPlanetModel().getName() : null;
+                                uH instanceof Planet p ? p.getPlanetModel().localizedName(Lang.of(game)) : null;
                         String id = "removeThisTypeOfUnit_" + type.humanReadableName() + "_" + tile.getPosition() + "_"
                                 + uH.getName() + "_" + player.getColor() + (destroy ? "_destroy" : "");
                         buttons.add(Buttons.red(
                                 id,
                                 TacticalActionMessages.removeUnitButton(
-                                        type.humanReadableName(), tile.getRepresentationForButtons(), planetName),
+                                        type.humanReadableName(),
+                                        tile.getRepresentationForButtons(Lang.of(game)),
+                                        planetName),
                                 TacticalMessages.lang(player)));
                     }
                 }
@@ -1340,7 +1342,7 @@ public final class ButtonHelperModifyUnits {
                                 "removeNCaptureThisTypeOfUnit_" + humanReadableName + "_" + tile.getPosition() + "_"
                                         + uH.getName() + "_" + vuilraith.getColor(),
                                 TacticalActionMessages.captureUnitButton(
-                                        humanReadableName, tile.getRepresentation(), uH.getName()),
+                                        humanReadableName, tile.getRepresentation(Lang.of(game)), uH.getName()),
                                 TacticalMessages.lang(player)));
                     }
                 }
@@ -1914,7 +1916,7 @@ public final class ButtonHelperModifyUnits {
                 Msg.of("combat.devotion.destroyedOwnUnit")
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                         .with("unit", Arg.raw(String.valueOf(unitKey.unitEmoji())))
-                        .with("tile", Arg.raw(tile.getRepresentation())),
+                        .with("tile", Arg.raw(tile.getRepresentation(Lang.of(game)))),
                 player,
                 game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg2);
@@ -2981,7 +2983,7 @@ public final class ButtonHelperModifyUnits {
                                 willSkipBuild,
                                 amount,
                                 UnitEmojis.infantry.toString(),
-                                tile.getRepresentationForButtons());
+                                tile.getRepresentationForButtons(Lang.of(game)));
                     }
                 } else {
                     if (!planetName.contains("space")) {
@@ -3001,7 +3003,7 @@ public final class ButtonHelperModifyUnits {
                                 willSkipBuild,
                                 "1",
                                 unitKey.unitEmoji().toString(),
-                                tile.getRepresentationForButtons());
+                                tile.getRepresentationForButtons(Lang.of(game)));
                     }
                 }
             } else {

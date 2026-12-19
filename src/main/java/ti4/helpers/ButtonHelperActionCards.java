@@ -384,7 +384,7 @@ public final class ButtonHelperActionCards {
         DestroyUnitService.destroyUnit(
                 event, tile, game, new ParsedUnit(unitKey, 1, Constants.SPACE), isSpaceCombatUnderway(game, tile));
         ButtonHelper.checkFleetAndCapacity(owner, game, tile);
-        String where = tile.getRepresentation();
+        String where = tile.getRepresentation(Lang.of(game));
         FoWHelper.notifyActorAndAffectedElsePublic(
                 game,
                 player,
@@ -477,7 +477,7 @@ public final class ButtonHelperActionCards {
                 withPlayer(Msg.of("ac.resolve.scuttle.removed"), player, PlayerForm.FACTION_EMOJI)
                         .with("damaged", damaged ? "yes" : "no")
                         .with("unit", raw(unitKey.unitEmoji()))
-                        .with("tile", raw(tile.getRepresentation())),
+                        .with("tile", raw(tile.getRepresentation(Lang.of(game)))),
                 player,
                 game);
 
@@ -1455,7 +1455,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.ghostShip.placed"), player, PlayerForm.FACTION_EMOJI)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
 
@@ -1489,7 +1489,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.probe.explored"), player, PlayerForm.FACTION_EMOJI)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
     }
@@ -2279,19 +2279,19 @@ public final class ButtonHelperActionCards {
                 player,
                 text(
                         withPlayer(Msg.of("ac.resolve.reactorMeltdown.meltedActor"), player, PlayerForm.UNFOGGED)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game),
                 p2,
                 text(
                         withPlayer(Msg.of("ac.resolve.reactorMeltdown.meltedTarget"), p2, PlayerForm.UNFOGGED)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         p2,
                         game),
                 text(
                         withPlayer(Msg.of("ac.resolve.reactorMeltdown.meltedPublic"), player, PlayerForm.UNFOGGED)
                                 .with("target", raw(p2.getRepresentationUnfogged()))
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
         ButtonHelper.checkFleetAndCapacity(p2, game, tile);
@@ -2416,7 +2416,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.upgrade.replaced"), player, PlayerForm.UNFOGGED)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
     }
@@ -2729,7 +2729,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.emergencyRepairs.repaired"), player, PlayerForm.FACTION_EMOJI)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
     }
@@ -2769,7 +2769,7 @@ public final class ButtonHelperActionCards {
                                                         Msg.of("ac.resolve.tacticalBombardment.yoursExhausted"),
                                                         p2,
                                                         PlayerForm.REPRESENTATION)
-                                                .with("system", raw(tile.getRepresentation())),
+                                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                                         p2,
                                         game));
                         exhaustCount++;
@@ -2784,7 +2784,7 @@ public final class ButtonHelperActionCards {
                     player.getCorrectChannel(),
                     text(
                             withPlayer(Msg.of("ac.resolve.tacticalBombardment.nothing"), player, PlayerForm.UNFOGGED)
-                                    .with("system", raw(tile.getRepresentation())),
+                                    .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                             player,
                             game));
         } else {
@@ -2795,7 +2795,7 @@ public final class ButtonHelperActionCards {
                                             Msg.of("ac.resolve.tacticalBombardment.exhausted"),
                                             player,
                                             PlayerForm.FACTION_EMOJI)
-                                    .with("system", raw(tile.getRepresentation())),
+                                    .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                             player,
                             game));
         }

@@ -610,7 +610,7 @@ public class TkHelperActionCards {
             }
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "rescuePart2_" + pos + "_" + tile.getPosition(),
-                    tile.getRepresentationForButtons()));
+                    tile.getRepresentationForButtons(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), player.getRepresentationUnfogged() + message, buttons);

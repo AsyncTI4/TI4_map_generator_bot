@@ -1376,7 +1376,9 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("common.faction.bellumGloriosum.resolving")
                         .with("player", nameArg(player))
-                        .with("system", Arg.raw(game.getTileByPosition(pos).getRepresentationForButtons())));
+                        .with(
+                                "system",
+                                Arg.raw(game.getTileByPosition(pos).getRepresentationForButtons(Lang.of(game)))));
         sendToCorrectChannel(
                 player, Msg.of("common.faction.bellumGloriosum.produce").with("player", nameArg(player)), buttons);
         ButtonHelper.deleteMessage(event);
@@ -2062,7 +2064,7 @@ public final class ButtonHelperFactionSpecific {
         Set<Tile> tiles = ButtonHelper.getTilesOfUnitsWithProduction(player, game);
         for (Tile tile : tiles) {
             buttons.add(Buttons.green(
-                    "asnStep2_" + tile.getPosition() + "_" + warfareOrTactical, tile.getRepresentation()));
+                    "asnStep2_" + tile.getPosition() + "_" + warfareOrTactical, tile.getRepresentation(Lang.of(game))));
         }
         buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         sendToCardsInfo(player, msg, buttons);
@@ -2074,7 +2076,7 @@ public final class ButtonHelperFactionSpecific {
         String msg = build(
                 Msg.of("common.faction.agencySupplyNetwork.resolving")
                         .with("player", emojiArg(player))
-                        .with("system", Arg.raw(tile.getRepresentation())),
+                        .with("system", Arg.raw(tile.getRepresentation(Lang.of(game)))),
                 Lang.of(game));
         game.setStoredValue("ASN" + player.getFaction(), "used");
         String warfareOrTactical = buttonID.split("_")[2];
@@ -2486,8 +2488,8 @@ public final class ButtonHelperFactionSpecific {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech ");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + " deployed 1 mech in the space area of " + tile.getRepresentation()
-                            + ".");
+                    player.getFactionEmoji() + " deployed 1 mech in the space area of "
+                            + tile.getRepresentation(Lang.of(game)) + ".");
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -3151,7 +3153,7 @@ public final class ButtonHelperFactionSpecific {
                                 player.factionButtonChecker() + "vortexRevive_" + tile.getPosition() + "_fighter_"
                                         + uH.getName(),
                                 Msg.of("common.faction.vortexer.fighter.button")
-                                        .with("system", Arg.raw(tile.getRepresentationForButtons())),
+                                        .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game)))),
                                 Lang.of(game),
                                 UnitEmojis.fighter));
                     }
@@ -3160,7 +3162,7 @@ public final class ButtonHelperFactionSpecific {
                                 player.factionButtonChecker() + "vortexRevive_" + tile.getPosition() + "_infantry_"
                                         + uH.getName(),
                                 Msg.of("common.faction.vortexer.infantryInSpace.button")
-                                        .with("system", Arg.raw(tile.getRepresentationForButtons())),
+                                        .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game)))),
                                 Lang.of(game),
                                 UnitEmojis.infantry));
                     }
@@ -4853,7 +4855,7 @@ public final class ButtonHelperFactionSpecific {
                         + build(
                                 Msg.of("common.faction.creussWormhole.mechRemoved")
                                         .with("player", emojiArg(player))
-                                        .with("system", Arg.raw(tile.getRepresentation()))
+                                        .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
                                         .with("holder", Arg.raw(uH.getName())),
                                 Lang.forCorrectChannel(player));
                 break;
@@ -4900,7 +4902,7 @@ public final class ButtonHelperFactionSpecific {
                     sb.append('\n')
                             .append(player.getFactionEmoji())
                             .append(" damaged 1 mech on ")
-                            .append(tile.getRepresentation())
+                            .append(tile.getRepresentation(Lang.of(game)))
                             .append("(")
                             .append(uH.getName())
                             .append(").");
@@ -4921,7 +4923,7 @@ public final class ButtonHelperFactionSpecific {
         StringBuilder sb = new StringBuilder(player.getRepresentation());
         UnitHolder uH = tile.getSpaceUnitHolder();
         uH.addDamagedUnit(Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID()), 1);
-        sb.append(" damaged their ").append(unit).append(" in ").append(tile.getRepresentation());
+        sb.append(" damaged their ").append(unit).append(" in ").append(tile.getRepresentation(Lang.of(game)));
         if ("flagship".equalsIgnoreCase(unit)) {
             if (player.ownsUnit("belkosea_flagship")) {
                 sb.append(" to produce 1 hit against the opponents non-fighter ships.");

@@ -3576,7 +3576,7 @@ public final class Helper {
                         tilePos.add(tile.getPosition());
                         Button button = Buttons.gray(
                                 finsFactionCheckerPrefix + "diplo_" + planet + "_" + "diploP",
-                                tile.getRepresentationForButtons());
+                                tile.getRepresentationForButtons(Lang.of(game)));
                         planetButtons.add(button);
                     }
                 }
@@ -3587,7 +3587,7 @@ public final class Helper {
                     Button button = Buttons.gray(
                             finsFactionCheckerPrefix + "diplo_" + tile.getPosition() + "_" + "mahact"
                                     + mahact.getColor(),
-                            tile.getRepresentation() + " System");
+                            tile.getRepresentation(Lang.of(game)) + " System");
                     planetButtons.add(button);
                 }
             }

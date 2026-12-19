@@ -63,7 +63,7 @@ public class EventHelper {
             sb.append('\n')
                     .append(TileEmojis.TileBlueBack)
                     .append(' ')
-                    .append(tile.getRepresentation())
+                    .append(tile.getRepresentation(Lang.of(game)))
                     .append(" (`")
                     .append(tile.getTileID())
                     .append("`)");
@@ -73,7 +73,7 @@ public class EventHelper {
             sb.append('\n')
                     .append(TileEmojis.TileRedBack)
                     .append(' ')
-                    .append(tile.getRepresentation())
+                    .append(tile.getRepresentation(Lang.of(game)))
                     .append(" (`")
                     .append(tile.getTileID())
                     .append("`)");

@@ -287,7 +287,7 @@ public final class RiftSetModeService {
             if (ButtonHelper.checkNumberNonFighterShips(player, tile) > 0) {
                 buttonsWithTilesWithShips.add(Buttons.red(
                         "rollSacrifice_" + tile.getPosition(),
-                        tile.getRepresentationForButtons(),
+                        tile.getRepresentationForButtons(Lang.of(game)),
                         FactionEmojis.Cabal));
             }
         }

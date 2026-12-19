@@ -99,7 +99,7 @@ class TechUseButtonHandler {
                             buttons.add(Buttons.green(
                                     "industrialJugReplace_" + tile.getPosition() + "_" + uH.getName(),
                                     Msg.of("common.techUse.juggernaut.dock.button")
-                                            .with("tile", tile.getRepresentationForButtons())
+                                            .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                                             .with("where", inSpace ? "space" : "planet")
                                             .with(
                                                     "planet",
@@ -156,7 +156,7 @@ class TechUseButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("common.techUse.juggernaut.replaced")
                         .with("player", player.getRepresentationNoPing())
-                        .with("tile", tile.getRepresentationForButtons())
+                        .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));

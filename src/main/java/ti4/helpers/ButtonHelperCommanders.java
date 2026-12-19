@@ -165,8 +165,8 @@ public class ButtonHelperCommanders {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " remove the command token from " + tile.getRepresentationForButtons()
-                        + " using Tvor Khage, the Qhet hero.");
+                player.getRepresentation() + " remove the command token from "
+                        + tile.getRepresentationForButtons(Lang.of(game)) + " using Tvor Khage, the Qhet hero.");
     }
 
     @ButtonHandler("olradinCommanderStep2_")
@@ -520,7 +520,7 @@ public class ButtonHelperCommanders {
         String method = game.isTwilightKart() || game.isTkDestroyerCup() ? "iffSupportWing" : "creussCommander";
         Msg placed = Msg.of("common.commanders.creuss.placed")
                 .with("player", Arg.raw(factionEmoji))
-                .with("system", Arg.raw(tile.getRepresentation()))
+                .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
                 .with("method", method);
         Msg total = Msg.of("common.commanders.creuss.total")
                 .with("player", Arg.raw(factionEmoji))
@@ -538,7 +538,7 @@ public class ButtonHelperCommanders {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "inf");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed 1 infantry in " + tile.getRepresentation()
+                player.getFactionEmoji() + " placed 1 infantry in " + tile.getRepresentation(Lang.of(game))
                         + " using Hkot Tokal, the Khrask Commander.");
         List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
                 game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
@@ -813,8 +813,8 @@ public class ButtonHelperCommanders {
                                 uH.getDamagedUnitCount(UnitType.Mech, player.getColorID()));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation() + " repaired damaged mech in " + tile.getRepresentation()
-                                        + " due to spending a strategy token.");
+                                player.getRepresentation() + " repaired damaged mech in "
+                                        + tile.getRepresentation(Lang.of(game)) + " due to spending a strategy token.");
                     }
                 }
             }

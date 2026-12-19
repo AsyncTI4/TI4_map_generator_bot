@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -71,10 +72,12 @@ class MoveCreussWormhole extends GameStateSubcommand {
         sb.append(" moved ")
                 .append(MiscEmojis.getCreussWormhole(tokenName))
                 .append(" to ")
-                .append(tile.getRepresentation());
+                .append(tile.getRepresentation(Lang.of(game)));
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                sb.append(" (from ").append(tile_.getRepresentation()).append(")");
+                sb.append(" (from ")
+                        .append(tile_.getRepresentation(Lang.of(game)))
+                        .append(")");
                 break;
             }
         }

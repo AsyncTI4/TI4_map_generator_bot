@@ -72,7 +72,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                             if ("space".equals(uH.getName())) {
                                 label = Msg.of("common.twilightsFallAc.locust.space.button")
                                         .with("color", StringUtils.capitalize(p2.getColor()))
-                                        .with("system", tile2.getRepresentationForButtons())
+                                        .with("system", tile2.getRepresentationForButtons(Lang.of(game)))
                                         .build(game);
                             } else {
                                 label = "(" + StringUtils.capitalize(p2.getColor()) + ") "
@@ -143,7 +143,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                         if ("space".equals(uH.getName())) {
                             label = Msg.of("common.twilightsFallAc.locust.space.button")
                                     .with("color", StringUtils.capitalize(p2.getColor()))
-                                    .with("system", tile2.getRepresentationForButtons())
+                                    .with("system", tile2.getRepresentationForButtons(Lang.of(game)))
                                     .build(game);
                         } else {
                             label = "(" + StringUtils.capitalize(p2.getColor()) + ") "
@@ -939,7 +939,8 @@ public final class ButtonHelperTwilightsFallActionCards {
         }
         for (Tile tile : game.getTileMap().values()) {
             if (!tile.isHomeSystem(game) && FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game)) {
-                buttons.add(Buttons.gray("ignisStep2_" + tile.getPosition(), tile.getRepresentationForButtons()));
+                buttons.add(Buttons.gray(
+                        "ignisStep2_" + tile.getPosition(), tile.getRepresentationForButtons(Lang.of(game))));
             }
         }
         String msg = Msg.of("common.twilightsFallAc.ignis.chooseSystem")
@@ -1039,11 +1040,11 @@ public final class ButtonHelperTwilightsFallActionCards {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + pos + "_" + "deleteThis_combat",
                             Msg.of("common.twilightsFallAc.destroy.button")
-                                    .with("system", tile2.getRepresentationForButtons()),
+                                    .with("system", tile2.getRepresentationForButtons(Lang.of(game))),
                             Lang.of(game)));
                     String msg = Msg.of("common.twilightsFallAc.destroy.prompt")
                             .with("player", player.getRepresentation())
-                            .with("system", tile2.getRepresentationForButtons())
+                            .with("system", tile2.getRepresentationForButtons(Lang.of(game)))
                             .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
                 }
@@ -1066,15 +1067,15 @@ public final class ButtonHelperTwilightsFallActionCards {
                         && !tile.getTileModel().hasWormhole()
                         && !tile.isFracture()
                         && tile.getSpaceStations(game).isEmpty()) {
-                    buttons.add(
-                            Buttons.gray("starFlareTKStep2_" + tile.getPosition(), tile.getRepresentationForButtons()));
+                    buttons.add(Buttons.gray(
+                            "starFlareTKStep2_" + tile.getPosition(), tile.getRepresentationForButtons(Lang.of(game))));
                 }
             }
         } else {
             for (Tile tile : game.getTileMap().values()) {
                 if (tile.isSupernova()) {
-                    buttons.add(
-                            Buttons.gray("starFlareStep2_" + tile.getPosition(), tile.getRepresentationForButtons()));
+                    buttons.add(Buttons.gray(
+                            "starFlareStep2_" + tile.getPosition(), tile.getRepresentationForButtons(Lang.of(game))));
                 }
             }
         }
@@ -1104,7 +1105,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             }
             String msg = Msg.of("common.twilightsFallAc.atomize.done")
                     .with("player", player.getRepresentation())
-                    .with("system", tile.getRepresentationForButtons())
+                    .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
@@ -1122,7 +1123,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         sendDestroyButtonsForSpecificTileAndSurrounding(game, tile);
         String msg = Msg.of("common.twilightsFallAc.starFlare.destroy")
                 .with("player", player.getRepresentation())
-                .with("system", tile.getRepresentationForButtons())
+                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
@@ -1204,7 +1205,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         String msg = Msg.of("common.twilightsFallAc.starFlareTk.replaced")
                 .with("player", player.getRepresentation())
                 .with("position", tileOg.getPosition())
-                .with("system", novaTile.getRepresentationForButtons())
+                .with("system", novaTile.getRepresentationForButtons(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);

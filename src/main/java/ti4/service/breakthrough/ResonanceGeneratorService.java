@@ -195,7 +195,7 @@ public class ResonanceGeneratorService {
         }
 
         String msg = Msg.of("common.resonanceGenerator.placedInactive")
-                .with("tile", tile.getRepresentation())
+                .with("tile", tile.getRepresentation(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         checkCrimsonCommanderUnlock(game, player, tile);
