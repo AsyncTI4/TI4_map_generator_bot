@@ -75,7 +75,7 @@ class ExploreButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planetName);
         planetName = Mapper.getPlanet(planetName) == null
                 ? "`error?`"
-                : Mapper.getPlanet(planetName).getName();
+                : Mapper.getPlanet(planetName).localizedName(Lang.of(game));
         ReactionService.addReaction(
                 event,
                 game,

@@ -249,7 +249,7 @@ public class ExploreService {
             String exploreName2 = exploreModel2.getName();
             String article2 = articleKind(cardID2, exploreName2);
             boolean sameCard = exploreName1.equals(exploreName2);
-            String planetRepresentation = Helper.getPlanetRepresentationPlusEmoji(planetName);
+            String planetRepresentation = Helper.getPlanetRepresentationPlusEmoji(planetName, Lang.of(game));
 
             String reportMessage;
             if (player.hasAbility("distant_suns")) {
@@ -870,7 +870,7 @@ public class ExploreService {
         message = new StringBuilder(text(Msg.of("explore.discarded"), player, game));
         String planetName = Mapper.getPlanet(planetID) == null
                 ? "`error?`"
-                : Mapper.getPlanet(planetID).getName();
+                : Mapper.getPlanet(planetID).localizedName(Lang.of(game));
         Button decline = Buttons.red("decline_explore", Msg.of("explore.decline.button"), lang(player));
         boolean linkGet = RandomHelper.isOneInX(100);
         boolean supermassive = exploreModel.getAlias().contains("supermassive");
@@ -1138,7 +1138,9 @@ public class ExploreService {
                                         .with("faction", raw(player.getFactionEmoji()))
                                         .with("color", raw(ColorEmojis.getColorEmojiWithName(player.getColor())))
                                         .with("infantry", raw(UnitEmojis.infantry))
-                                        .with("planet", raw(Helper.getPlanetRepresentationPlusEmoji(planetID))),
+                                        .with(
+                                                "planet",
+                                                raw(Helper.getPlanetRepresentationPlusEmoji(planetID, Lang.of(game)))),
                                 player,
                                 game));
                         if (tile.isFracture()) {
@@ -2418,7 +2420,7 @@ public class ExploreService {
     private static String preFabReadied(String planetName, Player player, Game game) {
         return text(
                 Msg.of("explore.preFab.readied")
-                        .with("planet", raw(Mapper.getPlanet(planetName).getName())),
+                        .with("planet", raw(Mapper.getPlanet(planetName).localizedName(Lang.of(game)))),
                 player,
                 game);
     }

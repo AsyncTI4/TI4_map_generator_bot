@@ -24,6 +24,8 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -231,17 +233,19 @@ public class BlindSelectionService {
     }
 
     /** Readable text for a parsed target, including the {@code <position>_<holder>} composite form. */
-    private static String describeTarget(String target) {
+    private static String describeTarget(Game game, String target) {
         String holder = StringUtils.substringAfter(target, "_");
         if (!holder.isEmpty()) {
             String position = StringUtils.substringBefore(target, "_");
-            return Constants.SPACE.equals(holder) ? "Space in " + position : planetName(holder) + " (" + position + ")";
+            return Constants.SPACE.equals(holder)
+                    ? "Space in " + position
+                    : planetName(game, holder) + " (" + position + ")";
         }
-        return Mapper.isValidPlanet(target) ? planetName(target) : target;
+        return Mapper.isValidPlanet(target) ? planetName(game, target) : target;
     }
 
-    private static String planetName(String planetId) {
-        String name = Mapper.getPlanetRepresentations().get(planetId);
+    private static String planetName(Game game, String planetId) {
+        String name = Helper.getPlanetName(planetId, Lang.of(game));
         return name == null ? planetId : name;
     }
 
@@ -273,7 +277,7 @@ public class BlindSelectionService {
             return;
         }
 
-        String buttonLabel = describeTarget(target);
+        String buttonLabel = describeTarget(game, target);
         List<Button> chooseTargetButtons = new ArrayList<>();
         chooseTargetButtons.add(
                 Buttons.blue("blindValidation_" + encodedButtonPrefix + "_" + type + "_" + target, buttonLabel));

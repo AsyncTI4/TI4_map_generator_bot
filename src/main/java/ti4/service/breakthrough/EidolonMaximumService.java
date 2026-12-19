@@ -20,6 +20,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.regex.RegexService;
@@ -77,7 +78,8 @@ public class EidolonMaximumService {
         for (UnitHolder uh : unitHolders) {
             String id = "activateEidolonMaximum_" + tile.getPosition() + "_" + uh.getName();
             String label = "Create In Space";
-            if (!"space".equals(uh.getName())) label = "Create On " + Helper.getPlanetName(uh.getName());
+            if (!"space".equals(uh.getName()))
+                label = "Create On " + Helper.getPlanetName(uh.getName(), Lang.of(player));
             buttons.add(Buttons.green(id, label));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);

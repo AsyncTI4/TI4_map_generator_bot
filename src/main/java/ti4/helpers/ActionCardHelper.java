@@ -3192,7 +3192,9 @@ public class ActionCardHelper {
                     AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + unitHolder.getName());
                     PlanetModel planetModel = Mapper.getPlanet(unitHolder.getName());
                     if (planetModel != null) {
-                        planetList.append("\n> ").append(Helper.getPlanetRepresentationPlusEmoji(unitHolder.getName()));
+                        planetList
+                                .append("\n> ")
+                                .append(Helper.getPlanetRepresentationPlusEmoji(unitHolder.getName(), Lang.of(game)));
                         count++;
                     }
                 }

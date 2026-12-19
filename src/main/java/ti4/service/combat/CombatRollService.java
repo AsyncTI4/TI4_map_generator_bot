@@ -3592,6 +3592,13 @@ public class CombatRollService {
         return output;
     }
 
+    static String planetSpaceCannonName(String planetId, Player player) {
+        SupportedLanguage language = Lang.of(player);
+        return Msg.of("combat.unit.planetSpaceCannon")
+                .with("planet", Arg.raw(Helper.getPlanetRepresentationPlusEmoji(planetId, language)))
+                .build(language);
+    }
+
     private static Map<UnitModel, Integer> getUnitsInSpaceCannonDefence(
             Planet planet, Player player, GenericInteractionCreateEvent event) {
         Game game = player.getGame();
@@ -3644,7 +3651,7 @@ public class CombatRollService {
             UnitModel planetFakeUnit = new UnitModel();
             planetFakeUnit.setSpaceCannonHitsOn(planet.getSpaceCannonHitsOn());
             planetFakeUnit.setSpaceCannonDieCount(planet.getSpaceCannonDieCount());
-            planetFakeUnit.setName(Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+            planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
             planetFakeUnit.setAsyncId(planet.getName() + "pds");
             planetFakeUnit.setId(planet.getName() + "pds");
             planetFakeUnit.setBaseType("pds");
@@ -3774,8 +3781,7 @@ public class CombatRollService {
                     UnitModel planetFakeUnit = new UnitModel();
                     planetFakeUnit.setSpaceCannonHitsOn(planet.getSpaceCannonHitsOn());
                     planetFakeUnit.setSpaceCannonDieCount(planet.getSpaceCannonDieCount());
-                    planetFakeUnit.setName(
-                            Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+                    planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
                     planetFakeUnit.setAsyncId(planet.getName() + "pds");
                     planetFakeUnit.setId(planet.getName() + "pds");
                     planetFakeUnit.setBaseType("pds");
@@ -3798,8 +3804,7 @@ public class CombatRollService {
                         UnitModel planetFakeUnit = new UnitModel();
                         planetFakeUnit.setSpaceCannonHitsOn(5);
                         planetFakeUnit.setSpaceCannonDieCount(1);
-                        planetFakeUnit.setName(
-                                Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+                        planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
                         planetFakeUnit.setAsyncId(planet.getName() + "pds");
                         planetFakeUnit.setId(planet.getName() + "pds");
                         planetFakeUnit.setBaseType("pds");
@@ -3810,8 +3815,7 @@ public class CombatRollService {
                         UnitModel planetFakeUnit = new UnitModel();
                         planetFakeUnit.setSpaceCannonHitsOn(5);
                         planetFakeUnit.setSpaceCannonDieCount(2);
-                        planetFakeUnit.setName(
-                                Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+                        planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
                         planetFakeUnit.setAsyncId(planet.getName() + "pds");
                         planetFakeUnit.setId(planet.getName() + "pds");
                         planetFakeUnit.setBaseType("pds");

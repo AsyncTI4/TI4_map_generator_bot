@@ -2100,7 +2100,7 @@ public final class AgendaHelper {
             String planetNameProper = planet;
             PlanetModel planetModel = Mapper.getPlanet(planet);
             if (planetModel.getName() != null) {
-                planetNameProper = planetModel.getName();
+                planetNameProper = planetModel.localizedName(lang);
             } else {
                 BotLogger.warning(
                         new LogOrigin(event),
@@ -2477,7 +2477,7 @@ public final class AgendaHelper {
         if (StringUtils.containsIgnoreCase(agendaDetails, "Planet")) {
             PlanetModel planetModel = Mapper.getPlanet(outcome);
             if (planetModel != null && StringUtils.isNotBlank(planetModel.getName())) {
-                return planetModel.getName();
+                return planetModel.localizedName(Lang.of(game));
             }
         }
         return capitalize ? StringUtils.capitalize(outcome) : outcome;

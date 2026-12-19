@@ -4164,7 +4164,7 @@ public class ButtonHelper {
             UnitHolder unitHolder = entry.getValue();
 
             if (unitHolder instanceof Planet planet) {
-                sb.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(representation, game));
+                sb.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(name, game));
                 if (!justUnits) {
                     appendSentence(
                             sb,
@@ -5536,7 +5536,7 @@ public class ButtonHelper {
                 "uikos",
                 "industrex");
         for (String planet : implementedLegendaryPlanets) {
-            String prettyPlanet = Mapper.getPlanet(planet).getName();
+            String prettyPlanet = Mapper.getPlanet(planet).localizedName(Lang.of(game));
             if (player.getPlanets().contains(planet)
                     && !player.getExhaustedPlanetsAbilities().contains(planet)) {
                 passButtons.add(Buttons.green(
@@ -5715,7 +5715,7 @@ public class ButtonHelper {
         SupportedLanguage lang = Lang.forCorrectChannel(player);
         for (String planet : implementedLegendaryPlanets) {
             Msg label = Msg.of("turn.endOfTurn.planetAbility.button")
-                    .with("planet", Arg.raw(Mapper.getPlanet(planet).getName()));
+                    .with("planet", Arg.raw(Mapper.getPlanet(planet).localizedName(Lang.of(game))));
 
             if (player.hasPlanet(planet)
                     && !player.getExhaustedPlanetsAbilities().contains(planet)) {

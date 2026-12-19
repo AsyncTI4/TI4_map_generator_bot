@@ -57,7 +57,7 @@ public class StellarConverterService {
                                 RelicExploreTexts.withPlayer(
                                         Msg.of("explore.relic.stellarConverter.regret"), p2, PlayerForm.UNFOGGED),
                                 "planet",
-                                Mapper.getPlanet(planetName).getName()));
+                                Mapper.getPlanet(planetName).localizedName(Lang.of(game))));
                 DestroyUnitService.destroyAllUnits(event, tile, game, unitHolder, false);
             }
         }
@@ -73,7 +73,7 @@ public class StellarConverterService {
                 RelicExploreTexts.withRaw(
                                 Msg.of("explore.relic.stellarConverter.converted"),
                                 "planet",
-                                Mapper.getPlanet(planetName).getName())
+                                Mapper.getPlanet(planetName).localizedName(Lang.of(game)))
                         .build(Lang.of(event, game)));
 
         message2.append(" by ");

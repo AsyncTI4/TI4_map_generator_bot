@@ -3625,7 +3625,7 @@ public final class ButtonHelperFactionSpecific {
                     numInf = planetUnit2.getUnitCount(UnitType.Infantry, colorID);
                 }
                 String planetId2 = planetReal2.getName();
-                String planetName2 = Helper.getPlanetName(planetId2);
+                String planetName2 = Helper.getPlanetName(planetId2, Lang.of(game));
                 if (numInf > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                     String id = "ralnelMechPull_infantry_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("common.faction.ralNelMech.unit.button")
@@ -5502,7 +5502,8 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getFactionEmoji() + " replaced " + UnitEmojis.spacedock + " on "
-                        + Helper.getPlanetRepresentationPlusEmoji(planet) + " with a " + UnitEmojis.warsun + ".");
+                        + Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game)) + " with a "
+                        + UnitEmojis.warsun + ".");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("common.buttonHelperFactionSpecific.choosePlanetsWishExhaustPay")

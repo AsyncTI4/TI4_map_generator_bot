@@ -53,6 +53,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -243,7 +244,7 @@ public class ComponentActionHelper {
         }
         List<String> implementedLegendaryPlanets = new ArrayList<>(List.of("avernus", "fabricatestation", "lethara"));
         for (String planet : implementedLegendaryPlanets) {
-            String prettyPlanet = Mapper.getPlanet(planet).getName();
+            String prettyPlanet = Mapper.getPlanet(planet).localizedName(Lang.of(game));
             if (p1.getPlanets().contains(planet)
                     && !p1.getExhaustedPlanetsAbilities().contains(planet)
                     && (!"fabricatestation".equals(planet) || p1.hasTech("tharcanumpmy"))) {
@@ -1489,6 +1490,7 @@ public class ComponentActionHelper {
         Player p2 = target.owner();
         String planet = target.planetId();
         String planetRep = Helper.getPlanetRepresentation(planet, game);
+        String englishPlanetRep = Helper.getPlanetRepresentation(planet, game, SupportedLanguage.EN);
         ButtonHelper.deleteMessage(event);
 
         if (p2.hasAbility("data_recovery")) {
@@ -1500,8 +1502,8 @@ public class ComponentActionHelper {
                     event,
                     game.getTileFromPlanet(planet),
                     1,
-                    player.getRepresentationUnfogged() + " is about to unleash the power of the atom upon " + planetRep
-                            + " in " + game.getName() + ".");
+                    player.getRepresentationUnfogged() + " is about to unleash the power of the atom upon "
+                            + englishPlanetRep + " in " + game.getName() + ".");
         }
         DestroyUnitService.destroyAllUnits(
                 event, game.getTileFromPlanet(planet), game, game.getUnitHolderFromPlanet(planet), false);
@@ -1528,7 +1530,7 @@ public class ComponentActionHelper {
                             .build(game));
             if (game.isStellarAtomicsMode()) {
                 DisasterWatchHelper.postTileInDisasterWatch(
-                        game, event, game.getTileFromPlanet(planet), 0, planetRep + ", post war crimes.");
+                        game, event, game.getTileFromPlanet(planet), 0, englishPlanetRep + ", post war crimes.");
             }
         }
     }

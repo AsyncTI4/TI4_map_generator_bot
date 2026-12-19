@@ -351,13 +351,14 @@ public class AddPlanetService {
                                 (game.isFowMode() ? player.getRepresentationUnfogged() : player.getRepresentation())
                                         + " you can place a " + player_.fogSafeEmoji()
                                         + " infantry into coexistence on "
-                                        + Mapper.getPlanet(planet).getName() + " due to the Taranis Crest relic.",
+                                        + Mapper.getPlanet(planet).localizedName(Lang.of(game))
+                                        + " due to the Taranis Crest relic.",
                                 buttons);
                     }
                     if (Mapper.getPlanet(planet) != null) {
                         String msg = Msg.of("common.addPlanet.lostControl")
                                 .with("player", player_.getRepresentation())
-                                .with("planet", Mapper.getPlanet(planet).getName())
+                                .with("planet", Mapper.getPlanet(planet).localizedName(Lang.of(game)))
                                 .with("neutral", player_.isNeutral() ? "yes" : "no")
                                 .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -368,7 +369,7 @@ public class AddPlanetService {
                                             .with("player", player_.getRepresentationUnfogged())
                                             .with(
                                                     "planet",
-                                                    Mapper.getPlanet(planet).getName())
+                                                    Mapper.getPlanet(planet).localizedName(Lang.of(game)))
                                             .build(game));
                         }
                         if (player_.isRealPlayer()
@@ -636,7 +637,8 @@ public class AddPlanetService {
                     AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + planet);
                     message = player.getFactionEmoji() + ColorEmojis.getColorEmojiWithName(player.getColor())
                             + UnitEmojis.infantry
-                            + " automatically added to " + Helper.getPlanetRepresentationPlusEmoji(planet)
+                            + " automatically added to "
+                            + Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game))
                             + " due to Absol's Daxcive, however this placement is __optional__.";
                 } else {
                     message = "Planet has the _Demilitarized Zone_ attached, so no infantry could be placed.";
@@ -654,7 +656,7 @@ public class AddPlanetService {
             // otherwise, place 1 infantry on that planet.
             List<Button> liberateButtons = new ArrayList<>();
             String planetStr = unitHolder.getName();
-            String planetName = Mapper.getPlanet(planetStr).getName();
+            String planetName = Mapper.getPlanet(planetStr).localizedName(Lang.of(game));
             liberateButtons.add(Buttons.green(
                     player.factionButtonChecker() + "liberate_" + planetStr,
                     "Liberate " + planetName,

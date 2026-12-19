@@ -115,6 +115,7 @@ import ti4.model.ColorModel;
 import ti4.model.LeaderModel;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
+import ti4.model.PlanetModel;
 import ti4.model.PublicObjectiveModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
@@ -733,12 +734,25 @@ public final class Helper {
     }
 
     public static String getPlanetRepresentationPlusEmoji(String planet) {
-        String planetProper = Mapper.getPlanetRepresentations().get(planet);
+        return getPlanetRepresentationPlusEmoji(planet, SupportedLanguage.EN);
+    }
+
+    public static String getPlanetRepresentationPlusEmoji(String planet, SupportedLanguage language) {
+        String planetProper = planetNameById(planet, language);
         return PlanetEmojis.getPlanetEmoji(planet) + " " + (Objects.isNull(planetProper) ? planet : planetProper);
     }
 
     public static String getPlanetName(String planetID) {
-        return Mapper.getPlanetRepresentations().get(AliasHandler.resolvePlanet(planetID));
+        return getPlanetName(planetID, SupportedLanguage.EN);
+    }
+
+    public static String getPlanetName(String planetID, SupportedLanguage language) {
+        return planetNameById(AliasHandler.resolvePlanet(planetID), language);
+    }
+
+    private static String planetNameById(String planetID, SupportedLanguage language) {
+        PlanetModel planet = Mapper.getPlanet(planetID);
+        return planet == null ? null : planet.localizedNameNullSafe(language);
     }
 
     public static String getUnitHolderRepresentation(Tile tile, String planetOrSpace, Game game, Player player) {
@@ -750,6 +764,10 @@ public final class Helper {
     }
 
     public static String getPlanetRepresentationNoResInf(String planetID, Game game) {
+        return getPlanetRepresentationNoResInf(planetID, game, Lang.of(game));
+    }
+
+    public static String getPlanetRepresentationNoResInf(String planetID, Game game, SupportedLanguage language) {
         planetID = planetID.toLowerCase().replace(" ", "");
         planetID = planetID.replace("'", "");
         planetID = planetID.replace("-", "");
@@ -758,11 +776,15 @@ public final class Helper {
             return "Unable to find planet unitholder for " + planetID;
         }
         boolean containsDMZ = unitHolder.getTokenList().stream().anyMatch(token -> token.contains("dmz"));
-        String rep = Mapper.getPlanetRepresentations().get(AliasHandler.resolvePlanet(planetID));
+        String rep = getPlanetName(planetID, language);
         return rep + (containsDMZ ? " [DMZ]" : "");
     }
 
     public static String getPlanetRepresentation(String planetID, Game game) {
+        return getPlanetRepresentation(planetID, game, Lang.of(game));
+    }
+
+    public static String getPlanetRepresentation(String planetID, Game game, SupportedLanguage language) {
         planetID = planetID.toLowerCase().replace(" ", "");
         planetID = planetID.replace("'", "");
         planetID = planetID.replace("-", "");
@@ -773,17 +795,17 @@ public final class Helper {
         }
         boolean containsDMZ = unitHolder.getTokenList().stream().anyMatch(token -> token.contains("dmz"));
         if (containsDMZ) {
-            return Mapper.getPlanetRepresentations().get(AliasHandler.resolvePlanet(planetID)) + " ("
-                    + unitHolder.getResources() + "/" + unitHolder.getInfluence() + ") [DMZ]";
+            return getPlanetName(planetID, language) + " (" + unitHolder.getResources() + "/"
+                    + unitHolder.getInfluence() + ") [DMZ]";
         }
-        return Mapper.getPlanetRepresentations().get(AliasHandler.resolvePlanet(planetID)) + " ("
-                + unitHolder.getResources() + "/" + unitHolder.getInfluence() + ")";
+        return getPlanetName(planetID, language) + " (" + unitHolder.getResources() + "/" + unitHolder.getInfluence()
+                + ")";
     }
 
     public static String getPlanetRepresentationPlusEmojiPlusResourceInfluence(String planetID, Game game) {
         Planet unitHolder = game.getPlanetsInfo().get(AliasHandler.resolvePlanet(planetID));
         if (unitHolder == null) {
-            return getPlanetRepresentationPlusEmoji(planetID);
+            return getPlanetRepresentationPlusEmoji(planetID, Lang.of(game));
         } else {
             StringBuilder techType = new StringBuilder();
             String techEmoji = "";
@@ -826,7 +848,7 @@ public final class Helper {
                     case "bioticpropulsion", "propulsionbiotic" -> techEmoji = TechEmojis.BioticPropulsion.toString();
                 }
             }
-            return getPlanetRepresentationPlusEmoji(planetID) + " "
+            return getPlanetRepresentationPlusEmoji(planetID, Lang.of(game)) + " "
                     + MiscEmojis.getResourceEmoji(unitHolder.getResources())
                     + MiscEmojis.getInfluenceEmoji(unitHolder.getInfluence()) + techEmoji;
         }
@@ -835,9 +857,9 @@ public final class Helper {
     private static String getPlanetRepresentationPlusEmojiPlusInfluence(String planetID, Game game) {
         Planet unitHolder = game.getPlanetsInfo().get(AliasHandler.resolvePlanet(planetID));
         if (unitHolder == null) {
-            return getPlanetRepresentationPlusEmoji(planetID);
+            return getPlanetRepresentationPlusEmoji(planetID, Lang.of(game));
         } else {
-            return getPlanetRepresentationPlusEmoji(planetID) + " "
+            return getPlanetRepresentationPlusEmoji(planetID, Lang.of(game)) + " "
                     + MiscEmojis.getInfluenceEmoji(unitHolder.getInfluence());
         }
     }
@@ -845,7 +867,7 @@ public final class Helper {
     private static String getPlanetRepresentationPlusEmojiPlusResources(String planetID, Game game) {
         Planet unitHolder = game.getPlanetsInfo().get(AliasHandler.resolvePlanet(planetID));
         if (unitHolder == null) {
-            return getPlanetRepresentationPlusEmoji(planetID);
+            return getPlanetRepresentationPlusEmoji(planetID, Lang.of(game));
         } else {
             StringBuilder techType = new StringBuilder();
             String techEmoji = "";
@@ -886,7 +908,7 @@ public final class Helper {
                     case "bioticpropulsion", "propulsionbiotic" -> techEmoji = TechEmojis.BioticPropulsion.toString();
                 }
             }
-            return getPlanetRepresentationPlusEmoji(planetID) + " "
+            return getPlanetRepresentationPlusEmoji(planetID, Lang.of(game)) + " "
                     + MiscEmojis.getResourceEmoji(unitHolder.getResources()) + techEmoji;
         }
     }
@@ -3533,6 +3555,11 @@ public final class Helper {
                 "startYinSpinner", Msg.of("tactical.production.yinSpinner.button"), lang, FactionEmojis.Yin);
     }
 
+    public static boolean isNamedMecatol(String planetID) {
+        String englishName = getPlanetName(planetID);
+        return englishName != null && englishName.contains("Mecatol");
+    }
+
     public static List<Button> getPlanetSystemDiploButtons(Player player, Game game, boolean ac, Player mahact) {
         List<Button> planetButtons = new ArrayList<>();
         List<String> tilePos = new ArrayList<>();
@@ -3544,7 +3571,7 @@ public final class Helper {
                     continue;
                 }
                 Tile tile = game.getTileFromPlanet(planet);
-                if (!getPlanetRepresentation(planet, game).toLowerCase().contains("mecatol") || ac) {
+                if (!isNamedMecatol(planet) || ac) {
                     if (tile != null && !tilePos.contains(tile.getPosition())) {
                         tilePos.add(tile.getPosition());
                         Button button = Buttons.gray(

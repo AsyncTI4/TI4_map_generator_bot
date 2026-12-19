@@ -32,7 +32,6 @@ import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
-import ti4.model.Mapper;
 
 /**
  * The single entry point for "let a player pick a planet belonging to someone else".
@@ -418,7 +417,7 @@ public class PlanetTargetService {
             if (liveEverywhere || (tile != null && visibleNow.contains(tile.getPosition()))) {
                 return Helper.getPlanetRepresentation(planetId, game);
             }
-            String staticName = Mapper.getPlanetRepresentations().get(planetId);
+            String staticName = Helper.getPlanetName(planetId, Lang.of(game));
             return staticName == null ? planetId : staticName;
         };
     }

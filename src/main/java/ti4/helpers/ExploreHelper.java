@@ -53,7 +53,7 @@ public final class ExploreHelper {
         }
         String planetName = Mapper.getPlanet(planetID) == null
                 ? "`error?`"
-                : Mapper.getPlanet(planetID).getName();
+                : Mapper.getPlanet(planetID).localizedName(lang);
         String unitList = planet.getPlayersUnitListEmojisOnHolder(player);
         Msg units = unitList.isEmpty()
                 ? Msg.of("explore.units.none")

@@ -81,7 +81,7 @@ public class DeorbitBarrageService {
                     .map(pl -> Buttons.gray(
                             prefixID + pl.getName(),
                             Msg.of("common.deorbitBarrage.target.button")
-                                    .with("planet", Helper.getPlanetName(pl.getName())),
+                                    .with("planet", Helper.getPlanetName(pl.getName(), Lang.of(game))),
                             Lang.of(game)))
                     .toList();
 

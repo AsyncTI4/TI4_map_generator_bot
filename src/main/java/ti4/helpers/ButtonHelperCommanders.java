@@ -1174,7 +1174,7 @@ public class ButtonHelperCommanders {
 
             Planet planetReal = planetUnit;
             String planetId = planetReal.getName();
-            String planetName = Helper.getPlanetName(planetId);
+            String planetName = Helper.getPlanetName(planetId, Lang.of(game));
 
             for (String pos2 :
                     Adjacency.of(game, player).forMovement().withSelf().into(tile.getPosition())) {
@@ -1197,7 +1197,7 @@ public class ButtonHelperCommanders {
                         numInf = planetUnit2.getUnitCount(UnitType.Infantry, colorID);
                     }
                     String planetId2 = planetReal2.getName();
-                    String planetName2 = Helper.getPlanetName(planetId2);
+                    String planetName2 = Helper.getPlanetName(planetId2, Lang.of(game));
                     if (sardakkCommanderUsedThisActivation(game, player, planetId2)) continue;
                     if (numInf > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                         String id = "sardakkcommander_infantry_" + planetId + "_" + planetId2;

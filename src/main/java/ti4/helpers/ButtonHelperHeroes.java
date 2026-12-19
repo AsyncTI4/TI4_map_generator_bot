@@ -1243,7 +1243,7 @@ public class ButtonHelperHeroes {
                         if (ButtonHelper.checkForTechSkips(game, planet)) {
                             techPlanets.add(Buttons.gray(
                                     "nekroHeroStep2_" + planet,
-                                    Mapper.getPlanet(planet).getName()));
+                                    Mapper.getPlanet(planet).localizedName(Lang.of(game))));
                         }
                     }
                 }
