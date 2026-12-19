@@ -3120,12 +3120,12 @@ public final class Helper {
                     String deepRemaining = " (" + ButtonHelperFactionSpecific.remainingUnitsOfType(game, deepKey) + ")";
                     Button deepButton = Buttons.green(
                             checker + placePrefix + "_thedeep_" + tp,
-                            "Produce " + deep.getName() + deepRemaining,
+                            "Produce " + deep.localizedName(Lang.of(game)) + deepRemaining,
                             UnitEmojis.flagship);
                     if (!ButtonHelperFactionSpecific.vortexButtonAvailable(game, deepKey)) {
                         deepButton = Buttons.gray(
                                 checker + placePrefix + "_thedeep_" + tp,
-                                "Produce " + deep.getName() + deepRemaining,
+                                "Produce " + deep.localizedName(Lang.of(game)) + deepRemaining,
                                 UnitEmojis.flagship);
                     }
                     unitButtons.add(deepButton);

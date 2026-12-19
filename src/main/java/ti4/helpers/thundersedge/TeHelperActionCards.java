@@ -554,8 +554,10 @@ public class TeHelperActionCards {
                     CardEmojis.getACEmoji(game)));
         }
         if (isReadiedForStrategize(game, player, 4)) {
-            buttons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK);
-            buttons.add(Buttons.CONSTRUCTION_PLACE_1_PDS);
+            buttons.add(Buttons.green(
+                    "construction_spacedock", Msg.of("scs.controls.dock.button"), Lang.of(game), UnitEmojis.spacedock));
+            buttons.add(Buttons.green(
+                    "construction_pds", Msg.of("scs.controls.pds.button"), Lang.of(game), UnitEmojis.pds));
         }
         if (isReadiedForStrategize(game, player, 5)) {
             buttons.add(Buttons.green(

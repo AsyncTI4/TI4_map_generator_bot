@@ -8,6 +8,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
 
@@ -16,12 +19,13 @@ class MalliceButtonHandler {
 
     @ButtonHandler("mallice_convert_comm")
     public static void malliceConvertComm(ButtonInteractionEvent event, Player player, Game game) {
-        String playerRep = player.getFactionEmoji();
         int commod = player.getCommodities();
-        String message = playerRep + " converted their " + commod
-                + " commodit" + (commod == 1 ? "y" : "ies") + " to "
-                + (commod == 1 ? "a trade good" : commod + " trade goods") + " (trade goods: "
-                + player.getTg() + "->" + (player.getTg() + commod) + ").";
+        String message = Msg.of("common.mallice.converted")
+                .with("player", Arg.raw(player.getFactionEmoji()))
+                .with("count", commod)
+                .with("before", player.getTg())
+                .with("after", player.getTg() + commod)
+                .build(game);
         player.setTg(player.getTg() + commod);
         player.setCommodities(0);
         if (!game.isFowMode() && event.getMessageChannel() != game.getMainGameChannel()) {
@@ -33,8 +37,11 @@ class MalliceButtonHandler {
 
     @ButtonHandler("mallice_2_tg")
     public static void mallice2tg(ButtonInteractionEvent event, Player player, Game game) {
-        String playerRep = player.getFactionEmoji();
-        String message = playerRep + " exhausted Mallice ability and gained trade goods " + player.gainTG(2) + ".";
+        String message = Msg.of("common.mallice.exhausted")
+                .with("player", Arg.raw(player.getFactionEmoji()))
+                .with("planet", Arg.model(ModelType.PLANET, "mallice"))
+                .with("gain", Arg.raw(player.gainTG(2)))
+                .build(game);
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 2);
         CommanderUnlockCheckService.checkPlayer(player, "hacan");

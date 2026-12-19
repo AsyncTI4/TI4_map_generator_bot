@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -37,7 +38,7 @@ class ExploreShuffleIntoDeckFromHand extends GameStateSubcommand {
             if (explore != null) {
                 activePlayer.removeFragment(id);
                 sb.append("Fragment discarded: ")
-                        .append(explore.textRepresentation())
+                        .append(explore.textRepresentation(Lang.of(game)))
                         .append(System.lineSeparator());
                 game.addExplore(id);
             } else {

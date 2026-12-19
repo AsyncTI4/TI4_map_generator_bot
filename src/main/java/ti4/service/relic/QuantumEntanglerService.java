@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -165,8 +166,9 @@ public class QuantumEntanglerService {
         for (int i = 0; i < relics.size(); i++) {
             var relic = Mapper.getRelic(normalizeRelicID(relics.get(i)));
             if (relic != null) {
-                buttons.add(
-                        Buttons.green(player.factionButtonChecker() + buttonPrefix + i, "Choose " + relic.getName()));
+                buttons.add(Buttons.green(
+                        player.factionButtonChecker() + buttonPrefix + i,
+                        "Choose " + relic.localizedName(Lang.of(player))));
             }
         }
         return buttons;

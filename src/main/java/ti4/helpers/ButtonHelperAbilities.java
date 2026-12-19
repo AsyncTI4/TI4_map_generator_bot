@@ -109,7 +109,7 @@ public final class ButtonHelperAbilities {
         List<Button> buttons = new ArrayList<>();
         for (String so : player.getSecretsUnscored().keySet()) {
             buttons.add(Buttons.green(
-                    "changePoToSo_" + so, Mapper.getSecretObjective(so).getName()));
+                    "changePoToSo_" + so, Mapper.getSecretObjective(so).localizedName(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
@@ -137,7 +137,7 @@ public final class ButtonHelperAbilities {
         List<Button> buttons = new ArrayList<>();
         for (String so : game.getSoToPoList()) {
             buttons.add(Buttons.green(
-                    "removePoToSo_" + so, Mapper.getSecretObjective(so).getName()));
+                    "removePoToSo_" + so, Mapper.getSecretObjective(so).localizedName(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
@@ -1810,8 +1810,8 @@ public final class ButtonHelperAbilities {
                 if (!ButtonHelperFactionSpecific.somebodyHasThisRelic(game, orderName)) {
                     buttons.add(Buttons.gray(
                             "buyAxisOrder_" + orderName + "_" + orderCost,
-                            "Buy an " + Mapper.getRelic(orderName).getName() + " for " + orderCost + " commodit"
-                                    + (orderCost == 1 ? "y" : "ies")));
+                            "Buy an " + Mapper.getRelic(orderName).localizedName(Lang.of(game)) + " for " + orderCost
+                                    + " commodit" + (orderCost == 1 ? "y" : "ies")));
                 }
             }
         }
@@ -1844,7 +1844,8 @@ public final class ButtonHelperAbilities {
                 }
                 buttons.add(Buttons.gray(
                         "returnAxisOrder_" + orderName + "_" + p3.getFaction(),
-                        "Return " + Mapper.getRelic(orderName).getName() + " held by " + p3.getColor()));
+                        "Return " + Mapper.getRelic(orderName).localizedName(Lang.of(game)) + " held by "
+                                + p3.getColor()));
             }
         }
         buttons.add(Buttons.deleteButtons(Lang.of(game)));
@@ -1947,7 +1948,7 @@ public final class ButtonHelperAbilities {
         StringBuilder sb = new StringBuilder();
         String cardID = game.drawExplore(type);
         ExploreModel card = Mapper.getExplore(cardID);
-        sb.append(card.textRepresentation()).append(System.lineSeparator());
+        sb.append(card.textRepresentation(Lang.of(game))).append(System.lineSeparator());
         String cardType = card.getResolution();
         if (Constants.FRAGMENT.equalsIgnoreCase(cardType)) {
             sb.append(player.getRepresentationUnfogged()).append(" Gained relic fragment\n");
@@ -2254,7 +2255,7 @@ public final class ButtonHelperAbilities {
             }
             techToGain.add(Buttons.green(
                     "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                    Mapper.getTech(tech).getName()));
+                    Mapper.getTech(tech).localizedName(Lang.of(game))));
         }
         return techToGain;
     }

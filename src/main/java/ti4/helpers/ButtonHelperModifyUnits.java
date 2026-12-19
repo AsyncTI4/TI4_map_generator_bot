@@ -3232,7 +3232,8 @@ public final class ButtonHelperModifyUnits {
         for (UnitKey unit : uh.getUnitsByStateForPlayer(player).keySet()) {
             UnitModel um = player.getUnitFromUnitKey(unit);
             if (um == null || !um.getIsShip()) continue;
-            buttons.add(Buttons.gray("chooseGravleash_" + um.getAsyncId(), um.getName(), unit.unitEmoji()));
+            buttons.add(Buttons.gray(
+                    "chooseGravleash_" + um.getAsyncId(), um.localizedName(Lang.of(game)), unit.unitEmoji()));
         }
         String msg = text(
                 Msg.of("combat.gravleash.chooseShip")

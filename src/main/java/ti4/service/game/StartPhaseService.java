@@ -429,7 +429,7 @@ public class StartPhaseService {
                 for (String techID : list.split("-")) {
                     buttons.add(Buttons.green(
                             "purgeTech_" + techID,
-                            "Purge " + Mapper.getTech(techID).getName()));
+                            "Purge " + Mapper.getTech(techID).localizedName(Lang.of(game))));
                 }
                 String msg = player2.getRepresentationUnfogged()
                         + " due to Saint Binal, the Rhodun hero, you have to purge 2 technologies. Use buttons to purge ";

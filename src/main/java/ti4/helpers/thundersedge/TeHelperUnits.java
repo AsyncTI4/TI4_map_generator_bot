@@ -25,6 +25,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -340,12 +341,13 @@ public final class TeHelperUnits {
             if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel("Decline To Deploy Mech"));
+                buttons.add(Buttons.gray("deleteButtons", Msg.of("common.iconoclast.decline.button"), Lang.of(game)));
 
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
-                String msg = player.getRepresentationUnfogged() + ", you have " + icono.getNameRepresentation()
-                        + ", and somebody just drew a relic.";
-                msg += " You may use the buttons to DEPLOY 1 Iconoclast onto a planet you control:";
+                String msg = Msg.of("common.iconoclast.deploy")
+                        .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                        .with("unit", Arg.raw(icono.getNameRepresentation(null, Lang.of(game))))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
         }

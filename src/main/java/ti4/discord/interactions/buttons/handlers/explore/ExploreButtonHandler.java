@@ -53,26 +53,22 @@ class ExploreButtonHandler {
     public static void resolveLocalFabricators(
             String buttonID, Game game, Player player, ButtonInteractionEvent event) {
         String planetName = buttonID.split("_")[1];
-        String commOrTg;
         String spent;
         if (player.getCommodities() > 0) {
             player.setCommodities(player.getCommodities() - 1);
-            commOrTg = "commodity";
             spent = "commodity";
             if (player.getPromissoryNotesInPlayArea().contains("dark_pact")) {
-                commOrTg += " (though you may wish to manually spend a trade good instead because of _Dark Pact_)";
                 spent = "darkPact";
             }
         } else if (player.getTg() > 0) {
             player.setTg(player.getTg() - 1);
-            commOrTg = "trade good";
             spent = "tradeGood";
         } else {
             ReactionService.addReaction(
                     event,
                     game,
                     player,
-                    "Didn't have any commodities or trade goods to spend, so no mech has been placed.");
+                    Msg.of("explore.localFab.nothingToSpend").build(game));
             return;
         }
         Tile tile = TileHelper.getTile(event, planetName, game);
@@ -80,7 +76,13 @@ class ExploreButtonHandler {
         planetName = Mapper.getPlanet(planetName) == null
                 ? "`error?`"
                 : Mapper.getPlanet(planetName).getName();
-        ReactionService.addReaction(event, game, player, "Spent a " + commOrTg + " for a mech on " + planetName + ".");
+        ReactionService.addReaction(
+                event,
+                game,
+                player,
+                withRaw(Msg.of("explore.localFab.spent.reaction"), "planet", planetName)
+                        .with("spent", spent)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToCorrectChannel(

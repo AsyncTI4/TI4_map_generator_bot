@@ -34,6 +34,8 @@ class DiscordLimitsI18nTest {
     // samples instead; a longer planet name is still cut by Buttons.of at runtime, as it always was.
     private static final Map<String, Integer> SHORT_SAMPLE_KEYS = Map.ofEntries(
             Map.entry("common.agent.use.button", 22),
+            Map.entry("common.deepgloom.revoke.button", 22),
+            Map.entry("common.deepgloom.allow.button", 22),
             Map.entry("tactical.landing.land.button", 12),
             Map.entry("tactical.landing.unland.button", 12),
             Map.entry("tactical.remove.fromSpace.button", 12),

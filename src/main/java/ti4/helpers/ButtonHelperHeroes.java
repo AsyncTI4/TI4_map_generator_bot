@@ -452,7 +452,7 @@ public class ButtonHelperHeroes {
         String message = player.getRepresentation() + ", please choose _Axis Order_ you wish to send.";
         for (String shipOrder : ButtonHelper.getPlayersShipOrders(player)) {
             Button transact = Buttons.green(
-                    "axisHeroStep2_" + shipOrder, Mapper.getRelic(shipOrder).getName());
+                    "axisHeroStep2_" + shipOrder, Mapper.getRelic(shipOrder).localizedName(Lang.of(player)));
             buttons.add(transact);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -577,7 +577,7 @@ public class ButtonHelperHeroes {
         for (String fanctionNRelic : revealedRelics) {
             String relic = fanctionNRelic.split(";")[1];
             relicButtons.add(Buttons.green(
-                    "relicSwapStep1_" + fanctionNRelic, Mapper.getRelic(relic).getName()));
+                    "relicSwapStep1_" + fanctionNRelic, Mapper.getRelic(relic).localizedName(Lang.of(game))));
         }
         String revealMsg2 = player.getRepresentation()
                 + " use buttons to swap any revealed relic or relic in play area with another relic. No Automated effects of a relic gain or loss will be applied. All relics may only move places once.\n";
@@ -600,7 +600,7 @@ public class ButtonHelperHeroes {
             String relic2 = fanctionNRelic2.split(";")[1];
             relicButtons.add(Buttons.green(
                     "relicSwapStep2;" + fanctionNRelic + ";" + fanctionNRelic2,
-                    Mapper.getRelic(relic2).getName()));
+                    Mapper.getRelic(relic2).localizedName(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), revealMsg, relicButtons);
     }
@@ -747,11 +747,18 @@ public class ButtonHelperHeroes {
         ButtonHelper.deleteMessage(event);
         p2.refreshPlanet(planet);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getRepresentationUnfogged() + ", you readied " + planetRep + ".");
+                player.getCorrectChannel(),
+                Msg.of("common.readiedPlanet.byYou")
+                        .with("player", unfoggedArg(player))
+                        .with("planet", Arg.raw(planetRep))
+                        .build(game));
         if (p2 != player) {
             MessageHelper.sendMessageToChannel(
                     p2.getCorrectChannel(),
-                    p2.getRepresentationUnfogged() + " your planet " + planetRep + " was readied.");
+                    Msg.of("common.readiedPlanet.yours")
+                            .with("player", unfoggedArg(p2))
+                            .with("planet", Arg.raw(planetRep))
+                            .build(game));
             if (player.hasLeader("xxchaagent") || step.viaYssaril()) {
                 UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
                 Tile tile = game.getTileFromPlanet(planet);
@@ -766,8 +773,9 @@ public class ButtonHelperHeroes {
                     buttons.add(Buttons.declineDeleteButtonsGray(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + " you have the opportunity to remove 1 of the infantry on the readied planet if you wish.",
+                            Msg.of("common.readiedPlanet.removeInfantry")
+                                    .with("player", nameArg(player))
+                                    .build(game),
                             buttons);
                 }
             }
@@ -871,7 +879,7 @@ public class ButtonHelperHeroes {
             counter++;
             String cardID = game.drawExplore(type);
             ExploreModel explore = Mapper.getExplore(cardID);
-            sb.append(explore.textRepresentation()).append(System.lineSeparator());
+            sb.append(explore.textRepresentation(Lang.of(game))).append(System.lineSeparator());
             if ("attach".equalsIgnoreCase(explore.getResolution())) {
                 sb.append(player.getRepresentation())
                         .append(" Found attachment ")
@@ -1161,7 +1169,8 @@ public class ButtonHelperHeroes {
                     }
                 }
                 if (!veldyr.getTechs().contains(techM.getAlias()) && !techs.contains(techM.getAlias())) {
-                    techToGain.add(Buttons.green("getTech_" + techM.getAlias() + "__noPay", techM.getName()));
+                    techToGain.add(Buttons.green(
+                            "getTech_" + techM.getAlias() + "__noPay", techM.localizedName(Lang.of(veldyr))));
                     techs.add(techM.getAlias());
                 }
             }
@@ -1569,7 +1578,7 @@ public class ButtonHelperHeroes {
         for (String relic : victim.getRelics()) {
             buttons.add(Buttons.green(
                     "stealRelic_" + victim.getFaction() + "_" + relic,
-                    "Steal " + Mapper.getRelic(relic).getName()));
+                    "Steal " + Mapper.getRelic(relic).localizedName(Lang.of(game))));
         }
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         String msg = player.getRepresentationUnfogged() + ", please choose the relic you wish to steal.";
@@ -1651,13 +1660,15 @@ public class ButtonHelperHeroes {
             for (int x = 0; x < 3; x++) {
                 String obj = game.getTopPublicObjective(1);
                 PublicObjectiveModel po = Mapper.getPublicObjective(obj);
-                buttons.add(Buttons.green("augerHeroSwap.1." + obj, "Put " + po.getName() + " As The Next Objective"));
+                buttons.add(Buttons.green(
+                        "augerHeroSwap.1." + obj, "Put " + po.localizedName(Lang.of(game)) + " As The Next Objective"));
             }
         } else {
             for (int x = 0; x < 3; x++) {
                 String obj = game.getTopPublicObjective(2);
                 PublicObjectiveModel po = Mapper.getPublicObjective(obj);
-                buttons.add(Buttons.green("augerHeroSwap.2." + obj, "Put " + po.getName() + " As The Next Objective"));
+                buttons.add(Buttons.green(
+                        "augerHeroSwap.2." + obj, "Put " + po.localizedName(Lang.of(game)) + " As The Next Objective"));
             }
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("common.faction.keep.button"), Lang.of(game)));
@@ -1813,7 +1824,8 @@ public class ButtonHelperHeroes {
         for (String tech : player.getTechs()) {
             TechnologyModel techM = Mapper.getTech(tech);
             if (!techM.isUnitUpgrade()) {
-                buttons.add(Buttons.gray(factionChecker + "jnHeroSwapOut_" + tech, techM.getName()));
+                buttons.add(
+                        Buttons.gray(factionChecker + "jnHeroSwapOut_" + tech, techM.localizedName(Lang.of(player))));
             }
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.forCorrectChannel(player)));
@@ -2036,7 +2048,7 @@ public class ButtonHelperHeroes {
             if (Mapper.getPublicObjective(obj) != null) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "toldarHero_" + obj,
-                        Mapper.getPublicObjective(obj).getName()));
+                        Mapper.getPublicObjective(obj).localizedName(Lang.of(game))));
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

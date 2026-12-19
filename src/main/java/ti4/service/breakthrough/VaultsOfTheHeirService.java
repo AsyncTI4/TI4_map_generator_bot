@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -32,7 +33,7 @@ public class VaultsOfTheHeirService {
             TechnologyModel model = Mapper.getTech(tech);
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "purgeTechVaults_" + tech,
-                    model.getName(),
+                    model.localizedName(Lang.of(game)),
                     model.getCondensedReqsEmojis(true)));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

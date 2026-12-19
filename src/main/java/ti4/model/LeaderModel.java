@@ -101,8 +101,18 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         return name;
     }
 
+    public String localizedTFName(SupportedLanguage language) {
+        return tfName == null
+                ? localizedName(language)
+                : Mapper.getLocalizedText().field(ModelType.LEADER, id, "tfName", tfName, language);
+    }
+
     public String getTFShortName() {
         return Optional.ofNullable(tfShortName).orElse(getTFNameIfAble());
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "name", name, language);
     }
 
     public String localizedShortName(boolean useTwilightsFallText, SupportedLanguage language) {

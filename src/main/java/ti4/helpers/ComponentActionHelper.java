@@ -233,7 +233,7 @@ public class ComponentActionHelper {
                                 ("scrapyardbt".equals(bt.getAlias())
                                                 ? Msg.of("common.actionMenu.use.button")
                                                 : Msg.of("common.actionMenu.exhaust.button"))
-                                        .with("name", bt.getName()),
+                                        .with("name", bt.localizedName(Lang.of(game))),
                                 Lang.of(game),
                                 btEmoji);
                         compButtons.add(btButton);
@@ -502,7 +502,7 @@ public class ComponentActionHelper {
                                 rButton = Buttons.blue(
                                         factionChecker + prefix + "relic_" + relic,
                                         Msg.of("common.actionMenu.exhaust.button")
-                                                .with("name", relicData.getName()),
+                                                .with("name", relicData.localizedName(Lang.of(game))),
                                         Lang.of(game));
                             } else {
                                 continue;
@@ -513,7 +513,8 @@ public class ComponentActionHelper {
                     } else {
                         rButton = Buttons.red(
                                 factionChecker + prefix + "relic_" + relic,
-                                Msg.of("common.actionMenu.purge.button").with("name", relicData.getName()),
+                                Msg.of("common.actionMenu.purge.button")
+                                        .with("name", relicData.localizedName(Lang.of(game))),
                                 Lang.of(game));
                     }
                 }
@@ -1690,7 +1691,7 @@ public class ComponentActionHelper {
                                 TechnologyModel model = Mapper.getTech(tech);
                                 return Buttons.green(
                                         player.factionButtonChecker() + "getTech_" + tech + "__noPay",
-                                        model.getName(),
+                                        model.localizedName(Lang.of(game)),
                                         model.getCondensedReqsEmojis(true));
                             })
                             .toList());

@@ -85,7 +85,7 @@ public class EmelparService {
             TechnologyModel model = Mapper.getTech(tech);
             buttons.add(Buttons.green(
                     prefix + tech,
-                    readyLabel("tech", model.getName()),
+                    readyLabel("tech", model.localizedName(Lang.of(game))),
                     Lang.of(game),
                     model.getCondensedReqsEmojis(true)));
         }

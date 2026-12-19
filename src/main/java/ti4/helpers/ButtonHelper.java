@@ -563,10 +563,12 @@ public class ButtonHelper {
             if (game.isFowMode()) {
                 transact = Buttons.green(
                         buttonPrefix + pnPayload,
-                        PromissoryNoteHelper.ownerColorPrefix(owner, pnShortHand) + promissoryNote.getName());
+                        PromissoryNoteHelper.ownerColorPrefix(owner, pnShortHand)
+                                + promissoryNote.localizedName(Lang.of(game)));
             } else {
                 idNPC = "naaluHeroSend_" + pnPayload;
-                transact = Buttons.green(buttonPrefix + pnPayload, promissoryNote.getName(), owner.getFactionEmoji());
+                transact = Buttons.green(
+                        buttonPrefix + pnPayload, promissoryNote.localizedName(Lang.of(game)), owner.getFactionEmoji());
             }
             stuffToTransButtons.add(transact);
         }
@@ -2644,7 +2646,7 @@ public class ButtonHelper {
         for (String tech : player.getExhaustedTechs()) {
             buttons.add(Buttons.green(
                     "biostimsReady_tech_" + tech,
-                    readyLabel(Mapper.getTechs().get(tech).getName()),
+                    readyLabel(Mapper.getTechs().get(tech).localizedName(Lang.of(player))),
                     lang));
         }
         return buttons;
@@ -2657,7 +2659,7 @@ public class ButtonHelper {
         for (String tech : player.getExhaustedTechs()) {
             buttons.add(Buttons.green(
                     "biostimsReady_tech_" + tech,
-                    readyLabel(Mapper.getTechs().get(tech).getName()),
+                    readyLabel(Mapper.getTechs().get(tech).localizedName(Lang.of(game))),
                     lang));
         }
         if (!absol) {
@@ -2693,20 +2695,21 @@ public class ButtonHelper {
         for (String relic : player.getExhaustedRelics()) {
             buttons.add(Buttons.green(
                     "belkoseaYellowTechReady_relic_" + relic,
-                    "Ready " + Mapper.getRelic(relic).getName() + " Relic"));
+                    "Ready " + Mapper.getRelic(relic).localizedName(Lang.of(player)) + " Relic"));
         }
         for (Leader leader : player.getLeaders()) {
             if (leader.isExhausted()) {
                 buttons.add(Buttons.green(
                         "belkoseaYellowTechReady_leader_" + leader.getId(),
-                        "Ready " + Mapper.getLeader(leader.getId()).getName() + " Leader"));
+                        "Ready " + Mapper.getLeader(leader.getId()).localizedName(Lang.of(player)) + " Leader"));
             }
         }
         for (String breakthrough : player.getBreakthroughIDs()) {
             if (player.isBreakthroughUnlocked(breakthrough) && player.isBreakthroughExhausted(breakthrough)) {
                 buttons.add(Buttons.green(
                         "belkoseaYellowTechReady_breakthrough_" + breakthrough,
-                        "Ready " + Mapper.getBreakthrough(breakthrough).getName() + " Breakthrough"));
+                        "Ready " + Mapper.getBreakthrough(breakthrough).localizedName(Lang.of(player))
+                                + " Breakthrough"));
             }
         }
         for (UnitModel monument : MonumentsService.getExhaustedMonuments(player.getGame(), player)) {
@@ -4237,7 +4240,7 @@ public class ButtonHelper {
                     sb.append(" `").append(unitEntry.getValue()).append("x` ");
                     if (unitModel != null) {
                         sb.append(unitModel.getUnitEmoji()).append(' ');
-                        sb.append(privateGame ? unitModel.getBaseType() : unitModel.getName());
+                        sb.append(privateGame ? unitModel.getBaseType() : unitModel.localizedName(lang));
                         for (UnitState state : List.of(UnitState.dmg_glv, UnitState.dmg, UnitState.glv)) {
                             int count = unitHolder.getUnitCountForState(unitModel.getUnitType(), player, state);
                             if (count > 0) {
@@ -5776,7 +5779,7 @@ public class ButtonHelper {
                     player.factionButtonChecker() + (use ? "use" : "exhaust") + "Tech_" + tech,
                     Msg.of("turn.endOfTurn.tech.button")
                             .with("verb", Arg.raw(use ? "use" : "exhaust"))
-                            .with("tech", Arg.raw(model.getName())),
+                            .with("tech", Arg.raw(model.localizedName(Lang.of(game)))),
                     lang));
         }
         if (player.hasTechReady("bio_br")) {
@@ -5812,7 +5815,7 @@ public class ButtonHelper {
                         .isEmpty()) {
                     endButtons.add(Buttons.green(
                             player.factionButtonChecker() + "resolveShipOrder_" + shipOrder,
-                            "Use " + Mapper.getRelic(shipOrder).getName()));
+                            "Use " + Mapper.getRelic(shipOrder).localizedName(Lang.of(game))));
                 }
             }
         }
@@ -5884,7 +5887,9 @@ public class ButtonHelper {
         List<Button> buttons = new ArrayList<>();
         for (String newTileID : newTileIDs) {
             TileModel tile = TileHelper.getTileById(newTileID);
-            buttons.add(Buttons.green(player.factionButtonChecker() + "starChartsStep1_" + newTileID, tile.getName()));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "starChartsStep1_" + newTileID,
+                    tile.localizedName(Lang.of(player))));
         }
         sendToCorrectChannel(player, Msg.of("explore.newSystem.chooseSystem").with("player", nameArg(player)), buttons);
     }

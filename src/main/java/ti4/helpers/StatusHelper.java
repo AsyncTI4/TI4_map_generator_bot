@@ -128,7 +128,7 @@ public final class StatusHelper {
                         buttons.add(Buttons.green(
                                 "preScoreObbie_PO_"
                                         + game.getRevealedPublicObjectives().get(obbie),
-                                Mapper.getPublicObjective(obbie).getName()));
+                                Mapper.getPublicObjective(obbie).localizedName(Lang.of(game))));
                     }
                 }
             }
@@ -153,7 +153,7 @@ public final class StatusHelper {
 
                     buttons.add(Buttons.green(
                             "preScoreObbie_SO_" + entry.getValue(),
-                            Mapper.getSecretObjective(soID).getName()));
+                            Mapper.getSecretObjective(soID).localizedName(Lang.of(game))));
                 }
             }
             if (!buttons.isEmpty()) {
@@ -292,7 +292,9 @@ public final class StatusHelper {
                     TechnologyModel techModel = Mapper.getTech(tech);
                     if (techModel != null && !techModel.isUnitUpgrade()) {
                         buttons.add(Buttons.green(
-                                "jnHeroSwapOut_" + tech, techModel.getName(), techModel.getCondensedReqsEmojis(true)));
+                                "jnHeroSwapOut_" + tech,
+                                techModel.localizedName(Lang.of(game)),
+                                techModel.getCondensedReqsEmojis(true)));
                     }
                 }
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -887,7 +889,7 @@ public final class StatusHelper {
                         TechnologyModel model = Mapper.getTech(tech);
                         return Buttons.green(
                                 player.factionButtonChecker() + "entropicScar_" + tech,
-                                model.getName(),
+                                model.localizedName(Lang.of(game)),
                                 model.getCondensedReqsEmojis(true));
                     })
                     .toList());

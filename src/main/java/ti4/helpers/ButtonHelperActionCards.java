@@ -327,7 +327,7 @@ public final class ButtonHelperActionCards {
                             text(
                                     Msg.of("ac.resolve.directHit.destroy.button")
                                             .with("owner", raw(who))
-                                            .with("unit", raw(model.getName())),
+                                            .with("unit", raw(model.localizedName(Lang.of(game)))),
                                     player,
                                     game),
                             unitKey.unitEmoji()));
@@ -664,7 +664,7 @@ public final class ButtonHelperActionCards {
         for (int i = 0; i < 3; i++) {
             String cardID = game.drawExplore(type);
             ExploreModel card = Mapper.getExplore(cardID);
-            sb.append(card.textRepresentation()).append(System.lineSeparator());
+            sb.append(card.textRepresentation(Lang.of(game))).append(System.lineSeparator());
             String cardType = card.getResolution();
             if (Constants.FRAGMENT.equalsIgnoreCase(cardType)) {
                 sb.append(text(
@@ -717,7 +717,8 @@ public final class ButtonHelperActionCards {
             if (!techM.isUnitUpgrade()
                     && (techM.getFaction().isEmpty()
                             || techM.getFaction().orElse("").isEmpty())) {
-                buttons.add(Buttons.gray(factionChecker + "divertFunding@" + tech, techM.getName()));
+                buttons.add(
+                        Buttons.gray(factionChecker + "divertFunding@" + tech, techM.localizedName(Lang.of(player))));
             }
         }
         return buttons;
@@ -3478,12 +3479,12 @@ public final class ButtonHelperActionCards {
                     if (!hasSpecialUpgrade) {
                         techs.add(Buttons.green(
                                 "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                                Mapper.getTech(tech).getName()));
+                                Mapper.getTech(tech).localizedName(Lang.of(game))));
                     }
                 } else {
                     techs.add(Buttons.green(
                             "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
             }
         }
@@ -3516,12 +3517,12 @@ public final class ButtonHelperActionCards {
                     if (!hasSpecialUpgrade) {
                         techs.add(Buttons.green(
                                 "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                                Mapper.getTech(tech).getName()));
+                                Mapper.getTech(tech).localizedName(Lang.of(game))));
                     }
                 } else {
                     techs.add(Buttons.green(
                             "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
             }
         }

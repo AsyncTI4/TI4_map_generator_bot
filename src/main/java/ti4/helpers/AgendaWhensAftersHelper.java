@@ -271,7 +271,7 @@ public final class AgendaWhensAftersHelper {
             ActionCardModel actionCard = Mapper.getActionCard(acId);
             String actionCardWindow = actionCard.getWindow();
             if (actionCardWindow.contains("When an agenda is revealed")) {
-                buttons.add(Buttons.green("queueWhen_ac_" + acId, actionCard.getName()));
+                buttons.add(Buttons.green("queueWhen_ac_" + acId, actionCard.localizedName(Lang.of(player))));
             }
         }
         for (var hydromorphicCard : player.getHydromorphicCards().entrySet()) {
@@ -426,7 +426,7 @@ public final class AgendaWhensAftersHelper {
                 }
                 buttons.add(Buttons.red(
                         "queueAfter_ability_" + ability,
-                        Mapper.getAbility(ability).getName()));
+                        Mapper.getAbility(ability).localizedName(Lang.of(player))));
             }
         }
         for (String acId : player.getPlayableActionCards()) {
@@ -434,7 +434,7 @@ public final class AgendaWhensAftersHelper {
             String actionCardWindow = actionCard.getWindow();
             if (actionCardWindow.contains("After an agenda is revealed")
                     || actionCardWindow.contains("After the first agenda of this agenda phase is revealed")) {
-                buttons.add(Buttons.green("queueAfter_ac_" + acId, actionCard.getName()));
+                buttons.add(Buttons.green("queueAfter_ac_" + acId, actionCard.localizedName(Lang.of(player))));
             }
         }
         for (String pnId : player.getPromissoryNotes().keySet()) {
@@ -442,7 +442,7 @@ public final class AgendaWhensAftersHelper {
                 if (pnId.contains("rider") || pnId.contains("dspnedyn") || pnId.contains("dspnkyro")) {
                     buttons.add(Buttons.red(
                             "queueAfter_pn_" + pnId,
-                            Mapper.getPromissoryNote(pnId).getName()));
+                            Mapper.getPromissoryNote(pnId).localizedName(Lang.of(player))));
                 }
             }
         }

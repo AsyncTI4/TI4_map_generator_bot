@@ -716,7 +716,7 @@ public final class ButtonHelperFactionSpecific {
         for (Map.Entry<String, Integer> actionCard : player.getActionCards().entrySet()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + REFLECT_GIVE + neighborFaction + "|" + actionCard.getValue(),
-                    Mapper.getActionCard(actionCard.getKey()).getName(),
+                    Mapper.getActionCard(actionCard.getKey()).localizedName(Lang.of(game)),
                     CardEmojis.getACEmoji(game)));
         }
         MessageHelper.editMessageWithButtons(
@@ -1331,7 +1331,7 @@ public final class ButtonHelperFactionSpecific {
             for (String so : p2.getSecretsScored().keySet()) {
                 SecretObjectiveModel soM = Mapper.getSecretObjective(so);
                 if (soM != null && game.getRevealedPublicObjectives().get("(Plotted) " + soM.getName()) == null) {
-                    buttons.add(Buttons.green("scoreOtherPsSO_" + so, soM.getName()));
+                    buttons.add(Buttons.green("scoreOtherPsSO_" + so, soM.localizedName(Lang.of(game))));
                 }
             }
         }
@@ -2155,7 +2155,7 @@ public final class ButtonHelperFactionSpecific {
                 techs.add(Buttons.green(
                         player.factionButtonChecker() + "getTech_"
                                 + Mapper.getTech(tech).getAlias() + "__noPay",
-                        Mapper.getTech(tech).getName()));
+                        Mapper.getTech(tech).localizedName(Lang.of(game))));
             }
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -2183,7 +2183,7 @@ public final class ButtonHelperFactionSpecific {
                 techs.add(Buttons.green(
                         player.factionButtonChecker() + "getTech_"
                                 + Mapper.getTech(tech).getAlias() + "__noPay",
-                        Mapper.getTech(tech).getName()));
+                        Mapper.getTech(tech).localizedName(Lang.of(player))));
             }
         }
         List<Button> techs2 = new ArrayList<>(techs);
@@ -2208,7 +2208,7 @@ public final class ButtonHelperFactionSpecific {
                 techs.add(Buttons.green(
                         player.factionButtonChecker() + "getTech_"
                                 + Mapper.getTech(tech).getAlias() + "__noPay",
-                        Mapper.getTech(tech).getName()));
+                        Mapper.getTech(tech).localizedName(Lang.of(player))));
             }
         }
         sendToCorrectChannel(
@@ -4146,14 +4146,14 @@ public final class ButtonHelperFactionSpecific {
                 continue;
             }
             buttons3.add(
-                    Buttons.blue("discardTech_" + tech, Mapper.getTech(tech).getName()));
+                    Buttons.blue("discardTech_" + tech, Mapper.getTech(tech).localizedName(Lang.of(game))));
         }
         for (String leaderID : p1.getLeaderIDs()) {
             if (!leaderID.contains("agent")) {
                 continue;
             }
             buttons3.add(Buttons.green(
-                    "discardAgent_" + leaderID, Mapper.getLeader(leaderID).getName()));
+                    "discardAgent_" + leaderID, Mapper.getLeader(leaderID).localizedName(Lang.of(game))));
         }
         if (game.isVeiledHeartMode()) {
             buttons3.addAll(VeiledHeartService.getVeiledDiscardButtonsForRedDeploy(p1));

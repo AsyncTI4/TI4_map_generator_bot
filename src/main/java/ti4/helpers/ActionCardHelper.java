@@ -2818,7 +2818,7 @@ public class ActionCardHelper {
                 lastCardName = model.getName();
                 twinningButtons.add(Buttons.green(
                         id,
-                        withCard(Msg.of("ac.twinning.button"), model.getName()),
+                        withCard(Msg.of("ac.twinning.button"), model.localizedName(Lang.of(game))),
                         Lang.of(player),
                         CardEmojis.getACEmoji(game)));
             }
@@ -3072,7 +3072,7 @@ public class ActionCardHelper {
                 continue;
             }
             buttons.add(Buttons.green(
-                    buttonPrefix + acStringID, Mapper.getActionCard(acStringID).getName()));
+                    buttonPrefix + acStringID, Mapper.getActionCard(acStringID).localizedName(Lang.of(game))));
         }
         buttons.add(Buttons.deleteButtons(Lang.of(game)));
         Msg deleteThese = Msg.of("common.deleteTheseButtons.button");

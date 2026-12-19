@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -24,10 +25,13 @@ class JolnarButtonHandler {
     public static void resolveAJolNarSwapStep1(
             Player player, Game game, String buttonID, ButtonInteractionEvent event) {
         List<Button> buttons = getJolNarHeroSwapInOptions(player, game, buttonID);
-        String message = player.getRepresentationUnfogged() + ", please choose the technology you wish to acquire.";
-        if (game.getPhaseOfGame().toLowerCase().contains("status")) {
+        boolean statusPhase = game.getPhaseOfGame().toLowerCase().contains("status");
+        String message = Msg.of("common.jolnarHero.chooseTech")
+                .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                .with("status", statusPhase ? "yes" : "no")
+                .build(player);
+        if (statusPhase) {
             ButtonHelper.deleteMessage(event);
-            message += " It must contain exactly 1 more prerequisite than the technology you are swapping out.";
         } else {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }

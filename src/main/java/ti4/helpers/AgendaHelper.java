@@ -3827,7 +3827,7 @@ public final class AgendaHelper {
     private static Button reassignAgendaButton(AgendaModel agenda, Player player) {
         return Buttons.gray(
                 "retrieveAgenda_" + agenda.getAlias(),
-                Msg.of("agenda.placement.reassign.button").with("agenda", raw(agenda.getName())),
+                Msg.of("agenda.placement.reassign.button").with("agenda", raw(agenda.localizedName(Lang.of(player)))),
                 lang(player));
     }
 

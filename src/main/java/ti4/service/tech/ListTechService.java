@@ -153,21 +153,28 @@ public class ListTechService {
             String error = null;
             boolean scepter = player.hasRelicReady("emelpar") || player.hasRelicReady("absol_emelpar");
             if (player.getStrategicCC() < 1 && !scepter) {
-                error = player.getRepresentation()
-                        + ", you seem to have misplaced your strategy tokens, and cannot use the Entropic Scar anomaly.";
+                error = Msg.of("common.entropicScar.noTokens")
+                        .with("player", Arg.raw(player.getRepresentation()))
+                        .build(game);
             } else if (model == null) {
                 error = "Could not find tech: " + tech;
             } else if (player.hasTech(tech)) {
-                error = player.getRepresentation() + ", you already have " + model.getName();
+                error = Msg.of("common.entropicScar.alreadyOwned")
+                        .with("player", Arg.raw(player.getRepresentation()))
+                        .with("tech", Arg.raw(model.localizedName(Lang.of(game))))
+                        .build(game);
             } else {
-                String msg = player.getRepresentation() + ", you gained " + model.getNameRepresentation()
-                        + " using the Entropic Scar anomaly.";
-                if (scepter) {
-                    msg += " Exhausted the _" + RelicHelper.sillySpelling() + "_.";
-                } else {
-                    msg += " Spent 1 token from their strategy pool (" + player.getStrategicCC();
-                    player.setStrategicCC(player.getStrategicCC() - 1);
-                    msg += "->" + player.getStrategicCC() + ").";
+                int tokensBefore = player.getStrategicCC();
+                String msg = Msg.of("common.entropicScar.gained")
+                        .with("player", Arg.raw(player.getRepresentation()))
+                        .with("tech", Arg.raw(model.getNameRepresentation(Lang.of(game))))
+                        .with("scepter", scepter ? "yes" : "no")
+                        .with("relic", scepter ? RelicHelper.sillySpelling() : "")
+                        .with("before", tokensBefore)
+                        .with("after", tokensBefore - 1)
+                        .build(game);
+                if (!scepter) {
+                    player.setStrategicCC(tokensBefore - 1);
                     ButtonHelperCommanders.resolveMuaatCommanderCheck(
                             player, game, event, Msg.of("common.commanders.muaat.reason.entropicScar"));
                 }
@@ -588,7 +595,7 @@ public class ListTechService {
         };
 
         for (TechnologyModel tech : techs) {
-            String techName = tech.getName();
+            String techName = tech.localizedName(Lang.of(player));
             String techID = tech.getAlias();
             String buttonID = idPrefix + techID + idSuffix;
             String emoji = tech.getCondensedReqsEmojis(true);

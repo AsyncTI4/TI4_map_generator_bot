@@ -366,7 +366,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             if (!techM.isUnitUpgrade()
                     && (techM.getFaction().isEmpty()
                             || techM.getFaction().orElse("").isEmpty())) {
-                buttons.add(Buttons.gray(factionChecker + "newPrism@" + tech, techM.getName()));
+                buttons.add(Buttons.gray(factionChecker + "newPrism@" + tech, techM.localizedName(Lang.of(player))));
             }
         }
         return buttons;

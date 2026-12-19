@@ -93,6 +93,10 @@ public class TileModel implements ModelInterface, EmbeddableModel {
         return aliases == null ? List.of() : aliases;
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.SYSTEM, id, "name", name, language);
+    }
+
     public String getNameRepresentation() {
         StringBuilder sb = new StringBuilder();
         TileEmojis emoji = TileEmojis.getTileEmojiFromTileID(id);

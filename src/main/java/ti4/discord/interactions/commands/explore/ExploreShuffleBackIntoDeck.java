@@ -7,6 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -37,7 +38,7 @@ class ExploreShuffleBackIntoDeck extends GameStateSubcommand {
             if (explore != null) {
                 game.addExplore(id);
                 sb.append("Card shuffled into exploration deck: ")
-                        .append(explore.textRepresentation())
+                        .append(explore.textRepresentation(Lang.of(game)))
                         .append(System.lineSeparator());
             } else {
                 sb.append("Card ID ")

@@ -298,12 +298,20 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.UNIT, id, "name", name, language);
+    }
+
     public String getNameRepresentation() {
         return getNameRepresentation(null);
     }
 
     public String getNameRepresentation(UnitState state) {
-        String name = this.name == null ? "" : this.name;
+        return getNameRepresentation(state, SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(UnitState state, SupportedLanguage language) {
+        String name = this.name == null ? "" : localizedName(language);
         String stateStr =
                 (state == null || state == UnitState.none) ? "" : (state.stateEmoji() + " " + state.humanDescr());
         return stateStr + " " + getFactionEmoji() + " " + getUnitEmoji() + " _" + name + "_ " + getSourceEmoji();

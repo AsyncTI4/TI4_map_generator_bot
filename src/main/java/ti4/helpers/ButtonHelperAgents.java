@@ -184,7 +184,8 @@ public final class ButtonHelperAgents {
                         factionChecker + "arboAgentPutShip_" + ownedUnit.getBaseType() + "_" + tile.getPosition();
                 buttons.add(Buttons.green(
                         buttonID,
-                        Msg.of("common.agents.arborec.place.button").with("unit", ownedUnit.getName()),
+                        Msg.of("common.agents.arborec.place.button")
+                                .with("unit", ownedUnit.localizedName(Lang.of(game))),
                         Lang.of(game),
                         ownedUnit.getUnitEmoji()));
             }

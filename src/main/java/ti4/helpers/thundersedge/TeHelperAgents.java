@@ -25,6 +25,7 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -50,7 +51,8 @@ public final class TeHelperAgents {
                 .toList();
         for (String ac : newACs) {
             ActionCardModel model = Mapper.getActionCard(ac);
-            buttons.add(Buttons.red("handleRalNelAgent_" + ac, model.getName(), CardEmojis.getACEmoji(game)));
+            buttons.add(Buttons.red(
+                    "handleRalNelAgent_" + ac, model.localizedName(Lang.of(game)), CardEmojis.getACEmoji(game)));
         }
         return buttons;
     }

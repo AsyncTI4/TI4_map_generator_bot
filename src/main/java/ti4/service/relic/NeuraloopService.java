@@ -83,7 +83,7 @@ public class NeuraloopService {
             }
             buttons.add(Buttons.gray(
                     "neuraloopPart2;" + poID + ";" + type + ";" + relic,
-                    Mapper.getRelic(relic).getName()));
+                    Mapper.getRelic(relic).localizedName(Lang.of(player))));
         }
         return buttons;
     }

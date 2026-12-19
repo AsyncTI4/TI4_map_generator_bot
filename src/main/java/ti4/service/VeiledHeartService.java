@@ -487,7 +487,7 @@ public class VeiledHeartService {
                                     buttons.add(Buttons.green(
                                             "keepUnit_" + u.getAlias(),
                                             Msg.of("common.veiled.keepUnit.button")
-                                                    .with("unit", u.getName()),
+                                                    .with("unit", u.localizedName(Lang.of(player))),
                                             Lang.of(player)));
                                     buttons.add(Buttons.red(
                                             "deleteButtons",

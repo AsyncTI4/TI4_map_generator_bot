@@ -331,7 +331,9 @@ public class PlayHeroService {
                             continue;
                         }
                         buttons.add(Buttons.gray(
-                                "dwsHeroPurge_" + tech.getAlias(), tech.getName(), tech.getSingleTechEmoji()));
+                                "dwsHeroPurge_" + tech.getAlias(),
+                                tech.localizedName(Lang.of(game)),
+                                tech.getSingleTechEmoji()));
                     }
                 }
                 MessageHelper.sendMessageToChannel(
@@ -714,7 +716,8 @@ public class PlayHeroService {
                 for (int x = 0; x < 3; x++) {
                     AgendaModel edict = Mapper.getAgenda(edicts.get(x));
                     buttons.add(Buttons.green(
-                            tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x), edict.getName()));
+                            tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x),
+                            edict.localizedName(Lang.of(game))));
                     embeds.add(edict.getRepresentationEmbed());
                 }
                 String msg =

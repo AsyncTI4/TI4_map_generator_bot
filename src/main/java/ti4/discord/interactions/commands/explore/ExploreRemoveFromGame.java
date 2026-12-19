@@ -7,6 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -35,7 +36,7 @@ class ExploreRemoveFromGame extends GameStateSubcommand {
             game.purgeExplore(id);
             if (explore != null) {
                 sb.append("Exploration card removed: ")
-                        .append(explore.textRepresentation())
+                        .append(explore.textRepresentation(Lang.of(game)))
                         .append(System.lineSeparator());
             } else {
                 sb.append("Removed id without matching card: ").append(id).append(System.lineSeparator());

@@ -125,7 +125,7 @@ public class PlotCardsService {
             List<Button> buttons2 = new ArrayList<>();
             buttons2.add(Buttons.green(
                     "getTech_" + Mapper.getTech(techID).getAlias() + "__noPay",
-                    Mapper.getTech(techID).getName()));
+                    Mapper.getTech(techID).localizedName(Lang.of(game))));
             buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(obsidian.getCardsInfoThread(), msg, buttons2);
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, obsidian, "res");

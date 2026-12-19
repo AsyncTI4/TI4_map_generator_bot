@@ -933,7 +933,7 @@ public final class ButtonHelperSCs {
                     LeaderModel leaderM = Mapper.getLeader(leader);
                     buttons.add(Buttons.green(
                             "anarchy2ReadyAgent_" + leader + "_" + p2.getFaction(),
-                            Msg.of("scs.options.ready.button").with("name", leaderM.getName()),
+                            Msg.of("scs.options.ready.button").with("name", leaderM.localizedName(Lang.of(game))),
                             Lang.of(game)));
                 }
             }

@@ -124,6 +124,10 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.ABILITY, id, "name", name, language);
+    }
+
     public String getNameRepresentation() {
         return getFactionEmoji() + " " + name + " " + source.emoji();
     }

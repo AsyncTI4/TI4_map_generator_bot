@@ -259,15 +259,16 @@ public final class ButtonHelperTwilightsFallActionCards {
                 p2.addTech(cardID);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         p2.getCorrectChannel(),
-                        splicedIn(game, p2, "ability", Mapper.getTech(cardID).getName()),
-                        Mapper.getTech(cardID).getRepresentationEmbed());
+                        splicedIn(game, p2, "ability", Mapper.getTech(cardID).localizedName(Lang.of(game))),
+                        Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
             }
             if ("genome".equalsIgnoreCase(type)) {
                 p2.addLeader(cardID);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         p2.getCorrectChannel(),
-                        splicedIn(game, p2, "genome", Mapper.getLeader(cardID).getTFNameIfAble()),
-                        Mapper.getLeader(cardID).getRepresentationEmbed(false, true, false, false, true));
+                        splicedIn(game, p2, "genome", Mapper.getLeader(cardID).localizedTFName(Lang.of(game))),
+                        Mapper.getLeader(cardID)
+                                .getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
             }
             if ("units".equalsIgnoreCase(type)) {
                 UnitModel unitModel = Mapper.getUnit(cardID);
@@ -285,8 +286,8 @@ public final class ButtonHelperTwilightsFallActionCards {
                 MessageHelper.sendMessageToChannelWithEmbed(
                         p2.getCorrectChannel(),
                         splicedIn(
-                                game, p2, "unitUpgrade", Mapper.getUnit(cardID).getName()),
-                        Mapper.getUnit(cardID).getRepresentationEmbed());
+                                game, p2, "unitUpgrade", Mapper.getUnit(cardID).localizedName(Lang.of(game))),
+                        Mapper.getUnit(cardID).getRepresentationEmbed(false, Lang.of(game)));
             }
         }
 
@@ -367,7 +368,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             }
             buttons.add(Buttons.gray(
                     "unravelStep3_" + p2.getFaction() + "_" + relic,
-                    Mapper.getRelic(relic).getName()));
+                    Mapper.getRelic(relic).localizedName(Lang.of(game))));
         }
         String msg = Msg.of("common.twilightsFallAc.unravel.chooseRelic")
                 .with("player", player.getRepresentation())
@@ -431,7 +432,8 @@ public final class ButtonHelperTwilightsFallActionCards {
                 continue;
             }
             buttons.add(Buttons.gray(
-                    p2.factionButtonChecker() + "coerceStep3_" + player.getFaction() + "_" + ability, tech.getName()));
+                    p2.factionButtonChecker() + "coerceStep3_" + player.getFaction() + "_" + ability,
+                    tech.localizedName(Lang.of(game))));
         }
         Msg msg = Msg.of("common.twilightsFallAc.coerce.chooseAbility")
                 .with("player", p2.getRepresentationUnfogged())
@@ -497,7 +499,8 @@ public final class ButtonHelperTwilightsFallActionCards {
             if (tech.getFaction().isEmpty()) {
                 continue;
             }
-            buttons.add(Buttons.gray("poisonHeroStep3_" + p2.getFaction() + "_" + ability, tech.getName()));
+            buttons.add(Buttons.gray(
+                    "poisonHeroStep3_" + p2.getFaction() + "_" + ability, tech.localizedName(Lang.of(game))));
         }
         if (game.isVeiledHeartMode()) {
             buttons.addAll(VeiledHeartService.getVeiledStealButtonsForPoisonHero(player, p2));
@@ -517,7 +520,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         TechnologyModel tech1 = Mapper.getTech(ability1);
         buttons.add(Buttons.gray(
                 p2.factionButtonChecker() + "coerceStep3_" + player.getFaction() + "_" + ability1,
-                Msg.of("common.twilightsFallAc.poison.give.button").with("ability", tech1.getName()),
+                Msg.of("common.twilightsFallAc.poison.give.button").with("ability", tech1.localizedName(Lang.of(game))),
                 Lang.of(game)));
         buttons.add(Buttons.gray(
                 p2.factionButtonChecker() + "poisonHeroStep4_" + player.getFaction(),
@@ -562,7 +565,8 @@ public final class ButtonHelperTwilightsFallActionCards {
             if (tech.getFaction().isEmpty()) {
                 continue;
             }
-            buttons.add(Buttons.gray("transposeStep3_" + p2.getFaction() + "_" + ability, tech.getName()));
+            buttons.add(Buttons.gray(
+                    "transposeStep3_" + p2.getFaction() + "_" + ability, tech.localizedName(Lang.of(game))));
         }
         Msg msg = Msg.of("common.twilightsFallAc.transpose.chooseGive")
                 .with("player", player.getRepresentation())
@@ -598,8 +602,9 @@ public final class ButtonHelperTwilightsFallActionCards {
             if (p2.getSingularityTechs().contains(ability)) {
                 continue;
             }
-            buttons.add(
-                    Buttons.gray("transposeStep4_" + p2.getFaction() + "_" + ability1 + "_" + ability, tech.getName()));
+            buttons.add(Buttons.gray(
+                    "transposeStep4_" + p2.getFaction() + "_" + ability1 + "_" + ability,
+                    tech.localizedName(Lang.of(game))));
         }
         if (game.isVeiledHeartMode() && !p2.hasTech("tf-biosyntheticsynergy")) {
             buttons.addAll(VeiledHeartService.getVeiledTakeButtonsForTranspose(player, p2, ability1));
@@ -679,7 +684,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             }
             buttons.add(Buttons.gray(
                     target.factionButtonChecker() + "transferSingularity_" + recipient.getFaction() + "_" + ability,
-                    tech.getName(),
+                    tech.localizedName(Lang.of(target)),
                     tech.getSingleTechEmoji()));
         }
         buttons.add(Buttons.red(
@@ -796,7 +801,8 @@ public final class ButtonHelperTwilightsFallActionCards {
             if ("wavelength".equalsIgnoreCase(tech) || "antimatter".equalsIgnoreCase(tech)) {
                 continue;
             }
-            buttons.add(Buttons.gray("lawsHeroStep3_" + p2.getFaction() + "_" + tech, techM.getName()));
+            buttons.add(
+                    Buttons.gray("lawsHeroStep3_" + p2.getFaction() + "_" + tech, techM.localizedName(Lang.of(game))));
         }
         if (game.isVeiledHeartMode()) {
             buttons.addAll(VeiledHeartService.getVeiledPurgeButtonsForLawsHero(player, p2));
@@ -874,7 +880,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             LeaderModel lead = Mapper.getLeader(agent);
             buttons.add(Buttons.gray(
                     "genophageStep3_" + p2.getFaction() + "_" + agent,
-                    lead.getTFNameIfAble(),
+                    lead.localizedTFName(Lang.of(game)),
                     FactionEmojis.getFactionIcon(lead.getFaction())));
         }
         if (game.isVeiledHeartMode()) {
@@ -993,7 +999,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                 .with("card", "")
                 .with("veiled", "no");
         for (String card : unitSpliceDeck) {
-            embeds.add(Mapper.getUnit(card).getRepresentationEmbed());
+            embeds.add(Mapper.getUnit(card).getRepresentationEmbed(false, Lang.of(game)));
             if (Mapper.getUnit(card).getBaseType().equalsIgnoreCase(unitT)) {
                 msg = msg.with("found", "yes").with("card", Mapper.getUnit(card).getNameRepresentation());
                 if (game.isVeiledHeartMode()) {

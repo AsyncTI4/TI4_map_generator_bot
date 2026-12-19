@@ -33,6 +33,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
 import ti4.json.JsonMapperManager;
 import ti4.model.AbilityModel;
 import ti4.model.AgendaModel;
@@ -153,7 +154,8 @@ public class CombatModHelper {
                             opponentUnitsByQuantity,
                             game)) {
                 TechnologyModel technologyModel = Mapper.getTech(tech);
-                modifiers.add(new NamedCombatModifierModel(relevantMod.get(), technologyModel.getRepresentation(true)));
+                modifiers.add(new NamedCombatModifierModel(
+                        relevantMod.get(), technologyModel.getRepresentation(true, Lang.of(game))));
             }
         }
 
@@ -176,8 +178,8 @@ public class CombatModHelper {
                                 opponentUnitsByQuantity,
                                 game)) {
                     TechnologyModel technologyModel = Mapper.getTech(tech);
-                    modifiers.add(
-                            new NamedCombatModifierModel(relevantMod.get(), technologyModel.getRepresentation(true)));
+                    modifiers.add(new NamedCombatModifierModel(
+                            relevantMod.get(), technologyModel.getRepresentation(true, Lang.of(game))));
                 }
             }
         }
@@ -307,7 +309,7 @@ public class CombatModHelper {
             for (CombatModifierModel mod : relevantMods) {
                 if (checkModPassesCondition(
                         mod, tile, player, opponent, unitsByQuantity, opponentUnitsByQuantity, game)) {
-                    modifiers.add(new NamedCombatModifierModel(mod, model.getRepresentation(true)));
+                    modifiers.add(new NamedCombatModifierModel(mod, model.getRepresentation(true, Lang.of(game))));
                 }
             }
         }

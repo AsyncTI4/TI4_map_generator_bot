@@ -931,7 +931,7 @@ public class ButtonHelperCommanders {
                             removeTechButtons.add(Buttons.blue(
                                     "removeValefar_" + nekroTech,
                                     Msg.of("common.commanders.nekro.removeTech.button")
-                                            .with("tech", Arg.raw(techModel.getName())),
+                                            .with("tech", Arg.raw(techModel.localizedName(Lang.of(game)))),
                                     Lang.forCorrectChannel(player)));
                         }
                     }

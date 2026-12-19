@@ -9,7 +9,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
@@ -153,6 +155,12 @@ public final class DeepgloomService {
         return factions.contains(player.getFaction());
     }
 
+    private static Msg accessLabel(String key, AbilityModel ability, String playerName) {
+        return Msg.of(key)
+                .with("ability", Arg.model(ModelType.ABILITY, ability.getAlias()))
+                .with("player", Arg.raw(playerName));
+    }
+
     private static List<Button> getButtonsForAllowRevoke(Game game, Player yssaril, String ability) {
         AbilityModel model = switch (ability) {
             case "scheming" -> Mapper.getAbility("scheming");
@@ -168,9 +176,17 @@ public final class DeepgloomService {
             String id = "yssarilbtStep2_" + abilityPart + "_" + p2.getFaction();
             String name = p2.getFogSafeDisplayName();
             if (playerAllowedToUseAbilityUnlimited(p2, ability)) {
-                buttons.add(Buttons.red(id, "Revoke " + model.getName() + " For " + name, p2.fogSafeEmoji()));
+                buttons.add(Buttons.red(
+                        id,
+                        accessLabel("common.deepgloom.revoke.button", model, name),
+                        Lang.of(game),
+                        p2.fogSafeEmoji()));
             } else {
-                buttons.add(Buttons.green(id, "Allow " + model.getName() + " For " + name, p2.fogSafeEmoji()));
+                buttons.add(Buttons.green(
+                        id,
+                        accessLabel("common.deepgloom.allow.button", model, name),
+                        Lang.of(game),
+                        p2.fogSafeEmoji()));
             }
         }
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));

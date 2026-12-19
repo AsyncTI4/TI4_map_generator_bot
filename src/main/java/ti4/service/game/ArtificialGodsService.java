@@ -20,6 +20,7 @@ import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -174,7 +175,7 @@ public class ArtificialGodsService {
                 var model = Mapper.getExplore(fragment);
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + "artificialGodsPurge_" + fragment,
-                        "Purge " + (model == null ? fragment : model.getName())));
+                        "Purge " + (model == null ? fragment : model.localizedName(Lang.of(game)))));
             }
         } else if ("apollo".equals(planet) && index == 2) {
             buttons.addAll(ActionCardHelper.getDiscardActionCardButtons(player, false));

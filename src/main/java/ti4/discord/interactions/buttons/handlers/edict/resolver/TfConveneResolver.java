@@ -35,7 +35,7 @@ public class TfConveneResolver implements EdictResolver {
             buttons.add(Buttons.green(
                     "conveneStep1_" + tech,
                     Msg.of("agenda.edict.assign.button")
-                            .with("ability", Mapper.getTech(tech).getName()),
+                            .with("ability", Mapper.getTech(tech).localizedName(Lang.of(game))),
                     Lang.of(game)));
             embeds.add(Mapper.getTech(tech).getRepresentationEmbed(false, false, Lang.of(game)));
         }

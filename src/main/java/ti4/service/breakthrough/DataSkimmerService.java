@@ -75,7 +75,8 @@ public class DataSkimmerService {
             String key = entry.getKey();
             ActionCardModel acModel = entry.getValue();
             int acNum = game.getDiscardActionCards().get(key);
-            Button pick = Buttons.green(buttonPrefix + "draw" + acNum, acModel.getName(), CardEmojis.getACEmoji(game));
+            Button pick = Buttons.green(
+                    buttonPrefix + "draw" + acNum, acModel.localizedName(Lang.of(game)), CardEmojis.getACEmoji(game));
             pickButtons.add(pick);
         });
         return pickButtons;

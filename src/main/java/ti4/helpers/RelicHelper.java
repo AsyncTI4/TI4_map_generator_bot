@@ -90,15 +90,16 @@ public class RelicHelper {
         StringBuilder info = new StringBuilder();
         for (int x = 0; x < advantage && x < relics.size(); x++) {
             RelicModel relicData = Mapper.getRelic(relics.get(x));
-            buttons.add(Buttons.green("drawRelicAtPosition_" + x, relicData.getName()));
+            buttons.add(Buttons.green("drawRelicAtPosition_" + x, relicData.localizedName(Lang.of(game))));
             info.append("_")
-                    .append(relicData.getName())
+                    .append(relicData.localizedName(Lang.of(game)))
                     .append("_: ")
-                    .append(relicData.getText())
+                    .append(relicData.localizedText(Lang.of(game)))
                     .append('\n');
         }
-        String msg = player.getRepresentationUnfogged()
-                + ", please choose the relic that you wish to draw. The relic text is reproduced for your convenience.";
+        String msg = Msg.of("common.relicDraw.choose")
+                .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), info.toString());
     }
@@ -471,7 +472,7 @@ public class RelicHelper {
             Collections.sort(allRelics);
             int x = 1;
             for (String relicId : allRelics) {
-                String relicName = Mapper.getRelic(relicId).getName();
+                String relicName = Mapper.getRelic(relicId).localizedName(lang);
                 text.append('\n')
                         .append(x)
                         .append(". ")
@@ -480,7 +481,7 @@ public class RelicHelper {
                         .append(relicName)
                         .append("_ ")
                         .append(Mapper.getRelic(relicId)
-                                .getText()
+                                .localizedText(lang)
                                 .replace("\n", " ")
                                 .replace("> ", ""));
                 x++;
