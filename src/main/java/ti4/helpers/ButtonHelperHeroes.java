@@ -58,6 +58,7 @@ import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.fow.RiftSetModeService;
 import ti4.service.franken.FrankenLeaderService;
+import ti4.service.leader.HeroCardTracker;
 import ti4.service.leader.PlayHeroService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.megagame.MegagameGroupService;
@@ -1465,9 +1466,15 @@ public class ButtonHelperHeroes {
                 .toList();
     }
 
+    @ButtonHandler("naaluOracleSend_")
+    public static void sendOracleNote(Player player, Game game, String buttonID, ButtonInteractionEvent event) {
+        resolveNaaluHeroSend(player, game, buttonID, event);
+    }
+
     @ButtonHandler("naaluHeroSend")
     public static void resolveNaaluHeroSend(Player p1, Game game, String buttonID, ButtonInteractionEvent event) {
-        buttonID = buttonID.replace("naaluHeroSend_", "");
+        boolean oracle = buttonID.startsWith("naaluOracleSend_");
+        buttonID = buttonID.substring(buttonID.indexOf('_') + 1);
         String factionToTrans = buttonID.substring(0, buttonID.indexOf('_'));
         String amountToTrans = buttonID.substring(buttonID.indexOf('_') + 1);
         Player p2 = game.getPlayerFromColorOrFaction(factionToTrans);
@@ -1521,6 +1528,7 @@ public class ButtonHelperHeroes {
         if (game.isFowMode()) {
             sendToCorrectChannel(p1, naaluHeroSent(p1, sent, p2.getColorIfCanSeeStats(p1), false));
         }
+        if (oracle) HeroCardTracker.NAALU.sent(game, p2, p1);
         ButtonHelper.deleteMessage(event);
         Helper.checkEndGame(game, p2);
     }

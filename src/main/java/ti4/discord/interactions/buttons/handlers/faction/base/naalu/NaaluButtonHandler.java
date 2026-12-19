@@ -11,6 +11,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.leader.HeroCardTracker;
 import ti4.service.leader.NaaluCommanderService;
 import ti4.service.leader.PlayHeroService;
 
@@ -33,11 +34,14 @@ class NaaluButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("common.naalu.oracleNaaluHeroWasNot").build(game));
+            return;
         }
-        ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
+        var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
                 game,
                 player,
-                "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.");
+                "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.",
+                "naaluOracleSend_");
+        HeroCardTracker.NAALU.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }
 
