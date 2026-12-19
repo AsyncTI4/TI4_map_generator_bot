@@ -101,6 +101,23 @@ class RiftUnitsHelperTextTest extends BaseTi4Test {
     }
 
     @Test
+    void weirdWormholeRollsKeepTheResultAndLocalizeTheControls() {
+        var outcome = Msg.of("common.wormhole.changed").with("newUnit", "<carrier>");
+        var message = Msg.of("common.wormhole.single").with("faction", IDENT).with("roll", roll(true, outcome));
+        assertThat(message.build(SupportedLanguage.EN))
+                .isEqualTo(IDENT + " damaged " + UNIT + " in tile " + TILE + " rolled a " + DIE
+                        + " and changed into a <carrier>.");
+        assertThat(message.build(SupportedLanguage.RU))
+                .contains("Повреждённый отряд", "Отряд превратился в <carrier>.");
+        var ships = Msg.of("common.wormhole.ship.button")
+                .with("count", 2)
+                .with("damaged", "yes")
+                .with("unit", "carrier");
+        assertThat(ships.build(SupportedLanguage.EN)).isEqualTo("Wormhole 2 Damaged carrier");
+        assertThat(ships.build(SupportedLanguage.RU)).isEqualTo("Червоточина: 2 × транспортник (повреждён)");
+    }
+
+    @Test
     void russianRollReadsAsOneSentence() {
         assertThat(roll(true, Msg.of("common.riftUnits.failed")).build(SupportedLanguage.RU))
                 .isEqualTo("Повреждённый отряд " + UNIT + " в системе " + TILE + ": выпало " + DIE

@@ -530,7 +530,7 @@ public final class TeHelperAbilities {
             List<Button> buttons = List.of(
                     Buttons.red(
                             player.factionButtonChecker() + "removeStrandedStructures_" + tile.getPosition(),
-                            "Remove Structures in Space"),
+                            Msg.of("common.teAbilities.removeStructures.button").build(player)),
                     Buttons.gray("deleteButtons", Msg.of("common.game.keep.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),

@@ -18,6 +18,54 @@ import ti4.testUtils.BaseTi4Test;
 class PublishedRussianOverlayTest extends BaseTi4Test {
 
     @Test
+    void standardUnitCardsIncludeTheirRussianAbilities() {
+        for (String id : java.util.List.of(
+                "dreadnought2", "fighter2", "infantry2", "pds2", "spacedock", "spacedock2", "warsun")) {
+            var unit = Mapper.getUnit(id);
+            String english = unit.getAbility().orElseThrow();
+            String translated =
+                    Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", english, SupportedLanguage.RU);
+            assertThat(translated).as(id).containsPattern("[А-Яа-я]").isNotEqualTo(english);
+            assertThat(unit.getRepresentationEmbed(false, SupportedLanguage.RU).getFields())
+                    .anySatisfy(field -> assertThat(field.getValue()).startsWith(translated));
+        }
+    }
+
+    @Test
+    void galacticEventEmbedsUseTheWorkbookRulesAndEnglishFallsBackUnchanged() {
+        for (String id : java.util.List.of(
+                "advent_war_sun",
+                "age_commerce",
+                "age_exploration",
+                "age_fighters",
+                "call_of_the_void",
+                "civilized_society",
+                "cosmic_phenomenae",
+                "cowabunga",
+                "cultural_exchange",
+                "dangerous_wilds",
+                "hidden_agenda",
+                "mercenaries",
+                "minor_factions",
+                "mobilization",
+                "monuments_ages",
+                "stellar_atomics",
+                "total_war",
+                "weird_wormholes",
+                "wild_wild_galaxy",
+                "zealous_orthodoxy")) {
+            var event = Mapper.getGalacticEvent(id);
+            var ru = event.localizedText(SupportedLanguage.RU);
+            assertThat(ru).as(id).containsPattern("[А-Яа-я]").isNotEqualTo(event.getText());
+            assertThat(event.getRepresentationEmbed(true, SupportedLanguage.RU).getDescription())
+                    .startsWith(ru);
+            assertThat(event.localizedText(SupportedLanguage.EN)).isEqualTo(event.getText());
+        }
+        var extra = Mapper.getGalacticEvent("cosmic_convergence");
+        assertThat(extra.localizedText(SupportedLanguage.RU)).isEqualTo(extra.getText());
+    }
+
+    @Test
     void hybridCrystalFighterKeepsTheUpgradedCombatValueAndHalfShipRule() {
         var tech = Mapper.getTech("hcf2");
         assertThat(tech.localizedText(SupportedLanguage.RU))

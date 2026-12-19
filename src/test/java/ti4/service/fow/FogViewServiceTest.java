@@ -21,6 +21,7 @@ class FogViewServiceTest extends BaseTi4Test {
 
         assertThat(ComponentPanel.fits(FogViewService.components(player, "Changed: ghost hexes.")))
                 .isTrue();
+        game.setLanguage("ru");
         player.setFogOverviewBoxes(true);
         player.setFogOverviewCodes(true);
         player.setFogOverviewReach(0);

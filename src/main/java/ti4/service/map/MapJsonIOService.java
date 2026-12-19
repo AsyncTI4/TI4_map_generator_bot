@@ -264,7 +264,11 @@ public class MapJsonIOService {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
                     Msg.of("common.game.frontierPrompt").build(game),
-                    Arrays.asList(Buttons.green("addFrontierTokens", "Yes"), Buttons.doneDeleteButtons(Lang.of(game))));
+                    Arrays.asList(
+                            Buttons.green(
+                                    "addFrontierTokens",
+                                    Msg.of("common.yes.button").build(game)),
+                            Buttons.doneDeleteButtons(Lang.of(game))));
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(game), "Failed to import map from JSON " + Constants.solaxPing(), e);
             MessageHelper.sendMessageToChannel(

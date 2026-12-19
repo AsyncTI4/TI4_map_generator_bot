@@ -25,6 +25,7 @@ import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
@@ -47,7 +48,6 @@ public class FogViewService {
     private static final String GHOSTS = "ghosts";
     static final String AREA_STYLE = "area";
     static final String OVERVIEW_AREA = "ovarea";
-    private static final String HEADER = "### Your fog view\n-# Only for you; applies to all your fog games.";
     private static final Map<String, String> SUFFIX_BY_LABEL = filtersByLabel();
     private static final Map<Integer, String> REACH_LABELS = reachLabels();
 
@@ -108,7 +108,7 @@ public class FogViewService {
     }
 
     static List<MessageTopLevelComponent> components(Player player, @Nullable String notice) {
-        return ComponentPanel.compose(HEADER, notice, view(player), List.of());
+        return ComponentPanel.compose(Msg.of("fow.view.header").build(player), notice, view(player), List.of());
     }
 
     private static PanelView view(Player player) {
@@ -117,49 +117,64 @@ public class FogViewService {
         addChoices(
                 body,
                 owner,
-                "Overview layout",
-                "How the Overview button packs the map.",
+                Msg.of("fow.view.layout").build(player),
+                Msg.of("fow.view.layoutHint").build(player),
                 LAYOUT,
                 player.isFogOverviewBoxes() ? "boxes" : "hexes",
-                choices("hexes", "Hexes", "boxes", "Boxes"));
+                choices(
+                        "hexes",
+                        Msg.of("fow.view.hexes").build(player),
+                        "boxes",
+                        Msg.of("fow.view.boxes").build(player)));
         addChoices(
                 body,
                 owner,
-                "Overview labels",
-                "Full segment names on the map, or short codes (M1, A2, …) with a legend.",
+                Msg.of("fow.view.labels").build(player),
+                Msg.of("fow.view.labelsHint").build(player),
                 LABELS,
                 player.isFogOverviewCodes() ? "codes" : "names",
-                choices("names", "Names", "codes", "Codes + legend"));
+                choices(
+                        "names",
+                        Msg.of("fow.view.names").build(player),
+                        "codes",
+                        Msg.of("fow.view.codes").build(player)));
         addChoices(
                 body,
                 owner,
-                "Overview islands",
-                "Known systems this close stay together as one island.",
+                Msg.of("fow.view.islands").build(player),
+                Msg.of("fow.view.islandsHint").build(player),
                 ISLANDS,
                 String.valueOf(selectedReach(player.getFogOverviewReach())),
-                islandChoices());
+                islandChoices(player));
         addChoices(
                 body,
                 owner,
-                "Ghost hexes",
-                "Faint numbered rings on unexplored hexes next to known space, when the game uses them.",
+                Msg.of("fow.view.ghosts").build(player),
+                Msg.of("fow.view.ghostsHint").build(player),
                 GHOSTS,
                 player.isFogGhostHexes() ? "on" : "off",
-                choices("on", "On", "off", "Off"));
+                choices(
+                        "on",
+                        Msg.of("fow.view.on").build(player),
+                        "off",
+                        Msg.of("fow.view.off").build(player)));
         addChoices(
                 body,
                 owner,
-                "Player area on the map",
-                "How the player areas under your fog map are drawn.",
+                Msg.of("fow.view.style").build(player),
+                Msg.of("fow.view.styleHint").build(player),
                 AREA_STYLE,
                 player.getFogPlayerAreaStyle().name(),
-                enumChoices(PlayerAreaStyle.values(), PlayerAreaStyle::label));
-        body.add(ActionRow.of(layoutMenu(owner, player.getFogPlayerAreaLayout())));
-        body.add(TextDisplay.of("**Player area on the Overview**\n-# A glance row under the Overview, the full"
-                + " areas as a second image, or the player stats panel next to it."));
-        body.add(ActionRow.of(overviewAreaMenu(owner, player.getFogOverviewPlayerArea())));
-        body.add(TextDisplay.of("**Fog tile colour**\n-# Colour of the systems you cannot see right now."));
-        body.add(ActionRow.of(filterMenu(owner, player.getFogFilter())));
+                enumChoices(
+                        PlayerAreaStyle.values(),
+                        style -> Msg.of("fow.view.styleChoice")
+                                .with("style", style.name())
+                                .build(player)));
+        body.add(ActionRow.of(layoutMenu(player, owner, player.getFogPlayerAreaLayout())));
+        body.add(TextDisplay.of(Msg.of("fow.view.overviewHint").build(player)));
+        body.add(ActionRow.of(overviewAreaMenu(player, owner, player.getFogOverviewPlayerArea())));
+        body.add(TextDisplay.of(Msg.of("fow.view.filterHint").build(player)));
+        body.add(ActionRow.of(filterMenu(player, owner, player.getFogFilter())));
         return PanelView.of(body, List.of());
     }
 
@@ -194,9 +209,11 @@ public class FogViewService {
         return choices;
     }
 
-    private static Map<String, String> islandChoices() {
+    private static Map<String, String> islandChoices(Player player) {
         Map<String, String> choices = new LinkedHashMap<>();
-        REACH_LABELS.forEach((reach, label) -> choices.put(String.valueOf(reach), label));
+        REACH_LABELS.forEach((reach, label) -> choices.put(
+                String.valueOf(reach),
+                Msg.of("fow.view.reach").with("reach", String.valueOf(reach)).build(player)));
         return choices;
     }
 
@@ -208,13 +225,17 @@ public class FogViewService {
         return REACH_LABELS.containsKey(reach) ? reach : CompactOverviewGenerator.Options.DEFAULT_REACH;
     }
 
-    private static StringSelectMenu filterMenu(String owner, String current) {
+    private static StringSelectMenu filterMenu(Player player, String owner, String current) {
         List<SelectOption> options = SUFFIX_BY_LABEL.entrySet().stream()
-                .map(filter -> SelectOption.of(filter.getKey(), filter.getValue())
+                .map(filter -> SelectOption.of(
+                                Msg.of("fow.view.color")
+                                        .with("color", filter.getValue())
+                                        .build(player),
+                                filter.getValue())
                         .withDefault(filter.getValue().equals(current)))
                 .toList();
         return StringSelectMenu.create(owner + FILTER_SELECT)
-                .setPlaceholder("Fog tile colour")
+                .setPlaceholder(Msg.of("fow.view.filter").build(player))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -253,23 +274,33 @@ public class FogViewService {
         }
     }
 
-    private static StringSelectMenu layoutMenu(String owner, PlayerAreaLayout current) {
+    private static StringSelectMenu layoutMenu(Player player, String owner, PlayerAreaLayout current) {
         List<SelectOption> options = Arrays.stream(PlayerAreaLayout.values())
-                .map(layout -> SelectOption.of(layout.label(), layout.name()).withDefault(layout == current))
+                .map(layout -> SelectOption.of(
+                                Msg.of("fow.view.layoutChoice")
+                                        .with("layout", layout.name())
+                                        .build(player),
+                                layout.name())
+                        .withDefault(layout == current))
                 .toList();
         return StringSelectMenu.create(owner + LAYOUT_SELECT)
-                .setPlaceholder("Player area layout")
+                .setPlaceholder(Msg.of("fow.view.areaLayout").build(player))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
     }
 
-    private static StringSelectMenu overviewAreaMenu(String owner, OverviewPlayerArea current) {
+    private static StringSelectMenu overviewAreaMenu(Player player, String owner, OverviewPlayerArea current) {
         List<SelectOption> options = Arrays.stream(OverviewPlayerArea.values())
-                .map(choice -> SelectOption.of(choice.label(), choice.name()).withDefault(choice == current))
+                .map(choice -> SelectOption.of(
+                                Msg.of("fow.view.overviewChoice")
+                                        .with("choice", choice.name())
+                                        .build(player),
+                                choice.name())
+                        .withDefault(choice == current))
                 .toList();
         return StringSelectMenu.create(owner + OVERVIEW_AREA_SELECT)
-                .setPlaceholder("Player area on the Overview")
+                .setPlaceholder(Msg.of("fow.view.overview").build(player))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();

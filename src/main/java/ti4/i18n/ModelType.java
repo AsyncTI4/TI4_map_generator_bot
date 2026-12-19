@@ -60,7 +60,7 @@ public enum ModelType {
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName, "primary", "secondary"),
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
-    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName),
+    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName, "text"),
     BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text"),
     ATTACHMENT("attachments", Mapper::getAttachmentInfo, AttachmentModel::getName),
     GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text");

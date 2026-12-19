@@ -45,9 +45,9 @@ class GalacticEventsAndEliminationTextTest extends BaseTi4Test {
     @Test
     void russianRowsExist() {
         assertThat(Msg.of("common.faction.mahact.crimsonLoss").with("player", P).build(SupportedLanguage.RU))
-                .contains("Crimson Legionnaire")
+                .contains("Алый Легионер")
                 .doesNotContain("please");
         assertThat(Msg.of("ac.sabotage.wildWildGalaxyPickUp").with("player", P).build(SupportedLanguage.RU))
-                .contains("«Wild, Wild Galaxy»");
+                .contains("«Дикая, дикая галактика»");
     }
 }

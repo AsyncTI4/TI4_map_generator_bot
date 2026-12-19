@@ -50,20 +50,14 @@ public class SystemPickerService {
     record Area(String name, String label, Set<String> positions) {}
 
     enum Part {
-        W("West half"),
-        E("East half"),
-        N("North"),
-        NE("North-east"),
-        SE("South-east"),
-        S("South"),
-        SW("South-west"),
-        NW("North-west");
-
-        private final String label;
-
-        Part(String label) {
-            this.label = label;
-        }
+        W,
+        E,
+        N,
+        NE,
+        SE,
+        S,
+        SW,
+        NW;
 
         String id() {
             return name().toLowerCase();
@@ -116,10 +110,13 @@ public class SystemPickerService {
         return areas.stream()
                 .map(area -> Buttons.green(
                         player.factionButtonChecker() + STEP_PREFIX + area.name(),
-                        "Map: " + area.label() + " ("
-                                + selectablePositions(game, area.positions(), selectable)
-                                        .size()
-                                + ")"))
+                        Msg.of("tactical.picker.area.button")
+                                .with("area", area.label())
+                                .with(
+                                        "size",
+                                        selectablePositions(game, area.positions(), selectable)
+                                                .size())
+                                .build(game)))
                 .toList();
     }
 
@@ -240,16 +237,21 @@ public class SystemPickerService {
         List<Button> buttons = new ArrayList<>();
         byRing(selectablePositions(game, area.positions(), selectable)).forEach((ring, positions) -> {
             String id = player.factionButtonChecker() + STEP_PREFIX + area.name() + "_" + ring;
-            buttons.add(Buttons.green(id, ringLabel(ring) + " (" + positions.size() + ")"));
+            buttons.add(Buttons.green(
+                    id,
+                    Msg.of("tactical.picker.counted.button")
+                            .with("label", ringLabel(ring))
+                            .with("size", positions.size())
+                            .build(game)));
         });
         return buttons;
     }
 
-    private static String ringLabel(String ring) {
+    private static Msg ringLabel(String ring) {
         return switch (ring) {
-            case CENTRE_RING -> "Centre";
-            case OTHER_RING -> "Other systems";
-            default -> "Ring #" + ring;
+            case CENTRE_RING -> Msg.of("tactical.picker.centre.button");
+            case OTHER_RING -> Msg.of("tactical.picker.other.button");
+            default -> Msg.of("tactical.picker.ring.button").with("ring", ring);
         };
     }
 
@@ -298,7 +300,10 @@ public class SystemPickerService {
                 split(galaxyCentre(inRing), inRing)
                         .forEach((part, partPositions) -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + STEP_PREFIX + step[0] + "_" + step[1] + "_" + part.id(),
-                                part.label + " (" + partPositions.size() + ")")));
+                                Msg.of("tactical.picker.part.button")
+                                        .with("part", part.name())
+                                        .with("size", partPositions.size())
+                                        .build(game))));
                 message = Msg.of("tactical.activate.chooseSide").build(game);
             } else {
                 List<String> shown = step.length == 2

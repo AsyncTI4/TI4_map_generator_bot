@@ -50,7 +50,7 @@ public class AlluringThroneService {
         Predicate<Tile> nonHomeAndAdj = nonHome.and(adjToPlanetTiles::contains);
         List<Button> illustrionLocations =
                 ButtonHelper.getTilesWithPredicateForAction(player, game, "placeIllustrion", nonHomeAndAdj, false);
-        String message = "Please choose which system you wish to place Illustrion in.";
+        String message = Msg.of("common.alluringThrone.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, illustrionLocations);
     }
 
@@ -71,8 +71,10 @@ public class AlluringThroneService {
 
             AddPlanetService.addPlanet(player, ILLUSTRION, game, event, false);
             player.getExhaustedPlanets().remove(ILLUSTRION);
-            String message = player.getRepresentation() + " placed Illustrion in "
-                    + tile.getRepresentationForButtons(game, player) + ".";
+            String message = Msg.of("common.alluringThrone.placed")
+                    .with("player", player.getRepresentation())
+                    .with("system", tile.getRepresentationForButtons(game, player))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);
         }
@@ -120,13 +122,16 @@ public class AlluringThroneService {
                     Buttons.red(
                             player.factionButtonChecker() + USE_ILLUSTRION + activeSystem.getPosition() + "|"
                                     + FoWHelper.factionOrColorForButtonId(activePlayer),
-                            "Use Alluring Throne"),
-                    Buttons.gray(player.factionButtonChecker() + "deleteButtons", "Decline"));
+                            Msg.of("common.alluringThrone.use.button").build(game)),
+                    Buttons.gray(
+                            player.factionButtonChecker() + "deleteButtons",
+                            Msg.of("common.decline.button").build(player)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you may exhaust _Alluring Throne_ and spend 1 command token from your strategy pool to immediately end "
-                            + activePlayerName(game, activePlayer) + "'s turn.",
+                    Msg.of("common.alluringThrone.offer")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("active", activePlayerName(game, activePlayer))
+                            .build(game),
                     buttons);
         }
     }
@@ -157,14 +162,17 @@ public class AlluringThroneService {
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "_Alluring Throne_");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + " exhausted _Alluring Throne_ and spent 1 command token from their strategy pool to end "
-                        + activePlayerName(game, activePlayer) + "'s turn.");
+                Msg.of("common.alluringThrone.used")
+                        .with("player", player.getRepresentation())
+                        .with("active", activePlayerName(game, activePlayer))
+                        .build(game));
         FoWHelper.notifyAffectedInFog(
                 game,
                 activePlayer == player ? null : activePlayer,
-                activePlayer.getRepresentation() + ", " + player.getRepresentationNoPing()
-                        + " exhausted _Alluring Throne_ to end your turn.");
+                Msg.of("common.alluringThrone.ended")
+                        .with("active", activePlayer.getRepresentation())
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         EndTurnService.endTurnAndUpdateMap(event, game, activePlayer);
     }

@@ -3098,7 +3098,7 @@ public final class ButtonHelperActionCards {
         }
         // See resolveCrippleStep3: a zero-effect hit must be indistinguishable from an illegal target.
         String plagueActorMessage = game.isFowMode() && amount == 0
-                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage()
+                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage(game)
                 : text(
                         withPlayer(Msg.of("ac.resolve.plague.actor"), player, PlayerForm.UNFOGGED)
                                 .with("planet", raw(planetRep))
@@ -3201,7 +3201,7 @@ public final class ButtonHelperActionCards {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 game.isFowMode() && hits == 0
-                        ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage()
+                        ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage(game)
                         : text(
                                 withPlayer(Msg.of("ac.resolve.micrometeoroidStorm.actor"), player, PlayerForm.UNFOGGED)
                                         .with("system", raw(tile.getRepresentationForButtons(game, player)))
@@ -3258,7 +3258,7 @@ public final class ButtonHelperActionCards {
         // legal at all - otherwise the actor learns "that planet is real and owned" for free. The victim is
         // still told, since they can legitimately see their own planet being hit.
         String actorMessage = game.isFowMode() && amount == 0
-                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage()
+                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage(game)
                 : text(
                         withPlayer(Msg.of("ac.resolve.cripple.actor"), player, PlayerForm.UNFOGGED)
                                 .with("planet", raw(planetRep))

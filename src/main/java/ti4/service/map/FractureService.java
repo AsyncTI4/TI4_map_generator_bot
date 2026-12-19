@@ -211,7 +211,8 @@ public class FractureService {
                         if (!game.isFowMode() && !goneThrough) {
                             goneThrough = true;
                             MessageHelper.sendMessageToChannel(
-                                    game.getMainGameChannel(), "## Please only place one ingress token.");
+                                    game.getMainGameChannel(),
+                                    Msg.of("common.fracture.onlyOneIngress").build(game));
                         }
                     }
                     String newTileID = "";

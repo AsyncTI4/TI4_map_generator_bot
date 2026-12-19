@@ -517,7 +517,8 @@ public class ThirtyKFrontierExploreHandler {
     private static List<Button> lostCaptainPage(Game game, Player speaker, Player explorer, Tile origin, int page) {
         String prefix = wereLostPrefix(speaker, explorer, origin);
         List<Button> extras = game.isFowMode()
-                ? List.of(BlindSelectionService.blindTargetButton(prefix.substring(0, prefix.length() - 1), false))
+                ? List.of(
+                        BlindSelectionService.blindTargetButton(game, prefix.substring(0, prefix.length() - 1), false))
                 : List.of();
         List<Button> targets = lostCaptainTargets(game, speaker, explorer, origin);
         List<Button> result =

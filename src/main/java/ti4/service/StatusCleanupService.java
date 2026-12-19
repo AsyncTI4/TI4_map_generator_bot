@@ -69,7 +69,9 @@ public class StatusCleanupService {
                                             + " you need to first spend 1 command token from your command sheet, due to the ability of the Errant, the Toldar flagship."
                                             + " If you don't wish to spend this command token, then your token will stay in the system. Use buttons to decide.";
                             List<Button> buttons = new ArrayList<>();
-                            buttons.add(Buttons.gray("placeCCBack_" + tile.getPosition(), "Don't Spend"));
+                            buttons.add(Buttons.gray(
+                                    "placeCCBack_" + tile.getPosition(),
+                                    Msg.of("status.cleanup.dontSpend.button").build(game)));
                             buttons.add(
                                     Buttons.red("lose1CC", Msg.of("common.game.commandSpend.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);

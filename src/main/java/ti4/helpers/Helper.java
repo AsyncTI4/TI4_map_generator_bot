@@ -3043,7 +3043,9 @@ public final class Helper {
                             Button inf1Button = Buttons.green(
                                     player.factionButtonChecker() + placePrefix + "_infantry_space"
                                             + tile.getPosition(),
-                                    "Produce 1 Inf in " + tile.getPosition() + " space",
+                                    Msg.of("tactical.production.spaceInf.button")
+                                            .with("tile", tile.getPosition())
+                                            .build(game),
                                     FactionEmojis.Saar);
                             unitButtons.add(inf1Button);
                         }
@@ -3051,7 +3053,9 @@ public final class Helper {
                 }
                 Button ff1Button = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_fighter_" + tile.getPosition(),
-                        "Produce 1 Fighter in " + tile.getPosition(),
+                        Msg.of("tactical.production.spaceFighter.button")
+                                .with("tile", tile.getPosition())
+                                .build(game),
                         FactionEmojis.Saar);
                 unitButtons.add(ff1Button);
             }
@@ -3137,16 +3141,16 @@ public final class Helper {
                 UnitModel deep = player.getPriorityUnitByAsyncID("thedeep", null);
                 if (deep != null && resourcelimit >= deep.getCost()) {
                     UnitKey deepKey = Units.getUnitKey(UnitType.Deep, player.getColorID());
-                    String deepRemaining = " (" + ButtonHelperFactionSpecific.remainingUnitsOfType(game, deepKey) + ")";
-                    Button deepButton = Buttons.green(
-                            checker + placePrefix + "_thedeep_" + tp,
-                            "Produce " + deep.localizedName(Lang.of(game)) + deepRemaining,
-                            UnitEmojis.flagship);
+                    int deepRemaining = ButtonHelperFactionSpecific.remainingUnitsOfType(game, deepKey);
+                    String deepLabel = Msg.of("tactical.production.deep.button")
+                            .with("unit", deep.localizedName(Lang.of(game)))
+                            .with("remaining", deepRemaining)
+                            .build(game);
+                    Button deepButton =
+                            Buttons.green(checker + placePrefix + "_thedeep_" + tp, deepLabel, UnitEmojis.flagship);
                     if (!ButtonHelperFactionSpecific.vortexButtonAvailable(game, deepKey)) {
-                        deepButton = Buttons.gray(
-                                checker + placePrefix + "_thedeep_" + tp,
-                                "Produce " + deep.localizedName(Lang.of(game)) + deepRemaining,
-                                UnitEmojis.flagship);
+                        deepButton =
+                                Buttons.gray(checker + placePrefix + "_thedeep_" + tp, deepLabel, UnitEmojis.flagship);
                     }
                     unitButtons.add(deepButton);
                 }
@@ -3271,7 +3275,8 @@ public final class Helper {
             if (player.hasTech("sar_br")) {
                 unitButtons.add(Buttons.blue(
                         player.factionButtonChecker() + "sarBR_" + tile.getPosition() + "_" + warfareNOtherstuff,
-                        "Use Self Assembly Routines",
+                        Msg.of("tactical.production.selfAssemblyRoutines.button")
+                                .build(game),
                         TechEmojis.WarfareTech));
             }
 
@@ -3374,21 +3379,23 @@ public final class Helper {
                     unitButtons.add(pdsButton);
                 }
                 if (canProduceParturitionStructure) {
-                    String spacedockRemaining = " ("
-                            + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("spacedock"), player.getColorID()))
-                            + ")";
+                    int spacedockRemaining = ButtonHelperFactionSpecific.remainingUnitsOfType(
+                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("spacedock"), player.getColorID()));
                     unitButtons.add(Buttons.green(
                             checker + placePrefix + "_sd_" + pp,
-                            "Produce Space Dock on " + getPlanetRepresentation(pp, game) + spacedockRemaining,
+                            Msg.of("tactical.production.spacedockOn.button")
+                                    .with("planet", getPlanetRepresentation(pp, game))
+                                    .with("remaining", spacedockRemaining)
+                                    .build(game),
                             UnitEmojis.spacedock));
-                    String pdsRemaining = " ("
-                            + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("pds"), player.getColorID()))
-                            + ")";
+                    int pdsRemaining = ButtonHelperFactionSpecific.remainingUnitsOfType(
+                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("pds"), player.getColorID()));
                     unitButtons.add(Buttons.green(
                             checker + placePrefix + "_pds_" + pp,
-                            "Produce PDS on " + getPlanetRepresentation(pp, game) + pdsRemaining,
+                            Msg.of("tactical.production.pdsOn.button")
+                                    .with("planet", getPlanetRepresentation(pp, game))
+                                    .with("remaining", pdsRemaining)
+                                    .build(game),
                             UnitEmojis.pds));
                 }
                 if (!canProduceOnPlanet) {

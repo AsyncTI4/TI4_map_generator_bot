@@ -107,10 +107,12 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
     }
 
     @Test
-    void supportForTheThroneStaysEnglishUntilTheSheetRowIsFixed() {
-        // The sheet row garbles "or if the <color> player is eliminated", so no Russian text is imported for it.
-        PromissoryNoteModel support = Mapper.getPromissoryNote("<color>_sftt");
-        assertThat(support.localizedText(SupportedLanguage.RU)).isEqualTo(support.getText());
+    void supportForTheThroneRetainsBothConditionsDespiteTheGarbledSheetRow() {
+        PromissoryNoteModel support = Mapper.getPromissoryNote("blue_sftt");
+        assertThat(support.localizedText(SupportedLanguage.EN)).isEqualTo(support.getText());
+        assertThat(support.localizedText(SupportedLanguage.RU))
+                .contains("активировали систему", "или если играющий <blue> выбыл из игры", "потеряйте 1 победное очко")
+                .doesNotContain("<color>");
     }
 
     @Test

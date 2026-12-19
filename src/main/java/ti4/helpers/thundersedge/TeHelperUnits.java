@@ -262,8 +262,9 @@ public final class TeHelperUnits {
                 buttons.add(Buttons.green(id, label));
             }
         }
-        buttons.add(
-                Buttons.red(player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(), "Done Moving"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(),
+                Msg.of("common.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -304,7 +305,8 @@ public final class TeHelperUnits {
         }
         // Choose another system button
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "startForerunner_" + destination.getPosition(), "Done Moving"));
+                player.factionButtonChecker() + "startForerunner_" + destination.getPosition(),
+                Msg.of("common.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 

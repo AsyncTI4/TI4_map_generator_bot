@@ -6337,11 +6337,16 @@ public class ButtonHelper {
         }
         boolean smartPicker = SystemPickerService.isEnabled(game);
         for (int x = 1; x < rings + 1 && !smartPicker; x++) {
-            Button ringX = Buttons.green(factionChecker + RingButtonIds.numberedRingId(x), "Ring #" + x);
+            Button ringX = Buttons.green(
+                    factionChecker + RingButtonIds.numberedRingId(x),
+                    Msg.of("tactical.picker.ring.button")
+                            .with("ring", String.valueOf(x))
+                            .build(game));
             ringButtons.add(ringX);
         }
-        String cornerStr = "Corners";
-        if (game.getTileByPosition("frac1") != null) cornerStr += " & Fracture";
+        String cornerStr = Msg.of("tactical.picker.corners.button")
+                .with("fracture", game.getTileByPosition("frac1") != null ? "yes" : "no")
+                .build(game);
         Button corners = Buttons.green(factionChecker + "ring_corners", cornerStr);
         ringButtons.add(corners);
         if (FOWPlusService.blindActivationActive(game)) {
@@ -6352,7 +6357,9 @@ public class ButtonHelper {
             SystemPickerService.addFirstStep(ringButtons, player, game);
         }
         if (FOWPlusService.blindActivationActive(game) || SystemPickerService.isSegmented(game)) {
-            ringButtons.add(Buttons.red(factionChecker + "blindTileSelection~MDL", "Blind Tile"));
+            ringButtons.add(Buttons.red(
+                    factionChecker + "blindTileSelection~MDL",
+                    Msg.of("tactical.picker.blind.button").build(game)));
         }
         return ringButtons;
     }
