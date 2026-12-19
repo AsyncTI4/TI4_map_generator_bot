@@ -317,6 +317,28 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
         return buttons.getFirst().getLabel();
     }
 
+    @Test
+    void agendaOutcomeNamesUseTheGameLanguage() {
+        assertOutcomeName("Agenda_Elect Strategy Card_1", "1", "Leadership");
+        assertOutcomeName(
+                "Law_Elect Law_1", "mutiny", Mapper.getAgenda("mutiny").getName());
+        assertOutcomeName(
+                "Law_Elect Secret_1", "ans", Mapper.getSecretObjective("ans").getName());
+        assertOutcomeName(
+                "Law_Elect unit upgrade_1", "cr2", Mapper.getTech("cr2").getName());
+    }
+
+    private static void assertOutcomeName(String agendaInfo, String outcome, String oldEnglish) {
+        Game game = new Game();
+        game.setStrategyCardSet("pok");
+        game.setCurrentAgendaInfo(agendaInfo);
+        assertThat(AgendaHelper.getAgendaOutcomeName(game, outcome, true)).isEqualTo(oldEnglish);
+        game.setLanguage("ru");
+        assertThat(AgendaHelper.getAgendaOutcomeName(game, outcome, true))
+                .isNotEqualTo(oldEnglish)
+                .containsPattern("[а-яА-Я]");
+    }
+
     private static void assertShipsLost(int dreadnoughts, int cruisers, String oldEnglish) {
         assertBoth(
                 Msg.of("agenda.revealNotes.armsReduction.ships")

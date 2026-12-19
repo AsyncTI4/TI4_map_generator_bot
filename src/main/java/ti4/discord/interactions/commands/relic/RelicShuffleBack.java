@@ -40,7 +40,7 @@ class RelicShuffleBack extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                     Msg.of("explore.relic.command.discarded")
-                            .with("relic", Arg.raw(Mapper.getRelic(relicId).getName())),
+                            .with("relic", Arg.raw(Mapper.getRelic(relicId).localizedName(Lang.of(getGame())))),
                     Lang.forCorrectChannel(player),
                     getGame());
             RelicInfoService.sendRelicInfo(getGame(), player, event);
@@ -51,7 +51,7 @@ class RelicShuffleBack extends GameStateSubcommand {
             player.removeExhaustedRelic(relicId);
             boolean success = getGame().shuffleRelicBack(relicId);
             if (success) {
-                String relicName = Mapper.getRelic(relicId).getName();
+                String relicName = Mapper.getRelic(relicId).localizedName(Lang.of(getGame()));
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("explore.relic.command.shuffledBack").with("relic", Arg.raw(relicName)),
