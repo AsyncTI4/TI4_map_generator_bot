@@ -12,10 +12,8 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.game.persistence.ConsumeGameUtility;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AgendaHelper;
@@ -30,7 +28,6 @@ import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.model.metadata.AutoPingMetadataManager.AutoPing;
 import ti4.service.button.ReactionService;
 import ti4.service.fow.GMService;
-import ti4.service.leader.HeroCardTracker;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameStrategyPhaseService;
 import ti4.settings.users.UserSettings;
@@ -92,18 +89,6 @@ public class AutoPingCron {
     private static void autoPingGame(
             Game game, AutoPing latestAutoPing, Map<String, UserSettings> activePlayerSettings) {
         try {
-            long now = System.currentTimeMillis();
-            int hours = game.getAutoPingSpacer() > 0 ? game.getAutoPingSpacer() : DEFAULT_NUMBER_OF_HOURS_BETWEEN_PINGS;
-            long cutoff = now - Duration.ofHours(hours).toMillis();
-            if (HeroCardTracker.hasDueReminder(game, cutoff)) {
-                ConsumeGameUtility.consumeGames(
-                        List.of(game.getName()),
-                        current -> {
-                            if (HeroCardTracker.remind(current, cutoff, now))
-                                GameManager.save(current, "Hero card reminders");
-                        },
-                        ExecutionLockType.WRITE);
-            }
             handleAutoPing(game, latestAutoPing, activePlayerSettings);
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(game), "AutoPing failed for game: " + game.getName(), e);

@@ -18,10 +18,8 @@ class HeroCardTrackerTest extends BaseTi4Test {
         Player owner = seat(game, "naalu", "blue");
         Player first = seat(game, "sol", "red");
         Player second = seat(game, "arborec", "green");
-        Progress progress = new Progress("", 123, List.of("sol", "arborec"), List.of());
+        Progress progress = new Progress("", List.of("sol", "arborec"), List.of());
         game.setStoredValue(hero.key(owner), progress.encode());
-        assertThat(HeroCardTracker.hasDueReminder(game, 122)).isFalse();
-        assertThat(HeroCardTracker.hasDueReminder(game, 123)).isTrue();
         hero.sent(game, owner, owner);
         hero.sent(game, owner, first);
         hero.sent(game, owner, first);
@@ -37,9 +35,12 @@ class HeroCardTrackerTest extends BaseTi4Test {
                 .doesNotContain("arborec", "sol")
                 .contains(first.getFactionEmojiOrColor());
         game.setFowMode(false);
+        assertThat(updated.record("arborec")).isTrue();
+        assertThat(hero.status(game, updated))
+                .contains("hero has finished resolved.")
+                .doesNotContain("<@");
         hero.sent(game, owner, second);
         assertThat(game.getStoredValue(hero.key(owner))).isEmpty();
-        assertThat(HeroCardTracker.hasDueReminder(game, Long.MAX_VALUE)).isFalse();
         hero.sent(game, owner, second);
         assertThat(game.getStoredValue(hero.key(owner))).isEmpty();
     }
