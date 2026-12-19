@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -688,14 +689,17 @@ public final class ButtonHelperActionCards {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 text(Msg.of("ac.resolve.repealLaw.chooseLaw"), player, game),
-                getRepealLawButtons(game, player));
+                getRepealLawButtons(game));
         ButtonHelper.deleteMessage(event);
     }
 
-    private static List<Button> getRepealLawButtons(Game game, Player player) {
+    static List<Button> getRepealLawButtons(Game game) {
         List<Button> lawButtons = new ArrayList<>();
         for (String law : game.getLaws().keySet()) {
-            lawButtons.add(Buttons.green("repealLaw_" + game.getLaws().get(law), Mapper.getAgendaTitle(law)));
+            var agenda = Mapper.getAgenda(law);
+            String title =
+                    agenda == null ? law : agenda.localizedName(Lang.of(game)).toUpperCase(Locale.ROOT);
+            lawButtons.add(Buttons.green("repealLaw_" + game.getLaws().get(law), title));
         }
         return lawButtons;
     }

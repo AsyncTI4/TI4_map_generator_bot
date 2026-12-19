@@ -34,7 +34,7 @@ class YinSpinnerButtonHandler {
         List<Button> buttons =
                 new ArrayList<>(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
         buttons.addAll(Helper.getTileWithShipsPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
-        String message = "Use buttons to drop 2 infantry on a planet or with your ships.";
+        String message = Msg.of("common.faction.yin.spinner.place").build(game);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         int randomJokeChance = RandomHelper.current().nextInt(1, 11);

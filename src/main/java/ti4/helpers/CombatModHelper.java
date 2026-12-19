@@ -328,9 +328,11 @@ public class CombatModHelper {
                     opponentUnitsByQuantity,
                     "beans_fortifications".equals(relevantMod.getCondition()) ? unitHolder : null,
                     game)) {
-                String displayName = "letnev_agent".equals(relevantMod.getAlias())
-                        ? Msg.of("combat.rollNote.letnevAgent").build(game)
-                        : relevantMod.getRelated().getFirst().getMessage();
+                String displayName = switch (relevantMod.getAlias()) {
+                    case "letnev_agent" -> Msg.of("combat.rollNote.letnevAgent").build(game);
+                    case "sol_agent" -> Msg.of("combat.rollNote.solAgent").build(game);
+                    case null, default -> relevantMod.getRelated().getFirst().getMessage();
+                };
                 if (relevantMod.getDisplayUnitAlias() != null) {
                     UnitModel unitModel = Mapper.getUnit(relevantMod.getDisplayUnitAlias());
                     if (unitModel != null) {

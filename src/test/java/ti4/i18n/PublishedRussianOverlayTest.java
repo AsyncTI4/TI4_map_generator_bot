@@ -6,13 +6,56 @@ import static org.mockito.Mockito.mockStatic;
 
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.game.Tile;
 import ti4.helpers.Helper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
 import ti4.service.game.StartPhaseService;
+import ti4.service.tactical.PostMovementButtonContext;
+import ti4.service.tactical.postmovement.GhostCommanderButton;
 import ti4.testUtils.BaseTi4Test;
 
 class PublishedRussianOverlayTest extends BaseTi4Test {
+
+    @Test
+    void hybridCrystalFighterKeepsTheUpgradedCombatValueAndHalfShipRule() {
+        var tech = Mapper.getTech("hcf2");
+        assertThat(tech.localizedText(SupportedLanguage.RU))
+                .startsWith("Цена: 1 (x2)\nБой: 7\nПолёт: 2\n")
+                .contains("без носителя", "1/2 корабля")
+                .doesNotContain("Cost", "This unit");
+        assertThat(tech.localizedText(SupportedLanguage.EN)).isEqualTo(tech.getText());
+    }
+
+    @Test
+    void creussCommanderKeepsTheTargetSystemAndLocalizesTheButton() {
+        var game = new Game();
+        game.newGameSetup();
+        var player = game.addPlayer("ghost-user", "Ghost");
+        player.setFaction("ghost");
+        player.setColor("red");
+        var ctx = new PostMovementButtonContext(game, player, new Tile("19", "101"));
+        var builder = new GhostCommanderButton();
+        var english = builder.build(ctx).getFirst();
+        assertThat(english.getLabel()).isEqualTo("Place Fighter with Creuss Commander");
+        game.setLanguage("ru");
+        var russian = builder.build(ctx).getFirst();
+        assertThat(russian.getLabel()).contains("истребитель", "Креусса").hasSizeLessThanOrEqualTo(80);
+        assertThat(russian.getCustomId()).isEqualTo(english.getCustomId()).endsWith("placeGhostCommanderFF_101");
+    }
+
+    @Test
+    void russianPlacementActivationAndAgentTextUseTheGameLanguage() {
+        var game = new Game();
+        game.setLanguage("ru");
+        assertThat(Msg.of("common.faction.yin.spinner.place").build(game)).contains("2 отряда пехоты", "ваши корабли");
+        assertThat(Msg.of("fow.fOWPlus.chooseSystemWishActivate").build(game))
+                .isEqualTo("Выберите систему для активации.");
+        assertThat(Msg.of("tactical.activate.areaRing").with("area", "Alpha").build(game))
+                .contains("кольцо карты `Alpha`");
+        assertThat(Msg.of("combat.rollNote.solAgent").build(game))
+                .contains("Сол", "наземному войску", "1 дополнительный кубик");
+    }
 
     @Test
     void supportForTheThronePreservesBothReturnConditionsAndTheOwner() {

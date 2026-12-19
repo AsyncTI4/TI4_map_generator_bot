@@ -282,13 +282,15 @@ public class SystemPickerService {
         Predicate<Tile> selectable = selectableFor(game, player);
         List<String> positions = selectablePositions(game, area.get().positions(), selectable);
         List<Button> buttons = new ArrayList<>();
-        String message = "Please choose the system that you wish to activate.";
+        String message = Msg.of("fow.fOWPlus.chooseSystemWishActivate").build(game);
         if (step.length == 1) {
             if (positions.size() <= MAX_TILE_BUTTONS) {
                 buttons.addAll(tileButtons(player, game, positions));
             } else {
                 buttons.addAll(ringButtons(player, game, area.get(), selectable));
-                message = "Please choose the ring of `" + area.get().label() + "` that the system is in.";
+                message = Msg.of("tactical.activate.areaRing")
+                        .with("area", area.get().label())
+                        .build(game);
             }
         } else {
             List<String> inRing = byRing(positions).getOrDefault(step[1], List.of());
@@ -297,7 +299,7 @@ public class SystemPickerService {
                         .forEach((part, partPositions) -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + STEP_PREFIX + step[0] + "_" + step[1] + "_" + part.id(),
                                 part.label + " (" + partPositions.size() + ")")));
-                message = "That ring is large. Please choose the side of the map that the system is on.";
+                message = Msg.of("tactical.activate.chooseSide").build(game);
             } else {
                 List<String> shown = step.length == 2
                         ? inRing
@@ -305,7 +307,8 @@ public class SystemPickerService {
                 buttons.addAll(tileButtons(player, game, shown));
             }
         }
-        buttons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
+        buttons.add(Buttons.red(
+                DifferentDestinationIds.FROM_RING_PICKER, Msg.of("common.browse.ring.button"), Lang.of(game)));
         buttons.add(Buttons.red("resetTacticalMovement", Msg.of("common.game.resetMovement.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
