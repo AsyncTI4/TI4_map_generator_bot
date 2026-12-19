@@ -13,13 +13,12 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.game.persistence.ManagedGame;
 import ti4.model.BreakthroughModel;
+import ti4.model.LegacyComponents;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 
 final class LegacyComponentSwapper {
-
-    private static final List<String> LEGACY_SUFFIXES = List.of("_legacy", "legacy");
 
     private LegacyComponentSwapper() {}
 
@@ -106,15 +105,12 @@ final class LegacyComponentSwapper {
             Function<M, Optional<String>> factionOf,
             Predicate<String> exists,
             String faction) {
-        if (id == null || LEGACY_SUFFIXES.stream().anyMatch(id::endsWith)) return Optional.empty();
+        if (id == null || LegacyComponents.isLegacyId(id)) return Optional.empty();
         M model = lookup.apply(id);
         if (model == null || !factionOf.apply(model).orElse("").equalsIgnoreCase(faction)) {
             return Optional.empty();
         }
-        return LEGACY_SUFFIXES.stream()
-                .map(suffix -> id + suffix)
-                .filter(exists)
-                .findFirst();
+        return LegacyComponents.legacyIds(id).stream().filter(exists).findFirst();
     }
 
     private static List<List<String>> techLists(Player player) {

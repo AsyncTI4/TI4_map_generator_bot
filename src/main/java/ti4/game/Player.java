@@ -106,6 +106,7 @@ import ti4.model.EmbeddableModel;
 import ti4.model.FactionModel;
 import ti4.model.GenericCardModel;
 import ti4.model.LeaderModel;
+import ti4.model.LegacyComponents;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -2163,7 +2164,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public List<Leader> getLeadersIncludingPurged() {
         List<Leader> originalLeaders = new ArrayList<>();
+        List<String> heldLeaderIDs = getLeaderIDs();
         for (String leaderID : getFactionStartingLeaders()) {
+            if (LegacyComponents.isReworkedComponent(leaderID, heldLeaderIDs)) continue;
             originalLeaders.add(new Leader(leaderID));
         }
         for (String leaderID : getLeaderIDs()) {

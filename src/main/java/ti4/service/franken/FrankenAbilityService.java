@@ -165,11 +165,13 @@ public class FrankenAbilityService {
             }
             if ("harvest".equalsIgnoreCase(abilityID)) {
                 Tile tileHs = player.getHomeSystemTile();
-                for (Planet planet : tileHs.getPlanetUnitHolders()) {
-                    if (planet.getTechSpecialities().isEmpty()) {
-                        continue;
+                if (tileHs != null) {
+                    for (Planet planet : tileHs.getPlanetUnitHolders()) {
+                        if (planet.getTechSpecialities().isEmpty()) {
+                            continue;
+                        }
+                        MigoAbilityHandler.onPlanetGained(player, planet.getName());
                     }
-                    MigoAbilityHandler.onPlanetGained(player, planet.getName());
                 }
             }
             if ("origin_unknown".equalsIgnoreCase(abilityID)) {
