@@ -207,6 +207,13 @@ public class Expeditions {
     @ButtonHandler("TEexpedition_")
     private static void handleExpeditionButtonPress(
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        if (game.isArtificialGodsMode()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    "Thunder's Edge expeditions are replaced by **Age of Artificial Gods** expeditions.");
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         String expeditionType = buttonID.replace("TEexpedition_", "");
         Expeditions exp = game.getExpeditions();
         MessageChannel channel = player.getCorrectChannel();

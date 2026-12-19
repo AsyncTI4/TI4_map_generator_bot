@@ -50,21 +50,27 @@ final class HeaderSection {
         int roundLen = ImageText.stringWidth(g2, roundString);
 
         TurnOrderTracker.Order turnOrder = TurnOrderTracker.order(ctx);
-        HeaderLayout.Placement placement = HeaderLayout.place(new HeaderLayout.Inputs(
-                x,
-                landscapeShift + WRAPPED_ROW_LEFT,
-                y,
-                nameEnd,
-                labels.stream().map(StrategyCardRow.Label::width).toList(),
-                stripEdge(canvas) - LABEL_RIGHT_MARGIN,
-                roundLen,
-                stripEdge(canvas) - roundLen - 100 * game.getRealPlayers().size(),
-                TurnOrderTracker.width(ctx.language(), g2, turnOrder),
-                CardDeckRow.width(game),
-                stripEdge(canvas) - HeaderLayout.RIGHT_MARGIN,
-                ExpeditionTracker.isShown(game),
-                stripEdge(canvas) - MapCanvasLayout.EXPEDITION_TRACKER_RIGHT_OFFSET,
-                stripEdge(canvas) - HeaderLayout.TRACKER_SIZE - HeaderLayout.RIGHT_MARGIN));
+        int trackerSize =
+                game.isArtificialGodsMode() ? ExpeditionTracker.ARTIFICIAL_GODS_SIZE : HeaderLayout.TRACKER_SIZE;
+        HeaderLayout.Placement placement = HeaderLayout.place(
+                new HeaderLayout.Inputs(
+                        x,
+                        landscapeShift + WRAPPED_ROW_LEFT,
+                        y,
+                        nameEnd,
+                        labels.stream().map(StrategyCardRow.Label::width).toList(),
+                        stripEdge(canvas) - LABEL_RIGHT_MARGIN,
+                        roundLen,
+                        stripEdge(canvas)
+                                - roundLen
+                                - 100 * game.getRealPlayers().size(),
+                        TurnOrderTracker.width(ctx.language(), g2, turnOrder),
+                        CardDeckRow.width(game),
+                        stripEdge(canvas) - HeaderLayout.RIGHT_MARGIN,
+                        ExpeditionTracker.isShown(game),
+                        stripEdge(canvas) - MapCanvasLayout.EXPEDITION_TRACKER_RIGHT_OFFSET,
+                        stripEdge(canvas) - trackerSize - HeaderLayout.RIGHT_MARGIN),
+                trackerSize);
 
         StrategyCardRow.draw(ctx, g2, labels, placement.labelRows());
 

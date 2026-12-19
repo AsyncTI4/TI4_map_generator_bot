@@ -192,6 +192,10 @@ public class AgendaResolveButtonHandler {
 
         // Resolution
         handleLaw(game, event, aID, winner);
+        if ("Galactic Crisis Pact".equalsIgnoreCase(agendaName)) {
+            AgendaTexts.toGame(
+                    game, AgendaTexts.withRaw(Msg.of("agenda.resolve.crisis.notify"), "ping", game.getPing()));
+        }
         AgendaResolver handler = AGENDA_HANDLERS.get(agID.toLowerCase());
         // NOTE: not every agenda has a 'handler'. Some agendas just add the law (from handleLaw above) and that's it.
         if (handler != null) {

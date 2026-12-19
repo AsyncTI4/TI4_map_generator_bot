@@ -138,7 +138,7 @@
         "id": "marked_prey",
         "name": "Marked Prey",
         "faction": "zephyrion",
-        "permanentEffect": "At the start of the strategy phase, place any number of your bounty tokens from your reinforcements on the unit space of non-fighter ships on other players’ faction sheets. You can have a maximum of 1 bounty token on each unit space.",
+        "permanentEffect": "At the start of the strategy phase, place 1 bounty token on each of any number of unit spaces of non-fighter ships on other players’ faction sheets that do not already have 1 of your bounty tokens.",
         "notes": "You have 3 bounty tokens.",
         "source": "wftv"
     },
@@ -146,7 +146,7 @@
         "id": "confirmed_kill",
         "name": "Confirmed Kill",
         "faction": "zephyrion",
-        "permanentEffect": "During your turn, if a ship with a bounty token on its unit space is destroyed, return the bounty token to your reinforcements and gain 3 trade goods.",
+        "permanentEffect": "During your turn, if a ship with 1 or more bounty tokens on its unit space is destroyed, return those bounty tokens to your reinforcements and gain 3 trade goods for each.",
         "source": "wftv"
     }
 ]

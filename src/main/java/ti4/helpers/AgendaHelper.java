@@ -2786,8 +2786,10 @@ public final class AgendaHelper {
         // Dreaming Throne Commander
         if (game.playerHasLeaderUnlockedOrAlliance(player, "dreamcommander")) {
             int count = DreamLeadersHandler.getDreamCommanderVoteCount(game, player);
-            additionalVotesAndSources.put(
-                    FactionEmojis.dream + Msg.of("agenda.extra.throne").build(game), count);
+            if (count > 0) {
+                additionalVotesAndSources.put(
+                        FactionEmojis.dream + Msg.of("agenda.extra.throne").build(game), count);
+            }
         }
 
         // Ghoti Wayfarer Tech

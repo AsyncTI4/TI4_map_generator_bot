@@ -167,6 +167,7 @@ public class GameProperties {
     private @ExportableField boolean limitedWhispersMode;
     private @ExportableField boolean whispersDisabled;
     private @ExportableField boolean ageOfCommerceMode;
+    private @ExportableField boolean artificialGodsMode;
     private @ExportableField boolean hiddenAgendaMode;
     private @ExportableField boolean ordinianC1Mode;
     private @ExportableField boolean liberationC4Mode;

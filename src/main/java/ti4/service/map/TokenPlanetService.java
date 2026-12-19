@@ -8,6 +8,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -41,6 +42,9 @@ public final class TokenPlanetService {
         gyraxis,
         loststation,
         illustrion,
+        apollo,
+        minerva,
+        terminus,
     }
 
     public static String adsf() {
@@ -83,6 +87,12 @@ public final class TokenPlanetService {
             String message = player.getRepresentation() + " moved " + model.getName() + " from "
                     + oldTile.getRepresentationForButtons(game, player) + " to "
                     + destination.getRepresentationForButtons(game, player) + ".";
+            if (Constants.AVERNUS.equalsIgnoreCase(planetName)
+                    && !oldTile.getPosition().equals(destination.getPosition())) {
+                message += "\n-# "
+                        + Msg.of("common.stellarGenesis.fighterTransportReminder")
+                                .build(game);
+            }
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         }
     }

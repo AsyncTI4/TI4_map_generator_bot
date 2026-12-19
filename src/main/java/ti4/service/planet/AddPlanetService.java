@@ -698,7 +698,7 @@ public class AddPlanetService {
         }
 
         if (game.getActivePlayer() == player && game.playerHasLeaderUnlockedOrAlliance(player, "xancommander")) {
-            XanLeaderHandler.offerStructureMoveButton(game, player, planet);
+            XanLeaderHandler.offerStructureMoveButton(game, player);
         }
 
         if (game.getActivePlayerID() != null
