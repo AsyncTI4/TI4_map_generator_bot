@@ -25,6 +25,7 @@ import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.ModalHandler;
@@ -34,6 +35,7 @@ import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.SearchGameHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.PanelPickers;
@@ -113,9 +115,14 @@ public class CreateGameButtonHandler {
             }
             membersOG.add(member);
             if (addedByPlayerInTheGame) exemptedIds.add(member.getId());
-            MatchmakerService.get().leaveQueue(member.getId());
+            if (!RecruitmentHub.RUSSIAN.owns(event.getGuild()))
+                MatchmakerService.get().leaveQueue(member.getId());
             MessageHelper.sendMessageToEventChannel(
-                    event, event.getUser().getEffectiveName() + " added " + member.getAsMention() + " to the game.");
+                    event,
+                    Msg.of("setup.launch.added")
+                            .with("actor", event.getUser().getEffectiveName())
+                            .with("player", member.getAsMention())
+                            .build(Lang.forChannel(event.getChannel())));
         }
         event.getMessage()
                 .editMessage(generateMemberListMessage(membersOG, fetchSillyNameFromMessage(event)))
@@ -134,10 +141,12 @@ public class CreateGameButtonHandler {
     public static void editPlayers(ButtonInteractionEvent event) {
         String modalID = "signupModal";
         String fieldID = "players";
-        EntitySelectMenu menu = PanelPickers.users(fieldID, "Choose your players", List.of(), 1, 8);
+        EntitySelectMenu menu = PanelPickers.users(
+                fieldID, Msg.of("setup.launch.choose").build(Lang.forChannel(event.getChannel())), List.of(), 1, 8);
 
-        Modal modal = Modal.create(modalID, "Players For The Game")
-                .addComponents(PanelPickers.inForm("Select Players", menu))
+        Modal modal = Modal.create(modalID, Msg.of("setup.launch.players").build(Lang.forChannel(event.getChannel())))
+                .addComponents(PanelPickers.inForm(
+                        Msg.of("setup.launch.select").build(Lang.forChannel(event.getChannel())), menu))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -151,7 +160,10 @@ public class CreateGameButtonHandler {
             membersOG.remove(member);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    event.getUser().getEffectiveName() + " removed " + member.getAsMention() + " from the game.");
+                    Msg.of("setup.launch.removed")
+                            .with("actor", event.getUser().getEffectiveName())
+                            .with("player", member.getAsMention())
+                            .build(Lang.forChannel(event.getChannel())));
         }
         event.getMessage()
                 .editMessage(generateMemberListMessage(membersOG, fetchSillyNameFromMessage(event)))
@@ -168,7 +180,10 @@ public class CreateGameButtonHandler {
                 .queue();
         MessageHelper.sendMessageToEventChannel(
                 event,
-                event.getUser().getEffectiveName() + " set the game name to **" + sillyName.replace(":", "") + "**.");
+                Msg.of("setup.launch.named")
+                        .with("actor", event.getUser().getEffectiveName())
+                        .with("name", sillyName.replace(":", ""))
+                        .build(Lang.forChannel(event.getChannel())));
     }
 
     @ButtonHandler(value = "addSillyName~MDL", save = false)
@@ -176,11 +191,12 @@ public class CreateGameButtonHandler {
         String modalID = "addSillyNameModal";
         String fieldID = "sillyName";
         TextInput summary = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
-                .setPlaceholder("Specify a fun game name here")
+                .setPlaceholder(Msg.of("setup.launch.placeholder").build(Lang.forChannel(event.getChannel())))
                 .setValue(CreateGameService.autoGenerateGameName())
                 .build();
-        Modal modal = Modal.create(modalID, "Fun Game Name")
-                .addComponents(Label.of("Edit game name", summary))
+        Modal modal = Modal.create(modalID, Msg.of("setup.launch.name").build(Lang.forChannel(event.getChannel())))
+                .addComponents(
+                        Label.of(Msg.of("setup.launch.edit").build(Lang.forChannel(event.getChannel())), summary))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -189,10 +205,12 @@ public class CreateGameButtonHandler {
     public static void removePlayers(ButtonInteractionEvent event) {
         String modalID = "removeSignupModal";
         String fieldID = "players";
-        EntitySelectMenu menu = PanelPickers.users(fieldID, "Choose your players to remove", List.of(), 1, 8);
+        EntitySelectMenu menu = PanelPickers.users(
+                fieldID, Msg.of("setup.launch.remove").build(Lang.forChannel(event.getChannel())), List.of(), 1, 8);
 
-        Modal modal = Modal.create(modalID, "Removing Players In The Game")
-                .addComponents(PanelPickers.inForm("Select Players", menu))
+        Modal modal = Modal.create(modalID, Msg.of("setup.launch.removing").build(Lang.forChannel(event.getChannel())))
+                .addComponents(PanelPickers.inForm(
+                        Msg.of("setup.launch.select").build(Lang.forChannel(event.getChannel())), menu))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -340,9 +358,14 @@ public class CreateGameButtonHandler {
         event.getMessage()
                 .editMessage(generateMemberListMessage(members, fetchSillyNameFromMessage(event)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToEventChannel(event, event.getUser().getEffectiveName() + " joined the game.");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("setup.launch.joined")
+                        .with("player", event.getUser().getEffectiveName())
+                        .build(Lang.forChannel(event.getChannel())));
         MatchmakingQueueSearchService.get().updateForRoster(event.getChannelId(), memberIds(members));
-        if (MatchmakerService.get().leaveQueue(event.getUser().getId())) {
+        if (!RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                && MatchmakerService.get().leaveQueue(event.getUser().getId())) {
             event.getHook()
                     .setEphemeral(true)
                     .sendMessage("Because you joined a game, you are no longer queued to find a game.")
@@ -395,13 +418,19 @@ public class CreateGameButtonHandler {
         event.getMessage()
                 .editMessage(generateMemberListMessage(members, fetchSillyNameFromMessage(event)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToEventChannel(event, event.getUser().getEffectiveName() + " left the game.");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("setup.launch.left")
+                        .with("player", event.getUser().getEffectiveName())
+                        .build(Lang.forChannel(event.getChannel())));
         MatchmakingQueueSearchService.get().updateForRoster(event.getChannelId(), memberIds(members));
     }
 
     private static synchronized void createGameAndChannels(ButtonInteractionEvent event) {
         String userName = event.getUser().getEffectiveName();
-        MessageHelper.sendMessageToEventChannel(event, userName + " pressed the [Create Game] button");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("setup.launch.pressed").with("actor", userName).build(Lang.forChannel(event.getChannel())));
 
         if (!CreateGameService.isGameCreationAllowed()) {
             MessageHelper.sendMessageToChannel(
@@ -455,7 +484,15 @@ public class CreateGameButtonHandler {
         String gameSillyName = parseOrGenerateSillyName(buttonMessage);
 
         Game game = CreateGameService.createGameChannels(
-                members, event, gameSillyName, gameName, gameOwner, categoryChannel);
+                members,
+                event,
+                gameSillyName,
+                gameName,
+                gameOwner,
+                categoryChannel,
+                RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                        ? RecruitmentHub.RUSSIAN.language()
+                        : SupportedLanguage.EN);
 
         if (game == null) {
             resetPbdNumber(gameName);
@@ -465,7 +502,8 @@ public class CreateGameButtonHandler {
         }
 
         CreateGameService.lockFromCreatingGames(event);
-        removeLaunchedMembersFromMatchmakingQueue(members, gameName, event);
+        if (!RecruitmentHub.RUSSIAN.owns(event.getGuild()))
+            removeLaunchedMembersFromMatchmakingQueue(members, gameName, event);
 
         MessageHelper.sendMessageToEventChannel(
                 event,
@@ -508,6 +546,17 @@ public class CreateGameButtonHandler {
 
     private static Category resolveOrCreateCategory(String gameName, ButtonInteractionEvent event) {
         String categoryChannelName = CreateGameService.getCategoryNameForGame(gameName);
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild())) {
+            Guild guild = event.getGuild();
+            if (CreateGameService.serverCanHostNewGame(guild)) {
+                var categories = guild.getCategoriesByName(categoryChannelName, true);
+                if (categories.isEmpty()) return CreateGameService.createGameCategory(guild, categoryChannelName);
+                if (categories.getFirst().getChannels().size() <= 48) return categories.getFirst();
+            }
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("setup.launch.capacity").build(RecruitmentHub.RUSSIAN.language()));
+            return null;
+        }
         Category categoryChannel = null;
         List<Category> categories = CreateGameService.getAllAvailablePBDCategories();
         for (Category category : categories) {

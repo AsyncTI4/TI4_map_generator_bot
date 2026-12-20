@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.i18n.Lang;
@@ -23,10 +24,6 @@ public class CreateGameLaunchPostService {
     private static final String MAKING_PRIVATE_GAMES_CHANNEL = "making-private-games";
     public static final String MAKING_TIGL_GAMES_CHANNEL = "making-tigl-games";
     private static final String MAKING_SUPERFAST_GAMES_CHANNEL = "making-superfast-games";
-
-    private static final String CREATE_GAME_FLOW_MESSAGE = """
-        To launch a new game, please use the buttons. Players can add themselves or you can add them manually. Once all players are added, press the launch button.
-        """;
 
     public static boolean isCreateGameLaunchParentName(String parentName) {
         return MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
@@ -50,8 +47,9 @@ public class CreateGameLaunchPostService {
                 Buttons.gray("removePlayers~MDL", Msg.of("setup.createGameButton.removePlayers.button"), language),
                 Buttons.gray("addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), language)));
         String parentName = channel.getParentChannel().getName();
-        if (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
-                || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName)) {
+        if (!RecruitmentHub.RUSSIAN.owns(channel.getGuild())
+                && (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
+                        || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName))) {
             rows.add(ActionRow.of(
                     Buttons.green(
                             "searchForPlayers~MDL",
@@ -65,8 +63,8 @@ public class CreateGameLaunchPostService {
         rows.add(
                 ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), language)));
 
-        String message =
-                CREATE_GAME_FLOW_MESSAGE + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName);
+        String message = Msg.of("setup.launch.instructions").build(language) + "\n"
+                + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName);
         channel.sendMessage(message)
                 .addComponents(rows)
                 .queueAfter(2, TimeUnit.SECONDS, onPosted, BotLogger::catchRestError);

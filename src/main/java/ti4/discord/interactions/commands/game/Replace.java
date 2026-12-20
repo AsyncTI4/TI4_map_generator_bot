@@ -20,6 +20,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.statistics.StatsTrackingButtonHandler;
 import ti4.discord.interactions.commands.CommandHelper;
@@ -71,14 +72,17 @@ class Replace extends GameStateSubcommand {
         if (replacedPlayer == null) {
             MessageHelper.replyToMessage(
                     event,
-                    "Could not find the player to replace. Please try again, and if the problem persists contact `@Bothelper`.");
+                    Msg.of("common.support.missing")
+                            .with("role", RecruitmentHub.RUSSIAN.helperLabel(event.getGuild()))
+                            .build(game));
             return;
         }
         if (replacedPlayer.isEliminated()) {
             MessageHelper.replyToMessage(
                     event,
-                    "That player has been eliminated, so there is no seat to hand over. Ask a `@Bothelper` if they"
-                            + " were eliminated by mistake.");
+                    Msg.of("common.support.eliminated")
+                            .with("role", RecruitmentHub.RUSSIAN.helperLabel(event.getGuild()))
+                            .build(game));
             return;
         }
 

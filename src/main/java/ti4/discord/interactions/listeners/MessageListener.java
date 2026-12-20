@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -17,6 +18,7 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.utility.DiscordRoleUtility;
 import ti4.executors.ExecutionLockManager;
@@ -118,9 +120,10 @@ class MessageListener extends ListenerAdapter {
                 if (respondToBotHelperPing(message)) return;
                 if (checkForFogOfWarInvitePrompt(message)) return;
                 if (checkForCalmDownBot(message)) return;
-                if (copyLFGPingsToLFGPingsChannel(event, message)) return;
-
-                reportInterestingMessages(message);
+                if (!RecruitmentHub.RUSSIAN.owns(message.getGuild())) {
+                    if (copyLFGPingsToLFGPingsChannel(event, message)) return;
+                    reportInterestingMessages(message);
+                }
 
                 if (isValidGameMessage) {
                     if (handleAnonymousComms(event, message, gameName)) return;
@@ -149,7 +152,30 @@ class MessageListener extends ListenerAdapter {
         }
     }
 
+    private static boolean respondToLocalHelperPing(Message message, RecruitmentHub hub) {
+        Role helper = hub.helper(message.getGuild());
+        if (helper == null || !message.getMentions().getRoles().contains(helper)) return false;
+        TextChannel log = hub.logId().isEmpty() ? null : message.getGuild().getTextChannelById(hub.logId());
+        if (log != null && !message.getChannel().getId().equals(log.getId())) {
+            String link = "<" + message.getJumpUrl() + ">";
+            if (message.getChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD) {
+                link = helper.getAsMention() + " " + link;
+            }
+            MessageHelper.sendMessageToChannelWithButtons(
+                    log,
+                    link,
+                    List.of(Buttons.green("markResolved", Msg.of("common.support.resolved"), hub.language())));
+        }
+        if (message.getContentRaw().length() < BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD) {
+            message.reply(Msg.of("common.support.explain").build(hub.language()))
+                    .queue(Consumers.nop(), BotLogger::catchRestError);
+        }
+        return true;
+    }
+
     private static boolean respondToBotHelperPing(Message message) {
+        if (RecruitmentHub.RUSSIAN.owns(message.getGuild()))
+            return respondToLocalHelperPing(message, RecruitmentHub.RUSSIAN);
         boolean messageLikelyMissingExplanation =
                 message.getContentRaw().length() < BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD;
         boolean messageMentionsBotHelper = message.getMentions().getRoles().stream()

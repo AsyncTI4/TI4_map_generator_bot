@@ -18,6 +18,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
@@ -66,7 +67,11 @@ public class EndGameService {
                             .build(game));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.conclusion.bothelper").build(game));
+                    RecruitmentHub.RUSSIAN.owns(game.getGuild())
+                            ? Msg.of("common.support.end")
+                                    .with("role", RecruitmentHub.RUSSIAN.helperLabel(game.getGuild()))
+                                    .build(game)
+                            : Msg.of("common.conclusion.bothelper").build(game));
             return;
         } else if (gameRoles.isEmpty()) {
             MessageHelper.replyToMessage(

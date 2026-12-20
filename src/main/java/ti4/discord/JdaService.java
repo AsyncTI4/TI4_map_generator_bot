@@ -298,6 +298,11 @@ public class JdaService {
             guildQuadrodenary = tryToInitGuild(args[20], true);
         }
 
+        RecruitmentHub hub = RecruitmentHub.RUSSIAN;
+        if (!hub.guildId().isEmpty() && !isValidGuild(hub.guildId())) {
+            Guild local = tryToInitGuild(hub.guildId(), false);
+            if (local != null) hub.validate(local);
+        }
         if (isProduction()) leaveNonWhitelistedGuilds();
 
         // Check for and report a missing bot-log webhook
@@ -397,7 +402,7 @@ public class JdaService {
             BotLogger.error("Failed to start bot for guild: " + guild.getName());
             return null;
         }
-        if (addToNewGameServerList) {
+        if (addToNewGameServerList && !RecruitmentHub.RUSSIAN.owns(guild)) {
             serversToCreateNewGamesOn.add(guild);
         }
         return guild;

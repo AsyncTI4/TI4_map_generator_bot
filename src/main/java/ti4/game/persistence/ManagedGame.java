@@ -89,7 +89,7 @@ public class ManagedGame {
         mainGameChannel = findById(state.mainGameChannelId(), id -> JdaService.jda.getTextChannelById(id));
         tableTalkChannel = findById(state.tableTalkChannelId(), id -> JdaService.jda.getTextChannelById(id));
         guild = findGuild(state.guildId(), mainGameChannel, tableTalkChannel);
-        launchPostThread = findById(state.launchPostThreadId(), ManagedGame::findPrimaryGuildThread);
+        launchPostThread = findById(state.launchPostThreadId(), ManagedGame::findLaunchThread);
 
         players = state.participants().stream()
                 .map(participant -> GameManager.addOrMergePlayer(this, participant))
@@ -116,9 +116,9 @@ public class ManagedGame {
         return null;
     }
 
-    private static ThreadChannel findPrimaryGuildThread(String id) {
-        if (JdaService.guildPrimary == null) return null;
-        return JdaService.guildPrimary.getThreadChannelById(id);
+    private static ThreadChannel findLaunchThread(String id) {
+        if (JdaService.jda == null) return null;
+        return JdaService.jda.getThreadChannelById(id);
     }
 
     public String getSeatUserId(String id) {

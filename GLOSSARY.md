@@ -438,6 +438,12 @@ _Avoid_: Nag, bump
 Restoring a Game to an earlier saved state.
 _Avoid_: Rollback
 
+**Recruitment hub**:
+A Discord server where players form games in a designated forum. The [Russian hub](docs/i18n/RUSSIAN_HUB.md) also hosts its games locally.
+
+**Local support role**:
+A server role that players can ping for help with the bot or disputes. It can receive requests without privileged Bothelper command access.
+
 **Bothelper**:
 A trusted community role that can repair a Game's state with privileged commands.
 _Avoid_: Mod, admin

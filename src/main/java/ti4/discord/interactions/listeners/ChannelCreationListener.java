@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.channel.ChannelCreateEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.executors.ExecutorServiceManager;
 import ti4.service.game.CreateGameLaunchPostService;
 import ti4.spring.service.deploy.ActiveLeaseService;
@@ -37,7 +38,9 @@ class ChannelCreationListener extends ListenerAdapter {
         }
 
         String parentName = channel.getParentChannel().getName();
-        if (CreateGameLaunchPostService.isCreateGameLaunchParentName(parentName)) {
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild()) && !RecruitmentHub.RUSSIAN.isForum(channel)) return;
+        if (RecruitmentHub.RUSSIAN.isForum(channel)
+                || CreateGameLaunchPostService.isCreateGameLaunchParentName(parentName)) {
             Member owner = channel.getOwner();
             if (owner == null || owner.getUser().isBot()) return;
 

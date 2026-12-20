@@ -32,6 +32,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.help.HelpFiles;
@@ -85,7 +86,7 @@ public class CreateGameService {
     }
 
     private static void reportNewGameCreated(Game game) {
-        if (game == null) return;
+        if (game == null || RecruitmentHub.RUSSIAN.owns(game.getGuild())) return;
 
         TextChannel bothelperLoungeChannel =
                 JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true).stream()
@@ -292,7 +293,7 @@ public class CreateGameService {
                 .complete());
         newGame.setMainChannelID(actionsChannel.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
+        Role bothelperRole = RecruitmentHub.RUSSIAN.helper(guild);
         if (bothelperRole != null) {
             for (Member botHelper : guild.getMembersWithRoles(bothelperRole)) {
                 boolean inGame =
@@ -361,7 +362,8 @@ public class CreateGameService {
 
         // AUTOCLOSE LAUNCH THREAD AFTER RUNNING COMMAND
         if (reportChannel instanceof ThreadChannel thread
-                && ("making-new-games".equals(thread.getParentChannel().getName())
+                && (RecruitmentHub.RUSSIAN.isForum(thread)
+                        || "making-new-games".equals(thread.getParentChannel().getName())
                         || "making-private-games"
                                 .equals(thread.getParentChannel().getName())
                         || "making-tigl-games".equals(thread.getParentChannel().getName())
@@ -687,7 +689,9 @@ public class CreateGameService {
                 .sorted(Comparator.comparing(CreateGameService::getServerCapacityForNewGames))
                 .toList();
 
-        if (guilds.isEmpty() && serverHasRoomForNewFullCategory(JdaService.guildPrimary)) {
+        if (guilds.isEmpty()
+                && !RecruitmentHub.RUSSIAN.owns(JdaService.guildPrimary)
+                && serverHasRoomForNewFullCategory(JdaService.guildPrimary)) {
             return JdaService.guildPrimary;
         }
 
@@ -821,7 +825,9 @@ public class CreateGameService {
     }
 
     public static List<Category> getAllAvailablePBDCategories() {
-        return JdaService.getAvailablePBDCategories();
+        return JdaService.getAvailablePBDCategories().stream()
+                .filter(category -> !RecruitmentHub.RUSSIAN.owns(category.getGuild()))
+                .toList();
     }
 
     public static Category createNewGameCategory(String categoryName) {
@@ -832,7 +838,9 @@ public class CreateGameService {
             return null;
         }
 
-        List<Category> categories = JdaService.jda.getCategoriesByName(categoryName, false);
+        List<Category> categories = JdaService.jda.getCategoriesByName(categoryName, false).stream()
+                .filter(category -> !RecruitmentHub.RUSSIAN.owns(category.getGuild()))
+                .toList();
         if (!categories.isEmpty()) {
             String message = categories.stream().map(Channel::getAsMention).collect(Collectors.joining("\n"));
             BotLogger.info("Game Channel Creation - Category Already Exists:\n" + message);
@@ -845,7 +853,7 @@ public class CreateGameService {
     public static Category createGameCategory(Guild guild, String categoryName) {
         EnumSet<Permission> allow = EnumSet.of(Permission.VIEW_CHANNEL);
         EnumSet<Permission> deny = EnumSet.of(Permission.VIEW_CHANNEL);
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
+        Role bothelperRole = RecruitmentHub.RUSSIAN.helper(guild);
         Role spectatorRole = DiscordRoleUtility.getRole("Spectator", guild);
         Role everyoneRole = DiscordRoleUtility.getRole("@everyone", guild);
         ChannelAction<Category> createCategoryAction = guild.createCategory(categoryName);
