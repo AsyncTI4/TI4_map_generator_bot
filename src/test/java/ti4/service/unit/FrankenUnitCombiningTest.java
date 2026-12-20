@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.LinkedHashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.settingsFramework.menus.FrankenSettings;
@@ -48,6 +49,19 @@ class FrankenUnitCombiningTest extends BaseTi4Test {
         assertEquals(6, cruisers.getFirst().getCombatHitsOn());
         assertTrue(player.ownsUnit("cruiser"));
         assertTrue(player.ownsUnit("cruiser2"));
+    }
+
+    @Test
+    void addsCryptCapacityBonusToTheHighestOtherCombinedFlagship() {
+        Game game = new Game();
+        Player player = game.addPlayer("user", "user");
+        player.setFaction(game, "franken12");
+        player.setColor("red");
+        player.setUnitsOwned(new LinkedHashSet<>(List.of("aeterna_flagship", "ardentia_flagship")));
+        game.setStoredValue(FrankenUnitService.COMBINE_DUPLICATE_UNIT_TYPES, "true");
+        assertTrue(AeternaUnitsHandler.changeCryptTokens(game, player, 1));
+
+        assertEquals(7, player.getUnitsByAsyncID("fs").getFirst().getCapacityValue());
     }
 
     @Test
