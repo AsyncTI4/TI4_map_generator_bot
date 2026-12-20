@@ -4626,6 +4626,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         planets.put("triad", new Planet("triad", new Point(0, 0)));
         planets.put("grove", new Planet("grove", new Point(0, 0)));
         planets.put("aurelionstation", new Planet("aurelionstation", new Point(0, 0)));
+        planets.put("terrafactorystation1", new Planet("terrafactorystation1", new Point(0, 0)));
+        planets.put("terrafactorystation2", new Planet("terrafactorystation2", new Point(0, 0)));
         planets.put("innersanctum", new Planet("innersanctum", new Point(0, 0)));
         planets.put("fabricatestation", new Planet("fabricatestation", new Point(0, 0)));
         planets.put("seraphdatacenter", new Planet("seraphdatacenter", new Point(0, 0)));

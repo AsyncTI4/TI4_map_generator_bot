@@ -2947,6 +2947,12 @@ public final class ButtonHelperActionCards {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         String fragID = buttonID.split("_")[2];
+        if (p2 == null || !p2.getFragments().contains(fragID)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), "That relic fragment is no longer available.");
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         ButtonHelper.deleteMessage(event);
         p2.removeFragment(fragID);
         player.addFragment(fragID);
@@ -3867,7 +3873,8 @@ public final class ButtonHelperActionCards {
                     player,
                     game);
             buttons.add(getExplorationRiderButton(buttonId, buttonLabel, trait));
-            if (player.hasUnlockedBreakthrough("kolleccbt") && player.hasReadyBreakthrough("kolleccbt")) {
+            if (player.hasReadyBreakthrough("kolleccbt")
+                    && !game.getExploreDiscard(trait).isEmpty()) {
                 String breakthroughButtonId = "resolveExplorationRiderStep2_" + remainingExplores + "_"
                         + selectedPlanetsValue + "_" + planetId + "_" + trait + "kolleccbt";
                 String breakthroughLabel = text(

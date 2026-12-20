@@ -53,6 +53,9 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.DisableService;
+import ti4.service.breakthrough.AxisBreakthroughService;
+import ti4.service.breakthrough.FlorzenBreakthroughService;
+import ti4.service.breakthrough.GheminaBreakthroughService;
 import ti4.service.fow.FowCommunicationThreadService;
 import ti4.service.fow.GMService;
 import ti4.service.game.EndPhaseService;
@@ -148,6 +151,9 @@ public class EndTurnService {
     }
 
     private static void resetStoredValuesEndOfTurn(GenericInteractionCreateEvent event, Game game, Player player) {
+        FlorzenBreakthroughService.clearOnTurnEnd(game, player);
+        AxisBreakthroughService.returnBorrowedTechnologies(game, player);
+        GheminaBreakthroughService.clearSelection(game, player);
         ValhavnPromissoryHandler.returnEinherjarAtEndOfTurn(event, game, player);
         AtokeraHeroButton.returnCommittedShips(event, game, player);
         AeternaAbilityHandler.clearCycleOfReclamationActionCaptures(game);

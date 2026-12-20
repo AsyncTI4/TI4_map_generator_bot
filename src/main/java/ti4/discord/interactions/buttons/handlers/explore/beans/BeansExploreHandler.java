@@ -31,6 +31,7 @@ import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
+import ti4.service.breakthrough.KolleccBreakthroughService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.explore.ExploreService;
 import ti4.service.game.MonumentsService;
@@ -611,7 +612,7 @@ public class BeansExploreHandler {
             Game game, Player player, String card, String originalCard, String planetName) {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         if (planet == null) {
-            if ("buriedsupercomputer".equals(card)) game.discardExplore(originalCard);
+            if ("buriedsupercomputer".equals(card)) KolleccBreakthroughService.discardDeferred(game, originalCard);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -621,7 +622,7 @@ public class BeansExploreHandler {
         if (planet.getUnitCount(UnitType.Infantry, player) > 0)
             buttons.add(Buttons.red(prefix + "infantry", "Remove 1 Infantry"));
         if (buttons.isEmpty()) {
-            if ("buriedsupercomputer".equals(card)) game.discardExplore(originalCard);
+            if ("buriedsupercomputer".equals(card)) KolleccBreakthroughService.discardDeferred(game, originalCard);
             return;
         }
         buttons.add(
@@ -637,7 +638,7 @@ public class BeansExploreHandler {
 
     @ButtonHandler("beansDeclineSupercomputer_")
     public static void declineSupercomputer(ButtonInteractionEvent event, Game game, String buttonID) {
-        game.discardExplore(buttonID.substring("beansDeclineSupercomputer_".length()));
+        KolleccBreakthroughService.discardDeferred(game, buttonID.substring("beansDeclineSupercomputer_".length()));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -657,6 +658,7 @@ public class BeansExploreHandler {
         }
         ButtonHelper.deleteMessage(event);
         if ("buriedsupercomputer".equals(parts[0])) {
+            KolleccBreakthroughService.clearDeferred(game, parts[1]);
             game.purgeExplore(parts[1]);
             player.addRelic("beans_buried_supercomputer");
             MessageHelper.sendMessageToChannel(

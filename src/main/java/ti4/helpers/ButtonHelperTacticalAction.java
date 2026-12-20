@@ -120,6 +120,8 @@ import ti4.model.Mapper;
 import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.breakthrough.EidolonMaximumService;
+import ti4.service.breakthrough.FlorzenBreakthroughService;
+import ti4.service.breakthrough.KhraskBreakthroughService;
 import ti4.service.breakthrough.VoidTetherService;
 import ti4.service.combat.CombatEventRecorder;
 import ti4.service.combat.SpaceCannonOffenceWindow;
@@ -851,6 +853,7 @@ public final class ButtonHelperTacticalAction {
         TwilightsFallMonumentsButtonHandler.clearYellowTfMonumentHitContexts(game);
         MonumentsService.clearNaaluMonumentCoexistence(game);
         for (Player player : game.getRealPlayers()) {
+            KhraskBreakthroughService.clearCoexistence(game, player);
             game.removeStoredValue("ASN" + player.getFaction());
             game.removeStoredValue("dihmohnCyclotron_" + player.getFaction());
         }
@@ -1067,6 +1070,7 @@ public final class ButtonHelperTacticalAction {
         ThirtyKSecretHooks.onSystemActivated(game, player);
         FogSecretHooks.onSystemActivated(game, player);
         TacticalActionService.spendAndPlaceTokenIfNecessary(event, game, player, tile);
+        FlorzenBreakthroughService.offerOnActivation(game, player, tile);
         VaettirUnitHandler.offerGrovewardenDeploy(game, player, tile);
         CrystellumTechHandler.offerResonanceDrive(player);
         DreamFactionTechHandler.offerNonEuclideanGeometries(game, player);

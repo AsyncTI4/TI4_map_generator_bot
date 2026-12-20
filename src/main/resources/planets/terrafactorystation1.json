@@ -1,0 +1,11 @@
+{
+    "id": "terrafactorystation1",
+    "tileId": null,
+    "name": "Terrafactory Station 1",
+    "shortName": "Terra 1",
+    "aliases": ["terrafactorystation1"],
+    "resources": 0,
+    "influence": 0,
+    "planetTypes": ["SPACESTATION", "FAKE"],
+    "source": "ds"
+}

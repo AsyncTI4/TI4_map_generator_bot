@@ -210,7 +210,8 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 target.getRepresentation()
-                        + " the Vaden have come to collect on their bounty, and 1 commodity has been taken from you.");
+                        + (game.isFowMode() ? " another player" : " the Vaden")
+                        + " collected a bounty, and 1 commodity has been taken from you.");
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),

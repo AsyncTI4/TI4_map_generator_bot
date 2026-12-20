@@ -83,6 +83,7 @@ import ti4.model.enums.CombatMod.CombatModType;
 import ti4.service.VeiledHeartService;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.LieInWaitService;
+import ti4.service.breakthrough.DihmohnBreakthroughService;
 import ti4.service.button.ReactionService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
@@ -1201,8 +1202,8 @@ public final class ButtonHelperFactionSpecific {
         game.setStoredValue(THWART_REMAINING + player.getFaction(), Integer.toString(remaining - 1));
         MessageHelper.sendMessageToChannel(
                 neighbor.getCorrectChannel(),
-                neighbor.getRepresentation() + " lost 1 commodity to " + player.getRepresentationNoPing()
-                        + "'s _Thwart_.");
+                neighbor.getRepresentation() + " lost 1 commodity to "
+                        + (game.isFowMode() ? "another player" : player.getRepresentationNoPing()) + "'s _Thwart_.");
         ButtonHelper.deleteTheOneButton(event);
         if (remaining == 1) {
             game.removeStoredValue(THWART_SESSION + player.getFaction());
@@ -5442,7 +5443,8 @@ public final class ButtonHelperFactionSpecific {
         String pos = buttonID.split("_")[1];
         Tile tile = game.getTileByPosition(pos);
         player.setTg(player.getTg() + 1);
-        if (!FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {
+        if (!FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)
+                || DihmohnBreakthroughService.canProduceWithOtherShips(player, tile)) {
             String type = "sling";
             List<Button> buttons;
             buttons = Helper.getPlaceUnitButtons(
