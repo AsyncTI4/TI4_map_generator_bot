@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
@@ -128,23 +129,27 @@ public class VyserixLeaderHandler {
         VyserixAbilityHandler.ignoreScatteredLegionsOn(game, planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " attached _Triangulation_ to "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + ". It now counts as having all four technology specialties.");
+                Msg.of("common.vyserixLeader.attachedTriangulationToItNowCounts")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         Player planetOwner = game.getPlayerThatControlsPlanet(planet);
         if (game.isFowMode() && planetOwner != null && planetOwner != player) {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
-                    planetOwner.getRepresentation() + ", " + player.getRepresentationNoPing()
-                            + " attached an attachment"
-                            + " to " + Helper.getPlanetRepresentation(planet, game)
-                            + ". It now counts as having all four technology specialties.");
+                    Msg.of("common.vyserixLeader.attachedAnAttachmentToItNow")
+                            .with("player", planetOwner.getRepresentation())
+                            .with("player2", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         }
         if (player.getPlanets().contains(planet)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + " placed 1 PDS on " + Helper.getPlanetRepresentation(planet, game)
-                            + " due to _Triangulation_. This is optional but was done automatically.");
+                    Msg.of("common.vyserixLeader.placed1PdsOnDueTo")
+                            .with("faction", player.getFactionEmoji())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
             AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + planet);
         }
         ButtonHelper.deleteMessage(event);

@@ -71,7 +71,10 @@ public class BeansExploreHandler {
                 ButtonHelper.resolveInfantryDestroy(player, 1, tile);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        result + " Destroyed 1 infantry on " + Helper.getPlanetRepresentation(planetID, game) + ".");
+                        Msg.of("explore.beansExplore.destroyed1InfantryOn")
+                                .with("result", result)
+                                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(), result + " There is no infantry to destroy.");
@@ -170,9 +173,10 @@ public class BeansExploreHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", choose the anomaly type for _Anomalous Energy_ in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("explore.beansExplore.chooseTheAnomalyTypeForAnomalous")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -192,8 +196,11 @@ public class BeansExploreHandler {
         tile.addToken(next, "space");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " chose " + type + " for _Anomalous Energy_ in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("explore.beansExplore.choseForAnomalousEnergyIn")
+                        .with("player", player.getRepresentation())
+                        .with("type", type)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -321,7 +328,9 @@ public class BeansExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansExpeditionPlanet_" + origin.getPosition() + "|"
                                 + remaining + "|" + planet,
-                        "Explore " + Helper.getPlanetRepresentation(planet, game)));
+                        Msg.of("ac.archaeologistCoopLL.explore")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)));
             }
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
@@ -403,9 +412,10 @@ public class BeansExploreHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 cv");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " spent 2 trade goods to place 1 carrier in " + tile.getRepresentationForButtons(game, player)
-                        + " using _Decommissioned Shipyard_.");
+                Msg.of("explore.beansExplore.spent2TradeGoodsToPlace")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -416,7 +426,9 @@ public class BeansExploreHandler {
             if (game.getTileFromPlanet(planet) != null)
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansShipyardPlace_" + planet,
-                        "Place 2 Infantry on " + Helper.getPlanetRepresentation(planet, game)));
+                        Msg.of("ac.enlistmentLL.place2InfantryOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)));
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -434,8 +446,10 @@ public class BeansExploreHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 inf " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 2 infantry on " + Helper.getPlanetRepresentation(planet, game)
-                        + " using _Decommissioned Shipyard_.");
+                Msg.of("explore.beansExplore.placed2InfantryOnUsingDecommissioned")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -464,7 +478,9 @@ public class BeansExploreHandler {
         for (String planet : player.getExhaustedPlanets())
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "beansQuantumPick_planet|" + planet,
-                    "Ready " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("ac.monumentsActionCard.ready")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         for (String tech : player.getExhaustedTechs())
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "beansQuantumPick_tech|" + tech,
@@ -580,7 +596,9 @@ public class BeansExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansAsylumPlace_" + tile.getPosition() + "|" + parts[1] + "|"
                                 + planet.getName(),
-                        "Place 1 Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("explore.beansExplore.place1InfantryOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
@@ -608,8 +626,10 @@ public class BeansExploreHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + parts[2]);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 1 infantry on " + Helper.getPlanetRepresentation(parts[2], game)
-                        + " using _Political Asylum_.");
+                Msg.of("explore.beansExplore.placed1InfantryOnUsingPolitical")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(parts[2], game))
+                        .build(game));
         if (remaining > 1)
             asylumInfantryMenu(event, game, player, "beansAsylumInf_" + parts[0] + "|" + (remaining - 1));
         else ButtonHelper.deleteMessage(event);

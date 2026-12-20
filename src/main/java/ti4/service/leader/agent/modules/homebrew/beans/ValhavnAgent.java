@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
@@ -101,7 +102,9 @@ public final class ValhavnAgent extends TargetedAgent {
                 }
                 buttons.add(Buttons.green(
                         target.factionButtonChecker() + "placeOneNDone_skipbuild_pds_" + planetName,
-                        "Place 1 PDS on " + Helper.getPlanetRepresentation(planetName, game)));
+                        Msg.of("common.blueReverieTech.place1PdsOn")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
             }
         }
 
@@ -113,7 +116,9 @@ public final class ValhavnAgent extends TargetedAgent {
         for (String planetName : pdsPlanets(game, holder)) {
             buttons.add(Buttons.green(
                     holder.factionButtonChecker() + "placeOneNDone_skipbuild_2gf_" + planetName,
-                    "Place 2 Infantry on " + Helper.getPlanetRepresentation(planetName, game)));
+                    Msg.of("ac.enlistmentLL.place2InfantryOn")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game)));
         }
         return buttons;
     }

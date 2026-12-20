@@ -22,6 +22,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -177,8 +178,11 @@ public class StonebornUnitHandler {
                 .collect(java.util.stream.Collectors.joining(", "));
         MessageHelper.sendMessageToChannel(
                 getOutputChannel(game, player, event),
-                player.getRepresentationNoPing() + " used Golems and found " + foundCards + " on "
-                        + Helper.getPlanetRepresentationPlusEmoji(planetName) + ".");
+                Msg.of("common.stonebornUnit.usedGolemsAndFoundOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("foundCards", foundCards)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName))
+                        .build(game));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 getOutputChannel(game, player, event),
                 player.getRepresentation() + " please choose 1 exploration card to resolve.",
@@ -292,7 +296,9 @@ public class StonebornUnitHandler {
         List<Button> buttons = tiles.stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_STALACTIUM_SYSTEM + cost + "|" + tile.getPosition(),
-                        "Place Dreadnought in " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.stonebornUnit.placeDreadnoughtIn")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 getOutputChannel(game, player, event),

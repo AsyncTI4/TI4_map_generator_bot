@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -38,8 +39,11 @@ class GlimmerButtonHandler {
         AddUnitService.addUnits(event, game.getTileByPosition(pos), game, player.getColor(), unit);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                player.getFactionEmojiOrColor() + " chose to duplicate a " + unit + " in "
-                        + game.getTileByPosition(pos).getRepresentationForButtons(game, player));
+                Msg.of("common.glimmer.choseToDuplicateAIn")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("system", game.getTileByPosition(pos).getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

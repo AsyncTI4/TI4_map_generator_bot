@@ -162,9 +162,10 @@ public class ArdentiaLeadersHandler {
         tilePos.removeCC(ccId);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", your command token in "
-                        + tilePos.getRepresentationForButtons(game, target)
-                        + " was returned to your reinforcements by _Echo of Subjugation_.");
+                Msg.of("common.ardentiaLeaders.yourCommandTokenInWasReturned")
+                        .with("player", target.getRepresentationUnfogged())
+                        .with("system", tilePos.getRepresentationForButtons(game, target))
+                        .build(game));
         String tgGain = player.gainTG(1, true);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
 

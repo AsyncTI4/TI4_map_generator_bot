@@ -675,11 +675,17 @@ public final class CryypterHelper {
         String tokenName = "creuss" + type;
         Tile tile = game.getTileByPosition(tilePos);
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        String msg = player.getRepresentation() + " moved " + MiscEmojis.getCreussWormhole(tokenName) + " " + type
-                + " wormhole to " + tile.getRepresentationForButtons(game, player);
+        String msg = Msg.of("common.cryypter.movedWormholeTo")
+                .with("player", player.getRepresentation())
+                .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
+                .with("type", type)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                msg += " (from " + tile_.getRepresentationForButtons(game, player) + ")";
+                msg += Msg.of("common.cryypter.fromSystem")
+                        .with("system", tile_.getRepresentationForButtons(game, player))
+                        .build(game);
                 break;
             }
         }

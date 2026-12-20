@@ -359,15 +359,19 @@ public class KairnLeadershandler {
         for (String trait : List.of("cultural", "hazardous", "industrial")) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    "Explore " + Helper.getPlanetRepresentation(planetName, game) + " As "
-                            + StringUtils.capitalize(trait),
+                    Msg.of("common.kairnAbility.exploreAs")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .with("stringUtils", StringUtils.capitalize(trait))
+                            .build(game),
                     ExploreEmojis.getTraitEmoji(trait)));
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + ", please choose an exploration trait for "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".",
+                Msg.of("common.kairnLeadershandler.pleaseChooseAnExplorationTraitFor")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

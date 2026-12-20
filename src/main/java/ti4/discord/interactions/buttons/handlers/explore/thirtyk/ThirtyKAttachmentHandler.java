@@ -86,9 +86,11 @@ public class ThirtyKAttachmentHandler {
         int cost = planet.getResources();
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", you may spend " + cost + " influence to ready "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " and place 1 infantry on it (_Carbon Consciousness_).",
+                Msg.of("explore.thirtyKAttachment.youMaySpendInfluenceToReady")
+                        .with("player", player.getRepresentation())
+                        .with("cost", cost)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + CARBON_READY + planet.getName(),
@@ -164,10 +166,11 @@ public class ThirtyKAttachmentHandler {
         if (holder == null || !holder.getTokenList().contains(INHOSPITABLE_ENVIRONMENT)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", " + amount + " infantry arrived on "
-                        + Helper.getPlanetRepresentation(planetID, game)
-                        + ", which has _Inhospitable Environment_: roll 1 die for each, and each 3 or less destroys 1"
-                        + " infantry.",
+                Msg.of("explore.thirtyKAttachment.infantryArrivedOnWhichHasInhospitable")
+                        .with("player", player.getRepresentation())
+                        .with("amount", amount)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game),
                 List.of(Buttons.red(
                         player.factionButtonChecker() + INHOSPITABLE_ROLL + tile.getPosition() + "_" + amount + "_"
                                 + planetID,

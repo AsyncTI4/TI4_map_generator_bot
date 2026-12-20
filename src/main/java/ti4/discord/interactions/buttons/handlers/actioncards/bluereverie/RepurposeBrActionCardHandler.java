@@ -13,6 +13,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -92,7 +94,10 @@ public class RepurposeBrActionCardHandler {
                 if (unit != null && unit.getIsShip() && key.unitType() != UnitType.Fighter) {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + SELECT_SHIP + tile.getPosition() + "|" + key.asyncID(),
-                            "Replace " + unit.getName() + " in " + tile.getRepresentationForButtons(game, player),
+                            Msg.of("ac.repurposeBrActionCard.replaceIn")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game),
                             key.unitEmoji()));
                 }
             }

@@ -209,15 +209,18 @@ public final class JimboHandlers {
 
         } else if ((matcher = Pattern.compile(regexPt3).matcher(buttonID)).matches()) {
             String tile = game.getTileByPosition(matcher.group("posFrom")).getRepresentationForButtons(null, null);
-            String msg = "Choose a ring to move " + tile
-                    + " to:\n> - If there is already a tile in the destination, they will be swapped";
+            String msg = Msg.of("common.jimboHandlers.chooseARingToMoveTo")
+                    .with("tile", tile)
+                    .build(game);
             List<Button> goBack = new ArrayList<>(
                     List.of(JimboButtons.MAIN_PAGE, Buttons.gray(JimboConst.tileMove, "Move a different tile")));
             pickRing(event, null, msg, buttonID, goBack);
 
         } else if ((matcher = Pattern.compile(regexPt4).matcher(buttonID)).matches()) {
             String tile = game.getTileByPosition(matcher.group("posFrom")).getRepresentationForButtons(null, null);
-            String msg = "Choose a destination to move or swap " + tile + " to:";
+            String msg = Msg.of("common.jimboHandlers.chooseADestinationToMoveOr")
+                    .with("tile", tile)
+                    .build(game);
             String ring = matcher.group("ring");
             List<Button> bonus = new ArrayList<>(
                     List.of(JimboButtons.MAIN_PAGE, Buttons.gray(JimboConst.tileMove, "Pick a different ring")));

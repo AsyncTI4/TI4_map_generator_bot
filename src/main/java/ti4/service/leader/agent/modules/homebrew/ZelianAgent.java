@@ -9,6 +9,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -54,15 +55,20 @@ public final class ZelianAgent extends TargetedAgent {
         RemoveUnitService.removeUnits(use.event(), tile, use.game(), target.getColor(), "1 inf");
         AddUnitService.addUnits(use.event(), tile, use.game(), target.getColor(), "1 mech");
 
-        String message = target.getFactionEmojiOrColor() + " replace 1 infantry with 1 mech in "
-                + tile.getRepresentationForButtons(use.game(), target) + " due to " + use.agentNameFor(target) + ".";
+        String message = Msg.of("common.zelianAgent.replace1InfantryWith1Mech")
+                .with("faction", target.getFactionEmojiOrColor())
+                .with("system", tile.getRepresentationForButtons(use.game(), target))
+                .with("use", use.agentNameFor(target))
+                .build(target);
         AgentOutcome outcome = AgentOutcome.notifyInFog(use.game(), target, message, use.user());
         if (target != use.user()) {
             return outcome;
         }
         return outcome.and(Message.addressedTo(
                 target,
-                ", you may now land troops in " + tile.getRepresentationForButtons(use.game(), target) + ".",
+                Msg.of("common.zelianAgent.youMayNowLandTroopsIn")
+                        .with("system", tile.getRepresentationForButtons(use.game(), target))
+                        .build(target),
                 TacticalActionService.getLandingTroopsButtons(use.game(), target, tile)));
     }
 }

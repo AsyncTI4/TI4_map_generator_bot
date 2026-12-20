@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -70,8 +71,10 @@ public class BloomStrainHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet.getName());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with _Carnivorous_.");
+                Msg.of("common.bloomStrain.placed1InfantryOnWithCarnivorous")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 }

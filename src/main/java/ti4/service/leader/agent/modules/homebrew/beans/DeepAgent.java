@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.explore.ExploreService;
@@ -110,7 +111,9 @@ public final class DeepAgent extends TargetedAgent {
                                 + FoWHelper.factionOrColorForButtonId(owner)
                                 + SEPARATOR
                                 + tile.getPosition(),
-                        "Explore " + tile.getRepresentationForButtons(game, target)))
+                        Msg.of("common.monumentsDS.explore")
+                                .with("system", tile.getRepresentationForButtons(game, target))
+                                .build(game)))
                 .toList();
     }
 

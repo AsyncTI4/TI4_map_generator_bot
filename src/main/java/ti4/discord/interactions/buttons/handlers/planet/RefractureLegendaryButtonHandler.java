@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -55,8 +56,10 @@ public class RefractureLegendaryButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed a frontier token in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Radiant Energy Tap_.");
+                Msg.of("common.refractureLegendary.placedAFrontierTokenInWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     @ButtonHandler("refractureMaahesDone")

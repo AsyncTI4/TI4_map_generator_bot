@@ -842,9 +842,9 @@ public final class StatusHelper {
                     // fog-aware channel helper (e.g. GMService/FoWHelper) when game.isFowMode().
                     MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
                     if (remaining % 3 == 0) {
-                        String msg2 = "The Monument to the Ages on the planet of "
-                                + Helper.getPlanetRepresentation(planet.getName(), game)
-                                + " has reached a multiple of 3 commodities, so the owner has earned a VP!";
+                        String msg2 = Msg.of("common.status.theMonumentToTheAgesOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game);
                         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg2);
                         String customPOName = "Monument on " + Helper.getPlanetName(planet.getName());
                         int vp = 1;

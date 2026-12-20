@@ -59,34 +59,38 @@ public class ArborecButtonHandlers {
         String unit = unitNPlace.split("_")[0];
         String pos = unitNPlace.split("_")[1];
         Tile tile = game.getTileByPosition(pos);
-        String successMessage = player.getFactionEmojiOrColor() + " Replaced a ship with 1 ";
+        String unitEmoji = "";
         switch (unit) {
             case "destroyer" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "destroyer");
-                successMessage += UnitEmojis.destroyer;
+                unitEmoji += UnitEmojis.destroyer;
             }
             case "cruiser" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "cruiser");
-                successMessage += UnitEmojis.cruiser;
+                unitEmoji += UnitEmojis.cruiser;
             }
             case "carrier" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "carrier");
-                successMessage += UnitEmojis.carrier;
+                unitEmoji += UnitEmojis.carrier;
             }
             case "dreadnought" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "dreadnought");
-                successMessage += UnitEmojis.dreadnought;
+                unitEmoji += UnitEmojis.dreadnought;
             }
             case "fighter" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "fighter");
-                successMessage += UnitEmojis.fighter;
+                unitEmoji += UnitEmojis.fighter;
             }
             case "warsun" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "warsun");
-                successMessage += UnitEmojis.warsun;
+                unitEmoji += UnitEmojis.warsun;
             }
         }
-        successMessage += " in tile " + tile.getRepresentationForButtons(game, player);
+        String successMessage = Msg.of("common.arborecButtonHandlers.replacedShip")
+                .with("player", player.getFactionEmojiOrColor())
+                .with("unit", unitEmoji)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
 
         MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
         ButtonHelper.deleteMessage(event);

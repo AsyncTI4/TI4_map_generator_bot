@@ -117,8 +117,12 @@ public class RoundOneService {
                                 for (Planet planet : tile.getPlanetUnitHolders()) {
                                     buttons.add(Buttons.green(
                                             "addShrine_" + planet.getName() + "_" + shrine,
-                                            Helper.getPlanetRepresentation(planet.getName(), game) + " In Tile "
-                                                    + tile.getRepresentationForButtons(game, target)));
+                                            Msg.of("common.roundOne.inTile")
+                                                    .with(
+                                                            "planet",
+                                                            Helper.getPlanetRepresentation(planet.getName(), game))
+                                                    .with("system", tile.getRepresentationForButtons(game, target))
+                                                    .build(game)));
                                 }
                             }
                         }
@@ -131,8 +135,12 @@ public class RoundOneService {
                                 for (Planet planet : tile.getPlanetUnitHolders()) {
                                     buttons.add(Buttons.green(
                                             "addShrine_" + planet.getName() + "_" + shrine,
-                                            Helper.getPlanetRepresentation(planet.getName(), game) + " In Tile "
-                                                    + tile.getRepresentationForButtons(game, target)));
+                                            Msg.of("common.roundOne.inTile")
+                                                    .with(
+                                                            "planet",
+                                                            Helper.getPlanetRepresentation(planet.getName(), game))
+                                                    .with("system", tile.getRepresentationForButtons(game, target))
+                                                    .build(game)));
                                 }
                             }
                         }

@@ -444,13 +444,17 @@ public final class DiscordantStarsHelper {
         player.setTrapCard(trap);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " put a trap on the planet "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("common.discordantStars.putATrapOnThePlanet")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " set the trap "
-                        + ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap) + " on the planet "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("common.discordantStars.setTheTrapOnThePlanet")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("buttonHelperAbilities", ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "lizho");
     }
 
@@ -464,8 +468,10 @@ public final class DiscordantStarsHelper {
         if (!player.getTrapCardsPlanets().containsValue(planetName) && planetName != null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " could not find a trap for the planet "
-                            + Helper.getPlanetRepresentation(planetName, game));
+                    Msg.of("common.discordantStars.couldNotFindATrapFor")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
             return;
         }
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();

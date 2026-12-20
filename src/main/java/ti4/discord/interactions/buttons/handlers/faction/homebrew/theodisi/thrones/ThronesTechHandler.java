@@ -17,6 +17,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -199,10 +201,12 @@ public class ThronesTechHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + " moved 1 " + ship.getName() + " from "
-                        + source.getRepresentationForButtons(game, player) + " to "
-                        + destination.getRepresentationForButtons(game, player) + " with _Specter Step_. "
-                        + "You may now move any fighters or ground forces it transports.",
+                Msg.of("common.thronesTech.moved1FromToWithSpecter")
+                        .with("player", player.getRepresentation())
+                        .with("name", ship.localizedName(Lang.of(game)))
+                        .with("system", source.getRepresentationForButtons(game, player))
+                        .with("system2", destination.getRepresentationForButtons(game, player))
+                        .build(game),
                 displayedTransportButtons);
     }
 
@@ -277,8 +281,11 @@ public class ThronesTechHandler {
                 Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " moved 1 " + unit.getName() + " to "
-                        + destination.getRepresentationForButtons(game, player) + " with _Specter Step_.");
+                Msg.of("common.thronesTech.moved1ToWithSpecterStep")
+                        .with("player", player.getRepresentation())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     @ButtonHandler(DONE_SS_TRANSPORT)
@@ -439,9 +446,10 @@ public class ThronesTechHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " exhausted _Rift-Touched Bastion_. "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " is treated as a gravity rift for this tactical action.");
+                Msg.of("common.thronesTech.exhaustedRiftTouchedBastionIsTreated")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }

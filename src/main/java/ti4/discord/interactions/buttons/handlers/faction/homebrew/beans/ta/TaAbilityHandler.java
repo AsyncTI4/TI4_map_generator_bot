@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.ExploreModel;
@@ -117,9 +118,10 @@ public class TaAbilityHandler {
         }
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
 
-        String message = player.getRepresentationUnfogged()
-                + ", you may attach 1 design from your reinforcements to "
-                + Helper.getPlanetRepresentation(planetName, game) + ".";
+        String message = Msg.of("common.taAbility.youMayAttach1DesignFrom")
+                .with("player", player.getRepresentationUnfogged())
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -278,8 +280,11 @@ public class TaAbilityHandler {
         CommanderUnlockCheckService.checkPlayer(player, "ta");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " attached _" + getDesignName(design) + "_ to "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("common.taAbility.attachedTo")
+                        .with("player", player.getRepresentation())
+                        .with("getDesignName", getDesignName(design))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

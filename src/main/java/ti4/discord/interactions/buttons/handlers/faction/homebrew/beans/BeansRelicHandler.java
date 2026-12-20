@@ -131,8 +131,10 @@ public class BeansRelicHandler {
         AddPlanetService.addPlanet(player, LIBERTALIA, game, event, false);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed Libertalia in "
-                        + tile.getRepresentationForButtons(game, player) + " and gained control of it.");
+                Msg.of("common.beansRelic.placedLibertaliaInAndGainedControl")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -202,9 +204,15 @@ public class BeansRelicHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " exhausted _River of Paradise_, readied "
-                        + Helper.getPlanetRepresentation(planet, game) + ", and "
-                        + (repairMechs ? "repaired all damaged mechs." : "placed 2 infantry there."));
+                Msg.of("common.beansRelic.exhaustedRiverOfParadiseReadiedAnd")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with(
+                                "detail",
+                                (repairMechs
+                                        ? Msg.of("common.choice.repairedAllDamagedMechs")
+                                        : Msg.of("common.choice.placed2InfantryThere")))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

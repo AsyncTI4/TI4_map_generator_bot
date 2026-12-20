@@ -170,14 +170,19 @@ public class PlotCardsService {
             if (StringUtils.isBlank(faction)) {
                 List<Button> buttons =
                         ActionCardHelper.getFactionButtonsForPlot(game, player, plotID, "addFactionTokenToPlot_");
-                String msg = "Add a faction to _" + plot.localizedName(Lang.of(player)) + "_.";
+                String msg = Msg.of("common.plotCards.addAFactionTo")
+                        .with("name", plot.localizedName(Lang.of(player)))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             } else {
                 player.setPlotCardFaction(plotID, faction);
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
-                String msg = player.getRepresentation() + " added a " + player2 + " token to plot "
-                        + player.getPlotCards().get(plotID);
+                String msg = Msg.of("common.plotCards.addToken")
+                        .with("player", player.getRepresentation())
+                        .with("target", player2)
+                        .with("plot", player.getPlotCards().get(plotID))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
             }
@@ -198,14 +203,19 @@ public class PlotCardsService {
             if (StringUtils.isBlank(faction)) {
                 List<Button> buttons =
                         ActionCardHelper.getFactionButtonsForPlot(game, player, plotID, "removeFactionTokenFromPlot_");
-                String msg = "Remove a faction from _" + plot.localizedName(Lang.of(player)) + "_.";
+                String msg = Msg.of("common.plotCards.removeAFactionFrom")
+                        .with("name", plot.localizedName(Lang.of(player)))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             } else {
                 player.removePlotCardFaction(plotID);
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
-                String msg = player.getRepresentation() + " removed a " + player2 + " token from plot "
-                        + player.getPlotCards().get(plotID);
+                String msg = Msg.of("common.plotCards.removeToken")
+                        .with("player", player.getRepresentation())
+                        .with("target", player2)
+                        .with("plot", player.getPlotCards().get(plotID))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
             }
@@ -245,7 +255,10 @@ public class PlotCardsService {
                     if (p == null) continue;
 
                     String id = player.factionButtonChecker() + "resolveSeethe_" + planet;
-                    String label = Helper.getPlanetRepresentation(planet, game) + " [" + p.getUnitCount() + " units]";
+                    String label = Msg.of("common.plotCards.units")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .with("p", p.getUnitCount())
+                            .build(game);
                     buttons.add(Buttons.red(id, label));
                 }
             }
@@ -313,8 +326,10 @@ public class PlotCardsService {
                 String disastermsg = "Moments before disaster in game " + game.getName() + ".";
                 DisasterWatchHelper.postTileInDisasterWatch(game, event, t, 0, disastermsg);
             }
-            String disastermsg = Helper.getPlanetRepresentation(planet.getName(), game) + " has been eradicated with _"
-                    + plotName(player, SEETHE) + "_.";
+            String disastermsg = Msg.of("common.plotCards.hasBeenEradicatedWith")
+                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                    .with("plotName", plotName(player, SEETHE))
+                    .build(game);
 
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), disastermsg);
 

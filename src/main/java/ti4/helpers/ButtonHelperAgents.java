@@ -294,14 +294,18 @@ public final class ButtonHelperAgents {
     public static void pharadnAgentKill(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.replace("pharadnAgentKill_", "");
 
-        String message = player.getRepresentation() + " chose to destroy all infantry on "
-                + Helper.getPlanetRepresentation(planet, game);
+        String message = Msg.of("common.buttonHelperAgents.choseToDestroyAllInfantryOn")
+                .with("player", player.getRepresentation())
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         int amountToKill = uH.getUnitCount(UnitType.Infantry, player.getColor());
 
         int comms = Math.min(player.getCommoditiesTotal(), amountToKill);
-        message += ". " + amountToKill + " infantry were destroyed. " + comms + " commodit" + (comms == 1 ? "y" : "ies")
-                + " were gained, and then all commodities were converted into trade goods.";
+        message += Msg.of("common.pharadnAgent.commodities")
+                .with("count", amountToKill)
+                .with("goods", comms)
+                .build(game);
         player.setTg(player.getTg() + Math.min(player.getCommoditiesTotal(), player.getCommodities() + amountToKill));
         player.setCommodities(0);
         if (amountToKill > 0) {
@@ -443,9 +447,13 @@ public final class ButtonHelperAgents {
         PlanetService.refreshPlanet(player, planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " readied " + Helper.getPlanetRepresentation(planetName, game) + " with "
-                        + AgentLifecycle.stepAgentName(game, player, "olradinagent", step.viaYssaril())
-                        + ".");
+                Msg.of("common.buttonHelperAgents.readiedWith")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with(
+                                "agentLifecycle",
+                                AgentLifecycle.stepAgentName(game, player, "olradinagent", step.viaYssaril()))
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -463,9 +471,12 @@ public final class ButtonHelperAgents {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " removed " + attachment.replace(";", "_") + " from "
-                        + Helper.getPlanetRepresentation(planet, game) + " and put it on "
-                        + Helper.getPlanetRepresentation(planet2, game) + " using Florzen powers.");
+                Msg.of("common.buttonHelperAgents.removedFromAndPutItOn")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("attachment", attachment.replace(";", "_"))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("planet2", Helper.getPlanetRepresentation(planet2, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

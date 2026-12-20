@@ -512,9 +512,10 @@ public final class ButtonHelperFactionSpecific {
         unitHolder.removeAllUnitDamage(player.getColor());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " repaired all of their units on "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + " by exhausting the planet with their Obelisk mech.");
+                Msg.of("common.buttonHelperFactionSpecific.repairedAllOfTheirUnitsOn")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
     }
 
     @ButtonHandler("gloryTech")
@@ -613,9 +614,10 @@ public final class ButtonHelperFactionSpecific {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " placed 1 infantry at the end of a round of ground combat on "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + " using the Collector (Vaden mech) ability. This forgave 1 debt from their opponent.");
+                Msg.of("common.buttonHelperFactionSpecific.placed1InfantryAtTheEnd")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         player.removeDebtTokens(
                 game.getPlayerFromColorOrFaction(opposingFaction).getColor(), 1, Constants.VADEN_DEBT_POOL);
     }
@@ -1076,7 +1078,9 @@ public final class ButtonHelperFactionSpecific {
         List<Button> buttons = player.getPlanets().stream()
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + "kaltrimAmbassadors_" + planet,
-                        "Place Infantry on " + Helper.getPlanetRepresentation(planet, game)))
+                        Msg.of("common.thurvialiAbility.placeInfantryOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)))
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
@@ -1143,8 +1147,11 @@ public final class ButtonHelperFactionSpecific {
         game.removeStoredValue(KALTRIM_AMBASSADORS_PLANET + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 1 Kaltrim infantry on "
-                        + Helper.getPlanetRepresentation(planet, game) + " and " + decision + ".");
+                Msg.of("common.buttonHelperFactionSpecific.placed1KaltrimInfantryOnAnd")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("decision", decision)
+                        .build(game));
     }
 
     private static void sendThwartButtons(Game game, Player player, String session) {
@@ -1485,8 +1492,10 @@ public final class ButtonHelperFactionSpecific {
                 game, ButtonHelper.getUnitHolderFromPlanetName(planet, game), player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " due to your mech ability, you may explore "
-                        + Helper.getPlanetRepresentation(planet, game) + " twice now.");
+                Msg.of("common.buttonHelperFactionSpecific.dueToYourMechAbilityYou")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), player.getRepresentation() + ", exploration #1", buttons);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1521,9 +1530,11 @@ public final class ButtonHelperFactionSpecific {
                         Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + ", spend 2 influence to prevent "
-                        + player.getRepresentationNoPing() + " from placing one of your command tokens in "
-                        + tile.getRepresentationForButtons(game, target) + " using **Radiance**.",
+                Msg.of("common.buttonHelperFactionSpecific.spend2InfluenceToPreventFrom")
+                        .with("player", target.getRepresentationNoPing())
+                        .with("player2", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .build(game),
                 buttons);
     }
 
@@ -1544,10 +1555,12 @@ public final class ButtonHelperFactionSpecific {
                 FactionEmojis.edyn));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + ", spend 2 influence to prevent "
-                        + player.getRepresentationNoPing() + " from placing one of your command tokens in "
-                        + tile.getRepresentationForButtons(game, target) + " using **Radiance**.\n"
-                        + Helper.buildSpentThingsMessage(target, game, "inf"),
+                Msg.of("common.buttonHelperFactionSpecific.spend2InfluenceToPreventFrom2")
+                        .with("player", target.getRepresentationNoPing())
+                        .with("player2", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .with("helper", Helper.buildSpentThingsMessage(target, game, "inf"))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -1565,9 +1578,10 @@ public final class ButtonHelperFactionSpecific {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                target.getRepresentationNoPing()
-                        + " spent 2 influence to prevent their command token from being placed in "
-                        + tile.getRepresentationForButtons(game, player) + " by **Radiance**.");
+                Msg.of("common.buttonHelperFactionSpecific.spent2InfluenceToPreventTheir")
+                        .with("player", target.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         target.resetSpentThings();
         ButtonHelper.deleteMessage(event);
     }
@@ -1625,12 +1639,17 @@ public final class ButtonHelperFactionSpecific {
         CommandCounterHelper.addCC(event, target, tile);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " you placed " + target.getFactionEmojiOrColor()
-                        + " command token in tile " + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.buttonHelperFactionSpecific.youPlacedCommandTokenInTile")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("faction", target.getFactionEmojiOrColor())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + " you were jammed in "
-                        + tile.getRepresentationForButtons(game, target) + " via the **Radiance** ability.");
+                Msg.of("common.buttonHelperFactionSpecific.youWereJammedInViaThe")
+                        .with("player", target.getRepresentationUnfogged())
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .build(game));
     }
 
     public static void resolveCavStep1(Game game, Player player) {
@@ -2455,8 +2474,10 @@ public final class ButtonHelperFactionSpecific {
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " deployed 1 Daedalon (Tnelis mech) on "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("common.buttonHelperFactionSpecific.deployed1DaedalonTnelisMechOn")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         List<Player> players = ButtonHelper.getPlayersWithUnitsOnAPlanet(game, game.getTileFromPlanet(planet), planet);
         if (players.size() > 1) {
             StartCombatService.startGroundCombat(
@@ -2483,8 +2504,10 @@ public final class ButtonHelperFactionSpecific {
             AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + " deployed 1 mech on " + Helper.getPlanetRepresentation(planet, game)
-                            + ".");
+                    Msg.of("common.buttonHelperFactionSpecific.deployed1MechOn")
+                            .with("faction", player.getFactionEmoji())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         } else {
             Tile tile = game.getTileByPosition(buttonID.split("_")[2]);
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech ");
@@ -2983,8 +3006,11 @@ public final class ButtonHelperFactionSpecific {
         RemoveUnitService.removeUnits(event, player.getNomboxTile(), game, player.getColor(), unit);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + " put 1 captured " + unit + " in the space area of "
-                        + tile.getRepresentationForButtons(game, player) + " using **Shroud of Lith** ability.");
+                Msg.of("common.buttonHelperFactionSpecific.put1CapturedInTheSpace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         AddUnitService.addUnits(event, tile, game, player.getColor(), unit);
         if (!player.getNomboxTile()
                 .getUnitHolders()
@@ -3461,8 +3487,11 @@ public final class ButtonHelperFactionSpecific {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed 1 infantry on " + Helper.getPlanetRepresentation(planet, game)
-                        + ". They have " + player.getStasisInfantry() + " infantry left to revive.");
+                Msg.of("common.buttonHelperFactionSpecific.placed1InfantryOnTheyHave")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("player", player.getStasisInfantry())
+                        .build(game));
     }
 
     @ButtonHandler("deployMykoSD_")
@@ -4095,8 +4124,12 @@ public final class ButtonHelperFactionSpecific {
     public static void replacePDSWithFS(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         buttonID = buttonID.replace("replacePDSWithFS_", "");
         String planet = buttonID;
-        String message = player.getFactionEmojiOrColor() + " replaced " + UnitEmojis.pds + " on "
-                + Helper.getPlanetRepresentation(planet, game) + " with a " + UnitEmojis.flagship;
+        String message = Msg.of("common.buttonHelperFactionSpecific.replacedOnWithA")
+                .with("faction", player.getFactionEmojiOrColor())
+                .with("emoji", UnitEmojis.pds)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .with("emoji2", UnitEmojis.flagship)
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         Tile tile = game.getTile(AliasHandler.resolveTile(planet));
         AddUnitService.addUnits(event, tile, game, player.getColor(), "flagship");
@@ -4571,8 +4604,10 @@ public final class ButtonHelperFactionSpecific {
     @ButtonHandler("scourPlanet_")
     public static void resolveScour(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String planet = buttonID.split("_")[1];
-        String msg = player.getFactionEmoji() + " used the **Scour** ability to discard 1 action card and ready "
-                + Helper.getPlanetRepresentation(planet, game) + ".";
+        String msg = Msg.of("common.buttonHelperFactionSpecific.usedTheScourAbilityToDiscard")
+                .with("faction", player.getFactionEmoji())
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         player.refreshPlanet(planet);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
@@ -5595,9 +5630,11 @@ public final class ButtonHelperFactionSpecific {
                 String id = "rohdhnaDeploy_" + unitHolder.getName() + "_" + tile.getPosition();
                 String label;
                 if ("space".equalsIgnoreCase(unitHolder.getName())) {
-                    label = "Deploy Mech in Space";
+                    label = Msg.of("common.mech.deploySpace").build(game);
                 } else {
-                    label = "Deploy Mech on " + Helper.getPlanetRepresentation(unitHolder.getName(), game);
+                    label = Msg.of("common.buttonHelperFactionSpecific.deployMechOn")
+                            .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                            .build(game);
                     if (!player.getPlanetsAllianceMode().contains(unitHolder.getName())) {
                         continue;
                     }

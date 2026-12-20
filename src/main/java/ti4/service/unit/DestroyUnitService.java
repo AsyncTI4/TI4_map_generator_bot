@@ -363,7 +363,9 @@ public class DestroyUnitService {
                     for (String planet : player.getPlanets()) {
                         buttons.add(Buttons.blue(
                                 "buyoutPlanet_" + planet + "_" + player.getFaction(),
-                                "Buy " + Helper.getPlanetRepresentation(planet, game)));
+                                Msg.of("common.destroyUnit.buy")
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .build(game)));
                     }
                     buttons.add(Buttons.red("finishMMElimination_" + player.getFaction(), "Finish Elimination"));
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
@@ -473,14 +475,15 @@ public class DestroyUnitService {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);
                         MessageHelper.sendMessageToChannel(
                                 killer.getCorrectChannel(),
-                                killer.getRepresentationNoPing() + " added " + winnings
-                                        + " commodities to the planet of "
-                                        + Helper.getPlanetRepresentation(planet, game)
-                                        + " (which has " + newAmount + " commodities on it now) by destroying "
-                                        + unit.getTotalRemoved() + " of "
-                                        + player.getRepresentationNoPing() + "'s "
-                                        + unit.unitKey().unitType().getUnitTypeEmoji()
-                                        + "\nIf this was a mistake, adjust the commodities with `/ds set_planet_comms`.");
+                                Msg.of("common.destroyUnit.addedCommoditiesToThePlanetOf")
+                                        .with("player", killer.getRepresentationNoPing())
+                                        .with("winnings", winnings)
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .with("newAmount", newAmount)
+                                        .with("unit", unit.getTotalRemoved())
+                                        .with("player2", player.getRepresentationNoPing())
+                                        .with("emoji", unit.unitKey().unitType().getUnitTypeEmoji())
+                                        .build(game));
                     }
                 }
             }

@@ -172,10 +172,10 @@ public class AddPlanetService {
             if (game.getStoredValue("kaltrimcrownplanet").equalsIgnoreCase(planet)) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you reclaimed your Crown Shrine from "
-                                + Helper.getPlanetRepresentation(planet, game)
-                                + " with your **The Questing Prince** ability. Congratz!");
+                        Msg.of("common.addPlanet.youReclaimedYourCrownShrineFrom")
+                                .with("player", player.getRepresentation())
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game));
                 String kalt = "Kaltrim Crown Token";
                 Integer id = game.addCustomPO(kalt, 1);
                 game.scorePublicObjective(player.getUserID(), id);
@@ -189,11 +189,11 @@ public class AddPlanetService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you reclaimed " + (shrineCount == 1 ? "a Shrine" : shrineCount + " Shrines")
-                                + " from "
-                                + Helper.getPlanetRepresentation(planet, game)
-                                + " with your **The Questing Prince** ability, but did not find the Crown token.");
+                        Msg.of("common.addPlanet.youReclaimedFromWithYourThe")
+                                .with("player", player.getRepresentation())
+                                .with("detail", Msg.of("common.shrine.count").with("count", shrineCount))
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game));
             }
         }
 
@@ -422,10 +422,10 @@ public class AddPlanetService {
         if ((alreadyOwned || player.hasAbility("contagion_blex") || player.hasAbility("plague_reservoir"))
                 && player.hasTech("dsvaylr")
                 && !doubleCheck) {
-            String msg10 = player.getRepresentationUnfogged()
-                    + " you may have an opportunity to use your _Scavenger Exos_ technology on "
-                    + Helper.getPlanetRepresentation(planet, game)
-                    + ". Click to confirm a valid combat occurred and to draw 1 action card or delete these buttons (note: this technology is max once per action).";
+            String msg10 = Msg.of("common.addPlanet.youMayHaveAnOpportunityTo")
+                    .with("player", player.getRepresentationUnfogged())
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), msg10, ButtonHelper.getScavengerExosButtons(player));
         }
@@ -525,9 +525,11 @@ public class AddPlanetService {
             game.changeCommsOnPlanet(comms, planet2);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    comms + " commodit" + (comms == 1 ? "y" : "ies") + " were moved from the planet of "
-                            + Helper.getPlanetRepresentation(planet, game)
-                            + " to the planet of " + Helper.getPlanetRepresentation(planet2, game) + ".");
+                    Msg.of("common.addPlanet.moveCommodities")
+                            .with("comms", comms)
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .with("planet2", Helper.getPlanetRepresentation(planet2, game))
+                            .build(game));
         }
 
         if (unitHolder.getTokenList().contains("token_relictoken.png") && player.isRealPlayer()) {
@@ -576,8 +578,10 @@ public class AddPlanetService {
 
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
-                game.getStoredValue("currentActionSummary" + player.getFaction()) + " Established control of "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("common.addPlanet.establishedControlOf")
+                        .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         recordControlEstablished(game, player, planet, previousOwner, setupRequested);
         if ((game.getPhaseOfGame().contains("agenda")
                         || (game.getActivePlayerID() != null && !("".equalsIgnoreCase(game.getActivePlayerID()))))
@@ -665,7 +669,9 @@ public class AddPlanetService {
             String planetName = Mapper.getPlanet(planetStr).localizedName(Lang.of(game));
             liberateButtons.add(Buttons.green(
                     player.factionButtonChecker() + "liberate_" + planetStr,
-                    "Liberate " + planetName,
+                    Msg.of("common.addPlanet.liberate")
+                            .with("planetName", planetName)
+                            .build(game),
                     FactionEmojis.Bastion));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -693,9 +699,10 @@ public class AddPlanetService {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("scourPlanet_" + planet, "Use Scour", FactionEmojis.vaylerian));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-            String msg2 = player.getRepresentationUnfogged()
-                    + " if you have not already used **Scour** this tactical action, you may discard 1 action card to ready "
-                    + Helper.getPlanetRepresentation(planet, game) + ".";
+            String msg2 = Msg.of("common.addPlanet.ifYouHaveNotAlreadyUsed")
+                    .with("player", player.getRepresentationUnfogged())
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons);
         }
 
@@ -720,14 +727,16 @@ public class AddPlanetService {
             List<Button> saarButton = new ArrayList<>();
             saarButton.add(Buttons.green(
                     "cymiaeCommanderRes_" + planet,
-                    "Discard Action Card for Mech on " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("common.addPlanet.discardActionCardForMechOn")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
             saarButton.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", due to Koryl Ferax, the Cymiae Commander, you may discard 1 action card here to place or move 1 mech on "
-                            + Helper.getPlanetRepresentation(planet, game)
-                            + ". Do not do this prior to exploring. It is an \"after\", while exploring is a \"when\".",
+                    Msg.of("common.addPlanet.dueToKorylFeraxTheCymiae")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game),
                     saarButton);
         }
 

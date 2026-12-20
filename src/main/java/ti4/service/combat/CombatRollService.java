@@ -1602,21 +1602,29 @@ public class CombatRollService {
                                 && !planet.getTechSpecialities().isEmpty()) {
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
-                                    p2.getRepresentation() + ", your planet "
-                                            + Helper.getPlanetRepresentation(bombardPlanet, game)
-                                            + " would have been exhausted when "
-                                            + (game.isFowMode() ? "another player" : player.getRepresentationNoPing())
-                                            + " bombarded it with _X-89 Bacterial Weapon ΩΩ_, but you have _Ythic Symbiosis_ "
-                                            + "and as such, other players cannot exhaust your planets that have technology specialties!");
+                                    Msg.of("combat.combatRoll.yourPlanetWouldHaveBeenExhausted")
+                                            .with("player", p2.getRepresentation())
+                                            .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
+                                            .with(
+                                                    "player2",
+                                                    (game.isFowMode()
+                                                            ? Msg.of("common.choice.anotherPlayer")
+                                                            : player.getRepresentationNoPing()))
+                                            .build(game));
                             continue;
                         }
                         PlanetExhaust.doAction(p2, bombardPlanet, game);
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
-                                p2.getRepresentation() + ", your planet "
-                                        + Helper.getPlanetRepresentation(bombardPlanet, game) + " was exhausted when "
-                                        + (game.isFowMode() ? "another player" : player.getRepresentationNoPing())
-                                        + " bombarded it with _X-89 Bacterial Weapon ΩΩ_.");
+                                Msg.of("combat.combatRoll.yourPlanetWasExhaustedWhenBombarded")
+                                        .with("player", p2.getRepresentation())
+                                        .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
+                                        .with(
+                                                "player2",
+                                                (game.isFowMode()
+                                                        ? Msg.of("common.choice.anotherPlayer")
+                                                        : player.getRepresentationNoPing()))
+                                        .build(game));
                         break;
                     }
                 }
@@ -2535,7 +2543,9 @@ public class CombatRollService {
                 totalHits += hitRolls;
 
                 String holderLabel = divergingModels.contains(unitModel.getId()) && perUnitHolder instanceof Planet p
-                        ? "on **" + Helper.getPlanetRepresentationNoResInf(p.getName(), game) + "**"
+                        ? Msg.of("combat.combatRoll.on")
+                                .with("planet", Helper.getPlanetRepresentationNoResInf(p.getName(), game))
+                                .build(game)
                         : "";
                 List<Integer> modifiersByDie = List.of();
                 if (!cappedDiceModifiers.isEmpty()) {

@@ -14,6 +14,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -34,7 +35,14 @@ class HijackAcd2ButtonHandler {
                 if (space.getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "hijackShip_" + tile.getPosition() + "_" + type.name(),
-                            type.humanReadableName() + " in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("ac.hijackAcd2.in")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", type.plainName())
+                                                    .with("name", type.humanReadableName()))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }

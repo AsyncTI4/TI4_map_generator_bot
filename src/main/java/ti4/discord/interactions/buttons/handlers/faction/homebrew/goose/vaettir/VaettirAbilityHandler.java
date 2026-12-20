@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.MoveUnitService;
@@ -112,8 +114,10 @@ public class VaettirAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", please choose the Root token to add to "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("common.vaettirAbility.pleaseChooseTheRootTokenTo")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -136,9 +140,11 @@ public class VaettirAbilityHandler {
             syncOldGrowthRootCards(game);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " added the " + payload[1] + " Root token to "
-                            + Helper.getPlanetRepresentation(planet.getName(), game)
-                            + ".\n-# This adds an attachment in async.");
+                    Msg.of("common.vaettirAbility.addedTheRootTokenToN")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("payload", payload[1])
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -249,7 +255,9 @@ public class VaettirAbilityHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + MOVE_COMMUNION_DESTINATION + payload[0] + "|" + payload[1] + "|"
                                 + payload[2] + "|" + tile.getPosition(),
-                        "Move to " + tile.getRepresentationForButtons(),
+                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                                .build(game),
                         FactionEmojis.vaettir))
                 .toList();
         if (buttons.isEmpty()) {
@@ -281,8 +289,10 @@ public class VaettirAbilityHandler {
         MoveUnitService.moveUnits(event, source, game, player.getColor(), unitList, destination, "space");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 produced unit to "
-                        + destination.getRepresentationForButtons() + " with **Communion**.");
+                Msg.of("common.vaettirAbility.moved1ProducedUnitToWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", destination.getRepresentationForButtons(Lang.of(game)))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -296,8 +306,10 @@ public class VaettirAbilityHandler {
                                 .map(rootType -> Buttons.green(
                                         player.factionButtonChecker() + REMOVE_COMMUNION_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + rootType,
-                                        "Remove " + rootType + " Root from "
-                                                + Helper.getPlanetRepresentation(planet.getName(), game),
+                                        Msg.of("common.vaettirAbility.removeRootFrom")
+                                                .with("rootType", rootType)
+                                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                                .build(game),
                                         FactionEmojis.vaettir))))
                 .toList();
         if (buttons.isEmpty()) {
@@ -328,10 +340,13 @@ public class VaettirAbilityHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "communion", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " removed the " + payload[2] + " Root token from "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with **Communion**. Produce up to "
-                        + planet.getPlanetTypes().size() + " units in " + tile.getRepresentationForButtons()
-                        + ". This limit is player-enforced.",
+                Msg.of("common.vaettirAbility.removedTheRootTokenFromWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("payload", payload[2])
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .with("planet2", planet.getPlanetTypes().size())
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

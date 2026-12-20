@@ -39,7 +39,11 @@ class SetFactionDisplayName extends GameStateSubcommand {
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event, player.getFactionEmojiOrColor() + " Display Name set to: `" + displayName + "`");
+                event,
+                Msg.of("common.setFactionDisplayName.displayNameSetTo")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("displayName", displayName)
+                        .build(player));
         player.setDisplayName(displayName);
     }
 }

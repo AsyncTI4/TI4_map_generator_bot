@@ -24,6 +24,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -71,7 +72,9 @@ public class XinTechHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + VEILED_NETWORKING_STAR_PRODUCE + source.getPosition() + "|"
                             + destination.getPosition(),
-                    "Produce Ships in " + destination.getRepresentationForButtons(game, player)));
+                    Msg.of("common.xinTech.produceShipsIn")
+                            .with("system", destination.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         if (!buttons.isEmpty()) {
             game.setStoredValue(
@@ -125,10 +128,12 @@ public class XinTechHandler {
                         .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", use the blockaded PRODUCTION in "
-                        + source.getRepresentationForButtons(game, player) + " to produce ships in "
-                        + destination.getRepresentationForButtons(game, player) + ". You have "
-                        + Helper.getProductionValue(player, game, source, false) + " PRODUCTION value.",
+                Msg.of("common.xinTech.useTheBlockadedProductionInTo")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", source.getRepresentationForButtons(game, player))
+                        .with("system2", destination.getRepresentationForButtons(game, player))
+                        .with("helper", Helper.getProductionValue(player, game, source, false))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

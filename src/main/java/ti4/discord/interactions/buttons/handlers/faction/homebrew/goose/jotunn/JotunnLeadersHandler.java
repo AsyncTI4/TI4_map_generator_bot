@@ -136,8 +136,10 @@ public class JotunnLeadersHandler {
                         FactionEmojis.jotunn));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", choose a structure to place on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("explore.blueReverieExplore.chooseAStructureToPlaceOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -161,9 +163,11 @@ public class JotunnLeadersHandler {
         String structure = "pds".equals(payload[2]) ? "PDS" : "space dock";
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 " + structure + " on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " using Örnsteinn, the Jotunn agent.");
+                Msg.of("common.jotunnLeaders.placed1OnUsingRnsteinnThe")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("detail", Msg.of("common.unit.label").with("unit", structure))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

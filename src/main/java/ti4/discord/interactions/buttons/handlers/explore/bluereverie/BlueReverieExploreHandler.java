@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -133,8 +134,10 @@ public class BlueReverieExploreHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a structure to place on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".",
+                Msg.of("explore.blueReverieExplore.chooseAStructureToPlaceOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -160,8 +163,11 @@ public class BlueReverieExploreHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), structure.getAsyncId() + " " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + structure.getName() + " on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Overgrown Infrastructure_.");
+                Msg.of("explore.blueReverieExplore.placedOnWithOvergrownInfrastructure")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", structure.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -229,8 +235,11 @@ public class BlueReverieExploreHandler {
                 Helper.getPlaceUnitButtons(event, player, game, tile, "materialCacheProduction", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", use the PRODUCTION ability of " + unit.getName() + " in "
-                        + tile.getRepresentationForButtons(game, player) + " due to _Material Cache_.",
+                Msg.of("explore.blueReverieExplore.useTheProductionAbilityOfIn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 productionButtons);
         ButtonHelper.deleteMessage(event);
     }
@@ -247,7 +256,10 @@ public class BlueReverieExploreHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + SELECT_CACHE_PRODUCER + tile.getPosition() + "|"
                                     + holder.getName() + "|" + unitKey.asyncID(),
-                            "Use " + unit.getName() + " in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("explore.blueReverieExplore.useIn")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }
@@ -408,8 +420,11 @@ public class BlueReverieExploreHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), amount + " infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + amount + " neutral infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " using _Forgotten Legion_.");
+                Msg.of("explore.blueReverieExplore.placedNeutralInfantryOnUsingForgotten")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("amount", amount)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         StartCombatService.startGroundCombat(player, game.getNeutral(), game, event, planet, tile);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -676,8 +691,10 @@ public class BlueReverieExploreHandler {
         FoWHelper.notifyAffectedInFog(
                 game,
                 target.owner(),
-                target.owner().getRepresentation() + ", another player placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(target.planetId(), game) + ".");
+                Msg.of("explore.blueReverieExplore.anotherPlayerPlaced1InfantryInto")
+                        .with("player", target.owner().getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
+                        .build(game));
     }
 
     private static void offerNomadicTradersHomePlacement(Game game, Player player) {
@@ -718,8 +735,10 @@ public class BlueReverieExploreHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("explore.blueReverieExplore.placed1InfantryIntoCoexistenceOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

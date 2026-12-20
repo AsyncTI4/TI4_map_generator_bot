@@ -16,6 +16,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.AddUnitService;
@@ -119,9 +120,11 @@ public class JotunnBreakthroughHandler {
                         .toList());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 PDS from "
-                        + Helper.getPlanetRepresentation(sourcePlanet.getName(), game) + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanet.getName(), game) + " with _Glacial Drift_.");
+                Msg.of("common.jotunnBreakthrough.moved1PdsFromToWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                        .with("planet2", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -131,7 +134,9 @@ public class JotunnBreakthroughHandler {
                 .filter(planet -> isEligibleSource(game, player, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + SELECT_SOURCE + planet.getName(),
-                        "Move PDS from " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("common.jotunnBreakthrough.movePdsFrom")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         FactionEmojis.jotunn))
                 .toList();
     }
@@ -143,7 +148,9 @@ public class JotunnBreakthroughHandler {
                 .map(destination -> Buttons.green(
                         player.factionButtonChecker() + SELECT_DESTINATION + sourcePlanet.getName() + "|"
                                 + destination.getName(),
-                        "Move PDS to " + Helper.getPlanetRepresentation(destination.getName(), game),
+                        Msg.of("common.jotunnBreakthrough.movePdsTo")
+                                .with("planet", Helper.getPlanetRepresentation(destination.getName(), game))
+                                .build(game),
                         FactionEmojis.jotunn))
                 .toList();
     }
@@ -180,8 +187,10 @@ public class JotunnBreakthroughHandler {
     }
 
     private static String destinationMessage(Player player, String sourcePlanetName, Game game) {
-        return player.getRepresentationNoPing() + ", choose where to place the PDS from "
-                + Helper.getPlanetRepresentation(sourcePlanetName, game) + ".";
+        return Msg.of("common.jotunnBreakthrough.chooseWhereToPlaceThePds")
+                .with("player", player.getRepresentationNoPing())
+                .with("planet", Helper.getPlanetRepresentation(sourcePlanetName, game))
+                .build(game);
     }
 
     private static List<Button> displayButtons(List<Button> buttons, String prefix) {

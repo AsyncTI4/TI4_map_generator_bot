@@ -18,6 +18,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -129,10 +131,12 @@ public class ValhavnBreakthroughHandler {
         context.activeTile().getSpaceUnitHolder().addUnitsWithStates(unitKey, states);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " cancelled 1 SPACE CANNON OFFENSE hit and moved 1 "
-                        + unit.getName() + " from " + sourceTile.getRepresentationForButtons(game, player)
-                        + " into " + context.activeTile().getRepresentationForButtons(game, player)
-                        + " with _Yggdrasil Cannon_.");
+                Msg.of("common.valhavnBreakthrough.cancelled1SpaceCannonOffenseHit")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", sourceTile.getRepresentationForButtons(game, player))
+                        .with("system2", context.activeTile().getRepresentationForButtons(game, player))
+                        .build(game));
         sendRemainingHitAssignment(game, player, context.opponent(), context.activeTile(), context.hits() - 1, event);
         ButtonHelper.deleteMessage(event);
     }

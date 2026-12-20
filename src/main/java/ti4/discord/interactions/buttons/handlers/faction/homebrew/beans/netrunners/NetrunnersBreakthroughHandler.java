@@ -280,14 +280,18 @@ public class NetrunnersBreakthroughHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet, game) + " with _Emotet_.");
+                Msg.of("common.netrunnersBreakthrough.placed1InfantryIntoCoexistenceOn")
+                        .with("player", owner.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentation() + ", " + owner.getRepresentationNoPing()
-                            + " placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(planet, game) + ".");
+                    Msg.of("common.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                            .with("player", target.getRepresentation())
+                            .with("player2", owner.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

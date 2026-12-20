@@ -62,7 +62,9 @@ public class HallowedService {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", please choose a system to Hallow a unit.",
+                Msg.of("common.hallow.chooseSystem")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game),
                 buttons);
     }
 
@@ -74,16 +76,33 @@ public class HallowedService {
         String factionChecker = player.factionButtonChecker();
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             String holderName = unitHolder.getName();
-            String holderRepresentation = unitHolder instanceof Planet
-                    ? " on " + Helper.getPlanetRepresentation(holderName, game)
-                    : " in space";
+
             for (UnitKey unit : unitHolder.getUnitKeysForPlayer(player)) {
                 if (unitHolder.getUnitCount(unit) <= unitHolder.getHallowedUnitCount(unit)) {
                     continue;
                 }
                 buttons.add(Buttons.green(
                         factionChecker + "hallow_" + tile.getPosition() + "_" + unit.asyncID() + "_" + holderName,
-                        "Hallow 1 " + unit.unitName() + holderRepresentation,
+                        unitHolder instanceof Planet
+                                ? Msg.of("common.hallow.onPlanet")
+                                        .with(
+                                                "unit",
+                                                Msg.of("common.unitType.name")
+                                                        .with(
+                                                                "unit",
+                                                                unit.unitType().plainName())
+                                                        .with("name", unit.unitName()))
+                                        .with("planet", Helper.getPlanetRepresentation(holderName, game))
+                                        .build(game)
+                                : Msg.of("common.hallow.inSpace")
+                                        .with(
+                                                "unit",
+                                                Msg.of("common.unitType.name")
+                                                        .with(
+                                                                "unit",
+                                                                unit.unitType().plainName())
+                                                        .with("name", unit.unitName()))
+                                        .build(game),
                         unit.unitEmoji()));
             }
         }

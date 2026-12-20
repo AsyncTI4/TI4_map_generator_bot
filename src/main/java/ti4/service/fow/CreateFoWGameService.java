@@ -274,8 +274,12 @@ public class CreateFoWGameService {
         player_.setPrivateChannelID(memberChannel.getId());
         MessageHelper.sendMessageToChannel(
                 memberChannel,
-                member.getAsMention() + " - private channel\n"
-                        + getInfoTextFromFile("FoWPrivateChannelIntro.txt", Lang.of(player_)));
+                Msg.of("common.createFoWGame.privateChannelN")
+                        .with("member", member.getAsMention())
+                        .with(
+                                "getInfoTextFromFile",
+                                getInfoTextFromFile("FoWPrivateChannelIntro.txt", Lang.of(player_)))
+                        .build(player_));
     }
 
     private static String getInfoTextFromFile(String file, SupportedLanguage language) {

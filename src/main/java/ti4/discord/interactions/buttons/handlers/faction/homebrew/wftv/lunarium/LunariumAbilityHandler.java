@@ -110,9 +110,11 @@ public class LunariumAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), carriers + " fighter");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed " + carriers + " fighter" + (carriers > 1 ? "s" : "")
-                        + " in " + tile.getRepresentationForButtons()
-                        + " using Cryptic Hauler II's ability. This is optional, but was done automatically.");
+                Msg.of("common.lunariumAbility.placeFighters")
+                        .with("player", player.getRepresentation())
+                        .with("carriers", carriers)
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        .build(game));
     }
 
     public static void offerSubliminalIntuitionButtons(MessageChannel channel, Player player) {

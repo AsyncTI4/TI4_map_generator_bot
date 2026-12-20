@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -48,7 +49,9 @@ public class VanguardUnitHandler {
             for (int index = 1; index <= mechCount && hasEligibleShip; index++) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + USE_BULWARK + tile.getPosition() + "|" + index,
-                        "Use Bulwark in " + tile.getRepresentationForButtons(game, player),
+                        Msg.of("common.vanguardUnit.useBulwarkIn")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game),
                         FactionEmojis.vanguard));
             }
         }

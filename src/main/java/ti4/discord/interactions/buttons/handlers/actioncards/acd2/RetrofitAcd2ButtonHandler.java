@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -30,7 +31,14 @@ class RetrofitAcd2ButtonHandler {
                 if (tile.getSpaceUnitHolder().getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "retrofitShip_" + tile.getPosition() + "_" + type.name(),
-                            type.humanReadableName() + " in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("ac.hijackAcd2.in")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", type.plainName())
+                                                    .with("name", type.humanReadableName()))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }
@@ -62,11 +70,19 @@ class RetrofitAcd2ButtonHandler {
         } catch (IllegalArgumentException e) {
             return;
         }
-        String where = tile == null ? "the active system" : tile.getRepresentationForButtons(game, player);
+        String where = tile == null
+                ? Msg.of("common.system.active").build(game)
+                : tile.getRepresentationForButtons(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + "'s " + type.humanReadableName() + " in " + where
-                        + " gains **SPACE CANNON 5**, **BOMBARDMENT 5**, and **SUSTAIN DAMAGE** during this tactical"
-                        + " action (_Retrofit_). Apply these manually when rolling dice and assigning hits.");
+                Msg.of("ac.retrofitAcd2.sInGainsSpaceCannon5")
+                        .with("player", player.getRepresentation())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("where", where)
+                        .build(game));
     }
 }

@@ -19,6 +19,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.UnitEmojis;
@@ -58,7 +59,9 @@ public class MonumentsActionCardHandler {
                     if (hasStructure) {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + FESTIVAL_PLANET + planetName,
-                                "Ready " + Helper.getPlanetRepresentation(planetName, game)));
+                                Msg.of("ac.monumentsActionCard.ready")
+                                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                        .build(game)));
                     }
                 }
                 if (buttons.isEmpty()) {
@@ -93,13 +96,29 @@ public class MonumentsActionCardHandler {
                                         continue;
                                     }
                                     String location = holder instanceof Planet
-                                            ? " on " + Helper.getPlanetRepresentation(holder.getName(), game)
-                                            : " in " + tile.getRepresentationForButtons(game, player);
+                                            ? Msg.of("ac.monumentsActionCard.onPlanet")
+                                                    .with(
+                                                            "planet",
+                                                            Helper.getPlanetRepresentation(holder.getName(), game))
+                                                    .build(game)
+                                            : Msg.of("ac.monumentsActionCard.inSystem")
+                                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                                    .build(game);
                                     buttons.add(Buttons.red(
                                             player.factionButtonChecker() + REBEL_BOMBING + neighbor.getFaction()
                                                     + "|" + tile.getPosition() + "|" + holder.getName() + "|"
                                                     + key.unitType().getValue() + "|" + state.name(),
-                                            "Destroy " + key.humanReadableName() + location,
+                                            Msg.of("ac.monumentsActionCard.destroy")
+                                                    .with(
+                                                            "unit",
+                                                            Msg.of("common.unitType.name")
+                                                                    .with(
+                                                                            "unit",
+                                                                            key.unitType()
+                                                                                    .plainName())
+                                                                    .with("name", key.humanReadableName()))
+                                                    .with("location", location)
+                                                    .build(game),
                                             key.unitEmoji()));
                                 }
                             }
@@ -137,13 +156,27 @@ public class MonumentsActionCardHandler {
                                     continue;
                                 }
                                 String location = holder instanceof Planet
-                                        ? " on " + Helper.getPlanetRepresentation(holder.getName(), game)
-                                        : " in " + tile.getRepresentationForButtons(game, player);
+                                        ? Msg.of("ac.monumentsActionCard.onPlanet")
+                                                .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
+                                                .build(game)
+                                        : Msg.of("ac.monumentsActionCard.inSystem")
+                                                .with("system", tile.getRepresentationForButtons(game, player))
+                                                .build(game);
                                 buttons.add(Buttons.green(
                                         player.factionButtonChecker() + RENOVATION_STRUCTURE + tile.getPosition() + "|"
                                                 + holder.getName() + "|"
                                                 + key.unitType().getValue() + "|" + state.name(),
-                                        "Replace " + key.humanReadableName() + location,
+                                        Msg.of("ac.monumentsActionCard.replace")
+                                                .with(
+                                                        "unit",
+                                                        Msg.of("common.unitType.name")
+                                                                .with(
+                                                                        "unit",
+                                                                        key.unitType()
+                                                                                .plainName())
+                                                                .with("name", key.humanReadableName()))
+                                                .with("location", location)
+                                                .build(game),
                                         key.unitEmoji()));
                             }
                         }
@@ -191,8 +224,10 @@ public class MonumentsActionCardHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _Festival_.");
+                Msg.of("ac.monumentsActionCard.readiedWithFestival")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
 
         if (planet.getUnitCount(UnitType.Monument, player) < 1) {
             return;
@@ -247,8 +282,15 @@ public class MonumentsActionCardHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + ("infantry".equals(unit) ? "4 infantry" : "1 mech")
-                        + " on " + Helper.getPlanetRepresentation(planetName, game) + " with _Festival_.");
+                Msg.of("ac.monumentsActionCard.placedOnWithFestival")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "detail",
+                                ("infantry".equals(unit)
+                                        ? Msg.of("common.choice.4Infantry")
+                                        : Msg.of("common.choice.1Mech")))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     @ButtonHandler(REBEL_BOMBING)

@@ -16,6 +16,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -65,9 +66,10 @@ public class EnlistmentLLButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 2 infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _Enlistment_. Resolve any resulting ground combat now.");
+                Msg.of("ac.enlistmentLL.placed2InfantryOnWithEnlistment")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -84,7 +86,9 @@ public class EnlistmentLLButtonHandler {
                     String planetName = planet.getName();
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + PLACE + planetName,
-                            "Place 2 Infantry on " + Helper.getPlanetRepresentation(planetName, game)));
+                            Msg.of("ac.enlistmentLL.place2InfantryOn")
+                                    .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                    .build(game)));
                 }
             }
         }

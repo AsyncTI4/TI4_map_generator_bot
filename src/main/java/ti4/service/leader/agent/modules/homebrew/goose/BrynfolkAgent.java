@@ -14,6 +14,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -147,7 +149,9 @@ public final class BrynfolkAgent extends AgentModule<Player> {
                                         + ship.asyncID()
                                         + SEPARATOR
                                         + destination.getPosition(),
-                                "Move to " + destination.getRepresentationForButtons(game, player)))
+                                Msg.of("ac.tacticalRetreatLL.moveTo")
+                                        .with("system", destination.getRepresentationForButtons(game, player))
+                                        .build(game)))
                         .toList();
         if (destinationButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
@@ -175,10 +179,12 @@ public final class BrynfolkAgent extends AgentModule<Player> {
                 event, activeSystem, game, player.getColor(), "1 " + ship.asyncID(), destination, Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 "
-                        + player.getUnitFromUnitKey(ship).getName() + " from "
-                        + activeSystem.getRepresentationForButtons(game, player) + " to "
-                        + destination.getRepresentationForButtons(game, player) + " with _Olistef Olafsson_.");
+                Msg.of("common.brynfolkAgent.moved1FromToWithOlistef")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", player.getUnitFromUnitKey(ship).localizedName(Lang.of(game)))
+                        .with("system", activeSystem.getRepresentationForButtons(game, player))
+                        .with("system2", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

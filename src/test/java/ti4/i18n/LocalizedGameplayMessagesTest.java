@@ -109,4 +109,30 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
                         .build(RU))
                 .isEqualTo("@Ann переместил жетон **Glory** из системы 102 в систему 103.");
     }
+
+    @Test
+    void localizedLocationsKeepTheirSurroundingTextAndNestedArgumentsInTheSameLanguage() {
+        Msg place = Msg.of("common.game.demilitarizedZone")
+                .with("planet", "Лодор")
+                .with("resources", 3)
+                .with("influence", 1);
+        Msg roll = Msg.of("ac.plunderAcd2.roll")
+                .with("player", "@Ann")
+                .with("detail", Msg.of("common.plunder.continueRoll"))
+                .with("diceCount", 2)
+                .with("planet", place);
+        assertThat(roll.build(RU))
+                .isEqualTo("@Ann продолжает бросать до 2 кубиков для _Plunder_ на Лодор (3/1) [ДМЗ].");
+        assertThat(roll.build(EN)).isEqualTo("@Ann keeps rolling up to 2 dice for _Plunder_ on Лодор (3/1) [DMZ].");
+        assertThat(roll.with("diceCount", 1).build(EN)).contains("up to 1 die");
+    }
+
+    @Test
+    void homebrewVoteSummaryUsesRussianPluralForms() {
+        Msg votes = Msg.of("agenda.spentVotes.letnevMonument");
+        assertThat(votes.with("count", 1).build(RU)).endsWith("1 голос.");
+        assertThat(votes.with("count", 2).build(RU)).endsWith("2 голоса.");
+        assertThat(votes.with("count", 11).build(RU)).endsWith("11 голосов.");
+        assertThat(votes.with("count", 2).build(EN)).isEqualTo("Used **Palatine Obelisk** for 2 votes.");
+    }
 }

@@ -375,8 +375,11 @@ public class VanguardLeadersHandler {
                             .collect(Collectors.joining(", "));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " resolved _Final Aegis - Last Line_ in "
-                            + tile.getRepresentationForButtons(game, player) + ", placing " + shipNames + ".");
+                    Msg.of("common.vanguardLeaders.resolvedFinalAegisLastLineIn")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .with("shipNames", shipNames)
+                            .build(game));
             notifyPlayersInHeroSystemInFog(game, player, tile, shipNames);
             StartCombatService.combatCheck(game, event, tile);
         }
@@ -389,8 +392,11 @@ public class VanguardLeadersHandler {
             if (other == player || !other.isRealPlayer()) continue;
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
-                    other.getRepresentation() + ", neutral ships (" + shipNames + ") were placed in "
-                            + tile.getRepresentationForButtons(game, other) + ".");
+                    Msg.of("common.vanguardLeaders.neutralShipsWerePlacedIn")
+                            .with("player", other.getRepresentation())
+                            .with("shipNames", shipNames)
+                            .with("system", tile.getRepresentationForButtons(game, other))
+                            .build(game));
         }
     }
 

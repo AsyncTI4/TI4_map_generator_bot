@@ -7,6 +7,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -52,10 +53,10 @@ public class MonumentsAgendaService {
                 player.getUserID(), game.getRevealedPublicObjectives().get(objectiveName))) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing()
-                            + " gained 1 victory point from _Cathedral Of Ixth_ for placing their Monument on "
-                            + Helper.getPlanetRepresentation(planetName, game)
-                            + ".");
+                    Msg.of("agenda.monumentsAgenda.gained1VictoryPointFromCathedral")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
             Helper.checkEndGame(game, player);
         }
     }
@@ -80,10 +81,10 @@ public class MonumentsAgendaService {
                 && game.unscorePublicObjective(player.getUserID(), objectiveName)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing()
-                            + " lost 1 victory point from _Cathedral Of Ixth_ because their Monument was removed from "
-                            + Helper.getPlanetRepresentation(planetName, game)
-                            + ".");
+                    Msg.of("agenda.monumentsAgenda.lost1VictoryPointFromCathedral")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
     }
 

@@ -105,9 +105,16 @@ class MassTransferenceAcd2ButtonHandler {
         game.removeStoredValue(stateKey(player));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " moved 1 " + type.humanReadableName() + " from "
-                        + Helper.getPlanetRepresentation(sourcePlanet, game) + " to "
-                        + Helper.getPlanetRepresentation(destPlanet, game) + " for _Mass Transference_.");
+                Msg.of("ac.massTransferenceAcd2.moved1FromToForMass")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("planet", Helper.getPlanetRepresentation(sourcePlanet, game))
+                        .with("planet2", Helper.getPlanetRepresentation(destPlanet, game))
+                        .build(game));
 
         if (remaining > 1) {
             sendSourceButtons(player, game, remaining - 1);
@@ -130,9 +137,15 @@ class MassTransferenceAcd2ButtonHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "massTransSource_" + remaining + "_" + type.name() + "_"
                                     + planet.getName(),
-                            "Move 1 " + type.humanReadableName() + " from "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game) + " (" + count
-                                    + " there)"));
+                            Msg.of("ac.massTransferenceAcd2.move1FromThere")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", type.plainName())
+                                                    .with("name", type.humanReadableName()))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .with("count", count)
+                                    .build(game)));
                 }
             }
         }

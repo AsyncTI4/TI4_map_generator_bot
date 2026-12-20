@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.unit.AddUnitService;
@@ -85,9 +86,10 @@ public class VaettirLeadersHandler {
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " returned a command token from "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with _The Roused Grove, the Vaettir hero_.");
+                Msg.of("common.vaettirLeaders.returnedACommandTokenFromWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteTheOneButton(event);
     }
 
@@ -132,7 +134,9 @@ public class VaettirLeadersHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HERO_RETURN + tile.getPosition(),
-                        "Return Token from " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.vaettirLeaders.returnTokenFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 

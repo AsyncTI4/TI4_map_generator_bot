@@ -17,6 +17,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -55,9 +56,14 @@ public class ThirtyKRelicHooks {
             String name = Helper.getPlanetRepresentation(planet, game);
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "thirtyKOverpop_add_" + planet,
-                    "Spend 2 Res: +4 Infantry on " + name));
+                    Msg.of("common.thirtyKRelicHooks.spend2Res4InfantryOn")
+                            .with("name", name)
+                            .build(game)));
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "thirtyKOverpop_remove_" + planet, "Remove 1 Infantry on " + name));
+                    player.factionButtonChecker() + "thirtyKOverpop_remove_" + planet,
+                    Msg.of("common.thirtyKRelicHooks.remove1InfantryOn")
+                            .with("name", name)
+                            .build(game)));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
@@ -204,14 +210,18 @@ public class ThirtyKRelicHooks {
         if (blockedForChronoReturn(game, owner, planet)) {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    owner.getRepresentationUnfogged() + ", your infantry steps out of _Chrono Stasis_ to find " + name
-                            + " occupied: another player has ground forces or structures there, so it cannot return.");
+                    Msg.of("common.thirtyKRelicHooks.yourInfantryStepsOutOfChrono")
+                            .with("player", owner.getRepresentationUnfogged())
+                            .with("name", name)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCardsInfoThread(),
-                owner.getRepresentationUnfogged()
-                        + ", the _Chrono Stasis_ field is fading: you may place your infantry back on " + name + ".",
+                Msg.of("common.thirtyKRelicHooks.theChronoStasisFieldIsFading")
+                        .with("player", owner.getRepresentationUnfogged())
+                        .with("name", name)
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 owner.factionButtonChecker() + "thirtyKChronoReturn_" + planetName, "Place It Back"),
@@ -237,8 +247,10 @@ public class ThirtyKRelicHooks {
             if (!hasUnitsInOrAdjacent(game, holder, tile)) continue;
             MessageHelper.sendMessageToChannelWithButtons(
                     holder.getCardsInfoThread(),
-                    holder.getRepresentationUnfogged() + ", " + Helper.getPlanetRepresentation(planetName, game)
-                            + " was just exhausted. You may exhaust _Defiant Propaganda_ to destroy up to 2 infantry there.",
+                    Msg.of("common.thirtyKRelicHooks.wasJustExhaustedYouMayExhaust")
+                            .with("player", holder.getRepresentationUnfogged())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     List.of(
                             Buttons.green(
                                     holder.factionButtonChecker() + "thirtyKDefiant_" + planetName,

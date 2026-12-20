@@ -77,9 +77,11 @@ class PrisonersOfWarAcd2ButtonHandler {
         CommandCounterHelper.addCC(event, target, destTile);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + target.getRepresentationNoPing()
-                        + "'s command token in " + destTile.getRepresentationForButtons(game, player)
-                        + " for _Prisoners of War_.");
+                Msg.of("ac.prisonersOfWarAcd2.placedSCommandTokenInFor")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("player2", target.getRepresentationNoPing())
+                        .with("system", destTile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static void sendCommandTokenButtons(Player player, Game game, Player target) {

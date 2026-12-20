@@ -17,6 +17,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -120,13 +122,12 @@ public class ThurvialiLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentation()
-                        + ", use PRODUCTION " + Helper.getProductionValueOfUnitHolder(target, game, tile, holder, true)
-                        + " from "
-                        + unit.getName()
-                        + " in "
-                        + tile.getRepresentationForButtons(game, target)
-                        + ". Your combined cost is reduced by 4 due to _Synergistic Radiance_.",
+                Msg.of("common.thurvialiLeaders.useProductionFromInYourCombined")
+                        .with("player", target.getRepresentation())
+                        .with("helper", Helper.getProductionValueOfUnitHolder(target, game, tile, holder, true))
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .build(game),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);
@@ -173,12 +174,11 @@ public class ThurvialiLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", place units in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ". Remaining combined cost: "
-                        + getThurvialiHeroPlacementBudget(game, player)
-                        + ".",
+                Msg.of("common.thurvialiLeaders.placeUnitsInRemainingCombinedCost")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("getThurvialiHeroPlacementBudget", getThurvialiHeroPlacementBudget(game, player))
+                        .build(game),
                 placementButtons);
 
         ButtonHelper.deleteMessage(event);
@@ -297,7 +297,10 @@ public class ThurvialiLeadersHandler {
                                     + holder.getName()
                                     + "|"
                                     + unitKey.asyncID(),
-                            "Use " + unit.getName() + " in " + tile.getRepresentationForButtons(game, target)));
+                            Msg.of("explore.blueReverieExplore.useIn")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, target))
+                                    .build(game)));
                 }
             }
         }

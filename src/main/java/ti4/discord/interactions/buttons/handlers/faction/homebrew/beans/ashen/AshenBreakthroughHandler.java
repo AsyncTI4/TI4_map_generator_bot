@@ -24,6 +24,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -166,9 +168,11 @@ public class AshenBreakthroughHandler {
                 Buttons.red(player.factionButtonChecker() + ASSIGN_HITS, "Assign Hits Normally"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + ", _From Fire, Resolve_ produced " + hits + " BOMBARDMENT "
-                        + (hits == 1 ? "hit" : "hits") + ". You may cancel all of them to place up to " + hits
-                        + " infantry into coexistence on " + Helper.getPlanetRepresentation(planet, game) + ".",
+                Msg.of("common.ashenBreakthrough.cancelHits")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("hits", hits)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game),
                 buttons);
         return true;
     }
@@ -196,9 +200,11 @@ public class AshenBreakthroughHandler {
                         game,
                         event.getMessageChannel(),
                         target,
-                        target.getRepresentation() + ", assign up to " + context.hits() + " BOMBARDMENT "
-                                + (context.hits() == 1 ? "hit" : "hits") + " on "
-                                + Helper.getPlanetRepresentation(context.planet(), game) + ".",
+                        Msg.of("common.ashenBreakthrough.assignHits")
+                                .with("player", target.getRepresentation())
+                                .with("context", context.hits())
+                                .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
+                                .build(game),
                         buttons);
             }
         }
@@ -228,10 +234,12 @@ public class AshenBreakthroughHandler {
         game.removeStoredValue(getRollContextKey(player));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + " canceled " + context.hits() + " BOMBARDMENT "
-                        + (context.hits() == 1 ? "hit" : "hits") + " and placed " + infantryToPlace
-                        + " infantry into coexistence on " + Helper.getPlanetRepresentation(context.planet(), game)
-                        + " with _From Fire, Resolve_.");
+                Msg.of("common.ashenBreakthrough.placedInfantry")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("context", context.hits())
+                        .with("infantryToPlace", infantryToPlace)
+                        .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -288,8 +296,10 @@ public class AshenBreakthroughHandler {
                         player.factionButtonChecker() + SELECT_UNIT
                                 + choice.source().getPosition() + "|"
                                 + choice.unit().getAsyncId(),
-                        choice.unit().getName() + " in "
-                                + choice.source().getRepresentationForButtons(player.getGame(), player),
+                        Msg.of("ac.fracturedRealityAcd2.in")
+                                .with("name", choice.unit().localizedName(Lang.of(player)))
+                                .with("system", choice.source().getRepresentationForButtons(player.getGame(), player))
+                                .build(player),
                         choice.unit().getUnitEmoji()))
                 .toList();
     }

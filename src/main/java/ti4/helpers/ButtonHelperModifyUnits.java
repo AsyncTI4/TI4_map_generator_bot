@@ -1507,8 +1507,9 @@ public final class ButtonHelperModifyUnits {
         if (queensMemoryTile != null && canRetreatTo(game, player, queensMemoryTile, skilled, feint)) {
             buttons.add(Buttons.gray(
                     factionChecker + "retreatUnitsFrom_" + pos1 + "_" + queensMemoryTile.getPosition() + skilledS,
-                    "Retreat to " + queensMemoryTile.getRepresentationForButtons(game, player)
-                            + " (Exhausts Queen's Memory)"));
+                    Msg.of("common.buttonHelperModifyUnits.retreatToExhaustsQueenSMemory")
+                            .with("system", queensMemoryTile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         return buttons;
     }
@@ -1772,9 +1773,10 @@ public final class ButtonHelperModifyUnits {
                             TacticalMessages.lang(player)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentationNoPing()
-                                    + ", you may use Allant to allow your units to enter coexistence on "
-                                    + Helper.getPlanetRepresentation(unitHolder.getName(), game) + ".",
+                            Msg.of("common.buttonHelperModifyUnits.youMayUseAllantToAllow")
+                                    .with("player", player.getRepresentationNoPing())
+                                    .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                                    .build(game),
                             buttons);
                 } else {
                     if (game.getStoredValue("coexistFlag").isEmpty()) {
@@ -2743,9 +2745,11 @@ public final class ButtonHelperModifyUnits {
         if (player.hasAbility("cloaked_fleets")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " captured 1 newly produced " + UnitEmojis.getUnitEmoji(name)
-                            + " in " + tile.getRepresentationForButtons(game, player)
-                            + " using the **Cloaked Fleets** ability (limit of 2 ships may be captured per build).");
+                    Msg.of("common.buttonHelperModifyUnits.captured1NewlyProducedInUsing")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("emoji", UnitEmojis.getUnitEmoji(name))
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
         } else {
             if (game.isTwilightsFallMode() && "fighter".equalsIgnoreCase(name)) {
                 int count = 0;
@@ -2777,9 +2781,11 @@ public final class ButtonHelperModifyUnits {
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), unit + " " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " captured 1 " + unit + " on "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + " using a Nightshade Vanguard (Kollecc Mech).");
+                Msg.of("common.buttonHelperModifyUnits.captured1OnUsingANightshade")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), unit);
         UnitHolder uh = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         if ("mech".equalsIgnoreCase(unit)) {
@@ -2852,8 +2858,9 @@ public final class ButtonHelperModifyUnits {
             boolean placingSarcosaMonumentInCoexistence) {
         if (player.ownsUnit("empyrean_monument")) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "monument");
-            return "Placed 1 monument in the space area of the " + Helper.getPlanetRepresentation(planetName, game)
-                    + " system.";
+            return Msg.of("common.buttonHelperModifyUnits.placed1MonumentInTheSpace")
+                    .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                    .build(game);
         }
         String coexistFlag = game.getStoredValue("coexistFlag");
         if (placingSarcosaMonumentInCoexistence) {
@@ -2874,7 +2881,9 @@ public final class ButtonHelperModifyUnits {
         if (player.hasUnit("saar_monument")) {
             MonumentsButtonHandler.sendSaarMonumentSpaceDockButtons(game, player, event, true);
         }
-        return "Placed 1 monument on " + Helper.getPlanetRepresentation(planetName, game) + ".";
+        return Msg.of("common.buttonHelperModifyUnits.placed1MonumentOn")
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
     }
 
     @ButtonHandler("placeOneNDone_")
@@ -2958,8 +2967,10 @@ public final class ButtonHelperModifyUnits {
                 return;
             }
             AddUnitService.addUnits(event, tile, game, player.getColor(), unitID + " " + planetName);
-            monumentPlaced =
-                    "Placed 1 " + unitKey.unitEmoji() + " on " + Helper.getPlanetRepresentation(planetName, game) + ".";
+            monumentPlaced = Msg.of("common.buttonHelperModifyUnits.placed1On")
+                    .with("emoji", unitKey.unitEmoji())
+                    .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                    .build(game);
         } else {
             if ("gf".equalsIgnoreCase(unitID)
                     || "mf".equalsIgnoreCase(unitID)
@@ -3394,7 +3405,10 @@ public final class ButtonHelperModifyUnits {
             if (!FoWHelper.otherPlayersHaveShipsInSystem(player, tile2, game)) {
                 buttons.add(Buttons.gray(
                         "domnaStepThree_" + pos1 + "_" + unit + "_" + pos2,
-                        "Move " + unit + " to " + tile2.getRepresentationForButtons(game, player)));
+                        Msg.of("common.buttonHelperModifyUnits.moveTo")
+                                .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                                .with("system", tile2.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -3415,9 +3429,12 @@ public final class ButtonHelperModifyUnits {
         MoveUnitService.moveUnits(event, tile1, game, player.getColor(), unit, tile2, "space");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " moved 1 " + unit + " from "
-                        + tile1.getRepresentationForButtons(game, player) + " to "
-                        + tile2.getRepresentationForButtons(game, player) + " with an ability.");
+                Msg.of("common.buttonHelperModifyUnits.moved1FromToWithAn")
+                        .with("faction", player.getFactionEmoji())
+                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("system", tile1.getRepresentationForButtons(game, player))
+                        .with("system2", tile2.getRepresentationForButtons(game, player))
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

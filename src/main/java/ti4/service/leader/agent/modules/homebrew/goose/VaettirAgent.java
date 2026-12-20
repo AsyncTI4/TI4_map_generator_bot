@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -113,8 +114,10 @@ public final class VaettirAgent extends AgentModule<Player> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", please choose the Root token to add to "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("common.vaettirAbility.pleaseChooseTheRootTokenTo")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -141,11 +144,13 @@ public final class VaettirAgent extends AgentModule<Player> {
         int productionLimit = VaettirAbilityHandler.getPlanetTraitCount(planet);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " added the " + payload[2] + " Root token to "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " with _The Vigorous Sapling, the Vaettir agent_ and may produce up to " + productionLimit
-                        + " units in "
-                        + activeSystem.getRepresentationForButtons(game, player) + ".",
+                Msg.of("common.vaettirAgent.addedTheRootTokenToWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("payload", payload[2])
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .with("productionLimit", productionLimit)
+                        .with("system", activeSystem.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

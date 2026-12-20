@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.FactionEmojis;
@@ -631,12 +632,16 @@ public class KaltrimUnitHandler {
                 }
                 String location = holder instanceof Planet planet
                         ? planet.getRepresentation(game)
-                        : tile.getRepresentationForButtons(game, owner) + " space area";
+                        : Msg.of("common.kaltrimUnit.spaceArea")
+                                .with("system", tile.getRepresentationForButtons(game, owner))
+                                .build(game);
                 buttons.add(Buttons.green(
                         owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + activatedSystem.getPosition()
                                 + "|" + tile.getPosition() + "|" + holder.getName(),
-                        "Capture 1 Infantry on " + location,
+                        Msg.of("common.kaltrimUnit.capture1InfantryOn")
+                                .with("location", location)
+                                .build(game),
                         FactionEmojis.kaltrim));
             }
         }

@@ -121,13 +121,17 @@ public class ButtonHelperHeroes {
         if (planet.equalsIgnoreCase(game.getStoredValue("kaltrimcrownplanet"))) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentation() + ", the planet " + Helper.getPlanetRepresentation(planet, game)
-                            + " has the Kaltrim Crown on it.");
+                    Msg.of("common.buttonHelperHeroes.thePlanetHasTheKaltrimCrown")
+                            .with("player", player.getRepresentation())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentation() + ", the planet " + Helper.getPlanetRepresentation(planet, game)
-                            + " does not have the Kaltrim Crown on it.");
+                    Msg.of("common.buttonHelperHeroes.thePlanetDoesNotHaveThe")
+                            .with("player", player.getRepresentation())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         }
     }
 
@@ -440,10 +444,17 @@ public class ButtonHelperHeroes {
         String planetRep = Helper.getPlanetRepresentation(planet, game);
         p2.exhaustPlanet(planet);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getRepresentationUnfogged() + " you exhausted " + planetRep);
+                player.getCorrectChannel(),
+                Msg.of("common.buttonHelperHeroes.youExhausted")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planetRep", planetRep)
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
-                p2.getRepresentationUnfogged() + " your planet " + planetRep + " was exhausted.");
+                Msg.of("common.buttonHelperHeroes.yourPlanetWasExhausted")
+                        .with("player", p2.getRepresentationUnfogged())
+                        .with("planetRep", planetRep)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -840,8 +851,11 @@ public class ButtonHelperHeroes {
         }
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         uH.addToken("attachment_" + attachment + ".png");
-        String msg = player.getRepresentationUnfogged() + " put " + attachment + " on "
-                + Helper.getPlanetRepresentation(planet, game);
+        String msg = Msg.of("common.buttonHelperHeroes.putOn")
+                .with("player", player.getRepresentationUnfogged())
+                .with("attachment", attachment)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
     }
 
@@ -916,7 +930,11 @@ public class ButtonHelperHeroes {
             String planet = substringBefore(attachment, "_");
             String attach = substringAfter(attachment, "_");
             buttons.add(Buttons.green(
-                    "florzenHeroStep2_" + attachment, attach + " on " + Helper.getPlanetRepresentation(planet, game)));
+                    "florzenHeroStep2_" + attachment,
+                    Msg.of("common.buttonHelperHeroes.on")
+                            .with("attach", attach)
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         }
         String msg = player.getRepresentationUnfogged() + ", please choose the attachment you wish to steal.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -1133,8 +1151,11 @@ public class ButtonHelperHeroes {
         }
         DestroyUnitService.destroyAllUnits(event, game.getTileFromPlanet(planetName), game, unitHolder, false);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
-        String msg = player.getFactionEmoji() + " destroyed all units (" + destroyedUnits + ") on the planet "
-                + planetRep + " using the The Lady, a Ghemina hero.";
+        String msg = Msg.of("common.buttonHelperHeroes.destroyedAllUnitsOnThePlanet")
+                .with("faction", player.getFactionEmoji())
+                .with("destroyedUnits", destroyedUnits)
+                .with("planetRep", planetRep)
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }
@@ -1145,8 +1166,10 @@ public class ButtonHelperHeroes {
         AddPlanetService.addPlanet(player, planetID, game, event, false);
         PlanetService.refreshPlanet(player, planetID);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetID, game);
-        String msg = player.getFactionEmojiOrColor() + " claimed the planet " + planetRep
-                + " using The Lord, a Ghemina hero.";
+        String msg = Msg.of("common.buttonHelperHeroes.claimedThePlanetUsingTheLord")
+                .with("faction", player.getFactionEmojiOrColor())
+                .with("planetRep", planetRep)
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }
@@ -1282,7 +1305,9 @@ public class ButtonHelperHeroes {
                 String planet = uH.getName();
                 Button sdButton = Buttons.green(
                         "winnuStructure_sd_" + planet,
-                        "Place 1 space dock on " + Helper.getPlanetRepresentation(planet, game));
+                        Msg.of("common.buttonHelperHeroes.place1SpaceDockOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game));
                 buttons.add(sdButton);
             }
         }
@@ -2047,7 +2072,9 @@ public class ButtonHelperHeroes {
             Planet planetReal = unitHolder;
             List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, planetReal, player);
             if (buttons != null && !buttons.isEmpty()) {
-                String message = "Click button to explore " + Helper.getPlanetRepresentation(planet, game);
+                String message = Msg.of("common.buttonHelperHeroes.clickButtonToExplore")
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
         }

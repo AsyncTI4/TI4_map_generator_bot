@@ -293,8 +293,11 @@ public final class TeHelperAbilities {
                         for (int x = 1; x <= Math.min(2, count); x++) {
                             String id = player.factionButtonChecker() + "miniLanding_" + activeSystem.getPosition()
                                     + "_" + x + unitKey.unitType().getValue() + "_" + planet.getName();
-                            String label = "Land " + x + " " + unitModel.getName() + " On "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game);
+                            String label = Msg.of("common.teHelperAbilities.landOn")
+                                    .with("x", x)
+                                    .with("name", unitModel.localizedName(Lang.of(game)))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game);
                             buttons.add(Buttons.red(id, label, unitModel.getUnitEmoji()));
                         }
                     }

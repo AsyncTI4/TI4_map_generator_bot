@@ -77,9 +77,14 @@ public final class TeHelperUnits {
             String planet = matcher.group("planet");
             AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
             String planetRep = Helper.getPlanetRepresentation(planet, game);
-            String boringMsg = player.getRepresentation(true, false) + " deployed a Revenant on " + planetRep + ".";
-            String flavorMsg = "Out of the cold depths of " + (tkRevenant ? "space" : "the active breach");
-            flavorMsg += ", a Rebellion _Revenant_ has emerged, landing on " + planetRep + ".";
+            String boringMsg = Msg.of("common.teHelperUnits.deployedARevenantOn")
+                    .with("player", player.getRepresentation(true, false))
+                    .with("planetRep", planetRep)
+                    .build(game);
+            String flavorMsg = Msg.of("common.teHelperUnits.revenantLanding")
+                    .with("origin", tkRevenant ? "space" : "breach")
+                    .with("planetRep", planetRep)
+                    .build(game);
 
             String msg = RandomHelper.isOneInX(20) ? flavorMsg : boringMsg;
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -286,7 +291,14 @@ public final class TeHelperUnits {
 
                 String id = player.factionButtonChecker() + "moveForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                String label = uk.unitType().humanReadableName() + " from " + uhName;
+                String label = Msg.of("common.teHelperUnits.from")
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", uk.unitType().plainName())
+                                        .with("name", uk.unitType().humanReadableName()))
+                        .with("uhName", uhName)
+                        .build(game);
                 buttons.add(Buttons.green(id, label, uk.unitEmoji()));
             }
         }
@@ -299,7 +311,14 @@ public final class TeHelperUnits {
             if (type != null) {
                 String id = player.factionButtonChecker() + "undoForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + type + "_" + data[1];
-                String label = "Return " + type.humanReadableName() + " to " + uhName;
+                String label = Msg.of("common.teHelperUnits.returnTo")
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("uhName", uhName)
+                        .build(game);
                 buttons.add(Buttons.red(id, label, type.getUnitTypeEmoji()));
             }
         }

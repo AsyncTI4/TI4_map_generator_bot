@@ -102,7 +102,10 @@ public class KryxosPromissoryHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_EVOEDICT + techID + "|" + planet.getName(),
-                    "Produce 1 " + unit.getBaseType() + " on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                    Msg.of("common.kryxosPromissory.produce1On")
+                            .with("unit", unit.getBaseType())
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game),
                     FactionEmojis.kryxos));
         }
         if (buttons.isEmpty()) {

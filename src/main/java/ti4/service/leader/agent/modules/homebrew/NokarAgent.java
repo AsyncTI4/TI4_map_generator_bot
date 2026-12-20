@@ -7,6 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentUse;
@@ -45,9 +46,11 @@ public final class NokarAgent extends TargetedAgent {
         Player target = use.payload();
         Tile tile = activeSystem(use.game()).orElseThrow();
         AddUnitService.addUnits(use.event(), tile, use.game(), target.getColor(), "1 destroyer");
-        String message = target.getFactionEmojiOrColor() + " place 1 destroyer in "
-                + tile.getRepresentationForButtons(use.game(), target) + " due to " + use.agentNameFor(target) + ". "
-                + "A transaction may be done with transaction buttons.";
+        String message = Msg.of("common.nokarAgent.place1DestroyerInDueTo")
+                .with("faction", target.getFactionEmojiOrColor())
+                .with("system", tile.getRepresentationForButtons(use.game(), target))
+                .with("use", use.agentNameFor(target))
+                .build(target);
         return AgentOutcome.notifyInFog(use.game(), target, message, use.user());
     }
 }

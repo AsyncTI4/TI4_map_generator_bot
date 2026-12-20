@@ -73,10 +73,11 @@ public class ThronesUnitHandler {
         CommodityConversionService.convertAllComm(event, player, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " exhausted " + Helper.getPlanetRepresentation(AURELION_STATION, game)
-                        + ", washing their commodit"
-                        + (commodities == 1 ? "y" : "ies")
-                        + ".");
+                Msg.of("common.thronesUnit.washCommodities")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(AURELION_STATION, game))
+                        .with("count", commodities)
+                        .build(game));
     }
 
     public static void syncAurelionStation(Game game, Player player) {

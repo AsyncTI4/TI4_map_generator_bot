@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -140,10 +141,12 @@ public final class AtokeraAgent extends AgentModule<Player> {
         voter.refreshPlanet(planetId);
         MessageHelper.sendMessageToChannel(
                 voter.getCorrectChannel(),
-                voter.getRepresentation() + " added " + planet.getResources() + " vote"
-                        + (planet.getResources() == 1 ? "" : "s") + " with " + agentNameShownTo(game, voter)
-                        + " and readied "
-                        + Helper.getPlanetRepresentation(planetId, game) + ".");
+                Msg.of("common.atokeraAgent.extraVotes")
+                        .with("player", voter.getRepresentation())
+                        .with("planet", planet.getResources())
+                        .with("agentNameShownTo", agentNameShownTo(game, voter))
+                        .with("planet2", Helper.getPlanetRepresentation(planetId, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -162,7 +165,9 @@ public final class AtokeraAgent extends AgentModule<Player> {
             buttons.add(Buttons.gray(
                     voter.factionButtonChecker() + SELECT_PLANET + FoWHelper.factionOrColorForButtonId(agentOwner) + "|"
                             + planet,
-                    "Use " + Helper.getPlanetRepresentation(planet, game),
+                    Msg.of("ac.sharedResourcesLL.use")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game),
                     game.isFowMode() ? agentOwner.fogSafeEmoji() : FactionEmojis.atokera.toString()));
         }
         return buttons;

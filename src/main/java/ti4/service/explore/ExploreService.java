@@ -266,9 +266,14 @@ public class ExploreService {
                         player,
                         game);
             } else {
-                reportMessage = player.getFactionEmoji() + " used a Golem (Stoneborn mech) and found "
-                        + englishArticle(article1) + "_" + exploreName1 + "_ and " + englishArticle(article2) + "_"
-                        + exploreName2 + "_ on " + planetRepresentation + ".";
+                reportMessage = Msg.of("explore.explore.usedAGolemStonebornMechAnd")
+                        .with("faction", player.getFactionEmoji())
+                        .with("englishArticle", englishArticle(article1))
+                        .with("exploreName", exploreName1)
+                        .with("englishArticle2", englishArticle(article2))
+                        .with("exploreName2", exploreName2)
+                        .with("planetRepresentation", planetRepresentation)
+                        .build(game);
                 if (sameCard) {
                     reportMessage += " Auto-resolving.";
                 }
@@ -1800,8 +1805,10 @@ public class ExploreService {
                 if (buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getRepresentation() + ", you have no planets with a lower influence value than "
-                                    + Helper.getPlanetRepresentation(planetID, game) + ".");
+                            Msg.of("explore.explore.youHaveNoPlanetsWithA")
+                                    .with("player", player.getRepresentation())
+                                    .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                                    .build(game));
                 } else {
                     buttons.add(Buttons.red(
                             "deleteButtons_spitItOut", Msg.of("explore.choices.ready.button"), Lang.of(game)));

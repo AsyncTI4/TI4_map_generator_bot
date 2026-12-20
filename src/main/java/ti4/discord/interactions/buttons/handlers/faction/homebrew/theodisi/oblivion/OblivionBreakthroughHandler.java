@@ -79,11 +79,13 @@ public class OblivionBreakthroughHandler {
         }
         game.clearPlanetsCache();
 
-        message = player.getRepresentationNoPing() + " replaced "
-                + replacedTileRepresentation + " with "
-                + newTile.getRepresentationForButtons(game, player) + " using _Cosmic Manifestations_.";
+        message = Msg.of("common.oblivionBreakthrough.replacedWithUsingCosmicManifestations")
+                .with("player", player.getRepresentationNoPing())
+                .with("replacedTileRepresentation", replacedTileRepresentation)
+                .with("system", newTile.getRepresentationForButtons(game, player))
+                .build(game);
         if (newTile.getPlanetUnitHolders().isEmpty()) {
-            message += " A frontier token was placed in that system.";
+            message += Msg.of("common.oblivionBreakthrough.frontier").build(game);
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteMessage(event);
@@ -94,7 +96,9 @@ public class OblivionBreakthroughHandler {
                 .filter(tile -> isCosmicManifestationsTarget(game, player, tile))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + COSMIC_MANIFESTATIONS_SYSTEM + tile.getPosition(),
-                        "Replace " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.oblivionBreakthrough.replace")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 

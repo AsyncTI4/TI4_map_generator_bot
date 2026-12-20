@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.PurgeHeroService;
@@ -84,9 +85,11 @@ public class ValhavnLeadersHandler {
                 player.factionButtonChecker() + HEARTH_CALL_DONE + destinationPlanet, "Done With This System"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", move up to 3 ground forces from "
-                        + sourceTileRepresentation(game, player, sourcePosition) + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanet, game) + " with _Hearth-Call_:",
+                Msg.of("common.valhavnLeaders.moveUpTo3GroundForces")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("sourceTileRepresentation", sourceTileRepresentation(game, player, sourcePosition))
+                        .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -128,9 +131,16 @@ public class ValhavnLeadersHandler {
                 removed.stream().map(unit -> unit.onUnitHolder(destination)).toList());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 " + unitType.humanReadableName() + " from "
-                        + holderRepresentation(game, player, sourceTile, sourceHolder) + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanet, game) + " with _Hearth-Call_.");
+                Msg.of("common.valhavnLeaders.moved1FromToWithHearth")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitType.plainName())
+                                        .with("name", unitType.humanReadableName()))
+                        .with("holderRepresentation", holderRepresentation(game, player, sourceTile, sourceHolder))
+                        .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
+                        .build(game));
         if (sourceHolder.getUnitCount(unitType, player) < 1) {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
@@ -168,7 +178,9 @@ public class ValhavnLeadersHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HEARTH_CALL_SOURCE + destinationPlanet + "_"
                                 + tile.getPosition(),
-                        "Move Ground Forces From " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.valhavnLeaders.moveGroundForcesFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 
@@ -227,6 +239,8 @@ public class ValhavnLeadersHandler {
     private static String holderRepresentation(Game game, Player player, Tile tile, UnitHolder holder) {
         return holder instanceof Planet
                 ? Helper.getPlanetRepresentation(holder.getName(), game)
-                : "the space area of " + tile.getRepresentationForButtons(game, player);
+                : Msg.of("common.valhavnLeaders.theSpaceAreaOf")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game);
     }
 }

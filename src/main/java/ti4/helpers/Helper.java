@@ -795,8 +795,11 @@ public final class Helper {
         }
         boolean containsDMZ = unitHolder.getTokenList().stream().anyMatch(token -> token.contains("dmz"));
         if (containsDMZ) {
-            return getPlanetName(planetID, language) + " (" + unitHolder.getResources() + "/"
-                    + unitHolder.getInfluence() + ") [DMZ]";
+            return Msg.of("common.game.demilitarizedZone")
+                    .with("planet", getPlanetName(planetID, language))
+                    .with("resources", unitHolder.getResources())
+                    .with("influence", unitHolder.getInfluence())
+                    .build(language);
         }
         return getPlanetName(planetID, language) + " (" + unitHolder.getResources() + "/" + unitHolder.getInfluence()
                 + ")";
@@ -1304,13 +1307,13 @@ public final class Helper {
                             lang,
                             game);
                 case "xanships" ->
-                    msg.append("Damaged ")
-                            .append(count / 4)
-                            .append(" ship")
-                            .append(count / 4 == 1 ? "" : "s")
-                            .append(" for ")
-                            .append(count)
-                            .append(" votes via _Transformation Protocol_.\n");
+                    appendVoteLine(
+                            msg,
+                            Msg.of("agenda.spentVotes.xanShips")
+                                    .with("ships", count / 4)
+                                    .with("count", count),
+                            lang,
+                            game);
                 case "planet" -> {
                     msg.append(build(
                             Msg.of("agenda.spentVotes.planet")
@@ -1319,84 +1322,59 @@ public final class Helper {
                             lang));
                     int extra = TheodisiMonumentsHandler.cathedralExtraVotes(game, player, secondHalf, count);
                     if (extra > 0)
-                        msg.append(" (including ").append(extra).append(" extra votes from _Cathedral of the Synod_)");
+                        msg.append(Msg.of("agenda.spentVotes.cathedral")
+                                .with("extra", extra)
+                                .build(lang));
                     msg.append(".\n");
                 }
                 case "absolShard" ->
-                    msg.append("Used _Shard of the Throne_ for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.absolShard").with("count", count), lang, game);
                 case "dsghotg" ->
-                    msg.append("Exhausted _Some Silly Ghoti Technology_ for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.dsghotg").with("count", count), lang, game);
                 case "absolsyncretone" ->
-                    msg.append("Used Syncretone for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.absolsyncretone").with("count", count), lang, game);
                 case "augerscommander" ->
-                    msg.append("Used Ilyxum Commander for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.augerscommander").with("count", count), lang, game);
                 case "zeal" ->
                     appendVoteLine(msg, Msg.of("agenda.spentVotes.zeal").with("count", count), lang, game);
                 case "predictive" ->
                     appendVoteLine(msg, Msg.of("agenda.spentVotes.predictive").with("count", count), lang, game);
                 case "specialVotes" ->
-                    msg.append("Used Special Votes for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.specialVotes").with("count", count), lang, game);
                 case "althingBarristers" ->
-                    msg.append("Used _Althing Barristers_ for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.althingBarristers").with("count", count), lang, game);
                 case "culturalRoot" ->
-                    msg.append("Exhausted _Cultural Root Card_ for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.culturalRoot").with("count", count), lang, game);
                 case "stabilizationBeacon" -> {
-                    msg.append("Used _Stabilization Beacon_ for ").append(count).append(" additional votes");
+                    msg.append(Msg.of("agenda.spentVotes.beacon")
+                            .with("count", count)
+                            .build(lang));
                     String[] parts = thing.split("_", 4);
                     int extra = TheodisiMonumentsHandler.cathedralExtraVotes(game, player, parts[3], count);
                     if (extra > 0)
-                        msg.append(" (including ").append(extra).append(" extra votes from _Cathedral of the Synod_)");
+                        msg.append(Msg.of("agenda.spentVotes.cathedral")
+                                .with("extra", extra)
+                                .build(lang));
                     msg.append(".\n");
                 }
                 case "letnevMonument" ->
-                    msg.append("Used **Palatine Obelisk** for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.letnevMonument").with("count", count), lang, game);
                 case "arvaxiMonument" ->
-                    msg.append("Used _Rostrum of Dues_ for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.arvaxiMonument").with("count", count), lang, game);
                 case "muaatMonument" ->
-                    msg.append("Used _Glory Furnace_ for ").append(count).append(" votes.\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.muaatMonument").with("count", count), lang, game);
                 case "representative" ->
                     appendVoteLine(msg, Msg.of("agenda.spentVotes.representativeGovernment"), lang, game);
                 case "distinguished" ->
                     appendVoteLine(msg, Msg.of("agenda.spentVotes.distinguishedCouncilor"), lang, game);
                 case "absolRexControlRepresentative" ->
-                    msg.append(
-                            "Got 1 vote for controlling Mecatol Rex while _Representative Government_ is in play.\n");
+                    appendVoteLine(msg, Msg.of("agenda.spentVotes.rexControl"), lang, game);
                 case "bloodPact" -> appendVoteLine(msg, Msg.of("agenda.spentVotes.bloodPact"), lang, game);
             }
         }
@@ -1404,11 +1382,7 @@ public final class Helper {
         if (atokeraVotes > 0) {
             votes += atokeraVotes;
             if (!justVoteTotal) {
-                msg.append("> Used _Magruda, the Atokera Agent_ for ")
-                        .append(atokeraVotes)
-                        .append(" vote")
-                        .append(atokeraVotes == 1 ? "" : "s")
-                        .append(".\n");
+                appendVoteLine(msg, Msg.of("agenda.spentVotes.magruda").with("count", atokeraVotes), lang, game);
             }
         }
         // Dreaming Throne Commander
@@ -1417,11 +1391,8 @@ public final class Helper {
             if (count > 0) {
                 votes += count;
                 if (!justVoteTotal) {
-                    msg.append("> Used Dreaming Throne Commander for ")
-                            .append(count)
-                            .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                    appendVoteLine(
+                            msg, Msg.of("agenda.spentVotes.dreamingThrone").with("count", count), lang, game);
                 }
             }
         }
@@ -1743,8 +1714,10 @@ public final class Helper {
                             res += planet.getMaxResInf();
                         } else {
                             if (countInfluenceAsResources) {
-                                msg.append(planetWithResourcesAndInfluence.apply(thing))
-                                        .append(" (using its higher value due to _Emergency Appropriations_)\n");
+                                msg.append(Msg.of("common.payment.emergency")
+                                                .with("planet", planetWithResourcesAndInfluence.apply(thing))
+                                                .build(lang))
+                                        .append('\n');
                                 resourceValue = planet.getMaxResInf();
                             } else if (Math.min(gledgeMech, planet.getInfluence()) > 0) {
                                 msg.append(planetWithResourcesAndInfluence.apply(thing))
@@ -1752,9 +1725,9 @@ public final class Helper {
                             } else {
                                 msg.append(planetWithResources.apply(thing));
                                 if (resourceDonor != null) {
-                                    msg.append(" (counting as ")
-                                            .append(resourceValue)
-                                            .append(" resources due to _Shared Resources_)");
+                                    msg.append(Msg.of("common.payment.shared")
+                                            .with("count", resourceValue)
+                                            .build(lang));
                                 }
                                 msg.append('\n');
                             }
@@ -1771,8 +1744,10 @@ public final class Helper {
                             inf += planet.getMaxResInf();
                         } else {
                             if (countResourcesAsInfluence) {
-                                msg.append(planetWithResourcesAndInfluence.apply(thing))
-                                        .append(" (using its higher value due to _Wildlife Preservation_)\n");
+                                msg.append(Msg.of("common.payment.wildlife")
+                                                .with("planet", planetWithResourcesAndInfluence.apply(thing))
+                                                .build(lang))
+                                        .append('\n');
                                 inf += planet.getMaxResInf();
                             } else {
                                 msg.append(planetWithInfluence.apply(thing)).append('\n');
@@ -1808,22 +1783,31 @@ public final class Helper {
                     if (game.isFowMode()) {
                         faction = "someone";
                     }
-                    msg.append("> Used Aello Discount ")
-                            .append(
-                                    "deepwrought".equals(faction)
-                                            ? ""
-                                            : " (from "
-                                                    + ("someone".equals(faction)
-                                                            ? "someone"
-                                                            : game.getPlayerFromColorOrFaction(faction)
-                                                                    .getRepresentationNoPing())
-                                                    + ") ")
-                            .append(MiscEmojis.Resources_1)
-                            .append('\n');
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.aello")
+                                    .with(
+                                            "source",
+                                            "deepwrought".equals(faction)
+                                                    ? Msg.EMPTY
+                                                    : "someone".equals(faction)
+                                                            ? Msg.of("common.payment.anonymousSource")
+                                                            : Msg.of("common.payment.namedSource")
+                                                                    .with(
+                                                                            "player",
+                                                                            game.getPlayerFromColorOrFaction(faction)
+                                                                                    .getRepresentationNoPing()))
+                                    .with("emoji", Arg.emoji(MiscEmojis.Resources_1)),
+                            lang,
+                            game);
                     res += 1;
                 }
                 if ("boon".equals(thing)) {
-                    msg.append("> Used Boon Relic ").append(ExploreEmojis.Relic).append('\n');
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.boon").with("emoji", Arg.emoji(ExploreEmojis.Relic)),
+                            lang,
+                            game);
                     res += 1;
                 }
                 if (thing.contains("warmachine")) {
@@ -1839,19 +1823,19 @@ public final class Helper {
                 }
                 if (thing.startsWith("hydromorphicTidesOfCreation_")) {
                     int discount = HydromorphicCardHandler.getTidesOfCreationCostDiscount(player);
-                    msg.append("> Used _Tides of Creation_ for +2 PRODUCTION and a ")
-                            .append(discount)
-                            .append(" resource cost discount\n");
+                    appendPaymentLine(msg, Msg.of("common.payment.tides").with("count", discount), lang, game);
                 }
                 if (thing.contains("manifest")) {
-                    msg.append("> Used _Manifest_ for 3 resources")
-                            .append(CardEmojis.getACEmoji(game))
-                            .append('\n');
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.manifest").with("emoji", Arg.emoji(CardEmojis.getACEmoji(game))),
+                            lang,
+                            game);
                     res += 3;
                 }
                 if ("tyrisbt".equals(thing)) {
                     res += 1;
-                    msg.append("> Used _Non-Linear Time Progression_ for 1 resource discount\n");
+                    appendPaymentLine(msg, Msg.of("common.payment.nonLinear"), lang, game);
                 }
                 if (thing.contains("ghostbt")) {
                     int wormholes =
@@ -1870,7 +1854,7 @@ public final class Helper {
                             ? 0
                             : Integer.parseInt(thing.replace("liquidation", ""));
                     res += reduce * 2;
-                    msg.append("> Used _Liquidation_ for a ").append(reduce * 2).append(" resource discount.\n");
+                    appendPaymentLine(msg, Msg.of("common.payment.liquidation").with("count", reduce * 2), lang, game);
                 }
                 if (thing.contains("aida")) {
                     Msg aida = Msg.of("common.payment.aiDevelopmentAlgorithm")
@@ -1885,7 +1869,7 @@ public final class Helper {
                     msg.append(build(aida, lang)).append('\n');
                 }
                 if (thing.contains("arcanumRunebound")) {
-                    msg.append("> Damaged _Rune-Bound Sentinel_ to ignore a prerequisite on a technology.\n");
+                    appendPaymentLine(msg, Msg.of("common.payment.sentinel"), lang, game);
                 }
                 if (thing.contains("commander") || thing.contains("Gledge Agent")) {
                     msg.append("> ").append(thing).append('\n');
@@ -1893,7 +1877,7 @@ public final class Helper {
                     appendPaymentLine(msg, Msg.of("common.payment.winnuAgent"), lang, game);
                     res += 2;
                 } else if (thing.contains("lunariumagent")) {
-                    msg.append("> Used Lunarium agent for 1 resource").append('\n');
+                    appendPaymentLine(msg, Msg.of("common.payment.lunarium"), lang, game);
                     res += 1;
                 } else if (thing.contains("Zealots Agent")) {
                     msg.append("> ")
@@ -1911,9 +1895,11 @@ public final class Helper {
         if (priorityRequisitionDiscount > 0
                 && ("res".equalsIgnoreCase(resOrInfOrBoth) || "both".equalsIgnoreCase(resOrInfOrBoth))) {
             res += priorityRequisitionDiscount;
-            msg.append("> Used _Priority Requisition_ for a ")
-                    .append(priorityRequisitionDiscount)
-                    .append(" resource discount.\n");
+            appendPaymentLine(
+                    msg,
+                    Msg.of("common.payment.priorityRequisition").with("count", priorityRequisitionDiscount),
+                    lang,
+                    game);
         }
         res += tg + keleresAgent + kaldurCapturedInfantry;
         inf += tg + keleresAgent + kaldurCapturedInfantry;
@@ -1929,19 +1915,10 @@ public final class Helper {
                     game);
         }
         if (hamitsTreasureTradeGoods > 0) {
-            msg.append("> Spent ")
-                    .append(hamitsTreasureTradeGoods)
-                    .append(" trade good")
-                    .append(hamitsTreasureTradeGoods == 1 ? "" : "s")
-                    .append(" from _Hamit's Treasure_\n");
+            appendPaymentLine(msg, Msg.of("common.payment.hamit").with("count", hamitsTreasureTradeGoods), lang, game);
         }
         if (kaldurCapturedInfantry > 0) {
-            msg.append("> Spent ")
-                    .append(kaldurCapturedInfantry)
-                    .append(" captured infantry")
-                    .append(" as trade good")
-                    .append(kaldurCapturedInfantry == 1 ? "" : "s")
-                    .append(" with _Kaldur Arrest Field_\n");
+            appendPaymentLine(msg, Msg.of("common.payment.kaldur").with("count", kaldurCapturedInfantry), lang, game);
         }
         if (player.hasTech("mc") && regularTradeGoods + keleresAgent + kaldurCapturedInfantry > 0) {
             res += regularTradeGoods + keleresAgent + kaldurCapturedInfantry;
@@ -1960,17 +1937,18 @@ public final class Helper {
             int blacktfInfantry = TwilightsFallMonumentsButtonHandler.getBlacktfCapturedInfantrySpent(game, player);
             if (blacktfInfantry > 0) {
                 res += blacktfInfantry;
-                msg.append("> Spent ")
-                        .append(blacktfInfantry)
-                        .append(" captured infantry with **The Flesh Cathedral**\n");
+                appendPaymentLine(
+                        msg, Msg.of("common.payment.fleshCathedral").with("count", blacktfInfantry), lang, game);
             }
             int tombResonanceDiscount = ChoirTechHandler.getTombResonanceProductionDiscount(game, player);
             if (tombResonanceDiscount > 0) {
-                msg.append("> Used ")
-                        .append(TechEmojis.CyberneticTech)
-                        .append("_Tomb Resonance_ for a ")
-                        .append(tombResonanceDiscount)
-                        .append(" resource discount.\n");
+                appendPaymentLine(
+                        msg,
+                        Msg.of("common.payment.tombResonance")
+                                .with("count", tombResonanceDiscount)
+                                .with("emoji", Arg.emoji(TechEmojis.CyberneticTech)),
+                        lang,
+                        game);
             }
             String buildCost = game.getStoredValue("producedUnitCostFor" + player.getFaction());
             Integer amount = buildCost.isEmpty() ? null : Integer.parseInt(buildCost);

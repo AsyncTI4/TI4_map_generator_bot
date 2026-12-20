@@ -243,8 +243,11 @@ public class ArtificialGodsService {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + capitalize(planet) + " in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.artificialGods.placedIn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("capitalize", capitalize(planet))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         Map<String, Long> counts = IntStream.range(0, 3)
                 .mapToObj(i -> game.getStoredValue(CLAIM + planet + i))
                 .filter(s -> !s.isBlank())

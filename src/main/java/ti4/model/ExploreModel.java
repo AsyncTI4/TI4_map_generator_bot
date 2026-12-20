@@ -73,7 +73,11 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        return getTypeEmoji() + " _" + name + "_ " + source.emoji();
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        return getTypeEmoji() + " _" + localizedName(language) + "_ " + source.emoji();
     }
 
     public String textRepresentation() {

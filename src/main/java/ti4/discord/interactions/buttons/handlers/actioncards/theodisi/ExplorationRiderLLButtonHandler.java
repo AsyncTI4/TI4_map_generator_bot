@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.explore.ExploreService;
@@ -94,7 +95,9 @@ public class ExplorationRiderLLButtonHandler {
             if (planet == null || game.getTileFromPlanet(planetName) == null) continue;
             for (String trait : TRAITS) {
                 if (completedTraits.contains(trait) || !planet.getPlanetTypes().contains(trait)) continue;
-                String label = "Explore " + Helper.getPlanetRepresentation(planetName, game);
+                String label = Msg.of("ac.archaeologistCoopLL.explore")
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game);
                 if (planet.getPlanetTypes().size() > 1) label += " as " + trait;
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + SELECT + encodedTraits + "|" + trait + "|" + planetName,

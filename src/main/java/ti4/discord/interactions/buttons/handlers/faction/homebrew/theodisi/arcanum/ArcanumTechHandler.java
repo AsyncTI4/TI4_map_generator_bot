@@ -171,10 +171,10 @@ public class ArcanumTechHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged()
-                        + ", you may exhaust _Sigil of Transmutation_ to give "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " **SPACE CANNON 5 (x3)** and **PRODUCTION 3** for this tactical action.\n-# Ships must be moved to exhaust this technology.",
+                Msg.of("common.arcanumTech.youMayExhaustSigilOfTransmutation")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 List.of(
                         Buttons.blue(
                                 player.factionButtonChecker() + USE_SIGIL_OF_TRANSMUTATION,
@@ -202,9 +202,10 @@ public class ArcanumTechHandler {
         game.setStoredValue(SIGIL_OF_TRANSMUTATION_TILE + player.getFaction(), tile.getPosition());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + " exhausted _Sigil of Transmutation_. "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " has **SPACE CANNON 5 (x3)** and **PRODUCTION 3** until this tactical action ends.");
+                Msg.of("common.arcanumTech.exhaustedSigilOfTransmutationHasSpace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         if (!spaceCannonPromptAlreadyAvailable && FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {
             StartCombatService.sendSpaceCannonButtonsToThread(event.getMessageChannel(), game, player, tile);
         }

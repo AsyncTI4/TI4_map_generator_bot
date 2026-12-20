@@ -804,11 +804,16 @@ public class ButtonHelper {
                         && game.getUnitHolderFromPlanet(planet).getUnitCount(UnitType.Spacedock, player) > 0) {
                     buttons.add(Buttons.green(
                             "statusInfRevival_" + planet + "_1",
-                            "Place 1 Infantry On " + Helper.getPlanetRepresentation(planet, game)));
+                            Msg.of("common.button.place1InfantryOn")
+                                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                    .build(game)));
                     if (infCount > 1) {
                         buttons.add(Buttons.green(
                                 "statusInfRevival_" + planet + "_" + infCount,
-                                "Place " + infCount + " Infantry On " + Helper.getPlanetRepresentation(planet, game)));
+                                Msg.of("common.button.placeInfantryOn")
+                                        .with("infCount", infCount)
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .build(game)));
                     }
                 }
             }
@@ -837,10 +842,20 @@ public class ButtonHelper {
             if (buttons.stream().anyMatch(button -> button.getCustomId().startsWith(prefix))) {
                 continue;
             }
-            String suffix = " Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game);
-            buttons.add(Buttons.green(prefix + "1", "Place 1" + suffix));
+            String planetLabel = Helper.getPlanetRepresentation(planet.getName(), game);
+            buttons.add(Buttons.green(
+                    prefix + "1",
+                    Msg.of("common.infantry.placeOn")
+                            .with("count", 1)
+                            .with("planet", planetLabel)
+                            .build(game)));
             if (infantryCount > 1) {
-                buttons.add(Buttons.green(prefix + infantryCount, "Place " + infantryCount + suffix));
+                buttons.add(Buttons.green(
+                        prefix + infantryCount,
+                        Msg.of("common.infantry.placeOn")
+                                .with("count", infantryCount)
+                                .with("planet", planetLabel)
+                                .build(game)));
             }
         }
     }
@@ -2766,7 +2781,10 @@ public class ButtonHelper {
         List<Button> buttons = new ArrayList<>();
         for (String planet : player.getPlanets()) {
             buttons.add(Buttons.green(
-                    "absolX89Nuke_" + planet, "War Crime " + Helper.getPlanetRepresentation(planet, game)));
+                    "absolX89Nuke_" + planet,
+                    Msg.of("common.button.warCrime")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(), Msg.of("common.gameplay.target").build(game), buttons);
@@ -4851,11 +4869,10 @@ public class ButtonHelper {
         if (infantry <= (assessment.capitalShips() + destroyers) / 2) {
             return;
         }
-        String msg = player.getRepresentation()
-                + ", reminder that your **Flotilla** ability says you can't have more infantry than non-fighter ships in the space area of a system. "
-                + "You seem to be violating this in "
-                + tile.getRepresentationForButtons(game, player)
-                + ".";
+        String msg = Msg.of("common.button.reminderThatYourFlotillaAbilitySays")
+                .with("player", player.getRepresentation())
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         GMService.logPlayerActivity(game, player, msg);
     }
@@ -5448,8 +5465,11 @@ public class ButtonHelper {
         if (p2 == null) return;
 
         String mechOrInf = buttonID.split("_")[3];
-        String msg = player.getFactionEmojiOrColor() + " used the special Mecatol Rex power to remove 1 " + mechOrInf
-                + " on " + Helper.getPlanetRepresentation(planet, game) + ".";
+        String msg = Msg.of("common.button.usedTheSpecialMecatolRexPower")
+                .with("faction", player.getFactionEmojiOrColor())
+                .with("detail", Msg.of("common.unit.label").with("unit", mechOrInf))
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         RemoveUnitService.removeUnits(
                 event, game.getTileFromPlanet(planet), game, p2.getColor(), "1 " + mechOrInf + " " + planet);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -5523,8 +5543,10 @@ public class ButtonHelper {
         AddTokenCommand.addToken(event, tile, Constants.FRONTIER, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " placed a frontier token in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.button.placedAFrontierTokenIn")
+                        .with("faction", player.getFactionEmoji())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         deleteMessage(event);
     }
 
@@ -6594,7 +6616,9 @@ public class ButtonHelper {
                 if (FoWHelper.otherPlayersHaveUnitsOnPlanet(player, planet)) {
                     buttons.add(Buttons.green(
                             "lizhoBtStep1_" + planet.getName(),
-                            "Coexist On " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                            Msg.of("common.button.coexistOn")
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game)));
                 }
             }
             if (!buttons.isEmpty()) {
@@ -6788,7 +6812,9 @@ public class ButtonHelper {
                         List<Button> buttons = new ArrayList<>();
                         buttons.add(Buttons.green(
                                 "qhetMechProduce_" + planet,
-                                "Produce 2 infantry on " + Helper.getPlanetRepresentation(planet, game),
+                                Msg.of("common.button.produce2InfantryOn")
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .build(game),
                                 UnitEmojis.infantry));
                         buttons.add(Buttons.deleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
@@ -6807,12 +6833,16 @@ public class ButtonHelper {
                     String planet = uH.getName();
                     buttons.add(Buttons.green(
                             "kolleccMechCapture_" + planet + "_mech",
-                            "Capture 1 Mech on " + Helper.getPlanetRepresentation(planet, game),
+                            Msg.of("common.button.capture1MechOn")
+                                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                    .build(game),
                             UnitEmojis.mech));
                     if (uH.getUnitCount(UnitType.Infantry, player.getColor()) > 0) {
                         buttons.add(Buttons.green(
                                 "kolleccMechCapture_" + planet + "_infantry",
-                                "Capture 1 Infantry on " + Helper.getPlanetRepresentation(planet, game),
+                                Msg.of("common.button.capture1InfantryOn")
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .build(game),
                                 UnitEmojis.infantry));
                     }
                     Button tgButton = Buttons.deleteButtons(Lang.of(game));
@@ -9825,8 +9855,11 @@ public class ButtonHelper {
         remaining -= amount;
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved " + amount + " infantry to "
-                        + Helper.getPlanetRepresentation(destination, game) + " with _Narrow Way_.");
+                Msg.of("common.button.movedInfantryToWithNarrowWay")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("amount", amount)
+                        .with("planet", Helper.getPlanetRepresentation(destination, game))
+                        .build(game));
         if (remaining < 1) {
             clearNarrowWayState(game, player);
             ButtonHelper.deleteMessage(event);
@@ -9859,12 +9892,17 @@ public class ButtonHelper {
                 int infantry = holder.getUnitCount(UnitType.Infantry, player);
                 for (int amount = 1; amount <= Math.min(remaining, infantry); amount++) {
                     String origin = "space".equals(holder.getName())
-                            ? "the space area of " + tile.getRepresentationForButtons(game, player)
+                            ? Msg.of("common.valhavnLeaders.theSpaceAreaOf")
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)
                             : Helper.getPlanetRepresentation(holder.getName(), game);
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "narrowWayMove_" + tile.getPosition() + "|"
                                     + holder.getName() + "|" + amount,
-                            "Move " + amount + " Infantry from " + origin,
+                            Msg.of("common.button.moveInfantryFrom")
+                                    .with("amount", amount)
+                                    .with("origin", origin)
+                                    .build(game),
                             UnitEmojis.infantry));
                 }
             }
@@ -9874,8 +9912,11 @@ public class ButtonHelper {
             return;
         }
         List<Button> displayedButtons = getNarrowWaySourcePage(player, buttons, page);
-        String message = player.getRepresentationNoPing() + ", move " + remaining + " more infantry to "
-                + Helper.getPlanetRepresentation(destination, game) + " with _Narrow Way_.";
+        String message = Msg.of("common.button.moveMoreInfantryToWithNarrow")
+                .with("player", player.getRepresentationNoPing())
+                .with("remaining", remaining)
+                .with("planet", Helper.getPlanetRepresentation(destination, game))
+                .build(game);
         if (editMessage) {
             MessageHelper.editMessageWithButtons(event, message, displayedButtons);
         } else {

@@ -484,7 +484,10 @@ public class RevenantLeadersHandler {
                 .filter(planet -> planet.getUnitCount(UnitType.Spacedock, player) > 0)
                 .map(Planet::getName)
                 .map(planetName -> Buttons.green(
-                        prefix + planetName, "Place 1 Infantry on " + Helper.getPlanetRepresentation(planetName, game)))
+                        prefix + planetName,
+                        Msg.of("explore.beansExplore.place1InfantryOn")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)))
                 .forEach(buttons::add);
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
@@ -528,9 +531,15 @@ public class RevenantLeadersHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + unit + " " + location);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 " + ("ff".equals(unit) ? "fighter" : "infantry") + " in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " due to Melloh Terras, the Revenant of Ponthous commander.");
+                Msg.of("common.revenantLeaders.placed1InDueToMelloh")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "detail",
+                                ("ff".equals(unit)
+                                        ? Msg.of("common.choice.fighter")
+                                        : Msg.of("common.choice.infantry")))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

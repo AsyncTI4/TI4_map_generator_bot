@@ -28,6 +28,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.UnusedCommanderHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
@@ -149,8 +150,10 @@ public class BlueReverieRelicHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", you may exhaust _Aend's Torch_ to place a neutral ship in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("common.blueReverieRelic.youMayExhaustAendSTorch")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -199,8 +202,11 @@ public class BlueReverieRelicHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), "1 " + ship.getAsyncId());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " exhausted _Aend's Torch_ and placed 1 neutral " + ship.getName()
-                        + " in " + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.blueReverieRelic.exhaustedAendSTorchAndPlaced")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", ship.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         StartCombatService.startSpaceCombat(game, player, game.getNeutral(), tile, event, "-aends-torch");
         ButtonHelper.deleteMessage(event);
     }
@@ -281,16 +287,19 @@ public class BlueReverieRelicHandler {
                 .toList();
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " destroyed and captured all units on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Matjek's Dragon Cage_.");
+                Msg.of("common.blueReverieRelic.destroyedAndCapturedAllUnitsOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         capturedPlayers.stream()
                 .filter(captured -> captured != player)
                 .forEach(captured -> FoWHelper.notifyAffectedInFog(
                         game,
                         captured,
-                        captured.getRepresentation() + ", your units on "
-                                + Helper.getPlanetRepresentation(planetName, game)
-                                + " were destroyed and captured with _Matjek's Dragon Cage_."));
+                        Msg.of("common.blueReverieRelic.yourUnitsOnWereDestroyedAnd")
+                                .with("player", captured.getRepresentation())
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
         ButtonHelper.deleteMessage(event);
         if (techButtons.isEmpty()) return;
         techButtons = new ArrayList<>(techButtons);

@@ -451,8 +451,10 @@ public class FactionDraftable extends SinglePickDraftable {
                 buttons.add(button);
                 summarizeFlavors.add(getKeleresSummaryString(flavorFaction));
             }
-            message = "*Hrrnnggh*\n" + player.getPing() + " "
-                    + Msg.of("setup.draft.keleres.any").build(draftManager.getGame());
+            message = Msg.of("setup.draft.keleres.prompt")
+                    .with("player", player.getPing())
+                    .with("choice", Msg.of("setup.draft.keleres.any"))
+                    .build(draftManager.getGame());
         } else {
             message = player.getPing() + Msg.of("setup.draft.keleres.choose").build(draftManager.getGame());
         }

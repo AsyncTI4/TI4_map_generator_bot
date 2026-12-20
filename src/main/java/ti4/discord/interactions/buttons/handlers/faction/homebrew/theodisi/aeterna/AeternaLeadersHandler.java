@@ -20,6 +20,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -351,9 +352,11 @@ public class AeternaLeadersHandler {
         AddUnitService.addUnits(event, destination, game, game.getNeutral().getColor(), "1 " + payload[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 neutral " + payload[1] + " in "
-                        + destination.getRepresentationForButtons(game, player)
-                        + " with Morwen Deyth, the Aeterna agent.");
+                Msg.of("common.aeternaLeaders.placed1NeutralInWithMorwen")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("payload", payload[1])
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -372,8 +375,14 @@ public class AeternaLeadersHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + SELECT_AGENT_SHIP + tile.getPosition() + "|"
                                 + unitKey.asyncID(),
-                        "Destroy 1 " + unitKey.humanReadableName() + " in "
-                                + tile.getRepresentationForButtons(game, player),
+                        Msg.of("common.aeternaLeaders.destroy1In")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", unitKey.unitType().plainName())
+                                                .with("name", unitKey.humanReadableName()))
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game),
                         unitKey.unitEmoji()));
             }
         }

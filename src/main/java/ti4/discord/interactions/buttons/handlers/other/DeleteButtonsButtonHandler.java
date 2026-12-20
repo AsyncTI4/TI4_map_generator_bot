@@ -227,8 +227,10 @@ class DeleteButtonsButtonHandler {
                 tile = game.getTileByPosition(pos);
                 game.setStoredValue(
                         "currentActionSummary" + player.getFaction(),
-                        game.getStoredValue("currentActionSummary" + player.getFaction()) + " Produced units in "
-                                + tile.getRepresentationForButtons() + ".");
+                        Msg.of("common.deleteButtons.producedUnitsIn")
+                                .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                                .build(game));
                 if (MyrrBreakthroughHandler.usedUnitProduction(buttonID)) {
                     game.setStoredValue(
                             MyrrBreakthroughHandler.PRODUCTION_USED_KEY + player.getFaction(), buttonID + "|" + pos);

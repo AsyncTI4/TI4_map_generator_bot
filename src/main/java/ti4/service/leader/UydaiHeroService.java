@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -26,9 +27,10 @@ public class UydaiHeroService {
         game.setStoredValue(HERO_SYSTEM, activeTile.getPosition());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", all of your units are treated as adjacent to "
-                        + activeTile.getRepresentationForButtons(game, player)
-                        + " until the end of this tactical action. Continue using the movement buttons.");
+                Msg.of("common.uydaiHero.allOfYourUnitsAreTreated")
+                        .with("player", player.getRepresentation())
+                        .with("system", activeTile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void addAdjacencies(Game game, Player player, String position, Set<String> adjacentPositions) {

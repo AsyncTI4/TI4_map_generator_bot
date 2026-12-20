@@ -291,9 +291,11 @@ public class StartCombatService {
                     game, game.getActionsChannel(), player, player2, threadName, tile, event, "space", "space", true);
             game.setStoredValue(
                     "currentActionSummary" + player.getFaction(),
-                    game.getStoredValue("currentActionSummary" + player.getFaction()) + " Had a space combat in "
-                            + tile.getRepresentationForButtons() + " against " + player2.getFactionNameOrColor()
-                            + ".");
+                    Msg.of("combat.startCombat.hadASpaceCombatInAgainst")
+                            .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                            .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                            .with("faction2", player2.getFactionNameOrColor())
+                            .build(game));
             GameEventDraft.stage(
                     game, new GameSubEvent.Combat("space", tile.getPosition(), null, player2.getFaction()));
             return;
@@ -342,9 +344,11 @@ public class StartCombatService {
         String threadName = combatThreadName(game, player, player2, tile, null);
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
-                game.getStoredValue("currentActionSummary" + player.getFaction()) + " Had a ground combat on "
-                        + Helper.getPlanetRepresentation(unitHolder.getName(), game) + " against "
-                        + player2.getFactionNameOrColor() + ".");
+                Msg.of("combat.startCombat.hadAGroundCombatOnAgainst")
+                        .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                        .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                        .with("faction2", player2.getFactionNameOrColor())
+                        .build(game));
         GameEventDraft.stage(
                 game,
                 new GameSubEvent.Combat("ground", tile.getPosition(), unitHolder.getName(), player2.getFaction()));

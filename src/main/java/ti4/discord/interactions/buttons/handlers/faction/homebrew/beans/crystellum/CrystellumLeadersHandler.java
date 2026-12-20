@@ -20,6 +20,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -54,7 +56,9 @@ public class CrystellumLeadersHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + placePrefix + "_fighter_" + tile.getPosition(),
-                    "Produce 1 Fighter in " + tile.getRepresentationForButtons(game, player),
+                    Msg.of("common.crystellumLeaders.produce1FighterIn")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     FactionEmojis.crystellum));
         }
 
@@ -153,10 +157,10 @@ public class CrystellumLeadersHandler {
         }
 
         ButtonHelper.deleteMessage(event);
-        String placementMessage = player.getRepresentationUnfogged()
-                + ", please choose a unit to place in "
-                + tile.getRepresentationForButtons(game, player)
-                + " with Facet, the Crystellum hero.";
+        String placementMessage = Msg.of("common.crystellumLeaders.pleaseChooseAUnitToPlace")
+                .with("player", player.getRepresentationUnfogged())
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 placementMessage,
@@ -182,10 +186,10 @@ public class CrystellumLeadersHandler {
                 tile == null ? List.of() : getCrystellumHeroPlacementButtons(game, player, tile, remainingHalfCost);
         String message = tile == null
                 ? ""
-                : player.getRepresentationUnfogged()
-                        + ", please choose a unit to place in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with Facet, the Crystellum hero.";
+                : Msg.of("common.crystellumLeaders.pleaseChooseAUnitToPlace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game);
         String buttonPrefix = player.factionButtonChecker() + HERO_PLACE + parts[0] + "|";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, event.getMessageChannel(), unitButtons, message, buttonPrefix, buttonID)) {
@@ -216,12 +220,18 @@ public class CrystellumLeadersHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " placed 1 " + unit.getName() + " "
-                        + ("space".equals(unitHolderName)
-                                ? "in space in "
-                                : "on " + Helper.getPlanetRepresentation(unitHolderName, game) + " in ")
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with Facet, the Crystellum hero.");
+                Msg.of("common.crystellumLeaders.placed1WithFacetTheCrystellum")
+                        .with("player", player.getRepresentation())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with(
+                                "planet",
+                                ("space".equals(unitHolderName)
+                                        ? Msg.of("common.choice.inSpaceIn")
+                                        : Msg.of("common.choice.on").build(game)
+                                                + Helper.getPlanetRepresentation(unitHolderName, game)
+                                                + Msg.of("common.choice.in")))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendCrystellumHeroSystemButtons(event, game, player);
     }
 
@@ -251,7 +261,9 @@ public class CrystellumLeadersHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HERO_SYSTEM + tile.getPosition(),
-                        "Choose " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.crystellumLeaders.choose")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 
@@ -305,11 +317,11 @@ public class CrystellumLeadersHandler {
                                     + unit.getAsyncId()
                                     + "|"
                                     + planet.getName(),
-                            "Place " + unit.getName() + " on "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game)
-                                    + " (Cost "
-                                    + unit.getCost()
-                                    + ")",
+                            Msg.of("common.crystellumLeaders.placeOnCost")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .with("unit", unit.getCost())
+                                    .build(game),
                             unit.getUnitEmoji()));
                 }
             }

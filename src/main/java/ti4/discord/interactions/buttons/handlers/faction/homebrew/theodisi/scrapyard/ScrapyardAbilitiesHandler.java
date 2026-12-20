@@ -255,7 +255,9 @@ public class ScrapyardAbilitiesHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_REPURPOSED_PARTS_DOCK + tile.getPosition() + "|"
                                 + destroyedCost + "|" + combatRound,
-                        "Produce in " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.deepTech.produceIn")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);

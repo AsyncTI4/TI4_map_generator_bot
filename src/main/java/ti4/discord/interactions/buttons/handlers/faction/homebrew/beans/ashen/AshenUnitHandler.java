@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -185,9 +186,11 @@ public class AshenUnitHandler {
                 game,
                 attacker.getColor(),
                 infantryToCommit + " infantry " + planetHolder.getName());
-        String pyreMessage = attacker.getRepresentation() + " committed "
-                + StringHelper.pluralize(infantryToCommit, "infantry") + " to "
-                + Helper.getPlanetRepresentation(planetHolder.getName(), game) + " with _The Pyre_.";
+        String pyreMessage = Msg.of("common.ashenUnit.committedToWithThePyre")
+                .with("player", attacker.getRepresentation())
+                .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
+                .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
+                .build(game);
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), pyreMessage);
             return;
@@ -196,9 +199,11 @@ public class AshenUnitHandler {
         if (defender != attacker) {
             MessageHelper.sendMessageToChannel(
                     defender.getCorrectChannel(),
-                    attacker.getRepresentationNoPing() + " committed "
-                            + StringHelper.pluralize(infantryToCommit, "infantry") + " to "
-                            + Helper.getPlanetRepresentation(planetHolder.getName(), game) + ".");
+                    Msg.of("common.ashenUnit.committedTo")
+                            .with("player", attacker.getRepresentationNoPing())
+                            .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
+                            .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
+                            .build(game));
         }
     }
 
@@ -266,7 +271,9 @@ public class AshenUnitHandler {
                             + triggerCount
                             + "|"
                             + unitId,
-                    "Use Ashfall Engine on " + Helper.getPlanetRepresentationNoResInf(planet, game)));
+                    Msg.of("common.ashenUnit.useAshfallEngineOn")
+                            .with("planet", Helper.getPlanetRepresentationNoResInf(planet, game))
+                            .build(game)));
         }
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
 
@@ -362,8 +369,11 @@ public class AshenUnitHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 1 Balefire Sentinel on "
-                        + Helper.getPlanetRepresentation(planet, game) + ". You have " + pending + " left to place.");
+                Msg.of("common.ashenUnit.placed1BalefireSentinelOnYou")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("pending", pending)
+                        .build(game));
     }
 
     @ButtonHandler(ASHFALL_ENGINE_PREFIX)
@@ -539,7 +549,9 @@ public class AshenUnitHandler {
                     && !planet.isSpaceStation()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + ASHEN_MECH_REVIVE_PREFIX + planet.getName(),
-                        "Place 1 Mech on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("common.ashenUnit.place1MechOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         UnitEmojis.mech));
             }
         }

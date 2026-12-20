@@ -32,6 +32,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -110,8 +111,10 @@ class SpendingButtonHandler {
         if (uH != null) {
             if (uH.getTokenList().contains("attachment_arcane_citadel.png")) {
                 Tile tile = game.getTileFromPlanet(planetName);
-                String msg = player.getRepresentation() + " added 1 infantry to "
-                        + Helper.getPlanetRepresentation(planetName, game) + " due to the _Arcane Citadel_.";
+                String msg = Msg.of("common.spending.added1InfantryToDueTo")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game);
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
@@ -120,19 +123,21 @@ class SpendingButtonHandler {
                 LostLegciesExploreHandler.offerPolymorphism(event, game, player, planetName);
             }
             if (uH.getTokenList().contains("attachment_facilitylogisticshub.png")) {
-                String msg = player.getRepresentation() + " gained 1 commodity due to exhausting "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " while it had a _Logistics Hub Facility_.";
+                String msg = Msg.of("common.spending.gained1CommodityDueToExhausting")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game);
                 player.setCommodities(player.getCommodities() + 1);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
             if (uH.getTokenList().contains("attachment_facilityresearchlab.png")) {
                 int amountThereNow = game.changeCommsOnPlanet(1, planetName);
 
-                String msg =
-                        player.getRepresentation() + " gained 1 trade good on the _Research Lab_ due to exhausting "
-                                + Helper.getPlanetRepresentation(planetName, game)
-                                + ". It now has " + StringHelper.pluralize(amountThereNow, "trade good") + " on it.";
+                String msg = Msg.of("common.spending.gained1TradeGoodOnThe")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("stringHelper", StringHelper.pluralize(amountThereNow, "trade good"))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }

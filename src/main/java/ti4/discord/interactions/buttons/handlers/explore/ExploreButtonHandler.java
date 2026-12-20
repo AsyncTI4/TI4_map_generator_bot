@@ -240,7 +240,9 @@ class ExploreButtonHandler {
 
         String id = player.getFactionCheckerPrefix() + "removeCCFromBoard_depot_" + tile.getPosition() + "_"
                 + player.getFaction();
-        String label = "Remove Token From " + tile.getRepresentationForButtons(game, player);
+        String label = Msg.of("explore.explore.removeTokenFrom")
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(id, label));
         buttons.add(Buttons.REDISTRIBUTE_CCs);
@@ -316,8 +318,11 @@ class ExploreButtonHandler {
 
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
-        String message = player.getRepresentationNoPing() + " is using a mech to resolve _War Forge Ruins_.";
-        message += " Placing " + placedUnit + " on " + Helper.getPlanetRepresentation(planetID, game) + ".";
+        String message = Msg.of("explore.warForgeRuins.mech")
+                .with("player", player.getRepresentationNoPing())
+                .with("unit", placedUnit)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
         ButtonHelper.deleteMessage(event);
     }
@@ -340,8 +345,11 @@ class ExploreButtonHandler {
 
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
-        String message = player.getRepresentation() + " is removing an infantry to resolve _War Forge Ruins_.";
-        message += " Placing " + placedUnit + " on " + Helper.getPlanetRepresentation(planetID, game) + ".";
+        String message = Msg.of("explore.warForgeRuins.infantry")
+                .with("player", player.getRepresentation())
+                .with("unit", placedUnit)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
         ButtonHelper.deleteMessage(event);
     }

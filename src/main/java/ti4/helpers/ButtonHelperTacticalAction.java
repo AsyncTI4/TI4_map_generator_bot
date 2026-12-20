@@ -1635,10 +1635,10 @@ public final class ButtonHelperTacticalAction {
             for (Planet planetUH : tile.getPlanetUnitHolders()) {
                 String planet = planetUH.getName();
                 if (player.getPlanetsAllianceMode().contains(planetUH.getName()) && !planetUH.isSpaceStation()) {
-                    String msg10 = player.getRepresentationUnfogged()
-                            + " when you get to the invasion step of the tactical action, you may have an opportunity to use _Dacxive Animators_ on "
-                            + Helper.getPlanetRepresentation(planet, game)
-                            + ". Only use this on one planet, per the **Plague Reservoir** ability.";
+                    String msg10 = Msg.of("tactical.buttonHelperTacticalAction.whenYouGetToTheInvasion")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(), msg10, ButtonHelper.getDacxiveButtons(planet, player));
                 }
@@ -1649,10 +1649,10 @@ public final class ButtonHelperTacticalAction {
             for (Planet planetUH : tile.getPlanetUnitHolders()) {
                 String planet = planetUH.getName();
                 if (player.getPlanetsAllianceMode().contains(planetUH.getName())) {
-                    String msg10 = player.getRepresentationUnfogged()
-                            + " when you get to the invasion step of the tactical action, you may have an opportunity to use _Scavenger Exos_ on "
-                            + Helper.getPlanetRepresentation(planet, game)
-                            + ". Only use this on one planet, per the **Plague Reservoir** ability.";
+                    String msg10 = Msg.of("tactical.buttonHelperTacticalAction.whenYouGetToTheInvasion2")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(), msg10, ButtonHelper.getScavengerExosButtons(player));
                     break;
