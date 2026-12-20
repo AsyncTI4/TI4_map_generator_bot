@@ -20,6 +20,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
@@ -165,6 +166,9 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
                 }
             } else {
                 tile.addToken(tokenID, planet);
+            }
+            if (tokenID.startsWith("token_ds_glory")) {
+                ButtonHelperAbilities.oceanBoundCheck(game);
             }
             for (String tp : Constants.TOKEN_PLANETS) {
                 if (tokenID.equals(Mapper.getTokenID(tp))) {

@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
+import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
@@ -21,8 +22,8 @@ class TradeStationButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String onlyPlanet = null;
         for (String planet : player.getReadiedPlanets()) {
-            if (game.getUnitHolderFromPlanet(planet) == null
-                    || !game.getUnitHolderFromPlanet(planet).isSpaceStation(game)) {
+            Planet station = game.getPlanetsInfo().get(planet);
+            if (station == null || !station.isSpaceStation(game)) {
                 continue;
             }
             onlyPlanet = planet;
