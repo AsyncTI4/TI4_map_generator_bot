@@ -70,14 +70,14 @@ public class NetrunnersLeadersHandler {
                     player.factionButtonChecker() + HERO_COPY + FoWHelper.factionOrColorForButtonId(target),
                     "Copy a Technology"));
         }
-        if (!target.getTechs().isEmpty()) {
+        if (!getRemovableTechs(target).isEmpty()) {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + HERO_REMOVE + FoWHelper.factionOrColorForButtonId(target),
                     "Remove a Technology"));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), target.getRepresentationNoPing() + " has no technology to resolve.");
+                    player.getCorrectChannel(), target.getRepresentationNoPing() + " has no technology to resolve.");
             return;
         }
         player.removeDebtTokens(target.getColor(), 1, Constants.NETRUNNERS_DEBT_POOL);
@@ -114,7 +114,7 @@ public class NetrunnersLeadersHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.substring(HERO_REMOVE.length()));
         if (!isNetrunnersHeroActive(game, player)
                 || target == null
-                || target.getTechs().isEmpty()) {
+                || getRemovableTechs(target).isEmpty()) {
             return;
         }
         NewStuffHelper.sendPaginated(
@@ -150,7 +150,11 @@ public class NetrunnersLeadersHandler {
         Player target = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
         String tech = payload.length == 2 ? payload[1] : null;
         TechnologyModel model = tech == null ? null : Mapper.getTech(tech);
-        if (!isNetrunnersHeroActive(game, player) || target == null || model == null || !target.hasTech(tech)) {
+        if (!isNetrunnersHeroActive(game, player)
+                || target == null
+                || model == null
+                || !isRemovableTechnology(model)
+                || !target.hasTech(tech)) {
             return;
         }
         target.removeTech(tech);
@@ -232,15 +236,25 @@ public class NetrunnersLeadersHandler {
     }
 
     private static List<Button> getRemoveTechButtons(Player player, Player target) {
-        return target.getTechs().stream()
-                .map(Mapper::getTech)
-                .filter(java.util.Objects::nonNull)
-                .sorted(Comparator.comparing(TechnologyModel::getName))
+        return getRemovableTechs(target).stream()
                 .map(technology -> techButton(
                         player.factionButtonChecker() + HERO_REMOVE_TECH + FoWHelper.factionOrColorForButtonId(target)
                                 + "|" + technology.getAlias(),
                         technology))
                 .toList();
+    }
+
+    static List<TechnologyModel> getRemovableTechs(Player target) {
+        return target.getTechs().stream()
+                .map(Mapper::getTech)
+                .filter(java.util.Objects::nonNull)
+                .filter(NetrunnersLeadersHandler::isRemovableTechnology)
+                .sorted(Comparator.comparing(TechnologyModel::getName))
+                .toList();
+    }
+
+    private static boolean isRemovableTechnology(TechnologyModel technology) {
+        return !technology.isFactionTech() && !technology.isUnitUpgrade();
     }
 
     public static Button techButton(String buttonId, TechnologyModel technology) {
