@@ -122,7 +122,7 @@ public class CardsInfoService {
     static Msg header(Player player, GenericInteractionCreateEvent event) {
         Msg header = Msg.of("cardsinfo.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
         if (event instanceof SlashCommandInteractionEvent slash) {
-            return header.with("kind", "slash").with("command", Arg.raw(slash.getCommandString()));
+            return header.with("kind", "slash").with("command", Arg.command(slash.getCommandString()));
         }
         if (event instanceof ButtonInteractionEvent button) {
             return header.with("kind", "button")

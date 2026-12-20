@@ -54,6 +54,7 @@ public class Texts {
             case Arg.Count count -> count.value();
             case Arg.Decimal decimal -> decimal.value();
             case Arg.Raw raw -> raw.text();
+            case Arg.SlashCommand command -> CommandLocalization.displayCommand(command.text(), lang);
             case Arg.Emoji emoji -> emoji.text();
             case Arg.Model model -> Mapper.getLocalizedText().name(model.type(), model.id(), lang);
             case Arg.PlayerName playerName -> playerText(playerName, lang);

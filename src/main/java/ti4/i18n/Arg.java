@@ -23,7 +23,7 @@ public final class Arg {
         FACTION_EMOJI_OR_COLOR
     }
 
-    public sealed interface Value permits PlayerName, Model, Count, Decimal, Emoji, Raw {}
+    public sealed interface Value permits PlayerName, Model, Count, Decimal, Emoji, Raw, SlashCommand {}
 
     public record PlayerName(
             Player player,
@@ -51,6 +51,12 @@ public final class Arg {
     public record Decimal(double value) implements Value {}
 
     public record Emoji(String text) implements Value {}
+
+    public record SlashCommand(String text) implements Value {
+        public SlashCommand {
+            Objects.requireNonNull(text, "text");
+        }
+    }
 
     public record Raw(String text) implements Value {
         public Raw {
@@ -91,6 +97,10 @@ public final class Arg {
 
     public static Value emoji(TI4Emoji emoji) {
         return new Emoji(String.valueOf(emoji));
+    }
+
+    public static Value command(String text) {
+        return new SlashCommand(text);
     }
 
     public static Value raw(String preEscaped) {

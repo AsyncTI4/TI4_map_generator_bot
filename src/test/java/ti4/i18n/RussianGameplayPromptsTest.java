@@ -8,12 +8,11 @@ import ti4.testUtils.BaseTi4Test;
 
 class RussianGameplayPromptsTest extends BaseTi4Test {
     @Test
-    void preservesDraftCommandsAcrossLanguages() {
+    void draftPromptUsesLocalizedCommandNamesAndPreservesTheOrchestratorValue() {
         Msg prompt = Msg.of("common.game.snakeRequired");
-        for (SupportedLanguage language : new SupportedLanguage[] {SupportedLanguage.EN, SupportedLanguage.RU}) {
-            assertThat(Texts.getBean().build(prompt, language))
-                    .contains("`/draft manage set_orchestrator public_snake`");
-        }
+        assertThat(prompt.build(SupportedLanguage.EN)).contains("`/draft manage set_orchestrator public_snake`");
+        assertThat(prompt.build(SupportedLanguage.RU))
+                .contains("`/драфт управление задать_организатора тип_организатора:public_snake`");
     }
 
     @Test
