@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.Mapper;
@@ -32,13 +33,16 @@ class ResetObjectives extends GameStateSubcommand {
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.isOmegaPhaseMode() && !force) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "This command only works in Omega Phase mode...unless you use 'force'.");
+                    event.getChannel(),
+                    Msg.of("common.resetObjectives.commandOnlyWorksOmegaPhase").build(game));
             return;
         }
         int revealedObjectiveCount = game.getRevealedPublicObjectives().size();
         if (revealedObjectiveCount > 1 && !force) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "There are already revealed objectives. Use 'force' to reset anyway.");
+                    event.getChannel(),
+                    Msg.of("common.resetObjectives.thereAlreadyRevealedObjectivesUse")
+                            .build(game));
             return;
         }
 

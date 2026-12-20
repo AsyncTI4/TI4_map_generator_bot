@@ -153,12 +153,7 @@ public class StonebornTechHandler {
         if (revealed.isEmpty()) {
             return;
         }
-        if (game.getAllExplores().isEmpty()) {
-            game.getAllExplores().addAll(revealed);
-            game.getAllExploreDiscard().removeAll(revealed);
-        } else {
-            revealed.forEach(game::addExplore);
-        }
+        revealed.stream().filter(game.getAllExploreDiscard()::contains).forEach(game::addExplore);
         game.shuffleExplores();
     }
 

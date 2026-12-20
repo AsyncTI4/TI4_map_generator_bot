@@ -4,6 +4,7 @@ import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 
 @UtilityClass
 public class CommandTokenChangeMessage {
@@ -14,6 +15,15 @@ public class CommandTokenChangeMessage {
     private static final String LEGACY_NET_GAIN_PHRASE = "Net gain";
 
     public record Change(String originalCCs, boolean showsNetGain) {}
+
+    static String render(Game game, Player player, String originalCCs, int netGain) {
+        return Msg.of("common.tokens.change")
+                .with("player", player.getRepresentation())
+                .with("original", originalCCs)
+                .with("current", player.getCCRepresentation())
+                .with("gain", netGain)
+                .build(game);
+    }
 
     static void remember(Game game, Player player, String messageId, String originalCCs) {
         game.setStoredValue(key(player), record(messageId, originalCCs));

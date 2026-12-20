@@ -118,7 +118,7 @@ public class TeHelperActionCards {
     }
 
     private static String text(Msg msg, Player player) {
-        return TacticalMessages.render(msg, player, player.getGame());
+        return TacticalMessages.build(msg, player);
     }
 
     private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {

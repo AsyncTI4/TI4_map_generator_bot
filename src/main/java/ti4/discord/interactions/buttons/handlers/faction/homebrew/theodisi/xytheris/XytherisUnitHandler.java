@@ -15,6 +15,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.PlanetEmojis;
 import ti4.service.unit.AddUnitService;
@@ -55,7 +56,9 @@ public class XytherisUnitHandler {
 
         String planetName = buttonID.replace(HEXAN_PLANET, "");
         if (planetName == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find planet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.planetMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

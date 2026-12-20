@@ -71,6 +71,6 @@ class UnitPickLabelTextTest extends BaseTi4Test {
     }
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 }

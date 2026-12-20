@@ -48,7 +48,6 @@ import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -58,6 +57,7 @@ import ti4.model.TemporaryCombatModifierModel;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
+import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.DrawSecretService;
@@ -338,12 +338,15 @@ public class PromissoryNoteHelper {
         }
 
         if (owner.hasUnlockedBreakthrough("vadenbt")) {
-            SendDebtService.sendDebt(player, owner, 1);
+            if (game.getDebtPoolIcon(Constants.VADEN_DEBT_POOL) == null) {
+                game.setDebtPoolIcon(Constants.VADEN_DEBT_POOL, MiscEmojis.SharkLoan.toString());
+            }
+            SendDebtService.sendDebt(player, owner, 1, Constants.VADEN_DEBT_POOL);
             CommanderUnlockCheckService.checkPlayer(owner, "vaden");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " you sent 1 debt token to " + owner.getFactionEmojiOrColor()
-                            + ", for their \"Shark Loans\" pool, due to _Arms Brokerage_.");
+                    player.getRepresentationUnfogged() + ", you sent 1 debt token to " + owner.getFactionEmojiOrColor()
+                            + ", for their \"Shark Loans\" pool, due to _High Security Vault_.");
         }
 
         String emojiToUse = game.isFowMode() ? "" : owner.getFactionEmoji();
@@ -417,7 +420,7 @@ public class PromissoryNoteHelper {
             ButtonHelperFactionSpecific.offerGledgeBaseButtons(player, game);
         }
         if ("iff".equalsIgnoreCase(id)) {
-            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions());
+            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
                     withPlayer(Msg.of("transaction.pn.creussIff.prompt"), player, PlayerForm.UNFOGGED),
@@ -447,7 +450,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, "Please choose which system you wish to remove your command token from.", buttons);
+                    channel, Msg.of("common.game.removeCommand").build(game), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -812,7 +815,7 @@ public class PromissoryNoteHelper {
                     exploreButtons);
         }
         if ("sigma_primitivism".equalsIgnoreCase(id)) {
-            Button transact2 = Buttons.green("gain_CC", "Gain 1 Command Token");
+            Button transact2 = Buttons.green("gain_CC", Msg.of("common.game.gainCommand.button"), Lang.of(game));
             int oldTgs = player.getTg();
             player.setTg(oldTgs + 4);
             MessageHelper.sendMessageToChannelWithButton(
@@ -998,6 +1001,6 @@ public class PromissoryNoteHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 }

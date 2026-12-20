@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -34,6 +35,7 @@ import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.fow.PlanetTargetService.ResolvedTarget;
+import ti4.service.game.ArtificialGodsService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.objectives.DrawSecretService;
 import ti4.service.unit.AddUnitService;
@@ -87,7 +89,9 @@ public class BlueReverieExploreHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Placed an ingress token in " + tile.getRepresentationForButtons() + ".");
+                    Msg.of("explore.blueReverieExplore.placedIngressToken")
+                            .with("tile", String.valueOf(tile.getRepresentationForButtons()))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -104,7 +108,10 @@ public class BlueReverieExploreHandler {
         }
         List<UnitModel> structures = getPlaceableOvergrownStructures(game, player, planet);
         if (structures.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You have no structures available to place.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("explore.blueReverieExplore.noStructuresAvailablePlace")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -174,7 +181,8 @@ public class BlueReverieExploreHandler {
         List<Button> buttons = getMaterialCacheProducerButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You have no units with PRODUCTION on the board.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.blueReverieExplore.noUnitsProductionBoard").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -248,7 +256,9 @@ public class BlueReverieExploreHandler {
 
     public static List<Button> getRetiredAdventurersButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        if (game.isThundersEdge()) {
+        if (game.isArtificialGodsMode()) {
+            buttons.addAll(ArtificialGodsService.freeExpeditionButtons(game, player, RETIRED_ADVENTURERS_EXPEDITION));
+        } else if (game.isThundersEdge()) {
             game.getExpeditions().getExpeditionFactions().entrySet().stream()
                     .filter(entry -> entry.getValue() == null)
                     .forEach(entry -> buttons.add(Buttons.green(
@@ -267,6 +277,10 @@ public class BlueReverieExploreHandler {
     public static void resolveRetiredAdventurersExpedition(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String expedition = buttonID.substring(RETIRED_ADVENTURERS_EXPEDITION.length());
+        if (game.isArtificialGodsMode()) {
+            ArtificialGodsService.resolveExpedition(game, player, event, expedition, true);
+            return;
+        }
         if (!game.isThundersEdge()
                 || !game.getExpeditions().getExpeditionFactions().containsKey(expedition)
                 || game.getExpeditions().getExpeditionFactions().get(expedition) != null) {
@@ -399,7 +413,8 @@ public class BlueReverieExploreHandler {
         StartCombatService.startGroundCombat(player, game.getNeutral(), game, event, planet, tile);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Press this button for each neutral infantry you destroyed after resolving combat.",
+                Msg.of("explore.blueReverieExplore.pressButtonEachNeutralInfantry")
+                        .build(game),
                 List.of(
                         Buttons.green(player.factionButtonChecker() + CLAIM_FORGOTTEN_LEGION_TG, "Gain 1 Trade Good"),
                         Buttons.red(player.factionButtonChecker() + DECLINE_FORGOTTEN_LEGION_TG, "Done")));
@@ -437,14 +452,18 @@ public class BlueReverieExploreHandler {
         ExtractionChoice choice = getExtractionChoice(buttonID.substring(EXTRACTION_COMMANDER.length()));
         if (choice == null || !canResolveExtractionChoice(game, player, choice)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You no longer have the required unit on that planet.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.blueReverieExplore.noLongerRequiredUnitPlanet")
+                            .build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
         List<Leader> commanders = getLockedCommanders(player);
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You do not have a locked commander to unlock.");
+                    event.getMessageChannel(),
+                    Msg.of("explore.blueReverieExplore.doNotLockedCommanderUnlock")
+                            .build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }

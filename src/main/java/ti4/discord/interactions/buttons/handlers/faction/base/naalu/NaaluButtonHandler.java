@@ -9,7 +9,9 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.leader.HeroCardTracker;
 import ti4.service.leader.NaaluCommanderService;
 import ti4.service.leader.PlayHeroService;
 
@@ -30,12 +32,16 @@ class NaaluButtonHandler {
                             + " - The Oracle, the Naalu hero, has been purged. \n\n Sent buttons to resolve to everyone's channels");
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The Oracle, the Naalu hero, was not purged - something went wrong");
+                    event.getMessageChannel(),
+                    Msg.of("common.naalu.oracleNaaluHeroWasNot").build(game));
+            return;
         }
-        ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
+        var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
                 game,
                 player,
-                "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.");
+                "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.",
+                "naaluOracleSend_");
+        HeroCardTracker.NAALU.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }
 

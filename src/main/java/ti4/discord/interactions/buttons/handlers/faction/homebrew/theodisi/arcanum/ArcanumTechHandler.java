@@ -18,6 +18,7 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -44,7 +45,8 @@ public class ArcanumTechHandler {
         List<Button> buttons = getPurgedExploreButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible purged exploration card is available to shuffle back in.");
+                    event.getMessageChannel(),
+                    Msg.of("common.game.exploreReturn").build(game));
             return;
         }
 

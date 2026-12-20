@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.draft.FrankenDrazDraft;
 import ti4.game.Game;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
@@ -26,18 +27,25 @@ class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
         Game game = getGame();
         if (!(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "This command can only be used in a FrankenDraz draft. Please run after draft has begun.");
+                    event,
+                    Msg.of("setup.frankenDrazSetKeptComponentLimit.commandCanOnlyBeUsed")
+                            .build(game));
             return;
         }
 
         boolean unlimited = event.getOption(UNLIMITED, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (unlimited) {
             game.setStoredValue(FrankenDrazDraft.UNLIMITED_KEPT_COMPONENTS_KEY, "true");
-            MessageHelper.sendMessageToEventChannel(event, "FrankenDraz kept component limits removed.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsRemoved")
+                            .build(game));
         } else {
             game.removeStoredValue(FrankenDrazDraft.UNLIMITED_KEPT_COMPONENTS_KEY);
             MessageHelper.sendMessageToEventChannel(
-                    event, "FrankenDraz kept component limits now use powered franken limits.");
+                    event,
+                    Msg.of("setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsNow")
+                            .build(game));
         }
     }
 }

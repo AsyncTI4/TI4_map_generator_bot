@@ -62,6 +62,8 @@ import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.TeHelperAbilities;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.CardEmojis;
@@ -358,7 +360,7 @@ public class DestroyUnitService {
                     String msg = player.getRepresentation()
                             + " it appears you have been defeated. Instruct your killer (if any) to use the attached buttons to buyout any of your planets that they want (and claim the boon) before pressing the button to finish your elimination";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green("claimMMBoon", "Claim Boon"));
+                    buttons.add(Buttons.green("claimMMBoon", Msg.of("common.game.boon.button"), Lang.of(game)));
                     for (String planet : player.getPlanets()) {
                         buttons.add(Buttons.blue(
                                 "buyoutPlanet_" + planet + "_" + player.getFaction(),
@@ -453,7 +455,7 @@ public class DestroyUnitService {
                     buttons.add(Buttons.gray(
                             "totalWarCommGain_" + winnings + "_" + p2.getFaction(), p2.getFactionNameOrColor()));
                 }
-                buttons.add(Buttons.red("deleteButtons", "No one"));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.nobody.button"), Lang.of(game)));
                 String msg =
                         player.getRepresentation() + ", please tell the bot who killed your " + unit.getTotalRemoved()
                                 + " " + unit.unitKey().unitType().getUnitTypeEmoji() + ".";
@@ -465,7 +467,8 @@ public class DestroyUnitService {
                     String planet = ButtonHelperActionCards.getBestResPlanetInHomeSystem(killer, game);
                     if (planet.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), "Could not find a planet to place commodities on.");
+                                player.getCorrectChannel(),
+                                Msg.of("common.game.commodityPlanet").build(game));
 
                     } else {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);

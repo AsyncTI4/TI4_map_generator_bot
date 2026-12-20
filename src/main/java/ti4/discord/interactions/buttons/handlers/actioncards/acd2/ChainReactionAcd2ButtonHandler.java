@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -41,13 +42,13 @@ class ChainReactionAcd2ButtonHandler {
             combatValue = Integer.parseInt(combatValueText);
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not resolve _Chain Reaction_ due to an invalid combat value.");
+                    event.getMessageChannel(), Msg.of("ac.effect.combat").with("card", "_Chain Reaction_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (combatValue < 1 || combatValue > 10) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not resolve _Chain Reaction_ due to an invalid combat value.");
+                    event.getMessageChannel(), Msg.of("ac.effect.combat").with("card", "_Chain Reaction_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }

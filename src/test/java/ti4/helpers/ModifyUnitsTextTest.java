@@ -24,7 +24,7 @@ class ModifyUnitsTextTest extends BaseTi4Test {
     private static final String[] STATES = {"", "Damaged", "Galvanized", "Dmg+Galv"};
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private static Msg withPlayer(String key) {

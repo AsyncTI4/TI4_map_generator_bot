@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class PoRemoveFromGame extends GameStateSubcommand {
@@ -21,9 +22,11 @@ class PoRemoveFromGame extends GameStateSubcommand {
         boolean removed =
                 getGame().removePOFromGame(event.getOption(Constants.PO_ID).getAsString());
         if (removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Public objective removed from game deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.publicRemoved").build(getGame()));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Public objective not found in game deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.publicDeckMissing").build(getGame()));
         }
     }
 

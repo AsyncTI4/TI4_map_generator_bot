@@ -1,0 +1,134 @@
+[
+    {
+        "id": "archeologicalpreserve",
+        "name": "Archeological Preserve",
+        "type": "Cultural",
+        "resolution": "Attach",
+        "attachmentId": "beanspreserve",
+        "text": "ATTACH: When you explore this planet, you may spend 2 influence to draw and resolve an additional card from its exploration deck.",
+        "source": "beans"
+    },
+    {
+        "id": "politicalasylum",
+        "name": "Political Asylum",
+        "type": "Cultural",
+        "resolution": "Instant",
+        "text": "You may spend 2 influence to ready your agent, or place up to 2 infantry on planets you control in this system.",
+        "source": "beans"
+    },
+    {
+        "id": "wanderingscholars",
+        "name": "Wandering Scholars",
+        "type": "Cultural",
+        "resolution": "Instant",
+        "text": "Draw 2 action cards. Choose 1 to keep and discard the other.",
+        "source": "beans"
+    },
+    {
+        "id": "census",
+        "name": "Census",
+        "type": "Cultural",
+        "resolution": "Instant",
+        "text": "Gain commodities equal to the influence value of this planet. Then, for each infantry you have on this planet, you may convert 1 of those commodities to a trade good.",
+        "source": "beans"
+    },
+    {
+        "id": "seismicactivity",
+        "name": "Seismic Activity",
+        "type": "Hazardous",
+        "resolution": "Instant",
+        "text": "Roll 1 die: On a result of 1-4, destroy 1 infantry on this planet. On a result of 5-8, gain 2 trade goods. On a result of 9 or 10, gain 1 command token.",
+        "source": "beans"
+    },
+    {
+        "id": "fortifications",
+        "name": "Fortifications",
+        "type": "Hazardous",
+        "resolution": "Attach",
+        "attachmentId": "beansfortifications",
+        "text": "ATTACH: Apply +1 to the result of each of your unit’s combat and unit ability rolls in this system for each planet in this system.",
+        "source": "beans"
+    },
+    {
+        "id": "hostileraiders",
+        "name": "Hostile Raiders",
+        "type": "Hazardous",
+        "resolution": "Instant",
+        "text": "If you have a mech on this planet, or remove 1 infantry from this planet; Either gain 2 trade goods or draw 1 action card.",
+        "source": "beans"
+    },
+    {
+        "id": "buriedsupercomputer",
+        "name": "Buried Supercomputer",
+        "type": "Hazardous",
+        "resolution": "Instant",
+        "text": "If you have a mech on this planet, or remove 1 infantry from this planet, place this card face up in your play area. When you research a unit-upgrade technology, you may purge this card to ignore any 1 prerequisite.",
+        "source": "beans"
+    },
+    {
+        "id": "efficientworkforce",
+        "name": "Efficient Workforce",
+        "type": "Industrial",
+        "resolution": "Attach",
+        "attachmentId": "beansworkforce",
+        "text": "ATTACH: Add +X to each unit’s PRODUCTION value on this planet, where X is the influence value of this planet, to a minimum of 1.",
+        "source": "beans"
+    },
+    {
+        "id": "fieldupgrade",
+        "name": "Field Upgrade",
+        "type": "Industrial",
+        "resolution": "Instant",
+        "text": "Replace 1 of your non-fighter ships in this system with one from your reinforcements with a cost of up to 2 higher than the replaced ship. Otherwise, gain 2 trade goods.",
+        "source": "beans"
+    },
+    {
+        "id": "researchgrant",
+        "name": "Research Grant",
+        "type": "Industrial",
+        "resolution": "Instant",
+        "text": "Place this card in your play area. When you research a non-unit upgrade technology, you may purge this card to reduce the resource cost of the researched technology by the number of its prerequisites.",
+        "source": "beans"
+    },
+    {
+        "id": "decomshipyard",
+        "name": "Decommissioned Shipyard",
+        "type": "Industrial",
+        "resolution": "Instant",
+        "text": "You may spend 2 trade goods to place 1 carrier from your reinforcements in this system if it contains no other player’s ships. Otherwise, place 2 infantry from your reinforcements on a planet you control.",
+        "source": "beans"
+    },
+    {
+        "id": "temporaldistortion",
+        "name": "Temporal Distortion",
+        "type": "Frontier",
+        "resolution": "Instant",
+        "text": "Place this card face up in your play area. After you perform a component action, you may discard this card to perform an additional action.",
+        "source": "beans"
+    },
+    {
+        "id": "lostexpedition",
+        "name": "Lost Expedition",
+        "type": "Frontier",
+        "resolution": "Instant",
+        "text": "Choose up to 2 planets you control adjacent to this system. Explore each of those planets as if they were any trait. Then, purge this card.",
+        "source": "beans"
+    },
+    {
+        "id": "anomalousenergy",
+        "name": "Anomalous Energy",
+        "type": "Frontier",
+        "resolution": "Token",
+        "attachmentId": "beansenigma",
+        "text": "Place the enigma token in this system and this card in your play area. When you place the enigma token, and at the start of each of your turns, select a type of anomaly. The system containing the enigma token is an anomaly of the chosen type. You cannot choose the same type of anomaly twice in a row.",
+        "source": "beans"
+    },
+    {
+        "id": "quantumobservatory",
+        "name": "Quantum Observatory",
+        "type": "Frontier",
+        "resolution": "Instant",
+        "text": "Either choose one of your non-strategy card components and ready it, or gain 2 command tokens. Then, purge this card.",
+        "source": "beans"
+    }
+]

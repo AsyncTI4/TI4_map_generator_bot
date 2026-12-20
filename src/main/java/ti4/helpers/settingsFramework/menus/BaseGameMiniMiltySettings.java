@@ -12,6 +12,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.ReadOnlyTextSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -30,10 +32,10 @@ public class BaseGameMiniMiltySettings extends SettingsMenu {
     private final Game game;
 
     public BaseGameMiniMiltySettings(@NotNull Game game, JsonNode json) {
-        super(MENU_ID, "Base Game Mini-Milty", "Set up a standalone base-game faction and speaker-order draft.", null);
+        super(MENU_ID, Msg.of("setup.menu.mini.title"), Msg.of("setup.menu.mini.description"), null, Lang.of(game));
         this.game = game;
 
-        mapTemplateStatus = new ReadOnlyTextSetting("Template", "Map Template");
+        mapTemplateStatus = new ReadOnlyTextSetting("Template", draftText("setup.setting.Template"));
 
         factionSettings =
                 new BaseGameMiniMiltyFactionSettings(game, json != null ? json.get("factionSettings") : null, this);
@@ -58,7 +60,7 @@ public class BaseGameMiniMiltySettings extends SettingsMenu {
     protected List<Button> specialButtons() {
         String prefix = menuAction + "_" + navId() + "_";
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(prefix + "startMiniMilty", "Start Mini-Milty!"));
+        buttons.add(Buttons.green(prefix + "startMiniMilty", draftText("setup.draft.mini.button")));
         return buttons;
     }
 
@@ -81,7 +83,7 @@ public class BaseGameMiniMiltySettings extends SettingsMenu {
     @Override
     void updateTransientSettings() {
         MapTemplateModel template = getResolvedMapTemplate();
-        mapTemplateStatus.setDisplay(template == null ? "No standard template available" : template.getAlias());
+        mapTemplateStatus.setDisplay(template == null ? draftText("setup.draft.noTemplate.help") : template.getAlias());
     }
 
     public static boolean isBaseGameMiniMiltyMenuComponent(String componentId) {

@@ -18,7 +18,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -86,12 +85,9 @@ class ShowPN extends GameStateSubcommand {
                             .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION)),
                     game);
         }
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("transaction.command.shownYou")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
-                        language,
-                        game);
+        String message = Msg.of("transaction.command.shownYou")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .build(language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, longPNDisplay);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(targetPlayer, message, List.of(pnEmbed));
     }

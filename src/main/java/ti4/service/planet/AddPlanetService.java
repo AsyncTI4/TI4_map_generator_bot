@@ -44,6 +44,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -634,7 +635,9 @@ public class AddPlanetService {
                     FactionEmojis.Bastion));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    "Please resolve **Liberate** on " + planetName + " (before __or__ after exploration).",
+                    Msg.of("common.addPlanet.resolveLiberateBeforeOrAfter")
+                            .with("planetName", String.valueOf(planetName))
+                            .build(game),
                     liberateButtons);
         }
 
@@ -695,7 +698,7 @@ public class AddPlanetService {
         }
 
         if (game.getActivePlayer() == player && game.playerHasLeaderUnlockedOrAlliance(player, "xancommander")) {
-            XanLeaderHandler.offerStructureMoveButton(game, player, planet);
+            XanLeaderHandler.offerStructureMoveButton(game, player);
         }
 
         if (game.getActivePlayerID() != null

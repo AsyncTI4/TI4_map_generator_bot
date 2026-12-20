@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -15,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -41,13 +43,13 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                "Please choose where to gain 1 command token.",
+                Msg.of("common.ardentiaLeaders.chooseWhereGain1Command").build(game),
                 ButtonHelper.getGainCCButtons(player));
 
         if (player.hasAbility("seize_command")) {
             MessageHelper.sendMessageToChannelWithButton(
                     game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                    "You may use **Seize Command**.",
+                    Msg.of("common.game.seize").build(game),
                     ArdentiaAbilityHandler.getSeizeCommandButton(player));
         }
     }
@@ -89,7 +91,9 @@ public class ArdentiaLeadersHandler {
         Player target = game.getPlayerFromColorOrFaction(faction);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.targetMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -133,23 +137,28 @@ public class ArdentiaLeadersHandler {
         Tile tilePos = game.getTileByPosition(tile);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not fint that player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.game.targetLookup").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not fint that tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.tileLookup").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The selected player does not have a command token in that system.");
+                    event.getMessageChannel(),
+                    Msg.of("common.game.commandAbsent").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         String ccId = Mapper.getCCID(target.getColor());
+        VerydithUnitHandler.offerMechChoice(game, player, target, tilePos);
         tilePos.removeCC(ccId);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
@@ -164,8 +173,9 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose where to gain 1 command token for removing " + target.getRepresentationNoPing()
-                        + "'s command token from the chosen system.",
+                Msg.of("common.ardentiaLeaders.chooseWhereGain1CommandToken")
+                        .with("target", String.valueOf(target.getRepresentationNoPing()))
+                        .build(game),
                 ButtonHelper.getGainCCButtons(player));
 
         ButtonHelper.deleteMessage(event);

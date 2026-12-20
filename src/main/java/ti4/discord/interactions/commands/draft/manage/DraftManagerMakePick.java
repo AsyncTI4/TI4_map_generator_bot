@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
@@ -37,7 +38,11 @@ class DraftManagerMakePick extends GameStateSubcommand {
                 event.getOption(Constants.DRAFTABLE_CHOICE_KEY_OPTION).getAsString();
         Draftable draftable = draftManager.getDraftable(draftableType);
         if (draftable == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No draftable of type: " + draftableType);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerMakePick.noDraftableType")
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
             return;
         }
         try {
@@ -45,7 +50,10 @@ class DraftManagerMakePick extends GameStateSubcommand {
             if (choice == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "No choice with key: " + choiceKey + " in draftable of type: " + draftableType);
+                        Msg.of("setup.draftManagerMakePick.noChoiceKeyDraftableType")
+                                .with("choiceKey", String.valueOf(choiceKey))
+                                .with("draftableType", String.valueOf(draftableType))
+                                .build(game));
                 return;
             }
             String outcome = draftManager.routeCommand(
@@ -54,11 +62,19 @@ class DraftManagerMakePick extends GameStateSubcommand {
                     draftable.makeCommandKey(choiceKey),
                     CommandSource.SLASH_COMMAND);
             if (DraftButtonService.isError(outcome)) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Could not make pick: " + outcome);
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Msg.of("setup.draftManagerMakePick.couldNotMakePick")
+                                .with("outcome", String.valueOf(outcome))
+                                .build(game));
             }
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not make pick: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerMakePick.couldNotMakePickByError")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
         }
     }
 }

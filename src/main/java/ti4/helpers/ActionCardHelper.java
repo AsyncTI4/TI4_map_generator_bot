@@ -45,6 +45,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.MorphaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
+import ti4.discord.interactions.buttons.handlers.planet.ArtificialGodsLegendaryHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
@@ -62,9 +63,9 @@ import ti4.helpers.twilight_kart.TkHelperActionCards;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.GenericCardModel;
@@ -184,8 +185,7 @@ public class ActionCardHelper {
 
         if (game.isWildWildGalaxyMode()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    "This is a reminder that in Wild, Wild Galaxy mode, each of the four-of-a-type action cards are modified in some way. The text you see may not be entirely accurate as a result.");
+                    player.getCardsInfoThread(), Msg.of("cardsinfo.hand.wild").build(game));
         }
 
         sendTrapCardInfo(player);
@@ -213,8 +213,9 @@ public class ActionCardHelper {
         if (metamorphicCards.isEmpty()) {
             return;
         }
-        StringBuilder message =
-                new StringBuilder("### ").append(FactionEmojis.morpha).append(" _Metamorphic_ Action Cards:\n");
+        StringBuilder message = new StringBuilder("### ")
+                .append(FactionEmojis.morpha)
+                .append(" " + Msg.of("cardsinfo.hand.metamorphic").build(game));
         for (Entry<String, Integer> entry : metamorphicCards) {
             ActionCardModel actionCard = Mapper.getActionCard(entry.getKey());
             message.append(CardEmojis.getACEmoji(game))
@@ -234,12 +235,12 @@ public class ActionCardHelper {
         // ACTION CARDS
         sb.append("### ")
                 .append(MiscEmojis.LegendaryPlanet)
-                .append(" _Dok 'N Pic's Salvage Yard_ Action Cards:")
+                .append(" " + Msg.of("cardsinfo.hand.salvage").build(game))
                 .append('\n');
 
         Map<String, Integer> actionCards = game.getDiscardActionCards();
         if (actionCards == null || actionCards.isEmpty()) {
-            sb.append("> None");
+            sb.append(Msg.of("cardsinfo.hand.none").build(game));
             return sb.toString();
         }
 
@@ -323,7 +324,7 @@ public class ActionCardHelper {
             };
 
             StringBuilder sb = new StringBuilder();
-            sb.append("Info on your superweapons are as follows:\n");
+            sb.append(Msg.of("cardsinfo.hand.weapons").build(player));
 
             for (String id : superWeapons) {
                 sb.append(Mapper.getRelic(id).getSimpleRepresentation());
@@ -331,10 +332,11 @@ public class ActionCardHelper {
                 var location =
                         ButtonHelperAbilities.getLocationOfSuperweapon(player.getGame(), id.replace("superweapon", ""));
                 if (location != null) {
-                    sb.append("\nLOCATION: ").append(location.getRepresentationForButtons());
+                    sb.append(Msg.of("cardsinfo.hand.location").build(player) + " ")
+                            .append(location.getRepresentationForButtons());
                 }
                 if (MonumentsBRButtonHandler.hasArmageddonProjectSuperweapon(player.getGame(), player, id)) {
-                    sb.append("\nCopied by Armageddon Project");
+                    sb.append(Msg.of("cardsinfo.hand.copied").build(player));
                 }
                 sb.append('\n');
             }
@@ -346,13 +348,13 @@ public class ActionCardHelper {
     private static String getTrapCardInfo(Player player) {
         StringBuilder sb = new StringBuilder();
         sb.append('\n');
-        sb.append("Trap Cards:").append('\n');
+        sb.append(Msg.of("cardsinfo.hand.traps").build(player)).append('\n');
         int index = 1;
         Map<String, Integer> trapCards = player.getTrapCards();
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();
         if (trapCards != null) {
             if (trapCards.isEmpty()) {
-                sb.append("> None");
+                sb.append(Msg.of("cardsinfo.hand.none").build(player));
             } else {
                 for (Map.Entry<String, Integer> trapCard : trapCards.entrySet()) {
                     Integer value = trapCard.getValue();
@@ -409,7 +411,7 @@ public class ActionCardHelper {
                 .forEachOrdered(plotEntry -> {
                     GenericCardModel plot = plotEntry.getValue();
                     String buttonID = "addFactionTokenToPlot_" + plot.getAlias();
-                    String buttonText = plot.getName();
+                    String buttonText = plot.localizedName(Lang.of(player));
                     buttons.add(Buttons.green(buttonID, buttonText));
                 });
         plotCards.stream()
@@ -418,7 +420,8 @@ public class ActionCardHelper {
                 .forEachOrdered(plotEntry -> {
                     GenericCardModel plot = plotEntry.getValue();
                     String buttonID = "removeFactionTokenFromPlot_" + plot.getAlias();
-                    Msg buttonText = Msg.of("ac.plot.removeFrom.button").with("plot", Arg.raw(plot.getName()));
+                    Msg buttonText = Msg.of("ac.plot.removeFrom.button")
+                            .with("plot", Arg.model(ModelType.GENERIC_CARD, plot.getAlias()));
                     List<String> factions = player.getPuppetedFactionsForPlot(plot.getAlias());
                     if (factions != null && !factions.isEmpty()) {
                         buttons.add(Buttons.red(buttonID, buttonText, Lang.of(player)));
@@ -447,7 +450,7 @@ public class ActionCardHelper {
     }
 
     private static String getPlotCardInfo(Game game, Player player) {
-        StringBuilder sb = new StringBuilder("### __Plot Cards:__\n");
+        StringBuilder sb = new StringBuilder(Msg.of("cardsinfo.hand.plots").build(game));
         player.getPlotCards().entrySet().stream()
                 .map(plot -> Map.entry(plot.getValue(), Mapper.getPlot(plot.getKey())))
                 .sorted(Comparator.comparingInt(Entry::getKey))
@@ -462,7 +465,7 @@ public class ActionCardHelper {
     }
 
     private static String getPlotCardRepresentation(Game game, GenericCardModel plot, List<String> factions) {
-        StringBuilder sb = new StringBuilder(plot.getRepresentation()).append('\n');
+        StringBuilder sb = new StringBuilder(plot.getRepresentation(Lang.of(game))).append('\n');
         if (factions != null) {
             List<String> factionEmojis = factions.stream()
                     .map(game::getPlayerFromColorOrFaction)
@@ -475,14 +478,14 @@ public class ActionCardHelper {
     }
 
     public static String getActionCardInfo(Game game, Player player) {
-        return getActionCardInfo(game, player, SupportedLanguage.EN);
+        return getActionCardInfo(game, player, Lang.of(player));
     }
 
     private static String getActionCardInfo(Game game, Player player, SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
 
         // ACTION CARDS
-        sb.append("__Action Cards__ (")
+        sb.append(Msg.of("cardsinfo.hand.cards").build(language))
                 .append(player.getAcCount())
                 .append('/')
                 .append(ButtonHelper.getACLimit(game, player))
@@ -492,7 +495,7 @@ public class ActionCardHelper {
 
         Map<String, Integer> actionCards = player.getActionCards();
         if (actionCards == null || actionCards.isEmpty()) {
-            sb.append("> None");
+            sb.append(Msg.of("cardsinfo.hand.none").build(language));
             return sb.toString();
         }
 
@@ -502,7 +505,7 @@ public class ActionCardHelper {
             index++;
 
             if (actionCard == null) {
-                sb.append("Something broke here");
+                sb.append(Msg.of("cardsinfo.hand.missing").build(language));
             } else {
                 sb.append(CardEmojis.getACEmoji(game))
                         .append(actionCard.isWild(game) ? CardEmojis.Event : "")
@@ -879,6 +882,10 @@ public class ActionCardHelper {
         }
     }
 
+    private static boolean isDeadlyPlotOutsideAgendaPhase(Game game, String acID) {
+        return "deadly_plot".equals(acID) && AgendaHelper.isAgendaResolvingOutsideAgendaPhase(game);
+    }
+
     public static String resolveActionCard(
             GenericInteractionCreateEvent event,
             Game game,
@@ -886,6 +893,17 @@ public class ActionCardHelper {
             String acID,
             int acIndex,
             MessageChannel channel) {
+        return resolveActionCard(event, game, player, acID, acIndex, channel, false);
+    }
+
+    public static String resolveActionCard(
+            GenericInteractionCreateEvent event,
+            Game game,
+            Player player,
+            String acID,
+            int acIndex,
+            MessageChannel channel,
+            boolean purgeFromDiscard) {
         if (player.hasAbility("hydromorphic")) {
             return "You cannot use Action Card effects while you have Hydromorphic.";
         }
@@ -917,6 +935,10 @@ public class ActionCardHelper {
                 && game.isHiddenAgendaMode()
                 && game.getStoredValue("executiveOrder").isEmpty()) {
             return "You cannot make transactions during the agenda phase in Hidden Agenda mode. Cancelling this action card automatically";
+        }
+
+        if (isDeadlyPlotOutsideAgendaPhase(game, acID)) {
+            return text(Msg.of("ac.errors.deadlyPlotOutsideAgendaPhase"), Lang.forCorrectChannel(player), game);
         }
 
         if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) != player && !game.isTwilightsFallMode()) {
@@ -956,11 +978,12 @@ public class ActionCardHelper {
 
         boolean fromGarbozia = false;
         if (!twinned) {
-            if (player.hasPlanet("garbozia")
-                    && game.getDiscardACStatus().getOrDefault(acID, null) == ACStatus.garbozia) {
+            if (purgeFromDiscard
+                    || player.hasPlanet("garbozia")
+                            && game.getDiscardACStatus().getOrDefault(acID, null) == ACStatus.garbozia) {
                 game.getDiscardACStatus().put(acID, ACStatus.purged);
                 game.getPlayedActionCards().add(acID);
-                if (!game.isFowMode()) {
+                if (!purgeFromDiscard && !game.isFowMode()) {
                     fromGarbozia = true;
                 }
             } else if (player.hasAbility("cybernetic_madness")) {
@@ -971,6 +994,9 @@ public class ActionCardHelper {
             }
         }
         recordTrackedActionCardPlay(game, player, actionCardTitle);
+        if (!twinned && actionCard.hasWindowStartingWithAction() && player.isActivePlayer()) {
+            ArtificialGodsLegendaryHandler.offerTerminus(game, player, acID, actionCardTitle);
+        }
         if (isPlayedAsComponentAction(game, player, actionCard)) {
             TurnActionLog.recordComponent(game, "actionCard");
         }
@@ -1109,7 +1135,7 @@ public class ActionCardHelper {
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                     mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);
             if (actionCardIsSabotageOrShatter && game.isWildWildGalaxyMode()) {
-                Button codex1 = Buttons.green("codexCardPick_1", "Card #1");
+                Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.game.firstCard.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentation()
@@ -1849,6 +1875,11 @@ public class ActionCardHelper {
 
             if ("ixthian_gift".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveIxthianGift", buttonLabel));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+            }
+
+            if ("amendment".equals(automationID)) {
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "amendmentPickObjective", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
@@ -3285,7 +3316,7 @@ public class ActionCardHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     static boolean playerHasWarMachine(Player player) {

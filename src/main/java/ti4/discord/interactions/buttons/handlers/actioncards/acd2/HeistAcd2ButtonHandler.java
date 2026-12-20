@@ -11,6 +11,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
@@ -29,7 +31,7 @@ class HeistAcd2ButtonHandler {
             String id = player.factionButtonChecker() + "heistStep2_" + p2.getFaction() + "_2";
             buttons.add(Buttons.gray(id, p2.getColor()).withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -77,7 +79,7 @@ class HeistAcd2ButtonHandler {
                             + " has no relic fragments, trade goods, or commodities left to take for _Heist_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
         String remainingText = remaining == 1 ? "1 item remaining" : remaining + " items remaining";
         MessageHelper.sendMessageToChannelWithButtons(
@@ -106,7 +108,8 @@ class HeistAcd2ButtonHandler {
         if (kind.startsWith("frag-")) {
             String fragId = kind.substring("frag-".length());
             if (!p2.getFragments().contains(fragId)) {
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Heist_.");
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Heist_"), game);
                 return;
             }
             p2.removeFragment(fragId);
@@ -114,7 +117,8 @@ class HeistAcd2ButtonHandler {
             tookMsg = "a " + fragmentEmoji(fragId) + fragmentLabel(fragId);
         } else if ("tg".equals(kind)) {
             if (p2.getTg() <= 0) {
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Heist_.");
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Heist_"), game);
                 return;
             }
             p2.setTg(p2.getTg() - 1);
@@ -122,7 +126,8 @@ class HeistAcd2ButtonHandler {
             tookMsg = "1 " + MiscEmojis.tg + " trade good";
         } else if ("comm".equals(kind)) {
             if (p2.getCommodities() <= 0) {
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Heist_.");
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Heist_"), game);
                 return;
             }
             p2.setCommodities(p2.getCommodities() - 1);

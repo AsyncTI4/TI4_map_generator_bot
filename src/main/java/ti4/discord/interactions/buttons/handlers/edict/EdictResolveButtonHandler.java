@@ -29,6 +29,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -82,10 +84,16 @@ public class EdictResolveButtonHandler {
         AgendaModel model = Mapper.getAgenda(edict);
 
         boolean isOrangeBonusResolution = buttonID.contains("orangetf");
-        String fogPhrase = !isOrangeBonusResolution && player.isTyrant() ? "The tyrant" : "Someone";
+        String fogPhrase = !isOrangeBonusResolution && player.isTyrant()
+                ? Msg.of("agenda.edict.tyrant").build(game)
+                : Msg.of("agenda.edict.someone").build(game);
         String resolverRep = FoWHelper.actorOrAnon(game, player, fogPhrase);
-        String message = resolverRep + " is resolving the _" + model.getName() + "_ edict.";
-        MessageHelper.sendMessageToChannelWithEmbed(game.getMainGameChannel(), message, model.getRepresentationEmbed());
+        String message = Msg.of("agenda.edict.resolving")
+                .with("player", resolverRep)
+                .with("edict", model.getName())
+                .build(game);
+        MessageHelper.sendMessageToChannelWithEmbed(
+                game.getMainGameChannel(), message, model.getRepresentationEmbed(Lang.of(game)));
 
         EdictResolver handler = EDICT_HANDLERS.get(edict.toLowerCase());
         if (handler != null) {
@@ -104,8 +112,9 @@ public class EdictResolveButtonHandler {
                     }
 
                     orangeResolving = true;
-                    String msg = aur.getRepresentation()
-                            + ", after resolving the edict, use this button to resolve an additional edict from your flagship.";
+                    String msg = Msg.of("agenda.edict.flagship")
+                            .with("player", aur.getRepresentation())
+                            .build(game);
 
                     List<String> edicts = EdictPhaseHandler.getEdictDeck(game);
                     removeFromRemaining.forEach(edicts::remove);
@@ -113,7 +122,7 @@ public class EdictResolveButtonHandler {
                     String orangeEdict = edicts.getFirst();
                     AgendaModel edictModel = Mapper.getAgenda(orangeEdict);
                     String id = aur.factionButtonChecker() + "resolveEdict_" + orangeEdict + "_orangetf";
-                    Button resolve = Buttons.green(id, "Resolve 1 Edict");
+                    Button resolve = Buttons.green(id, Msg.of("agenda.edict.extra.button"), Lang.of(game));
 
                     MessageHelper.sendMessageToChannelWithButton(aur.getCorrectChannel(), msg, resolve);
                     if ("Law".equals(edictModel.getType())) {
@@ -122,13 +131,15 @@ public class EdictResolveButtonHandler {
                 }
             }
             if (!orangeResolving) {
-                String msg2 = player.getRepresentation()
-                        + ", after resolving the edict, use this button to proceed to the strategy phase. This button will ready all cards, and ping the speaker.";
-                Button proceed = Buttons.green("proceed_to_strategy", "Proceed to Strategy Phase");
+                String msg2 = Msg.of("agenda.edict.proceed")
+                        .with("player", player.getRepresentation())
+                        .build(game);
+                Button proceed =
+                        Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(event.getChannel(), msg2, proceed);
             } else if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getMainGameChannel(), "# A second edict will be resolved after this one.");
+                        game.getMainGameChannel(), Msg.of("agenda.edict.second").build(game));
             }
         }
     }

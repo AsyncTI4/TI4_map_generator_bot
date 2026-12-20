@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -38,13 +39,18 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
         String tokenName =
                 event.getOption(Constants.TOKEN, "", OptionMapping::getAsString).toLowerCase();
         if (tokenName.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Token not specified.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.tokenMissing").build(game));
             return;
         }
         tokenName = StringUtils.substringBefore(tokenName, " ");
         tokenName = AliasHandler.resolveAttachment(tokenName);
         if (!Mapper.isValidToken(tokenName)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Token not found: " + tokenName);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.addTokenCommand.tokenNotFound")
+                            .with("tokenName", String.valueOf(tokenName))
+                            .build(game));
             return;
         }
         addToken(event, tile, tokenName, game);
@@ -66,13 +72,15 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
             }
             if ("token_theodisi_mine.png".equals(tokenFileName)) {
                 if (!XytherisAbilityHandler.addMine(game, tile)) {
-                    MessageHelper.sendMessageToChannel(channel, "No mine tokens remain.");
+                    MessageHelper.sendMessageToChannel(
+                            channel, Msg.of("common.game.mines").build(game));
                 }
                 return;
             }
             if ("token_theodisi_oblivionreflection.png".equals(tokenFileName)) {
                 if (!OblivionAbilityHandler.addReflection(game, tile)) {
-                    MessageHelper.sendMessageToChannel(channel, "No reflection tokens remain.");
+                    MessageHelper.sendMessageToChannel(
+                            channel, Msg.of("common.game.reflection").build(game));
                 }
                 return;
             }

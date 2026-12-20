@@ -16,6 +16,8 @@ import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.ListSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -34,20 +36,31 @@ public class FactionDraftableSettings extends SettingsMenu {
     private static final String MENU_ID = "dsFaction";
 
     public FactionDraftableSettings(Game game, JsonNode json, DraftSystemSettings parent) {
-        super(MENU_ID, "Faction Settings", "Control faction draft options.", parent);
+        super(
+                MENU_ID,
+                Msg.of("setup.menu.factions.title"),
+                Msg.of("setup.menu.factions.description"),
+                parent,
+                Lang.of(game));
 
         int players = parent.getPlayerUserIds().size();
-        numFactions = new IntegerSetting("#Factions", "Number of Factions", players + 1, 2, 30, 1);
+        numFactions = new IntegerSetting("#Factions", draftText("setup.setting.Factions"), players + 1, 2, 30, 1);
         // Initialize values & keys for ban/priority factions
         Set<String> empty = new HashSet<>();
         Set<Entry<String, FactionModel>> allFactions = new HashSet<>();
         banFactions = new ListSetting<>(
-                "BanFactions", "Banned factions", "Ban faction", "Unban faction", allFactions, empty, empty);
+                "BanFactions",
+                draftText("setup.setting.BanFactions"),
+                draftText("setup.draft.ban.button"),
+                draftText("setup.draft.unban.button"),
+                allFactions,
+                empty,
+                empty);
         priFactions = new ListSetting<>(
                 "PriFactions",
-                "Prioritized factions",
-                "Prioritize faction",
-                "Unprioritize faction",
+                draftText("setup.setting.PriFactions"),
+                draftText("setup.draft.prefer.button"),
+                draftText("setup.draft.unprefer.button"),
                 allFactions,
                 empty,
                 empty);
@@ -57,9 +70,9 @@ public class FactionDraftableSettings extends SettingsMenu {
         priFactions.setGetEmoji(FactionModel::getFactionEmoji);
 
         // Other Initialization
-        banFactions.setShow(FactionModel::getAlias);
-        priFactions.setShow(FactionModel::getAlias);
-        priFactions.setExtraInfo("These factions will be included in the draft first!");
+        banFactions.setShow(this::factionLabel);
+        priFactions.setShow(this::factionLabel);
+        priFactions.setExtraInfo(draftText("setup.draft.priority.help"));
 
         // Finish initializing transient settings here
         updateTransientSettings();
@@ -92,7 +105,9 @@ public class FactionDraftableSettings extends SettingsMenu {
             if (ms.getSourceSettings().getDiscoStars().isVal()
                     || ms.getSourceSettings().getBlueReverie().isVal())
                 ls.add(Buttons.red(
-                        idPrefix + "homebrewFactionsOnly", "Only Homebrew Factions", SourceEmojis.DiscordantStars));
+                        idPrefix + "homebrewFactionsOnly",
+                        draftText("setup.draft.homebrew.button"),
+                        SourceEmojis.DiscordantStars));
         }
         return ls;
     }
@@ -136,7 +151,7 @@ public class FactionDraftableSettings extends SettingsMenu {
             sources.remove(ComponentSource.codex3);
             sources.remove(ComponentSource.codex4);
 
-            if (sources.isEmpty()) return "No homebrew faction sources are enabled";
+            if (sources.isEmpty()) return draftText("setup.draft.noHomebrew.help");
 
             List<String> newKeys = new ArrayList<>();
             for (FactionModel model : priFactions.getAllValues().values()) {

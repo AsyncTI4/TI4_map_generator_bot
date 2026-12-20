@@ -30,6 +30,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -289,11 +291,13 @@ public class ListTechService {
         }
 
         if (dwsBt) {
-            buttons.add(Buttons.gray("acquireATechWithDwsBt_second", "Get Other Technology"));
+            buttons.add(Buttons.gray(
+                    "acquireATechWithDwsBt_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         } else if (game.isComponentAction()) {
-            buttons.add(Buttons.gray("acquireATech", "Get Other Technology"));
+            buttons.add(Buttons.gray("acquireATech", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         } else {
-            buttons.add(Buttons.gray("acquireATechWithSC_second", "Get Other Technology"));
+            buttons.add(
+                    Buttons.gray("acquireATechWithSC_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         }
         String message = player.getRepresentation() + ", please choose which technology you wish to get.";
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {
@@ -352,6 +356,9 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (tech.isUnitUpgrade() && player.hasRelic("beans_buried_supercomputer")) {
+            wilds++;
+        }
         if (ButtonHelperCommanders.getVeldyrCommanderTechs(player, game, false).contains(tech.getAlias())) {
             wilds++;
         }

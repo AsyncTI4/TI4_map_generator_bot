@@ -16,6 +16,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -50,7 +51,7 @@ class CovertOperationAcd2ButtonHandler {
         String pos = buttonID.replace("covertOpTile_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not find that system.");
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), Msg.of("ac.effect.noSystem"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -78,7 +79,8 @@ class CovertOperationAcd2ButtonHandler {
         String stripped = buttonID.replace("covertOpUnit_", "");
         String[] parts = stripped.split("_", 3);
         if (parts.length < 3) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Covert Operation_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Covert Operation_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -99,7 +101,8 @@ class CovertOperationAcd2ButtonHandler {
         Tile sourceTile = game.getTileByPosition(pos);
         Tile activeTile = game.getTileByPosition(activePos);
         if (sourceTile == null || activeTile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Covert Operation_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Covert Operation_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }

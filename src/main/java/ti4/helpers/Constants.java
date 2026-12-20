@@ -475,6 +475,9 @@ public final class Constants {
     private static final String ILLUSTRION = "illustrion";
     private static final String CHARON_TOKEN = "charontoken";
     private static final String LIBERTALIA = "libertalia";
+    private static final String APOLLO = "apollo";
+    private static final String MINERVA = "minerva";
+    private static final String TERMINUS = "terminus";
     public static final List<String> TOKEN_PLANETS = List.of(
             MIRAGE,
             OASIS,
@@ -492,6 +495,9 @@ public final class Constants {
             AVERNUS,
             OCEANUS,
             THUNDERSEDGE,
+            APOLLO,
+            MINERVA,
+            TERMINUS,
             BROKENPLANET1,
             BROKENPLANET2,
             BROKENPLANET3,
@@ -528,6 +534,7 @@ public final class Constants {
     public static final String EXPEDITION_WIN_RATES = "expedition_win_rates";
     public static final String TWILIGHTS_FALL_SPLICE_WIN_RATES = "tf_splice_win_rates";
     public static final String SLICE_TILE_WIN_RATES = "slice_tile_win_rates";
+    public static final String MILTY_SLICE_FEATURES = "milty_slice_features";
     public static final String PLANET_WIN_RATES = "planet_win_rates";
     public static final String SUPPORT_WIN_RATES = "support_win_rates";
     public static final String SCORING = "scoring";
@@ -1390,6 +1397,7 @@ public final class Constants {
     public static final String MINOR_FACTIONS_MODE = "minor_factions_mode";
     public static final String HIDDEN_AGENDA_MODE = "hidden_agenda_mode";
     public static final String AGE_OF_COMMERCE_MODE = "age_of_commerce_mode";
+    public static final String ARTIFICIAL_GODS_MODE = "artificial_gods_mode";
     public static final String TOTAL_WAR_MODE = "total_war_mode";
     public static final String DANGEROUS_WILDS_MODE = "dangerous_wilds_mode";
     public static final String CIVILIZED_SOCIETY_MODE = "civilized_society_mode";
@@ -1656,6 +1664,7 @@ public final class Constants {
     public static final String FACTION_TECH_ADD = "faction_tech_add";
     public static final String FACTION_TECH_REMOVE = "faction_tech_remove";
     public static final Object MOD_TEMP_ONE_ROUND = "ONE_ROUND";
+    public static final String MOD_TEMP_ONE_UNIT_ABILITY_ROLL = "ONE_UNIT_ABILITY_ROLL";
     public static final String MOD_TEMP_ONE_TACTICAL_ACTION = "ONE_TACTICAL_ACTION";
     public static final String MOD_TEMP_ONE_COMBAT = "ONE_COMBAT";
     public static final String PLAYER_TEMP_MODS = "PLAYER_TEMP_MODS";

@@ -20,6 +20,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -186,9 +188,11 @@ public class XyrixTomeHandler {
         player.setTomeCardInPlay(tomeId);
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + tome.getNameRepresentation()
-                        + " face up and is resolving it.",
-                tome.getRepresentationEmbed());
+                Msg.of("common.tome.place")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("card", tome.getNameRepresentation())
+                        .build(game),
+                tome.getRepresentationEmbed(Lang.of(game)));
         resolveTome(game, player, tome);
         ButtonHelper.deleteMessage(event);
     }
@@ -460,7 +464,7 @@ public class XyrixTomeHandler {
     }
 
     private static void offerEnmityModifyUnits(Game game, Player player) {
-        Button modify = Buttons.gray("getModifyTiles", "Modify Units");
+        Button modify = Buttons.gray("getModifyTiles", Msg.of("common.game.modify.button"), Lang.of(game));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()

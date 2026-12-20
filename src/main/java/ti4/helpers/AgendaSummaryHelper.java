@@ -14,7 +14,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -42,7 +41,11 @@ public class AgendaSummaryHelper {
 
     private static String getVotesWithoutHeader(
             Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
-        Map<String, String> outcomes = game.getCurrentAgendaVotes();
+        Map<String, String> outcomes = new LinkedHashMap<>(game.getCurrentAgendaVotes());
+        String supported = game.getStoredValue("publicSupportOutcome");
+        if (!supported.isEmpty() && outcomes.keySet().stream().noneMatch(supported::equalsIgnoreCase)) {
+            outcomes.put(supported, "");
+        }
         SupportedLanguage lang = Lang.of(game);
         if (outcomes.isEmpty()) {
             return text(Msg.of("agenda.summary.noVotes"), lang, game);
@@ -70,6 +73,19 @@ public class AgendaSummaryHelper {
                 }
             }
 
+            if (outcome.equalsIgnoreCase(supported) && !supported.isEmpty()) {
+                String supporter = game.getStoredValue("publicSupportPlayer");
+                String card = Mapper.getActionCard("public_support").localizedName(lang);
+                if (capitalize) {
+                    outcomeSummaryBuilder
+                            .append(voteLabel(game, overwriteFog, supporter, lang))
+                            .append("-")
+                            .append(card)
+                            .append(", ");
+                } else {
+                    outcomeSummaryBuilder.append(card);
+                }
+            }
             String outcomeSummary = outcomeSummaryBuilder.toString();
 
             if (capitalize) {
@@ -138,7 +154,7 @@ public class AgendaSummaryHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     private static String resolveAgendaName(String agendaDetails, SupportedLanguage lang, Game game) {
@@ -161,15 +177,7 @@ public class AgendaSummaryHelper {
             String vote,
             SupportedLanguage lang) {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
-        String factionLabel = FactionEmojis.getFactionIcon(faction).toString();
-        if (p2 != null) {
-            factionLabel = p2.getFactionEmoji();
-        }
-        if (game.isFowMode() && !overwriteFog) {
-            factionLabel = text(Msg.of(Arg.FOG_SOMEONE_CAPITAL), lang, game);
-        }
-
-        builder.append(factionLabel).append("-").append(vote);
+        builder.append(voteLabel(game, overwriteFog, faction, lang)).append("-").append(vote);
 
         if (!game.isFowMode() && p2 != null) {
             if (NumberUtils.isDigits(vote) && p2.hasTech("dskyrog")) {
@@ -187,6 +195,14 @@ public class AgendaSummaryHelper {
             }
         }
         builder.append(", ");
+    }
+
+    private static String voteLabel(Game game, boolean overwriteFog, String faction, SupportedLanguage lang) {
+        if (game.isFowMode() && !overwriteFog) {
+            return text(Msg.of(Arg.FOG_SOMEONE_CAPITAL), lang, game);
+        }
+        Player player = game.getPlayerFromColorOrFaction(faction);
+        return player == null ? FactionEmojis.getFactionIcon(faction).toString() : player.getFactionEmoji();
     }
 
     private static void appendPlainVote(

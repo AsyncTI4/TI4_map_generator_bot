@@ -55,6 +55,8 @@ public class EnlistmentLLButtonHandler {
         if (planet == null
                 || tile == null
                 || planet.isHomePlanet(game)
+                || (game.isFowMode()
+                        && !FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition()))
                 || !isAdjacentToPlayersUnits(game, player, tile)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event, "That planet is no longer eligible for _Enlistment_.");
@@ -71,19 +73,20 @@ public class EnlistmentLLButtonHandler {
 
     private static List<Button> getEligiblePlanetButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        // TODO: the card allows any non-home planet; should other players' and uncontrolled planets be offered?
-        for (String planetName : player.getPlanets()) {
-            Planet planet = game.getPlanetsInfo().get(planetName);
-            Tile tile = game.getTileFromPlanet(planetName);
-            if (planet == null
-                    || tile == null
-                    || planet.isHomePlanet(game)
+        for (Tile tile : game.getTileMap().values()) {
+            if ((game.isFowMode()
+                            && !FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition()))
                     || !isAdjacentToPlayersUnits(game, player, tile)) {
                 continue;
             }
-            buttons.add(Buttons.green(
-                    player.factionButtonChecker() + PLACE + planetName,
-                    "Place 2 Infantry on " + Helper.getPlanetRepresentation(planetName, game)));
+            for (Planet planet : tile.getPlanetUnitHolders()) {
+                if (!planet.isHomePlanet(game)) {
+                    String planetName = planet.getName();
+                    buttons.add(Buttons.green(
+                            player.factionButtonChecker() + PLACE + planetName,
+                            "Place 2 Infantry on " + Helper.getPlanetRepresentation(planetName, game)));
+                }
+            }
         }
         return buttons;
     }

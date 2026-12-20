@@ -12,6 +12,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.draw.ImageGrid;
 import ti4.image.draw.StarfieldPage;
 import ti4.image.io.Fonts;
@@ -90,7 +92,9 @@ class SampleColors extends Subcommand {
         int top = page.top();
         int right = drawHues(page.graphics(), hues, metrics, left, top);
         if (left == right) {
-            MessageHelper.sendMessageToEventChannel(event, "No colours found. Something has probably gone wrong.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("common.sampleColors.noColoursFoundSomethingHas").build(Lang.of(event, null)));
             return;
         }
 
@@ -99,7 +103,11 @@ class SampleColors extends Subcommand {
                 "colour_sample_" + top + "_" + left + "_" + (hues.size() == 1 ? hues.getFirst() : Constants.ALL);
         try (var fileUpload = ImageUploads.createFileUpload(coloursImage, fileNamePrefix)) {
             fileUpload.setDescription(
-                    "Colour samples for " + (hues.size() == 1 ? "all the " + hues.getFirst() : "ALL the") + " units.");
+                    hues.size() == 1
+                            ? Msg.of("common.colorSamples.hue")
+                                    .with("hue", hues.getFirst())
+                                    .build(Lang.of(event, null))
+                            : Msg.of("common.colorSamples.all").build(Lang.of(event, null)));
             MessageHelper.sendFileUploadToChannel(event.getChannel(), fileUpload);
         } catch (IOException e) {
             BotLogger.error(new LogOrigin(event), "Exception when closing FileUpload.", e);

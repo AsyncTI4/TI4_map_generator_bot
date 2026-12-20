@@ -52,6 +52,7 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AliasHandler;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ColorEmojis;
@@ -693,8 +694,7 @@ public class AnonymousCommsService {
     public static void offerManagedThreadCleanup(Game game) {
         MessageHelper.sendMessageToChannelWithButton(
                 GMService.getGMChannel(game),
-                "Anonymous comms is on. Any managed comm threads from before still show which Discord user plays"
-                        + " which color to the players in them.",
+                Msg.of("fow.anonymousComms.anonymousCommsAnyManagedComm").build(game),
                 Buttons.red(DELETE_MANAGED_BUTTON, "Delete Managed Comm Threads"));
     }
 
@@ -849,6 +849,9 @@ public class AnonymousCommsService {
         int hours = clampHours(parseHours(event.getValue(HOURS_INPUT).getAsString()), 1);
         game.setStoredValue(HIDE_HOURS_KEY, String.valueOf(hours));
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Anonymous comms conversation threads now hide after " + hours + " quiet hours.");
+                event.getChannel(),
+                Msg.of("fow.anonymousComms.anonymousCommsConversationThreadsNow")
+                        .with("hours", String.valueOf(hours))
+                        .build(game));
     }
 }

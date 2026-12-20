@@ -14,7 +14,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
@@ -73,9 +72,7 @@ public class ArdentiaUnitHandler {
 
     // Iron Claw Division
     public static void addIronClawDeployButton(List<Button> buttons, Game game, Player player, Tile tile) {
-        if (!canDeployIronClaw(game, player, tile)
-                || !game.getStoredValue("ironClawDeployUsed_" + player.getFaction())
-                        .isEmpty()) {
+        if (!canDeployIronClaw(game, player, tile)) {
             return;
         }
         buttons.add(Buttons.green(
@@ -84,12 +81,8 @@ public class ArdentiaUnitHandler {
                 FactionEmojis.ardentia));
     }
 
-    private static boolean canDeployIronClaw(Game game, Player player, Tile tile) {
+    public static boolean canDeployIronClaw(Game game, Player player, Tile tile) {
         if (!player.ownsUnit("ardentia_mech") || !tile.getPosition().equals(game.getActiveSystem())) {
-            return false;
-        }
-        if (tile.getSpaceUnitHolder().getUnitCount(UnitType.Infantry, player) == 0
-                && tile.getSpaceUnitHolder().getUnitCount(UnitType.Mech, player) == 0) {
             return false;
         }
         for (String controlledPlanet : player.getPlanets()) {
@@ -99,8 +92,8 @@ public class ArdentiaUnitHandler {
                             || Adjacency.of(game, player)
                                     .forEffects()
                                     .withSelf()
-                                    .from(controlledPlanetTile.getPosition())
-                                    .contains(tile.getPosition()))) {
+                                    .from(tile.getPosition())
+                                    .contains(controlledPlanetTile.getPosition()))) {
                 return true;
             }
         }
@@ -115,7 +108,6 @@ public class ArdentiaUnitHandler {
             return;
         }
 
-        game.setStoredValue("ironClawDeployUsed_" + player.getFaction(), "true");
         List<Button> buttons = new ArrayList<>();
         for (var planet : tile.getPlanetUnitHolders()) {
             buttons.add(Buttons.green(
@@ -126,7 +118,7 @@ public class ArdentiaUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation()
-                        + ", please choose a planet on which to place 1 mech and 1 infantry from your reinforcements for 3 influence.",
+                        + ", please choose a planet on which to commit 1 mech from your reinforcements for 3 influence.",
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
@@ -154,16 +146,10 @@ public class ArdentiaUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation()
-                        + " added 1 mech and 1 infantry to " + Helper.getPlanetRepresentation(planetName, game)
+                        + " committed 1 mech to " + Helper.getPlanetRepresentation(planetName, game)
                         + " using _Iron Claw Division's_ **DEPLOY** ability.\n\nPlease use the buttons below to pay 3 influence.",
                 paymentButtons);
-        AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mf " + planetName + ", 1 inf " + planetName);
+        AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mf " + planetName);
         ButtonHelper.deleteMessage(event);
-    }
-
-    public static void clearIronClawDeployUsed(Game game) {
-        for (Player player : game.getRealPlayers()) {
-            game.removeStoredValue("ironClawDeployUsed_" + player.getFaction());
-        }
     }
 }

@@ -41,7 +41,7 @@ class ProductionMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.render(msg, SupportedLanguage.EN, game);
+        return TacticalMessages.build(msg, SupportedLanguage.EN);
     }
 
     private Msg withPlayer(String key, PlayerForm form) {

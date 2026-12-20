@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
@@ -51,7 +52,7 @@ public class ButtonHelperExplore {
         buttons = Helper.getPlaceUnitButtons(
                 event, player, game, tile, "freelancers", "placeOneNDone_dontskipfreelancers");
         String message = player.getRepresentation() + " Use the buttons to produce 1 unit. "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -235,7 +236,9 @@ public class ButtonHelperExplore {
         }
         unavailableFragments.addAll(BeansRelicHandler.getOuroborosFragmentsInPlay(game));
 
-        return explorationDeck.getNewDeck().stream()
+        return Stream.concat(
+                        explorationDeck.getNewDeck().stream(),
+                        StonebornAbilityHandler.getDrawnStonebornFragments(game).stream())
                 .distinct()
                 .filter(fragmentId ->
                         !fragmentId.equals(excludedFragment) && !unavailableFragments.contains(fragmentId))

@@ -12,6 +12,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -27,95 +29,89 @@ class GalacticEventButtonHandler {
     public static void enableGalacticEvent(ButtonInteractionEvent event, String buttonID, Game game) {
         String mode = buttonID.split("_")[1];
         boolean enable = "enable".equalsIgnoreCase(buttonID.split("_")[2]);
-        String message = "Successfully " + buttonID.split("_")[2] + "d the ";
+        Msg message = null;
         if ("hiddenagenda".equalsIgnoreCase(mode)) {
             game.setHiddenAgendaMode(enable);
-            message += "Hidden Agenda Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.hiddenAgenda.result");
         }
         if ("minorFactions".equalsIgnoreCase(mode)) {
             game.setMinorFactionsMode(enable);
-            message += "Minor Factions Mode. ";
+            message = Msg.of("setup.events.minorFactions.result");
             if (enable) {
-                message +=
-                        "Note that the bot does not currently handle the draft for minor factions very well. This site has a decent setup for it, "
-                                + "and you can import the map using buttons above: https://tidraft.com/draft/prechoice. Note that you can add 3 infantry to the minor faction planets with the provided button.";
                 List<Button> mfButtons = new ArrayList<>();
-                mfButtons.add(Buttons.blue("addMinorFactionsInfantry", "Add Minor Factions Infantry"));
+                mfButtons.add(Buttons.blue(
+                        "addMinorFactionsInfantry", Msg.of("setup.events.infantry.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        "After setting up the map, use this button to auto populate the neutral infantry",
-                        mfButtons);
+                        event.getMessageChannel(), Msg.of("setup.events.infantry"), game, mfButtons);
             }
         }
         if ("ageOfExploration".equalsIgnoreCase(mode)) {
             game.setAgeOfExplorationMode(enable);
-            message += "Age of Exploration Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.ageOfExploration.result");
         }
         if ("ageOfCommerce".equalsIgnoreCase(mode)) {
             game.setAgeOfCommerceMode(enable);
-            message += "Age of Commerce Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.ageOfCommerce.result");
+        }
+        if ("artificialGods".equalsIgnoreCase(mode)) {
+            game.setArtificialGodsMode(enable);
+            message = Msg.of("setup.events.artificialGods.result");
         }
         if ("totalWar".equalsIgnoreCase(mode)) {
             game.setTotalWarMode(enable);
-            message += "Total War Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.totalWar.result");
         }
         if ("DangerousWilds".equalsIgnoreCase(mode)) {
             game.setDangerousWildsMode(enable);
-            message += "Dangerous Wilds Mode. Nothing more needs to be done.";
-            if (enable) {
-                message += " The game will automatically put down infantry upon the start of every strategy phase.";
-            }
+            message = Msg.of("setup.events.dangerousWilds.result");
         }
         if ("CivilizedSociety".equalsIgnoreCase(mode)) {
             game.setCivilizedSocietyMode(enable);
-            message += "Civilized Society Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.civilizedSociety.result");
         }
         if ("ZealousOrthodoxy".equalsIgnoreCase(mode)) {
             game.setZealousOrthodoxyMode(enable);
-            message += "Zealous Orthodoxy Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.zealousOrthodoxy.result");
         }
         if ("AdventOfTheWarsun".equalsIgnoreCase(mode)) {
             game.setAdventOfTheWarsunMode(enable);
-            message += "Advent of the Warsun Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.adventOfTheWarsun.result");
         }
         if ("MercenariesForHire".equalsIgnoreCase(mode)) {
             game.setMercenariesForHireMode(enable);
-            message += "Mercenaries For Hire Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.mercenariesForHire.result");
         }
         if ("CulturalExchangeProgram".equalsIgnoreCase(mode)) {
             game.setCulturalExchangeProgramMode(enable);
-            message += "Cultural Exchange Program Mode. Nothing more needs to be done.";
-            if (enable) {
-                message += " Leaders will be exchanged when secrets are dealt.";
-            }
+            message = Msg.of("setup.events.culturalExchangeProgram.result");
         }
         if ("Conventions".equalsIgnoreCase(mode)) {
             game.setConventionsOfWarAbandonedMode(enable);
-            message += "Conventions of War Abandoned Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.conventions.result");
         }
         if ("Cosmic".equalsIgnoreCase(mode)) {
             game.setCosmicPhenomenaeMode(enable);
-            message += "Cosmic Phenomenae Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.cosmic.result");
         }
         if ("WildGalaxy".equalsIgnoreCase(mode)) {
             game.setWildWildGalaxyMode(enable);
-            message += "Wild, Wild Galaxy Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.wildGalaxy.result");
         }
         if ("WeirdWormholes".equalsIgnoreCase(mode)) {
             game.setWeirdWormholesMode(enable);
-            message += "Weird Wormholes Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.weirdWormholes.result");
         }
         if ("CosmicConvergence".equalsIgnoreCase(mode)) {
             game.setCosmicConvergenceMode(enable);
-            message += "Cosmic Convergence Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.cosmicConvergence.result");
         }
         if ("CallOfTheVoid".equalsIgnoreCase(mode)) {
             game.setCallOfTheVoidMode(enable);
-            message += "Call of the Void. Nothing more needs to be done.";
+            message = Msg.of("setup.events.callOfTheVoid.result");
         }
         if ("Monument".equalsIgnoreCase(mode)) {
             game.setMonumentToTheAgesMode(enable);
-            message += "Monuments to the Ages Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.monument.result");
             if (enable) {
                 Player neutral = game.getPlayerFromColorOrFaction("neutral");
                 if (neutral == null) {
@@ -126,14 +122,11 @@ class GalacticEventButtonHandler {
         }
         if ("RapidMobilization".equalsIgnoreCase(mode)) {
             game.setRapidMobilizationMode(enable);
-            message += "Rapid Mobilization Mode. Nothing more needs to be done.";
-            if (enable) {
-                message += " make sure to set up players after the map is set up.";
-            }
+            message = Msg.of("setup.events.rapidMobilization.result");
         }
         if ("AgeOfFighters".equalsIgnoreCase(mode)) {
             game.setAgeOfFightersMode(enable);
-            message += "Age Of Fighters Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.ageOfFighters.result");
             if (enable) {
                 for (Player player : game.getRealPlayers()) {
                     String tech = "ff2";
@@ -153,9 +146,10 @@ class GalacticEventButtonHandler {
                     player.addTech(tech);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentation() + " gained the "
-                                    + Mapper.getTech(tech).getNameRepresentation()
-                                    + " technology due to the _Age of Fighters_ galactic event.");
+                            Msg.of("setup.events.fightersTech")
+                                    .with("player", player.getRepresentation())
+                                    .with("tech", Mapper.getTech(tech).getNameRepresentation()),
+                            game);
                 }
             }
         }
@@ -167,17 +161,18 @@ class GalacticEventButtonHandler {
                     game.scorePublicObjective(playerWL.getUserID(), poIndex);
                 }
             }
-            message += "Stellar Atomics Mode. Nothing more needs to be done.";
+            message = Msg.of("setup.events.stellarAtomics.result");
         }
         if ("PlayersChoice".equalsIgnoreCase(mode)) {
-            message += "Players' Choice Mode.";
+            message = Msg.of("setup.events.playersChoice.result");
             if (enable) {
                 game.setPlayersChoiceMode(true);
             } else {
                 PlayersChoiceEventService.disable(game);
             }
         }
-        MessageHelper.sendMessageToChannel(event.getChannel(), message);
+        if (message == null) return;
+        MessageHelper.sendMessageToChannel(event.getChannel(), message.with("state", enable ? "on" : "off"), game);
         if ("PlayersChoice".equalsIgnoreCase(mode) && enable) PlayersChoiceEventService.offerPicks(game);
         List<Button> buttons = TEOptionService.getGalacticEventButtons(game);
         event.getMessage()

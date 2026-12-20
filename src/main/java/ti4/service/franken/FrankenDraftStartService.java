@@ -15,6 +15,7 @@ import ti4.draft.PoweredOverdraftFrankenDraft;
 import ti4.draft.TwilightsFallFrankenDraft;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 
 @UtilityClass
 public class FrankenDraftStartService {
@@ -66,7 +67,7 @@ public class FrankenDraftStartService {
         if (!force
                 && game.getPlayers().values().stream().anyMatch(Player::isRealPlayer)
                 && !game.isTwilightsFallMode()) {
-            return "There are players that are currently set up already. Please rerun with force enabled to overwrite them.";
+            return Msg.of("setup.bag.overwrite").build(game);
         }
         return null;
     }

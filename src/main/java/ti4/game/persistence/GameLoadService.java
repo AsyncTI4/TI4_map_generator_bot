@@ -688,6 +688,7 @@ class GameLoadService {
                 case Constants.MINOR_FACTIONS_MODE -> game.setMinorFactionsMode(parseBooleanOrDefault(info, false));
                 case Constants.HIDDEN_AGENDA_MODE -> game.setHiddenAgendaMode(parseBooleanOrDefault(info, false));
                 case Constants.AGE_OF_COMMERCE_MODE -> game.setAgeOfCommerceMode(parseBooleanOrDefault(info, false));
+                case Constants.ARTIFICIAL_GODS_MODE -> game.setArtificialGodsMode(parseBooleanOrDefault(info, false));
                 case Constants.TOTAL_WAR_MODE -> game.setTotalWarMode(parseBooleanOrDefault(info, false));
                 case Constants.STELLAR_ATOMICS_MODE -> game.setStellarAtomicsMode(parseBooleanOrDefault(info, false));
                 case Constants.PLAYERS_CHOICE_MODE -> game.setPlayersChoiceMode(parseBooleanOrDefault(info, false));

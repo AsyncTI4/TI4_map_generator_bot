@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.map.TokenPlanetService;
@@ -85,7 +86,7 @@ public class StellarGenesisService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "If Avernus had PDS on it, you may fire the PDS with this button if this is the appropriate time to do so.",
+                        Msg.of("common.stellarGenesis.ifAvernusHadPdsMay").build(game),
                         spaceCannonButtons);
             }
         }

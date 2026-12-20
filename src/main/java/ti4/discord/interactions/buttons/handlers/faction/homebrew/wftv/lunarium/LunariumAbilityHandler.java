@@ -14,6 +14,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -46,8 +48,16 @@ public class LunariumAbilityHandler {
 
     public static void offerFactionSheetCCButtons(Game game, Player player) {
         List<Button> buttons = List.of(
-                Buttons.green("lunariumMoveCCToSheet", "Move Token to Faction Sheet", FactionEmojis.lunarium),
-                Buttons.red("lunariumMoveCCFromSheet", "Move Token from Faction Sheet", FactionEmojis.lunarium),
+                Buttons.green(
+                        "lunariumMoveCCToSheet",
+                        Msg.of("common.game.toSheet.button"),
+                        Lang.of(game),
+                        FactionEmojis.lunarium),
+                Buttons.red(
+                        "lunariumMoveCCFromSheet",
+                        Msg.of("common.game.fromSheet.button"),
+                        Lang.of(game),
+                        FactionEmojis.lunarium),
                 Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), buildButtonMessage(player, getFactionSheetCCs(game, player)), buttons);

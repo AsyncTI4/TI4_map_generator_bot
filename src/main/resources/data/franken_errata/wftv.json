@@ -139,7 +139,7 @@
     {
         "itemCategory": "ABILITY",
         "itemId": "strategic_fluidity",
-        "additionalComponents": ["ABILITY:detachment"],
+        "additionalComponents": ["ABILITY:detachment", "ABILITY:patience"],
         "optionalSwaps": ["COMMANDER:onyxxacommander"],
         "source": "wftv"
     },

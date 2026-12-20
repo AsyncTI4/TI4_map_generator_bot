@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -34,11 +36,20 @@ public final class IgnisAuroraHelperTechs {
             }
             case "fabrilerealignment" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red("fibrileRealign_AC", "Discard/draw Action Card", CardEmojis.ActionCard));
-                buttons.add(
-                        Buttons.red("fibrileRealign_SO", "Discard/draw Secret Objective", CardEmojis.SecretObjective));
+                buttons.add(Buttons.red(
+                        "fibrileRealign_AC",
+                        Msg.of("common.ignisAuroraHelperTechs.discardDrawActionCard.button"),
+                        Lang.of(game),
+                        CardEmojis.ActionCard));
+                buttons.add(Buttons.red(
+                        "fibrileRealign_SO",
+                        Msg.of("common.ignisAuroraHelperTechs.discardDrawSecretObjective.button"),
+                        Lang.of(game),
+                        CardEmojis.SecretObjective));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(), "Use buttons to resolve:", buttons);
+                        player.getCorrectChannel(),
+                        Msg.of("common.game.resolveButtons").build(game),
+                        buttons);
             }
             case "stellarcorridors" -> postStellarCorridors(event, game, player);
             default ->
@@ -81,6 +92,9 @@ public final class IgnisAuroraHelperTechs {
         String action = "removeCCFromBoard_stellarcorridors";
         List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(player, game, action, pred, false);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Use buttons to remove one of your command tokens.", buttons);
+                player.getCorrectChannel(),
+                Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand")
+                        .build(game),
+                buttons);
     }
 }

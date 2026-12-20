@@ -110,6 +110,7 @@ class LangTest extends BaseTi4Test {
     void channelGameTakesPrecedenceOverDiscordLocaleWithoutLoadingTheFullGame() {
         GenericInteractionCreateEvent event = mock(GenericInteractionCreateEvent.class);
         MessageChannelUnion channel = mock(MessageChannelUnion.class);
+        when(channel.getName()).thenReturn(GAME_NAME + "-actions");
         when(event.getChannel()).thenReturn(channel);
         when(event.getUserLocale()).thenReturn(DiscordLocale.ENGLISH_US);
         ManagedGame managed = mock(ManagedGame.class);
@@ -120,6 +121,7 @@ class LangTest extends BaseTi4Test {
             names.when(() -> GameNameService.getGameNameFromChannel(channel)).thenReturn(GAME_NAME);
             games.when(() -> GameManager.getManagedGame(GAME_NAME)).thenReturn(managed);
             assertThat(Lang.of(event, null)).isEqualTo(SupportedLanguage.RU);
+            assertThat(Lang.forChannel(channel)).isEqualTo(SupportedLanguage.RU);
             org.mockito.Mockito.verify(managed, org.mockito.Mockito.never()).getGame();
         }
     }

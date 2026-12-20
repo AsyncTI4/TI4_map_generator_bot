@@ -17,6 +17,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.UnitEmojis;
@@ -55,7 +56,7 @@ class YinHeroButtonHandler {
                             .withPageNavPrefix(planetPrefix + "_"),
                     new ArrayList<>());
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose which planet to invade.", fogButtons);
+                    event.getChannel(), Msg.of("common.game.invade").build(game), fogButtons);
             return;
         }
         List<Button> buttons = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "yinHeroTarget", null);
@@ -70,7 +71,9 @@ class YinHeroButtonHandler {
         buttons.add(
                 Buttons.green((blueReverie ? "yinBrHeroTarget" : "yinHeroTarget") + "_unowned", "Take Unowned Planet"));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Please choose the player that owns the planet you wish to land on.", buttons);
+                event.getChannel(),
+                Msg.of("common.yinHero.choosePlayerOwnsPlanetWish").build(game),
+                buttons);
     }
 
     // Non-fog only - see yinHeroStart, which skips this step entirely in fog.
@@ -104,7 +107,7 @@ class YinHeroButtonHandler {
                 buttons.add(Buttons.green(planetPrefix + planet, Helper.getPlanetRepresentation(planet, game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose which planet to invade.", buttons);
+                    event.getChannel(), Msg.of("common.game.invade").build(game), buttons);
             ButtonHelper.deleteMessage(event);
         } else {
             for (Tile tile : game.getTileMap().values()) {
@@ -129,7 +132,7 @@ class YinHeroButtonHandler {
                 }
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose which planet to invade.", buttons);
+                    event.getChannel(), Msg.of("common.game.invade").build(game), buttons);
         }
     }
 
@@ -192,7 +195,9 @@ class YinHeroButtonHandler {
                     UnitEmojis.infantry));
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please choose how many infantry you wish to land on the planet.", buttons);
+                player.getCorrectChannel(),
+                Msg.of("common.yinHero.chooseHowManyInfantryWish").build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 

@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 import ti4.service.draft.draftables.AndcatReferenceCardsDraftable;
@@ -31,7 +32,10 @@ class AndcatDraftableRemovePackage extends GameStateSubcommand {
         Integer packageNum = event.getOption(Constants.PACKAGE_KEY_OPTION, null, OptionMapping::getAsInt);
         if (!draftable.getReferenceCardPackages().containsKey(packageNum)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "No package with key " + packageNum + " exists in the draft.");
+                    event.getChannel(),
+                    Msg.of("setup.andcatDraftableRemovePackage.noPackageKeyExistsDraft")
+                            .with("packageNum", String.valueOf(packageNum))
+                            .build(getGame()));
             return;
         }
 
@@ -48,7 +52,10 @@ class AndcatDraftableRemovePackage extends GameStateSubcommand {
             }
 
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Removed package " + packageNum + " from the draft.");
+                    event.getChannel(),
+                    Msg.of("setup.andcatDraftableRemovePackage.removedPackageFromDraft")
+                            .with("packageNum", String.valueOf(packageNum))
+                            .build(getGame()));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

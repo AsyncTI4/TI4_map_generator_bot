@@ -15,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
@@ -50,6 +51,7 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
     private String imageURL;
     private String imageBackURL;
     private String tfImageURL;
+    private String portraitPath;
     private ComponentSource source;
     private List<String> searchTags = new ArrayList<>();
     private String homebrewReplacesID;
@@ -287,7 +289,10 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
             description.append(' ').append(StringUtils.capitalize(type));
         }
         if (showUnlockConditions && !"agent".equals(type))
-            description.append("\n*Unlock: ").append(unlockCondition).append("*");
+            description
+                    .append(Msg.of("cardsinfo.leader.unlock").build(language) + " ")
+                    .append(unlockCondition)
+                    .append("*");
         eb.setDescription(description.toString());
 
         // FIELDS
@@ -308,7 +313,11 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
-        if (includeID) footer.append("ID: ").append(id).append("    Source: ").append(source);
+        if (includeID)
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(id))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);

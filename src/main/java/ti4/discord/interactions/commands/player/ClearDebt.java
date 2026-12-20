@@ -9,7 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class ClearDebt extends GameStateSubcommand {
@@ -34,7 +34,8 @@ class ClearDebt extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         int debtCountToClear = event.getOption(Constants.DEBT_COUNT).getAsInt();
         if (debtCountToClear <= 0) {
-            MessageHelper.sendMessageToEventChannel(event, "Debt count must be a positive integer");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.clearDebt.debtCountMustBePositive").build(getGame()));
             return;
         }
 
@@ -48,16 +49,20 @@ class ClearDebt extends GameStateSubcommand {
         String pool = event.getOption(Constants.DEBT_POOL, Constants.DEBT_DEFAULT_POOL, OptionMapping::getAsString);
 
         if (debtCountToClear > clearingPlayer.getDebtTokenCount(clearedPlayer.getColor(), pool)) {
-            MessageHelper.sendMessageToEventChannel(event, "You cannot clear more debt tokens than you have.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.clearDebt.cannotClearMoreDebtTokens").build(game));
             return;
         }
 
         clearingPlayer.clearDebt(clearedPlayer, debtCountToClear, pool);
         MessageHelper.sendMessageToChannel(
                 clearingPlayer.getCorrectChannel(),
-                clearingPlayer.getRepresentation() + " cleared "
-                        + StringHelper.pluralize(debtCountToClear, "debt token") + " owned by "
-                        + clearedPlayer.getRepresentation() + ", from their \"" + pool + "\" pool.");
+                Msg.of("common.action.clearDebt.clear")
+                        .with("player", clearingPlayer.getRepresentation())
+                        .with("count", debtCountToClear)
+                        .with("recipient", clearedPlayer.getRepresentation())
+                        .with("pool", pool)
+                        .build(game));
     }
 
     @Override

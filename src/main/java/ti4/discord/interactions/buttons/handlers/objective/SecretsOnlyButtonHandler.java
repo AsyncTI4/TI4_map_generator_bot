@@ -10,7 +10,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.objectives.SecretsOnlyService;
@@ -34,14 +33,11 @@ class SecretsOnlyButtonHandler {
             SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("status.secretsOnly.kept"), lang, game)
+                    Msg.of("status.secretsOnly.kept").build(lang)
                             + " "
-                            + Texts.getBean()
-                                    .render(
-                                            Msg.of("status.secretsOnly.chooseMore")
-                                                    .with("count", Arg.count(picksLeft)),
-                                            lang,
-                                            game));
+                            + Msg.of("status.secretsOnly.chooseMore")
+                                    .with("count", Arg.count(picksLeft))
+                                    .build(lang));
         } else {
             ButtonHelper.deleteMessage(event);
         }

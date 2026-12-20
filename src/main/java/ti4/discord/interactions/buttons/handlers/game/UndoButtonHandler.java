@@ -20,6 +20,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Storage;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -43,9 +44,9 @@ class UndoButtonHandler {
             if (p != null && player != p && !"null".equals(colorOrFaction)) {
                 // if the last button was pressed by a non-faction player, allow anyone to undo
                 // it
-                String msg =
-                        "You were not the player who pressed the latest button. Use `/game undo` if you truly wish to undo "
-                                + game.getLatestCommand() + ".";
+                String msg = Msg.of("common.undo.other")
+                        .with("command", game.getLatestCommand())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(event.getChannel(), msg);
                 return;
             }
@@ -91,7 +92,7 @@ class UndoButtonHandler {
         }
 
         if (GameManager.undo(game) == null) {
-            sendUndoFailed(event);
+            sendUndoFailed(event, game);
             return;
         }
         sendUndoDetails(event, game);
@@ -115,7 +116,7 @@ class UndoButtonHandler {
             return;
         }
         if (GameManager.undo(game, targetUndoIndex) == null) {
-            sendUndoFailed(event);
+            sendUndoFailed(event, game);
             return;
         }
         sendUndoDetails(event, game);
@@ -129,7 +130,7 @@ class UndoButtonHandler {
             return;
         }
         if (GameManager.undo(game, parseUndoIndex(buttonID, "undoCardsConfirmSave_")) == null) {
-            sendUndoFailed(event);
+            sendUndoFailed(event, game);
             return;
         }
         sendUndoDetails(event, game);
@@ -164,16 +165,15 @@ class UndoButtonHandler {
         return buttonID.substring(prefix.length()).split("_");
     }
 
-    private static void sendUndoFailed(ButtonInteractionEvent event) {
+    private static void sendUndoFailed(ButtonInteractionEvent event, Game game) {
         event.getHook()
-                .sendMessage("Failed to undo.")
+                .sendMessage(Msg.of("common.undo.failed").build(game))
                 .setEphemeral(true)
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     private static void sendUndoDetails(ButtonInteractionEvent event, Game game) {
-        StringBuilder msg =
-                new StringBuilder("You undid something, the details of which can be found in the `#undo-log` thread");
+        StringBuilder msg = new StringBuilder(Msg.of("common.undo.success").build(game));
         List<ThreadChannel> threadChannels = game.getMainGameChannel().getThreadChannels();
         for (ThreadChannel threadChannel : threadChannels) {
             if (threadChannel.getName().equals(game.getName() + "-undo-log")) {
