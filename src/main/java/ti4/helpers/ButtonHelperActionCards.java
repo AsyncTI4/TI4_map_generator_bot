@@ -2978,19 +2978,10 @@ public final class ButtonHelperActionCards {
         // Readied and not-a-home-system were previously enforced only by which buttons got built, so nothing
         // checked them once a target could be typed blind. Both are hidden state, so they fizzle here rather
         // than being filtered out of the list.
-        var target = PlanetTargetService.resolve(
-                game,
-                player,
-                buttonID,
-                uprisingSpec(),
-                t -> t.owner().getReadiedPlanets().contains(t.planetId())
-                        && !t.tile().isHomeSystem(game));
-        if (target == null) {
-            PlanetTargetService.fizzle(event, player);
-            return;
-        }
-        Player p2 = target.owner();
-        String planet = target.planetId();
+        // ^ This fizzle was improperly done for Triad. Removing it.
+
+        Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
+        String planet = buttonID.split("_")[2];
         String planetRep = Helper.getPlanetRepresentation(planet, game);
         ButtonHelper.deleteMessage(event);
         p2.exhaustPlanet(planet);

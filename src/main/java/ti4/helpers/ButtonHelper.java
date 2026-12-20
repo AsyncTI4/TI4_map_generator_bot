@@ -1,14 +1,7 @@
 package ti4.helpers;
 
 import static org.apache.commons.lang3.StringUtils.*;
-import static ti4.helpers.ButtonHelperTexts.build;
-import static ti4.helpers.ButtonHelperTexts.emojiArg;
-import static ti4.helpers.ButtonHelperTexts.nameArg;
-import static ti4.helpers.ButtonHelperTexts.planetArg;
-import static ti4.helpers.ButtonHelperTexts.sendToCardsInfo;
-import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
-import static ti4.helpers.ButtonHelperTexts.systemArg;
-import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
+import static ti4.helpers.ButtonHelperTexts.*;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -3339,9 +3332,10 @@ public class ButtonHelper {
                             || ("space".equalsIgnoreCase(type) && removedUnit.getIsGroundForce())) {
                         continue;
                     }
+                    int unitCount = uh.getUnitCount(unit) + uh.getGalvanizedUnitCount(unit);
                     float combatValue = removedUnit.getCombatDieCount()
                             * ((11.0f - removedUnit.getCombatHitsOn()) / 10 + unrelententing)
-                            * uh.getUnitCount(unit);
+                            * unitCount;
 
                     if ("ground".equalsIgnoreCase(type) && player.hasTech("x89c4")) {
                         combatValue *= 2.0f;
