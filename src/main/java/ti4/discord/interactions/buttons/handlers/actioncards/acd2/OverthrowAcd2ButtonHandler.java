@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -26,15 +27,18 @@ class OverthrowAcd2ButtonHandler {
     public static void resolveOverthrow(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
         List<Button> buttons = List.of(
-                Buttons.green(player.factionButtonChecker() + "overthrowChoosePrimary", "Perform Primary"),
-                Buttons.blue(player.factionButtonChecker() + "overthrowChooseSecondary", "Perform Secondary"),
+                Buttons.green(
+                        player.factionButtonChecker() + "overthrowChoosePrimary",
+                        Msg.of("ac.overthrow.primary.button").build(game)),
+                Buttons.blue(
+                        player.factionButtonChecker() + "overthrowChooseSecondary",
+                        Msg.of("ac.overthrow.secondary.button").build(game)),
                 Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", resolve an ability of 1 of the strategy cards of the player you took the planet from."
-                        + " Perform the **primary** ability if that planet is in their home system, and the"
-                        + " **secondary** ability otherwise. No command token is spent.",
+                Msg.of("ac.overthrow.choose")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -43,8 +47,9 @@ class OverthrowAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the strategy card whose **primary** ability you are resolving for _Overthrow_.",
+                Msg.of("ac.overthrow.primary")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 getPrimaryAbilityButtons(game, player));
     }
 
@@ -53,8 +58,9 @@ class OverthrowAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the **secondary** ability you are resolving for _Overthrow_.",
+                Msg.of("ac.overthrow.secondary")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 getSecondaryAbilityButtons(game));
     }
 

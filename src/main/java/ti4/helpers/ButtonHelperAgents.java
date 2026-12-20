@@ -571,7 +571,9 @@ public final class ButtonHelperAgents {
 
     @ButtonHandler("moveGloryStart_")
     private static void offerMoveGloryOptions(Game game, Player player, GenericInteractionCreateEvent event) {
-        String msg = player.getRepresentationUnfogged() + " please choose the system to move a **Glory** token from.";
+        String msg = Msg.of("common.glory.choose")
+                .with("player", player.getRepresentationUnfogged())
+                .build(game);
         Tile tileAS = game.getTileByPosition(game.getActiveSystem());
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(), msg, moveGloryButtons(game, player, tileAS));
@@ -603,8 +605,11 @@ public final class ButtonHelperAgents {
             space.removeToken(tokenToMove);
         }
         spaceAS.addToken(tokenToMove);
-        String msg = player.getFactionEmoji() + " moved a **Glory** token from " + tile.getRepresentation(Lang.of(game))
-                + " to " + tileAS.getRepresentation(Lang.of(game));
+        String msg = Msg.of("common.glory.moved")
+                .with("player", player.getFactionEmoji())
+                .with("origin", tile.getRepresentation(Lang.of(game)))
+                .with("system", tileAS.getRepresentation(Lang.of(game)))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }
@@ -617,12 +622,16 @@ public final class ButtonHelperAgents {
         if (gloryTokens.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " cannot place more **Glory** tokens, you've hit the limit.");
+                    Msg.of("common.glory.limit")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             return;
         }
         space.addToken(gloryTokens.getFirst());
-
-        String msg = player.getFactionEmoji() + " added a **Glory** token to " + tile.getRepresentation(Lang.of(game));
+        String msg = Msg.of("common.glory.added")
+                .with("player", player.getFactionEmoji())
+                .with("system", tile.getRepresentation(Lang.of(game)))
+                .build(game);
         ButtonHelperAbilities.oceanBoundCheck(game);
         CommanderUnlockCheckService.checkPlayer(player, "kjalengard");
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);

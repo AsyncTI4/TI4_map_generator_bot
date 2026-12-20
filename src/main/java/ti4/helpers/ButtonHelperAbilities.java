@@ -480,10 +480,11 @@ public final class ButtonHelperAbilities {
                 game,
                 player,
                 target.player(),
-                player.getRepresentation() + " replaced the only ship owned by "
-                        + target.player().getRepresentation()
-                        + " in "
-                        + tile.getRepresentation(Lang.of(game)) + " with a neutral ship of that type.");
+                Msg.of("common.mutineers.replaced")
+                        .with("player", player.getRepresentation())
+                        .with("target", target.player().getRepresentation())
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1552,8 +1553,10 @@ public final class ButtonHelperAbilities {
         }
         MessageHelper.sendMessageToChannel(
                 belk.getCorrectChannel(),
-                belk.getFactionEmoji() + " damaged all units in the system " + tile.getRepresentation(Lang.of(game))
-                        + " by exhausting the _Mors_ Superweapon ability.");
+                Msg.of("common.superweapon.mors")
+                        .with("player", belk.getFactionEmoji())
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1623,8 +1626,10 @@ public final class ButtonHelperAbilities {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " fired ANTI-FIGHTER BARRAGE 4 against each fighter in the system "
-                        + tile.getRepresentation(Lang.of(game)) + " by exhausting the _Grom_ superweapon ability.");
+                Msg.of("common.superweapon.grom")
+                        .with("player", player.getFactionEmoji())
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1810,8 +1815,10 @@ public final class ButtonHelperAbilities {
                 if (!ButtonHelperFactionSpecific.somebodyHasThisRelic(game, orderName)) {
                     buttons.add(Buttons.gray(
                             "buyAxisOrder_" + orderName + "_" + orderCost,
-                            "Buy an " + Mapper.getRelic(orderName).localizedName(Lang.of(game)) + " for " + orderCost
-                                    + " commodit" + (orderCost == 1 ? "y" : "ies")));
+                            Msg.of("common.axis.buy.button")
+                                    .with("order", Mapper.getRelic(orderName).localizedName(Lang.of(game)))
+                                    .with("cost", orderCost)
+                                    .build(game)));
                 }
             }
         }
@@ -1844,8 +1851,10 @@ public final class ButtonHelperAbilities {
                 }
                 buttons.add(Buttons.gray(
                         "returnAxisOrder_" + orderName + "_" + p3.getFaction(),
-                        "Return " + Mapper.getRelic(orderName).localizedName(Lang.of(game)) + " held by "
-                                + p3.getColor()));
+                        Msg.of("common.axis.return.button")
+                                .with("order", Mapper.getRelic(orderName).localizedName(Lang.of(game)))
+                                .with("color", p3.getColor())
+                                .build(game)));
             }
         }
         buttons.add(Buttons.deleteButtons(Lang.of(game)));

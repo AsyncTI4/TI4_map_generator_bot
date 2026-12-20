@@ -3592,7 +3592,9 @@ public final class Helper {
                     Button button = Buttons.gray(
                             finsFactionCheckerPrefix + "diplo_" + tile.getPosition() + "_" + "mahact"
                                     + mahact.getColor(),
-                            tile.getRepresentation(Lang.of(game)) + " System");
+                            Msg.of("common.diplomacy.system.button")
+                                    .with("system", tile.getRepresentation(Lang.of(game)))
+                                    .build(game));
                     planetButtons.add(button);
                 }
             }

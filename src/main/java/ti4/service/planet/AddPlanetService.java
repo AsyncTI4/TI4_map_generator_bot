@@ -348,11 +348,15 @@ public class AddPlanetService {
                         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                (game.isFowMode() ? player.getRepresentationUnfogged() : player.getRepresentation())
-                                        + " you can place a " + player_.fogSafeEmoji()
-                                        + " infantry into coexistence on "
-                                        + Mapper.getPlanet(planet).localizedName(Lang.of(game))
-                                        + " due to the Taranis Crest relic.",
+                                Msg.of("common.taranis.coexist")
+                                        .with(
+                                                "player",
+                                                game.isFowMode()
+                                                        ? player.getRepresentationUnfogged()
+                                                        : player.getRepresentation())
+                                        .with("owner", player_.fogSafeEmoji())
+                                        .with("planet", Mapper.getPlanet(planet).localizedName(Lang.of(game)))
+                                        .build(game),
                                 buttons);
                     }
                     if (Mapper.getPlanet(planet) != null) {
@@ -444,16 +448,17 @@ public class AddPlanetService {
             if (!player.hasAbility("propagation")) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged()
-                                + ", you may use the button to research your technology (after all combats are done). You may ignore up to "
-                                + unitHolder.getResources() + " prerequisites.",
+                        Msg.of("explore.wilds.research")
+                                .with("player", player.getRepresentationUnfogged())
+                                .with("count", unitHolder.getResources())
+                                .build(game),
                         List.of(Buttons.getATech(Lang.of(game))));
             } else {
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-                String message2 = player.getRepresentation()
-                        + ", you would research a technology, but because of **Propagation**, you instead gain 3 command tokens."
-                        + " Your current command tokens are " + player.getCCRepresentation()
-                        + ". Use buttons to gain command tokens.";
+                String message2 = Msg.of("explore.wilds.propagation")
+                        .with("player", player.getRepresentation())
+                        .with("tokens", player.getCCRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
                 game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             }
@@ -635,11 +640,12 @@ public class AddPlanetService {
                 boolean containsDMZ = tokenList.stream().anyMatch(token -> token.contains(Constants.DMZ_LARGE));
                 if (!containsDMZ) {
                     AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + planet);
-                    message = player.getFactionEmoji() + ColorEmojis.getColorEmojiWithName(player.getColor())
-                            + UnitEmojis.infantry
-                            + " automatically added to "
-                            + Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game))
-                            + " due to Absol's Daxcive, however this placement is __optional__.";
+                    message = Msg.of("common.absol.daxcive")
+                            .with("player", player.getFactionEmoji())
+                            .with("color", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                            .with("infantry", UnitEmojis.infantry)
+                            .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game)))
+                            .build(game);
                 } else {
                     message = "Planet has the _Demilitarized Zone_ attached, so no infantry could be placed.";
                 }

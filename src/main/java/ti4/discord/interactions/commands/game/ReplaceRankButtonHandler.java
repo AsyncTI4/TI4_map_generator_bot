@@ -43,7 +43,11 @@ public class ReplaceRankButtonHandler {
                 channel,
                 message,
                 List.of(
-                        Buttons.red(buttonId, "Yes - lower the game to " + incomingRank.getShortName()),
+                        Buttons.red(
+                                buttonId,
+                                Msg.of("common.action.replaceRankButtonHandler.lower.button")
+                                        .with("rank", incomingRank.getShortName())
+                                        .build(game)),
                         Buttons.cancel(Lang.of(game))));
     }
 

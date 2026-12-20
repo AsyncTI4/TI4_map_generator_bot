@@ -74,7 +74,7 @@ class ExploreButtonHandler {
         Tile tile = TileHelper.getTile(event, planetName, game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planetName);
         planetName = Mapper.getPlanet(planetName) == null
-                ? "`error?`"
+                ? Msg.of("explore.command.unknownPlanet").build(game)
                 : Mapper.getPlanet(planetName).localizedName(Lang.of(game));
         ReactionService.addReaction(
                 event,

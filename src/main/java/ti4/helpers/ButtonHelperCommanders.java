@@ -165,8 +165,10 @@ public class ButtonHelperCommanders {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " remove the command token from "
-                        + tile.getRepresentationForButtons(Lang.of(game)) + " using Tvor Khage, the Qhet hero.");
+                Msg.of("common.qhet.removed")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        .build(game));
     }
 
     @ButtonHandler("olradinCommanderStep2_")
@@ -538,8 +540,10 @@ public class ButtonHelperCommanders {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "inf");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed 1 infantry in " + tile.getRepresentation(Lang.of(game))
-                        + " using Hkot Tokal, the Khrask Commander.");
+                Msg.of("common.khrask.placed")
+                        .with("player", player.getFactionEmoji())
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
         List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
                 game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
         event.getMessage()
@@ -813,8 +817,10 @@ public class ButtonHelperCommanders {
                                 uH.getDamagedUnitCount(UnitType.Mech, player.getColorID()));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation() + " repaired damaged mech in "
-                                        + tile.getRepresentation(Lang.of(game)) + " due to spending a strategy token.");
+                                Msg.of("common.commanders.mechRepaired")
+                                        .with("player", player.getRepresentation())
+                                        .with("system", tile.getRepresentation(Lang.of(game)))
+                                        .build(game));
                     }
                 }
             }

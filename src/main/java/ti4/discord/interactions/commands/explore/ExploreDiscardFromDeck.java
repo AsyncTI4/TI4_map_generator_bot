@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -35,13 +36,12 @@ class ExploreDiscardFromDeck extends GameStateSubcommand {
             ExploreModel explore = Mapper.getExplore(id);
             if (explore != null) {
                 game.discardExplore(id);
-                sb.append("Card discarded: ")
-                        .append(explore.textRepresentation(Lang.of(game)))
+                sb.append(Msg.of("explore.command.discarded")
+                                .with("card", explore.textRepresentation(Lang.of(game)))
+                                .build(game))
                         .append(System.lineSeparator());
             } else {
-                sb.append("Card ID ")
-                        .append(id)
-                        .append(" not found, please retry")
+                sb.append(Msg.of("explore.command.missingId").with("id", id).build(game))
                         .append(System.lineSeparator());
             }
         }

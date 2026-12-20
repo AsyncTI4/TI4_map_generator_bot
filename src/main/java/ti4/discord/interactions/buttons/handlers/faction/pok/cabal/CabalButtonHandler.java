@@ -160,8 +160,9 @@ class CabalButtonHandler {
         StringBuilder message = new StringBuilder();
         for (Tile tile : adjTiles) {
             boolean content = false;
-            message.append("### Resolving for tile ")
-                    .append(tile.getRepresentationForButtons(Lang.of(game)))
+            message.append(Msg.of("common.cabal.tile")
+                            .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                            .build(game))
                     .append('\n');
             for (Player p2 : game.getRealPlayersNNeutral()) {
                 if (p2 == player) {
@@ -170,10 +171,11 @@ class CabalButtonHandler {
                 if (!tf
                         && FoWHelper.playerHasShipsInSystem(p2, tile)
                         && ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)) {
-                    message.append(player.getRepresentationUnfogged())
-                            .append(" has failed to eat units owned by ")
-                            .append(p2.getRepresentation())
-                            .append(" because they were blockaded. Womp Womp.\n");
+                    message.append(Msg.of("common.cabal.heroBlockaded")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .with("victim", p2.getRepresentation())
+                                    .build(game))
+                            .append('\n');
                     content = true;
                     continue;
                 }
@@ -212,14 +214,14 @@ class CabalButtonHandler {
                             damagedUnits = unitHolder.getUnitDamage().get(key);
                         }
                         if (damagedUnits > 0) {
-                            message.append("Rolling for ")
-                                    .append(p2.getRepresentationNoPing())
-                                    .append(" damaged ")
-                                    .append(unitModel.getBaseType())
-                                    .append(damagedUnits == 1 ? "" : "s")
-                                    .append(" :boom:")
-                                    .append(unitModel.getUnitEmoji())
-                                    .append(": ");
+                            message.append(Msg.of("common.cabal.roll")
+                                            .with("player", p2.getRepresentationNoPing())
+                                            .with("unit", unitModel.getBaseType())
+                                            .with("count", damagedUnits)
+                                            .with("damaged", "yes")
+                                            .with("emoji", unitModel.getUnitEmoji())
+                                            .build(game))
+                                    .append(' ');
                             for (int i = 0; i < damagedUnits; i++) {
                                 DiceHelper.Die dice = new DiceHelper.Die(tf ? 6 : 4);
                                 message.append(dice.getGreenDieIfSuccessOrRedDieIfFailure());
@@ -241,14 +243,14 @@ class CabalButtonHandler {
                             content = true;
                         }
                         if (totalUnits > damagedUnits) {
-                            message.append("Rolling for ")
-                                    .append(p2.getRepresentationNoPing())
-                                    .append(' ')
-                                    .append(unitModel.getBaseType())
-                                    .append(totalUnits - damagedUnits == 1 ? "" : "s")
-                                    .append(' ')
-                                    .append(unitModel.getUnitEmoji())
-                                    .append(": ");
+                            message.append(Msg.of("common.cabal.roll")
+                                            .with("player", p2.getRepresentationNoPing())
+                                            .with("unit", unitModel.getBaseType())
+                                            .with("count", totalUnits - damagedUnits)
+                                            .with("damaged", "no")
+                                            .with("emoji", unitModel.getUnitEmoji())
+                                            .build(game))
+                                    .append(' ');
                             for (int i = 0; i < totalUnits - damagedUnits; i++) {
                                 DiceHelper.Die dice = new DiceHelper.Die(tf ? 6 : 4);
                                 message.append(dice.getGreenDieIfSuccessOrRedDieIfFailure());
@@ -285,14 +287,14 @@ class CabalButtonHandler {
                             int overCapacity = fleetUsed - p2.getFleetCC();
                             if (fighter2s == fleetUsed) // player has only fighter 2s in the system
                             {
-                                message.append(p2.getRepresentationNoPing())
-                                        .append(" now has ")
-                                        .append(overCapacity)
-                                        .append(" fighter")
-                                        .append(overCapacity == 1 ? "" : "s")
-                                        .append(" in excess of their fleet pool; removing")
-                                        .append(tf ? "" : " and capturing")
-                                        .append(".\n");
+                                message.append(Msg.of("common.cabal.excess")
+                                                .with("player", p2.getRepresentationNoPing())
+                                                .with("count", overCapacity)
+                                                .with("capture", tf ? "no" : "yes")
+                                                .with("limit", "fleet")
+                                                .with("unit", "fighter")
+                                                .build(game))
+                                        .append('\n');
                                 RemoveUnitService.removeUnit(
                                         event, tile, game, p2, unitHolder, Units.UnitType.Fighter, overCapacity, false);
                                 if (!tf) {
@@ -303,8 +305,10 @@ class CabalButtonHandler {
                                     totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.fighter);
                                 }
                             } else {
-                                message.append(p2.getRepresentationNoPing())
-                                        .append(" is now over their fleet pool. Use buttons below to resolve this.\n");
+                                message.append(Msg.of("common.cabal.fleet")
+                                                .with("player", p2.getRepresentationNoPing())
+                                                .build(game))
+                                        .append('\n');
                                 resolveFighter2s.put(tile, p2);
                                 for (int i = 0; i < overCapacity; i++) {
                                     totalLosses.get(p2.getFactionEmoji()).add("❔");
@@ -317,14 +321,14 @@ class CabalButtonHandler {
                                 mechCount + infantryCount - capacity,
                                 mechCount + infantryCount + fighterCount - capacity - dockedFighters);
                         if (mechCount == 0 && infantryCount == 0) {
-                            message.append(p2.getRepresentationNoPing())
-                                    .append(" has ")
-                                    .append(overCapacity)
-                                    .append(" fighter")
-                                    .append(overCapacity == 1 ? "" : "s")
-                                    .append(" in excess of their amended capacity; removing")
-                                    .append(tf ? "" : " and capturing")
-                                    .append(".\n");
+                            message.append(Msg.of("common.cabal.excess")
+                                            .with("player", p2.getRepresentationNoPing())
+                                            .with("count", overCapacity)
+                                            .with("capture", tf ? "no" : "yes")
+                                            .with("limit", "capacity")
+                                            .with("unit", "fighter")
+                                            .build(game))
+                                    .append('\n');
                             RemoveUnitService.removeUnit(
                                     event, tile, game, p2, unitHolder, Units.UnitType.Fighter, overCapacity, false);
                             if (!tf) {
@@ -335,14 +339,14 @@ class CabalButtonHandler {
                                 totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.fighter);
                             }
                         } else if (fighterCount == 0 && infantryCount == 0) {
-                            message.append(p2.getRepresentationNoPing())
-                                    .append(" has ")
-                                    .append(overCapacity)
-                                    .append(" mech")
-                                    .append(overCapacity == 1 ? "" : "s")
-                                    .append(" in excess of their amended capacity; removing")
-                                    .append(tf ? "" : " and capturing")
-                                    .append(".\n");
+                            message.append(Msg.of("common.cabal.excess")
+                                            .with("player", p2.getRepresentationNoPing())
+                                            .with("count", overCapacity)
+                                            .with("capture", tf ? "no" : "yes")
+                                            .with("limit", "capacity")
+                                            .with("unit", "mech")
+                                            .build(game))
+                                    .append('\n');
                             RemoveUnitService.removeUnit(
                                     event, tile, game, p2, unitHolder, Units.UnitType.Mech, overCapacity, false);
                             if (!tf) {
@@ -353,12 +357,14 @@ class CabalButtonHandler {
                                 totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.mech);
                             }
                         } else if (fighterCount == 0 && mechCount == 0) {
-                            message.append(p2.getRepresentationNoPing())
-                                    .append(" has ")
-                                    .append(overCapacity)
-                                    .append(" infantry in excess of their amended capacity; removing")
-                                    .append(tf ? "" : " and capturing")
-                                    .append(".\n");
+                            message.append(Msg.of("common.cabal.excess")
+                                            .with("player", p2.getRepresentationNoPing())
+                                            .with("count", overCapacity)
+                                            .with("capture", tf ? "no" : "yes")
+                                            .with("limit", "capacity")
+                                            .with("unit", "infantry")
+                                            .build(game))
+                                    .append('\n');
                             RemoveUnitService.removeUnit(
                                     event, tile, game, p2, unitHolder, Units.UnitType.Infantry, overCapacity, false);
                             if (!tf) {
@@ -369,28 +375,22 @@ class CabalButtonHandler {
                                 totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.infantry);
                             }
                         } else {
-                            String unitListing;
-                            if (fighterCount * mechCount * infantryCount > 0) {
-                                unitListing = "fighter" + (fighterCount == 1 ? "" : "s") + ", mech"
-                                        + (mechCount == 1 ? "" : "s") + " and infantry";
-                            } else {
-                                unitListing = (fighterCount >= 1 ? "fighter" : "")
-                                        + (fighterCount >= 2 ? "s" : "")
-                                        + (fighterCount > 0 ? " and " : "")
-                                        + (mechCount >= 1 ? "mech" : "")
-                                        + (mechCount >= 2 ? "s" : "")
-                                        + (mechCount * infantryCount > 0 ? " and " : "")
-                                        + (infantryCount >= 1 ? "infantry" : "");
-                            }
+                            String types = fighterCount == 0
+                                    ? "ground"
+                                    : mechCount == 0 ? "light" : infantryCount == 0 ? "air" : "all";
+                            Msg unitListing = Msg.of("common.cabal.mixedUnits")
+                                    .with("types", types)
+                                    .with("fighters", fighterCount)
+                                    .with("mechs", mechCount);
+                            message.append(Msg.of("common.cabal.mixed")
+                                            .with("player", p2.getRepresentationNoPing())
+                                            .with("count", overCapacity)
+                                            .with("capture", tf ? "no" : "yes")
+                                            .with("units", unitListing)
+                                            .with("zero", capacity == 0 ? "yes" : "no")
+                                            .build(game))
+                                    .append('\n');
                             if (capacity == 0) {
-                                message.append(p2.getRepresentationNoPing())
-                                        .append(" has a mixture of ")
-                                        .append(overCapacity)
-                                        .append(' ')
-                                        .append(unitListing)
-                                        .append(" in excess of their amended (zero) capacity; removing")
-                                        .append(tf ? "" : " and capturing")
-                                        .append(".\n");
                                 RemoveUnitService.removeUnit(
                                         event,
                                         tile,
@@ -437,14 +437,6 @@ class CabalButtonHandler {
                                     totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.mech);
                                 }
                             } else {
-                                message.append(p2.getRepresentationNoPing())
-                                        .append(" has a mixture of ")
-                                        .append(overCapacity)
-                                        .append(' ')
-                                        .append(unitListing)
-                                        .append(" in excess of their amended capacity. Please remove ")
-                                        .append(overCapacity == 1 ? "this" : "these")
-                                        .append(" with the buttons below.\n");
                                 resolveMixedCapacity.put(tile, p2);
                                 for (int i = 0; i < overCapacity; i++) {
                                     totalLosses.get(p2.getFactionEmoji()).add("❓");
@@ -456,17 +448,20 @@ class CabalButtonHandler {
                 ButtonHelper.checkFleetAndCapacity(p2, game, tile);
             }
             if (!content) {
-                message.append("No enemy units found in this system.\n");
+                message.append(Msg.of("common.cabal.empty").build(game)).append('\n');
             }
         }
 
-        message.append("## Capture Summary");
+        message.append(Msg.of("common.cabal.summary").build(game));
         boolean nothing = true;
         for (Map.Entry<String, List<Object>> entry : totalLosses.entrySet()) {
             String faction = entry.getKey();
             List<Object> captured = entry.getValue();
             if (captured.isEmpty()) {
-                message.append("\n> ").append(faction).append(" - nothing.");
+                message.append('\n')
+                        .append(Msg.of("common.cabal.nothing")
+                                .with("faction", faction)
+                                .build(game));
             } else {
                 message.append("\n> ").append(faction).append(" - ");
                 List<TI4Emoji> orderedEmoji = Arrays.asList(
@@ -505,7 +500,7 @@ class CabalButtonHandler {
                             + ", and captured... nothing " + MiscEmojis.TaDont
                             + ".");
         }
-        message.append("\n-# Please report any bugs to `#bot-bugs-and-feature-requests`.");
+        message.append('\n').append(Msg.of("common.cabal.report").build(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message.toString());
 
         for (Map.Entry<Tile, Player> location : resolveFighter2s.entrySet()) {

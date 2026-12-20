@@ -557,17 +557,14 @@ public final class DiscordantStarsHelper {
             if (hasAdjacentGloryToken) {
                 AddUnitService.addUnits(
                         event, planetTile, game, player.getColor(), mechsOnPlanet + " infantry " + planetId);
-                sb.append(player.getRepresentationNoPing())
-                        .append(" added ")
-                        .append(mechsOnPlanet)
-                        .append(UnitEmojis.infantry)
-                        .append(" to ")
-                        .append(planet.getPlanetModel().localizedName(Lang.of(game)))
-                        .append(" due to ")
-                        .append(mechsOnPlanet)
-                        .append(" Skald ")
-                        .append(UnitEmojis.mech)
-                        .append(" being adjacent to a **Glory** token.\n");
+                sb.append(Msg.of("common.skald.placed")
+                                .with("player", player.getRepresentationNoPing())
+                                .with("count", mechsOnPlanet)
+                                .with("infantry", UnitEmojis.infantry)
+                                .with("planet", planet.getPlanetModel().localizedName(Lang.of(game)))
+                                .with("mech", UnitEmojis.mech)
+                                .build(game))
+                        .append('\n');
             }
         }
 

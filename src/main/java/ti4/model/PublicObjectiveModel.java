@@ -52,7 +52,12 @@ public class PublicObjectiveModel implements ModelInterface, EmbeddableModel {
 
     public String getRepresentation(boolean vps, SupportedLanguage language) {
         return getObjectiveEmoji() + "_" + localizedName(language) + "_ - " + localizedText(language)
-                + (vps ? " (" + points + " VP)" : "");
+                + (vps
+                        ? " "
+                                + Msg.of("cardsinfo.progress.vp")
+                                        .with("points", points)
+                                        .build(language)
+                        : "");
     }
 
     public String localizedText(SupportedLanguage language) {

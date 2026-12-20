@@ -28,6 +28,7 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -95,14 +96,20 @@ public class BeansExploreHandler {
         ButtonHelperStats.gainComms(event, game, player, planet.getInfluence(), false, true);
         int gained = player.getCommodities() - before;
         int convertible = Math.min(gained, planet.getUnitCount(UnitType.Infantry, player));
-        String censusMessage = player.getRepresentation() + " gained " + gained + " commodities from _Census_.";
+        String censusMessage = Msg.of("explore.census.gained")
+                .with("player", player.getRepresentation())
+                .with("count", gained)
+                .with("canConvert", convertible > 0 ? "yes" : "no")
+                .with("limit", convertible)
+                .build(game);
         if (convertible > 0) {
-            censusMessage += " You may convert up to " + convertible + " of those commodities to trade goods.";
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     censusMessage,
                     List.of(
-                            Buttons.green(player.factionButtonChecker() + "convert_1_comms", "Convert 1 Commodity"),
+                            Buttons.green(
+                                    player.factionButtonChecker() + "convert_1_comms",
+                                    Msg.of("common.faction.wash.button").build(game)),
                             Buttons.declineDeleteButtons(Lang.of(game))));
         } else {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), censusMessage);
@@ -747,12 +754,16 @@ public class BeansExploreHandler {
                 || !planet.getTokenList().contains("attachment_beanspreserve.png")) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", you may spend 2 influence to explore "
-                        + Helper.getPlanetRepresentation(planetName, game) + " again using _Archeological Preserve_.",
+                Msg.of("explore.preserve.again")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + "beansPreserve_" + planetName + "|" + trait,
-                                "Use Archeological Preserve"),
+                                Msg.of("common.actionMenu.use.button")
+                                        .with("name", "Archeological Preserve")
+                                        .build(game)),
                         Buttons.declineDeleteButtons(Lang.of(game))));
     }
 

@@ -257,10 +257,10 @@ public final class ButtonHelperTacticalAction {
                 CeldauriAgent.button(game, player)
                         .ifPresent(button -> MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
-                                player.getRepresentationUnfogged()
-                                        + " you may use "
-                                        + AgentLifecycle.agentNameForHolder(game, player, "celdauriagent")
-                                        + " to place 1 space dock for 2 trade goods or 2 commodities.",
+                                Msg.of("tactical.celdauri.offer")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("agent", AgentLifecycle.agentNameForHolder(game, player, "celdauriagent"))
+                                        .build(game),
                                 List.of(button, Buttons.declineDeleteButtons(Lang.of(game)))));
             }
             if (player.hasAbility("miniaturization")
@@ -796,17 +796,23 @@ public final class ButtonHelperTacticalAction {
                 if ("saar".equalsIgnoreCase(p.getFaction())) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentationNoPing() + " does not need to pay Saar due to their brotherhood.");
+                            Msg.of("common.safeHarbor.brotherhood")
+                                    .with("player", player.getRepresentationNoPing())
+                                    .build(game));
                     continue;
                 }
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), player.getRepresentation() + " spent 2tg for the purpose.");
+                        player.getCorrectChannel(),
+                        Msg.of("common.safeHarbor.paid")
+                                .with("player", player.getRepresentation())
+                                .build(game));
                 player.setTg(player.getTg() - 2);
                 if ("jolnar".equalsIgnoreCase(p.getFaction())) {
                     MessageHelper.sendMessageToChannelWithButton(
                             p.getCorrectChannel(),
-                            p.getRepresentation()
-                                    + " you can use this button to research a tech that Mentak owns for 2tg.",
+                            Msg.of("tactical.safeHarbor.offer")
+                                    .with("player", p.getRepresentation())
+                                    .build(game),
                             Buttons.getATech(Lang.of(game)));
                 }
             }

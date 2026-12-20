@@ -1538,7 +1538,9 @@ public class StartCombatService {
                 buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
                         factionChecker + "qhetHero_" + tile.getPosition(),
-                        "Unlock " + tile.getRepresentationForButtons(Lang.of(game)),
+                        Msg.of("combat.qhet.unlock.button")
+                                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                                .build(game),
                         FactionEmojis.qhet));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),

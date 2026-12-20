@@ -29,7 +29,7 @@ public final class ResearchGenome extends Genome<Player> {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return englishAfterName(" has used " + use.agentName() + " to add 3 cards to the draft.");
+        return Msg.of("common.agent.researchGenome.used").with("agent", use.agentName());
     }
 
     @Override

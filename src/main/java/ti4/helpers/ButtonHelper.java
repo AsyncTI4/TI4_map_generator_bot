@@ -2685,37 +2685,52 @@ public class ButtonHelper {
         for (String planet : player.getExhaustedPlanets()) {
             buttons.add(Buttons.green(
                     "belkoseaYellowTechReady_planet_" + planet,
-                    "Ready " + Helper.getPlanetRepresentation(planet, player.getGame())));
+                    Msg.of("turn.ready.button")
+                            .with("name", Helper.getPlanetRepresentation(planet, player.getGame()))
+                            .build(player)));
         }
         for (String ability : player.getExhaustedPlanetsAbilities()) {
-            buttons.add(Buttons.green("belkoseaYellowTechReady_ability_" + ability, "Ready " + ability + " Ability"));
+            buttons.add(Buttons.green(
+                    "belkoseaYellowTechReady_ability_" + ability,
+                    Msg.of("turn.ready.abilityNamed.button")
+                            .with("name", ability)
+                            .build(player)));
         }
-        String msg = "Please choose a component to ready.";
+        String msg = Msg.of("turn.ready.component").build(player);
 
         for (String relic : player.getExhaustedRelics()) {
             buttons.add(Buttons.green(
                     "belkoseaYellowTechReady_relic_" + relic,
-                    "Ready " + Mapper.getRelic(relic).localizedName(Lang.of(player)) + " Relic"));
+                    Msg.of("turn.ready.relicNamed.button")
+                            .with("name", Mapper.getRelic(relic).localizedName(Lang.of(player)))
+                            .build(player)));
         }
         for (Leader leader : player.getLeaders()) {
             if (leader.isExhausted()) {
                 buttons.add(Buttons.green(
                         "belkoseaYellowTechReady_leader_" + leader.getId(),
-                        "Ready " + Mapper.getLeader(leader.getId()).localizedName(Lang.of(player)) + " Leader"));
+                        Msg.of("turn.ready.leaderNamed.button")
+                                .with("name", Mapper.getLeader(leader.getId()).localizedName(Lang.of(player)))
+                                .build(player)));
             }
         }
         for (String breakthrough : player.getBreakthroughIDs()) {
             if (player.isBreakthroughUnlocked(breakthrough) && player.isBreakthroughExhausted(breakthrough)) {
                 buttons.add(Buttons.green(
                         "belkoseaYellowTechReady_breakthrough_" + breakthrough,
-                        "Ready " + Mapper.getBreakthrough(breakthrough).localizedName(Lang.of(player))
-                                + " Breakthrough"));
+                        Msg.of("turn.ready.breakthroughNamed.button")
+                                .with(
+                                        "name",
+                                        Mapper.getBreakthrough(breakthrough).localizedName(Lang.of(player)))
+                                .build(player)));
             }
         }
         for (UnitModel monument : MonumentsService.getExhaustedMonuments(player.getGame(), player)) {
             buttons.add(Buttons.green(
                     "belkoseaYellowTechReady_monument_" + monument.getId(),
-                    "Ready " + monument.getName() + " Monument"));
+                    Msg.of("turn.ready.monumentNamed.button")
+                            .with("name", monument.getName())
+                            .build(player)));
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }
@@ -5815,7 +5830,9 @@ public class ButtonHelper {
                         .isEmpty()) {
                     endButtons.add(Buttons.green(
                             player.factionButtonChecker() + "resolveShipOrder_" + shipOrder,
-                            "Use " + Mapper.getRelic(shipOrder).localizedName(Lang.of(game))));
+                            Msg.of("common.actionMenu.use.button")
+                                    .with("name", Mapper.getRelic(shipOrder).localizedName(Lang.of(game)))
+                                    .build(game)));
                 }
             }
         }
@@ -6878,24 +6895,26 @@ public class ButtonHelper {
         } else if (LanefirAgent.canRedraw(player)) {
             String cardID = game.drawExplore(Constants.FRONTIER);
             ExploreModel card = Mapper.getExplore(cardID);
-            String name1 = card.getName();
+            String name1 = card.localizedName(Lang.of(game));
             List<Button> buttons = LanefirAgent.frontierButtons(player, cardID, tile);
             String message = LanefirAgent.offerMessage(game, player);
-            if (!game.isFowMode() && event.getChannel() != game.getActionsChannel()) {
-                String pF = player.getFactionEmoji();
-                MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(),
-                        pF + " found a " + name1 + " in " + tile.getRepresentation(Lang.of(game)) + ".");
-            } else {
-                String pF = player.getFactionEmoji();
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        pF + "Found a " + name1 + " and in " + tile.getRepresentation(Lang.of(game)) + ".");
-            }
+            var channel = !game.isFowMode() && event.getChannel() != game.getActionsChannel()
+                    ? game.getActionsChannel()
+                    : event.getMessageChannel();
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Msg.of("explore.frontier.foundOne")
+                            .with("player", player.getFactionEmoji())
+                            .with("card", name1)
+                            .with("system", tile.getRepresentation(Lang.of(game)))
+                            .build(game));
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
-            String msg2 = "As a reminder of the text, the card reads as: \n";
-            msg2 += name1 + ": " + card.getText() + "\n";
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg2);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("explore.frontier.reminder")
+                            .with("card", name1)
+                            .with("text", card.localizedText(Lang.of(game)))
+                            .build(game));
         } else {
             ExploreService.expFront(event, tile, game, player);
         }
@@ -10601,8 +10620,10 @@ public class ButtonHelper {
         deleteTheOneButton(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " used the desperado ability to place a destroyer in tile "
-                        + tile.getRepresentationForButtons(Lang.of(game)));
+                Msg.of("common.desperado.placed")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        .build(game));
     }
 
     @ButtonHandler("sarMechStep1_")

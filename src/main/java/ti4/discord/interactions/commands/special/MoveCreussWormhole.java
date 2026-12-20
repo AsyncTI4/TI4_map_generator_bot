@@ -67,21 +67,24 @@ class MoveCreussWormhole extends GameStateSubcommand {
             return;
         }
 
-        StringBuilder sb = new StringBuilder(player.getRepresentation());
+        String origin = "";
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        sb.append(" moved ")
-                .append(MiscEmojis.getCreussWormhole(tokenName))
-                .append(" to ")
-                .append(tile.getRepresentation(Lang.of(game)));
+
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                sb.append(" (from ")
-                        .append(tile_.getRepresentation(Lang.of(game)))
-                        .append(")");
+                origin = tile_.getRepresentation(Lang.of(game));
                 break;
             }
         }
-        MessageHelper.sendMessageToEventChannel(event, sb.toString());
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("common.moveCreussWormhole.moved")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .with("origin", origin)
+                        .with("from", origin.isEmpty() ? "no" : "yes")
+                        .with("token", MiscEmojis.getCreussWormhole(tokenName))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "ghost");
     }
 

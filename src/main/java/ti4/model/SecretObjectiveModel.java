@@ -92,7 +92,12 @@ public class SecretObjectiveModel implements ColorableModelInterface<SecretObjec
 
     public String getRepresentation(boolean vps, SupportedLanguage language) {
         return CardEmojis.SecretObjective + "_" + localizedName(language) + "_ - " + localizedText(language)
-                + (vps ? " (" + points + " VP)" : "");
+                + (vps
+                        ? " "
+                                + Msg.of("cardsinfo.progress.vp")
+                                        .with("points", points)
+                                        .build(language)
+                        : "");
     }
 
     public String localizedText(SupportedLanguage language) {

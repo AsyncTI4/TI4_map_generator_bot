@@ -52,7 +52,7 @@ public final class ExploreHelper {
             return "";
         }
         String planetName = Mapper.getPlanet(planetID) == null
-                ? "`error?`"
+                ? Msg.of("explore.command.unknownPlanet").build(lang)
                 : Mapper.getPlanet(planetID).localizedName(lang);
         String unitList = planet.getPlayersUnitListEmojisOnHolder(player);
         Msg units = unitList.isEmpty()

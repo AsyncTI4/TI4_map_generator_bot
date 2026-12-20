@@ -13,7 +13,9 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -39,20 +41,22 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         if (ActionCardHelper.isSabotageOrShatter(acID)) return;
         Integer acIndex = game.getDiscardActionCards().get(acID);
         if (acIndex == null) return;
-        String acName = Mapper.getActionCard(acID).getName();
         for (Player p : game.getRealPlayers()) {
             if (!p.hasUnexhaustedLeader(ID)) continue;
+            String acName = Mapper.getActionCard(acID).localizedName(Lang.of(p));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
                     p.factionButtonChecker() + OFFER + acIndex + "_" + FoWHelper.factionOrColorForButtonId(discarder),
-                    useLabel(p, ID, "Arvaxi Agent") + " on " + acName,
+                    useLabel(p, ID, "Arvaxi Agent"),
                     CardEmojis.getACEmoji(game)));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(p)));
             MessageHelper.sendMessageToChannelWithButtons(
                     p.getCardsInfoThread(),
-                    p.getRepresentationUnfoggedNoPing() + ", " + discarder.getFactionNameOrColor() + " discarded _"
-                            + acName + "_. You may exhaust Marik, the Wise to allow a player other than **"
-                            + discarder.getFactionNameOrColor() + "** to spend 3 influence to retrieve it.",
+                    Msg.of("common.agent.arvaxi.offer")
+                            .with("player", p.getRepresentationUnfoggedNoPing())
+                            .with("discarder", discarder.getFactionNameOrColor())
+                            .with("card", acName)
+                            .build(p),
                     buttons);
         }
     }
@@ -70,7 +74,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String acName = Mapper.getActionCard(acID).getName();
+        String acName = Mapper.getActionCard(acID).localizedName(Lang.of(player));
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
             if (target == discarder) continue;
@@ -88,7 +92,10 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose a player to receive _" + acName + "_.",
+                Msg.of("common.agent.arvaxi.choose")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("card", acName)
+                        .build(player),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -119,33 +126,39 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Retrieval> use) {
-        return englishAfterName(" has exhausted " + use.agentName() + " to allow "
-                + use.payload().target().getRepresentationNoPing() + " to retrieve _"
-                + cardName(use.game(), use.payload()) + "_ " + CardEmojis.getACEmoji(use.game())
-                + " from the discard pile.");
+        return Msg.of("common.agent.arvaxi.exhausted")
+                .with("agent", use.agentName())
+                .with("target", use.payload().target().getRepresentationNoPing())
+                .with("card", cardName(use.game(), use.payload(), Lang.of(use.game())))
+                .with("emoji", CardEmojis.getACEmoji(use.game()));
     }
 
     @Override
     public AgentOutcome resolve(AgentUse<Retrieval> use) {
         Game game = use.game();
         Player target = use.payload().target();
-        String acName = cardName(game, use.payload());
+        String acName = cardName(game, use.payload(), Lang.of(target));
 
         game.pickActionCard(target.getUserID(), use.payload().actionCardIndex());
         ActionCardHelper.sendActionCardInfo(game, target);
 
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, target, "inf");
-        spendButtons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
+        spendButtons.add(Buttons.doneExhaustingPlanets(Lang.of(target)));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCardsInfoThread(),
-                target.getRepresentationUnfogged() + ", " + use.agentNameFor(target)
-                        + " has been used. You have received _" + acName + "_. Please spend 3 influence.",
+                Msg.of("common.agent.arvaxi.received")
+                        .with("player", target.getRepresentationUnfogged())
+                        .with("agent", use.agentNameFor(target))
+                        .with("card", acName)
+                        .build(target),
                 spendButtons);
         return AgentOutcome.none().deletingPressedMessage();
     }
 
-    private static String cardName(Game game, Retrieval retrieval) {
+    private static String cardName(Game game, Retrieval retrieval, SupportedLanguage language) {
         String acID = ActionCardHelper.getDiscardedAcID(game, retrieval.actionCardIndex());
-        return acID != null ? Mapper.getActionCard(acID).getName() : "the action card";
+        return acID != null
+                ? Mapper.getActionCard(acID).localizedName(language)
+                : Msg.of("common.agent.arvaxi.card").build(language);
     }
 }

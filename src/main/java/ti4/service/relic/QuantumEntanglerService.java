@@ -16,6 +16,8 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -32,8 +34,9 @@ public class QuantumEntanglerService {
         if (game.getAllRelics().size() < 3) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + " cannot use _Quantum Entangler_ because fewer than 3 relics remain in the deck.");
+                    Msg.of("explore.quantum.deck")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game));
             return false;
         }
 
@@ -41,20 +44,28 @@ public class QuantumEntanglerService {
                 .filter(target -> target != player)
                 .map(target -> Buttons.green(
                         player.factionButtonChecker() + CHOOSE_TARGET + FoWHelper.factionOrColorForButtonId(target),
-                        game.isFowMode()
-                                ? "Select " + target.getFactionNameOrColor()
-                                : "Select " + target.getFactionEmoji() + " " + target.getFactionNameOrColor()))
+                        Msg.of("explore.quantum.target.button")
+                                .with(
+                                        "target",
+                                        game.isFowMode()
+                                                ? target.getFactionNameOrColor()
+                                                : target.getFactionEmoji() + " " + target.getFactionNameOrColor())
+                                .build(game)))
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " has no other player to select for _Quantum Entangler_.");
+                    Msg.of("explore.quantum.none")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game));
             return false;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", select another player for _Quantum Entangler_.",
+                Msg.of("explore.quantum.select")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game),
                 buttons);
         return true;
     }
@@ -77,9 +88,11 @@ public class QuantumEntanglerService {
 
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " drew 3 relics with _Quantum Entangler_. Choose 1 to give to "
-                        + target.getRepresentationNoPing() + ".",
-                getRelicEmbeds(relics),
+                Msg.of("explore.quantum.drew")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("target", target.getRepresentationNoPing())
+                        .build(game),
+                getRelicEmbeds(relics, Lang.of(game)),
                 getRelicButtons(player, relics, CHOOSE_FOR_TARGET + FoWHelper.factionOrColorForButtonId(target) + "|"));
         ButtonHelper.deleteMessage(event);
     }
@@ -108,18 +121,24 @@ public class QuantumEntanglerService {
         game.setStoredValue(DRAWN_RELICS + player.getFaction(), String.join(",", drawn));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " gave _"
-                        + Mapper.getRelic(relic).getName() + "_ to " + target.getRepresentationNoPing()
-                        + " with _Quantum Entangler_.");
+                Msg.of("explore.quantum.gave")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
+                        .with("target", target.getRepresentationNoPing())
+                        .build(game));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 target.getCorrectChannel(),
-                (game.isFowMode()
-                                ? target.getRepresentationUnfogged() + ", you received _"
-                                        + Mapper.getRelic(relic).getName() + "_ with _Quantum Entangler_. "
-                                        + "Choose 1 of the remaining relics to give to "
-                                : target.getRepresentationNoPing() + ", choose 1 of the remaining relics to give to ")
-                        + player.getRepresentationNoPing() + " with _Quantum Entangler_.",
-                getRelicEmbeds(drawn),
+                Msg.of("explore.quantum.return")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("relic", Mapper.getRelic(relic).localizedName(Lang.forCorrectChannel(target)))
+                        .with(
+                                "target",
+                                game.isFowMode()
+                                        ? target.getRepresentationUnfogged()
+                                        : target.getRepresentationNoPing())
+                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .build(Lang.forCorrectChannel(target)),
+                getRelicEmbeds(drawn, Lang.forCorrectChannel(target)),
                 getRelicButtons(target, drawn, CHOOSE_FOR_OWNER + FoWHelper.factionOrColorForButtonId(player) + "|"));
         ButtonHelper.deleteMessage(event);
     }
@@ -148,12 +167,15 @@ public class QuantumEntanglerService {
         drawn.remove(relicIndex);
         String purgedRelic = drawn.isEmpty() ? null : normalizeRelicID(drawn.getFirst());
 
-        String message = owner.getRepresentationNoPing() + " gained _"
-                + Mapper.getRelic(relic).getName()
-                + "_, and gave " + player.getRepresentationNoPing() + " a relic"
-                + (purgedRelic == null
-                        ? "."
-                        : ". _" + Mapper.getRelic(purgedRelic).getName() + "_ was purged.");
+        String message = Msg.of("explore.quantum.gained")
+                .with("player", player.getRepresentationNoPing())
+                .with("owner", owner.getRepresentationNoPing())
+                .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
+                .with("purged", purgedRelic != null ? "yes" : "no")
+                .with(
+                        "removed",
+                        purgedRelic == null ? "" : Mapper.getRelic(purgedRelic).localizedName(Lang.of(game)))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         FoWHelper.notifyAffectedInFog(game, owner, message);
         clearPendingState(game, owner, false);
@@ -168,18 +190,20 @@ public class QuantumEntanglerService {
             if (relic != null) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + buttonPrefix + i,
-                        "Choose " + relic.localizedName(Lang.of(player))));
+                        Msg.of("common.gameplay.choose.button")
+                                .with("card", relic.localizedName(Lang.of(player)))
+                                .build(player)));
             }
         }
         return buttons;
     }
 
-    private static List<MessageEmbed> getRelicEmbeds(List<String> relics) {
+    private static List<MessageEmbed> getRelicEmbeds(List<String> relics, SupportedLanguage lang) {
         return relics.stream()
                 .map(QuantumEntanglerService::normalizeRelicID)
                 .map(Mapper::getRelic)
                 .filter(java.util.Objects::nonNull)
-                .map(relic -> relic.getRepresentationEmbed(false, true))
+                .map(relic -> relic.getRepresentationEmbed(false, true, lang))
                 .toList();
     }
 

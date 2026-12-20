@@ -61,9 +61,10 @@ public final class ToldarAgent extends TargetedAgent {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        String onTarget =
-                use.payload() == use.user() ? "" : " on " + use.payload().getRepresentationNoPing();
-        return englishAfterName(" has exhausted " + use.agentName() + onTarget + ".");
+        return Msg.of("common.agent.exhaustedOn")
+                .with("agent", use.agentName())
+                .with("targeted", use.payload() == use.user() ? "no" : "yes")
+                .with("target", use.payload().getRepresentationNoPing());
     }
 
     @Override

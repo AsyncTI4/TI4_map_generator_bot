@@ -548,8 +548,10 @@ public final class RiftUnitsHelper {
         if (RealityFieldImpactorService.nullifies(game, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " ignores the gravity-rift effects in "
-                            + tile.getRepresentation(Lang.of(game)) + " due to _Reality-Field Impactor_.");
+                    Msg.of("common.riftUnits.impactor")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("system", tile.getRepresentation(Lang.of(game)))
+                            .build(game));
             return;
         }
         MessageChannel channel = player.getCorrectChannel();

@@ -869,7 +869,7 @@ public class ExploreService {
         MessageHelper.sendMessageToEventChannel(event, message.toString());
         message = new StringBuilder(text(Msg.of("explore.discarded"), player, game));
         String planetName = Mapper.getPlanet(planetID) == null
-                ? "`error?`"
+                ? Msg.of("explore.command.unknownPlanet").build(game)
                 : Mapper.getPlanet(planetID).localizedName(Lang.of(game));
         Button decline = Buttons.red("decline_explore", Msg.of("explore.decline.button"), lang(player));
         boolean linkGet = RandomHelper.isOneInX(100);

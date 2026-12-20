@@ -232,18 +232,15 @@ public class PlayHeroService {
             sb.append('\n').append(build(game, Msg.of("common.playHero.purgedAfterStatusCleanup")));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
             if ("zealotshero".equals(playerLeader.getId())) {
-                MessageHelper.sendMessageToChannelWithButton(
-                        event.getMessageChannel(),
-                        player.getRepresentation() + ", please choose your first non-faction technology.",
-                        Buttons.getAFreeTech(Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButton(
-                        event.getMessageChannel(),
-                        player.getRepresentation() + ", please choose your second non-faction technology.",
-                        Buttons.getAFreeTech(Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButton(
-                        event.getMessageChannel(),
-                        player.getRepresentation() + ", please choose your third non-faction technology.",
-                        Buttons.getAFreeTech(Lang.of(game)));
+                for (String order : List.of("first", "second", "third")) {
+                    MessageHelper.sendMessageToChannelWithButton(
+                            event.getMessageChannel(),
+                            Msg.of("common.zealots.choose")
+                                    .with("player", player.getRepresentation())
+                                    .with("order", order)
+                                    .build(game),
+                            Buttons.getAFreeTech(Lang.of(game)));
+                }
             }
         } else {
             boolean purged = true;

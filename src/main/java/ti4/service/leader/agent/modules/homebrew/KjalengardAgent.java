@@ -38,8 +38,7 @@ public final class KjalengardAgent extends UntargetedAgent {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return englishAfterName(" has exhausted " + use.agentName()
-                + ", to potentially move a **Glory** token into the active system.");
+        return Msg.of("common.agent.kjalengard.exhausted").with("agent", use.agentName());
     }
 
     @Override

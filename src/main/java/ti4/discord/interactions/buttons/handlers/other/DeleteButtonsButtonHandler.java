@@ -535,9 +535,10 @@ class DeleteButtonsButtonHandler {
                 if (!game.getStoredValue("lumi7System").isEmpty()) {
                     Tile tile = game.getTileByPosition(game.getStoredValue("lumi7System"));
                     CommandCounterHelper.addCC(event, player, tile);
-                    String message =
-                            player.getFactionEmojiOrColor() + " placed 1 command token from reinforcements in the "
-                                    + tile.getRepresentation(Lang.of(game)) + " system.";
+                    String message = Msg.of("tactical.commandToken.reinforcement")
+                            .with("player", player.getFactionEmojiOrColor())
+                            .with("system", tile.getRepresentation(Lang.of(game)))
+                            .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 }
             }

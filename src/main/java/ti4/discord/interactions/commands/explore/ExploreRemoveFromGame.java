@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -35,11 +36,13 @@ class ExploreRemoveFromGame extends GameStateSubcommand {
             ExploreModel explore = Mapper.getExplore(id);
             game.purgeExplore(id);
             if (explore != null) {
-                sb.append("Exploration card removed: ")
-                        .append(explore.textRepresentation(Lang.of(game)))
+                sb.append(Msg.of("explore.command.removedCard")
+                                .with("card", explore.textRepresentation(Lang.of(game)))
+                                .build(game))
                         .append(System.lineSeparator());
             } else {
-                sb.append("Removed id without matching card: ").append(id).append(System.lineSeparator());
+                sb.append(Msg.of("explore.command.removedId").with("id", id).build(game))
+                        .append(System.lineSeparator());
             }
         }
         MessageHelper.sendMessageToEventChannel(event, sb.toString());

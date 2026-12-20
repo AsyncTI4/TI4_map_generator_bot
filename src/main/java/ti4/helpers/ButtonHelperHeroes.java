@@ -1578,10 +1578,14 @@ public class ButtonHelperHeroes {
         for (String relic : victim.getRelics()) {
             buttons.add(Buttons.green(
                     "stealRelic_" + victim.getFaction() + "_" + relic,
-                    "Steal " + Mapper.getRelic(relic).localizedName(Lang.of(game))));
+                    Msg.of("common.heroes.steal.button")
+                            .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
+                            .build(game)));
         }
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-        String msg = player.getRepresentationUnfogged() + ", please choose the relic you wish to steal.";
+        String msg = Msg.of("common.heroes.stealRelic")
+                .with("player", player.getRepresentationUnfogged())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -1661,19 +1665,29 @@ public class ButtonHelperHeroes {
                 String obj = game.getTopPublicObjective(1);
                 PublicObjectiveModel po = Mapper.getPublicObjective(obj);
                 buttons.add(Buttons.green(
-                        "augerHeroSwap.1." + obj, "Put " + po.localizedName(Lang.of(game)) + " As The Next Objective"));
+                        "augerHeroSwap.1." + obj,
+                        Msg.of("common.heroes.augers.button")
+                                .with("objective", po.localizedName(Lang.of(player)))
+                                .build(player)));
             }
         } else {
             for (int x = 0; x < 3; x++) {
                 String obj = game.getTopPublicObjective(2);
                 PublicObjectiveModel po = Mapper.getPublicObjective(obj);
                 buttons.add(Buttons.green(
-                        "augerHeroSwap.2." + obj, "Put " + po.localizedName(Lang.of(game)) + " As The Next Objective"));
+                        "augerHeroSwap.2." + obj,
+                        Msg.of("common.heroes.augers.button")
+                                .with("objective", po.localizedName(Lang.of(player)))
+                                .build(player)));
             }
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("common.faction.keep.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), player.getRepresentationUnfogged() + " use buttons to resolve", buttons);
+                player.getCardsInfoThread(),
+                Msg.of("common.heroes.augers")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
+                buttons);
     }
 
     @ButtonHandler("poisonHeroInitiation")
