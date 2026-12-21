@@ -1637,7 +1637,7 @@
         "isUpgrade": true,
         "moveValue": 2,
         "productionValue": 7,
-        "capacityValue": 8,
+        "capacityValue": 6,
         "capacityUsed": 1,
         "cost": 10,
         "combatHitsOn": 3,

@@ -1,0 +1,62 @@
+{
+  "base2": {
+    "name": "Дипломатия"
+  },
+  "base4": {
+    "name": "Строительство"
+  },
+  "pok1leadership": {
+    "name": "Лидерство"
+  },
+  "pok2diplomacy": {
+    "name": "Дипломатия"
+  },
+  "pok3politics": {
+    "name": "Политика"
+  },
+  "pok4construction": {
+    "name": "Строительство"
+  },
+  "pok5trade": {
+    "name": "Торговля"
+  },
+  "pok6warfare": {
+    "name": "Война"
+  },
+  "pok7technology": {
+    "name": "Исследования"
+  },
+  "pok8imperial": {
+    "name": "Экспансия"
+  },
+  "te4construction": {
+    "name": "Строительство"
+  },
+  "te6warfare": {
+    "name": "Война"
+  },
+  "tf1": {
+    "name": "Люкс"
+  },
+  "tf2": {
+    "name": "Ноктис"
+  },
+  "tf3": {
+    "name": "Тираннус"
+  },
+  "tf4": {
+    "name": "Цивитас"
+  },
+  "tf5": {
+    "name": "Амикус"
+  },
+  "tf6": {
+    "name": "Каламитас"
+  },
+  "tf7": {
+    "name": "Магус"
+  },
+  "tf8": {
+    "name": "Аэтерна"
+  }
+}

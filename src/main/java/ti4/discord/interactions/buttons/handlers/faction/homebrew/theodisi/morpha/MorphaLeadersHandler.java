@@ -14,6 +14,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -74,14 +75,16 @@ public class MorphaLeadersHandler {
         int discardCount = player.getStoredList(HERO_DISCARDS).size();
         if (!"true".equals(player.getStoredValue(HERO_PENDING)) || discardCount < 1) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), "Discard at least 1 Action Card before choosing a strategy card.");
+                    player.getCardsInfoThread(),
+                    Msg.of("common.morphaLeaders.discardAtLeast1Action").build(game));
             return;
         }
         List<Button> buttons = getHeroPrimaryButtons(game, player, discardCount);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    "There is no eligible readied strategy card for this many discarded cards.");
+                    Msg.of("common.morphaLeaders.thereNoEligibleReadiedStrategy")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

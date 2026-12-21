@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.milty.MiltyDraftManager;
 
@@ -39,7 +40,8 @@ class ForcePick extends GameStateSubcommand {
         Player player = manager.getCurrentDraftPlayer(game);
         if (player == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is not an active milty draft for this game.");
+                    event.getMessageChannel(),
+                    Msg.of("common.forcePick.thereNotActiveMiltyDraft").build(game));
         }
 
         boolean error = false;

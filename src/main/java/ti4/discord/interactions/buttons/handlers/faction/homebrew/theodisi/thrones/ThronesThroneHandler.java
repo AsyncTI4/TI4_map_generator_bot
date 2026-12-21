@@ -22,6 +22,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -69,7 +70,8 @@ public class ThronesThroneHandler {
         String tilePos = buttonID.replace(SELECT_CINERON_SYSTEM, "");
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unable to find tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.tileUnknown").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -92,7 +94,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Select the unit you wish to destroy and add back to the board galvanized.",
+                Msg.of("common.thronesThrone.selectUnitWishDestroyAnd").build(game),
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -213,7 +215,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Produce 2 different ship types that a neighbor owns in this system. Their cost is reduced by 2.",
+                Msg.of("common.thronesThrone.produce2DifferentShipTypes").build(game),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);

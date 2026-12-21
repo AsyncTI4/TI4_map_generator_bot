@@ -184,6 +184,9 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     ending in `30k` or `jmsc`.
   - Wormholes: `WormholeModel`, wormhole tokens or attachments, `Tile.getWormholes`, `WormholeRule`
     in `ti4.helpers.adjacency`.
+- **Charts: draw them with `ti4.image.chart`, never with hand-drawn Graphics2D.** Build a `BarChart`, `ScatterChart`
+  or `LineChart` (or an `IconTable` for a faction table) and render it with `Charts.render` / `IconTableRenderer.draw`;
+  encode with `ImageEncoder.forDiscord`, since a starfield PNG is ~2 MB and a WebP ~150 KB.
 - **New player-area blocks: add them to `CardStrip.BLOCKS` or the `RightBlocks` rows as usual, as a method reference.**
   The opt-in V2 player area (fog view styles) reads those lists and shows every block it does not redraw itself as a
   small tile of the classic drawing, captioned from the method name (`HallowedTokens::draw` â†’ "Hallowed tokens").
@@ -193,7 +196,7 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
 - **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
   - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
     `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
-  - Render through `Msg` / `Arg` / `Texts` (`Texts.getBean().render(msg, lang, game)`), never Spring `getMessage`.
+  - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent.
     Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
     `{count, number, ::group-off}`.
   - In patterns write a literal apostrophe as `''` and quote literal braces (`'{'`); a leading space needs `\u0020`.

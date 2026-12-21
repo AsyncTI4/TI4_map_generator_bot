@@ -28,6 +28,9 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -90,8 +93,9 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
         PlanetModel model = Mapper.getPlanet(planet);
         MessageChannel channel = player.getCorrectChannel();
 
-        String exhaustMsg = player.getFactionEmoji() + " used the " + model.getName() + " ability:";
-        MessageHelper.sendMessageToChannelWithEmbed(channel, exhaustMsg, model.getLegendaryEmbed());
+        SupportedLanguage language = Lang.forCorrectChannel(player);
+        String exhaustMsg = player.getFactionEmoji() + " used the " + model.localizedName(language) + " ability:";
+        MessageHelper.sendMessageToChannelWithEmbed(channel, exhaustMsg, model.getLegendaryEmbed(language));
 
         String output = "blank";
         List<Button> buttons = new ArrayList<>();
@@ -107,8 +111,8 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                     output = "Use buttons to gain 2 trade goods or to convert all " + commCount
                             + " of your commodities to trade goods.";
                 }
-                buttons.add(Buttons.green("mallice_2_tg", "Gain 2 Trade Goods"));
-                buttons.add(Buttons.green("mallice_convert_comm", "Convert Commodities"));
+                buttons.add(Buttons.green("mallice_2_tg", Msg.of("common.game.goods.button"), Lang.of(game)));
+                buttons.add(Buttons.green("mallice_convert_comm", Msg.of("common.game.convert.button"), Lang.of(game)));
             }
             case "hopesend" -> {
                 output = "Use buttons to drop 1 mech on a planet or to draw 1 action card.";
@@ -139,10 +143,11 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                 output = "Use buttons to drop 2 infantry on a planet.";
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
             }
-            case "thundersedge" -> {
+            case "thundersedge", "apollo" -> {
                 output = "Use buttons to do another action.";
                 buttons.addAll(StartTurnService.getStartOfTurnButtons(player, game, true, null, true));
             }
+            case "minerva", "terminus" -> output = "blank";
             case "garbozia" -> {
                 NewStuffHelper.resolveGarboziaTE(event, game, player, "garbozia_page0");
                 output = "blank";

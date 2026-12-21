@@ -24,6 +24,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -220,28 +221,17 @@ public class OblivionTechHandler {
         }
 
         String acId = ActionCardHelper.getDiscardedAcID(game, acIndex);
-        if (!isEligibleComponentAction(game, player, acId) || !game.pickActionCard(player.getUserID(), acIndex)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That action card is no longer available.");
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-
-        Integer handIndex = player.getActionCards().get(acId);
-        if (handIndex == null) {
+        if (!isEligibleComponentAction(game, player, acId)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not prepare that action card to play.");
+                    event.getMessageChannel(),
+                    Msg.of("common.game.actionUnavailable").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
-        // Mark it before the normal resolver offers response windows, including Reverse Engineer.
-        game.getDiscardACStatus().put(acId, ActionCardHelper.ACStatus.purged);
         String error =
-                ActionCardHelper.playAC(event, game, player, String.valueOf(handIndex), event.getMessageChannel());
+                ActionCardHelper.resolveActionCard(event, game, player, acId, acIndex, event.getMessageChannel(), true);
         if (error != null) {
-            player.removeActionCard(handIndex);
-            game.getDiscardActionCards().put(acId, acIndex);
-            game.getDiscardACStatus().remove(acId);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), error);
         } else {
             DSHelperBreakthroughs.doLanefirBtCheck(game, player);

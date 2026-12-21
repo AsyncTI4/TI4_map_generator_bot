@@ -6,13 +6,19 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -255,7 +261,11 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getRepresentation(boolean includeCardText) {
-        String techName = name;
+        return getRepresentation(includeCardText, SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(boolean includeCardText, SupportedLanguage language) {
+        String techName = language == SupportedLanguage.EN ? name : localizedName(language);
         TechnologyType techType = getType();
         String techFaction = getFaction().orElse("");
         String factionEmoji = "";
@@ -278,24 +288,36 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         return getRepresentationEmbed(false, false);
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.TECHNOLOGY, alias, "name", name, language);
+    }
+
     public MessageEmbed getRepresentationEmbed(boolean includeID, boolean includeRequirements) {
+        return getRepresentationEmbed(includeID, includeRequirements, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(
+            boolean includeID, boolean includeRequirements, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        StringBuilder title = new StringBuilder();
+        StringBuilder prefix = new StringBuilder();
         for (TechnologyType techType : types) {
-            title.append(techType.emoji());
+            prefix.append(techType.emoji());
         }
-        title.append("**__").append(name).append("__**");
-        if (getFaction().isPresent())
-            title.append(FactionEmojis.getFactionIcon(getFaction().get()));
-        title.append(source.emoji());
-        eb.setTitle(title.toString());
+        prefix.append("**__");
+        StringBuilder suffix = new StringBuilder("__**");
+        getFaction().ifPresent(faction -> suffix.append(FactionEmojis.getFactionIcon(faction)));
+        suffix.append(source.emoji());
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         // DESCRIPTION
         StringBuilder description = new StringBuilder();
         if (includeRequirements) {
-            description.append("*Requirements: ").append(getRequirementsEmoji()).append("*\n");
+            String requirements = Texts.getBean()
+                    .format("data_vocab.tech.requirements", Map.of("icons", getRequirementsEmoji()), language);
+            description.append('*').append(requirements).append("*\n");
         }
         description.append(text);
         if (notes != null) {
@@ -306,7 +328,10 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append("ID: ").append(alias).append("    Source: ").append(source);
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());
@@ -314,6 +339,10 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
         StringBuilder title = new StringBuilder();
         String factionEmoji = "";
         String techFaction = getFaction().orElse("");
@@ -323,7 +352,7 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         title.append(factionEmoji)
                 .append(techEmoji)
                 .append(" _")
-                .append(name)
+                .append(language == SupportedLanguage.EN ? name : localizedName(language))
                 .append("_ ")
                 .append(source.emoji());
         return title.toString();

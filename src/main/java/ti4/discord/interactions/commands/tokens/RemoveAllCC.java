@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.commands.GameStateCommand;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
@@ -43,6 +44,11 @@ public class RemoveAllCC extends GameStateCommand {
         }
 
         for (Tile tile : getGame().getTileMap().values()) {
+            for (var player : getGame().getRealPlayers()) {
+                if (tile.hasPlayerCC(player)) {
+                    VerydithUnitHandler.offerMechChoice(getGame(), player, tile);
+                }
+            }
             tile.removeAllCC();
         }
     }

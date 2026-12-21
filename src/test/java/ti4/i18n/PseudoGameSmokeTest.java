@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -23,12 +22,13 @@ import ti4.image.map.MapRenderProbe;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.option.GameOptionService;
+import ti4.settings.GlobalSettings;
 import ti4.testUtils.BaseTi4Test;
 import ti4.testUtils.discord.FakeDiscord;
 import ti4.testUtils.discord.FakeMessage;
 
 /**
- * End-to-end PSEUDO (en-XA) run: a game on the language allowlist with its language set to en-XA sends messages and a
+ * End-to-end PSEUDO (en-XA) run: a game with its language set to en-XA sends messages and a
  * button through the real MessageHelper and Buttons overloads into the in-memory FakeDiscord, then renders a fixture
  * map. Everything must come out bracketed and accented, with player names untouched, no failed Discord actions and
  * no undrawable glyphs. Texts are rendered from the test-only golden bundle (English copies of real call sites).
@@ -39,22 +39,15 @@ class PseudoGameSmokeTest extends BaseTi4Test {
     private static final File SAVE = new File("src/test/resources/maps/pbd15036.txt");
 
     private final AtomicLong clock = new AtomicLong(1_800_000_000_000L);
-    private LanguageAllowlist allowlist;
     private FakeDiscord discord;
     private TextChannel channel;
 
     @BeforeEach
     void setUp() {
-        allowlist = LanguageAllowlist.capture();
         discord = new FakeDiscord(clock::get);
         JdaService.jda = discord.jda();
         JdaService.guildPrimary = discord.guild();
         channel = discord.createTextChannel("pseudogame-actions");
-    }
-
-    @AfterEach
-    void tearDown() {
-        allowlist.restore();
     }
 
     @Test
@@ -65,7 +58,6 @@ class PseudoGameSmokeTest extends BaseTi4Test {
         Player player = game.addPlayer("sol-user", "Sol Player");
         player.setFaction("sol");
         player.setColor("blue");
-        allowlist.set(game.getName());
         SupportedLanguage lang = Lang.of(game);
         assertThat(lang).isEqualTo(SupportedLanguage.PSEUDO);
 
@@ -117,18 +109,20 @@ class PseudoGameSmokeTest extends BaseTi4Test {
     void pseudoIsOfferedInGameOptionsOnlyWithDebug() {
         Game game = new Game();
         game.setName("pseudogame");
-        allowlist.set(game.getName());
         String pseudoId = GameOptionService.GAME_LANGUAGE_PREFIX + SupportedLanguage.PSEUDO.tag();
 
-        allowlist.setDebug(false);
-        assertThat(GameOptionService.languageButtons(game))
-                .extracting(Button::getCustomId)
-                .doesNotContain(pseudoId);
+        try (MockedStatic<GlobalSettings> settings = mockStatic(GlobalSettings.class)) {
+            settings.when(() -> GlobalSettings.getSetting("debug", Boolean.class, false))
+                    .thenReturn(false, true);
+            assertThat(GameOptionService.languageButtons(game))
+                    .extracting(Button::getCustomId)
+                    .contains(GameOptionService.GAME_LANGUAGE_PREFIX + SupportedLanguage.RU.tag())
+                    .doesNotContain(pseudoId);
 
-        allowlist.setDebug(true);
-        assertThat(GameOptionService.languageButtons(game))
-                .extracting(Button::getCustomId)
-                .contains(pseudoId);
+            assertThat(GameOptionService.languageButtons(game))
+                    .extracting(Button::getCustomId)
+                    .contains(pseudoId);
+        }
         // Players never pick PSEUDO for themselves.
         assertThat(SupportedLanguage.playerSelectable()).doesNotContain(SupportedLanguage.PSEUDO);
     }
@@ -137,7 +131,6 @@ class PseudoGameSmokeTest extends BaseTi4Test {
     void aPseudoGameMapRendersWithoutUndrawableGlyphs() throws Exception {
         Game game = load();
         game.setLanguage(SupportedLanguage.PSEUDO.tag());
-        allowlist.set(game.getName());
         // No image keys exist yet, so only user names and arguments reach the image; stretch one through PSEUDO so
         // the accented letters and the padding glyphs are drawn.
         Player player = game.getRealPlayers().getFirst();

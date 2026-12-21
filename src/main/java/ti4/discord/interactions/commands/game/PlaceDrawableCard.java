@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -59,7 +60,10 @@ class PlaceDrawableCard extends GameStateSubcommand {
         List<String> deck = getDeck(game, deckType);
         if (deck == null || !isCardTypeValid(deckType, cardId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "That card ID is not valid for the selected deck: `" + cardId + "`.");
+                    event,
+                    Msg.of("setup.placeDrawableCard.cardIdNotValidSelected")
+                            .with("cardId", String.valueOf(cardId))
+                            .build(game));
             return;
         }
 
@@ -70,7 +74,11 @@ class PlaceDrawableCard extends GameStateSubcommand {
             deck.addLast(cardId);
         }
         MessageHelper.sendMessageToEventChannel(
-                event, "Placed a card on the " + position + " of the " + deckType.replace('_', ' ') + " deck.");
+                event,
+                Msg.of("setup.placeDrawableCard.placedCardOtherDeck")
+                        .with("position", String.valueOf(position))
+                        .with("deckType", String.valueOf(deckType.replace('_', ' ')))
+                        .build(game));
     }
 
     private List<String> getDeck(Game game, String deckType) {
@@ -87,7 +95,7 @@ class PlaceDrawableCard extends GameStateSubcommand {
 
     private boolean isCardTypeValid(String deckType, String cardId) {
         return switch (deckType) {
-            case ACTION_CARD -> Mapper.getActionCard(normalizeCardId(cardId)) != null;
+            case ACTION_CARD -> Mapper.isValidActionCard(cardId);
             case SECRET_OBJECTIVE -> Mapper.getSecretObjective(normalizeCardId(cardId)) != null;
             case RELIC -> Mapper.getRelic(cardId) != null;
             case EXPLORE -> Mapper.getExplore(cardId) != null;

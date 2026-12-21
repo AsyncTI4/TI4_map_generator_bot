@@ -8,6 +8,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.MiscEmojis;
@@ -27,10 +28,19 @@ public class TradeStrategyCardService {
             num = 9;
         }
         ButtonHelperStats.replenishComms(event, game, player, reacted);
-        String gained = " gained " + num + MiscEmojis.getTGorNomadCoinEmoji(game) + " " + player.gainTG(num);
+        String gained = " "
+                + Msg.of("scs.trade.gainSummary")
+                        .with("amount", num)
+                        .with("icon", MiscEmojis.getTGorNomadCoinEmoji(game))
+                        .with("change", player.gainTG(num))
+                        .build(game);
         if (event instanceof ButtonInteractionEvent e) {
-            String msg = gained + " and replenished commodities (" + oldComm + " -> " + player.getCommodities()
-                    + MiscEmojis.comm + ")";
+            String msg = gained + " "
+                    + Msg.of("scs.trade.replenishedSummary")
+                            .with("old", oldComm)
+                            .with("current", player.getCommodities())
+                            .with("icon", MiscEmojis.comm.toString())
+                            .build(game);
             ReactionService.addReaction(e, game, player, msg);
         } else {
             MessageHelper.sendMessageToChannel(

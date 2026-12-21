@@ -41,6 +41,7 @@ public class BrokeredSettlement {
 
     public static void settle(
             Game game, Player sender, List<Player> brokers, Player receiver, ButtonInteractionEvent event) {
+        TransactionHelper.closeOffer(game, sender, receiver);
         List<String> offer = sender.getTransactionItemsWithPlayer(receiver);
         List<RelayedItem> toReceiver = new ArrayList<>();
         List<RelayedItem> toSender = new ArrayList<>();

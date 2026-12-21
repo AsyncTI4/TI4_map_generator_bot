@@ -25,7 +25,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -81,7 +80,7 @@ public class BrokeredTransactionService {
                         ? Msg.of(routes.isEmpty() ? "transaction.broker.noneAvailable" : "transaction.broker.choose")
                                 .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING))
                         : Msg.of("transaction.broker.unrelayable"));
-        String message = render(header, lang, game) + "\n" + render(choice, lang, game);
+        String message = header.build(lang) + "\n" + choice.build(lang);
 
         List<Button> buttons = new ArrayList<>();
         for (List<Player> route : routes) {
@@ -113,8 +112,8 @@ public class BrokeredTransactionService {
         Player receiver = named.getFirst();
         List<Player> brokers = named.subList(1, named.size());
 
-        startRequest(game, player, receiver, brokers);
         TransactionHelper.deliverOffer(game, player, receiver, event);
+        startRequest(game, player, receiver, brokers);
 
         Msg requested = Msg.of(
                         brokers.size() == 1 ? "transaction.broker.requested" : "transaction.broker.requestedChain")
@@ -191,7 +190,6 @@ public class BrokeredTransactionService {
     public static void sendDirectly(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Player receiver = game.getPlayerFromColorOrFaction(buttonID.substring(SEND_DIRECTLY.length()));
         if (receiver == null) return;
-        game.removeStoredValue(pendingKey(player, receiver));
         TransactionHelper.deliverOffer(game, player, receiver, event);
         TransactionHelper.checkTransactionLegality(game, receiver, player);
     }
@@ -236,6 +234,7 @@ public class BrokeredTransactionService {
             return;
         }
         game.removeStoredValue(pendingKey(transaction.sender(), transaction.receiver()));
+        TransactionHelper.withdrawOffer(game, transaction.sender(), transaction.receiver());
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player, aboutTransaction(Msg.of("transaction.broker.youDeclined"), player, transaction));
         for (Player otherBroker : transaction.brokers(game)) {
@@ -374,10 +373,6 @@ public class BrokeredTransactionService {
         return players.stream()
                 .map(player -> player.getRepresentation(false, false))
                 .collect(Collectors.joining(", "));
-    }
-
-    private static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
     }
 
     record BrokeredTransaction(

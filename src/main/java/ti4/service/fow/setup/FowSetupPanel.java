@@ -21,6 +21,8 @@ import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
 import ti4.service.fow.GMService;
@@ -91,7 +93,8 @@ public final class FowSetupPanel {
     }
 
     public static List<MessageTopLevelComponent> build(Game game, FowSetupWizardState state, String notice) {
-        List<ActionRow> navigation = List.of(ActionRow.of(stepSelect(game, state)), ActionRow.of(navButtons(state)));
+        List<ActionRow> navigation =
+                List.of(ActionRow.of(stepSelect(game, state)), ActionRow.of(navButtons(game, state)));
         return ComponentPanel.compose(header(game, state), notice, viewFor(game, state), navigation);
     }
 
@@ -107,18 +110,27 @@ public final class FowSetupPanel {
             case DECKS -> FowSetupPanelDecks.view(game, state);
             case NEUTRAL_PLAYER -> FowSetupPanelPlayers.neutral(game, state);
             case DEAL_SO -> FowSetupPanelBasics.start(game, state);
-            case DONE -> FowSetupPanelBasics.done();
+            case DONE -> FowSetupPanelBasics.done(game);
         };
     }
 
     private static String header(Game game, FowSetupWizardState state) {
         FowSetupStep step = state.getStep();
         String title = step == FowSetupStep.DONE
-                ? "### FoW Setup · " + FowSetupWizardService.stepTitle(step)
-                : "### FoW Setup · Step " + (step.ordinal() + 1) + "/" + stepCount() + " · "
-                        + FowSetupWizardService.stepTitle(step);
-        String summary = expansionLabel(game) + " · " + playingCount(game, state) + " playing · "
-                + FOWOptionService.status(game) + " · " + game.getVp() + " VP";
+                ? Msg.of("fow.wizard.panelDone")
+                        .with("title", FowSetupWizardService.stepTitle(game, step))
+                        .build(game)
+                : Msg.of("fow.wizard.panel")
+                        .with("index", step.ordinal() + 1)
+                        .with("total", stepCount())
+                        .with("title", FowSetupWizardService.stepTitle(game, step))
+                        .build(game);
+        String summary = Msg.of("fow.wizard.summary")
+                .with("expansion", expansionLabel(game))
+                .with("count", playingCount(game, state))
+                .with("status", FOWOptionService.status(game))
+                .with("vp", game.getVp())
+                .build(game);
         return title + "\n-# " + summary;
     }
 
@@ -129,13 +141,13 @@ public final class FowSetupPanel {
     static String expansionLabel(Game game) {
         String base;
         if (game.isBaseGameMode()) {
-            base = "Base game";
+            base = Msg.of("fow.wizard.base").build(game);
         } else if (game.isThundersEdge()) {
-            base = "Thunder's Edge + New PoK";
+            base = Msg.of("fow.wizard.thunder").build(game);
         } else if ("true".equals(game.getStoredValue("useOldPok"))) {
-            base = "Old PoK";
+            base = Msg.of("fow.wizard.old").build(game);
         } else {
-            base = "New PoK";
+            base = Msg.of("fow.wizard.new").build(game);
         }
         if (game.isTwilightsFallMode()) base += " · Twilight's Fall";
         if (game.isFrankenGame()) base += " · Franken";
@@ -154,7 +166,7 @@ public final class FowSetupPanel {
             if (step == FowSetupStep.DONE) continue;
             StepStatus status = stepStatus(game, state, step);
             SelectOption option = SelectOption.of(
-                            (step.ordinal() + 1) + ". " + FowSetupWizardService.stepTitle(step), step.name())
+                            (step.ordinal() + 1) + ". " + FowSetupWizardService.stepTitle(game, step), step.name())
                     .withDescription(StringUtils.abbreviate(status.summary(), 100))
                     .withDefault(step == state.getStep());
             if (status.done()) {
@@ -163,7 +175,7 @@ public final class FowSetupPanel {
             options.add(option);
         }
         return StringSelectMenu.create(STEP_SELECT)
-                .setPlaceholder("Jump to a step")
+                .setPlaceholder(Msg.of("fow.wizard.jump.placeholder").build(game))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -211,28 +223,29 @@ public final class FowSetupPanel {
         };
     }
 
-    private static List<Button> navButtons(FowSetupWizardState state) {
+    private static List<Button> navButtons(Game game, FowSetupWizardState state) {
         List<Button> buttons = new ArrayList<>();
         FowSetupStep[] steps = FowSetupStep.values();
         int index = state.getStep().ordinal();
         if (index > 0) {
-            buttons.add(Buttons.gray(GO_PREFIX + steps[index - 1], "⬅ Previous"));
+            buttons.add(
+                    Buttons.gray(GO_PREFIX + steps[index - 1], Msg.of("fow.wizard.previous.button"), Lang.of(game)));
         }
         if (index < steps.length - 1) {
-            buttons.add(Buttons.blue(GO_PREFIX + steps[index + 1], "Next ➡"));
+            buttons.add(Buttons.blue(GO_PREFIX + steps[index + 1], Msg.of("fow.wizard.next.button"), Lang.of(game)));
         }
         if (FowSetupWizardService.hasStepInfo(state.getStep())) {
-            buttons.add(Buttons.gray("fowSetupShowInfo", "ℹ Info"));
+            buttons.add(Buttons.gray("fowSetupShowInfo", Msg.of("fow.wizard.info.button"), Lang.of(game)));
         }
-        buttons.add(Buttons.gray(REPOST, "Repost"));
+        buttons.add(Buttons.gray(REPOST, Msg.of("fow.wizard.repost.button"), Lang.of(game)));
         if (state.getStep() == FowSetupStep.DONE) {
-            buttons.add(Buttons.red("fowSetupCloseWizard", "Close Wizard"));
+            buttons.add(Buttons.red("fowSetupCloseWizard", Msg.of("fow.wizard.close.button"), Lang.of(game)));
         }
         return buttons;
     }
 
-    static Button backButton() {
-        return Buttons.gray(BACK, "Back");
+    static Button backButton(Game game) {
+        return Buttons.gray(BACK, Msg.of("fow.wizard.back.button"), Lang.of(game));
     }
 
     @SelectionHandler(STEP_SELECT)

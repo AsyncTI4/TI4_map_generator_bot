@@ -13,7 +13,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -45,15 +45,13 @@ class ShowPNToAll extends GameStateSubcommand {
             return;
         }
 
-        MessageEmbed pnEmbed = Mapper.getPromissoryNote(pnID).getRepresentationEmbed(false, false, false);
+        SupportedLanguage language = Lang.of(getGame());
+        MessageEmbed pnEmbed = Mapper.getPromissoryNote(pnID).getRepresentationEmbed(false, false, false, language);
         player.setPromissoryNote(pnID);
 
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("transaction.command.shownAll")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
-                        Lang.of(getGame()),
-                        getGame());
+        String message = Msg.of("transaction.command.shownAll")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .build(language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(getGame(), player, false);
         MessageHelper.sendMessageToChannelWithEmbed(event.getChannel(), message, pnEmbed);
     }

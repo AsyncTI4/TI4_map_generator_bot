@@ -106,11 +106,4 @@ public enum LeaderRemovalReason {
             default -> PURGED;
         };
     }
-
-    public String getRemovalMessage(String leaderName) {
-        return switch (this) {
-            case PURGED, STATUS_CLEANUP -> leaderName + " has been purged.";
-            case ATTACHED -> leaderName + " is being attached to a planet.";
-        };
-    }
 }

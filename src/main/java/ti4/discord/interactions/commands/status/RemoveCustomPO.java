@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RemoveCustomPO extends GameStateSubcommand {
@@ -23,13 +24,12 @@ class RemoveCustomPO extends GameStateSubcommand {
 
         OptionMapping option = event.getOption(Constants.PO_ID);
         if (option == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Please choose which public objective to shuffle back in");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.choosePoToRemove"), game);
             return;
         }
         boolean removedCustomPO = game.removeCustomPO(option.getAsInt());
         if (!removedCustomPO) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Public Objective ID found, please retry");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.poNotFound"), game);
         }
     }
 }

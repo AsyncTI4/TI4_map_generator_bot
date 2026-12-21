@@ -22,6 +22,10 @@ import ti4.discord.interactions.commands.special.SetupNeutralPlayer;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.GalacticEventModel;
@@ -39,7 +43,12 @@ public class PlayersChoiceEventService {
     static final String DRAWN_KEY = "playersChoiceDrawn";
     static final int EVENTS_DRAWN = 2;
 
-    public record PoolEvent(String id, String name, Consumer<Game> enable) {}
+    public record PoolEvent(String id, String name, Consumer<Game> enable) {
+
+        String displayName(SupportedLanguage language) {
+            return Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, id, "name", name, language);
+        }
+    }
 
     static final List<PoolEvent> POOL = List.of(
             new PoolEvent("hidden_agenda", "Hidden Agenda", game -> game.setHiddenAgendaMode(true)),
@@ -96,20 +105,20 @@ public class PlayersChoiceEventService {
         if (channel == null || isDrawn(game)) return;
         if (TournamentSetupAccess.isSetupGame(game)) {
             MessageHelper.sendMessageToChannel(
-                    channel, "_Players' Choice_ is on. Each tournament game will pick and draw its own events.");
+                    channel, Msg.of("setup.choice.tournament").build(game));
             return;
         }
         if (pickers(game).isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    channel, "_Players' Choice_ is on. Each player will pick an event once the game has players.");
+                    channel, Msg.of("setup.choice.empty").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 channel,
-                "## Players' Choice\n" + game.getPing()
-                        + " before the draft, pick 1 galactic event in your cards info thread. Picks stay secret."
-                        + " Once everyone has picked, " + EVENTS_DRAWN
-                        + " of the picked events are drawn and put in play.");
+                Msg.of("setup.choice.public")
+                        .with("ping", game.getPing())
+                        .with("count", EVENTS_DRAWN)
+                        .build(game));
         Map<String, String> picks = picks(game);
         pickers(game).stream()
                 .filter(player -> !picks.containsKey(player.getUserID()))
@@ -120,14 +129,15 @@ public class PlayersChoiceEventService {
         MessageChannel thread = player.getCardsInfoThread();
         if (thread == null) return;
         List<String> blocks = new ArrayList<>();
-        blocks.add("## Players' Choice\n" + player.getRepresentation()
-                + " pick 1 of these galactic events with the menu at the bottom. Nobody else sees your pick, even"
-                + " after the draw. Once everyone has picked, " + EVENTS_DRAWN
-                + " different picked events are drawn at random (each pick is one ticket) and put in play."
-                + " You can change your pick until the draw.\n");
-        POOL.forEach(event -> blocks.add(cardText(event, headingTitle(event)) + "\n"));
+        blocks.add(Msg.of("setup.choice.private")
+                .with("player", player.getRepresentation())
+                .with("count", EVENTS_DRAWN)
+                .build(player.getGame()));
+        SupportedLanguage language = Lang.of(player);
+        POOL.forEach(event ->
+                blocks.add(cardText(event, "### " + CardEmojis.Event + " " + event.displayName(language)) + "\n"));
         List<String> messages = MessageHelper.packBlocksIntoMessages(blocks, Message.MAX_CONTENT_LENGTH);
-        sendInOrder(thread, messages, 0);
+        sendInOrder(thread, messages, 0, language);
     }
 
     private static String cardText(PoolEvent event, String title) {
@@ -137,36 +147,31 @@ public class PlayersChoiceEventService {
         return header + model.getText().replace("For:", "**For:**") + "\n";
     }
 
-    private static String headingTitle(PoolEvent event) {
-        return "### " + CardEmojis.Event + " " + event.name();
-    }
-
-    private static String boldTitle(PoolEvent event) {
-        return CardEmojis.Event + "**__" + event.name() + "__**";
-    }
-
-    private static void sendInOrder(MessageChannel thread, List<String> messages, int index) {
+    private static void sendInOrder(
+            MessageChannel thread, List<String> messages, int index, SupportedLanguage language) {
         if (index >= messages.size()) {
-            sendRandomOption(thread);
+            sendRandomOption(thread, language);
             return;
         }
         MessageCreateAction send = thread.sendMessage(messages.get(index));
-        if (index == messages.size() - 1) send = send.addComponents(ActionRow.of(pickMenu()));
-        send.queue(sent -> sendInOrder(thread, messages, index + 1), BotLogger::catchRestError);
+        if (index == messages.size() - 1) send = send.addComponents(ActionRow.of(pickMenu(language)));
+        send.queue(sent -> sendInOrder(thread, messages, index + 1, language), BotLogger::catchRestError);
     }
 
-    private static void sendRandomOption(MessageChannel thread) {
-        thread.sendMessage("Don't mind which event you get? Press the button below and a random one is picked for you.")
-                .addComponents(ActionRow.of(Buttons.gray(PICK_RANDOM, "Random Event", MiscEmojis.RollDice)))
+    private static void sendRandomOption(MessageChannel thread, SupportedLanguage language) {
+        thread.sendMessage(Msg.of("setup.choice.random").build(language))
+                .addComponents(ActionRow.of(
+                        Buttons.gray(PICK_RANDOM, Msg.of("setup.choice.random.button"), language, MiscEmojis.RollDice)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
-    private static StringSelectMenu pickMenu() {
+    private static StringSelectMenu pickMenu(SupportedLanguage language) {
         List<SelectOption> options = POOL.stream()
-                .map(event -> SelectOption.of(event.name(), event.id()))
+                .map(event -> SelectOption.of(
+                        StringUtils.abbreviate(event.displayName(language), SelectOption.LABEL_MAX_LENGTH), event.id()))
                 .toList();
         return StringSelectMenu.create(PICK_SELECT)
-                .setPlaceholder("Pick your galactic event")
+                .setPlaceholder(Msg.of("setup.choice.placeholder").build(language))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -200,19 +205,23 @@ public class PlayersChoiceEventService {
     }
 
     public static String recordPick(Game game, Player player, String eventId) {
-        if (!game.isPlayersChoiceMode()) return "_Players' Choice_ isn't on in this game.";
-        if (isDrawn(game)) return "The events have already been drawn.";
-        if (TournamentSetupAccess.isSetupGame(game)) return "Picks happen in each tournament game, not here.";
-        if (player == null || !pickers(game).contains(player)) return "Only players in this game can pick.";
+        if (!game.isPlayersChoiceMode()) return Msg.of("setup.choice.off").build(game);
+        if (isDrawn(game)) return Msg.of("setup.choice.drawn").build(game);
+        if (TournamentSetupAccess.isSetupGame(game))
+            return Msg.of("setup.choice.lobby").build(game);
+        if (player == null || !pickers(game).contains(player))
+            return Msg.of("setup.choice.player").build(game);
         Optional<PoolEvent> event = findEvent(eventId);
-        if (event.isEmpty()) return "That event isn't on the list.";
+        if (event.isEmpty()) return Msg.of("setup.choice.invalid").build(game);
         Map<String, String> picks = picks(game);
         boolean changed = picks.containsKey(player.getUserID());
         picks.put(player.getUserID(), eventId);
         savePicks(game, picks);
         if (!changed) announcePick(game, player, picks);
         if (everyonePicked(game, picks)) draw(game, picks);
-        return "You picked _" + event.get().name() + "_.";
+        return Msg.of("setup.choice.picked")
+                .with("name", event.get().displayName(Lang.of(player)))
+                .build(player);
     }
 
     private static boolean everyonePicked(Game game, Map<String, String> picks) {
@@ -224,10 +233,13 @@ public class PlayersChoiceEventService {
                 .filter(picker -> !picks.containsKey(picker.getUserID()))
                 .count();
         if (waiting == 0) return;
-        String who = game.isFowMode() ? "A player" : player.getRepresentationNoPing();
+        String who = game.isFowMode() ? Msg.of("setup.choice.anonymous").build(game) : player.getRepresentationNoPing();
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                who + " has picked a _Players' Choice_ event. Waiting on " + waiting + " more.");
+                Msg.of("setup.choice.wait")
+                        .with("player", who)
+                        .with("count", waiting)
+                        .build(game));
     }
 
     static List<String> drawEvents(List<String> tickets) {
@@ -250,14 +262,14 @@ public class PlayersChoiceEventService {
     }
 
     private static String revealMessage(Game game, List<String> drawn) {
-        StringBuilder message = new StringBuilder("## Players' Choice\nEveryone has picked. Drawn and now in play:\n");
+        StringBuilder message = new StringBuilder(Msg.of("setup.choice.reveal").build(game));
+        SupportedLanguage language = Lang.of(game);
         drawn.forEach(id -> findEvent(id)
-                .ifPresent(event ->
-                        message.append(cardText(event, boldTitle(event))).append("\n")));
+                .ifPresent(event -> message.append(
+                                cardText(event, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
+                        .append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
-            message.append("-# Some players are already set up. Events that act at player setup (Age of Fighters,"
-                    + " Advent of the War Sun, Stellar Atomics, and Cosmic Convergence putting The Fracture into"
-                    + " play) need to be applied by hand.");
+            message.append(Msg.of("setup.choice.manual").build(game));
         }
         return message.toString();
     }

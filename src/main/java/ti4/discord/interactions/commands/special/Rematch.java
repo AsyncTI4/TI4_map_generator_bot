@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.RematchService;
 
@@ -26,7 +27,8 @@ class Rematch extends GameStateSubcommand {
         if ("YES".equals(event.getOption(Constants.CONFIRM).getAsString())) {
             RematchService.rematch(game, event);
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Please type YES.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.yes").build(game));
         }
     }
 }

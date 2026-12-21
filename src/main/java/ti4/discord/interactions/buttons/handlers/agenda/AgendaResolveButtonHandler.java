@@ -192,6 +192,10 @@ public class AgendaResolveButtonHandler {
 
         // Resolution
         handleLaw(game, event, aID, winner);
+        if ("Galactic Crisis Pact".equalsIgnoreCase(agendaName)) {
+            AgendaTexts.toGame(
+                    game, AgendaTexts.withRaw(Msg.of("agenda.resolve.crisis.notify"), "ping", game.getPing()));
+        }
         AgendaResolver handler = AGENDA_HANDLERS.get(agID.toLowerCase());
         // NOTE: not every agenda has a 'handler'. Some agendas just add the law (from handleLaw above) and that's it.
         if (handler != null) {
@@ -231,8 +235,8 @@ public class AgendaResolveButtonHandler {
             if (waitingForTightScheduling) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        AgendaTexts.text(resMes, game) + "\n" + game.getPing()
-                                + " Waiting for Veylor to resolve _Tight Scheduling_.");
+                        AgendaTexts.text(resMes, game) + "\n" + game.getPing() + " "
+                                + Msg.of("agenda.outcome.wait").build(game));
             } else {
                 sendNextStepUi(game, event, resMes, voteMessage, buttons);
             }
@@ -360,11 +364,14 @@ public class AgendaResolveButtonHandler {
             if (voter.hasTech("dskyrog")) {
                 MessageHelper.sendMessageToChannel(
                         voter.getCorrectChannel(),
-                        voter.getFactionEmoji() + " gets to drop 2 infantry on a planet due to _Indoctrination Team_.");
+                        voter.getFactionEmoji() + " "
+                                + Msg.of("agenda.outcome.infantry").build(game));
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(voter, game, "2gf", "placeOneNDone_skipbuild"));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        voter.getCorrectChannel(), "Please use buttons to drop 2 infantry on a planet.", buttons);
+                        voter.getCorrectChannel(),
+                        Msg.of("agenda.outcome.place").build(game),
+                        buttons);
             }
         }
     }
@@ -399,24 +406,26 @@ public class AgendaResolveButtonHandler {
             if (rid.hasTech("dsatokcr") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, rid, "cruiser", true) < 8) {
                 MessageHelper.sendMessageToChannel(
                         rid.getCorrectChannel(),
-                        rid.getFactionEmoji() + " may DEPLOY 1 cruiser to a system that contains their ships.");
+                        rid.getFactionEmoji() + " "
+                                + Msg.of("agenda.outcome.cruiser").build(game));
                 List<Button> buttons = new ArrayList<>(
                         Helper.getTileWithShipsPlaceUnitButtons(rid, game, "cruiser", "placeOneNDone_skipbuild"));
                 MessageHelper.sendMessageToChannelWithButtons(
                         rid.getCorrectChannel(),
-                        "Use buttons to DEPLOY 1 cruiser to a system that contains your ships.",
+                        Msg.of("agenda.outcome.placeCruiser").build(game),
                         buttons);
             }
             if (rid.hasUnit("kaltrim_mech") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, rid, "mech", true) < 4) {
                 MessageHelper.sendMessageToChannel(
                         rid.getCorrectChannel(),
-                        rid.getFactionEmoji() + " may DEPLOY 1 mech to a planet that contains their units.");
+                        rid.getFactionEmoji() + " "
+                                + Msg.of("agenda.outcome.mech").build(game));
                 List<Button> buttons =
                         new ArrayList<>(Helper.getPlanetPlaceUnitButtons(rid, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.red("deleteButtons", "Decline to Drop Mech"));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("agenda.outcome.skip.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         rid.getCorrectChannel(),
-                        "Use buttons to DEPLOY 1 mech to a planet that contains their units.",
+                        Msg.of("agenda.outcome.placeMech").build(game),
                         buttons);
             }
             if (game.isFowMode()) {
@@ -426,7 +435,8 @@ public class AgendaResolveButtonHandler {
                             machinations,
                             game,
                             machinations.getRepresentationUnfogged()
-                                    + ", you've gained a trade good from _Machinations_ " + machinations.gainTG(1, true)
+                                    + Msg.of("agenda.outcome.gain").build(game) + " "
+                                    + machinations.gainTG(1, true)
                                     + ".");
                 }
             } else {
@@ -435,7 +445,7 @@ public class AgendaResolveButtonHandler {
                     MessageHelper.sendMessageToChannel(
                             game.getMainGameChannel(),
                             machinations.getRepresentationUnfogged()
-                                    + ", you've also gained a trade good from _Machinations_ "
+                                    + Msg.of("agenda.outcome.extra").build(game) + " "
                                     + machinations.gainTG(1, true) + ".");
                 }
             }
@@ -490,19 +500,17 @@ public class AgendaResolveButtonHandler {
             Button electVoiceOfTheCouncil;
             String currentVotC = game.getLawsInfo().get(Constants.VOICE_OF_THE_COUNCIL_ID);
             boolean mustElectVoice = currentVotC == null || currentVotC.isEmpty();
-            String electVoiceText = "Elect Voice of the Council";
-            if (mustElectVoice) {
-                electVoiceText += " (required before scoring)";
-            } else {
-                electVoiceText += " (optional)";
-            }
+            Msg electVoiceText =
+                    mustElectVoice ? Msg.of("agenda.outcome.must.button") : Msg.of("agenda.outcome.may.button");
             if (aCount < 3) {
-                electVoiceOfTheCouncil = Buttons.gray("elect_voice_of_the_council", electVoiceText);
-                proceedToScoring = Buttons.PROCEED_TO_SCORING_OBJECTIVES;
+                electVoiceOfTheCouncil = Buttons.gray("elect_voice_of_the_council", electVoiceText, Lang.of(game));
+                proceedToScoring = Buttons.gray(
+                        "proceed_to_scoring", Msg.of("agenda.resolve.proceedToScoring.button"), Lang.of(game));
             } else {
-                electVoiceOfTheCouncil = Buttons.green("elect_voice_of_the_council", electVoiceText);
+                electVoiceOfTheCouncil = Buttons.green("elect_voice_of_the_council", electVoiceText, Lang.of(game));
                 if (mustElectVoice) {
-                    proceedToScoring = Buttons.PROCEED_TO_SCORING_OBJECTIVES;
+                    proceedToScoring = Buttons.gray(
+                            "proceed_to_scoring", Msg.of("agenda.resolve.proceedToScoring.button"), Lang.of(game));
                 } else {
                     String speakerUserID = game.getSpeakerUserID();
                     Player speaker = game.getPlayer(speakerUserID);
@@ -510,10 +518,11 @@ public class AgendaResolveButtonHandler {
                         MessageChannel speakerCardsInfoThread = speaker.getCardsInfoThread();
                         MessageHelper.sendMessageToChannel(
                                 speakerCardsInfoThread,
-                                "These are the current votes available for the _Voice of the Council_ vote.");
+                                Msg.of("agenda.outcome.votes").build(game));
                         AgendaHelper.listVoteCount(game, speakerCardsInfoThread);
                     }
-                    proceedToScoring = Buttons.green("proceed_to_scoring", "Proceed to Scoring Objectives");
+                    proceedToScoring = Buttons.green(
+                            "proceed_to_scoring", Msg.of("agenda.resolve.proceedToScoring.button"), Lang.of(game));
                 }
             }
             buttons.add(electVoiceOfTheCouncil);
@@ -526,18 +535,20 @@ public class AgendaResolveButtonHandler {
         String voteMessage = AgendaTexts.text(Msg.of("agenda.resolve.nextSteps"), game);
         if (game.isOmegaPhaseMode() && aCount == 3) {
             String previousElectee = game.getLawsInfo().get(Constants.VOICE_OF_THE_COUNCIL_ID);
-            voteMessage += " The bot believes this is the third agenda, which in Omega Phase means you"
-                    + (previousElectee == null ? "'ll" : " might") + " vote on the _Voice of the Council_.";
             if (previousElectee == null) {
-                voteMessage +=
-                        " Since no player currently has the _Voice of the Council_, it must be voted on once before proceeding to scoring.";
+                voteMessage += " " + Msg.of("agenda.outcome.must").build(game);
             } else {
                 Player previousPlayer = game.getPlayerFromColorOrFaction(previousElectee);
-                voteMessage += " Since somebody (specifically, " + previousPlayer.getRepresentationNoPing()
-                        + ") currently has the _Voice of the Council_, the Speaker chooses whether to vote on it this round or not.";
+                voteMessage += " "
+                        + Msg.of("agenda.outcome.may")
+                                .with(
+                                        "player",
+                                        previousPlayer == null
+                                                ? previousElectee
+                                                : previousPlayer.getRepresentationNoPing())
+                                .build(game);
             }
-            voteMessage +=
-                    " If this is not actually the third agenda yet, please remember this when that agenda is reached.";
+            voteMessage += " " + Msg.of("agenda.outcome.third").build(game);
         }
         return voteMessage;
     }

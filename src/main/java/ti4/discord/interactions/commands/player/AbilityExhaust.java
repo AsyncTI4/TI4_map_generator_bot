@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -25,16 +26,20 @@ class AbilityExhaust extends GameStateSubcommand {
         Player player = getPlayer();
         String abilityId = event.getOption(Constants.ABILITY).getAsString();
         if (!player.hasAbility(abilityId)) {
-            MessageHelper.sendMessageToEventChannel(event, "You do not have that ability.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.abilityMissing").build(player.getGame()));
             return;
         }
         if (!player.addExhaustedAbility(abilityId)) {
-            MessageHelper.sendMessageToEventChannel(event, "That ability is already exhausted.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.game.abilityExhausted").build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentationNoPing() + " exhausted _"
-                        + Mapper.getAbility(abilityId).getName() + "_.");
+                Msg.of("common.action.abilityExhaust.exhaust")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", Mapper.getAbility(abilityId).getName())
+                        .build(player.getGame()));
     }
 }

@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lombok.experimental.UtilityClass;
@@ -18,7 +19,10 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class ExportToCsvService {
@@ -37,7 +41,9 @@ public class ExportToCsvService {
                 ExecutionLockType.READ);
 
         if (output.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No games found matching filter.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("common.exportToCsv.noGamesFoundMatchingFilter").build(Lang.of(event, null)));
             return;
         }
 
@@ -62,7 +68,7 @@ public class ExportToCsvService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "The exported data is too large to send, even compressed. Please narrow your filter (e.g. by player count or game type) and try again.");
+                        Msg.of("common.exportToCsv.exportedDataTooLargeSend").build(Lang.of(event, null)));
             }
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(event, "Something broke. Ping jazz");
@@ -110,7 +116,9 @@ public class ExportToCsvService {
         fields.add(game.getName());
         fields.add(Integer.toString(game.getRealAndEliminatedAndDummyPlayers().size()));
         fields.add(Integer.toString(game.getVp()));
-        fields.add(String.join("|", game.getRevealedPublicObjectives().keySet()));
+        fields.add(game.getRevealedPublicObjectives().keySet().stream()
+                .map(CustomObjective::englishName)
+                .collect(Collectors.joining("|")));
 
         for (Player p : game.getRealAndEliminatedAndDummyPlayers()) {
             fields.add(p.getFaction());

@@ -12,6 +12,8 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -22,7 +24,7 @@ public class NaaluCommanderService {
     public static void secondHalfOfNaaluCommander(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Only players with access to M'aban, the Naalu Commander, unlocked may use this ability.");
+                    event, Msg.of("common.game.naaluOnly").build(game));
             return;
         }
 
@@ -39,9 +41,9 @@ public class NaaluCommanderService {
         sb.append("__**Bottom Agenda:**__\n");
         String agendaID = game.lookAtBottomAgenda(0);
         if (game.getSentAgendas().get(agendaID) != null) {
-            embed = AgendaModel.agendaIsInSomeonesHandEmbed();
+            embed = AgendaModel.agendaIsInSomeonesHandEmbed(Lang.of(player));
         } else if (agendaID != null) {
-            embed = Mapper.getAgenda(agendaID).getRepresentationEmbed();
+            embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(Lang.of(player));
         } else {
             sb.append("Could not find agenda");
         }
@@ -58,16 +60,16 @@ public class NaaluCommanderService {
                             + " is using M'aban, the Naalu Commander, to look at the top & bottom agenda, and their neighbour's promissory notes.");
         }
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue("naaluCPN", "View Promissory Notes"));
+        buttons.add(Buttons.blue("naaluCPN", Msg.of("common.game.notes.button"), Lang.of(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToEventChannelWithButtons(
-                event, "You can press this button if you wish to view your neighbors promissory notes", buttons);
+                event, Msg.of("common.naaluCommander.canPressButtonIfWish").build(game), buttons);
     }
 
     public static void naaluCommanderPN(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Only players with access to M'aban, the Naalu Commander, unlocked may use this ability.");
+                    event, Msg.of("common.game.naaluOnly").build(game));
             return;
         }
 

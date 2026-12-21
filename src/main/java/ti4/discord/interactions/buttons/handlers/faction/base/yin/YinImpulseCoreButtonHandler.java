@@ -17,6 +17,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.DestroyUnitService;
@@ -36,7 +38,8 @@ public class YinImpulseCoreButtonHandler {
                 || getSacrificeableShips(player, tile).isEmpty()) return null;
         return Buttons.gray(
                 player.factionButtonChecker() + START_IMPULSE_CORE + tile.getPosition(),
-                "Use Impulse Core",
+                Msg.of("common.faction.yin.use.button"),
+                Lang.of(player),
                 FactionEmojis.Yin);
     }
 
@@ -61,7 +64,7 @@ public class YinImpulseCoreButtonHandler {
         List<UnitKey> ships = tile == null ? List.of() : getSacrificeableShips(player, tile);
         if (ships.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "You have no cruisers or destroyers in this system to destroy with _Impulse Core_.");
+                    event, Msg.of("common.faction.yin.none").build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -69,14 +72,17 @@ public class YinImpulseCoreButtonHandler {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + RESOLVE_IMPULSE_CORE + tile.getPosition() + "_"
                             + ship.unitTypeVal(),
-                    "Destroy 1 " + ship.humanReadableName(),
+                    Msg.of("common.faction.yin.destroy.button").with("ship", ship.humanReadableName()),
+                    Lang.of(game),
                     ship.unitEmoji()));
         }
         buttons.add(Buttons.CANCEL);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + ", please choose which of your ships to destroy with _Impulse Core_.",
+                Msg.of("common.faction.yin.choose")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -87,21 +93,25 @@ public class YinImpulseCoreButtonHandler {
         UnitKey ship = Units.getUnitKey(parts[1], player.getColor());
         if (tile == null || ship == null || !getSacrificeableShips(player, tile).contains(ship)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "That ship is no longer in this system to destroy with _Impulse Core_.");
+                    event, Msg.of("common.faction.yin.missing").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(ship), true);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " used _Impulse Core_ to destroy 1 of their "
-                        + ship.unitEmoji() + " in " + tile.getRepresentationForButtons(game, player)
-                        + ", producing 1 hit.");
+                Msg.of("common.faction.yin.result")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("ship", ship.unitEmoji())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         if (player.hasTech(MILTYMOD_IMPULSE_CORE)) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    player.getRepresentation() + ", please choose which opposing ship to hit.",
+                    Msg.of("common.faction.yin.target")
+                            .with("player", player.getRepresentation())
+                            .build(game),
                     ButtonHelperModifyUnits.getOpposingUnitsToHit(player, game, tile, false));
             return;
         }
@@ -109,14 +119,15 @@ public class YinImpulseCoreButtonHandler {
         Player opponent = findOpponent(game, player, tile);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No opponent found to assign the _Impulse Core_ hit.");
+                    event.getMessageChannel(),
+                    Msg.of("common.faction.yin.opponent").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                opponent.getRepresentationUnfogged()
-                        + ", your opponent used _Impulse Core_ to produce 1 hit against your ships."
-                        + " You must assign it to a non-fighter ship, if able.",
+                Msg.of("common.faction.yin.hit")
+                        .with("player", opponent.getRepresentationUnfogged())
+                        .build(game),
                 ButtonHelper.getButtonsForRemovingAllUnitsInSystem(opponent, game, tile, "spacecombat"));
     }
 

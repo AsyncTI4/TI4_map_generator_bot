@@ -8,14 +8,11 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.lang.reflect.Method;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
 import ti4.helpers.RenderRandom;
-import ti4.i18n.LanguageAllowlist;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.FakeImageNetwork;
 import ti4.image.draw.ImageText;
@@ -34,25 +31,12 @@ class RenderLanguageFixtureTest extends BaseTi4Test {
     private static final File SAVE = new File("src/test/resources/maps/pbd15036.txt");
     private static final String GLYPH_COVERAGE_NAME = "ЖИВО";
 
-    private LanguageAllowlist allowlist;
-
-    @BeforeEach
-    void captureAllowlist() {
-        allowlist = LanguageAllowlist.capture();
-    }
-
-    @AfterEach
-    void restoreAllowlist() {
-        allowlist.restore();
-    }
-
     @Test
     void aRussianGameRendersWithTheLanguageInBothContexts() throws Exception {
         Game game = load();
         Player player = game.getRealPlayers().getFirst();
         player.setUserName(GLYPH_COVERAGE_NAME);
         game.setLanguage(SupportedLanguage.RU.tag());
-        allowlist.set(game.getName());
 
         long undrawableBefore = ImageText.undrawableCodePoints().sum();
         RenderContext context = renderAll(game);
@@ -65,19 +49,6 @@ class RenderLanguageFixtureTest extends BaseTi4Test {
     @Test
     void aGameWithTheDefaultLanguageRendersInEnglish() throws Exception {
         Game game = load();
-        allowlist.set(game.getName());
-
-        RenderContext context = renderAll(game);
-
-        assertEquals(SupportedLanguage.EN, context.language());
-        assertEquals(SupportedLanguage.EN, playerAreaLanguage(game));
-    }
-
-    @Test
-    void aRussianGameOutsideTheAllowlistRendersInEnglish() throws Exception {
-        Game game = load();
-        game.setLanguage(SupportedLanguage.RU.tag());
-        allowlist.clear();
 
         RenderContext context = renderAll(game);
 

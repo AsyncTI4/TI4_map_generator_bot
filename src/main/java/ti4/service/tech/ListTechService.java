@@ -30,6 +30,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -37,6 +39,7 @@ import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.beans.NetrunnersAgent;
 import ti4.service.regex.RegexService;
 
@@ -162,6 +165,7 @@ public class ListTechService {
                     ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used the Entropic Scar.");
                 }
                 player.addTech(tech);
+                CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                 NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);
                 NetrunnersTechHandler.resolveDataMining(event, game, player, tech);
                 NetrunnersAgent.offerAfterGainingTech(event, game, player, tech);
@@ -287,13 +291,24 @@ public class ListTechService {
         }
 
         if (dwsBt) {
-            buttons.add(Buttons.gray("acquireATechWithDwsBt_second", "Get Other Technology"));
+            buttons.add(Buttons.gray(
+                    "acquireATechWithDwsBt_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         } else if (game.isComponentAction()) {
-            buttons.add(Buttons.gray("acquireATech", "Get Other Technology"));
+            buttons.add(Buttons.gray("acquireATech", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         } else {
-            buttons.add(Buttons.gray("acquireATechWithSC_second", "Get Other Technology"));
+            buttons.add(
+                    Buttons.gray("acquireATechWithSC_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         }
         String message = player.getRepresentation() + ", please choose which technology you wish to get.";
+        if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
+            String reminder =
+                    "_Strain Dispersal_: You may discard an action card to ignore 1 prerequisite when researching a technology.";
+            if (game.isFowMode()) {
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), reminder);
+            } else {
+                message += "\n-# " + reminder;
+            }
+        }
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {
             String reminder =
                     "You have _Extraction Science_; while researching, you may treat 1 of your technology specialties as any color.";
@@ -350,6 +365,12 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
+            wilds++;
+        }
+        if (tech.isUnitUpgrade() && player.hasRelic("beans_buried_supercomputer")) {
+            wilds++;
+        }
         if (ButtonHelperCommanders.getVeldyrCommanderTechs(player, game, false).contains(tech.getAlias())) {
             wilds++;
         }

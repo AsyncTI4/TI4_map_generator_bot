@@ -33,7 +33,6 @@ public class AgendaRevealNotesService {
     private static final int ARMS_REDUCTION_DREADNOUGHTS_KEPT = 2;
     private static final int ARMS_REDUCTION_CRUISERS_KEPT = 4;
     private static final int FLEET_REGULATIONS_LIMIT = 4;
-    private static final int SANCTIONS_HAND_LIMIT = 3;
     private static final int STANDARDIZATION_TOKENS = 3 + 3 + 2;
     private static final Set<String> WAR_SUN_TECHS = Set.of("ws", "pws2", "dsrohdws");
 
@@ -134,13 +133,14 @@ public class AgendaRevealNotesService {
         for (Player player : game.getRealPlayers()) {
             int infantryLost = plowsharesInfantryLost(game, player);
             if (infantryLost > 0) {
-                destroyed.add(player.getFactionEmoji() + " " + infantryLost + " (+" + infantryLost + " TG)");
+                destroyed.add(player.getFactionEmoji() + " " + infantryLost);
             }
             int planets = planetsThatCanReceiveInfantry(game, player);
             if (planets > 0) placed.add(player.getFactionEmoji() + " " + planets);
         }
         return List.of(
-                "For: infantry destroyed: " + (destroyed.isEmpty() ? "none." : String.join(", ", destroyed)),
+                "For: infantry destroyed and trade goods gained: "
+                        + (destroyed.isEmpty() ? "none." : String.join(", ", destroyed)),
                 "Against: infantry placed: " + (placed.isEmpty() ? "none." : String.join(", ", placed)));
     }
 
@@ -264,14 +264,19 @@ public class AgendaRevealNotesService {
 
     private static List<String> sanctionsNotes(Game game) {
         String losses = game.getRealPlayers().stream()
-                .map(player -> {
-                    int cards = player.getAcCount();
-                    int forLoss = Math.max(cards - SANCTIONS_HAND_LIMIT, 0);
-                    int againstLoss = Math.min(cards, 1);
-                    return player.getFactionEmoji() + " " + forLoss + "/" + againstLoss;
-                })
+                .map(player -> player.getFactionEmoji() + " " + sanctionsForLoss(game, player) + "/"
+                        + sanctionsAgainstLoss(player))
                 .collect(Collectors.joining(", "));
         return List.of("Action cards lost (For/Against): " + losses);
+    }
+
+    private static int sanctionsForLoss(Game game, Player player) {
+        return Math.max(player.getAcCount() - ButtonHelper.getACLimitUnderSanctions(game, player), 0);
+    }
+
+    private static int sanctionsAgainstLoss(Player player) {
+        if (ButtonHelper.areActionCardsImmuneToLaws(player)) return 0;
+        return Math.min(player.getAcCount(), 1);
     }
 
     private static List<String> schematicsNotes(Game game) {

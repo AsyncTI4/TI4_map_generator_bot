@@ -12,6 +12,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/action_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/action_tk2.png?raw=true",
         "shortName": "Xander A. Victori III",
+        "portraitPath": "/emojis/leaders/pok/KeleresAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -28,6 +29,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/aristocratic_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/aristocratic_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/LetnevAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -42,6 +44,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/brutal_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/brutal_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/L1Z1XAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -57,6 +60,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/deployment_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/deployment_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NomadAgentMercer.png",
         "source": "tk_nova_cup"
     },
     {
@@ -71,6 +75,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/human_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/human_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SolAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -86,6 +91,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/investment_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/investment_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NomadAgentArtuno.png",
         "source": "tk_nova_cup"
     },
     {
@@ -100,6 +106,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/mirror_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/mirror_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/FirmamentAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -114,6 +121,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/ravenous_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/ravenous_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/CabalAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -128,6 +136,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/recursive_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/recursive_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NekroAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -142,6 +151,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/scornful_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/scornful_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/ArgentAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -156,6 +166,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/splitting_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/splitting_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/YinAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -170,6 +181,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/swarm_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/swarm_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SardakkAgent.png",
         "source": "tk_nova_cup"
     },
     {
@@ -184,6 +196,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/valiant_tk2.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/twilight_kart/valiant_tk2.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/BastionAgent.png",
         "source": "tk_nova_cup"
     }
 ]

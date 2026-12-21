@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.service.combat.CombatRollType;
@@ -41,7 +42,7 @@ public class CombatModifierModel implements ModelInterface {
                 && value != null
                 && persistenceType != null
                 && related != null
-                && forCombatAbility != null
+                && (forCombatAbility != null || Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL.equals(persistenceType))
                 && (maxDice == null || maxDice > 0);
     }
 

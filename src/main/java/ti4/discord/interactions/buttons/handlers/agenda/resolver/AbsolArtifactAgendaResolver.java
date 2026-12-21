@@ -9,10 +9,13 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AgendaSummaryHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.tile.SystemContextImage;
 import ti4.message.MessageHelper;
 import ti4.service.agenda.IxthianArtifactService;
 import ti4.service.emoji.PlanetEmojis;
+import ti4.service.objectives.CustomObjective;
 
 public class AbsolArtifactAgendaResolver implements ForAgainstAgendaResolver {
     @Override
@@ -28,27 +31,33 @@ public class AbsolArtifactAgendaResolver implements ForAgainstAgendaResolver {
             Tile tile = game.getMecatolTile();
             if (tile != null) {
                 FileUpload systemWithContext = SystemContextImage.upload(game, event, 1, tile.getPosition());
-                String message = "# _Ixthian Artifact_ has resolved! " + watchPartyPing + "\n"
-                        + AgendaSummaryHelper.getSummaryOfVotes(game, true).replace("# _Ixthian Artifact_\n", "")
-                        + "\nSurrounding Mecatol Rex in " + game.getName() + ".";
+                String message = Msg.of("agenda.ballot.watch")
+                        .with("ping", watchPartyPing)
+                        .with("summary", AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game))
+                        .with("gameName", game.getName())
+                        .build(game);
                 MessageHelper.sendMessageWithFile(watchParty, systemWithContext, message, false);
             }
         }
-        var ixthianButton = Buttons.green("rollIxthian", "Roll Ixthian Artifact", PlanetEmojis.Mecatol);
-        String msg = game.getPing() + "Click this button to roll for _Ixthian Artifact_! 🥁";
+        var ixthianButton =
+                Buttons.green("rollIxthian", Msg.of("agenda.ballot.roll.button"), Lang.of(game), PlanetEmojis.Mecatol);
+        String msg = Msg.of("agenda.ballot.roll").with("ping", game.getPing()).build(game);
         MessageHelper.sendMessageToChannelWithButton(game.getMainGameChannel(), msg, ixthianButton);
     }
 
     @Override
     public void handleAgainst(Game game, ButtonInteractionEvent event, int agendaNumericId) {
-        MessageHelper.sendMessageToChannel(game.getMainGameChannel(), "Against on _Ixthian Artifact_‽ Disgraceful.");
-        Integer poIndex = game.addCustomPO("Ixthian Rex Point", 1);
+        MessageHelper.sendMessageToChannel(
+                game.getMainGameChannel(), Msg.of("agenda.ballot.against").build(game));
+        Integer poIndex = game.addCustomPO(CustomObjective.IXTHIAN_REX_POINT, 1);
         StringBuilder message = new StringBuilder();
-        message.append("Custom objective _Ixthian Rex Point_ has been added.\n");
+        message.append(Msg.of("agenda.ballot.added").build(game));
         for (Player playerWL : game.getRealPlayers()) {
             if (playerWL.getPlanets().contains("mr")) {
                 game.scorePublicObjective(playerWL.getUserID(), poIndex);
-                message.append(playerWL.getRepresentation()).append(" scored _Ixthian Rex Point_.\n");
+                message.append(Msg.of("agenda.ballot.scored")
+                        .with("player", playerWL.getRepresentation())
+                        .build(game));
                 Helper.checkEndGame(game, playerWL);
             }
         }

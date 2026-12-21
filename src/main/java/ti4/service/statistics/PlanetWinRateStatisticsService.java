@@ -28,6 +28,8 @@ import ti4.game.UnitHolder;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -97,7 +99,11 @@ public class PlanetWinRateStatisticsService {
                 game -> accumulateGame(game, stats),
                 ExecutionLockType.READ);
 
-        MessageHelper.sendMessageToThread(event.getChannel(), "Planet win rates", buildReport(stats));
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.planetWinRateStatistics.planetWinRates"),
+                Lang.of(event, null),
+                buildReport(stats));
     }
 
     static List<String> buildReport(List<Game> games, boolean pokOnly) {

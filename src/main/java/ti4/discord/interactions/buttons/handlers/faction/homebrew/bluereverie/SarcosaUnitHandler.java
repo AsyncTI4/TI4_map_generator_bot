@@ -334,7 +334,8 @@ public class SarcosaUnitHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 target.getRepresentation()
-                        + ", " + player.getRepresentationNoPing() + " has stolen " + stolen + " of your trade good"
+                        + ", " + (game.isFowMode() ? "another player" : player.getRepresentationNoPing())
+                        + " has stolen " + stolen + " of your trade good"
                         + (stolen == 1 ? "" : "s") + " using _Ravager_. "
                         + " you now have " + target.getTg() + " trade good" + (target.getTg() == 1 ? "." : "s."));
 

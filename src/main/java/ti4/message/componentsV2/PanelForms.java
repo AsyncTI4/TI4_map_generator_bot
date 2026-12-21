@@ -15,6 +15,8 @@ import net.dv8tion.jda.api.interactions.modals.ModalMapping;
 import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.game.Game;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 
 @UtilityClass
@@ -50,6 +52,11 @@ public class PanelForms {
     }
 
     public static Modal urlOrFileModal(String modalId, String title, String explanation, String urlPlaceholder) {
+        return urlOrFileModal(null, modalId, title, explanation, urlPlaceholder);
+    }
+
+    public static Modal urlOrFileModal(
+            Game game, String modalId, String title, String explanation, String urlPlaceholder) {
         TextInput url = TextInput.create("url", TextInputStyle.SHORT)
                 .setRequired(false)
                 .setPlaceholder(urlPlaceholder)
@@ -61,8 +68,8 @@ public class PanelForms {
         return Modal.create(modalId, title)
                 .addComponents(
                         TextDisplay.of(explanation),
-                        Label.of("JSON URL", url),
-                        Label.of("Or upload the .json file", file))
+                        Label.of(Msg.of("fow.wizard.url.modalLabel").build(game), url),
+                        Label.of(Msg.of("fow.wizard.file.modalLabel").build(game), file))
                 .build();
     }
 

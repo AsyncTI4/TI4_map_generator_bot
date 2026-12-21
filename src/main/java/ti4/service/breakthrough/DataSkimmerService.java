@@ -21,6 +21,8 @@ import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -74,7 +76,8 @@ public class DataSkimmerService {
     private static void handleDataSkimmer(ButtonInteractionEvent event, Game game, Player ralnel, String buttonID) {
         String buttonPrefix = ralnel.factionButtonChecker() + "dataSkimmer_";
         List<Button> pickButtons = getPickCardButtons(game, ralnel, buttonPrefix);
-        List<Button> peekButton = List.of(Buttons.gray("peekDataSkimmer", "See Cards on Data Skimmer", "👀"));
+        List<Button> peekButton =
+                List.of(Buttons.gray("peekDataSkimmer", Msg.of("common.game.skimmer.button"), Lang.of(game), "👀"));
 
         String message = "Use these buttons to pick a card from _Data Skimmer_, to add to your hand.";
         if (pickButtons.isEmpty()) {

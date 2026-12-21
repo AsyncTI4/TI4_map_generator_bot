@@ -17,6 +17,12 @@ COPY src/main/java ./src/main/java
 RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -ntp -Dspotless.skip=true -Dmaven.test.skip=true clean package
 
+# Unpack the fat jar into tibot.jar + lib/*.jar. Running from the nested jar puts every class
+# and resource read behind one lock; on 2026-12-15 that lock starved the virtual-thread
+# carriers right after a takeover and froze the bot.
+RUN cp target/TI4_map_generator_discord_bot-1.0-SNAPSHOT.jar tibot.jar \
+    && java -Djarmode=tools -jar tibot.jar extract --destination extracted
+
 # ---- Runtime stage ----
 FROM amazoncorretto:26-alpine3.23
 WORKDIR /app
@@ -24,7 +30,7 @@ WORKDIR /app
 # needed to handle fonts
 RUN apk add --no-cache fontconfig ttf-dejavu
 
-COPY --from=build /opt/app/target/TI4_map_generator_discord_bot-1.0-SNAPSHOT.jar tibot.jar
+COPY --from=build /opt/app/extracted/ ./
 
 ENV DB_PATH=/opt/STORAGE
 ENV RESOURCE_PATH=/opt/resources

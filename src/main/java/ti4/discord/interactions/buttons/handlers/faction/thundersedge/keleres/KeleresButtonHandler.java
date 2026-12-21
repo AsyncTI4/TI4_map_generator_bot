@@ -9,6 +9,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PurgeHeroService;
 import ti4.service.unit.AddUnitService;
@@ -26,7 +27,7 @@ class KeleresButtonHandler {
         Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please spend 1 commodity or 1 trade good.", buttons);
+                player.getCorrectChannel(), Msg.of("common.game.commodity").build(game), buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         game.setStoredValue("lawsDisabled", "yes");
     }

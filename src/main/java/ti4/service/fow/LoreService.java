@@ -54,6 +54,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.URLReaderHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -64,10 +65,12 @@ public final class LoreService {
 
     private static final Map<String, Map<String, LoreEntry>> LORECACHE = new HashMap<>();
 
-    private static final List<Button> LORE_BUTTONS = Arrays.asList(
-            Buttons.blue("gmLoreAdd", "Add Lore"),
-            Buttons.gray("gmLoreExportImportButtons", "Export/Import"),
-            Buttons.gray("gmLoreRefresh", "Refresh"));
+    private static List<Button> loreButtons(Game game) {
+        return Arrays.asList(
+                Buttons.blue("gmLoreAdd", Msg.of("fow.lore.addLore.button"), Lang.of(game)),
+                Buttons.gray("gmLoreExportImportButtons", Msg.of("fow.lore.transfer.button"), Lang.of(game)),
+                Buttons.gray("gmLoreRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)));
+    }
 
     private static final List<Button> LORE_EXPORT_IMPORT_BUTTONS = Arrays.asList(
             Buttons.gray("gmLoreExport", "Export"),
@@ -344,7 +347,11 @@ public final class LoreService {
         try (FileWriter writer = new FileWriter(exportFile, StandardCharsets.UTF_8)) {
             writer.write(game.getStoredValue(SYSTEM_LORE_KEY));
         } catch (IOException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Failed to export lore: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("fow.lore.failedExportLore")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
             return;
         }
 
@@ -378,7 +385,8 @@ public final class LoreService {
         String source = uploadedFileOrUrl(event);
         if (source.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Give a URL or upload the exported lore file. Nothing was imported.");
+                    event.getChannel(),
+                    Msg.of("fow.lore.giveUrlOrUploadExported").build(game));
             return;
         }
         String loreString = URLReaderHelper.readFromURL(source, event.getChannel());
@@ -538,7 +546,7 @@ public final class LoreService {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         String page = StringUtils.substringAfter(buttonID, "page");
         int pageNum = StringUtils.isBlank(page) ? 1 : Integer.parseInt(page);
-        List<ActionRow> buttons = Buttons.paginateButtons(getLoreButtons(game), LORE_BUTTONS, pageNum, "gmLore");
+        List<ActionRow> buttons = Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), pageNum, "gmLore");
 
         if (StringUtils.isBlank(page)) {
             event.getMessageChannel()
@@ -646,7 +654,7 @@ public final class LoreService {
         return loreMap;
     }
 
-    private static String parseCurrentSelections(String menuId) {
+    private static String parseCurrentSelections(Game game, String menuId) {
         if (StringUtils.isBlank(menuId)) {
             return "";
         }
@@ -655,29 +663,48 @@ public final class LoreService {
         StringBuilder sb = new StringBuilder("\n");
         if (selectedValues.length > 0) {
             RECEIVER receiver = RECEIVER.valueOf(selectedValues[0]);
-            sb.append("1. Notify... ").append(receiver.name).append('\n');
+            sb.append(Msg.of("fow.lore.receiver.selected")
+                            .with("option", Msg.of("fow.lore.receiver.choice").with("choice", receiver.name()))
+                            .build(game))
+                    .append('\n');
         }
         if (selectedValues.length > 1) {
             TRIGGER trigger = TRIGGER.valueOf(selectedValues[1]);
-            sb.append("2. When... ").append(trigger.name).append('\n');
+            sb.append(Msg.of("fow.lore.trigger.selected")
+                            .with("option", Msg.of("fow.lore.trigger.choice").with("choice", trigger.name()))
+                            .build(game))
+                    .append('\n');
         }
         if (selectedValues.length > 2) {
             PING ping = PING.valueOf(selectedValues[2]);
-            sb.append("3. Ping GM... ").append(ping.name).append('\n');
+            sb.append(Msg.of("fow.lore.ping.selected")
+                            .with("option", Msg.of("fow.lore.ping.choice").with("choice", ping.name()))
+                            .build(game))
+                    .append('\n');
         }
         if (selectedValues.length > 3) {
             PERSISTANCE persistance = PERSISTANCE.valueOf(selectedValues[3]);
-            sb.append("4. Trigger... ").append(persistance.name).append('\n');
+            sb.append(Msg.of("fow.lore.persistance.selected")
+                            .with(
+                                    "option",
+                                    Msg.of("fow.lore.persistance.choice").with("choice", persistance.name()))
+                            .build(game))
+                    .append('\n');
         }
 
         return sb.toString();
     }
 
-    private static void showNextSelection(GenericInteractionCreateEvent event, int step, StringSelectMenu menu) {
+    private static void showNextSelection(
+            Game game, GenericInteractionCreateEvent event, int step, StringSelectMenu menu) {
         event.getMessageChannel()
-                .sendMessage("Add new Lore - Option " + step
-                        + parseCurrentSelections(
-                                StringUtils.substringAfter(menu.getCustomId(), "loreAdd" + step + "_")))
+                .sendMessage(Msg.of("fow.lore.option")
+                        .with("step", step)
+                        .with(
+                                "choices",
+                                parseCurrentSelections(
+                                        game, StringUtils.substringAfter(menu.getCustomId(), "loreAdd" + step + "_")))
+                        .build(game))
                 .addComponents(List.of(ActionRow.of(menu)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         if (event instanceof ButtonInteractionEvent) {
@@ -690,28 +717,36 @@ public final class LoreService {
     @ButtonHandler("loreAdd0")
     public static void addLoreStep1(ButtonInteractionEvent event, Game game) {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
-        StringSelectMenu.Builder selectMenu =
-                StringSelectMenu.create("loreAdd1_").setPlaceholder("Notify...");
+        StringSelectMenu.Builder selectMenu = StringSelectMenu.create("loreAdd1_")
+                .setPlaceholder(Msg.of("fow.lore.receiver.prompt").build(game));
         for (RECEIVER value : RECEIVER.values()) {
             if (!game.isFowMode() && (value == RECEIVER.GM || value == RECEIVER.ADJACENT)) continue;
             if (game.isFowMode() && value == RECEIVER.CARDS) continue;
-            selectMenu.addOption(value.name, value.toString());
+            selectMenu.addOption(
+                    Msg.of("fow.lore.receiver.choice")
+                            .with("choice", value.name())
+                            .build(game),
+                    value.toString());
         }
 
-        showNextSelection(event, 1, selectMenu.build());
+        showNextSelection(game, event, 1, selectMenu.build());
     }
 
     @SelectionHandler("loreAdd1")
     public static void handleReceiverSelectionChange(StringSelectInteractionEvent event, String menuId, Game game) {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         RECEIVER selected = RECEIVER.valueOf(event.getValues().getFirst());
-        StringSelectMenu.Builder selectMenu =
-                StringSelectMenu.create("loreAdd2_" + selected).setPlaceholder("When...");
+        StringSelectMenu.Builder selectMenu = StringSelectMenu.create("loreAdd2_" + selected)
+                .setPlaceholder(Msg.of("fow.lore.trigger.prompt").build(game));
         for (TRIGGER value : TRIGGER.values()) {
-            selectMenu.addOption(value.name, value.toString());
+            selectMenu.addOption(
+                    Msg.of("fow.lore.trigger.choice")
+                            .with("choice", value.name())
+                            .build(game),
+                    value.toString());
         }
 
-        showNextSelection(event, 2, selectMenu.build());
+        showNextSelection(game, event, 2, selectMenu.build());
     }
 
     @SelectionHandler("loreAdd2")
@@ -719,14 +754,15 @@ public final class LoreService {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         String selected =
                 menuId.replace("loreAdd2_", "") + ":" + event.getValues().getFirst();
-        StringSelectMenu.Builder selectMenu =
-                StringSelectMenu.create("loreAdd3_" + selected).setPlaceholder("Ping GM...");
+        StringSelectMenu.Builder selectMenu = StringSelectMenu.create("loreAdd3_" + selected)
+                .setPlaceholder(Msg.of("fow.lore.ping.prompt").build(game));
         for (PING value : PING.values()) {
             if (!game.isFowMode() && value == PING.YES) continue;
-            selectMenu.addOption(value.name, value.toString());
+            selectMenu.addOption(
+                    Msg.of("fow.lore.ping.choice").with("choice", value.name()).build(game), value.toString());
         }
 
-        showNextSelection(event, 3, selectMenu.build());
+        showNextSelection(game, event, 3, selectMenu.build());
     }
 
     @SelectionHandler("loreAdd3")
@@ -734,13 +770,17 @@ public final class LoreService {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         String selected =
                 menuId.replace("loreAdd3_", "") + ":" + event.getValues().getFirst();
-        StringSelectMenu.Builder selectMenu =
-                StringSelectMenu.create("loreAdd4_" + selected).setPlaceholder("Trigger...");
+        StringSelectMenu.Builder selectMenu = StringSelectMenu.create("loreAdd4_" + selected)
+                .setPlaceholder(Msg.of("fow.lore.persistance.prompt").build(game));
         for (PERSISTANCE value : PERSISTANCE.values()) {
-            selectMenu.addOption(value.name, value.toString());
+            selectMenu.addOption(
+                    Msg.of("fow.lore.persistance.choice")
+                            .with("choice", value.name())
+                            .build(game),
+                    value.toString());
         }
 
-        showNextSelection(event, 4, selectMenu.build());
+        showNextSelection(game, event, 4, selectMenu.build());
     }
 
     @SelectionHandler("loreAdd4")
@@ -748,7 +788,7 @@ public final class LoreService {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         String selected =
                 menuId.replace("loreAdd4_", "") + ":" + event.getValues().getFirst();
-        confirmAddLoreSettings(event.getChannel(), selected);
+        confirmAddLoreSettings(game, event.getChannel(), selected);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -756,17 +796,23 @@ public final class LoreService {
     public static void addDefaultLore(ButtonInteractionEvent event, Game game) {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         confirmAddLoreSettings(
+                game,
                 event.getChannel(),
                 RECEIVER.CURRENT + ":" + TRIGGER.CONTROLLED + ":" + PING.NO + ":" + PERSISTANCE.ONCE);
     }
 
-    private static void confirmAddLoreSettings(MessageChannel channel, String selectedValues) {
+    private static void confirmAddLoreSettings(Game game, MessageChannel channel, String selectedValues) {
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                "Add new Lore with" + parseCurrentSelections(selectedValues),
+                Msg.of("fow.lore.addNewLore")
+                        .with("parseCurrentSelections", String.valueOf(parseCurrentSelections(game, selectedValues)))
+                        .build(game),
                 Arrays.asList(
-                        Buttons.blue("gmLoreEdit_NEW_" + selectedValues + "~MDL", "Add Lore"),
-                        Buttons.red("loreAdd0", "Change options")));
+                        Buttons.blue(
+                                "gmLoreEdit_NEW_" + selectedValues + "~MDL",
+                                Msg.of("fow.lore.addLore.button"),
+                                Lang.of(game)),
+                        Buttons.red("loreAdd0", Msg.of("fow.lore.changeOptions.button"), Lang.of(game))));
     }
 
     @ButtonHandler("gmLoreEdit")
@@ -796,7 +842,8 @@ public final class LoreService {
             if (entry == null) {
                 // Stale button: the entry was deleted or renamed after this Lore Management message was
                 // rendered. Refresh the list in place (dropping the dead entry) and tell the GM why.
-                List<ActionRow> refreshed = Buttons.paginateButtons(getLoreButtons(game), LORE_BUTTONS, 1, "gmLore");
+                List<ActionRow> refreshed =
+                        Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), 1, "gmLore");
                 event.editComponents(refreshed).queue(Consumers.nop(), BotLogger::catchRestError);
                 event.getHook()
                         .sendMessage("That lore entry no longer exists (it was likely deleted or renamed)."
@@ -1132,30 +1179,30 @@ public final class LoreService {
                 : null;
     }
 
-    private static final List<String> UNKNOWN_LORE_TARGETS = Arrays.asList(
-            "from Deep Unknown",
-            "from Silent Beyond",
-            "from Hidden Realms",
-            "from Shrouded Expanse",
-            "from Dark Horizon",
-            "from Nameless Void",
-            "from Fading Echoes",
-            "from Forgotten Reach",
-            "from Distant Silence",
-            "from Elsewhere",
-            "from Afar",
-            "from Beyond",
-            "from Nowhere",
-            "of Nameless Origins",
-            "of Shrouded Mystery",
-            "of Unknown Depths",
-            "of Silent Vastness",
-            "of Hidden Secrets",
-            "of Dark Enigmas",
-            "of Fading Legends",
-            "of Forgotten Tales",
-            "of Unseen Realms",
-            "of No Known Origin");
+    private static final List<Msg> UNKNOWN_LORE_TARGETS = List.of(
+            Msg.of("common.lore.title.fromDeepUnknown"),
+            Msg.of("common.lore.title.fromSilentBeyond"),
+            Msg.of("common.lore.title.fromHiddenRealms"),
+            Msg.of("common.lore.title.fromShroudedExpanse"),
+            Msg.of("common.lore.title.fromDarkHorizon"),
+            Msg.of("common.lore.title.fromNamelessVoid"),
+            Msg.of("common.lore.title.fromFadingEchoes"),
+            Msg.of("common.lore.title.fromForgottenReach"),
+            Msg.of("common.lore.title.fromDistantSilence"),
+            Msg.of("common.lore.title.fromElsewhere"),
+            Msg.of("common.lore.title.fromAfar"),
+            Msg.of("common.lore.title.fromBeyond"),
+            Msg.of("common.lore.title.fromNowhere"),
+            Msg.of("common.lore.title.ofNamelessOrigins"),
+            Msg.of("common.lore.title.ofShroudedMystery"),
+            Msg.of("common.lore.title.ofUnknownDepths"),
+            Msg.of("common.lore.title.ofSilentVastness"),
+            Msg.of("common.lore.title.ofHiddenSecrets"),
+            Msg.of("common.lore.title.ofDarkEnigmas"),
+            Msg.of("common.lore.title.ofFadingLegends"),
+            Msg.of("common.lore.title.ofForgottenTales"),
+            Msg.of("common.lore.title.ofUnseenRealms"),
+            Msg.of("common.lore.title.ofNoKnownOrigin"));
 
     private static MessageEmbed buildLoreEmbed(Game game, String target, LoreEntry lore, boolean isSystemLore) {
         // Player-facing content always uses the base system/planet — a GM's "#tag" disambiguator is
@@ -1163,13 +1210,19 @@ public final class LoreService {
         String base = splitTargetKey(target).base();
         Tile tile = isSystemLore ? game.getTileByPosition(base) : game.getTileFromPlanet(base);
         PlanetModel planet = isSystemLore ? null : Mapper.getPlanet(base);
-        String titleTile = "of ";
+        String titleTile = "";
         if (isPhaseTarget(base)) {
             // Phases are public knowledge, so the title names the phase even for RECEIVER.ALL —
             // the anonymous random title exists to hide *where* lore was found, which doesn't apply.
-            titleTile = "of the " + StringUtils.capitalize(base) + " Phase";
+            titleTile = switch (base.toLowerCase(java.util.Locale.ROOT)) {
+                case "action" -> Msg.of("common.lore.title.action").build(game);
+                case "strategy" -> Msg.of("common.lore.title.strategy").build(game);
+                case "status" -> Msg.of("common.lore.title.status").build(game);
+                case "agenda" -> Msg.of("common.lore.title.agenda").build(game);
+                default -> throw new IllegalStateException(base);
+            };
         } else if (lore.receiver == RECEIVER.ALL) {
-            titleTile = RandomHelper.pickRandomFromList(UNKNOWN_LORE_TARGETS);
+            titleTile = RandomHelper.pickRandomFromList(UNKNOWN_LORE_TARGETS).build(game);
         } else if (isSystemLore && tile != null && tile.getTileModel() != null) {
             titleTile += base + " - " + tile.getTileModel().getNameNullSafe() + " "
                     + tile.getTileModel().getEmoji();
@@ -1188,7 +1241,10 @@ public final class LoreService {
         }
 
         EmbedBuilder eb = new EmbedBuilder();
-        eb.setTitle("⭐ Lore " + titleTile);
+        String title = isPhaseTarget(base) || lore.receiver == RECEIVER.ALL
+                ? titleTile
+                : Msg.of("common.lore.title.target").with("target", titleTile).build(game);
+        eb.setTitle(org.apache.commons.lang3.StringUtils.abbreviate(title, MessageEmbed.TITLE_MAX_LENGTH));
         eb.setDescription(lore.loreText);
         eb.setFooter(lore.getDisplayFooter());
         eb.setColor(embedColor);
@@ -1637,7 +1693,8 @@ public final class LoreService {
         String target = parts[4];
 
         if (player == null || !resolverUserID.equals(player.getUserID())) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "This choice isn't yours to make.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.choice").build(game));
             return;
         }
 
@@ -1776,7 +1833,8 @@ public final class LoreService {
         String target = parts[3];
 
         if (player == null || !resolverUserID.equals(player.getUserID())) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "This roll isn't yours to make.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("common.game.roll").build(game));
             return;
         }
 

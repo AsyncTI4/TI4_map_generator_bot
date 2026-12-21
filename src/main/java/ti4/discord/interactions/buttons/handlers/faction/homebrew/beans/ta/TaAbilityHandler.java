@@ -147,14 +147,19 @@ public class TaAbilityHandler {
             return false;
         }
         String secondCard = game.drawExplore(exploreType);
-        if (secondCard == null) {
+        if (firstCard.equals(secondCard)) {
+            secondCard = game.drawExplore(exploreType);
+        }
+        if (secondCard == null || firstCard.equals(secondCard)) {
+            if (!game.getAllExploreDiscard().contains(firstCard)
+                    && game.getAllExplores().contains(firstCard)) {
+                game.discardExplore(firstCard);
+            }
             return false;
         }
         ExploreModel firstExplore = Mapper.getExplore(firstCard);
         ExploreModel secondExplore = Mapper.getExplore(secondCard);
         if (firstExplore == null || secondExplore == null) {
-            game.discardExplore(firstCard);
-            game.discardExplore(secondCard);
             return true;
         }
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
@@ -192,14 +197,21 @@ public class TaAbilityHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        game.discardExplore(parts[1]);
+        for (String card : List.of(parts[0], parts[1])) {
+            if (!game.getAllExploreDiscard().contains(card)
+                    && game.getAllExplores().contains(card)) {
+                game.discardExplore(card);
+            }
+        }
+        ExploreModel discarded = Mapper.getExplore(parts[1]);
         ExploreService.resolveExplore(
                 event,
                 parts[0],
                 tile,
                 parts[2],
                 player.getRepresentationNoPing() + " resolved _" + explore.getName()
-                        + "_ with **Perfect Architecture**.",
+                        + "_ with **Perfect Architecture** and discarded _"
+                        + (discarded == null ? parts[1] : discarded.getName()) + "_.",
                 player,
                 game);
         if (game.playerHasLeaderUnlockedOrAlliance(player, "tacommander")) {

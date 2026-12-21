@@ -82,6 +82,7 @@ import ti4.model.TileHelper;
 import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.agenda.MonumentsAgendaService;
+import ti4.service.breakthrough.KhraskBreakthroughService;
 import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
@@ -119,7 +120,7 @@ public final class ButtonHelperModifyUnits {
     private static final String DEFAULT_STUFF_NOT_TO_SUSTAIN = "warsunflagship";
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static String hitLine(String key, int amount, Object unit, Player player, Game game) {
@@ -1668,7 +1669,11 @@ public final class ButtonHelperModifyUnits {
             }
             boolean deployedDaedalonIntoCoexistence =
                     TnelisUnitHandler.consumeDeployCoexistence(game, player, tile, unitHolder);
-            if (player != player2 && players.contains(player) && !deployedDaedalonIntoCoexistence) {
+            boolean mendedGroveCoexistence = KhraskBreakthroughService.consumeCoexistence(game, player, unitHolder);
+            if (player != player2
+                    && players.contains(player)
+                    && !deployedDaedalonIntoCoexistence
+                    && !mendedGroveCoexistence) {
                 boolean edynAgentCanBeUsedByLandingPlayer =
                         EdynBrAgent.canUseToAllowCoexistence(game, player, player, unitHolder);
                 boolean anotherEdynAgentCanBeUsed = game.getRealPlayers().stream()
@@ -2511,7 +2516,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                "You may use your **Cloaked Fleets** ability to capture this produced ship.",
+                                Msg.of("common.game.captureProduced").build(game),
                                 shroadedFleets);
                     }
                     if (player.hasAbility("cloaked_fleets")) {
@@ -2521,7 +2526,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                "You may use your **Cloaked Fleets** ability to capture this produced ship.",
+                                Msg.of("common.game.captureProduced").build(game),
                                 shroadedFleets);
                     }
                     if (player.hasLeaderUnlocked("redcreusshero") || player.hasLeaderUnlocked("crimsonhero")) {
@@ -2550,7 +2555,7 @@ public final class ButtonHelperModifyUnits {
                         cloakedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                "You may use your **Cloaked Fleets** ability to capture this produced ship.",
+                                Msg.of("common.game.captureProduced").build(game),
                                 cloakedFleets);
                     }
                     if (player.hasLeaderUnlocked("redcreusshero") || player.hasLeaderUnlocked("crimsonhero")) {
@@ -2950,7 +2955,8 @@ public final class ButtonHelperModifyUnits {
         } else if ("monument".equalsIgnoreCase(unitID)) {
             tile = game.getTileFromPlanet(planetName);
             if (tile == null) {
-                MessageHelper.sendMessageToEventChannel(event, "That planet is no longer on the map.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Msg.of("common.game.planetGone").build(game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
@@ -3046,7 +3052,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                "You may use your **Cloaked Fleets** ability to capture this produced ship.",
+                                Msg.of("common.game.captureProduced").build(game),
                                 shroadedFleets);
                     }
                     if (player.hasLeaderUnlocked("redcreusshero") || player.hasLeaderUnlocked("crimsonhero")) {
@@ -3097,10 +3103,10 @@ public final class ButtonHelperModifyUnits {
             buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "freelancers");
         }
         if (player.hasTechReady("absol_st")) {
-            buttons.add(Buttons.red("useTech_absol_st", "Use Sarween Tools"));
+            buttons.add(Buttons.red("useTech_absol_st", Msg.of("common.game.sarween.button"), Lang.of(game)));
         }
         if (player.hasRelic("boon_of_the_cerulean_god")) {
-            buttons.add(Buttons.red("useRelic_boon", "Use Boon Of The Cerulean God Relic"));
+            buttons.add(Buttons.red("useRelic_boon", Msg.of("common.game.cerulean.button"), Lang.of(game)));
         }
         if (player.hasUnexhaustedLeader("ghotiagent")) {
             buttons.add(GhotiAgent.button(player));
@@ -3373,7 +3379,7 @@ public final class ButtonHelperModifyUnits {
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose the unit you wish to move.", buttons);
+                event.getMessageChannel(), Msg.of("common.game.moveUnit").build(game), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -3394,7 +3400,9 @@ public final class ButtonHelperModifyUnits {
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose the system you wish to move to.", buttons);
+                event.getMessageChannel(),
+                Msg.of("common.buttonHelperModifyUnits.chooseSystemWishMove").build(game),
+                buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -3542,8 +3550,9 @@ public final class ButtonHelperModifyUnits {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Used _Contractual Obligations_ to force " + targetPlayer.getRepresentationNoPing()
-                            + " to produce 1 ship.");
+                    Msg.of("common.buttonHelperModifyUnits.usedContractualObligationsForceProduce")
+                            .with("targetPlayer", String.valueOf(targetPlayer.getRepresentationNoPing()))
+                            .build(game));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

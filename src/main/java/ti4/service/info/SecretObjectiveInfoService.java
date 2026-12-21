@@ -14,6 +14,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -33,8 +36,7 @@ public class SecretObjectiveInfoService {
             ButtonInteractionEvent event,
             boolean autoDiscardButtons,
             boolean autoScoreButtons) {
-        String headerText = player.getRepresentationUnfogged() + " pressed button: "
-                + event.getButton().getLabel();
+        String headerText = CardsInfoService.header(player, event).build(player);
         sendSecretObjectiveInfoWithHeaderText(game, player, headerText, autoDiscardButtons, autoScoreButtons);
     }
 
@@ -48,7 +50,7 @@ public class SecretObjectiveInfoService {
             SlashCommandInteractionEvent event,
             boolean autoDiscardButtons,
             boolean autoScoreButtons) {
-        String headerText = player.getRepresentationUnfogged() + " used `" + event.getCommandString() + "`";
+        String headerText = CardsInfoService.header(player, event).build(player);
         sendSecretObjectiveInfoWithHeaderText(game, player, headerText, autoDiscardButtons, autoScoreButtons);
     }
 
@@ -65,42 +67,51 @@ public class SecretObjectiveInfoService {
     public static void sendSecretObjectiveInfo(
             Game game, Player player, boolean autoDiscardButtons, boolean autoScoreButtons) {
         // SO INFO
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, getSecretObjectiveCardInfo(game, player));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, getSecretObjectiveCardInfo(game, player, Lang.of(player)));
 
         if (player.getSecretsUnscored().isEmpty()) return;
 
         // SCORE/DISCARD BUTTONS
-        String secretMsg = "Use these buttons to ";
+        boolean canScore = autoScoreButtons || game.isSecretObjectiveScoringOpen();
         List<Button> buttons = new ArrayList<>();
         if (autoScoreButtons) {
             buttons.addAll(SecretObjectiveHelper.getUnscoredSecretObjectiveButtons(player));
         } else {
-            Button scoreB = Buttons.red("get_so_score_buttons", "Score A Secret Objective");
-            if (game.isSecretObjectiveScoringOpen()) {
-                buttons.add(scoreB);
-                secretMsg += "score or ";
-            }
+            Button scoreB =
+                    Buttons.red("get_so_score_buttons", Msg.of("cardsinfo.secret.score.button"), Lang.of(player));
+            if (canScore) buttons.add(scoreB);
         }
-        secretMsg += "discard a secret objective.";
+        Msg secretMsg = canScore ? Msg.of("cardsinfo.secret.choose") : Msg.of("cardsinfo.secret.onlyDiscard");
         if (autoDiscardButtons) {
             buttons.addAll(SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player));
         } else {
-            Button discardB = Buttons.blue("get_so_discard_buttons", "Discard A Secret Objective");
+            Button discardB =
+                    Buttons.blue("get_so_discard_buttons", Msg.of("cardsinfo.secret.discard.button"), Lang.of(player));
             buttons.add(discardB);
         }
         if (player.hasAbility("safe_harbor")) {
-            buttons.add(Buttons.green("drawHeistObj_1", "Draw 1 VP Heist Objective"));
-            buttons.add(Buttons.green("drawHeistObj_2", "Draw 2 VP Heist Objective"));
-            buttons.add(Buttons.gray("revealHeistObj", "Reveal Heist Objective"));
-            buttons.add(Buttons.red("removeHeistObj", "Remove Revealed Heist Objective"));
+            buttons.add(Buttons.green("drawHeistObj_1", Msg.of("cardsinfo.secret.heistOne.button"), Lang.of(player)));
+            buttons.add(Buttons.green("drawHeistObj_2", Msg.of("cardsinfo.secret.heistTwo.button"), Lang.of(player)));
+            buttons.add(Buttons.gray("revealHeistObj", Msg.of("cardsinfo.secret.heistReveal.button"), Lang.of(player)));
+            buttons.add(Buttons.red("removeHeistObj", Msg.of("cardsinfo.secret.heistRemove.button"), Lang.of(player)));
         }
 
         ThreadChannel cardsInfoThreadChannel = player.getCardsInfoThread();
-        MessageHelper.sendMessageToChannelWithButtons(cardsInfoThreadChannel, secretMsg, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                cardsInfoThreadChannel, secretMsg, Lang.of(player), game, buttons);
     }
 
     public static String getSecretObjectiveCardInfo(Game game, Player player) {
-        Map<String, Integer> secretObjective = player.getSecrets();
+        return getSecretObjectiveCardInfo(game, player, Lang.of(player));
+    }
+
+    public static String phaseLabel(String phase, SupportedLanguage language) {
+        return Msg.of("cardsinfo.secret.phase").with("phase", phase).build(language);
+    }
+
+    private static String getSecretObjectiveCardInfo(Game game, Player player, SupportedLanguage language) {
+
         Map<String, Integer> scoredSecretObjective = new LinkedHashMap<>(player.getSecretsScored());
         for (String id : game.getSoToPoList()) {
             scoredSecretObjective.remove(id);
@@ -109,13 +120,13 @@ public class SecretObjectiveInfoService {
         int index = 1;
 
         // SCORED SECRET OBJECTIVES
-        sb.append("__Scored Secret Objectives__ (").append(player.getSoScored());
+        sb.append(Msg.of("cardsinfo.secret.scored").build(language)).append(player.getSoScored());
         if (!game.isSecretsOnlyMode()) {
             sb.append('/').append(player.getMaxSOCount());
         }
         sb.append("):").append('\n');
         if (scoredSecretObjective.isEmpty()) {
-            sb.append("> None");
+            sb.append(Msg.of("cardsinfo.secret.none").build(language));
         } else {
             for (Map.Entry<String, Integer> so : scoredSecretObjective.entrySet()) {
                 SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -123,7 +134,7 @@ public class SecretObjectiveInfoService {
                         .append("\\. ")
                         .append(CardEmojis.SecretObjectiveAlt)
                         .append(" _")
-                        .append(soModel.getName())
+                        .append(soModel.localizedName(language))
                         .append("_ `(")
                         .append(so.getValue())
                         .append(")`\n");
@@ -132,8 +143,14 @@ public class SecretObjectiveInfoService {
         }
         sb.append('\n');
 
+        return sb.append(unscoredSecrets(game, player, language, index)).toString();
+    }
+
+    static String unscoredSecrets(Game game, Player player, SupportedLanguage language, int index) {
+        StringBuilder sb = new StringBuilder();
+        Map<String, Integer> secretObjective = player.getSecrets();
         // UNSCORED SECRET OBJECTIVES
-        sb.append("__Unscored Secret Objectives");
+        sb.append(Msg.of("cardsinfo.secret.unscored").build(language));
         if (game.isSecretsOnlyMode()) {
             sb.append(" (")
                     .append(player.getSecretsUnscored().size())
@@ -144,7 +161,7 @@ public class SecretObjectiveInfoService {
         sb.append(":__").append('\n');
         if (secretObjective != null) {
             if (secretObjective.isEmpty()) {
-                sb.append("> None");
+                sb.append(Msg.of("cardsinfo.secret.none").build(language));
             } else {
                 for (Map.Entry<String, Integer> so : secretObjective.entrySet()) {
                     SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -152,15 +169,17 @@ public class SecretObjectiveInfoService {
                             .append("\\. ")
                             .append(CardEmojis.SecretObjectiveAlt)
                             .append(" _")
-                            .append(soModel.getName())
+                            .append(soModel.localizedName(language))
                             .append("_ - ")
-                            .append(soModel.getPhase())
-                            .append(" Phase `(")
+                            .append(phaseLabel(soModel.getPhase(), language))
+                            .append(" `(")
                             .append(Helper.leftpad("" + so.getValue(), 3))
                             .append(")`\n> ")
                             .append(soModel.getText());
                     if (soModel.getPoints() > 1) {
-                        sb.append(" (").append(soModel.getPoints()).append(" VP)");
+                        sb.append(" (")
+                                .append(soModel.getPoints())
+                                .append(" " + Msg.of("cardsinfo.secret.points").build(language));
                     }
                     index++;
 
@@ -199,21 +218,25 @@ public class SecretObjectiveInfoService {
         return sb.toString();
     }
 
-    public static String getSecretObjectiveRepresentationNoNewLine(String soID) {
-        return getSecretObjectiveRepresentation(soID, false);
+    public static String getSecretObjectiveRepresentationNoNewLine(String soID, SupportedLanguage language) {
+        return getSecretObjectiveRepresentation(soID, false, language);
     }
 
     public static String getSecretObjectiveRepresentation(String soID) {
-        return getSecretObjectiveRepresentation(soID, true);
+        return getSecretObjectiveRepresentation(soID, SupportedLanguage.EN);
     }
 
-    private static String getSecretObjectiveRepresentation(String soID, boolean newLine) {
+    public static String getSecretObjectiveRepresentation(String soID, SupportedLanguage language) {
+        return getSecretObjectiveRepresentation(soID, true, language);
+    }
+
+    private static String getSecretObjectiveRepresentation(String soID, boolean newLine, SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         SecretObjectiveModel so = Mapper.getSecretObjective(soID);
         if (so == null) {
             return "Unknown Secret Objective: " + soID;
         }
-        String soName = so.getName();
+        String soName = so.localizedName(language);
         String soPhase = so.getPhase();
         String soDescription = so.getText();
         sb.append(CardEmojis.SecretObjectiveAlt)
@@ -221,8 +244,8 @@ public class SecretObjectiveInfoService {
                 .append(soName)
                 .append("_")
                 .append(" (")
-                .append(soPhase)
-                .append(" Phase): ")
+                .append(phaseLabel(soPhase, language))
+                .append("): ")
                 .append(soDescription);
         if (so.getNotes() != null) {
             sb.append("\n> -# [").append(so.getNotes()).append("]");

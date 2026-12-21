@@ -23,6 +23,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -105,15 +106,15 @@ public class KaloraAbilityHandler {
         Player holder = findSharedTreasureHolder(game, owner);
         scorersThisStatusPhase(game, scoredThisStatusPhase).forEach((objectiveId, scoredThisPhase) -> {
             List<String> currentScorers = game.getScoredPublicObjectives().getOrDefault(objectiveId, List.of());
-            if (!scoredThisPhase.containsAll(currentScorers)) return;
             List<Player> scorers = currentScorers.stream()
                     .map(game::getPlayer)
                     .filter(Objects::nonNull)
                     .toList();
             for (Player scorer : scorers) {
+                if (!scoredThisPhase.contains(scorer.getUserID())) continue;
                 KaloraCard card = firstToScoreCard(scorer, holder);
                 if (card == null) continue;
-                boolean isFirst = isFirstByInitiative(scorer, partnerOf(scorer, owner, holder), scorers);
+                boolean isFirst = isFirst(scorer, partnerOf(scorer, owner, holder), scorers, scoredThisPhase);
                 grantFirstToScoreBonus(scorer, game, objectiveId, isFirst, card);
             }
         });
@@ -133,13 +134,10 @@ public class KaloraAbilityHandler {
         return userIdsByObjective;
     }
 
-    private static boolean isFirstByInitiative(Player scorer, Player partner, List<Player> scorers) {
-        int lowestOtherInitiative = scorers.stream()
+    private static boolean isFirst(Player scorer, Player partner, List<Player> scorers, Set<String> scoredThisPhase) {
+        return scorers.stream()
                 .filter(p -> !p.equals(scorer) && !p.equals(partner))
-                .mapToInt(Player::getInitiative)
-                .min()
-                .orElse(Integer.MAX_VALUE);
-        return scorer.getInitiative() <= lowestOtherInitiative;
+                .allMatch(p -> scoredThisPhase.contains(p.getUserID()) && p.getInitiative() >= scorer.getInitiative());
     }
 
     private static KaloraCard firstToScoreCard(Player player, Player sharedTreasureHolder) {
@@ -223,7 +221,7 @@ public class KaloraAbilityHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Could not find that player. Please resolve _Chitin Shielding_ manually.");
+                    Msg.of("common.kaloraAbility.couldNotFindPlayerResolve").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

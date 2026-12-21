@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -94,6 +95,8 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -125,6 +128,7 @@ import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.milty.MiltyDraftManager;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretObjectiveDeckService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.spring.service.gameevent.GameEventService;
@@ -136,6 +140,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     private static final JsonMapper mapper = JsonMapperManager.basic();
     private static final String RECORDED_WINNER_KEY = "recordedWinner";
     private static final String STYX_PLANET = "styx";
+    private static final Set<String> STANDARD_SC_SET_IDS =
+            Set.of("pok", "base_game", "te", "twilights_fall_sc", "monuments", "monuments_tf");
 
     // TODO (Jazz): Sort through these and add to GameProperties
     @Getter
@@ -349,7 +355,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         // OTHER
         setEvents(new ArrayList<>()); // ignis_aurora
-        addCustomPO(Constants.CUSTODIAN, 1);
+        addCustomPO(CustomObjective.CUSTODIANS, 1);
         setUpPeekableObjectives(5, 1);
         setUpPeekableObjectives(5, 2);
     }
@@ -1078,6 +1084,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public String getGameModesText() {
+        return getGameModesText(UnaryOperator.identity());
+    }
+
+    public String getGameModesText(UnaryOperator<String> displayName) {
         boolean isNormalGame = isNormalGame();
         Map<String, Boolean> gameModes = new HashMap<>();
         gameModes.put(SourceEmojis.TI4PoK + "Normal", isNormalGame);
@@ -1113,6 +1123,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Zealous Orthodoxy", isZealousOrthodoxyMode());
         gameModes.put("Mercenaries For Hire", isMercenariesForHireMode());
         gameModes.put("Age Of Commerce", isAgeOfCommerceMode());
+        gameModes.put("Age of Artificial Gods", isArtificialGodsMode());
 
         gameModes.put("Liberation", isLiberationC4Mode());
         gameModes.put("Erwan's Gambit", isErwansGambitMode());
@@ -1156,6 +1167,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return gameModes.entrySet().stream()
                 .filter(Entry::getValue)
                 .map(Entry::getKey)
+                .map(name -> getTags().contains(name) ? name : displayName.apply(name))
                 .collect(Collectors.joining(", "));
     }
 
@@ -1186,6 +1198,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 && !isZealousOrthodoxyMode()
                 && !isMercenariesForHireMode()
                 && !isAgeOfCommerceMode()
+                && !isArtificialGodsMode()
                 && !isLiberationC4Mode()
                 && !isOrdinianC1Mode()
                 && !isAllianceMode()
@@ -1395,7 +1408,15 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return getStoredValueMap().remove(key);
     }
 
+    public void recordPublicSupport(String outcome, String factionOrColor) {
+        setStoredValue("publicSupportOutcome", outcome);
+        setStoredValue("publicSupportPlayer", factionOrColor);
+    }
+
     public void resetCurrentAgendaVotes() {
+        removeStoredValue("publicSupportOutcome");
+        removeStoredValue("publicSupportPlayer");
+        removeStoredValue("publicSupportDrawn");
         currentAgendaVotes = new HashMap<>();
     }
 
@@ -1592,10 +1613,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     @Override
     public boolean isHomebrewSCMode() {
-        return !"pok".equals(getScSetID())
-                && !"base_game".equals(getScSetID())
-                && !"te".equals(getScSetID())
-                && !"twilights_fall_sc".equals(getScSetID());
+        String scSetID = getScSetID();
+        return scSetID == null || !STANDARD_SC_SET_IDS.contains(scSetID);
     }
 
     public boolean usesOneWayAdjacency() {
@@ -2121,10 +2140,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         if (!id.isEmpty()) {
             List<String> scoredPlayerList = scoredPublicObjectives.computeIfAbsent(id, key -> new ArrayList<>());
-            if (!Constants.CUSTODIAN.equals(id)
-                    && !Constants.IMPERIAL_RIDER.equals(id)
-                    && !Constants.SOVEREIGN_CROWN.equals(id)
-                    && scoredPlayerList.contains(userID)) {
+            if (!CustomObjective.scoresRepeatedly(id) && scoredPlayerList.contains(userID)) {
                 return false;
             }
             scoredPlayerList.add(userID);
@@ -2163,6 +2179,63 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         customPublicVP.put(poName, vp);
         addRevealedPublicObjective(poName);
         return revealedPublicObjectives.get(poName);
+    }
+
+    public Integer addCustomPO(CustomObjective objective, int vp) {
+        return addCustomPO(customPOKey(objective).orElse(objective.storageKey()), vp);
+    }
+
+    public Integer addCustomPO(CustomObjective objective, int number, int vp) {
+        return addCustomPO(customPOKey(objective, number), vp);
+    }
+
+    public String customPOKey(CustomObjective objective, int number) {
+        return Stream.of(objective.numberedStorageKey(number), objective.numberedLegacyName(number))
+                .filter(key -> customPublicVP.containsKey(key) || revealedPublicObjectives.containsKey(key))
+                .findFirst()
+                .orElse(objective.numberedStorageKey(number));
+    }
+
+    public Integer revealedIndex(CustomObjective objective, int number) {
+        return revealedPublicObjectives.get(customPOKey(objective, number));
+    }
+
+    public Optional<String> customPOKey(CustomObjective objective) {
+        return Stream.of(objective.storageKey(), objective.id(), objective.legacyName())
+                .filter(key -> customPublicVP.containsKey(key) || revealedPublicObjectives.containsKey(key))
+                .findFirst();
+    }
+
+    public boolean hasCustomPO(CustomObjective objective) {
+        return Stream.of(objective.storageKey(), objective.id(), objective.legacyName())
+                .anyMatch(customPublicVP::containsKey);
+    }
+
+    public Integer revealedIndex(CustomObjective objective) {
+        return customPOKey(objective).map(revealedPublicObjectives::get).orElse(null);
+    }
+
+    public boolean isRevealed(CustomObjective objective) {
+        return revealedIndex(objective) != null;
+    }
+
+    public boolean isScoredBy(CustomObjective objective, String userID) {
+        return customPOKey(objective)
+                .map(scoredPublicObjectives::get)
+                .map(scorers -> scorers.contains(userID))
+                .orElse(false);
+    }
+
+    public boolean hasScoredEntry(CustomObjective objective) {
+        return customPOKey(objective).map(scoredPublicObjectives::get).isPresent();
+    }
+
+    public int customPOVictoryPoints(CustomObjective objective, int fallback) {
+        return customPOKey(objective).map(customPublicVP::get).orElse(fallback);
+    }
+
+    public boolean removeCustomPO(CustomObjective objective) {
+        return customPOKey(objective).map(this::removeCustomPO).orElse(false);
     }
 
     public int getHighestScore() {
@@ -2616,7 +2689,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if ("censure".equalsIgnoreCase(id)) {
             Map<String, Integer> customPOs = new HashMap<>(revealedPublicObjectives);
             for (Entry<String, Integer> entry : customPOs.entrySet()) {
-                if (entry.getKey().toLowerCase().contains("political censure")) {
+                if (CustomObjective.englishName(entry.getKey()).toLowerCase().contains("political censure")) {
                     removeCustomPO(entry.getValue());
                 }
             }
@@ -2675,12 +2748,12 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     private void removePoliticalCensure() {
-        if (customPublicVP.get("Political Censure") == null) {
+        if (!hasCustomPO(CustomObjective.POLITICAL_CENSURE)) {
             return;
         }
         Map<String, Integer> customPOs = new HashMap<>(revealedPublicObjectives);
         for (Entry<String, Integer> entry : customPOs.entrySet()) {
-            if (entry.getKey().toLowerCase().contains("political censure")) {
+            if (CustomObjective.englishName(entry.getKey()).toLowerCase().contains("political censure")) {
                 removeCustomPO(entry.getValue());
             }
         }
@@ -2979,7 +3052,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (acsToShuffle.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    getActionsChannel(), "Unable to reshuffle the action card deck because the discard pile is empty.");
+                    getActionsChannel(), Msg.of("common.deck.noDiscard").build(this));
             return false;
         }
 
@@ -2989,10 +3062,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 .collect(Collectors.joining("\n"));
         Collections.shuffle(getActionCards(), RandomHelper.current());
         acsToShuffle.forEach(this::removeFromDiscard); // clear out the shuffled back cards
-        String msg = "# " + getPing()
-                + ", the action card deck has run out of cards, and so the discard pile has been shuffled to form a new action card deck.";
+        String msg = Msg.of("common.deck.reshuffled").with("ping", getPing()).build(this);
         if (!isFowMode()) {
-            msg += "The shuffled cards are:\n" + names;
+            msg += Msg.of("common.deck.list").with("names", names).build(this);
         }
         MessageHelper.sendMessageToChannel(getMainGameChannel(), msg);
         return true;
@@ -3026,7 +3098,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         MessageHelper.sendMessageToChannel(
-                getActionsChannel(), "Unable to draw an action card: both the deck and discard pile are empty.");
+                getActionsChannel(), Msg.of("common.deck.noAction").build(this));
         return player.getActionCards();
     }
 
@@ -3057,7 +3129,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (discardedEvents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    getActionsChannel(), "Unable to draw an event: both the deck and discard pile are empty.");
+                    getActionsChannel(), Msg.of("common.deck.noEvent").build(this));
             return null;
         }
 
@@ -3335,18 +3407,19 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         MessageHelper.sendMessageToChannel(
-                getActionsChannel(), "Unable to draw an action card: both the deck and discard pile are empty.");
+                getActionsChannel(), Msg.of("common.deck.noAction").build(this));
         return null;
     }
 
     public static void checkSOLimit(Player player) {
         if (player.getSecretsCountedTowardLimit() > player.getMaxSOCount()
                 && !player.getSecretsUnscored().isEmpty()) {
-            String msg = player.getRepresentationUnfogged() + " you have more secret objectives than the limit ("
-                    + player.getMaxSOCount()
-                    + ") and should discard one. If your game is playing with a higher secret objective limit, you may change that in `/game setup`.";
+            String msg = Msg.of("common.deck.limit")
+                    .with("player", player.getRepresentationUnfogged())
+                    .with("limit", player.getMaxSOCount())
+                    .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            String secretScoreMsg = "Click a button below to discard your secret objective.";
+            String secretScoreMsg = Msg.of("common.deck.discardSecret").build(player.getGame());
             List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
             if (!soButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), secretScoreMsg, soButtons);
@@ -3896,8 +3969,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             if (isOmegaPhaseMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "This game is using Omega Phase, so the objective setup was ignored. If there's a problem with it, use `/homebrew omegaphase "
-                                + Constants.RESET_OMEGA_PHASE_OBJECTIVES + "`");
+                        Msg.of("common.deck.omega")
+                                .with("command", "/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES)
+                                .build(this));
             } else {
                 setUpPeekableObjectives(stage1Count, 1);
                 setUpPeekableObjectives(stage2Count, 2);
@@ -3906,8 +3980,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (isAbsolMode() && !deckSettings.getAgendas().getChosenKey().contains("absol")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "This game seems to be using Absol mode, so the agenda deck you chose will be overridden.");
+                    event.getMessageChannel(), Msg.of("common.deck.agenda").build(this));
             success &= validateAndSetAgendaDeck(event, Mapper.getDeck("agendas_absol"));
         } else {
             success &= validateAndSetAgendaDeck(event, deckSettings.getAgendas().getValue());
@@ -3915,8 +3988,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (isAbsolMode() && !deckSettings.getRelics().getChosenKey().contains("absol")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "This game seems to be using Absol mode, so the relic deck you chose will be overridden.");
+                    event.getMessageChannel(), Msg.of("common.deck.relic").build(this));
             success &= validateAndSetRelicDeck(Mapper.getDeck("relics_absol"));
         } else {
             success &= validateAndSetRelicDeck(deckSettings.getRelics().getValue());
@@ -3935,8 +4007,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (revealedPublicObjectives.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Cannot change public objective deck to **" + deck.getName()
-                            + "** while there are revealed public objectives.");
+                    Msg.of("common.deck.public").with("deck", deck.getName()).build(this));
             return false;
         }
 
@@ -3954,8 +4025,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (revealedPublicObjectives.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Cannot change public objective deck to **" + deck.getName()
-                            + "** while there are revealed public objectives.");
+                    Msg.of("common.deck.public").with("deck", deck.getName()).build(this));
             return false;
         }
 
@@ -4046,15 +4116,14 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         if (!getDiscardActionCards().isEmpty() && !isTwilightsFallMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "Since there were action cards in the discard pile, will just shuffle any new action cards into the existing deck.");
+                    event.getMessageChannel(), Msg.of("common.deck.discard").build(this));
             shuffledExtrasIn = true;
         } else {
             for (Player player : players.values()) {
                 if (!player.getActionCards().isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            "Since there were action cards in players hands, will just shuffle any new action cards into the existing deck.");
+                            Msg.of("common.deck.hands").build(this));
                     shuffledExtrasIn = true;
                     break;
                 }
@@ -4117,8 +4186,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             if (!player.getSecrets().isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Cannot change secret objective deck to **" + deck.getName()
-                                + "** while there are secret objectives in player hands.");
+                        Msg.of("common.deck.secret")
+                                .with("deck", deck.getName())
+                                .build(this));
                 return false;
             }
         }
@@ -4133,8 +4203,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardExplore.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Cannot change exploration deck to **" + deck.getName()
-                            + "** while there are exploration cards in the discard piles.");
+                    Msg.of("common.deck.explore").with("deck", deck.getName()).build(this));
             return false;
         }
         setExplorationDeckID(deck.getAlias());
@@ -4148,8 +4217,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardAgendas.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Cannot change agenda deck to **" + deck.getName()
-                            + "** while there are agendas in the discard pile.");
+                    Msg.of("common.deck.politics").with("deck", deck.getName()).build(this));
             return false;
         }
         installAgendaDeck(deck);
@@ -4248,8 +4316,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardedEvents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Cannot change event deck to **" + deck.getName()
-                            + "** while there are events in the discard pile.");
+                    Msg.of("common.deck.events").with("deck", deck.getName()).build(this));
             return false;
         }
         setEventDeckID(deck.getAlias());
@@ -4559,6 +4626,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         planets.put("triad", new Planet("triad", new Point(0, 0)));
         planets.put("grove", new Planet("grove", new Point(0, 0)));
         planets.put("aurelionstation", new Planet("aurelionstation", new Point(0, 0)));
+        planets.put("terrafactorystation1", new Planet("terrafactorystation1", new Point(0, 0)));
+        planets.put("terrafactorystation2", new Planet("terrafactorystation2", new Point(0, 0)));
         planets.put("innersanctum", new Planet("innersanctum", new Point(0, 0)));
         planets.put("fabricatestation", new Planet("fabricatestation", new Point(0, 0)));
         planets.put("seraphdatacenter", new Planet("seraphdatacenter", new Point(0, 0)));
@@ -4955,10 +5024,14 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public String getSCName(int scInitiative) {
-        if (getStrategyCardModelByInitiative(scInitiative).isPresent()) {
-            return getStrategyCardModelByInitiative(scInitiative).get().getName();
-        }
-        return "SC#" + scInitiative;
+        return getSCName(scInitiative, SupportedLanguage.EN);
+    }
+
+    public String getSCName(int scInitiative, SupportedLanguage language) {
+        return Optional.ofNullable(getStrategyCardSet())
+                .flatMap(set -> set.getStrategyCardModelByInitiative(scInitiative))
+                .map(card -> card.localizedName(language))
+                .orElse("SC#" + scInitiative);
     }
 
     public String getSCEmojiWordRepresentation(int scInitiative) {
@@ -5487,7 +5560,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (strategyCardModel == null) {
             throw new IllegalArgumentException("Strategy card set not found for ID: " + scSetID);
         }
-        setHomebrewSCMode(!"pok".equals(scSetID) && !"base_game".equals(scSetID) && !"te".equals(scSetID));
+        setHomebrewSCMode(!STANDARD_SC_SET_IDS.contains(scSetID));
 
         Map<Integer, Integer> oldTGs = getScTradeGoods();
         setScTradeGoods(new LinkedHashMap<>());

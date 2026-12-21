@@ -9,7 +9,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -24,15 +23,15 @@ public class AgendaTexts {
     }
 
     public static String text(Msg msg, Player player) {
-        return Texts.getBean().render(msg, lang(player), player.getGame());
+        return msg.build(lang(player));
     }
 
     public static String text(Msg msg, Game game) {
-        return Texts.getBean().render(msg, Lang.of(game), game);
+        return msg.build(game);
     }
 
     public static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 
     public static Msg withPlayer(Msg msg, Player player, PlayerForm form) {

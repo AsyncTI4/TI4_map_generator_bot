@@ -11,9 +11,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
+import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.tech.ListTechService;
 
 @UtilityClass
@@ -75,6 +77,7 @@ public class DeepReachesStartingTechHandler {
             return;
         }
         player.addTech(techId);
+        CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         int remaining = getRemainingTechs(game, player) - 1;
         if (remaining <= 0) {
             game.removeStoredValue(REMAINING_TECHS + player.getFaction());
@@ -107,7 +110,9 @@ public class DeepReachesStartingTechHandler {
         List<Button> buttons = getTechButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "No eligible Net-Runners starting technology remains to choose.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.deepReachesStartingTech.noEligibleNetRunnersStarting")
+                            .build(game));
             return;
         }
         NewStuffHelper.sendPaginated(

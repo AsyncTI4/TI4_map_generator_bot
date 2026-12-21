@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.service.statistics.milty.SliceFeature;
+import ti4.service.statistics.milty.SliceProfile;
+import ti4.service.statistics.milty.SliceShapes.Shape;
 import ti4.service.tournament.TournamentSliceValue.Anomaly;
 import ti4.service.tournament.TournamentSliceValue.Slice;
 import ti4.testUtils.BaseTi4Test;
@@ -56,6 +59,35 @@ class TournamentSliceValueTest extends BaseTi4Test {
         game.setTile(new Tile("19", "302"));
 
         assertThat(TournamentSliceValue.byUserId(game)).containsOnlyKeys("p1");
+    }
+
+    @Test
+    void slicesAlsoCarryTheCoreDraftedAndSixTileShapes() {
+        Game game = new Game();
+        game.setMapTemplateID("6pStandard");
+        seat(game, "p1", "sol", "301");
+        // Seat 1 in draft order: 302, 201, 318, the 5th tile at 202, then 101.
+        place(game, "19:302", "20:201", "21:318", "44:202", "22:101");
+        // Seat 6's 5th tile at 212 is the one on seat 1's other side.
+        place(game, "23:317", "24:211", "27:315", "41:212", "28:106");
+
+        Map<Shape, SliceProfile> shapes =
+                TournamentSliceValue.byUserId(game).get("p1").shapes();
+
+        assertThat(shapes.get(Shape.CORE).features())
+                .doesNotContain(SliceFeature.ASTEROID_FIELD, SliceFeature.GRAVITY_RIFT);
+        assertThat(shapes.get(Shape.DRAFTED).features())
+                .contains(SliceFeature.ASTEROID_FIELD)
+                .doesNotContain(SliceFeature.GRAVITY_RIFT);
+        assertThat(shapes.get(Shape.SIX_TILES).features())
+                .contains(SliceFeature.ASTEROID_FIELD, SliceFeature.GRAVITY_RIFT);
+    }
+
+    private static void place(Game game, String... tilesAtPositions) {
+        for (String tileAtPosition : tilesAtPositions) {
+            String[] parts = tileAtPosition.split(":");
+            game.setTile(new Tile(parts[0], parts[1]));
+        }
     }
 
     @Test

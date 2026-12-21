@@ -74,6 +74,7 @@ public final class HomebrewAgents implements AgentCatalog {
                             new LiZhoAgent(),
                             new TyrisAgent(),
                             new ZephyrionAgent(),
+                            new ZephyrionLegacyAgent(),
                             new MykoMentoriAgent(),
                             new GhotiAgent(),
                             new KolumeAgent(),

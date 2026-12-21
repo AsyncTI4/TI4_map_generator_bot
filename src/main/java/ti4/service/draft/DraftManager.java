@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.AddTileListService;
 
@@ -134,7 +135,7 @@ public class DraftManager extends DraftPlayerManager {
                 for (DraftChoice choice : d.getAllDraftChoices()) {
                     if (innerCommand.equals(choice.choiceKey())) {
                         if (whatsStoppingDraftEnd() == null) {
-                            return "Cannot make draft picks after the draft has ended.";
+                            return Msg.of("setup.draft.end.late").build(game);
                         }
 
                         if (orchestrator == null) {
@@ -222,7 +223,7 @@ public class DraftManager extends DraftPlayerManager {
 
     private String whatsStoppingDraftStart() {
         if (draftables.isEmpty()) {
-            return "No draftables have been added to the draft. Try `/draft manage add_draftable`.";
+            return Msg.of("setup.draft.end.missing").build(game);
         }
         for (Draftable d : draftables) {
             String reason = d.whatsStoppingDraftStart(this);
@@ -265,7 +266,7 @@ public class DraftManager extends DraftPlayerManager {
             // If there was an issue and someone used a slash command to force-end the
             // draft, that's fine.
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "WARNING: Forcing the draft to end despite: " + blockingReason);
+                    event.getMessageChannel(), Msg.of("setup.draft.end.force").build(game) + " " + blockingReason);
         }
 
         DraftEventRecorder.recordEnded(this);
@@ -283,8 +284,7 @@ public class DraftManager extends DraftPlayerManager {
         if (blockingSetup != null) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    game.getPing()
-                            + ", the draft has ended. Some additional setup needs to happen before the game can start. Check your `#cards-info` threads for details.");
+                    game.getPing() + Msg.of("setup.draft.end.pending").build(game));
         } else {
             trySetupPlayers(event);
         }
@@ -333,7 +333,8 @@ public class DraftManager extends DraftPlayerManager {
             // If there was an issue and someone used a slash command to force-setup the
             // players, that's fine.
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "WARNING: Forcing player setup despite: " + blockingReason);
+                    event.getMessageChannel(),
+                    Msg.of("setup.draft.end.forceSetup").build(game) + " " + blockingReason);
         }
 
         for (String userId : playerStates.keySet()) {
@@ -388,21 +389,24 @@ public class DraftManager extends DraftPlayerManager {
         MessageChannel issueChannel = game.getMainGameChannel();
         if (draftables.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    issueChannel, "Draft problem: Nothing to draft (try `/draft manage add_draftable`).");
+                    issueChannel, Msg.of("setup.draft.end.options").build(game));
         }
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    issueChannel, "Draft problem: No way to draft (try `/draft manage set_orchestrator`).");
+                    issueChannel, Msg.of("setup.draft.end.method").build(game));
         }
         if (playerStates.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    issueChannel, "Draft problem: No players in draft (try `/draft manage add_all_game_players`).");
+                    issueChannel, Msg.of("setup.draft.end.players").build(game));
         }
         if (orchestrator != null) {
             String validationError = orchestrator.validateState(this);
             if (validationError != null) {
                 MessageHelper.sendMessageToChannel(
-                        issueChannel, "Draft problem: The orchestrator reports: " + validationError);
+                        issueChannel,
+                        Msg.of("setup.draftManager.draftProblemOrchestratorReports")
+                                .with("validationError", String.valueOf(validationError))
+                                .build(getGame()));
             }
         }
         for (Draftable d : draftables) {
@@ -410,7 +414,10 @@ public class DraftManager extends DraftPlayerManager {
             if (validationError != null) {
                 MessageHelper.sendMessageToChannel(
                         issueChannel,
-                        "Draft problem: The draftable " + d.getDisplayName() + " reports: " + validationError);
+                        Msg.of("setup.draftManager.draftProblemDraftableReports")
+                                .with("d", String.valueOf(d.getDisplayName()))
+                                .with("validationError", String.valueOf(validationError))
+                                .build(getGame()));
             }
         }
 

@@ -9,7 +9,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -75,6 +74,6 @@ class TransactionHelperBrokerReminderTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return msg.build(SupportedLanguage.EN);
     }
 }

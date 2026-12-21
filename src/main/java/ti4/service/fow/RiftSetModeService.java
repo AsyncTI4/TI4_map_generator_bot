@@ -30,6 +30,8 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -127,7 +129,11 @@ public final class RiftSetModeService {
         Map<String, Integer> discardAgendas = game.getDiscardAgendas();
         Integer uniqueID = discardAgendas.get(CRUCIBLE_AGENDA);
         if (uniqueID == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda `" + CRUCIBLE_AGENDA + "` not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("fow.riftSetMode.agendaNotFound")
+                            .with("cRUCIBLE", String.valueOf(CRUCIBLE_AGENDA))
+                            .build(game));
             return;
         }
         game.putAgendaBackIntoDeckOnTop(uniqueID);
@@ -241,7 +247,8 @@ public final class RiftSetModeService {
 
     public static void addCapturedUnitsButton(List<Button> buttons, Game game) {
         if (!isActive(game)) return;
-        buttons.add(Buttons.gray("riftsetshowcaptured", "Show captured units", SourceEmojis.Eronous));
+        buttons.add(Buttons.gray(
+                "riftsetshowcaptured", Msg.of("common.game.captured.button"), Lang.of(game), SourceEmojis.Eronous));
     }
 
     @ButtonHandler(value = "riftsetshowcaptured", save = false)
@@ -251,8 +258,11 @@ public final class RiftSetModeService {
         String capturedUnits = getCapturedUnitsAsEmojis(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Following units of " + player.getRepresentation(false, false) + " are currently held captive:\n"
-                        + (capturedUnits.isEmpty() ? "None" : capturedUnits));
+                Msg.of("fow.riftSetMode.followingUnitsCurrentlyHeldCaptive")
+                        .with("player", String.valueOf(player.getRepresentation(false, false)))
+                        .with("capturedUnits", String.valueOf(capturedUnits))
+                        .with("empty", capturedUnits.isEmpty() ? "yes" : "no")
+                        .build(game));
     }
 
     private static String getCapturedUnitsAsEmojis(Game game, Player player) {
@@ -376,7 +386,7 @@ public final class RiftSetModeService {
         buttonsToReleaseUnits.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Use buttons to release up to 3 of your non-fighter units from the Cabal.",
+                Msg.of("fow.riftSetMode.useButtonsReleaseUp3").build(game),
                 buttonsToReleaseUnits);
     }
 

@@ -9,9 +9,53 @@ import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.model.Mapper;
+import ti4.service.emoji.SourceEmojis;
 
 @UtilityClass
 public class GameModeService {
+
+    public static String modeName(Game game, String mode) {
+        if (Lang.of(game).isEnglish()) return mode;
+        if (mode.equals(SourceEmojis.TI4PoK + "Normal"))
+            return SourceEmojis.TI4PoK + Msg.of("common.conclusion.mode.normal").build(game);
+        if (mode.equals(SourceEmojis.TI4BaseGame + "Base Game"))
+            return SourceEmojis.TI4BaseGame
+                    + Msg.of("common.conclusion.mode.base").build(game);
+        return switch (mode) {
+            case "Base Game" -> Msg.of("common.conclusion.mode.base").build(game);
+            case "Extra Secret" -> Msg.of("common.summary.mode.extra").build(game);
+            case "Spin Mode" -> Msg.of("common.summary.mode.spin").build(game);
+            case "No Fracture" -> Msg.of("common.summary.mode.noFracture").build(game);
+            case "Thunder's Edge Demo" -> Msg.of("common.summary.mode.demo").build(game);
+
+            case "Community" -> Msg.of("common.conclusion.mode.community").build(game);
+            case "FoW" -> Msg.of("common.conclusion.mode.fog").build(game);
+            case "Alliance" -> Msg.of("common.conclusion.mode.alliance").build(game);
+            case "Homebrew" -> Msg.of("common.conclusion.mode.homebrew").build(game);
+            case "HomebrewSC", "Homebrew Strategy Cards" ->
+                Msg.of("common.conclusion.mode.strategies").build(game);
+            case "AC Deck 2", "Action Card Deck 2" ->
+                Msg.of("common.conclusion.mode.deck").build(game);
+            case "Omega Phase" -> Msg.of("common.conclusion.mode.omega").build(game);
+            case "Priority Track" -> Msg.of("common.conclusion.mode.track").build(game);
+            case "No Support Swaps", "No Support Swap" ->
+                Msg.of("common.conclusion.mode.swap").build(game);
+            case "Secrets Only" -> Msg.of("common.conclusion.mode.only").build(game);
+            case "Tactical Fog" -> Msg.of("common.conclusion.mode.tactical").build(game);
+            case "Players' Choice" -> Msg.of("common.conclusion.mode.choice").build(game);
+            default ->
+                Mapper.getGalacticEvents().values().stream()
+                        .filter(event -> mode.equalsIgnoreCase(event.getName()))
+                        .findFirst()
+                        .map(event -> Mapper.getLocalizedText()
+                                .field(ModelType.GALACTIC_EVENT, event.getAlias(), "name", mode, Lang.of(game)))
+                        .orElse(mode);
+        };
+    }
 
     public static Set<String> getModes(Game game) {
         Set<String> enabledModes = Stream.<Map.Entry<String, Supplier<Boolean>>>of(
@@ -77,6 +121,7 @@ public class GameModeService {
                         Map.entry("Players' Choice", game::isPlayersChoiceMode),
                         Map.entry("No Support Swap", game::isNoSwapMode),
                         Map.entry("Age of Commerce", game::isAgeOfCommerceMode),
+                        Map.entry("Age of Artificial Gods", game::isArtificialGodsMode),
                         Map.entry("Hidden Agenda", game::isHiddenAgendaMode),
                         Map.entry("Ordinian", game::isOrdinianC1Mode),
                         Map.entry("Liberation", game::isLiberationC4Mode),

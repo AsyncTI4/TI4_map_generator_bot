@@ -75,19 +75,23 @@ public class CombatTempModHelper {
         List<TemporaryCombatModifierModel> tempMods = new ArrayList<>(player.getTempCombatModifiers());
         List<NamedCombatModifierModel> currentRoundResults = new ArrayList<>();
         for (TemporaryCombatModifierModel mod : tempMods) {
-            currentRoundResults.add(new NamedCombatModifierModel(
-                    mod.getModifier(), Mapper.getRelatedName(mod.getRelatedID(), mod.getRelatedType())));
-            if (Constants.MOD_TEMP_ONE_ROUND.equals(mod.getModifier().getPersistenceType())
-                    && rollType != CombatRollType.AFB) {
+            CombatModifierModel modifier = mod.getModifier();
+            boolean unitAbilityRoll = Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL.equals(modifier.getPersistenceType());
+            boolean matchesRoll = unitAbilityRoll
+                    ? rollType != CombatRollType.combatround
+                    : modifier.getForCombatAbility() == rollType;
+            boolean applies = matchesRoll && modifier.getApplyToOpponent() == isApplyToOpponent;
+            if (applies) {
+                currentRoundResults.add(new NamedCombatModifierModel(
+                        modifier, Mapper.getRelatedName(mod.getRelatedID(), mod.getRelatedType())));
+            }
+            if ((unitAbilityRoll && applies)
+                    || (Constants.MOD_TEMP_ONE_ROUND.equals(modifier.getPersistenceType())
+                            && rollType != CombatRollType.AFB)) {
                 player.removeTempMod(mod);
             }
         }
-        currentRoundResults = currentRoundResults.stream()
-                .filter(mod -> mod.getModifier().getApplyToOpponent().equals(isApplyToOpponent))
-                .filter(mod -> mod.getModifier().getForCombatAbility() == rollType)
-                .toList();
-
-        return currentRoundResults;
+        return List.copyOf(currentRoundResults);
     }
 
     public static TemporaryCombatModifierModel getPossibleTempModifier(
@@ -97,6 +101,7 @@ public class CombatTempModHelper {
         Optional<CombatModifierModel> relevantMod = combatModifiers.values().stream()
                 .filter(modifier -> modifier.isRelevantTo(relatedType, relatedID)
                         && (Constants.MOD_TEMP_ONE_ROUND.equals(modifier.getPersistenceType())
+                                || Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL.equals(modifier.getPersistenceType())
                                 || Constants.MOD_TEMP_ONE_COMBAT.equals(modifier.getPersistenceType())
                                 || Constants.MOD_TEMP_ONE_TACTICAL_ACTION.equals(modifier.getPersistenceType())))
                 .findFirst();

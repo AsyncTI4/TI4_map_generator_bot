@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.objectives.DrawSecretService;
@@ -40,7 +42,7 @@ class SacrificeAcd2ButtonHandler {
                             + " _Sacrifice_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose the system whose units you will sacrifice.",
@@ -53,7 +55,8 @@ class SacrificeAcd2ButtonHandler {
         Tile tile = game.getTileByPosition(position);
         ButtonHelper.deleteMessage(event);
         if (tile == null || !FoWHelper.playerHasUnitsInSystem(player, tile)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Sacrifice_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Sacrifice_"), game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -78,7 +81,8 @@ class SacrificeAcd2ButtonHandler {
         String payload = buttonID.replace("sacrificeReward_", "");
         int separator = payload.indexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Sacrifice_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Sacrifice_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -88,7 +92,8 @@ class SacrificeAcd2ButtonHandler {
         if (tile == null
                 || !FoWHelper.playerHasUnitsInSystem(player, tile)
                 || !List.of("so", "breakthrough", "ingress").contains(reward)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Sacrifice_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Sacrifice_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -117,7 +122,8 @@ class SacrificeAcd2ButtonHandler {
             }
             case "ingress" -> sendIngressFromButtons(player, game, tile.getPosition());
             default ->
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unknown _Sacrifice_ reward choice.");
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(), Msg.of("ac.effect.reward").with("card", "_Sacrifice_"), game);
         }
     }
 
@@ -135,7 +141,7 @@ class SacrificeAcd2ButtonHandler {
         Tile toTile = game.getTileByPosition(targetPos);
         ButtonHelper.deleteMessage(event);
         if (fromTile == null || toTile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not move the ingress token.");
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), Msg.of("ac.effect.ingress"), game);
             return;
         }
         fromTile.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
@@ -163,7 +169,7 @@ class SacrificeAcd2ButtonHandler {
                             + " _Sacrifice_.");
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose which ingress token to move into the system.",

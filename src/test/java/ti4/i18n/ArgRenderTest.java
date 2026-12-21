@@ -1,12 +1,18 @@
 package ti4.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
@@ -28,8 +34,7 @@ class ArgRenderTest extends BaseTi4Test {
         Player player = player(game);
         Texts texts = texts();
 
-        assertThat(texts.render(Msg.of("fow.someone"), SupportedLanguage.EN, game))
-                .isEqualTo("someone");
+        assertThat(texts.build(Msg.of("fow.someone"), SupportedLanguage.EN)).isEqualTo("someone");
         assertThat(resolve(texts, Arg.player(player), game)).isEqualTo("someone");
         assertThat(resolve(texts, Arg.playerPing(player), game)).isEqualTo("someone");
         // Without an explicit game the player's own game decides.
@@ -167,6 +172,28 @@ class ArgRenderTest extends BaseTi4Test {
     }
 
     @Test
+    void modelArgumentUsesTheRequestedLanguageAndBaseCardId(@TempDir Path overlays) throws IOException {
+        Path file = overlays.resolve("ru/action_cards/test.json");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, """
+                {"sabo1": {"name": "Проверка карты"}}
+                """);
+        LocalizedText localized = new LocalizedText(DataTranslations.load(overlays));
+        Texts texts = texts();
+        Msg translated = Msg.of("sample.braces").with("name", Arg.model(ModelType.ACTION_CARD, "sabo1extra1"));
+        Msg missing = Msg.of("sample.braces").with("name", Arg.model(ModelType.ACTION_CARD, "sabo2"));
+
+        try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS)) {
+            mapper.when(Mapper::getLocalizedText).thenReturn(localized);
+            assertThat(texts.build(translated, SupportedLanguage.RU)).endsWith("Проверка карты");
+            assertThat(texts.build(translated, SupportedLanguage.EN))
+                    .endsWith(Mapper.getActionCard("sabo1extra1").getName());
+            assertThat(texts.build(missing, SupportedLanguage.RU))
+                    .endsWith(Mapper.getActionCard("sabo2").getName());
+        }
+    }
+
+    @Test
     void unknownModelIdRendersTheId() {
         for (ModelType type : ModelType.values()) {
             assertThat(type.englishName("no_such_id_xyz")).as("%s", type).isEqualTo("no_such_id_xyz");
@@ -177,9 +204,9 @@ class ArgRenderTest extends BaseTi4Test {
     void numberFormatsDecimalsForEnglish() {
         Texts texts = texts();
 
-        assertThat(texts.render(Msg.of("sample.decimal").with("d", Arg.number(1.5)), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.decimal").with("d", Arg.number(1.5)), SupportedLanguage.EN))
                 .isEqualTo("Value 1.5");
-        assertThat(texts.render(Msg.of("sample.count").with("n", Arg.count(1)), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.count").with("n", Arg.count(1)), SupportedLanguage.EN))
                 .isEqualTo("1 item");
     }
 
@@ -187,15 +214,15 @@ class ArgRenderTest extends BaseTi4Test {
     void rawAndPlainValuesPassThrough() {
         Texts texts = texts();
 
-        assertThat(texts.render(Msg.of("sample.braces").with("name", Arg.raw("**bold**")), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.braces").with("name", Arg.raw("**bold**")), SupportedLanguage.EN))
                 .isEqualTo("Literal {braces} around **bold**");
-        assertThat(texts.render(Msg.of("sample.braces").with("name", "plain"), SupportedLanguage.EN, null))
+        assertThat(texts.build(Msg.of("sample.braces").with("name", "plain"), SupportedLanguage.EN))
                 .isEqualTo("Literal {braces} around plain");
     }
 
     /** Renders a single value through a tiny pattern from the sample test bundle. */
     private static String resolve(Texts texts, Arg.Value value, Game game) {
-        String rendered = texts.render(Msg.of("sample.braces").with("name", value), SupportedLanguage.EN, game);
+        String rendered = texts.build(Msg.of("sample.braces").with("name", value), SupportedLanguage.EN);
         return rendered.substring("Literal {braces} around ".length());
     }
 

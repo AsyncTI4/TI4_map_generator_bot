@@ -92,6 +92,7 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessage;
@@ -105,6 +106,7 @@ import ti4.model.EmbeddableModel;
 import ti4.model.FactionModel;
 import ti4.model.GenericCardModel;
 import ti4.model.LeaderModel;
+import ti4.model.LegacyComponents;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -119,6 +121,7 @@ import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.agenda.MonumentsAgendaService;
 import ti4.service.breakthrough.DeepgloomService;
+import ti4.service.breakthrough.RohdhnaBreakthroughService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.emoji.ApplicationEmojiService;
 import ti4.service.emoji.ColorEmojis;
@@ -788,7 +791,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void sendCardsInfoThreadGreeting(ThreadChannel thread) {
-        MessageHelper.sendMessageToChannel(thread, "Hello " + getPing() + "! This is your private channel.");
+        MessageHelper.sendMessageToChannel(
+                thread, Msg.of("setup.player.private").with("ping", getPing()), game);
     }
 
     @Nullable
@@ -1754,12 +1758,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                                     && game.getUnitHolderFromPlanet(planet).isSpaceStation(game)))) {
                 bonus++;
             }
-            if (hasUnlockedBreakthrough("gledgebt")) {
-                Planet planetObj = game.getUnitHolderFromPlanet(planet);
-                if (planetObj != null && planetObj.getTokenList().contains(Constants.GLEDGE_CORE_PNG)) {
-                    bonus++;
-                }
-            }
         }
         if (ownsUnit("rohdhna_warsun3")) {
             bonus += ButtonHelper.getNumberOfUnitsOnTheBoard(game, this, "warsun", false);
@@ -2154,7 +2152,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public List<Leader> getLeadersIncludingPurged() {
         List<Leader> originalLeaders = new ArrayList<>();
+        List<String> heldLeaderIDs = getLeaderIDs();
         for (String leaderID : getFactionStartingLeaders()) {
+            if (LegacyComponents.isReworkedComponent(leaderID, heldLeaderIDs)) continue;
             originalLeaders.add(new Leader(leaderID));
         }
         for (String leaderID : getLeaderIDs()) {
@@ -2946,6 +2946,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     public void clearExhaustedPlanets(boolean cleanAbilities) {
         List<String> readied = new ArrayList<>(getExhaustedPlanets());
         getExhaustedPlanets().clear();
+        readied.forEach(planet -> RohdhnaBreakthroughService.setStationDamage(game, this, planet, false));
         readied.forEach(planet -> IxthLegendaryButtonHandler.onPlanetReadied(game, this, planet));
         if (cleanAbilities) {
             getExhaustedPlanetsAbilities().clear();
@@ -3203,6 +3204,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     public void exhaustPlanet(String planet, boolean offerSynapticGrafting) {
         if (getPlanets().contains(planet) && !getExhaustedPlanets().contains(planet)) {
             getExhaustedPlanets().add(planet);
+            RohdhnaBreakthroughService.setStationDamage(game, this, planet, true);
             TheodisiMonumentsHandler.recordStabilizationBeacon(game, this, planet, offerSynapticGrafting);
             TheodisiOutpostActionCardHandler.offerOutpostEffects(game, this, planet);
             TaBreakthroughHandler.offerSafeHavensInfantry(game, this, planet);
@@ -3262,6 +3264,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void refreshPlanet(String planet) {
         if (getExhaustedPlanets().removeIf(planet::equals)) {
+            RohdhnaBreakthroughService.setStationDamage(game, this, planet, false);
             IxthLegendaryButtonHandler.onPlanetReadied(game, this, planet);
             if ("mobilemountain".equals(planet)) {
                 StonebornUnitHandler.repairMobileMountain(game, this);

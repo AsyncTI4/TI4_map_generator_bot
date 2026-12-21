@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -104,7 +105,9 @@ class HiddenInitiativesAcd2ButtonHandler {
         String[] parts = payload.split("_", 2);
         if (parts.length < 2) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Hidden Initiatives_: malformed button.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.invalidButton").with("card", "_Hidden Initiatives_"),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -115,7 +118,9 @@ class HiddenInitiativesAcd2ButtonHandler {
             playerSONum = Integer.parseInt(parts[1]);
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Hidden Initiatives_: invalid identifier.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.invalidId").with("card", "_Hidden Initiatives_"),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }

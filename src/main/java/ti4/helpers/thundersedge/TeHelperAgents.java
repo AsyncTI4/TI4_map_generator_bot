@@ -25,6 +25,7 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -96,7 +97,9 @@ public final class TeHelperAgents {
                             FoWHelper.identityOrColorIfCanSeeStats(game, player, p2, player.getRepresentation())
                                     + " sent an action card to " + p2.getRepresentation(true, true) + ".");
             } else {
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Error, player2 is null");
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(),
+                        Msg.of("common.game.secondMissing").build(game));
             }
             ButtonHelper.deleteMessage(event);
         });

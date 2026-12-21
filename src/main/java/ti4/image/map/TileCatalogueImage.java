@@ -25,6 +25,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.DisplayType;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
@@ -44,6 +45,7 @@ import ti4.model.Source.ComponentSource;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
 import ti4.model.TileModel.TileBack;
+import ti4.service.fow.FogViewer;
 
 public final class TileCatalogueImage {
 
@@ -116,24 +118,27 @@ public final class TileCatalogueImage {
                 .toList();
     }
 
-    public static Optional<FileUpload> upload(Collection<TileModel> tiles) {
+    public static Optional<FileUpload> upload(Collection<TileModel> tiles, SupportedLanguage language) {
         if (!RENDERING.tryLock()) {
             return Optional.empty();
         }
         try {
             List<TileModel> shown = catalogued(tiles);
-            byte[] bytes = ImageHelper.leavingCacheAsFound(artPaths(shown), () -> ImageEncoder.webp(render(shown)));
+            byte[] bytes = ImageHelper.leavingCacheAsFound(
+                    artPaths(shown, language), () -> ImageEncoder.webp(render(shown, language)));
             return Optional.of(ImageUploads.createFileUpload(bytes, "tile_catalogue", "webp"));
         } finally {
             RENDERING.unlock();
         }
     }
 
-    private static List<String> artPaths(Collection<TileModel> tiles) {
-        return tiles.stream().map(ImageResources::tilePath).toList();
+    private static List<String> artPaths(Collection<TileModel> tiles, SupportedLanguage language) {
+        return tiles.stream()
+                .map(tile -> ImageResources.tilePath(tile, language))
+                .toList();
     }
 
-    static BufferedImage render(Collection<TileModel> tiles) {
+    static BufferedImage render(Collection<TileModel> tiles, SupportedLanguage language) {
         Set<String> factionHomes = factionHomeSystems();
         Map<Group, List<TileModel>> groups = new EnumMap<>(Group.class);
         for (TileModel tile : tiles) {
@@ -153,7 +158,7 @@ public final class TileCatalogueImage {
                 game,
                 layout,
                 new HashMap<>(game.getTileMap()),
-                TileLayers.of(game, null, DisplayType.map),
+                TileLayers.forPreparedViewer(game, FogViewer.unfogged(game), DisplayType.map, language),
                 STEPS,
                 header,
                 OPTIONS);

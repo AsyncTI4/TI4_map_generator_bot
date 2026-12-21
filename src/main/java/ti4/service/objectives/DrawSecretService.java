@@ -14,6 +14,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -31,9 +34,12 @@ public class DrawSecretService {
 
     public static void drawSO(
             GenericInteractionCreateEvent event, Game game, Player player, int count, boolean useTnelis) {
-        String output = " drew " + count + " secret objective" + (count > 1 ? "s" : "") + ".";
+        Msg drewMsg = Msg.of("status.secret.drew")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("count", Arg.count(count));
+        String tnelisNote = "";
         if (useTnelis && player.hasAbility("plausible_deniability")) {
-            output += "Drew a " + (count == 1 ? "second" : StringHelper.ordinal(count + 1))
+            tnelisNote = "Drew a " + (count == 1 ? "second" : StringHelper.ordinal(count + 1))
                     + " secret objective due to **Plausible Deniability**.";
             count++;
         }
@@ -42,7 +48,7 @@ public class DrawSecretService {
             idsDrawn.add(game.drawSecretObjective(player.getUserID()));
         }
         if (event != null) {
-            MessageHelper.sendMessageToEventChannel(event, player.getRepresentation() + output);
+            MessageHelper.sendMessageToEventChannel(event, drewMsg.build(game) + tnelisNote);
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (player.hasAbility("multitasking")) {
@@ -63,7 +69,7 @@ public class DrawSecretService {
                     .toList();
             bevent.getHook()
                     .setEphemeral(true)
-                    .sendMessage("Drew the following secret objective(s):")
+                    .sendMessage(Msg.of("status.secret.drewList").build(player))
                     .addEmbeds(soEmbeds)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
@@ -108,14 +114,19 @@ public class DrawSecretService {
                 SecretObjectiveInfoService.sendSecretObjectiveInfoWithHeaderText(
                         game,
                         player,
-                        player.getRepresentationUnfogged() + " used something",
+                        Msg.of("status.secret.dealtHeader")
+                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .build(player),
                         game.getRound() == 1,
                         false);
             }
         }
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                count + " " + CardEmojis.SecretObjective + " dealt to all players. Check your `#cards-info` threads.");
+                Msg.of("status.secret.dealtToAll")
+                        .with("count", Arg.raw(String.valueOf(count)))
+                        .with("emoji", Arg.raw(CardEmojis.SecretObjective.toString())),
+                game);
         if (game.getRound() == 1) {
             RoundOneService.roundOne(event, game);
         }

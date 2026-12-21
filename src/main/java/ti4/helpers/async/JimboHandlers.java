@@ -16,6 +16,8 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.model.TileHelper;
@@ -149,7 +151,7 @@ public final class JimboHandlers {
                     + "): \n> - Any existing tile will be overwritten";
             List<Button> bonus = new ArrayList<>(List.of(JimboButtons.MAIN_PAGE));
             bonus.add(Buttons.gray(JimboConst.tileAdd + "_" + model.getAlias(), "Pick a different ring"));
-            bonus.add(Buttons.gray("showGameEphemeral", "Show map"));
+            bonus.add(Buttons.gray("showGameEphemeral", Msg.of("common.game.map.button"), Lang.of(game)));
             List<String> locations = MapPositionMapper.getPositionsInRing(matcher.group("ring"), null);
             String buttonatorPrefix = JimboConst.tileAdd + "_" + model.getAlias() + "_ring" + matcher.group("ring");
             Function<String, Button> buttonator = pos -> JimboButtons.positionToButton(pos, buttonatorPrefix, game);
@@ -161,7 +163,7 @@ public final class JimboHandlers {
                     + "): \n> - Any existing tile will be overwritten";
             List<Button> bonus = new ArrayList<>(List.of(JimboButtons.MAIN_PAGE));
             bonus.add(Buttons.gray(JimboConst.tileAdd + "_" + model.getAlias(), "Pick a different ring"));
-            bonus.add(Buttons.gray("showGameEphemeral", "Show map"));
+            bonus.add(Buttons.gray("showGameEphemeral", Msg.of("common.game.map.button"), Lang.of(game)));
             List<String> locations = MapPositionMapper.getPositionsInRing(matcher.group("ring"), null);
             String buttonatorPrefix = JimboConst.tileAdd + "_" + model.getAlias() + "_ring" + matcher.group("ring");
             Function<String, Button> buttonator = pos -> JimboButtons.positionToButton(pos, buttonatorPrefix, game);

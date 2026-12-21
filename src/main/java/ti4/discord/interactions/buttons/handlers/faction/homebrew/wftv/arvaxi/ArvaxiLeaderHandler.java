@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.ForceGiveActionCardService;
 import ti4.service.emoji.FactionEmojis;
@@ -79,7 +80,8 @@ public class ArvaxiLeaderHandler {
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find opponent, please resolve manually.");
+                    event.getMessageChannel(),
+                    Msg.of("common.game.opponentManual").build(game));
             return;
         }
         ForceGiveActionCardService.sendGiveACButtons(

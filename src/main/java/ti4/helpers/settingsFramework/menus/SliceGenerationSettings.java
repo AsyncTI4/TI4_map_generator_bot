@@ -22,6 +22,8 @@ import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.IntegerRangeSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Source.ComponentSource;
@@ -56,17 +58,22 @@ public class SliceGenerationSettings extends SettingsMenu {
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
     public SliceGenerationSettings(Game game, JsonNode json, SettingsMenu parent) {
-        super("slice", "Draft settings", "Advanced settings to fine-tune how rich the galaxy will be", parent);
+        super(
+                "slice",
+                Msg.of("setup.menu.quality.title"),
+                Msg.of("setup.menu.quality.description"),
+                parent,
+                Lang.of(game));
 
         // Initialize Settings to default values
         int players = game != null ? game.getPlayers().size() : 6;
-        numSlices = new IntegerSetting("#Slices", "Number of Slices", players + 1, 2, 13, 1);
-        numFactions = new IntegerSetting("#Factions", "Number of Factions", players + 1, 2, 24, 1);
-        minimumRes = new IntegerSetting("MinRes", "Min Optimal Res", 2, 0, 4, 1);
-        minimumInf = new IntegerSetting("MinInf", "Min Optimal Inf", 3, 0, 5, 1);
-        totalValue = new IntegerRangeSetting("TotVal", "Total Optimal Value", 9, 0, 11, 13, 9, 20, 1);
-        extraWorms = new BooleanSetting("ExtraWH", "More Wormholes", true);
-        numLegends = new IntegerRangeSetting("Legends", "Legendary Count", 1, 0, 6, 2, 0, 20, 1);
+        numSlices = new IntegerSetting("#Slices", draftText("setup.setting.Slices"), players + 1, 2, 13, 1);
+        numFactions = new IntegerSetting("#Factions", draftText("setup.setting.Factions"), players + 1, 2, 24, 1);
+        minimumRes = new IntegerSetting("MinRes", draftText("setup.setting.MinRes"), 2, 0, 4, 1);
+        minimumInf = new IntegerSetting("MinInf", draftText("setup.setting.MinInf"), 3, 0, 5, 1);
+        totalValue = new IntegerRangeSetting("TotVal", draftText("setup.setting.TotVal"), 9, 0, 11, 13, 9, 20, 1);
+        extraWorms = new BooleanSetting("ExtraWH", draftText("setup.setting.ExtraWH"), true);
+        numLegends = new IntegerRangeSetting("Legends", draftText("setup.setting.Legends"), 1, 0, 6, 2, 0, 20, 1);
 
         // Emojis
         minimumRes.setEmoji(MiscEmojis.resources);
@@ -76,10 +83,8 @@ public class SliceGenerationSettings extends SettingsMenu {
         numLegends.setEmoji(MiscEmojis.LegendaryPlanet);
 
         // Other Initialization
-        minimumRes.setExtraInfo(
-                "(this value does not account for flexibly spent planets (you may be used to those appearing as +0.5))");
-        minimumInf.setExtraInfo(
-                "(this value does not account for flexibly spent planets (you may be used to those appearing as +0.5))");
+        minimumRes.setExtraInfo(draftText("setup.draft.flex.help"));
+        minimumInf.setExtraInfo(draftText("setup.draft.flex.help"));
 
         // Get the correct JSON node for initialization if applicable.
         // Add additional names here to support new generated JSON as needed.
@@ -132,12 +137,14 @@ public class SliceGenerationSettings extends SettingsMenu {
     public List<Button> specialButtons() {
         String idPrefix = menuAction + "_" + navId() + "_";
         List<Button> ls = new ArrayList<>(super.specialButtons());
-        ls.add(Buttons.gray(idPrefix + "scpt2025finals", "SCPT 2025 Finals", "<:scpt:1289722139750039634>"));
+        ls.add(Buttons.gray(
+                idPrefix + "scpt2025finals", draftText("setup.draft.finals.button"), "<:scpt:1289722139750039634>"));
         if (presetSlices == null) {
-            ls.add(Buttons.red(idPrefix + "richPreset", "Rich galaxy", MiscEmojis.tg));
-            ls.add(Buttons.red(idPrefix + "poorPreset", "Poor galaxy", MiscEmojis.comm));
+            ls.add(Buttons.red(idPrefix + "richPreset", draftText("setup.draft.rich.button"), MiscEmojis.tg));
+            ls.add(Buttons.red(idPrefix + "poorPreset", draftText("setup.draft.poor.button"), MiscEmojis.comm));
         }
-        ls.add(Buttons.blue(idPrefix + "presetSlices~MDL", "Use preset slices", MiltyDraftEmojis.sliceA));
+        ls.add(Buttons.blue(
+                idPrefix + "presetSlices~MDL", draftText("setup.draft.slices.button"), MiltyDraftEmojis.sliceA));
         return ls;
     }
 
@@ -171,7 +178,9 @@ public class SliceGenerationSettings extends SettingsMenu {
             sb.append('\n');
         }
         if (presetSlices != null)
-            sb.append("> Using preset slices: ").append(presetSlices).append('\n');
+            sb.append(draftText("setup.preset.presetSlices") + " ")
+                    .append(presetSlices)
+                    .append('\n');
         if (!enabledSettings().isEmpty()) sb.append('\n'); // extra line for formatting
 
         if (!categories().isEmpty()) {
@@ -197,7 +206,7 @@ public class SliceGenerationSettings extends SettingsMenu {
     public String shortSummaryString(boolean descrOnly) {
         StringBuilder sb = new StringBuilder("**__" + menuName + ":__**");
         if (presetSlices != null) {
-            sb.append("\n> Using preset slices: ").append(presetSlices);
+            sb.append("\n" + draftText("setup.preset.presetSlices") + " ").append(presetSlices);
             return sb.toString();
         }
         return super.shortSummaryString(descrOnly);
@@ -279,8 +288,8 @@ public class SliceGenerationSettings extends SettingsMenu {
                 .setMinLength(1)
                 .setRequired(true)
                 .build();
-        Modal modal = Modal.create(modalId, "Enter some stuff")
-                .addComponents(Label.of("TTS String", ttsString))
+        Modal modal = Modal.create(modalId, draftText("setup.preset.slices"))
+                .addComponents(Label.of(draftText("setup.preset.tts"), ttsString))
                 .build();
         if (event instanceof ButtonInteractionEvent buttonEvent) {
             buttonEvent.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -319,11 +328,11 @@ public class SliceGenerationSettings extends SettingsMenu {
         if (parsedSlices == null || error != null) {
             presetSlices = null;
             if (error != null) return error;
-            return "Invalid slice string";
+            return draftText("setup.draft.invalid.help");
         } else if (parsedSlices.size() < players) {
             presetSlices = null;
             parsedSlices = null;
-            return "Not enough slices for the number of players.";
+            return draftText("setup.draft.few.help");
         }
         return null;
     }

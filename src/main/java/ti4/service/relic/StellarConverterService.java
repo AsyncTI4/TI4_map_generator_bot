@@ -15,7 +15,6 @@ import ti4.helpers.RelicExploreTexts;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.testbed.TestBedService;
@@ -71,14 +70,11 @@ public class StellarConverterService {
         message2.append(" has been _Stellar Converter_'d");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                RelicExploreTexts.withRaw(
-                                        Msg.of("explore.relic.stellarConverter.converted"),
-                                        "planet",
-                                        Mapper.getPlanet(planetName).getName()),
-                                Lang.of(event, game),
-                                game));
+                RelicExploreTexts.withRaw(
+                                Msg.of("explore.relic.stellarConverter.converted"),
+                                "planet",
+                                Mapper.getPlanet(planetName).getName())
+                        .build(Lang.of(event, game)));
 
         message2.append(" by ");
         if (player == null) {
@@ -98,7 +94,6 @@ public class StellarConverterService {
     }
 
     private static String systemNotFound(GenericInteractionCreateEvent event, Game game) {
-        return Texts.getBean()
-                .render(Msg.of("explore.relic.stellarConverter.systemNotFound"), Lang.of(event, game), game);
+        return Msg.of("explore.relic.stellarConverter.systemNotFound").build(Lang.of(event, game));
     }
 }

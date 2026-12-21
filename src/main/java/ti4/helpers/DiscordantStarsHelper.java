@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
@@ -255,7 +256,8 @@ public final class DiscordantStarsHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             List<Button> buttons = new ArrayList<>(
                     Helper.getTileWithShipsPlaceUnitButtons(player, game, "ff", "placeOneNDone_skipbuild"));
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Resolve ability", buttons);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(), Msg.of("common.game.resolve").build(game), buttons);
         }
     }
 
@@ -271,7 +273,10 @@ public final class DiscordantStarsHelper {
                     + " You may move 1 infantry on " + planetModel.getName() + " to another planet you control.";
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Resolve Ability", buttons);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    Msg.of("common.game.resolveAbility").build(game),
+                    buttons);
         }
     }
 
@@ -282,7 +287,10 @@ public final class DiscordantStarsHelper {
                     + ", you may resolve your _Policy - The Economy: Empower ➕_ ability. You gain 1 commodity.";
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             Button getCommButton = Buttons.GAIN_1_COMMODITY;
-            MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), "Resolve Ability.", getCommButton);
+            MessageHelper.sendMessageToChannelWithButton(
+                    player.getCorrectChannel(),
+                    Msg.of("common.game.applyAbility").build(player.getGame()),
+                    getCommButton);
         }
     }
 
@@ -295,7 +303,10 @@ public final class DiscordantStarsHelper {
                                 + ", you may resolve your _Policy - The Environment: Preserve ➕_ ability."
                                 + " You may reveal the top card of the planets types exploration deck; if it is a relic fragment, gain it, otherwise discard that card.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Resolve ability", buttons);
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCorrectChannel(),
+                        Msg.of("common.game.resolve").build(game),
+                        buttons);
             }
         }
     }
@@ -351,7 +362,8 @@ public final class DiscordantStarsHelper {
         Collections.shuffle(tilesToPullFrom, RandomHelper.current());
 
         if (tilesToPullFrom.size() < count) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Not enough tiles to draw from");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.tilesShort").build(game));
             return;
         }
 
@@ -383,7 +395,8 @@ public final class DiscordantStarsHelper {
         Collections.shuffle(unusedBlueTiles, RandomHelper.current());
 
         if (unusedBlueTiles.size() < count) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Not enough tiles to draw from");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.game.tilesShort").build(game));
             return;
         }
 
@@ -403,7 +416,9 @@ public final class DiscordantStarsHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentation() + " drew " + count + " blue back tiles from this list:\n> " + tileString);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Use `/map add_tile` to add it to the map.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Msg.of("common.discordantStars.useMapAddTileAdd").build(game));
 
         event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
@@ -479,7 +494,10 @@ public final class DiscordantStarsHelper {
                                     event, game.getTileFromPlanet(planet), game, p2.getColor(), "2 inf " + planet);
                         }
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), "Destroyed up to 2 enemy infantry from " + representation);
+                                player.getCorrectChannel(),
+                                Msg.of("common.discordantStars.destroyedUp2EnemyInfantry")
+                                        .with("representation", String.valueOf(representation))
+                                        .build(game));
                     }
                     if (ACCOUNT_SIPHON_TRAP_ID.equals(trapCard.getAlias())) {
                         for (Player p2 : game.getRealPlayers()) {

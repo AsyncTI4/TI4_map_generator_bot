@@ -7,6 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class HonorCount extends GameStateSubcommand {
@@ -24,7 +25,11 @@ class HonorCount extends GameStateSubcommand {
         Player player = getPlayer();
         player.setHonorCounter(count);
 
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Set Honor count to " + count + ".");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(),
+                Msg.of("common.honorCount.setHonorCount")
+                        .with("count", String.valueOf(count))
+                        .build(getGame()));
         ButtonHelperFactionSpecific.correctHonorAbilities(player, getGame());
     }
 }

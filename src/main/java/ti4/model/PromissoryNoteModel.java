@@ -12,6 +12,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -41,6 +44,11 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
      */
     public boolean isDupe() {
         return sourcePNModel != null;
+    }
+
+    @Override
+    public String baseAlias() {
+        return sourcePNModel == null ? getAlias() : sourcePNModel.getAlias();
     }
 
     public boolean isColorable() {
@@ -74,6 +82,10 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
 
     public String getId() {
         return alias;
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, alias, "name", name, language);
     }
 
     public String getShortName() {
@@ -158,25 +170,32 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
     }
 
     public MessageEmbed getRepresentationEmbed(boolean justShowName, boolean includeID, boolean includeHelpfulText) {
+        return getRepresentationEmbed(justShowName, includeID, includeHelpfulText, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
+        return getRepresentationEmbed(false, false, false, language);
+    }
+
+    public MessageEmbed getRepresentationEmbed(
+            boolean justShowName, boolean includeID, boolean includeHelpfulText, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        StringBuilder title = new StringBuilder();
-        title.append(CardEmojis.PN);
+        StringBuilder prefix = new StringBuilder().append(CardEmojis.PN);
         if (!StringUtils.isBlank(getFaction().orElse("")))
-            title.append(FactionEmojis.getFactionIcon(getFaction().get()));
-        title.append("_").append(name).append("_");
-        if (!StringUtils.isBlank(getColor().orElse(""))) {
-            title.append(" (");
-            if ("<color>".equals(color)) {
-                title.append("generic");
-            } else {
-                title.append(color);
-            }
-            title.append(")");
+            prefix.append(FactionEmojis.getFactionIcon(getFaction().get()));
+        prefix.append('_');
+
+        StringBuilder suffix = new StringBuilder("_");
+        if (StringUtils.isNotBlank(color)) {
+            suffix.append(" (")
+                    .append("<color>".equals(color) ? "generic" : color)
+                    .append(')');
         }
-        title.append(source.emoji());
-        eb.setTitle(title.toString());
+        suffix.append(source.emoji());
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         if (justShowName) return eb.build();
 
@@ -190,22 +209,23 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         StringBuilder footer = new StringBuilder();
         if (includeHelpfulText) {
             if (!StringUtils.isBlank(getAttachment().orElse("")))
-                footer.append("Attachment: ").append(getAttachment().orElse("")).append('\n');
+                footer.append(Msg.of("common.embed.attachment")
+                                .with("name", getAttachment().orElse(""))
+                                .build(language))
+                        .append('\n');
             if (getPlayArea()) {
-                footer.append("Play area card. ");
-                if (isPlayedDirectlyToPlayArea()) {
-                    footer.append("Sent directly to play area when received.");
-                } else {
-                    footer.append("Must be played from hand to enter play area.");
-                }
+                footer.append(
+                        isPlayedDirectlyToPlayArea()
+                                ? Msg.of("common.embed.direct").build(language)
+                                : Msg.of("common.embed.hand").build(language));
                 footer.append('\n');
             }
         }
         if (includeID) {
-            footer.append("ID: ")
-                    .append(alias)
-                    .append("    Source: ")
-                    .append(source)
+            footer.append(Msg.of("common.embed.cardSource")
+                            .with("id", String.valueOf(alias))
+                            .with("source", String.valueOf(source))
+                            .build(language))
                     .append('\n');
         }
         eb.setFooter(footer.toString());

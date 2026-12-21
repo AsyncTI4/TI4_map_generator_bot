@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.map.TileCatalogueImage.Group;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -74,7 +75,7 @@ class TileCatalogueImageTest extends BaseTi4Test {
                 .map(TileHelper::getTileById)
                 .toList();
 
-        BufferedImage image = TileCatalogueImage.render(tiles);
+        BufferedImage image = TileCatalogueImage.render(tiles, SupportedLanguage.EN);
 
         assertThat(image.getWidth()).isPositive();
         assertThat(image.getHeight()).isPositive();

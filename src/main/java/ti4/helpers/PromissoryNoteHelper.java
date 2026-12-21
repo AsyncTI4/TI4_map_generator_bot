@@ -45,9 +45,9 @@ import ti4.helpers.thundersedge.TeHelperPromissories;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -57,6 +57,7 @@ import ti4.model.TemporaryCombatModifierModel;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
+import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.DrawSecretService;
@@ -111,7 +112,7 @@ public class PromissoryNoteHelper {
                             .append("\\. ")
                             .append(CardEmojis.PN)
                             .append("  _")
-                            .append(pnModel.getName())
+                            .append(pnModel.localizedName(lang))
                             .append("_ ");
                     index++;
                     Player pnOwner = game.getPNOwner(pn.getKey());
@@ -145,7 +146,7 @@ public class PromissoryNoteHelper {
                                     .append("\\. ")
                                     .append(CardEmojis.PN)
                                     .append("  _")
-                                    .append(pnModel.getName())
+                                    .append(pnModel.localizedName(lang))
                                     .append("_ ");
                             index++;
                             Player pnOwner = game.getPNOwner(pn.getKey());
@@ -224,7 +225,6 @@ public class PromissoryNoteHelper {
                     || BrynfolkPromissoryHandler.isAlthingBarristers(pnShortHand)) {
                 continue;
             }
-            PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnShortHand);
             Player owner = game.getPNOwner(pnShortHand);
             if (owner == player || pnShortHand.endsWith("_ta")) {
                 continue;
@@ -236,12 +236,12 @@ public class PromissoryNoteHelper {
 
             Button transact;
             if (game.isFowMode()) {
-                transact = Buttons.green(
-                        "resolvePNPlay_" + pnShortHand, fogPlayLabel(owner, pnShortHand, promissoryNote), lang);
+                transact = Buttons.green("resolvePNPlay_" + pnShortHand, fogPlayLabel(owner, pnShortHand), lang);
             } else {
                 transact = Buttons.green(
                                 "resolvePNPlay_" + pnShortHand,
-                                Msg.of("transaction.pn.play.button").with("pn", Arg.raw(promissoryNote.getName())),
+                                Msg.of("transaction.pn.play.button")
+                                        .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, pnShortHand)),
                                 lang)
                         .withEmoji(Emoji.fromFormatted(owner.getFactionEmoji()));
             }
@@ -277,7 +277,6 @@ public class PromissoryNoteHelper {
             }
         }
         PromissoryNoteModel pn = Mapper.getPromissoryNote(id);
-        String pnName = pn.getName();
         Player owner = game.getPNOwner(id);
         boolean keepingPromissoryNote = XinPnHandler.consumeReplacedReturn(game, player, id);
         keepingPromissoryNote |= KaltrimBreakthroughHandler.consumeEchoOperativesReturn(game, player, id);
@@ -339,22 +338,25 @@ public class PromissoryNoteHelper {
         }
 
         if (owner.hasUnlockedBreakthrough("vadenbt")) {
-            SendDebtService.sendDebt(player, owner, 1);
+            if (game.getDebtPoolIcon(Constants.VADEN_DEBT_POOL) == null) {
+                game.setDebtPoolIcon(Constants.VADEN_DEBT_POOL, MiscEmojis.SharkLoan.toString());
+            }
+            SendDebtService.sendDebt(player, owner, 1, Constants.VADEN_DEBT_POOL);
             CommanderUnlockCheckService.checkPlayer(owner, "vaden");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " you sent 1 debt token to " + owner.getFactionEmojiOrColor()
-                            + ", for their \"Shark Loans\" pool, due to _Arms Brokerage_.");
+                    player.getRepresentationUnfogged() + ", you sent 1 debt token to " + owner.getFactionEmojiOrColor()
+                            + ", for their \"Shark Loans\" pool, due to _High Security Vault_.");
         }
 
         String emojiToUse = game.isFowMode() ? "" : owner.getFactionEmoji();
         Msg played = withPlayer(Msg.of("transaction.pn.played"), player, PlayerForm.REPRESENTATION)
-                .with("pn", Arg.raw(pnName));
-        MessageEmbed pnEmbed = pn.getRepresentationEmbed();
+                .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id));
+        SupportedLanguage language = Lang.forCorrectChannel(player);
+        MessageEmbed pnEmbed = pn.getRepresentationEmbed(language);
 
         // Send the message up top before "resolving" so that buttons are at the bottom
-        MessageHelper.sendMessageToChannelWithEmbed(
-                player.getCorrectChannel(), text(played, Lang.forCorrectChannel(player), game), pnEmbed);
+        MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), text(played, language, game), pnEmbed);
         if (game.isFowMode()) {
             // Fog of war ping for extra visibility
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, text(played, Lang.of(game), game));
@@ -366,7 +368,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
                     withPlayer(Msg.of("transaction.pn.played.ownerNotice"), owner, PlayerForm.UNFOGGED)
-                            .with("pn", Arg.raw(pnName)),
+                            .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id)),
                     Lang.of(owner),
                     game);
         }
@@ -418,7 +420,7 @@ public class PromissoryNoteHelper {
             ButtonHelperFactionSpecific.offerGledgeBaseButtons(player, game);
         }
         if ("iff".equalsIgnoreCase(id)) {
-            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions());
+            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
                     withPlayer(Msg.of("transaction.pn.creussIff.prompt"), player, PlayerForm.UNFOGGED),
@@ -448,7 +450,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, "Please choose which system you wish to remove your command token from.", buttons);
+                    channel, Msg.of("common.game.removeCommand").build(game), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -813,7 +815,7 @@ public class PromissoryNoteHelper {
                     exploreButtons);
         }
         if ("sigma_primitivism".equalsIgnoreCase(id)) {
-            Button transact2 = Buttons.green("gain_CC", "Gain 1 Command Token");
+            Button transact2 = Buttons.green("gain_CC", Msg.of("common.game.gainCommand.button"), Lang.of(game));
             int oldTgs = player.getTg();
             player.setTg(oldTgs + 4);
             MessageHelper.sendMessageToChannelWithButton(
@@ -980,8 +982,8 @@ public class PromissoryNoteHelper {
                 .with("number", Arg.raw(String.valueOf(pn.getValue())));
     }
 
-    private static Msg fogPlayLabel(Player owner, String pnID, PromissoryNoteModel promissoryNote) {
-        Arg.Value name = Arg.raw(promissoryNote.getName());
+    private static Msg fogPlayLabel(Player owner, String pnID) {
+        Arg.Value name = Arg.model(ModelType.PROMISSORY_NOTE, pnID);
         if (isFactionPromissoryNote(pnID)) {
             return Msg.of("transaction.pn.play.button").with("pn", name);
         }
@@ -999,6 +1001,6 @@ public class PromissoryNoteHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return msg.build(lang);
     }
 }

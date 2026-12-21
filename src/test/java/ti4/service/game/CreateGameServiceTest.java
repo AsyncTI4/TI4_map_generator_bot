@@ -3,32 +3,98 @@ package ti4.service.game;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import ti4.discord.JdaService;
 import ti4.game.Game;
+import ti4.game.persistence.GameManager;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.message.MessageHelper;
+import ti4.service.map.AddTileListService;
+import ti4.service.option.GameOptionService;
 import ti4.settings.users.UserSettings;
 import ti4.spring.service.usersettings.UserSettingsService;
+import ti4.testUtils.BaseTi4Test;
 
-class CreateGameServiceTest {
+class CreateGameServiceTest extends BaseTi4Test {
 
     private boolean originalTestingMode;
+
+    @Test
+    void firstSaveUsesTheRequestedLanguageAndDefaultsToEnglish() {
+        Member owner = mock(Member.class);
+        when(owner.getId()).thenReturn("123456789");
+        when(owner.getEffectiveName()).thenReturn("Owner");
+        List<String> savedLanguages = new ArrayList<>();
+        try (MockedStatic<GameManager> games = mockStatic(GameManager.class)) {
+            games.when(() -> GameManager.save(any(Game.class), anyString())).thenAnswer(call -> {
+                savedLanguages.add(call.getArgument(0, Game.class).getLanguage());
+                return null;
+            });
+            CreateGameService.createNewGame("pbd1", owner, SupportedLanguage.RU);
+            CreateGameService.createNewGame("pbd2", owner);
+        }
+        assertThat(savedLanguages).containsExactly("ru", "en");
+    }
+
+    @Test
+    void mapFormAndOptionsReflectTheGameLanguage() {
+        Game game = mock(Game.class);
+        when(game.getPlayers()).thenReturn(new LinkedHashMap<>());
+        when(game.getLanguage()).thenReturn("ru");
+        when(game.getName()).thenReturn("pbd123");
+        when(game.getMapString()).thenReturn("18");
+        var modal = AddTileListService.buildMapStringModal(game, "addMapString");
+        assertThat(modal.getTitle()).isEqualTo("Строка карты для pbd123");
+        assertThat(GameOptionService.notesButton(game).getLabel()).isEqualTo("ВЫКЛ");
+        assertThat(GameOptionService.notesButton(game).getCustomId()).isEqualTo("showOwnedPNsInPlayerArea_turnON");
+        when(game.getLanguage()).thenReturn("en");
+        assertThat(GameOptionService.notesButton(game).getLabel()).isEqualTo("OFF");
+    }
+
+    @Test
+    void mapSetupUsesTheGameLanguageAndKeepsTheButtonIds() {
+        Game game = mock(Game.class);
+        when(game.getLanguage()).thenReturn("ru");
+        when(game.getPlayers()).thenReturn(new LinkedHashMap<>());
+        var channel = mock(TextChannel.class);
+        when(game.getActionsChannel()).thenReturn(channel);
+        try (MockedStatic<MessageHelper> messages = mockStatic(MessageHelper.class)) {
+            CreateGameService.offerMapSetupChoices(game);
+            ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
+            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
+                    eq(channel), eq(Msg.of("setup.create.map")), eq(game), buttons.capture()));
+            assertThat(buttons.getValue())
+                    .extracting(Button::getCustomId)
+                    .containsExactly("miltySetup", "startDraftSystem_nucleusPreset", "addMapString~MDL");
+            assertThat(buttons.getValue())
+                    .extracting(Button::getLabel)
+                    .allMatch(label -> label.matches(".*\\p{IsCyrillic}.*"));
+        }
+    }
 
     @BeforeEach
     void routeLogsToConsole() {

@@ -60,22 +60,26 @@ final class HeaderLayout {
             int displaced) {}
 
     static Placement place(Inputs in) {
+        return place(in, TRACKER_SIZE);
+    }
+
+    static Placement place(Inputs in, int trackerSize) {
         if (!in.trackerShown()) {
-            return flow(in, null);
+            return flow(in, null, trackerSize);
         }
-        if (!preferredTrackerFits(in)) {
-            return flow(in, in.trackerFarRightX());
+        if (!preferredTrackerFits(in, trackerSize)) {
+            return flow(in, in.trackerFarRightX(), trackerSize);
         }
-        Placement preferred = flow(in, in.trackerX());
+        Placement preferred = flow(in, in.trackerX(), trackerSize);
         if (in.trackerFarRightX() <= in.trackerX()) {
             return preferred;
         }
-        Placement slidRight = flow(in, in.trackerFarRightX());
+        Placement slidRight = flow(in, in.trackerFarRightX(), trackerSize);
         return isBetter(slidRight, preferred) ? slidRight : preferred;
     }
 
-    private static boolean preferredTrackerFits(Inputs in) {
-        int right = in.trackerX() + TRACKER_SIZE;
+    private static boolean preferredTrackerFits(Inputs in, int trackerSize) {
+        int right = in.trackerX() + trackerSize;
         boolean leftOfTheFlow = right <= in.left();
         boolean rightOfTheName = in.trackerX() >= in.left() + in.nameEnd() + TRACKER_GAP;
         return in.trackerX() >= 0 && (leftOfTheFlow || rightOfTheName);
@@ -88,9 +92,8 @@ final class HeaderLayout {
         return candidate.displaced() < incumbent.displaced();
     }
 
-    private static Placement flow(Inputs in, @Nullable Integer trackerX) {
-        Rectangle tracker =
-                trackerX == null ? null : new Rectangle(trackerX, trackerTop(in), TRACKER_SIZE, TRACKER_SIZE);
+    private static Placement flow(Inputs in, @Nullable Integer trackerX, int trackerSize) {
+        Rectangle tracker = trackerX == null ? null : new Rectangle(trackerX, trackerTop(in), trackerSize, trackerSize);
         int displaced = 0;
 
         List<LabelRow> labelRows = labelRows(in, labelLimit(in, tracker));

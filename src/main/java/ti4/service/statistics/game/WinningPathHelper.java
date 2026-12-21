@@ -7,7 +7,10 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.model.Mapper;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class WinningPathHelper {
@@ -37,6 +40,18 @@ public class WinningPathHelper {
                 path.supports(),
                 path.supports() >= 2 ? "_Supports for the Thrones_" : "_Support for the Throne_",
                 otherPoints.isEmpty() ? "" : ", " + otherPoints);
+    }
+
+    public static String describe(WinningPathBreakdown path, Game game) {
+        if (Lang.of(game).isEnglish()) return describe(path);
+        String otherPoints = summarizeOtherVictoryPoints(path.otherPoints());
+        return Msg.of("common.conclusion.breakdown")
+                        .with("first", path.stage1s())
+                        .with("second", path.stage2s())
+                        .with("secrets", path.secrets())
+                        .with("supports", path.supports())
+                        .build(game)
+                + (otherPoints.isEmpty() ? "" : ", " + otherPoints);
     }
 
     private static int countPublicVictoryPoints(Game game, String userId, int stage) {
@@ -76,8 +91,9 @@ public class WinningPathHelper {
     }
 
     private static String normalizeVictoryPointKey(String poID) {
-        String normalized =
-                NON_LOWERCASE_LETTER_PATTERN.matcher(poID.toLowerCase()).replaceAll("");
+        String normalized = NON_LOWERCASE_LETTER_PATTERN
+                .matcher(CustomObjective.englishName(poID).toLowerCase())
+                .replaceAll("");
         if (normalized.contains("seed")) return WinningPathBreakdown.SEED;
         if (normalized.contains("mutiny")) return WinningPathBreakdown.MUTINY;
         if (normalized.contains("shard")) return WinningPathBreakdown.SHARD;

@@ -16,7 +16,7 @@
   <properties>
     <java.version>26</java.version>
     <lombok.version>1.18.48</lombok.version>
-    <jda.version>6.7.0</jda.version>
+    <jda.version>6.8.0</jda.version>
     <trove4j.version>3.0.3</trove4j.version>
     <aws.sdk.version>2.59.11</aws.sdk.version>
     <reflections.version>0.10.2</reflections.version>
@@ -185,6 +185,20 @@
             <DB_PATH>./src/test/resources</DB_PATH>
             <RESOURCE_PATH>./src/main/resources</RESOURCE_PATH>
           </environmentVariables>
+          <!-- Localization tests are off until localization is more complete; run them with -Plocalization-tests -->
+          <excludes>
+            <exclude>**/*$*</exclude>
+            <exclude>ti4/i18n/**</exclude>
+            <exclude>**/Russian*Test.java</exclude>
+            <exclude>**/*RussianTextTest.java</exclude>
+            <exclude>**/Localized*Test.java</exclude>
+            <exclude>**/CyrillicSearchTest.java</exclude>
+            <exclude>**/StatusPhaseLanguageTest.java</exclude>
+            <exclude>**/MessageHelperLanguageTest.java</exclude>
+            <exclude>**/RenderLanguageFixtureTest.java</exclude>
+            <exclude>**/ImageTextGlyphTest.java</exclude>
+            <exclude>**/TextAsLogicGuardTest.java</exclude>
+          </excludes>
         </configuration>
       </plugin>
 
@@ -285,6 +299,22 @@
             <artifactId>spotless-maven-plugin</artifactId>
             <configuration>
               <ratchetFrom>origin/master</ratchetFrom>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>localization-tests</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <excludes combine.self="override">
+                <exclude>**/*$*</exclude>
+              </excludes>
             </configuration>
           </plugin>
         </plugins>

@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
@@ -34,7 +35,10 @@ class MoveCoatl extends GameStateSubcommand {
         Tile tile = TileHelper.getTile(event, tileName, game);
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Could not resolve tileID:  `" + tileName + "`. Tile not found");
+                    event,
+                    Msg.of("common.moveCoatl.couldNotResolveTileidTile")
+                            .with("tileName", String.valueOf(tileName))
+                            .build(game));
             return;
         }
 

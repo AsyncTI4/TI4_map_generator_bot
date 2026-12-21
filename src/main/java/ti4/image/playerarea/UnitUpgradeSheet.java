@@ -10,11 +10,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import ti4.ResourceHelper;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.Units.UnitType;
+import ti4.image.draw.BountyMarker;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.ShapeDrawing;
@@ -30,6 +33,14 @@ import ti4.model.UnitModel;
 final class UnitUpgradeSheet {
 
     private static final int SHEET_WIDTH = 256;
+    private static final int BOUNTY_MARKER = 24;
+    private static final List<UnitType> BOUNTY_SHIPS = List.of(
+            UnitType.Destroyer,
+            UnitType.Cruiser,
+            UnitType.Carrier,
+            UnitType.Dreadnought,
+            UnitType.Flagship,
+            UnitType.Warsun);
 
     private UnitUpgradeSheet() {}
 
@@ -59,6 +70,7 @@ final class UnitUpgradeSheet {
             playerUnitModels.add(Mapper.getUnit("nowarsun"));
         }
         drawFactionIconsAndOverlays(ctx, player, playerUnitModels, unitPainted, x, y);
+        drawBounties(ctx, player, x, y);
 
         g2.setColor(Color.WHITE);
         g2.drawRect(x - 2, y - 2, 252, 152);
@@ -238,6 +250,15 @@ final class UnitUpgradeSheet {
                 ShapeDrawing.redX(g2, x + unitFactionOffset.x, y + unitFactionOffset.y, 20, true);
             }
             ctx.overlays().add(unit, x + unitFactionOffset.x, y + unitFactionOffset.y, 32, 32);
+        }
+    }
+
+    private static void drawBounties(PlayerAreaContext ctx, Player player, int x, int y) {
+        for (UnitType ship : BOUNTY_SHIPS) {
+            if (ZephyrionBountyHandler.hasBounty(ctx.game(), player, ship)) {
+                Point unitOffset = unitOffset(ship.value);
+                BountyMarker.draw(ctx.g2(), x + unitOffset.x - 4, y + unitOffset.y - 4, BOUNTY_MARKER);
+            }
         }
     }
 

@@ -23,6 +23,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.Mapper;
@@ -67,7 +68,10 @@ public class ScrapyardAbilitiesHandler {
                 .map(AbilityModel::getRepresentationEmbed)
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
-                player.getCorrectChannel(), "Choose 2 custom rigs:", embeds, rigs);
+                player.getCorrectChannel(),
+                Msg.of("common.scrapyardAbilities.choose2CustomRigs").build(game),
+                embeds,
+                rigs);
     }
 
     @ButtonHandler(CHOOSE_RIG)

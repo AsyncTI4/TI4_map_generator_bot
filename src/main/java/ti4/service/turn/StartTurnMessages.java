@@ -4,6 +4,7 @@ import lombok.experimental.UtilityClass;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 
@@ -196,10 +197,22 @@ public class StartTurnMessages {
         return msg.with("player", Arg.player(player, PlayerForm.REPRESENTATION));
     }
 
+    public static String pathName(Player player, String path) {
+        if (Lang.of(player).isEnglish()) return path;
+        Msg label = switch (path) {
+            case "Tactical Action" -> Msg.of("common.browse.tactical.button");
+            case "Component Action" -> Msg.of("common.browse.component.button");
+            case "Strategic Action" -> Msg.of("common.browse.strategic.button");
+            case "Pass Action" -> Msg.of("turn.pass.pass.button");
+            default -> null;
+        };
+        return label == null ? path : label.build(player);
+    }
+
     public static Msg pathPointsTowards(Player player, String path) {
         return Msg.of("turn.start.path.pointsTowards")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("path", Arg.raw(path));
+                .with("path", Arg.raw(pathName(player, path)));
     }
 
     public static Msg pathPrompt(Player player) {

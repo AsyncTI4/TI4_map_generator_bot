@@ -554,7 +554,8 @@ public final class ButtonHelperActionCards {
 
     @ButtonHandler("resolveCounterStroke")
     public static void resolveCounterStroke(Game game, Player player, ButtonInteractionEvent event) {
-        RemoveCommandCounterService.fromTile(player.getColor(), game.getTileByPosition(game.getActiveSystem()), game);
+        RemoveCommandCounterService.fromTileWithoutMech(
+                player.getColor(), game.getTileByPosition(game.getActiveSystem()), game);
         String message = counterstroke(player, game, game.getActiveSystem());
         player.setTacticalCC(player.getTacticalCC() + 1);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
@@ -563,7 +564,8 @@ public final class ButtonHelperActionCards {
 
     @ButtonHandler("resolveCounterStroke_")
     public static void resolveCounterStroke(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
-        RemoveCommandCounterService.fromTile(player.getColor(), game.getTileByPosition(buttonID.split("_")[1]), game);
+        RemoveCommandCounterService.fromTileWithoutMech(
+                player.getColor(), game.getTileByPosition(buttonID.split("_")[1]), game);
         String message = counterstroke(player, game, buttonID.split("_")[1]);
         player.setTacticalCC(player.getTacticalCC() + 1);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
@@ -2620,7 +2622,8 @@ public final class ButtonHelperActionCards {
                     + " Start-of-strategy-phase is an awkward timing window for async, so if you intend to play it, it's best to pre-play it now."
                     + " Feel free to ignore this message if you don't intend to play it any time soon.";
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("resolvePreassignment_Compose", "Pre-Play Compose"));
+            buttons.add(
+                    Buttons.green("resolvePreassignment_Compose", Msg.of("common.game.compose.button"), Lang.of(game)));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         }
@@ -2944,6 +2947,12 @@ public final class ButtonHelperActionCards {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         String fragID = buttonID.split("_")[2];
+        if (p2 == null || !p2.getFragments().contains(fragID)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), "That relic fragment is no longer available.");
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         ButtonHelper.deleteMessage(event);
         p2.removeFragment(fragID);
         player.addFragment(fragID);
@@ -2975,19 +2984,10 @@ public final class ButtonHelperActionCards {
         // Readied and not-a-home-system were previously enforced only by which buttons got built, so nothing
         // checked them once a target could be typed blind. Both are hidden state, so they fizzle here rather
         // than being filtered out of the list.
-        var target = PlanetTargetService.resolve(
-                game,
-                player,
-                buttonID,
-                uprisingSpec(),
-                t -> t.owner().getReadiedPlanets().contains(t.planetId())
-                        && !t.tile().isHomeSystem(game));
-        if (target == null) {
-            PlanetTargetService.fizzle(event, player);
-            return;
-        }
-        Player p2 = target.owner();
-        String planet = target.planetId();
+        // ^ This fizzle was improperly done for Triad. Removing it.
+
+        Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
+        String planet = buttonID.split("_")[2];
         String planetRep = Helper.getPlanetRepresentation(planet, game);
         ButtonHelper.deleteMessage(event);
         p2.exhaustPlanet(planet);
@@ -3411,11 +3411,10 @@ public final class ButtonHelperActionCards {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    TacticalMessages.render(
+                    TacticalMessages.build(
                             Msg.of("ac.resolve.repealLaw.wasRepealed")
                                     .with("law", raw(Mapper.getAgendaTitleNoCap(name))),
-                            Lang.of(game),
-                            game));
+                            Lang.of(game)));
         }
         game.removeLaw(name);
         ButtonHelper.deleteMessage(event);
@@ -3874,7 +3873,8 @@ public final class ButtonHelperActionCards {
                     player,
                     game);
             buttons.add(getExplorationRiderButton(buttonId, buttonLabel, trait));
-            if (player.hasUnlockedBreakthrough("kolleccbt") && player.hasReadyBreakthrough("kolleccbt")) {
+            if (player.hasReadyBreakthrough("kolleccbt")
+                    && !game.getExploreDiscard(trait).isEmpty()) {
                 String breakthroughButtonId = "resolveExplorationRiderStep2_" + remainingExplores + "_"
                         + selectedPlanetsValue + "_" + planetId + "_" + trait + "kolleccbt";
                 String breakthroughLabel = text(
@@ -3931,7 +3931,7 @@ public final class ButtonHelperActionCards {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static String propagationInstead(Player player, Game game) {

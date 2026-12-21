@@ -9,7 +9,6 @@ jobs:
     permissions:
       checks: write
       pull-requests: write
-      security-events: write
     services:
       postgres:
         image: postgres:16
@@ -101,7 +100,7 @@ jobs:
       - name: Create unprivileged database test role
         if: steps.diff.outputs.has_java == 'true' && (steps.validate-json.outcome == 'success' || steps.validate-json.outcome == 'skipped')
         run: docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d tibot_ci_test < src/test/resources/postgres/init.sql
-      - name: Run the Maven verify phase
+      - name: Run the Maven test phase
         if: steps.diff.outputs.has_java == 'true' && (steps.validate-json.outcome == 'success' || steps.validate-json.outcome == 'skipped')
         id: maven
         shell: bash
@@ -117,7 +116,7 @@ jobs:
             -P ci-spotless \
             -Dorg.slf4j.simpleLogger.showDateTime=true \
             -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS \
-            verify \
+            test \
             2>&1 | tee /tmp/maven.log
       - name: Parse Spotless violations
         if: always() && steps.maven.outcome == 'failure'
@@ -302,6 +301,53 @@ jobs:
         with:
           name: surefire-reports
           path: target/surefire-reports/
+
+  spotbugs:
+    name: SpotBugs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            src/main/java
+      - name: Detect changed files
+        id: diff
+        run: |
+          git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}
+          if git diff --no-renames --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} | grep -qE '^(src/main/java/|pom\.xml$|spotbugs-exclude\.xml$|\.github/workflows/run-tests\.yml$)'; then
+            echo "has_java=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_java=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up JDK 26 for x64
+        if: steps.diff.outputs.has_java == 'true'
+        uses: actions/setup-java@v5
+        with:
+          java-version: "26"
+          distribution: "corretto"
+          architecture: x64
+      - name: Restore Maven local repository
+        if: steps.diff.outputs.has_java == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Run SpotBugs
+        if: steps.diff.outputs.has_java == 'true'
+        id: maven
+        run: |
+          mvn --batch-mode \
+            --no-transfer-progress \
+            -Dspotless.skip=true \
+            -Dorg.slf4j.simpleLogger.showDateTime=true \
+            -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS \
+            compile spotbugs:check
       - name: Upload SpotBugs Reports
         if: always() && steps.diff.outputs.has_java == 'true' && steps.maven.outcome != 'skipped'
         uses: actions/upload-artifact@v4

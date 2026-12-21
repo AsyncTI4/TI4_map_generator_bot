@@ -10,6 +10,7 @@ import ti4.helpers.Helper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
     private static final String SEED_OF_AN_EMPIRE = "Seed of an Empire";
@@ -21,7 +22,7 @@ public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
 
     @Override
     public void handleFor(Game game, ButtonInteractionEvent event, int agendaNumericId) {
-        Integer poIndex = game.addCustomPO("Seed of an Empire", 1);
+        Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
         List<Player> winOrLose = AgendaHelper.getPlayersWithMostPoints(game);
         AgendaTexts.toGame(
                 game,
@@ -46,7 +47,7 @@ public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
 
     @Override
     public void handleAgainst(Game game, ButtonInteractionEvent event, int agendaNumericId) {
-        Integer poIndex = game.addCustomPO("Seed of an Empire", 1);
+        Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
         List<Player> winOrLose = AgendaHelper.getPlayersWithLeastPoints(game);
         AgendaTexts.toGame(
                 game,

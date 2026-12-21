@@ -15,6 +15,7 @@ import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.edict.EdictPhaseHandler;
 import ti4.discord.interactions.buttons.handlers.faction.base.arborec.ArborecButtonHandlers;
+import ti4.discord.interactions.buttons.handlers.faction.base.yssaril.YssarilButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumLeadersHandler;
@@ -73,6 +74,10 @@ import ti4.helpers.RelicHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -202,7 +207,9 @@ public class PlayHeroService {
                             player,
                             leaderModel.getAlias(),
                             event.getChannel().getName());
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), player.getRepresentation() + " played:");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    build(game, Msg.of("common.playHero.played").with("player", rep(player))));
             player.getCorrectChannel()
                     .sendMessageEmbeds(FrankenAlternateTextService.getLeaderEmbed(
                             game, leaderModel, false, true, false, showFlavourText, game.isTwilightsFallMode()))
@@ -211,9 +218,11 @@ public class PlayHeroService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     LeaderEmojis.getLeaderEmoji(playerLeader).toString());
-            sb.append(player.getRepresentation())
-                    .append(" played ")
-                    .append(Helper.getLeaderFullRepresentation(playerLeader));
+            sb.append(build(
+                    game,
+                    Msg.of("common.heroes.played")
+                            .with("player", rep(player))
+                            .with("leader", Arg.raw(Helper.getLeaderFullRepresentation(playerLeader)))));
             BotLogger.warning(new LogOrigin(event), "Missing LeaderModel: " + playerLeader.getId());
         }
 
@@ -221,7 +230,7 @@ public class PlayHeroService {
         if (removalReason == LeaderRemovalReason.STATUS_CLEANUP) {
             playerLeader.setLocked(false);
             playerLeader.setActive(true);
-            sb.append("\nLeader will be purged after status cleanup.");
+            sb.append('\n').append(build(game, Msg.of("common.playHero.purgedAfterStatusCleanup")));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
             if ("zealotshero".equals(playerLeader.getId())) {
                 MessageHelper.sendMessageToChannelWithButton(
@@ -240,11 +249,10 @@ public class PlayHeroService {
         } else {
             boolean purged = true;
             LeaderModel playerLeaderModel = playerLeader.getLeaderModel().orElse(null);
-            String leaderName = playerLeaderModel == null
-                    ? "Hero " + playerLeader.getId()
-                    : playerLeaderModel.getName() + ", the " + StringUtils.capitalize(playerLeaderModel.getFaction())
-                            + " hero,";
-            String msg = removalReason.getRemovalMessage(leaderName);
+            String msg = build(
+                    game,
+                    heroRemoval(playerLeader, playerLeaderModel, "common.playHero.removed")
+                            .with("reason", removalReason == LeaderRemovalReason.ATTACHED ? "attached" : "purged"));
             if (!"mykomentorihero".equals(playerLeader.getId())) {
                 purged = removeLeader(game, player, playerLeader);
                 ButtonHelperHeroes.checkForMykoHero(game, playerLeader.getId(), player);
@@ -257,7 +265,8 @@ public class PlayHeroService {
 
             } else {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), leaderName + " was not purged - something went wrong.");
+                        event.getMessageChannel(),
+                        build(game, heroRemoval(playerLeader, playerLeaderModel, "common.playHero.notPurged")));
                 return;
             }
         }
@@ -287,26 +296,31 @@ public class PlayHeroService {
                 player.setPassed(false);
                 String prefix = player.factionButtonChecker();
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green(prefix + "gain_CC", "Gain 2 Command Tokens"));
-                buttons.add(Buttons.green(prefix + "drawActionCards_1", "Draw 1 Action Card"));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS);
+                buttons.add(Buttons.green(
+                        prefix + "gain_CC", Msg.of("common.playHero.ralnel.gainCc.button"), Lang.of(game)));
+                buttons.add(Buttons.green(
+                        prefix + "drawActionCards_1",
+                        Msg.of("common.playHero.ralnel.drawActionCard.button"),
+                        Lang.of(game)));
+                buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "Use these buttons to gain 2 command tokens, then draw 1 action card.",
+                        Msg.of("common.playHero.useTheseButtonsGain2").build(game),
                         buttons);
             }
             case "obsidianhero" -> {
                 player.clearExhaustedPlanets(false);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentationUnfogged() + ", all of your planets have been readied.");
+                        build(game, Msg.of("common.playHero.obsidian.readied").with("player", unfogged(player))));
             }
             case "firmamenthero" -> {
                 ActionCardHelper.sendPlotCardInfo(game, player);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentationUnfogged()
-                                + ", please choose a Plot card in your `#cards-info` thread to put into play.");
+                        build(
+                                game,
+                                Msg.of("common.playHero.firmament.choosePlot").with("player", unfogged(player))));
             }
             case "deepwroughthero" -> {
                 List<Button> buttons = new ArrayList<>();
@@ -323,8 +337,9 @@ public class PlayHeroService {
                 }
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentationUnfogged()
-                                + ", please choose a technology you wish to purge from the universe.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.deepwrought.chooseTech").with("player", unfogged(player))),
                         buttons);
             }
             case "titanshero" -> {
@@ -332,7 +347,8 @@ public class PlayHeroService {
                 if (!game.isTwilightsFallMode() && isElysium(game, tile)) {
                     tile.addToken("attachment_titanshero.png", "elysium");
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(), "Elysium has had Ul The Progenitor attached, and been readied.");
+                            event.getMessageChannel(),
+                            Msg.of("common.playHero.elysiumHasHadUlProgenitor").build(game));
                     PlanetService.refreshPlanet(player, "elysium");
                 } else {
                     ButtonHelperRelics.offerTitansHeroButtons(player, game, event);
@@ -365,7 +381,8 @@ public class PlayHeroService {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "You will unfortunately need to use dicecord's `/roll` command for the SPACE CANNON and BOMBARDMENT of all your units against one system and planet respectively.");
+                        Msg.of("common.playHero.willUnfortunatelyNeedUseDicecord")
+                                .build(game));
             }
             case "ardentiahero" -> ArdentiaLeadersHandler.startArdentiaHero(event, game, player);
             case "revenantkairnhero" -> RevenantLeadersHandler.startRevKairnHero(event, game, player);
@@ -413,7 +430,7 @@ public class PlayHeroService {
             case "ghotihero" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Please choose the systems in which you wish to resolve Nmenmede, the Ghoti hero.",
+                        Msg.of("common.playHero.chooseSystemsWhichWishResolve").build(game),
                         ButtonHelperHeroes.getTilesToGhotiHeroIn(player, game));
             case "gledgehero" -> ButtonHelperHeroes.resolveGledgeHero(player, game);
             case "khraskhero" -> {
@@ -425,7 +442,8 @@ public class PlayHeroService {
             case "mortheushero" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Please choose the systems in which you wish to resolve Bayan, the Mortheus hero.",
+                        Msg.of("common.playHero.chooseSystemsWhichWishResolveBayan")
+                                .build(game),
                         ButtonHelperHeroes.getTilesToGlimmersHeroIn(player, game));
             case "axishero" -> ButtonHelperHeroes.resolveAxisHeroStep1(player);
             case "lanefirhero" -> ButtonHelperHeroes.resolveLanefirHeroStep1(player, game);
@@ -433,7 +451,7 @@ public class PlayHeroService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "cymiaeHeroStep1_" + (game.getRealPlayers().size() + 1), "Resolve Cymiae Hero"));
-                buttons.add(Buttons.blue("cymiaeHeroAutonetic", "Resolve Autonetic Memory First"));
+                buttons.add(Buttons.blue("cymiaeHeroAutonetic", Msg.of("common.game.autonetic.button"), Lang.of(game)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
@@ -443,13 +461,13 @@ public class PlayHeroService {
             case "lizhohero" ->
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
-                        "You may use the buttons in your `#cards-info` thread to set traps, then when you're done with that, press the following button to start distributing 12 fighters.",
-                        Buttons.green("lizhoHeroFighterResolution", "Distribute 12 Fighters"));
+                        Msg.of("common.playHero.mayUseButtonsCardsInfo").build(game),
+                        Buttons.green(
+                                "lizhoHeroFighterResolution", Msg.of("common.game.distribute.button"), Lang.of(game)));
             case "solhero" -> {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentationUnfogged()
-                                + ", all of your command tokens on the game have been returned to your reinforcements.");
+                        build(game, Msg.of("common.playHero.sol.tokensReturned").with("player", unfogged(player))));
                 for (Tile t : game.getTileMap().values()) {
                     if (CommandCounterHelper.hasCC(event, player.getColor(), t)) {
                         RemoveCommandCounterService.fromTile(player.getColor(), t, game);
@@ -466,10 +484,8 @@ public class PlayHeroService {
             }
             case "argenthero" -> ButtonHelperHeroes.argentHeroStep1(game, player, event);
             case "l1z1xhero" -> {
-                String message = player.getRepresentation()
-                        + " is resolving The Helmsman, the L1Z1X Hero. At the moment, this is implemented as a sort of tactical action, relying on the player to follow the rules."
-                        + " The game will know not to take a command token from your tactic pool, and will allow you to move out of locked systems."
-                        + " Reminder that you may carry ground forces and fighters with your dreadnoughts/flagship, and that they can't move into supernovae (or asteroid fields if you don't have _Antimass Deflectors_).";
+                String message =
+                        build(game, Msg.of("common.playHero.l1z1x.resolving").with("player", rep(player)));
                 List<Button> ringButtons = ButtonHelper.getPossibleRings(player, game);
                 game.setL1Hero(true);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, ringButtons);
@@ -478,10 +494,11 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getWinnuHeroSCButtons(game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", you invoke the Imperial Seal" + (RandomHelper.isOneInX(50) ? " 🦭" : "") + "."
-                                + " Please choose which strategy card you wish to do the primary of."
-                                + " Reminder you may allow others to do the secondary, but they should still spend 1 command token from their strategy pool to resolving it (unless it's **Leadership**).",
+                        build(
+                                game,
+                                Msg.of("common.playHero.winnu.imperialSeal")
+                                        .with("player", hero(player, showFlavourText))
+                                        .with("seal", RandomHelper.isOneInX(50) ? "yes" : "no")),
                         buttons);
             }
             case "gheminaherolady" -> {
@@ -504,16 +521,19 @@ public class PlayHeroService {
                 List<Button> buttons = ArborecButtonHandlers.getArboHeroButtons(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please use the buttons to build in the desired system(s).",
+                        build(
+                                game,
+                                Msg.of("common.playHero.arborec.build").with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "saarhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getSaarHeroButtons(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please choose the system to remove all opposing fighters and infantry from.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.saar.chooseSystem")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "edynhero" -> {
@@ -525,9 +545,13 @@ public class PlayHeroService {
                                 + " because that's how many Sigils they got."
                                 + " After putting the agendas on top in the order you wish (don't bottom any), please press the button to reveal an agenda.");
                 AgendaHelper.drawAgenda(size, game, player);
-                Button flipAgenda = Buttons.blue("flip_agenda", "Press This to Flip Agenda");
+                Button flipAgenda =
+                        Buttons.blue("flip_agenda", Msg.of("common.game.revealAgenda.button"), Lang.of(game));
                 List<Button> buttons = List.of(flipAgenda);
-                MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "Flip Agenda", buttons);
+                MessageHelper.sendMessageToChannelWithButtons(
+                        event.getMessageChannel(),
+                        Msg.of("common.game.flipAgenda").build(game),
+                        buttons);
             }
             case "kjalengardhero" -> {
                 int size = ButtonHelperAgents.getGloryTokenTiles(game).size();
@@ -537,8 +561,9 @@ public class PlayHeroService {
                     if (!buttons.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
-                                "Use buttons to remove a command token from "
-                                        + tile.getRepresentationForButtons(game, player) + " or an adjacent tile.",
+                                Msg.of("common.playHero.useButtonsRemoveCommandToken")
+                                        .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player)))
+                                        .build(game),
                                 buttons);
                     }
                 }
@@ -557,7 +582,7 @@ public class PlayHeroService {
                 if (!removeCCs.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            "Use buttons to remove 1 of your command tokens from the game board.",
+                            Msg.of("common.playHero.useButtonsRemove1Command").build(game),
                             removeCCs);
                 }
                 game.setStoredValue("vaylerianHeroActive", "true");
@@ -612,14 +637,18 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getNekroHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please choose which planet you wish to get a technology and trade goods from (and kill any enemy units).",
+                        build(
+                                game,
+                                Msg.of("common.playHero.nekro.choosePlanet")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "witchinghero" -> {
-                String assignSpeakerMessage = player.getRepresentation()
-                        + ", please choose a faction below to receive the Speaker token."
-                        + MiscEmojis.SpeakerToken;
+                String assignSpeakerMessage = build(
+                        game,
+                        Msg.of("common.playHero.witching.chooseSpeaker")
+                                .with("player", rep(player))
+                                .with("speaker", Arg.emoji(MiscEmojis.SpeakerToken)));
 
                 List<Button> assignSpeakerActionRow =
                         PlayStrategyCardService.getPoliticsAssignSpeakerButtons(game, player);
@@ -631,8 +660,10 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getNekroHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please choose which planet you wish to get trade goods from (and kill any enemy units).",
+                        build(
+                                game,
+                                Msg.of("common.playHero.devour.choosePlanet")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "sanctionhero" -> {
@@ -641,29 +672,36 @@ public class PlayHeroService {
                 if (tile == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getRepresentationUnfogged()
-                                    + ", you do not have a home system tile to produce units in. You cannot use this hero");
+                            build(
+                                    game,
+                                    Msg.of("common.playHero.sanction.noHomeSystem")
+                                            .with("player", unfogged(player))));
                     return;
                 }
                 List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "warfare", "place");
                 int productionValue = Helper.getProductionValue(player, game, tile, singleDock);
 
-                String message = player.getRepresentation() + ", please use these buttons to produce.\nYou have "
-                        + productionValue + " PRODUCTION value in this system.";
-                if (productionValue > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
-                    message +=
-                            "\nYou also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
-                }
+                boolean cabalCommander =
+                        productionValue > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander");
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), message + ", you do not need to pay for these units.");
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Produce Units", buttons);
+                        player.getCorrectChannel(),
+                        build(
+                                game,
+                                Msg.of("common.playHero.sanction.produce")
+                                        .with("player", rep(player))
+                                        .with("production", productionValue)
+                                        .with("cabalCommander", cabalCommander ? "yes" : "no")));
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCorrectChannel(),
+                        Msg.of("common.game.produce").build(game),
+                        buttons);
 
                 if (player.hasUnit("tf-productionbiomes")
                         && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
                                 .contains(tile)) {
-                    String msg = player.getRepresentation()
-                            + ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
-                            + " If you do, you will also choose another player, who will gain 2 trade goods.";
+                    String msg = build(
+                            game,
+                            Msg.of("common.playHero.sanction.productionBiomes").with("player", rep(player)));
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
@@ -680,8 +718,8 @@ public class PlayHeroService {
                             tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x), edict.getName()));
                     embeds.add(edict.getRepresentationEmbed());
                 }
-                String msg = tyrant.getRepresentation()
-                        + " you should now choose which of the 3 edicts you wish to resolve.";
+                String msg =
+                        build(game, Msg.of("common.playHero.voice.chooseEdict").with("player", rep(tyrant)));
                 MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                         tyrant.getCorrectChannel(), msg, embeds, buttons);
             }
@@ -689,22 +727,32 @@ public class PlayHeroService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.DRAW_1_ABILITY);
                 buttons.add(Buttons.DRAW_1_UNIT_UPGRADE);
-                buttons.add(Buttons.green("drawSingularNewSpliceCard_genome", "Draw 1 Genome"));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS);
+                buttons.add(Buttons.green(
+                        "drawSingularNewSpliceCard_genome", Msg.of("common.game.genome.button"), Lang.of(game)));
+                buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText) + ", please use the buttons to resolve.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.useButtonsToResolve")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "poisonhero" -> ButtonHelperTwilightsFallActionCards.resolvePoison(game, player);
             case "eternityhero" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("searchSpliceDeck_ability", "Search For Ability"));
-                buttons.add(Buttons.green("searchSpliceDeck_units", "Search For Unit Upgrade"));
-                buttons.add(Buttons.green("searchSpliceDeck_genome", "Search For Genome"));
+                buttons.add(Buttons.green(
+                        "searchSpliceDeck_ability", Msg.of("common.game.abilitySearch.button"), Lang.of(game)));
+                buttons.add(Buttons.green(
+                        "searchSpliceDeck_units", Msg.of("common.game.upgradeSearch.button"), Lang.of(game)));
+                buttons.add(Buttons.green(
+                        "searchSpliceDeck_genome", Msg.of("common.game.genomeSearch.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText) + ", please use the buttons to resolve.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.useButtonsToResolve")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "bentorhero" -> {
@@ -763,20 +811,26 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getJolNarHeroSwapOutOptions(player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please choose which what technology you wish to swap out."
-                                + "\n-# Reminder that since all swap are simultaneous, you cannot swap out a technology and then swap it back in.",
+                        build(
+                                        game,
+                                        Msg.of("common.playHero.jolnar.chooseTech")
+                                                .with("player", hero(player, showFlavourText)))
+                                + "\n"
+                                + build(game, Msg.of("common.playHero.jolnar.simultaneousReminder")),
                         buttons);
             }
             case "yinhero" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(
-                        Buttons.blue(player.factionButtonChecker() + "yinHeroStart", "Invade A Planet With Yin Hero"));
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.blue(
+                        player.factionButtonChecker() + "yinHeroStart",
+                        Msg.of("common.playHero.yin.invade.button"),
+                        Lang.of(game)));
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", use the button to do individual invasions, then delete the buttons when you have placed 3 total infantry.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.yin.invasions").with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "yinhero_br" -> {
@@ -795,16 +849,22 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getNRAHeroButtons(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", use the button to do __two__ of the available secondaries.\n-# All are presented for convenience, but two is the limit.",
+                        build(
+                                        game,
+                                        Msg.of("common.playHero.naaz.twoSecondaries")
+                                                .with("player", hero(player, showFlavourText)))
+                                + "\n"
+                                + build(game, Msg.of("common.playHero.naaz.twoSecondariesNote")),
                         buttons);
             }
             case "forgehero" -> {
                 RelicHelper.drawRelicAndNotify(player, event, game);
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-                String trueIdentity = player.getRepresentationUnfogged();
-                String message2 = trueIdentity + ", your current command tokens are " + player.getCCRepresentation()
-                        + ". Use buttons to gain 2 command tokens.";
+                String message2 = build(
+                        game,
+                        Msg.of("common.playHero.forge.gainTokens")
+                                .with("player", unfogged(player))
+                                .with("tokens", Arg.raw(player.getCCRepresentation())));
                 MessageHelper.sendMessageToChannelWithButtons((MessageChannel) event.getChannel(), message2, buttons);
                 game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             }
@@ -812,16 +872,20 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getBenediction1stTileOptions(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please choose which system you wish to force ships to move from.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.mahact.chooseSystem")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "ghosthero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getGhostHeroTilesStep1(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", please choose the first system you wish to swap with Riftwalker Meian, the Creuss hero.",
+                        build(
+                                game,
+                                Msg.of("common.playHero.creuss.chooseSystem")
+                                        .with("player", hero(player, showFlavourText))),
                         buttons);
             }
             case "augershero" -> {
@@ -839,42 +903,50 @@ public class PlayHeroService {
             }
             case "empyreanhero" -> {
                 AddFrontierTokensService.addFrontierTokensIncludingFracture(event, game);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Added frontier tokens");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Msg.of("common.game.frontierAdded").build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Use buttons to explore empty systems.",
+                        Msg.of("common.game.exploreSystems").build(game),
                         ButtonHelperHeroes.getEmpyHeroButtons(player, game));
             }
             case "cabalhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getCabalHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Use buttons to roll some dice, and maybe even capture some stuff.",
+                        Msg.of("common.playHero.useButtonsRollSomeDice").build(game),
                         buttons);
             }
             case "eventhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getCabalHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Use buttons to roll some dice, and maybe even kill some stuff.",
+                        Msg.of("common.playHero.useButtonsRollSomeDiceAnd").build(game),
                         buttons);
             }
             case "yssarilhero" -> {
+                List<Player> pending = new ArrayList<>();
                 for (Player p2 : game.getRealPlayers()) {
-                    if (p2 == player || p2.getAcCount() == 0) {
+                    if (p2 == player || p2.isNpc() || p2.getAcCount() == 0) {
                         continue;
                     }
+                    pending.add(p2);
                     List<Button> buttons = new ArrayList<>(getYssarilHeroActionCardButtons(player, p2));
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCardsInfoThread(),
-                            p2.getRepresentationUnfogged()
-                                    + " Kyver, Blade and Key, the Yssaril hero, has been played. Please choose which action card you wish offer to them.",
+                            Msg.of("common.playHero.yssaril.chooseOffer")
+                                    .with("player", unfogged(p2))
+                                    .build(p2),
                             buttons);
                 }
+                YssarilButtonHandler.HERO_TRACKER.start(game, player, pending);
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        player.getRepresentation(true, showFlavourText)
-                                + ", all other players have been sent a ping in their `#cards-info` thread with buttons to choose an action card to offer you.");
+                        player.getCorrectChannel(),
+                        build(
+                                game,
+                                Msg.of("common.playHero.yssaril.offersRequested")
+                                        .with("player", hero(player, showFlavourText))));
             }
             case "keleresheroharka" -> resolveKeleresHeroMentak(game, player, event);
         }
@@ -883,8 +955,7 @@ public class PlayHeroService {
         if (posssibleCombatMod != null) {
             player.addNewTempCombatMod(posssibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "Combat modifier will be applied next time you push the combat roll button.");
+                    event.getMessageChannel(), Msg.of("common.game.nextRoll").build(game));
         }
     }
 
@@ -912,10 +983,10 @@ public class PlayHeroService {
 
     private static void resolveKeleresHeroMentak(Game game, Player player, GenericInteractionCreateEvent event) {
         int originalACDeckCount = game.getActionCards().size();
-        StringBuilder acRevealMessage = new StringBuilder(
-                "The following non-component action cards were revealed before drawing three component action cards:\n");
+        StringBuilder acRevealMessage =
+                new StringBuilder(build(game, Msg.of("common.playHero.keleres.revealedHeader"))).append('\n');
         StringBuilder acDrawMessage =
-                new StringBuilder("The following component action cards were drawn into their hand:\n");
+                new StringBuilder(build(game, Msg.of("common.playHero.keleres.drawnHeader"))).append('\n');
         List<String> cardsToShuffleBackIntoDeck = new ArrayList<>();
         int componentActionACCount = 0;
         int index = 1;
@@ -1006,18 +1077,47 @@ public class PlayHeroService {
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), LeaderEmojis.KeleresHeroHarka.toString());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " uses Harka Leeds, the Keleres (Mentak) hero, to reveal "
-                        + CardEmojis.getACEmoji(game) + "action cards, until drawing 3 component action cards.\n");
+                build(
+                                game,
+                                Msg.of("common.playHero.keleres.revealing")
+                                        .with("player", rep(player))
+                                        .with("actionCard", Arg.emoji(CardEmojis.getACEmoji(game))))
+                        + "\n");
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), acRevealMessage.toString());
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), acDrawMessage.toString());
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "All non-component action cards have been reshuffled back into the deck.");
+                event.getMessageChannel(),
+                Msg.of("common.playHero.allNonComponentActionCards").build(game));
         ActionCardHelper.sendActionCardInfo(game, player);
         ButtonHelper.checkACLimit(game, player);
         if (noMoreComponentActionCards) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "**All action cards in the deck have been revealed. __No component action cards remain.__**");
+                    event.getMessageChannel(), build(game, Msg.of("common.playHero.keleres.noComponentCardsLeft")));
         }
+    }
+
+    private static String build(Game game, Msg msg) {
+        return msg.build(game);
+    }
+
+    private static Arg.Value rep(Player player) {
+        return Arg.player(player, PlayerForm.REPRESENTATION);
+    }
+
+    private static Arg.Value unfogged(Player player) {
+        return Arg.player(player, PlayerForm.UNFOGGED);
+    }
+
+    private static Arg.Value hero(Player player, boolean showFlavourText) {
+        return Arg.raw(player.getRepresentation(true, showFlavourText));
+    }
+
+    private static Msg heroRemoval(Leader leader, LeaderModel model, String key) {
+        Msg msg = Msg.of(key).with("known", model == null ? "no" : "yes").with("id", Arg.raw(leader.getId()));
+        if (model == null) {
+            return msg.with("name", Arg.raw("")).with("faction", Arg.raw(""));
+        }
+        return msg.with("name", Arg.raw(model.getName()))
+                .with("faction", Arg.raw(StringUtils.capitalize(model.getFaction())));
     }
 }

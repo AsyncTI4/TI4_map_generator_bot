@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -90,7 +91,10 @@ public class AshenLeadersHandler {
         Tile bombardmentTile = createHeroBombardmentTile(game, player, targetTile);
         if (CombatRollService.getUnitsInBombardment(bombardmentTile, player, event)
                 .isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No units with BOMBARDMENT are available to roll.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("common.ashenLeaders.noUnitsBombardmentAvailableRoll")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

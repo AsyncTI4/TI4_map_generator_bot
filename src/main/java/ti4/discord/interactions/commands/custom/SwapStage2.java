@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SwapStage2 extends GameStateSubcommand {
@@ -23,7 +24,11 @@ class SwapStage2 extends GameStateSubcommand {
         int loc2 = event.getOption(Constants.LOCATION2).getAsInt();
         game.swapStage2(loc1, loc2);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Objectives at position " + loc1 + " and position " + loc2 + " swapped.");
+                event.getChannel(),
+                Msg.of("status.swapStage1.objectivesAtPositionAndPosition")
+                        .with("loc1", String.valueOf(loc1))
+                        .with("loc2", String.valueOf(loc2))
+                        .build(game));
     }
 
     @Override

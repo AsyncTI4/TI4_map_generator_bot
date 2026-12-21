@@ -9,16 +9,24 @@ import static org.mockito.Mockito.mockStatic;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.DataTranslations;
+import ti4.i18n.Lang;
+import ti4.i18n.LocalizedText;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.map.MapFrame;
 import ti4.model.Mapper;
@@ -102,6 +110,24 @@ class FogSafePlayerAreaTest extends BaseTi4Test {
 
         assertTrue(hasModelOverlay(overlays, factionNote));
         assertTrue(hasModelOverlay(overlays, "hacancommander"));
+    }
+
+    @Test
+    void russianOverlayDoesNotRevealTheHiddenPromissoryNote(@TempDir Path overlays) throws IOException {
+        Path notes = Files.createDirectories(overlays.resolve("ru/promissory_notes"));
+        Files.writeString(notes.resolve("test.json"), """
+                {"%s": {"name": "Проверка фракции", "shortName": "Фракция"}}
+                """.formatted(factionNote));
+        var localized = new LocalizedText(DataTranslations.load(overlays));
+        try (var mapper = mockStatic(Mapper.class, Mockito.CALLS_REAL_METHODS);
+                var lang = mockStatic(Lang.class, Mockito.CALLS_REAL_METHODS)) {
+            mapper.when(Mapper::getLocalizedText).thenReturn(localized);
+            lang.when(() -> Lang.of(game)).thenReturn(SupportedLanguage.RU);
+
+            var hidden = drawHolderAreaWithOwnerHidden(onlooker);
+            assertFalse(hasModelOverlay(hidden, factionNote));
+            assertTrue(hasTitledOverlay(hidden, "Promissory Note"));
+        }
     }
 
     @Test

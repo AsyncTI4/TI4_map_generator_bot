@@ -20,6 +20,7 @@ import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import tools.jackson.databind.JsonNode;
 
@@ -69,7 +70,9 @@ public class ChoiceSetting<T> extends SettingInterface {
 
     protected List<Button> buttons(String idPrefix) {
         List<Button> ls = new ArrayList<>();
-        Button choose = Buttons.gray(idPrefix + "change" + id, lang + " " + name);
+        Button choose = Buttons.gray(
+                idPrefix + "change" + id,
+                displayLanguage.isEnglish() ? lang + " " + name : control("setup.control.pick"));
         if (emoji != null) choose = choose.withEmoji(Emoji.fromFormatted(emoji));
         ls.add(choose);
         return ls;
@@ -143,7 +146,7 @@ public class ChoiceSetting<T> extends SettingInterface {
                     .toList();
             StringSelectMenu selectionMenu = StringSelectMenu.create(prefixID + "_" + x)
                     .addOptions(options)
-                    .setPlaceholder("Select an option")
+                    .setPlaceholder(display(Msg.of("setup.control.select")))
                     .setRequiredRange(1, 1)
                     .build();
             rows.add(ActionRow.of(selectionMenu));
@@ -151,7 +154,7 @@ public class ChoiceSetting<T> extends SettingInterface {
         }
         buttonEvent
                 .getHook()
-                .sendMessage("Select a new setting for " + name)
+                .sendMessage(control("setup.control.change"))
                 .addComponents(rows)
                 .setEphemeral(true)
                 .queue(Consumers.nop(), BotLogger::catchRestError);
