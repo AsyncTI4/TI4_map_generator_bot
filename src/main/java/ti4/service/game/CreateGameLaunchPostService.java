@@ -39,9 +39,8 @@ public class CreateGameLaunchPostService {
 
     public static void postLaunchButtons(
             ThreadChannel channel, List<Member> members, String gameFunName, Consumer<Message> onPosted) {
-        var language = RecruitmentHub.RUSSIAN.owns(channel.getGuild())
-                ? RecruitmentHub.RUSSIAN.language()
-                : Lang.forChannel(channel);
+        var language =
+                RecruitmentHub.RUSSIAN.contains(channel) ? RecruitmentHub.RUSSIAN.language() : Lang.forChannel(channel);
         List<ActionRow> rows = new ArrayList<>();
         rows.add(ActionRow.of(
                 Buttons.green("joinGameList", Msg.of("setup.createGameButton.joinGame.button"), language),
@@ -51,7 +50,7 @@ public class CreateGameLaunchPostService {
                 Buttons.gray("addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), language)));
         String parentName = channel.getParentChannel().getName();
         if (RecruitmentHub.RUSSIAN.isForum(channel)
-                || !RecruitmentHub.RUSSIAN.owns(channel.getGuild())
+                || !RecruitmentHub.RUSSIAN.contains(channel)
                         && (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
                                 || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName))) {
             rows.add(ActionRow.of(
@@ -68,7 +67,7 @@ public class CreateGameLaunchPostService {
                 ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), language)));
 
         if (RecruitmentHub.RUSSIAN.isForum(channel)) rows.add(ActionRow.of(MatchmakingButtonHandler.russianPanel()));
-        String message = (RecruitmentHub.RUSSIAN.owns(channel.getGuild())
+        String message = (RecruitmentHub.RUSSIAN.contains(channel)
                         ? ""
                         : Msg.of("setup.launch.instructions").build(language) + "\n")
                 + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName, channel.getGuild(), channel);

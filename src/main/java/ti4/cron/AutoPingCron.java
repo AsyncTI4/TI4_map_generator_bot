@@ -222,11 +222,11 @@ public class AutoPingCron {
         if (!shouldSendReminder) return;
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                RecruitmentHub.RUSSIAN.owns(game.getGuild())
+                RecruitmentHub.RUSSIAN.supports(game)
                         ? Msg.of("cron.autoping.localReplacement")
                                 .with("gamePing", Arg.raw(game.getPing()))
                                 .with("role", RecruitmentHub.RUSSIAN.helperLabel(game.getGuild()))
-                                .with("channel", RecruitmentHub.RUSSIAN.replacementLink(game.getGuild()))
+                                .with("channel", RecruitmentHub.RUSSIAN.replacementLink())
                         : CronMessages.replacementReminder(game.getPing()),
                 game);
     }

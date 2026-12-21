@@ -11,6 +11,7 @@ import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.service.game.GameNameService;
 
 public class BothelperCommand implements ParentCommand {
@@ -48,7 +49,8 @@ public class BothelperCommand implements ParentCommand {
         if (!ParentCommand.super.accept(event)) return false;
         if (Constants.FIX_CHANNEL_PERMISSIONS.equals(event.getSubcommandName())) {
             var game = GameManager.getManagedGame(GameNameService.getGameName(event));
-            if (game != null && RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild())) return true;
+            if (game != null && RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game)))
+                return true;
         }
         return CommandHelper.acceptIfHasRoles(event, JdaService.bothelperRoles);
     }

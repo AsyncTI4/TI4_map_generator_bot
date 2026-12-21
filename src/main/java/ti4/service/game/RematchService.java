@@ -72,7 +72,11 @@ public class RematchService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("setup.rematch.archiveError")
-                                .with("role", RecruitmentHub.RUSSIAN.helperLabel(guild))
+                                .with(
+                                        "role",
+                                        RecruitmentHub.RUSSIAN.supports(game)
+                                                ? RecruitmentHub.RUSSIAN.helperLabel(guild)
+                                                : "@Bothelper")
                                 .build(game));
                 return;
             }
@@ -192,7 +196,7 @@ public class RematchService {
 
     private static boolean isInArchive(TextChannel channel) {
         Category category = channel.getParentCategory();
-        return category != null && category.equals(RecruitmentHub.RUSSIAN.archive(channel.getGuild()));
+        return category != null && "The in-limbo PBD Archive".equalsIgnoreCase(category.getName());
     }
 
     private static Category gameCategoryOnGuild(String gameName, Guild guild) {

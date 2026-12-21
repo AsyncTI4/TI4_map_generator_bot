@@ -61,7 +61,7 @@ class Replace extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         boolean isBotHelper = CommandHelper.hasRole(event, JdaService.bothelperRoles)
-                || RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild());
+                || RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game));
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
@@ -74,7 +74,11 @@ class Replace extends GameStateSubcommand {
             MessageHelper.replyToMessage(
                     event,
                     Msg.of("common.support.missing")
-                            .with("role", RecruitmentHub.RUSSIAN.helperLabel(event.getGuild()))
+                            .with(
+                                    "role",
+                                    RecruitmentHub.RUSSIAN.supports(game)
+                                            ? RecruitmentHub.RUSSIAN.helperLabel(event.getGuild())
+                                            : "@Bothelper")
                             .build(game));
             return;
         }
@@ -82,7 +86,11 @@ class Replace extends GameStateSubcommand {
             MessageHelper.replyToMessage(
                     event,
                     Msg.of("common.support.eliminated")
-                            .with("role", RecruitmentHub.RUSSIAN.helperLabel(event.getGuild()))
+                            .with(
+                                    "role",
+                                    RecruitmentHub.RUSSIAN.supports(game)
+                                            ? RecruitmentHub.RUSSIAN.helperLabel(event.getGuild())
+                                            : "@Bothelper")
                             .build(game));
             return;
         }

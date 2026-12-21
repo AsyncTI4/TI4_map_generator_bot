@@ -298,15 +298,11 @@ public class JdaService {
             guildQuadrodenary = tryToInitGuild(args[20], true);
         }
 
-        RecruitmentHub hub = RecruitmentHub.RUSSIAN;
-        if (!hub.guildId().isEmpty() && !isValidGuild(hub.guildId())) {
-            if (hub.ready(jda.getGuildById(hub.guildId()))) {
-                tryToInitGuild(hub.guildId(), false);
-            } else {
-                BotLogger.warning(
-                        "Russian hub disabled. Check TI4_RU guild, forum, helper role, log, archive and chronicles IDs and ensure there is one dedicated #"
-                                + RecruitmentHub.REPLACEMENTS_CHANNEL + " text or forum channel.");
-            }
+        var hub = RecruitmentHub.RUSSIAN;
+        if (hub.configured() && !hub.ready(guildPrimary)) {
+            BotLogger.warning(
+                    "Russian recruitment unavailable. Check the primary forum, helper role, staff log, chronicles and #"
+                            + RecruitmentHub.REPLACEMENTS_CHANNEL + ".");
         }
         if (isProduction()) leaveNonWhitelistedGuilds();
 
@@ -407,7 +403,7 @@ public class JdaService {
             BotLogger.error("Failed to start bot for guild: " + guild.getName());
             return null;
         }
-        if (addToNewGameServerList && !RecruitmentHub.RUSSIAN.owns(guild)) {
+        if (addToNewGameServerList) {
             serversToCreateNewGamesOn.add(guild);
         }
         return guild;

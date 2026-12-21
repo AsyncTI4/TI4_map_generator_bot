@@ -1338,8 +1338,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public ThreadChannel getLaunchPostThread() {
-        if (JdaService.jda != null && StringUtils.isNumeric(getLaunchPostThreadID())) {
-            return JdaService.jda.getThreadChannelById(getLaunchPostThreadID());
+        if (StringUtils.isNumeric(getLaunchPostThreadID())) {
+            return JdaService.guildPrimary.getThreadChannelById(getLaunchPostThreadID());
         }
         return null;
     }

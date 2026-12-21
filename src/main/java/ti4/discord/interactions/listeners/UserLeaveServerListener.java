@@ -104,9 +104,11 @@ class UserLeaveServerListener extends ListenerAdapter {
             if (realGame != null) gamesQuit.add(realGame);
         }
 
-        if (!gamesQuit.isEmpty() && RecruitmentHub.RUSSIAN.owns(guild)) {
-            reportLocalDeparture(guild, user, player, gamesQuit, voluntary);
-            return;
+        List<Game> russianGames =
+                gamesQuit.stream().filter(RecruitmentHub.RUSSIAN::supports).toList();
+        if (!russianGames.isEmpty()) {
+            reportLocalDeparture(guild, user, player, russianGames, voluntary);
+            gamesQuit.removeAll(russianGames);
         }
         if (!gamesQuit.isEmpty()) {
             for (Game game : gamesQuit) {
@@ -148,13 +150,11 @@ class UserLeaveServerListener extends ListenerAdapter {
                     notice.with("game", game.getPing())
                             .with("player", player.getName())
                             .with("role", hub.helperLabel(guild))
-                            .with("channel", hub.replacementLink(guild))
+                            .with("channel", hub.replacementLink())
                             .build(game));
-            hub.reportGame(
-                    guild,
-                    Msg.of("common.support.departure")
-                            .with("player", player.getName())
-                            .with("game", game.getName()));
+            hub.reportGame(Msg.of("common.support.departure")
+                    .with("player", player.getName())
+                    .with("game", game.getName()));
         }
         if (games.stream().anyMatch(game -> countsAsDrop(player, game))) {
             recordDrops(player, games);
@@ -164,7 +164,7 @@ class UserLeaveServerListener extends ListenerAdapter {
                     Msg.of("common.support.invite")
                             .with("invite", Helper.getGuildInviteURL(guild, 1))
                             .with("role", hub.helperLabel(guild))
-                            .with("channel", hub.replacementLink(guild))
+                            .with("channel", hub.replacementLink())
                             .build(hub.language()),
                     user);
         }

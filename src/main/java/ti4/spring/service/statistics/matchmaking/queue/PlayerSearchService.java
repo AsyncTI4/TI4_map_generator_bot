@@ -32,7 +32,8 @@ public class PlayerSearchService {
             List<String> existingMemberIds,
             Set<String> exemptUserIds,
             Duration hostWait,
-            Guild guild) {
+            Guild guild,
+            MatchmakingPool pool) {
         if (DatabasePersistenceGate.isDisabled()) return List.of();
 
         int targetSize = criteria.maxPlayerCount();
@@ -42,7 +43,7 @@ public class PlayerSearchService {
         MatchmakingQueueLock.LOCK.lock();
         try {
             return searchAndAddLocked(
-                    criteria, existingMemberIds, exemptUserIds, hostWait, targetSize, openSlots, guild);
+                    criteria, existingMemberIds, exemptUserIds, hostWait, targetSize, openSlots, guild, pool);
         } finally {
             MatchmakingQueueLock.LOCK.unlock();
         }
@@ -55,8 +56,8 @@ public class PlayerSearchService {
             Duration hostWait,
             int targetSize,
             int openSlots,
-            Guild guild) {
-        MatchmakingPool pool = MatchmakingPool.of(guild);
+            Guild guild,
+            MatchmakingPool pool) {
         List<QueuedParty> queued =
                 new ArrayList<>(pendingMatchPosts.withoutHeld(queueStore.loadQueuedParties()).stream()
                         .filter(party -> party.party().getPool() == pool)

@@ -15,7 +15,6 @@ import net.dv8tion.jda.api.events.interaction.command.UserContextInteractionEven
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.logging.BotLogger;
@@ -136,11 +135,14 @@ public class BanCleanupService {
         if (errors > 0) {
             msg += "\n## Errors were encountered. Check the error log for more details.";
         }
-        postMessageToModLog(guild, msg);
+        postMessageToModLog(msg);
     }
 
-    private void postMessageToModLog(Guild guild, String message) {
-        TextChannel moderationLogChannel = RecruitmentHub.RUSSIAN.moderationLog(guild, "moderation-log");
+    private void postMessageToModLog(String message) {
+        TextChannel moderationLogChannel =
+                JdaService.guildPrimary.getTextChannelsByName("moderation-log", true).stream()
+                        .findFirst()
+                        .orElse(null);
         if (moderationLogChannel == null) return;
         MessageHelper.sendMessageToChannel(moderationLogChannel, message);
     }

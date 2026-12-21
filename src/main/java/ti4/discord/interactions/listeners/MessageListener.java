@@ -31,6 +31,7 @@ import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.async.RoundSummaryHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
@@ -120,7 +121,7 @@ class MessageListener extends ListenerAdapter {
                 if (respondToBotHelperPing(message)) return;
                 if (checkForFogOfWarInvitePrompt(message)) return;
                 if (checkForCalmDownBot(message)) return;
-                if (!RecruitmentHub.RUSSIAN.owns(message.getGuild())) {
+                if (!RecruitmentHub.RUSSIAN.contains(message.getChannel())) {
                     if (copyLFGPingsToLFGPingsChannel(event, message)) return;
                     reportInterestingMessages(message);
                 }
@@ -154,12 +155,18 @@ class MessageListener extends ListenerAdapter {
 
     private static boolean respondToLocalHelperPing(Message message, RecruitmentHub hub) {
         Role helper = hub.helper(message.getGuild());
-        if (helper == null || !message.getMentions().getRoles().contains(helper)) return false;
-        TextChannel log = hub.staffLog(message.getGuild());
+        var mentions = message.getMentions().getRoles();
+        boolean localPing = helper != null && mentions.contains(helper);
+        if (!localPing && mentions.stream().noneMatch(JdaService.bothelperRoles::contains)) return false;
+        TextChannel log = hub.staffLog(JdaService.guildPrimary);
+        Role primaryHelper = hub.helper(JdaService.guildPrimary);
         if (log != null && !message.getChannel().getId().equals(log.getId())) {
             String link = "<" + message.getJumpUrl() + ">";
-            if (message.getChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD) {
-                link = helper.getAsMention() + " " + link;
+            if (primaryHelper != null
+                    && (!localPing
+                            || !primaryHelper.equals(helper)
+                            || message.getChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD)) {
+                link = primaryHelper.getAsMention() + " " + link;
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     log,
@@ -174,7 +181,10 @@ class MessageListener extends ListenerAdapter {
     }
 
     private static boolean respondToBotHelperPing(Message message) {
-        if (RecruitmentHub.RUSSIAN.owns(message.getGuild()))
+        if (message.getMentions().getRoles().isEmpty()) return false;
+        if (RecruitmentHub.RUSSIAN.complete()
+                && RecruitmentHub.RUSSIAN.isHost(message.getGuild())
+                && Lang.forChannel(message.getChannel()) == RecruitmentHub.RUSSIAN.language())
             return respondToLocalHelperPing(message, RecruitmentHub.RUSSIAN);
         boolean messageLikelyMissingExplanation =
                 message.getContentRaw().length() < BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD;

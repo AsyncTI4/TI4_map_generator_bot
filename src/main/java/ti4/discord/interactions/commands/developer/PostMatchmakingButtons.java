@@ -32,7 +32,7 @@ class PostMatchmakingButtons extends Subcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        if (RecruitmentHub.RUSSIAN.owns(event.getGuild())) {
+        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
                     Msg.of("setup.queue.instructions").build(RecruitmentHub.RUSSIAN.language()),

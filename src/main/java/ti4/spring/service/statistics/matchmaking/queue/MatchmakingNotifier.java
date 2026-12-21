@@ -111,10 +111,11 @@ class MatchmakingNotifier {
         String forumName = !game.tiglRanks().isEmpty()
                 ? CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL
                 : CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL;
-        ForumChannel forum = RecruitmentHub.RUSSIAN.owns(guild)
+        MatchmakingPool pool = game.parties().getFirst().getPool();
+        ForumChannel forum = pool == MatchmakingPool.RU
                 ? guild.getForumChannelById(RecruitmentHub.RUSSIAN.forumId())
                 : forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));
-        if (forum == null) {
+        if (forum == null || MatchmakingPool.of(forum) != pool) {
             report(game, outcome::notPosted);
             return;
         }
@@ -136,7 +137,7 @@ class MatchmakingNotifier {
                 .filter(Objects::nonNull)
                 .toList();
         String gameFunName = CreateGameService.autoGenerateGameName();
-        boolean russian = RecruitmentHub.RUSSIAN.owns(guild);
+        boolean russian = pool == MatchmakingPool.RU;
         String threadTitle = russian
                 ? Msg.of("setup.queue.post")
                         .with("players", game.playerCount())
@@ -155,11 +156,7 @@ class MatchmakingNotifier {
                             Consumer<Message> onLaunchPosted = message -> {
                                 if (getPlayersNeeded(game) > 0) {
                                     MatchmakingQueueSearchService.get()
-                                            .register(
-                                                    thread.getId(),
-                                                    message.getId(),
-                                                    toSearchCriteria(game),
-                                                    MatchmakingPool.of(guild));
+                                            .register(thread.getId(), message.getId(), toSearchCriteria(game), pool);
                                 }
                                 postLfgPing(thread, game);
                             };
@@ -196,7 +193,7 @@ class MatchmakingNotifier {
 
     private static void postLfgPing(ThreadChannel thread, MatchedGame game) {
         int playersNeeded = getPlayersNeeded(game);
-        if (playersNeeded <= 0 || RecruitmentHub.RUSSIAN.owns(thread.getGuild())) return;
+        if (playersNeeded <= 0 || RecruitmentHub.RUSSIAN.isForum(thread)) return;
 
         List<String> tiglRankMentions = game.tiglRanks().stream()
                 .filter(rank -> !MatchmakingOptions.UNRANKED_OPTION.equals(rank))

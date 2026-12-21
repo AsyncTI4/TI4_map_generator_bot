@@ -385,10 +385,10 @@ class Stats extends GameStateSubcommand {
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = RecruitmentHub.RUSSIAN.owns(game.getGuild())
+                msg = RecruitmentHub.RUSSIAN.supports(game)
                         ? Msg.of("common.action.stats.localNotice")
                                 .with("actor", game.getPing())
-                                .with("channel", RecruitmentHub.RUSSIAN.replacementLink(game.getGuild()))
+                                .with("channel", RecruitmentHub.RUSSIAN.replacementLink())
                                 .build(game)
                         : Msg.of("common.action.stats.notice")
                                 .with("actor", game.getPing())

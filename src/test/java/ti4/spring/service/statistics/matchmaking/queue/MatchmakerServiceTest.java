@@ -77,7 +77,7 @@ class MatchmakerServiceTest extends BaseTi4Test {
                 false,
                 List.of());
         var search = new PlayerSearchService(queueStore, new PendingMatchPosts());
-        assertThat(search.searchAndAdd(criteria, List.of(), Set.of(), Duration.ZERO, guild))
+        assertThat(search.searchAndAdd(criteria, List.of(), Set.of(), Duration.ZERO, guild, MatchmakingPool.EN))
                 .containsExactly("en");
         verify(queueStore).deleteParties(List.of(eligible));
     }

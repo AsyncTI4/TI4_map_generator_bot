@@ -157,7 +157,8 @@ public class MatchmakingQueueSearchService {
                 repository.deleteByThreadId(threadId);
                 continue;
             }
-            if (search.getPool() == MatchmakingPool.RU && !RecruitmentHub.RUSSIAN.isForum(thread)) continue;
+            if (search.getPool() != MatchmakingPool.of(thread)
+                    || (search.getPool() == MatchmakingPool.RU && !RecruitmentHub.RUSSIAN.isForum(thread))) continue;
             PlayerSearchCriteria criteria = toCriteria(search);
             Set<String> exemptUserIds = exemptUserIds(search);
             thread.retrieveMessageById(search.getMessageId())

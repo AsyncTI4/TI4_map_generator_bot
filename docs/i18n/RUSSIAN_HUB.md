@@ -1,39 +1,41 @@
-# Russian recruitment and support
+# Russian section in the central AsyncTI4 hub
 
-This optional configuration supports one Russian Discord server. Keep the English primary and existing positional guild list unchanged. Invite the bot and create the following resources before enabling the hub. Use a dedicated staff role whose members are trusted with game access.
+Use the existing primary Discord server and game hosts. Keep the English forums in their current categories. Leave all Russian variables unset to keep English-only recruitment.
 
-| Repository variable or environment variable | Discord ID |
+## Discord setup
+
+1. Create a dedicated **Русский** category in the primary hub. Create a recruitment forum such as **создание-игр** inside it. The bot uses this forum ID for new posts and its parent category for Russian controls. Keep English recruitment and matchmaking outside this category.
+2. Add **общение**, **помощь-бота**, **подбор-игроков**, **летопись-партий** and a single dedicated text or forum channel named **поиск-замены**. The replacement channel is resolved by name across the primary server. Use the existing developer command to post matchmaking buttons inside **подбор-игроков**. Recruitment posts also include queue controls.
+3. Offer English and Русский as independent choices in Community Onboarding. Let members select both. Grant the self-selected Русский role access to the public Russian category and publish translated rules and instructions. Keep existing English access intact.
+4. Create a separate staff role such as **Помощник бота**. Allow players to mention it. Restrict the Russian support log to trusted staff and the bot. Keep the log outside the public category. Never make helper roles self-assignable.
+5. Grant the bot permission to read and send messages, manage forum posts, threads and game channels, mention helpers, attach maps and create invites as on existing game hosts.
+
+## Bot configuration
+
+Set these four repository variables or environment variables to distinct decimal IDs from the primary hub.
+
+| Variable | Purpose |
 | --- | --- |
-| `TI4_RU_GUILD_ID` | Russian server, distinct from the primary and satellite servers |
-| `TI4_RU_FORUM_ID` | Standard recruitment forum, for example #создание-игр |
-| `TI4_RU_BOTHELPER_ROLE_ID` | Trusted local staff role, for example @Помощник |
-| `TI4_RU_BOTHELPER_LOG_ID` | Private staff text channel for support, moderation and game events |
-| `TI4_RU_ARCHIVE_CATEGORY_ID` | Dedicated category for ended games, for example Архив партий |
-| `TI4_RU_CHRONICLES_ID` | Text channel for published summaries and maps, for example #летопись-партий |
+| `TI4_RU_FORUM_ID` | Russian recruitment forum |
+| `TI4_RU_BOTHELPER_ROLE_ID` | Trusted Russian helper role |
+| `TI4_RU_BOTHELPER_LOG_ID` | Private Russian support and game event log |
+| `TI4_RU_CHRONICLES_ID` | Russian public game summaries |
 
-Create one dedicated text or forum channel named `#поиск-замены` on the Russian server. This is the local equivalent of `#finding-replacements`. The bot finds it by name. A missing or duplicate channel blocks recruitment.
+Discord roles belong to one server. To give Russian helpers access on satellites, create a trusted role on each host, assign it to the appropriate staff and set `TI4_RU_SATELLITE_HELPER_IDS` to a comma-separated list of those role IDs, one per host. On hosts without a Russian role, players can ping the existing Bothelper role. The bot forwards the request to Russian support. Global staff keep their existing authority.
 
-Copy the six distinct decimal IDs using Discord developer mode. All resources must belong to the configured guild. The deploy, start and restart workflows pass the variables to Compose. An empty guild ID disables registration. Missing, duplicate or unresolved IDs prevent registration at startup. Forum posting and launch check the resources again, so deleting a configured channel can suspend recruitment until it is restored. After changing IDs, restart and check startup warnings.
+The deploy, start and restart workflows pass these values to Compose. Restart after configuration changes. Check startup warnings. Missing required resources or ambiguous replacement channels block Russian recruitment. Keep database persistence enabled for queue entries and Cyrillic roster names.
 
-## Permissions and privacy
+## Routing and permissions
 
-- Allow players to mention the helper role. Give the bot access to the forum, staff log, archive, chronicles and replacement channel. It needs permission to manage game roles, categories, channels and threads, read messages, view the audit log, create invites, attach maps, post controls and mention staff. Verify permissions manually. Startup checks resource identity and type.
-- Helpers can launch local games, repair local game channel permissions with `/bothelper fix_channel_permissions` and replace players with `/game replace`. On a Russian client, the repair command is `/помощник восстановить_доступ`. The helper role alone grants no global administration, impersonation, user limit overrides or access to another guild’s games.
-- Helpers receive game visibility and non-player thread management overrides on new games. This can expose private information. Review old Discord permission overrides when changing roles.
-- Restrict the staff log to trusted moderators. Support pings create a link and a resolution button. A private thread ping mentions the role in the log without copying the request or adding helpers to the thread. Other moderation events can contain command details and deleted messages.
-- Staff receive game starts, endings and departures locally. Published standard game summaries and maps go to the configured chronicles channel. Only use the archive for finished games. At 45 channels the bot can delete up to three old channels belonging to ended games to make room.
+- **Найти партию** queues a player or group in the panel's language. **Найти игроков** fills an existing roster in that language. **Прекратить поиск** stops that roster's search. **Выйти из очереди** leaves the group or queue. A bilingual player can use either section and must leave their current queue before switching. Existing records default to English. TIGL stays in its existing forum.
+- The normal host allocator places games on available servers. The saved game language controls game messages, support routing, replacement links, summaries and rematches. Hosts use the standard game archive. General moderation stays centralized.
+- Russian helpers can assist with launches in the Russian section. On their own host they can repair Russian games with `/bothelper fix_channel_permissions` and replace players with `/game replace`. The role gives visibility to newly created Russian games. Non-player helpers can also receive thread-management permissions. Review Discord permission overrides when staff change.
+- The support log receives a link to the request. The bot does not copy private cards-info messages or add helpers to a private thread.
 
-## Smoke check
+## Live checks
 
-1. Withhold one ID and confirm registration is skipped. Configure all six and restart. Rename the forum, archive and role in Cyrillic and verify recruitment still works.
-2. Create a post using an English Discord client. Check Russian launch instructions, buttons and modals. Add players, set a Cyrillic game name, launch and verify the game language is `ru`.
-3. Test pings from a game and a private thread. As a local helper, repair a test game and replace a player. Verify that global commands and repairs targeting another guild are denied.
-4. Confirm departures, staff reports and published summaries stay local. End a game, check the archive and start a rematch after the channel move settles. Verify its language and onboarding messages.
-5. Queue compatible players in both languages. Check each queue view and let the matchmaker run. Verify complete and partially filled matches stay in their own forum. Check that a Russian post looking for players only draws from the Russian queue, including after a restart.
-6. Check the replacement link after a departure, a switch to NPC and a stalled game. It should open the Russian replacement channel.
-
-## Matchmaking
-
-Players choose a language by using the controls on that hub, regardless of the Discord client language. Use **Найти партию** to queue alone or after **Создать группу**. Use **Найти игроков** to fill an existing roster. **Прекратить поиск** stops that post's search. **Выйти из очереди** leaves the player's own queue or group. An account can be in one group or queue at a time and must leave it on the original hub before switching languages.
-
-Existing queue parties and recruitment searches default to English. The database stores the language of new entries and the game name for Russian rosters. Keep database persistence enabled for these features. Satellite hosting, Fog of War and TIGL recruitment remain outside the Russian rollout.
+1. Join with only Русский, then with both language roles. Confirm translated instructions and buttons in the Russian forum with an English client. Check that neither role grants staff access.
+2. Queue compatible players in both sections. Check queue views, automatic matches and roster searches, including after a restart. Each post must appear in the corresponding forum.
+3. Launch a Russian and an English game on the same satellite. Verify the Russian game keeps its language through invites, game setup, archive and rematch. Test a Cyrillic game name across roster edits.
+4. Test public and private support pings. Verify that a Russian helper can repair the Russian game and cannot repair the English game or a game on another host. Verify departures, NPC notices and inactivity prompts link to **поиск-замены** and published Russian summaries go to **летопись-партий**.
+5. Remove a required Russian setting and restart. Confirm English recruitment still works and the bot does not send Russian matches into the English forum.

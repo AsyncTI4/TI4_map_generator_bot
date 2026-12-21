@@ -44,16 +44,15 @@ public final class Lang {
         if (game != null) {
             return of(game);
         }
+        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) return RecruitmentHub.RUSSIAN.language();
         ManagedGame managed = gameForChannel(event.getChannel());
         if (managed != null) return of(managed);
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) return RecruitmentHub.RUSSIAN.language();
         return SupportedLanguage.fromDiscordLocale(event.getUserLocale()).orElse(SupportedLanguage.EN);
     }
 
     public static SupportedLanguage forChannel(@Nullable Channel channel) {
-        ManagedGame managed = gameForChannel(channel);
-        if (managed == null && RecruitmentHub.RUSSIAN.contains(channel)) return RecruitmentHub.RUSSIAN.language();
-        return of(managed);
+        if (RecruitmentHub.RUSSIAN.contains(channel)) return RecruitmentHub.RUSSIAN.language();
+        return of(gameForChannel(channel));
     }
 
     @Nullable

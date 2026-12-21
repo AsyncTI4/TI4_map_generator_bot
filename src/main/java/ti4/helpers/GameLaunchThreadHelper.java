@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.ISnowflake;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
+import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -18,7 +19,11 @@ public class GameLaunchThreadHelper {
         if (guild == null) {
             return;
         }
-        ThreadChannel threadChannel = game.getLaunchPostThread();
+        String threadID = game.getLaunchPostThreadID();
+        if (!ButtonHelper.isNumeric(threadID)) {
+            return;
+        }
+        ThreadChannel threadChannel = JdaService.guildPrimary.getThreadChannelById(threadID);
         if (threadChannel == null) {
             return;
         }

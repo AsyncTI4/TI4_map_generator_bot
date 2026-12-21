@@ -5,7 +5,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import ti4.discord.RecruitmentHub;
+import ti4.discord.JdaService;
 import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.SlashCommandManager;
 import ti4.game.Game;
@@ -25,9 +25,7 @@ public class SusSlashCommandService {
     public static void checkIfShouldReportSusSlashCommand(SlashCommandInteractionEvent event, String jumpUrl) {
         String gameName = GameNameService.getGameName(event);
         ManagedGame managedGame = GameManager.getManagedGame(gameName);
-        if (managedGame == null
-                || RecruitmentHub.RUSSIAN.owns(managedGame.getGuild()) != RecruitmentHub.RUSSIAN.owns(event.getGuild()))
-            return;
+        if (managedGame == null) return;
 
         ParentCommand command =
                 SlashCommandManager.getCommand(event.getInteraction().getName());
@@ -85,7 +83,10 @@ public class SusSlashCommandService {
     }
 
     public static void reportToModerationLog(SlashCommandInteractionEvent event, String jumpUrl) {
-        TextChannel moderationLogChannel = RecruitmentHub.RUSSIAN.moderationLog(event.getGuild(), "moderation-log");
+        TextChannel moderationLogChannel =
+                JdaService.guildPrimary.getTextChannelsByName("moderation-log", true).stream()
+                        .findFirst()
+                        .orElse(null);
         if (moderationLogChannel == null) return;
         StringBuilder message = new StringBuilder();
         message.append(event.getUser().getEffectiveName())
@@ -95,9 +96,6 @@ public class SusSlashCommandService {
                 .append(jumpUrl);
         String gameName = GameNameService.getGameName(event);
         ManagedGame managedGame = GameManager.getManagedGame(gameName);
-        if (managedGame != null
-                && RecruitmentHub.RUSSIAN.owns(managedGame.getGuild()) != RecruitmentHub.RUSSIAN.owns(event.getGuild()))
-            return;
         if (managedGame != null) {
             TextChannel mainGameChannel = managedGame.getMainGameChannel();
             TextChannel tableTalkChannel = managedGame.getTableTalkChannel();
@@ -107,7 +105,7 @@ public class SusSlashCommandService {
             if (tableTalkChannel != null) {
                 message.append(" ")
                         .append(String.format(
-                                "[__[%s](%s)__]", tableTalkChannel.getName(), tableTalkChannel.getJumpUrl()));
+                                "[__[" + tableTalkChannel.getName() + "](%s)__]", tableTalkChannel.getJumpUrl()));
             }
         }
         MessageHelper.sendMessageToChannel(moderationLogChannel, message.toString());
@@ -116,7 +114,9 @@ public class SusSlashCommandService {
     private static void reportToSusSlashCommandLog(
             SlashCommandInteractionEvent event, String jumpUrl, String gameName) {
         TextChannel moderationLogChannel =
-                RecruitmentHub.RUSSIAN.moderationLog(event.getGuild(), "sus-slash-commands-log");
+                JdaService.guildPrimary.getTextChannelsByName("sus-slash-commands-log", true).stream()
+                        .findFirst()
+                        .orElse(null);
         if (moderationLogChannel == null) return;
         String message = event.getUser().getEffectiveName() + " (" + gameName + ") `" + event.getCommandString() + "` "
                 + jumpUrl;
