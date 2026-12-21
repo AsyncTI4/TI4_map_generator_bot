@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.RecruitmentHub;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -23,13 +24,13 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
 @UtilityClass
 public class RematchService {
 
-    private static final String ARCHIVE_CATEGORY_NAME = "The in-limbo PBD Archive";
     private static final long ARCHIVE_MOVE_SETTLE_MILLIS = 60_000;
     private static final int MAX_CATEGORY_CHANNELS_BEFORE_ADDING_A_GAME = 48;
 
@@ -70,8 +71,9 @@ public class RematchService {
             if (category == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "These game channels are in the archive and could not be moved back into a game category. Please ask a bothelper to move them out of **"
-                                + ARCHIVE_CATEGORY_NAME + "**, then try the rematch again.");
+                        Msg.of("setup.rematch.archiveError")
+                                .with("role", RecruitmentHub.RUSSIAN.helperLabel(guild))
+                                .build(game));
                 return;
             }
             tableTalkChannel.getManager().setParent(category).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -120,7 +122,7 @@ public class RematchService {
                 break;
             }
         }
-        Game newGame = CreateGameService.createNewGame(newName, gameOwner);
+        Game newGame = createRematch(game, newName, gameOwner);
         // ADD PLAYERS
         for (Player player : game.getPlayers().values()) {
             if (player.getFaction() != null
@@ -149,6 +151,7 @@ public class RematchService {
         // CREATE ACTIONS CHANNEL AND CLEAR PINS
         String newBotThreadName = newName + Constants.BOT_CHANNEL_SUFFIX;
         newGame.setMainChannelID(actionsChannel.getId());
+        newGame.setGuildID(guild.getId());
         actionsChannel
                 .retrievePinnedMessages()
                 .queue(
@@ -165,22 +168,7 @@ public class RematchService {
         // INTRODUCTION TO TABLETALK CHANNEL
 
         // INTRODUCTION TO BOT-MAP THREAD
-        String botGetStartedMessage = gameRole.getAsMention() + " - bot/map channel\n"
-                + "This channel is for bot slash commands and updating the map, to help keep the actions channel clean.\n"
-                + "### __Use the following commands to get started:__\n"
-                + "> `/map add_tile_list {mapString}`, replacing {mapString} with a TTPG map string\n"
-                + "> `/player setup` to set player faction and color\n"
-                + "> `/game setup` to set player count and additional options\n"
-                + "> `/game set_order` to set the starting speaker order\n"
-                + "\n"
-                + "### __Other helpful commands:__\n"
-                + "> `/game replace` to replace a player in the game with a new one\n";
-        MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
-        MessageHelper.sendMessageToChannelAndPin(
-                botThread,
-                Msg.of("setup.rematch.websiteLiveMapHttpsAsyncti4")
-                        .with("newName", String.valueOf(newName))
-                        .build(game));
+        CreateGameService.introductionToBotMapUpdatesThread(newGame);
 
         if (game.isCompetitiveTIGLGame()) {
             TIGLHelper.initializeTIGLGame(newGame, TIGLHelper.isFracturedTIGLGame(game));
@@ -198,9 +186,13 @@ public class RematchService {
         }
     }
 
+    static Game createRematch(Game original, String name, Member owner) {
+        return CreateGameService.createNewGame(name, owner, SupportedLanguage.fromTag(original.getLanguage()));
+    }
+
     private static boolean isInArchive(TextChannel channel) {
         Category category = channel.getParentCategory();
-        return category != null && ARCHIVE_CATEGORY_NAME.equalsIgnoreCase(category.getName());
+        return category != null && category.equals(RecruitmentHub.RUSSIAN.archive(channel.getGuild()));
     }
 
     private static Category gameCategoryOnGuild(String gameName, Guild guild) {

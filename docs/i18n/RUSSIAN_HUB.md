@@ -6,23 +6,27 @@ This optional configuration supports one Russian Discord server. Keep the Englis
 | --- | --- |
 | `TI4_RU_GUILD_ID` | Russian server, distinct from the primary and satellite servers |
 | `TI4_RU_FORUM_ID` | Standard recruitment forum, for example #создание-игр |
-| `TI4_RU_BOTHELPER_ROLE_ID` | Local support role, for example @Помощник |
-| `TI4_RU_BOTHELPER_LOG_ID` | Staff-only text channel on that server |
+| `TI4_RU_BOTHELPER_ROLE_ID` | Trusted local staff role, for example @Помощник |
+| `TI4_RU_BOTHELPER_LOG_ID` | Private staff text channel for support, moderation and game events |
+| `TI4_RU_ARCHIVE_CATEGORY_ID` | Dedicated category for ended games, for example Архив партий |
+| `TI4_RU_CHRONICLES_ID` | Text channel for published summaries and maps, for example #летопись-партий |
 
-Use decimal IDs copied with Discord developer mode. Leaving the guild ID blank disables registration. The deployment, start and restart workflows pass the variables to Compose. Restart with the new settings and check startup warnings. A missing local role or log has no English fallback.
+Copy the six distinct decimal IDs using Discord developer mode. All resources must belong to the configured guild. The deploy, start and restart workflows pass the variables to Compose. An empty guild ID disables registration. Missing, duplicate or unresolved IDs prevent registration at startup. Forum posting and launch check the resources again, so deleting a configured channel can suspend recruitment until it is restored. After changing IDs, restart and check startup warnings.
 
 ## Permissions and privacy
 
-- Let players mention the role. Give the bot permission to manage game roles, categories, channels and threads, read messages, post buttons and mention the role in the staff log.
-- The role gets the existing Bothelper game visibility and non-player thread management overrides on new games. This can expose private game information. Membership is managed locally and does not grant privileged bot commands. Escalate repairs to an authorized Bothelper.
-- The local log receives a link and a resolution button. For private threads the bot pings the role in the log. The link requires access to the original thread. If helpers cannot open it, ask the player to share a safe summary. The bot does not copy the original message or add helpers to the thread.
-- Changing the configured role does not rewrite old Discord permission overrides. Review them separately.
+- Allow players to mention the helper role. Give the bot access to the forum, staff log, archive and chronicles. It needs permission to manage game roles, categories, channels and threads, read messages, view the audit log, create invites, attach maps, post controls and mention staff. Verify permissions manually. Startup checks resource identity and type.
+- Helpers can launch local games, repair local game channel permissions with `/bothelper fix_channel_permissions` and replace players with `/game replace`. On a Russian client, the repair command is `/помощник восстановить_доступ`. The helper role alone grants no global administration, impersonation, user limit overrides or access to another guild’s games.
+- Helpers receive game visibility and non-player thread management overrides on new games. This can expose private information. Review old Discord permission overrides when changing roles.
+- Restrict the staff log to trusted moderators. Support pings create a link and a resolution button. A private thread ping mentions the role in the log without copying the request or adding helpers to the thread. Other moderation events can contain command details and deleted messages.
+- Staff receive game starts, endings and departures locally. Published standard game summaries and maps go to the configured chronicles channel. Only use the archive for finished games. At 45 channels the bot can delete up to three old channels belonging to ended games to make room.
 
 ## Smoke check
 
-1. Create a forum post with an English Discord client. Verify the Russian buttons and the absence of matchmaking controls. Rename the forum and repeat.
-2. Add players, set a Cyrillic game name and launch. Confirm the PBD channels stay local, the game language is `ru` and the recruitment thread closes.
-3. Mention the local role from a game and a private thread. Verify local logging and resolution, with no copy in the English ping log. Verify the role alone cannot run privileged commands.
-4. Confirm an English recruitment post still offers matchmaking and launches on an English host.
+1. Withhold one ID and confirm registration is skipped. Configure all six and restart. Rename the forum, archive and role in Cyrillic and verify recruitment still works.
+2. Create a post using an English Discord client. Check Russian launch instructions, buttons and modals. Add players, set a Cyrillic game name, launch and verify the game language is `ru`.
+3. Test pings from a game and a private thread. As a local helper, repair a test game and replace a player. Verify that global commands and repairs targeting another guild are denied.
+4. Confirm departures, staff reports and published summaries stay local. End a game, check the archive and start a rematch after the channel move settles. Verify its language and onboarding messages.
+5. Verify English recruitment still offers matchmaking and launches on an English server.
 
-The standard launch flow uses existing translations and English fallback. New keys in setup, common and cron await maintainer translations. The existing roster format, including the game name marker, remains English. Separate matchmaking, satellite servers, local privileged commands, Fog of War and TIGL recruitment are outside this rollout.
+The legacy roster and game name marker remain English. Russian matchmaking, satellite servers, Fog of War and TIGL recruitment are outside this rollout.

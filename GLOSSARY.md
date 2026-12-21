@@ -442,7 +442,7 @@ _Avoid_: Rollback
 A Discord server where players form games in a designated forum. The [Russian hub](docs/i18n/RUSSIAN_HUB.md) also hosts its games locally.
 
 **Local support role**:
-A server role that players can ping for help with the bot or disputes. It can receive requests without privileged Bothelper command access.
+A trusted server role that players can ping for help with the bot or disputes. In the Russian hub it can launch games, repair channel access and replace players for local games.
 
 **Bothelper**:
 A trusted community role that can repair a Game's state with privileged commands.

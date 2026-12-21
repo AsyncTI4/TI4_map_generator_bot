@@ -7,7 +7,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.command.MessageContextInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageDeleteEvent;
-import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.game.Game;
 import ti4.game.persistence.GameManager;
 import ti4.logging.BotLogger;
@@ -49,13 +49,15 @@ public class MessageDeletionService {
         try {
             if (!GameManager.isValid(gameName) || eventChannel == null || messageText == null) return;
 
-            TextChannel deletionLogChannel =
-                    JdaService.guildPrimary.getTextChannelsByName("deletion-log", true).stream()
-                            .findFirst()
-                            .orElse(null);
+            var managed = GameManager.getManagedGame(gameName);
+            if (managed == null
+                    || RecruitmentHub.RUSSIAN.owns(managed.getGuild()) != RecruitmentHub.RUSSIAN.contains(eventChannel))
+                return;
+            TextChannel deletionLogChannel = RecruitmentHub.RUSSIAN.moderationLog(
+                    ((GuildMessageChannel) eventChannel).getGuild(), "deletion-log");
             if (deletionLogChannel == null) return;
 
-            Game game = GameManager.getManagedGame(gameName).getGame();
+            Game game = managed.getGame();
             sendDeletionLog((GuildMessageChannel) eventChannel, deletionLogChannel, game, deleter, messageText);
         } catch (Exception e) {
             BotLogger.error("Error in handleMessageDelete[generic]", e);

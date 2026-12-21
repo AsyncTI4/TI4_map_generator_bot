@@ -155,7 +155,7 @@ class MessageListener extends ListenerAdapter {
     private static boolean respondToLocalHelperPing(Message message, RecruitmentHub hub) {
         Role helper = hub.helper(message.getGuild());
         if (helper == null || !message.getMentions().getRoles().contains(helper)) return false;
-        TextChannel log = hub.logId().isEmpty() ? null : message.getGuild().getTextChannelById(hub.logId());
+        TextChannel log = hub.staffLog(message.getGuild());
         if (log != null && !message.getChannel().getId().equals(log.getId())) {
             String link = "<" + message.getJumpUrl() + ">";
             if (message.getChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD) {

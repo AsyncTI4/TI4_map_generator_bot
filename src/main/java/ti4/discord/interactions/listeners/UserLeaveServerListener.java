@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.events.guild.GenericGuildEvent;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.executors.ExecutorServiceManager;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -20,6 +21,7 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.async.BanCleanupService;
@@ -102,6 +104,10 @@ class UserLeaveServerListener extends ListenerAdapter {
             if (realGame != null) gamesQuit.add(realGame);
         }
 
+        if (!gamesQuit.isEmpty() && RecruitmentHub.RUSSIAN.owns(guild)) {
+            reportLocalDeparture(guild, user, player, gamesQuit, voluntary);
+            return;
+        }
         if (!gamesQuit.isEmpty()) {
             for (Game game : gamesQuit) {
                 String gameMessage = "Attention " + game.getPing() + ": " + player.getName();
@@ -130,6 +136,46 @@ class UserLeaveServerListener extends ListenerAdapter {
                 MessageHelper.sendMessageToUser(usermsg, user);
             }
         }
+    }
+
+    private static void reportLocalDeparture(
+            Guild guild, User user, ManagedPlayer player, List<Game> games, boolean voluntary) {
+        var hub = RecruitmentHub.RUSSIAN;
+        for (Game game : games) {
+            Msg notice = voluntary ? Msg.of("common.support.left") : Msg.of("common.support.removed");
+            MessageHelper.sendMessageToChannel(
+                    game.getTableTalkChannel(),
+                    notice.with("game", game.getPing())
+                            .with("player", player.getName())
+                            .with("role", hub.helperLabel(guild))
+                            .build(game));
+            hub.reportGame(
+                    guild,
+                    Msg.of("common.support.departure")
+                            .with("player", player.getName())
+                            .with("game", game.getName()));
+        }
+        if (games.stream().anyMatch(game -> countsAsDrop(player, game))) {
+            recordDrops(player, games);
+        }
+        if (voluntary) {
+            MessageHelper.sendMessageToUser(
+                    Msg.of("common.support.invite")
+                            .with("invite", Helper.getGuildInviteURL(guild, 1))
+                            .with("role", hub.helperLabel(guild))
+                            .build(hub.language()),
+                    user);
+        }
+    }
+
+    private static String recordDrops(ManagedPlayer player, List<Game> games) {
+        var userSettings = UserSettingsManager.get(player.getId());
+        String prevRecord = userSettings.getTrackRecord();
+        for (Game game : games) {
+            userSettings.setTrackRecord(userSettings.getTrackRecord() + "Dropped out of " + game.getName() + ". ");
+        }
+        UserSettingsManager.save(userSettings);
+        return prevRecord;
     }
 
     private static String generateSingleGameReport(ManagedPlayer user, Game game) {
@@ -164,6 +210,17 @@ class UserLeaveServerListener extends ListenerAdapter {
         return String.join("\n", header, lastTurnStart, valueString, vpsStr);
     }
 
+    private static boolean countsAsDrop(ManagedPlayer player, Game game) {
+        Player seat = game.getPlayer(player.getId());
+        if (seat == null || game.getLastActivePlayerChange() == null) return false;
+        return seat.getTotalResourceValueOfUnits("space") + seat.getTotalResourceValueOfUnits("ground") > 0
+                && Helper.getDateDifference(
+                                Helper.getDateRepresentation(
+                                        game.getLastActivePlayerChange().getTime()),
+                                Helper.getDateRepresentation(System.currentTimeMillis()))
+                        < 15;
+    }
+
     private static String generateBothelperReport(Guild guild, ManagedPlayer player, List<Game> games) {
         StringBuilder msg = new StringBuilder(
                 "### __" + player.getName() + "__ left " + guild.getName() + " with in-progress games:");
@@ -171,19 +228,7 @@ class UserLeaveServerListener extends ListenerAdapter {
         msg.append(separator);
         boolean foundOne = false;
         for (Game g : games) {
-            Player p = g.getPlayer(player.getId());
-            if (p != null && g.getLastActivePlayerChange().toString() != null) {
-                float value = p.getTotalResourceValueOfUnits("space") + p.getTotalResourceValueOfUnits("ground");
-                if (!foundOne
-                        && value > 0
-                        && Helper.getDateDifference(
-                                        Helper.getDateRepresentation(
-                                                g.getLastActivePlayerChange().getTime()),
-                                        Helper.getDateRepresentation(System.currentTimeMillis()))
-                                < 15) {
-                    foundOne = true;
-                }
-            }
+            foundOne |= countsAsDrop(player, g);
             msg.append('\n').append(generateSingleGameReport(player, g));
             msg.append(separator);
         }
@@ -208,13 +253,7 @@ class UserLeaveServerListener extends ListenerAdapter {
         try {
             String msg = generateBothelperReport(guild, player, games);
             if (!"dud".equalsIgnoreCase(msg)) {
-                var userSettings = UserSettingsManager.get(player.getId());
-                String prevRecord = userSettings.getTrackRecord();
-                for (Game game : games) {
-                    userSettings.setTrackRecord(
-                            userSettings.getTrackRecord() + "Dropped out of " + game.getName() + ". ");
-                }
-                UserSettingsManager.save(userSettings);
+                String prevRecord = recordDrops(player, games);
                 if (!prevRecord.isEmpty()) {
                     msg += "\nUser had a previous track record of the following: " + prevRecord;
                 }

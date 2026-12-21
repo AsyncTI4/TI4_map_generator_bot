@@ -300,8 +300,12 @@ public class JdaService {
 
         RecruitmentHub hub = RecruitmentHub.RUSSIAN;
         if (!hub.guildId().isEmpty() && !isValidGuild(hub.guildId())) {
-            Guild local = tryToInitGuild(hub.guildId(), false);
-            if (local != null) hub.validate(local);
+            if (hub.ready(jda.getGuildById(hub.guildId()))) {
+                tryToInitGuild(hub.guildId(), false);
+            } else {
+                BotLogger.warning(
+                        "Russian hub disabled. Check TI4_RU guild, forum, helper role, log, archive and chronicles IDs.");
+            }
         }
         if (isProduction()) leaveNonWhitelistedGuilds();
 

@@ -69,7 +69,9 @@ public class CreateGameButtonHandler {
 
         int completedAndOngoingAmount =
                 SearchGameHelper.searchGames(member.getUser(), null, false, true, false, true, false, true, true, true);
-        if (completedAndOngoingAmount < 1 && !owner) {
+        if (completedAndOngoingAmount < 1
+                && !owner
+                && !RecruitmentHub.RUSSIAN.canRepair(event.getMember(), event.getGuild())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), member.getUser().getAsMention() + """
                      You need to have completed at least one game (or be currently in a game) to create new games via this button. \
@@ -471,15 +473,17 @@ public class CreateGameButtonHandler {
 
         if (!isStaff && isLikelyDoublePressedButton(members, event)) return;
 
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild()) && !RecruitmentHub.RUSSIAN.ready(event.getGuild())) {
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("setup.launch.unavailable").build(RecruitmentHub.RUSSIAN.language()));
+            return;
+        }
         String gameName = CreateGameService.getNextPbdGameName();
         Category categoryChannel = resolveOrCreateCategory(gameName, event);
         if (categoryChannel == null) {
             resetPbdNumber(gameName);
             return;
         }
-
-        event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        MatchmakingQueueSearchService.get().remove(event.getChannelId());
 
         String gameSillyName = parseOrGenerateSillyName(buttonMessage);
 
@@ -500,6 +504,9 @@ public class CreateGameButtonHandler {
                     event, Msg.of("common.game.error").build(Lang.of(event, game)));
             return;
         }
+
+        event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
+        MatchmakingQueueSearchService.get().remove(event.getChannelId());
 
         CreateGameService.lockFromCreatingGames(event);
         if (!RecruitmentHub.RUSSIAN.owns(event.getGuild()))
@@ -550,8 +557,10 @@ public class CreateGameButtonHandler {
             Guild guild = event.getGuild();
             if (CreateGameService.serverCanHostNewGame(guild)) {
                 var categories = guild.getCategoriesByName(categoryChannelName, true);
-                if (categories.isEmpty()) return CreateGameService.createGameCategory(guild, categoryChannelName);
-                if (categories.getFirst().getChannels().size() <= 48) return categories.getFirst();
+                if (categories.isEmpty()) {
+                    if (CreateGameService.hasRoomForGameAndCategory(guild))
+                        return CreateGameService.createGameCategory(guild, categoryChannelName);
+                } else if (categories.getFirst().getChannels().size() <= 48) return categories.getFirst();
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(), Msg.of("setup.launch.capacity").build(RecruitmentHub.RUSSIAN.language()));
@@ -576,7 +585,8 @@ public class CreateGameButtonHandler {
     }
 
     private static boolean isStaff(ButtonInteractionEvent event) {
-        return CommandHelper.hasRole(event, JdaService.bothelperRoles)
+        return RecruitmentHub.RUSSIAN.canRepair(event.getMember(), event.getGuild())
+                || CommandHelper.hasRole(event, JdaService.bothelperRoles)
                 || CommandHelper.hasRole(event, JdaService.developerRoles);
     }
 

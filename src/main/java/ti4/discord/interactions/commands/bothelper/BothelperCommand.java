@@ -5,10 +5,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.Subcommand;
+import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
+import ti4.service.game.GameNameService;
 
 public class BothelperCommand implements ParentCommand {
 
@@ -42,7 +45,12 @@ public class BothelperCommand implements ParentCommand {
 
     @Override
     public boolean accept(SlashCommandInteractionEvent event) {
-        return ParentCommand.super.accept(event) && CommandHelper.acceptIfHasRoles(event, JdaService.bothelperRoles);
+        if (!ParentCommand.super.accept(event)) return false;
+        if (Constants.FIX_CHANNEL_PERMISSIONS.equals(event.getSubcommandName())) {
+            var game = GameManager.getManagedGame(GameNameService.getGameName(event));
+            if (game != null && RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild())) return true;
+        }
+        return CommandHelper.acceptIfHasRoles(event, JdaService.bothelperRoles);
     }
 
     @Override

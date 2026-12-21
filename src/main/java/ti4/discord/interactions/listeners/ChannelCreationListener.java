@@ -38,7 +38,9 @@ class ChannelCreationListener extends ListenerAdapter {
         }
 
         String parentName = channel.getParentChannel().getName();
-        if (RecruitmentHub.RUSSIAN.owns(event.getGuild()) && !RecruitmentHub.RUSSIAN.isForum(channel)) return;
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                && (!RecruitmentHub.RUSSIAN.isForum(channel) || !RecruitmentHub.RUSSIAN.ready(event.getGuild())))
+            return;
         if (RecruitmentHub.RUSSIAN.isForum(channel)
                 || CreateGameLaunchPostService.isCreateGameLaunchParentName(parentName)) {
             Member owner = channel.getOwner();

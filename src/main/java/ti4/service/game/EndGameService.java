@@ -16,11 +16,13 @@ import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
 import ti4.discord.RecruitmentHub;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.persistence.GameManager;
 import ti4.helpers.DisplayType;
 import ti4.helpers.Helper;
 import ti4.helpers.PlayerTitleHelper;
@@ -54,6 +56,16 @@ public class EndGameService {
 
     public static void secondHalfOfGameEnd(
             GenericInteractionCreateEvent event, Game game, boolean publish, boolean archiveChannels, boolean rematch) {
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild()) != RecruitmentHub.RUSSIAN.owns(game.getGuild())
+                || (RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                        && archiveChannels
+                        && !rematch
+                        && RecruitmentHub.RUSSIAN.archive(event.getGuild()) == null)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.support.archiveUnavailable").build(game));
+            return;
+        }
         String gameName = game.getName();
         List<Player> fogGameMasters = fogGameMasters(game);
         List<Role> gameRoles = event.getGuild().getRolesByName(gameName, true);
@@ -120,14 +132,13 @@ public class EndGameService {
         }
 
         // MOVE CHANNELS TO IN-LIMBO
-        List<Category> limbos = event.getGuild().getCategoriesByName("The in-limbo PBD Archive", true);
-        Category inLimboCategory = limbos.isEmpty() ? null : limbos.getFirst();
+        Category inLimboCategory = RecruitmentHub.RUSSIAN.archive(event.getGuild());
         TextChannel tableTalkChannel = game.getTableTalkChannel();
         TextChannel actionsChannel = game.getMainGameChannel();
         Category og = actionsChannel.getParentCategory();
         if (!game.isFowMode() && inLimboCategory != null && archiveChannels && !rematch) {
             if (inLimboCategory.getChannels().size() >= 45) { // HANDLE FULL IN-LIMBO
-                cleanUpInLimboCategory(event.getGuild(), 3);
+                cleanUpInLimboCategory(inLimboCategory, 3);
             }
 
             String moveMessage = Msg.of("common.conclusion.move")
@@ -188,19 +199,25 @@ public class EndGameService {
         gameEndStuff(game, event, publish, fogGameMasters);
 
         // GET BOTHELPER LOUNGE
-        List<TextChannel> bothelperLoungeChannels = JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true);
-        TextChannel bothelperLoungeChannel =
-                !bothelperLoungeChannels.isEmpty() ? bothelperLoungeChannels.getFirst() : null;
-        if (bothelperLoungeChannel != null) {
-            // POST GAME END TO BOTHELPER LOUNGE GAME STARTS & ENDS THREAD
-            String threadName = "game-starts-and-ends";
-            ThreadGetter.getThreadInChannel(
-                    bothelperLoungeChannel,
-                    threadName,
-                    threadChannel -> MessageHelper.sendMessageToChannel(
-                            threadChannel,
-                            "Game: **" + gameName + "** on server **"
-                                    + game.getGuild().getName() + "** has concluded."));
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild()) || RecruitmentHub.RUSSIAN.owns(game.getGuild())) {
+            RecruitmentHub.RUSSIAN.reportGame(
+                    game.getGuild(), Msg.of("common.support.ended").with("game", gameName));
+        } else {
+            List<TextChannel> bothelperLoungeChannels =
+                    JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true);
+            TextChannel bothelperLoungeChannel =
+                    !bothelperLoungeChannels.isEmpty() ? bothelperLoungeChannels.getFirst() : null;
+            if (bothelperLoungeChannel != null) {
+                // POST GAME END TO BOTHELPER LOUNGE GAME STARTS & ENDS THREAD
+                String threadName = "game-starts-and-ends";
+                ThreadGetter.getThreadInChannel(
+                        bothelperLoungeChannel,
+                        threadName,
+                        threadChannel -> MessageHelper.sendMessageToChannel(
+                                threadChannel,
+                                "Game: **" + gameName + "** on server **"
+                                        + game.getGuild().getName() + "** has concluded."));
+            }
         }
 
         // Archive Game Channels
@@ -306,7 +323,7 @@ public class EndGameService {
         // TODO: fog + archiveChannels deletes the fog category (incl. this channel) from 2s on, so split chunks
         // here fail with 10003 Unknown Channel. Skip this echo when fog channels are being deleted.
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), gameEndText);
-        TextChannel summaryChannel = getGameSummaryChannel(game);
+        TextChannel summaryChannel = getGameSummaryChannel(game, event.getGuild());
         if (!game.isFowMode()) {
             MapRenderPipeline.queue(game, event, DisplayType.all, fileUpload -> {
                 MessageHelper.replyToMessage(event, fileUpload);
@@ -407,7 +424,10 @@ public class EndGameService {
         MessageHelper.sendMessageToChannel(t, message.toString());
     }
 
-    private static TextChannel getGameSummaryChannel(Game game) {
+    private static TextChannel getGameSummaryChannel(Game game, Guild source) {
+        if (RecruitmentHub.RUSSIAN.owns(game.getGuild()) || RecruitmentHub.RUSSIAN.owns(source)) {
+            return isAnyFog(game) ? null : RecruitmentHub.RUSSIAN.chronicles(game.getGuild());
+        }
         List<TextChannel> textChannels;
         if (game.isFowMode() && JdaService.guildFogOfWar != null) {
             textChannels = JdaService.guildFogOfWar.getTextChannelsByName("fow-war-stories", true);
@@ -499,16 +519,17 @@ public class EndGameService {
         return sb.toString();
     }
 
-    private static void cleanUpInLimboCategory(Guild guild, int channelCountToDelete) {
-        Category inLimboCategory =
-                guild.getCategoriesByName("The in-limbo PBD Archive", true).getFirst();
-        if (inLimboCategory == null) {
-            BotLogger.warning(
-                    "`GameEnd.cleanUpInLimboCategory`\nA clean up of in-limbo was attempted but could not find the **The in-limbo PBD Archive** category on server: "
-                            + guild.getName());
-            return;
-        }
+    private static boolean isEndedGameChannel(TextChannel channel) {
+        var managed = GameManager.getManagedGame(StringUtils.substringBefore(channel.getName(), "-"));
+        return managed != null
+                && managed.isHasEnded()
+                && (channel.equals(managed.getMainGameChannel()) || channel.equals(managed.getTableTalkChannel()));
+    }
+
+    private static void cleanUpInLimboCategory(Category inLimboCategory, int channelCountToDelete) {
         inLimboCategory.getTextChannels().stream()
+                .filter(channel ->
+                        !RecruitmentHub.RUSSIAN.owns(inLimboCategory.getGuild()) || isEndedGameChannel(channel))
                 .sorted(Comparator.comparing(MessageChannel::getLatestMessageId))
                 .limit(channelCountToDelete)
                 .forEach(channel -> channel.delete().queue(Consumers.nop(), BotLogger::catchRestError));

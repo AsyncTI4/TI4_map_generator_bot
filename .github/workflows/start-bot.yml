@@ -44,6 +44,8 @@ jobs:
           export TI4_RU_FORUM_ID="${{ vars.TI4_RU_FORUM_ID }}"
           export TI4_RU_BOTHELPER_ROLE_ID="${{ vars.TI4_RU_BOTHELPER_ROLE_ID }}"
           export TI4_RU_BOTHELPER_LOG_ID="${{ vars.TI4_RU_BOTHELPER_LOG_ID }}"
+          export TI4_RU_ARCHIVE_CATEGORY_ID="${{ vars.TI4_RU_ARCHIVE_CATEGORY_ID }}"
+          export TI4_RU_CHRONICLES_ID="${{ vars.TI4_RU_CHRONICLES_ID }}"
           export COMPOSE_PROJECT_NAME="ti4-bot"
           export IMAGE_REPOSITORY="${{ env.IMAGE_REPOSITORY }}"
           export IMAGE_TAG="deployed"

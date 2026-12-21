@@ -11,16 +11,22 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.channel.concrete.Category;
+import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.unions.IThreadContainerUnion;
 import org.junit.jupiter.api.Test;
 import ti4.i18n.SupportedLanguage;
 
 class RecruitmentHubTest {
-    private final RecruitmentHub hub = RecruitmentHub.fromEnvironment(Map.of(
+    private final Map<String, String> config = Map.of(
             "TI4_RU_GUILD_ID",
             "101",
             "TI4_RU_FORUM_ID",
@@ -28,7 +34,12 @@ class RecruitmentHubTest {
             "TI4_RU_BOTHELPER_ROLE_ID",
             "103",
             "TI4_RU_BOTHELPER_LOG_ID",
-            "104"));
+            "104",
+            "TI4_RU_ARCHIVE_CATEGORY_ID",
+            "105",
+            "TI4_RU_CHRONICLES_ID",
+            "106");
+    private final RecruitmentHub hub = RecruitmentHub.fromEnvironment(config);
 
     @Test
     void requiresBothGuildAndForumAndIgnoresNames() {
@@ -74,5 +85,66 @@ class RecruitmentHubTest {
             assertNull(local.helper(guild));
         }
         verify(guild, never()).getRoleById(anyString());
+    }
+
+    @Test
+    void everySettingIsRequiredAndDestinationsMustDiffer() {
+        assertTrue(hub.complete());
+        for (String key : config.keySet()) {
+            var partial = new HashMap<>(config);
+            partial.remove(key);
+            assertFalse(RecruitmentHub.fromEnvironment(partial).complete(), key);
+            partial.put(key, "101".equals(config.get(key)) ? "102" : "101");
+            assertFalse(RecruitmentHub.fromEnvironment(partial).complete(), key);
+        }
+    }
+
+    @Test
+    void missingDiscordResourcesBlockRecruitmentWithoutUsingEnglishChannels() {
+        Guild guild = mock(Guild.class);
+        when(guild.getId()).thenReturn("101");
+        ForumChannel forum = mock(ForumChannel.class);
+        Category archive = mock(Category.class);
+        Role helper = mock(Role.class);
+        TextChannel staff = mock(TextChannel.class);
+        TextChannel chronicles = mock(TextChannel.class);
+        when(guild.getForumChannelById("102")).thenReturn(forum);
+        when(guild.getRoleById("103")).thenReturn(helper);
+        when(guild.getTextChannelById("104")).thenReturn(staff);
+        when(guild.getCategoryById("105")).thenReturn(archive);
+        assertFalse(hub.ready(guild));
+        when(guild.getTextChannelById("106")).thenReturn(chronicles);
+        assertTrue(hub.ready(guild));
+        assertSame(staff, hub.staffLog(guild));
+        assertSame(staff, hub.moderationLog(guild, "moderation-log"));
+        assertSame(staff, hub.moderationLog(guild, "deletion-log"));
+        assertSame(chronicles, hub.chronicles(guild));
+        assertSame(archive, hub.archive(guild));
+        when(guild.getCategoryById("105")).thenReturn(null);
+        assertFalse(hub.ready(guild));
+        assertNull(hub.archive(guild));
+        verify(guild, never()).getCategoriesByName("The in-limbo PBD Archive", true);
+        Guild foreign = mock(Guild.class);
+        assertNull(hub.staffLog(foreign));
+        assertNull(hub.chronicles(foreign));
+    }
+
+    @Test
+    void helperPrivilegeRequiresBothLocalMembershipAndALocalGame() {
+        Guild guild = mock(Guild.class);
+        Guild foreign = mock(Guild.class);
+        Member member = mock(Member.class);
+        Role helper = mock(Role.class);
+        when(guild.getId()).thenReturn("101");
+        when(guild.getRoleById("103")).thenReturn(helper);
+        when(member.getGuild()).thenReturn(guild);
+        assertFalse(hub.canRepair(member, guild));
+        when(member.getRoles()).thenReturn(List.of(helper));
+        assertTrue(hub.canRepair(member, guild));
+        assertFalse(hub.canRepair(member, foreign));
+        assertFalse(hub.canRepair(member, null));
+        when(member.getGuild()).thenReturn(foreign);
+        assertFalse(hub.canRepair(member, guild));
+        assertFalse(hub.canRepair(null, guild));
     }
 }

@@ -59,8 +59,9 @@ class Replace extends GameStateSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        boolean isBotHelper = CommandHelper.hasRole(event, JdaService.bothelperRoles);
         Game game = getGame();
+        boolean isBotHelper = CommandHelper.hasRole(event, JdaService.bothelperRoles)
+                || RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild());
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
@@ -88,14 +89,15 @@ class Replace extends GameStateSubcommand {
 
         OptionMapping replacementPlayerOption = event.getOption(Constants.PLAYER);
         if (replacementPlayerOption == null) {
-            MessageHelper.replyToMessage(event, "Specify player to be replaced.");
+            MessageHelper.replyToMessage(event, Msg.of("common.support.specify").build(game));
             return;
         }
 
         User replacementUser = replacementPlayerOption.getAsUser();
         Player alreadyInGame = game.getPlayer(replacementUser.getId());
         if (alreadyInGame != null && !isSpectator(alreadyInGame)) {
-            MessageHelper.replyToMessage(event, "Specify player that is **__not__** in the game to be the replacement");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.support.alreadyPlaying").build(game));
             return;
         }
 
@@ -105,7 +107,8 @@ class Replace extends GameStateSubcommand {
         }
         Member newMember = guild.getMemberById(replacementUser.getId());
         if (newMember == null) {
-            MessageHelper.replyToMessage(event, "Added player must be on the game's server.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.support.joinServer").build(game));
             return;
         }
 

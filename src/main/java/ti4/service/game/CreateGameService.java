@@ -86,7 +86,12 @@ public class CreateGameService {
     }
 
     private static void reportNewGameCreated(Game game) {
-        if (game == null || RecruitmentHub.RUSSIAN.owns(game.getGuild())) return;
+        if (game == null) return;
+        if (RecruitmentHub.RUSSIAN.owns(game.getGuild())) {
+            RecruitmentHub.RUSSIAN.reportGame(
+                    game.getGuild(), Msg.of("common.support.started").with("game", game.getName()));
+            return;
+        }
 
         TextChannel bothelperLoungeChannel =
                 JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true).stream()
@@ -292,6 +297,7 @@ public class CreateGameService {
                 .addRolePermissionOverride(gameRoleID, permission, 0)
                 .complete());
         newGame.setMainChannelID(actionsChannel.getId());
+        newGame.setGuildID(guild.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
         Role bothelperRole = RecruitmentHub.RUSSIAN.helper(guild);
         if (bothelperRole != null) {
@@ -499,7 +505,7 @@ public class CreateGameService {
         MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, game, buttons);
     }
 
-    private static void introductionToBotMapUpdatesThread(Game game) {
+    static void introductionToBotMapUpdatesThread(Game game) {
         ThreadChannel botThread = game.getBotMapUpdatesThread();
         if (botThread == null) {
             return;
@@ -774,6 +780,10 @@ public class CreateGameService {
 
     public static float getChannelCountRequiredForEachGame() {
         return (1.0f * getChannelCountForNewCategory()) / (1.0f * getMaxGamesPerCategory());
+    }
+
+    public static boolean hasRoomForGameAndCategory(Guild guild) {
+        return guild.getChannels().size() <= MAX_CHANNEL_COUNT - 3;
     }
 
     private static boolean serverHasRoomForNewChannels(Guild guild) {
