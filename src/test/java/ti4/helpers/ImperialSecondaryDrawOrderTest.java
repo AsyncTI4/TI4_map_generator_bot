@@ -100,6 +100,9 @@ class ImperialSecondaryDrawOrderTest extends BaseTi4Test {
         buttonHelper
                 .when(() -> ButtonHelper.getStratThreadForSc(any(), anyInt()))
                 .thenReturn(null);
+        buttonHelper
+                .when(() -> ButtonHelper.getRightStratThread(any(), anyString()))
+                .thenReturn(null);
         // Queued draws are saved before they are announced; the save itself is out of scope here.
         gameManager = mockStatic(GameManager.class);
 

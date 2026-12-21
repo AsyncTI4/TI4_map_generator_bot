@@ -69,7 +69,7 @@ public final class QueuedSecretDraws {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         if (!game.isFowMode()) {
-            ButtonHelper.sendMessageToRightStratThread(player, game, message, "imperial");
+            repeatInImperialThread(player, message);
         }
     }
 
@@ -80,6 +80,13 @@ public final class QueuedSecretDraws {
         String message = player.getRepresentationUnfogged()
                 + " is the one the game is currently waiting on before advancing to the next player, with regards to queued **Imperial** follows.";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
-        ButtonHelper.sendMessageToRightStratThread(player, game, message, "imperial");
+        repeatInImperialThread(player, message);
+    }
+
+    private void repeatInImperialThread(Player player, String message) {
+        String imperialThreadName = ButtonHelper.getStratName("imperial", game);
+        if (ButtonHelper.getRightStratThread(player, game, imperialThreadName) != null) {
+            ButtonHelper.sendMessageToRightStratThread(player, game, message, "imperial");
+        }
     }
 }

@@ -10521,6 +10521,12 @@ public class ButtonHelper {
         return null;
     }
 
+    public static ThreadChannel getRightStratThread(@Nullable Player player, Game game, String stratName) {
+        return MegagameGroupService.isActive(game) && player != null
+                ? MegagameScThreads.forPlayer(game, player, stratName)
+                : getRightStratThread(game, stratName);
+    }
+
     public static void sendMessageToRightStratThread(
             Player player, Game game, String message, String stratName, @Nullable List<Button> buttons) {
         sendMessageToRightStratThread(player, game, message, stratName, buttons, null);
@@ -10533,9 +10539,7 @@ public class ButtonHelper {
             String stratName,
             @Nullable List<Button> buttons,
             @Nullable Consumer<Message> sentMessageConsumer) {
-        ThreadChannel threadChannel_ = MegagameGroupService.isActive(game) && player != null
-                ? MegagameScThreads.forPlayer(game, player, stratName)
-                : getRightStratThread(game, stratName);
+        ThreadChannel threadChannel_ = getRightStratThread(player, game, stratName);
         if (threadChannel_ != null) {
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                     threadChannel_, message, null, buttons, sentMessageConsumer);
