@@ -95,6 +95,38 @@ class ImperialDrawQueueTest extends BaseTi4Test {
         assertEquals(Optional.of(xxcha), ImperialDrawQueue.playerHoldingUp(game, followOrder, ghost));
     }
 
+    // Ghost is held up by Xxcha, but Xxcha has already pressed and is queued behind Keleres. Keleres is
+    // the only seat whose answer moves the queue, so Keleres is the one to name.
+    @Test
+    void waitingPlayerIsPointedAtTheSeatHoldingUpTheQueuedPlayerAheadOfThem() {
+        ImperialDrawQueue.recordResponse(game, sardakk);
+        game.setStoredValue("queueToDrawSOs", "xxcha*");
+
+        assertEquals(Optional.of(xxcha), ImperialDrawQueue.playerHoldingUp(game, followOrder, ghost));
+        assertEquals(Optional.of(keleres), ImperialDrawQueue.playerToWaitOn(game, followOrder, ghost));
+    }
+
+    @Test
+    void waitingPlayerIsPointedAtAFullHandPlayerWhoHasNotPressedYet() {
+        assertEquals(Optional.of(xxcha), ImperialDrawQueue.playerToWaitOn(game, followOrder, ghost));
+    }
+
+    // Xxcha has drawn and still owes a discard, so Xxcha is the seat to act.
+    @Test
+    void waitingPlayerIsPointedAtAFullHandPlayerWhoHasDrawnAndNotDiscarded() {
+        ImperialDrawQueue.recordResponse(game, sardakk);
+        ImperialDrawQueue.recordResponse(game, keleres);
+        ImperialDrawQueue.recordResponse(game, nekro);
+        ImperialDrawQueue.recordResponse(game, xxcha);
+
+        assertEquals(Optional.of(xxcha), ImperialDrawQueue.playerToWaitOn(game, followOrder, ghost));
+    }
+
+    @Test
+    void nobodyIsNamedWhenTheDrawIsNotHeldUp() {
+        assertEquals(Optional.empty(), ImperialDrawQueue.playerToWaitOn(game, followOrder, nekro));
+    }
+
     // LRR Imperial note VIII: a player with three scored secrets shuffles a drawn fourth straight back,
     // so nobody needs to wait for them.
     @Test

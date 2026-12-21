@@ -522,11 +522,13 @@ public final class ButtonHelperSCs {
             }
             if (player2 == playerHoldingUpDraw) {
                 message = StrategyCardFollowMessages.build(StrategyCardFollowMessages.secretQueued(), lang);
+                Player playerToWaitOn =
+                        ImperialDrawQueue.playerToWaitOn(game, players, player).orElse(player2);
                 if (!game.isFowMode()) {
                     message += "\n"
                             + StrategyCardFollowMessages.build(
-                                    StrategyCardFollowMessages.secretQueueWaitingOn(player2), lang);
-                    if (player2.getSecretsCountedTowardLimit() >= player2.getMaxSOCount()) {
+                                    StrategyCardFollowMessages.secretQueueWaitingOn(playerToWaitOn), lang);
+                    if (playerToWaitOn.getSecretsCountedTowardLimit() >= playerToWaitOn.getMaxSOCount()) {
                         message += " "
                                 + StrategyCardFollowMessages.build(
                                         StrategyCardFollowMessages.secretQueueMustDiscard(), lang);
@@ -535,9 +537,9 @@ public final class ButtonHelperSCs {
                 if (FoWHelper.isFogQol01(game)) {
                     GMService.logPlayerActivity(
                             game,
-                            player2,
+                            playerToWaitOn,
                             StrategyCardFollowMessages.build(
-                                    StrategyCardFollowMessages.blockingSecretQueue(player2), Lang.of(game)));
+                                    StrategyCardFollowMessages.blockingSecretQueue(playerToWaitOn), Lang.of(game)));
                 }
                 game.setStoredValue(key2, game.getStoredValue(key2) + player.getFaction() + "*");
                 break;
