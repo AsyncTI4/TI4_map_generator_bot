@@ -2,12 +2,9 @@ package ti4.ai.tactical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.EnumSet;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ti4.ai.AiExperiments;
-import ti4.ai.AiExperiments.Experiment;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
@@ -55,8 +52,6 @@ class GravleashStyxTest extends BaseTi4Test {
 
     @Test
     void gravityDriveOnTheDestroyerTakesTheWholeFleetToStyx() {
-        // These odds are good enough to attack only without FAILED_STRIKE_COSTS; this test checks something else.
-        AiExperiments.disable(fracture.nekro(), EnumSet.of(Experiment.FAILED_STRIKE_COSTS));
         fracture.nekro().addTech("gd");
 
         TacticalPlan strike =

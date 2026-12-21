@@ -47,7 +47,6 @@ final class OffenseOutlook {
     private static final double PROGRESS_DENIAL_SHARE = 0.5;
     private static final double KILL_SHARE = 0.25;
     private static final double BLOCKADE_VALUE = 1.0;
-    private static final double REBUILD_TEMPO_SHARE = 1.0;
     private static final double HARM_CAP_BASE = 0.9;
     private static final double HARM_CAP_PER_THREAT = 2.0;
     private static final double ANGER_SHARE = 0.15;
@@ -562,8 +561,7 @@ final class OffenseOutlook {
 
     private double failedStrikeCost(StrikeEstimate estimate) {
         if (!AiExperiments.enabled(seat, Experiment.FAILED_STRIKE_COSTS)) return 0;
-        double wastedToken = (1 - estimate.spaceWin()) * CardValueScale.HELD_TOKEN;
-        return REBUILD_TEMPO_SHARE * estimate.failedLoss() + wastedToken;
+        return (1 - estimate.spaceWin()) * CardValueScale.HELD_TOKEN;
     }
 
     private double existing(StrikeEstimate estimate, ContextTerms terms, List<Planet> landed) {

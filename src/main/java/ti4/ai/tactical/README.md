@@ -861,8 +861,7 @@ clamp(1 + 0.25 × (points − mean of others) + 0.25 if sole leader + 0.25 × gr
 
 **Algorithm:** see section 6 "Strike physics". Output `StrikeEstimate`: spaceWin, escaped (Naalu Foresight),
 spaceCombat, groundCombat, landings (planet → total after), groundWins, groundSent, our and their expected losses (in
-resource cost), loss if win, kill chances, survivors, and the failed loss (the expected cost of the ships and cargo
-lost when the space combat is lost: `ourLoss − w × lossIfWin + (1 − w) × cargo`).
+resource cost), loss if win, kill chances, survivors.
 
 Indoctrination (YIN_STYX, the invader's flag) is decided once per planet: `ti4.ai.yin.IndoctrinationOdds.offer` holds
 an offer when the invader has Indoctrination and can pay `IndoctrinationBudget.cost` (same payment check as
@@ -2540,8 +2539,7 @@ assimilation= Σ_L w g_p (4 per foreign space dock + 3 per foreign PDS), Assimil
               only when the AI would press Assimilate there: reinforcements hold every swapped dock and PDS, since
               the engine swaps them all at once and has no Assimilate III move (AssimilateRules.gainedStructures)
 losses      = our expected loss (resource cost)
-              + with FAILED_STRIKE_COSTS: 1.0 × failed loss (rebuilding it and bringing it back)
-              + (1 − w) × held token (2.4, the activation wasted when the strike fails)
+              + with FAILED_STRIKE_COSTS: (1 − w) × held token (2.4, the activation wasted when the strike fails)
 extra       = 0.5 × (origins − 1)
 if full and value − losses − extra ≥ floor:
     anger, counter (= w × counterstrike), nekroFeed (2.0·P(we lose a unit)·hurt), capture (Vuil'raith 1.0·P·hurt),

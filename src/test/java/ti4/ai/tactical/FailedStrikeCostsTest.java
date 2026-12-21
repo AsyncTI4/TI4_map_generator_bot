@@ -15,8 +15,8 @@ import ti4.helpers.Units.UnitType;
 import ti4.model.MapPositionMapper;
 import ti4.testUtils.BaseTi4Test;
 
-// FAILED_STRIKE_COSTS: a strike that can lose its space combat also pays for rebuilding and bringing back what it
-// loses, wastes the activation's command token, and values a combat secret only for what scoring it now gains over
+// FAILED_STRIKE_COSTS: a strike that can lose its space combat wastes the activation's command token on the
+// losing share, and values a combat secret only for what scoring it now gains over
 // trying again later. Modelled on Sardakk in seed 20261127: one loaded carrier against one defending carrier in a
 // rival's home system, for Darken the Skies.
 class FailedStrikeCostsTest extends BaseTi4Test {
@@ -65,13 +65,12 @@ class FailedStrikeCostsTest extends BaseTi4Test {
     }
 
     @Test
-    void aCoinFlipStrikePaysForTheTokenAndTheRebuild() {
+    void aCoinFlipStrikePaysForTheWastedToken() {
         loneLoadedCarrier();
 
         StrikeValue priced = breakdown();
         StrikeValue plain = breakdownWithoutTheExperiment();
 
-        // At least the wasted token on the losing share, plus the rebuild of the carrier and its cargo.
         assertThat(priced.losses()).isGreaterThan(plain.losses() + 0.2 * CardValueScale.HELD_TOKEN);
         assertThat(priced.score()).isLessThan(plain.score());
     }

@@ -334,8 +334,6 @@ class OffenseTest extends BaseTi4Test {
     // The same weak fleet attacks the planet when nothing covers it, and stays home when four PDS II would destroy it.
     @Test
     void theSameWeakFleetIsKeptAwayByTheSpaceCannonAlone() {
-        // These odds are good enough to attack only without FAILED_STRIKE_COSTS; this test checks something else.
-        AiExperiments.disable(nekro(), EnumSet.of(Experiment.FAILED_STRIKE_COSTS));
         String target = lodorTargetHeldByTheOpponent();
         board.test.units(board.home, "space", nekro(), UnitType.Carrier, 1);
         board.test.units(board.home, "space", nekro(), UnitType.Cruiser, 1);

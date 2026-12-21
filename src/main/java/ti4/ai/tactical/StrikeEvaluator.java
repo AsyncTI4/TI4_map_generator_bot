@@ -175,10 +175,7 @@ class StrikeEvaluator {
                 fight.killChance(),
                 1 - ground.noKill(),
                 fight.ourLossChance(),
-                without(survivors, ground.dropped()),
-                fight.ourLoss()
-                        - fight.win() * fight.ourLossIfWin()
-                        + (1 - fight.win()) * shipCost(seat, strike.cargo()));
+                without(survivors, ground.dropped()));
     }
 
     private static Space cannonOnly(List<Combatant> arriving, double[] cannon) {
@@ -220,8 +217,7 @@ class StrikeEvaluator {
                 fight.killChance(),
                 0,
                 fight.ourLossChance(),
-                Map.of(),
-                ourLoss);
+                Map.of());
     }
 
     private static boolean escapes(Game game, Strike strike, Space fight) {

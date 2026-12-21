@@ -920,8 +920,6 @@ class FractureTargetsTest extends BaseTi4Test {
 
     @Test
     void aFleetOnTheEgressThatBeatsTheGuardTakesCocytusBelowThePlayerBar() {
-        // These odds are good enough to attack only without FAILED_STRIKE_COSTS; this test checks something else.
-        AiExperiments.disable(fracture.nekro(), EnumSet.of(Experiment.FAILED_STRIKE_COSTS));
         cocytusFleetOnTheEgress();
 
         Optional<TacticalPlan> plan = attackOn(FractureScenario.COCYTUS);

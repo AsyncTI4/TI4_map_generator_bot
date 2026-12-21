@@ -664,8 +664,6 @@ class TacticalPlannerTest extends BaseTi4Test {
     // fighters.
     @Test
     void countsItsOwnSpaceCannonWhenAttacking() {
-        // These odds are good enough to attack only without FAILED_STRIKE_COSTS; this test checks something else.
-        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.FAILED_STRIKE_COSTS));
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);
         test.units(home, "mordaiii", test.nekro, UnitType.Infantry, 4);
         Tile lodor = test.place("26", neighbour);
