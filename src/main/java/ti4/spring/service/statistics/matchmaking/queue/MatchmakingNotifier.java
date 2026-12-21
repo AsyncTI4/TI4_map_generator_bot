@@ -16,9 +16,12 @@ import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
+import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingSelectValues;
 import ti4.discord.utility.DiscordRoleUtility;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameLaunchPostService;
@@ -37,7 +40,11 @@ class MatchmakingNotifier {
             if (party.members().size() != 1) continue;
             User user = JdaService.jda.getUserById(party.members().getFirst().getUserId());
             if (user == null) continue;
-            MessageHelper.sendMessageToUser(expiryMessage, user);
+            MessageHelper.sendMessageToUser(
+                    party.party().getPool() == MatchmakingPool.RU
+                            ? Msg.of("setup.queue.expired").build(MatchmakingPool.RU.language())
+                            : expiryMessage,
+                    user);
         }
     }
 
@@ -80,15 +87,17 @@ class MatchmakingNotifier {
 
     static void postMatchedGames(List<MatchedGame> gamesToCreate, MatchPostOutcome outcome) {
         if (gamesToCreate.isEmpty()) return;
-        Guild guild = JdaService.guildPrimary;
-        if (guild == null) {
-            gamesToCreate.forEach(game -> report(game, outcome::notPosted));
-            return;
-        }
-
         Map<String, ForumChannel> forumByNameCache = new HashMap<>();
         for (MatchedGame game : gamesToCreate) {
             try {
+                MatchmakingPool pool = game.parties().getFirst().getPool();
+                Guild guild = pool.guild();
+                if (guild == null
+                        || game.parties().stream().anyMatch(party -> party.getPool() != pool)
+                        || (pool == MatchmakingPool.RU && !game.tiglRanks().isEmpty())) {
+                    report(game, outcome::notPosted);
+                    continue;
+                }
                 postMatchedGame(guild, forumByNameCache, game, outcome);
             } catch (Exception e) {
                 BotLogger.error("Matchmaking queue: failed to post a matched game; its parties stay queued.", e);
@@ -102,7 +111,9 @@ class MatchmakingNotifier {
         String forumName = !game.tiglRanks().isEmpty()
                 ? CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL
                 : CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL;
-        ForumChannel forum = forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));
+        ForumChannel forum = RecruitmentHub.RUSSIAN.owns(guild)
+                ? guild.getForumChannelById(RecruitmentHub.RUSSIAN.forumId())
+                : forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));
         if (forum == null) {
             report(game, outcome::notPosted);
             return;
@@ -125,8 +136,16 @@ class MatchmakingNotifier {
                 .filter(Objects::nonNull)
                 .toList();
         String gameFunName = CreateGameService.autoGenerateGameName();
-        String threadTitle = MatchDescriber.threadTitle(game);
-        String setupMessage = MatchDescriber.setupBody(game);
+        boolean russian = RecruitmentHub.RUSSIAN.owns(guild);
+        String threadTitle = russian
+                ? Msg.of("setup.queue.post")
+                        .with("players", game.playerCount())
+                        .with("points", game.victoryPointGoal())
+                        .with("expansion", MatchmakingSelectValues.label(game.expansion(), MatchmakingPool.RU))
+                        .build(MatchmakingPool.RU.language())
+                : MatchDescriber.threadTitle(game);
+        String setupMessage =
+                russian ? MatchmakingSelectValues.describe(toSearchCriteria(game)) : MatchDescriber.setupBody(game);
         // Forum channels require an initial message payload, so the setup text becomes the post body.
         forum.createForumPost(threadTitle, MessageCreateData.fromContent(setupMessage))
                 .queue(
@@ -136,7 +155,11 @@ class MatchmakingNotifier {
                             Consumer<Message> onLaunchPosted = message -> {
                                 if (getPlayersNeeded(game) > 0) {
                                     MatchmakingQueueSearchService.get()
-                                            .register(thread.getId(), message.getId(), toSearchCriteria(game));
+                                            .register(
+                                                    thread.getId(),
+                                                    message.getId(),
+                                                    toSearchCriteria(game),
+                                                    MatchmakingPool.of(guild));
                                 }
                                 postLfgPing(thread, game);
                             };
@@ -173,7 +196,7 @@ class MatchmakingNotifier {
 
     private static void postLfgPing(ThreadChannel thread, MatchedGame game) {
         int playersNeeded = getPlayersNeeded(game);
-        if (playersNeeded <= 0) return;
+        if (playersNeeded <= 0 || RecruitmentHub.RUSSIAN.owns(thread.getGuild())) return;
 
         List<String> tiglRankMentions = game.tiglRanks().stream()
                 .filter(rank -> !MatchmakingOptions.UNRANKED_OPTION.equals(rank))

@@ -50,6 +50,29 @@ class MatchmakingGrouperTest extends BaseTi4Test {
     }
 
     @Test
+    void compatiblePlayersOnlyMatchWithinTheirHubLanguage() {
+        addSolo("en1");
+        addSolo("en2");
+        addSolo("ru1");
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        assertThat(MatchmakingGrouper.formGames(parties)).isEmpty();
+
+        addSolo("en3");
+        addSolo("ru2");
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        addSolo("ru3");
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        var games = MatchmakingGrouper.formGames(parties);
+        assertThat(games).hasSize(2);
+        assertThat(games).allSatisfy(game -> {
+            assertThat(game.parties())
+                    .extracting(MatchmakingQueueParty::getPool)
+                    .containsOnly(game.parties().getFirst().getPool());
+            assertThat(game.members()).hasSize(3);
+        });
+    }
+
+    @Test
     void formsOneGameFromThreeCompatibleSoloPlayers() {
         addSolo("p1");
         addSolo("p2");

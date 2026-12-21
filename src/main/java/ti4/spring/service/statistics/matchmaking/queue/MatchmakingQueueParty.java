@@ -2,6 +2,8 @@ package ti4.spring.service.statistics.matchmaking.queue;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -17,6 +19,10 @@ import lombok.Setter;
 @Entity
 @Table(name = "matchmaking_queue_party")
 class MatchmakingQueueParty {
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "language_pool", nullable = false, columnDefinition = "varchar(8) default 'EN'")
+    private MatchmakingPool pool = MatchmakingPool.EN;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

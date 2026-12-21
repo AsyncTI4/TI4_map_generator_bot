@@ -6,8 +6,11 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingButtonHandler;
 import ti4.discord.interactions.commands.Subcommand;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class PostMatchmakingButtons extends Subcommand {
@@ -29,6 +32,13 @@ class PostMatchmakingButtons extends Subcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild())) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    event.getMessageChannel(),
+                    Msg.of("setup.queue.instructions").build(RecruitmentHub.RUSSIAN.language()),
+                    MatchmakingButtonHandler.russianPanel());
+            return;
+        }
         boolean tigl = event.getOption(OPTION_TIGL) != null
                 && event.getOption(OPTION_TIGL).getAsBoolean();
         Button queueButton = tigl

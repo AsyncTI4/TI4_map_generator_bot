@@ -25,6 +25,15 @@ class MatchmakingGrouper {
     private static final Duration LONG_QUEUE_DURATION = Duration.ofHours(24);
 
     static List<MatchedGame> formGames(List<QueuedParty> parties) {
+        return parties.stream()
+                .collect(Collectors.groupingBy(party -> party.party().getPool()))
+                .values()
+                .stream()
+                .flatMap(pool -> formGamesInPool(pool).stream())
+                .toList();
+    }
+
+    private static List<MatchedGame> formGamesInPool(List<QueuedParty> parties) {
         List<MatchedGame> gamesToCreate = new ArrayList<>();
         Set<QueuedParty> partiesAddedToGames = new HashSet<>();
 

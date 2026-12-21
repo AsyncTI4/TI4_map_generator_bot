@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +55,46 @@ class MatchmakerServiceTest extends BaseTi4Test {
     void closeStaticMocks() {
         notifier.close();
         ratingService.close();
+    }
+
+    @Test
+    void recruitmentSearchOnlySeatsLocalPlayersQueuedInTheSameLanguage() {
+        Guild guild = mock(Guild.class);
+        when(guild.getId()).thenReturn("999");
+        when(guild.getMemberById("ru")).thenReturn(mock(Member.class));
+        when(guild.getMemberById("en")).thenReturn(mock(Member.class));
+        addSoloParty("ru", Duration.ofMinutes(5));
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        addSoloParty("gone", Duration.ofMinutes(4));
+        long eligible = addSoloParty("en", Duration.ofMinutes(3));
+
+        var criteria = new PlayerSearchCriteria(
+                List.of("3"),
+                List.of("10"),
+                List.of(MatchmakingOptions.POK_AND_TE_EXPANSION_OPTION),
+                List.of(MatchmakingOptions.SLOWER_PACE_OPTION),
+                List.of(),
+                false,
+                List.of());
+        var search = new PlayerSearchService(queueStore, new PendingMatchPosts());
+        assertThat(search.searchAndAdd(criteria, List.of(), Set.of(), Duration.ZERO, guild))
+                .containsExactly("en");
+        verify(queueStore).deleteParties(List.of(eligible));
+    }
+
+    @Test
+    void englishControlsCannotRemoveOrTransferARussianParty() {
+        long id = addSoloParty("p1", Duration.ofMinutes(1));
+        var party = parties.getFirst();
+        party.party().setPool(MatchmakingPool.RU);
+        when(queueStore.findMember("p1")).thenReturn(Optional.of(party.members().getFirst()));
+        when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
+
+        assertThat(matchmakerService.inOtherPool("p1", MatchmakingPool.EN)).isTrue();
+        assertThat(matchmakerService.leaveQueue("p1", MatchmakingPool.EN)).isFalse();
+        assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
+        assertThat(party.party().getPool()).isEqualTo(MatchmakingPool.RU);
+        verify(queueStore, never()).deleteParties(any());
     }
 
     @Test

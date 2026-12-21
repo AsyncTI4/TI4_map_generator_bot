@@ -19,6 +19,7 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.modals.Modal;
@@ -30,6 +31,7 @@ import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
+import ti4.game.persistence.DatabasePersistenceGate;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.SearchGameHelper;
@@ -44,7 +46,10 @@ import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.statistics.UserGameInfoService;
 import ti4.spring.service.statistics.matchmaking.queue.JoinBlocker;
+import ti4.spring.service.statistics.matchmaking.queue.LaunchName;
+import ti4.spring.service.statistics.matchmaking.queue.LaunchNameRepository;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakerService;
+import ti4.spring.service.statistics.matchmaking.queue.MatchmakingPool;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakingQueueSearchService;
 import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchCriteria;
 import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchService;
@@ -73,7 +78,13 @@ public class CreateGameButtonHandler {
                 && !owner
                 && !RecruitmentHub.RUSSIAN.canRepair(event.getMember(), event.getGuild())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), member.getUser().getAsMention() + """
+                    event.getMessageChannel(),
+                    RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                            ? Msg.of("setup.launch.experience")
+                                    .with("player", member.getAsMention())
+                                    .with("role", RecruitmentHub.RUSSIAN.helperLabel(event.getGuild()))
+                                    .build(RecruitmentHub.RUSSIAN.language())
+                            : member.getUser().getAsMention() + """
                      You need to have completed at least one game (or be currently in a game) to create new games via this button. \
                     This is to prevent mistakes by people who don't know what they're doing. There are a few ways to get around this:
                     1) Have someone else who has completed a game press the button for you; or
@@ -89,8 +100,11 @@ public class CreateGameButtonHandler {
         if (launchBlocker.isPresent()) {
             event.getHook()
                     .setEphemeral(true)
-                    .sendMessage("This game can't launch because " + launchBlocker.get()
-                            + " You must first leave matchmaking.")
+                    .sendMessage(
+                            RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                    ? Msg.of("setup.queue.blocked").build(RecruitmentHub.RUSSIAN.language())
+                                    : "This game can't launch because " + launchBlocker.get()
+                                            + " You must first leave matchmaking.")
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -111,14 +125,17 @@ public class CreateGameButtonHandler {
                     ? findMemberAddBlocker(event.getChannelId(), member.getId(), membersOG)
                     : findQueueJoinBlocker(event.getChannelId(), member.getId(), membersOG);
             if (blocker.isPresent()) {
-                blocked.add(member.getAsMention() + " can't join because "
-                        + blocker.get().reason());
+                blocked.add(
+                        RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                ? member.getAsMention() + " "
+                                        + Msg.of("setup.queue.incompatible").build(RecruitmentHub.RUSSIAN.language())
+                                : member.getAsMention() + " can't join because "
+                                        + blocker.get().reason());
                 continue;
             }
             membersOG.add(member);
             if (addedByPlayerInTheGame) exemptedIds.add(member.getId());
-            if (!RecruitmentHub.RUSSIAN.owns(event.getGuild()))
-                MatchmakerService.get().leaveQueue(member.getId());
+            MatchmakerService.get().leaveQueue(member.getId(), MatchmakingPool.of(event.getGuild()));
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("setup.launch.added")
@@ -127,7 +144,8 @@ public class CreateGameButtonHandler {
                             .build(Lang.forChannel(event.getChannel())));
         }
         event.getMessage()
-                .editMessage(generateMemberListMessage(membersOG, fetchSillyNameFromMessage(event)))
+                .editMessage(generateMemberListMessage(
+                        membersOG, fetchSillyNameFromMessage(event), event.getGuild(), event.getChannel()))
                 .queue();
         MatchmakingQueueSearchService.get().addExemptMembers(event.getChannelId(), exemptedIds);
         MatchmakingQueueSearchService.get().updateForRoster(event.getChannelId(), memberIds(membersOG));
@@ -168,17 +186,20 @@ public class CreateGameButtonHandler {
                             .build(Lang.forChannel(event.getChannel())));
         }
         event.getMessage()
-                .editMessage(generateMemberListMessage(membersOG, fetchSillyNameFromMessage(event)))
+                .editMessage(generateMemberListMessage(
+                        membersOG, fetchSillyNameFromMessage(event), event.getGuild(), event.getChannel()))
                 .queue();
         MatchmakingQueueSearchService.get().updateForRoster(event.getChannelId(), memberIds(membersOG));
     }
 
     @ModalHandler("addSillyNameModal")
     public static void addSillyNameModal(ModalInteractionEvent event) {
-        String sillyName = event.getValue("sillyName").getAsString();
+        String sillyName = safeName(event.getValue("sillyName").getAsString());
+        if (sillyName.isBlank()) return;
+        rememberName(event.getMessage(), sillyName);
         List<Member> membersOG = fetchMembersFromMessage(event);
         event.getMessage()
-                .editMessage(generateMemberListMessage(membersOG, sillyName))
+                .editMessage(generateMemberListMessage(membersOG, sillyName, event.getGuild(), event.getChannel()))
                 .queue();
         MessageHelper.sendMessageToEventChannel(
                 event,
@@ -192,9 +213,10 @@ public class CreateGameButtonHandler {
     public static void addSillyName(ButtonInteractionEvent event) {
         String modalID = "addSillyNameModal";
         String fieldID = "sillyName";
-        TextInput summary = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
+        TextInput summary = TextInput.create(fieldID, TextInputStyle.SHORT)
+                .setMaxLength(80)
                 .setPlaceholder(Msg.of("setup.launch.placeholder").build(Lang.forChannel(event.getChannel())))
-                .setValue(CreateGameService.autoGenerateGameName())
+                .setValue(safeName(CreateGameService.autoGenerateGameName()))
                 .build();
         Modal modal = Modal.create(modalID, Msg.of("setup.launch.name").build(Lang.forChannel(event.getChannel())))
                 .addComponents(
@@ -256,16 +278,111 @@ public class CreateGameButtonHandler {
         return fetchMembersFromMessage(event.getMessage().getContentRaw(), event.getGuild());
     }
 
-    private static String fetchSillyNameFromMessage(String buttonMsg) {
+    public static void rememberName(Message message, String gameName) {
+        if (RecruitmentHub.RUSSIAN.owns(message.getGuild())
+                && !DatabasePersistenceGate.isDisabled()
+                && !StringUtils.isBlank(gameName)) {
+            LaunchNameRepository.getBean().save(new LaunchName(message.getId(), safeName(gameName)));
+        }
+    }
+
+    static String safeName(String name) {
+        return StringUtils.left(
+                StringUtils.defaultString(name)
+                        .replace(":", "")
+                        .replace("<", "＜")
+                        .replace("@", "＠")
+                        .replaceAll("\\R", " ")
+                        .strip(),
+                80);
+    }
+
+    private static String fetchSillyNameFromMessage(Message message) {
+        if (RecruitmentHub.RUSSIAN.owns(message.getGuild()) && !DatabasePersistenceGate.isDisabled()) {
+            return LaunchNameRepository.getBean()
+                    .findById(message.getId())
+                    .map(LaunchName::getGameName)
+                    .orElseGet(() -> legacyGameName(message.getContentRaw()));
+        }
+        return legacyGameName(message.getContentRaw());
+    }
+
+    private static String legacyGameName(String buttonMsg) {
         return StringUtils.substringBetween(buttonMsg, "Game Fun Name: ", "\n");
     }
 
     private static String fetchSillyNameFromMessage(ModalInteractionEvent event) {
-        return fetchSillyNameFromMessage(event.getMessage().getContentRaw());
+        return fetchSillyNameFromMessage(event.getMessage());
     }
 
     private static String fetchSillyNameFromMessage(ButtonInteractionEvent event) {
-        return fetchSillyNameFromMessage(event.getMessage().getContentRaw());
+        return fetchSillyNameFromMessage(event.getMessage());
+    }
+
+    public static String generateMemberListMessage(
+            List<Member> members, String gameFunName, Guild guild, MessageChannel channel) {
+        if (!RecruitmentHub.RUSSIAN.owns(guild) || DatabasePersistenceGate.isDisabled())
+            return generateMemberListMessage(members, gameFunName);
+        Msg instructions = channel instanceof ThreadChannel thread && RecruitmentHub.RUSSIAN.isForum(thread)
+                ? Msg.of("setup.launch.instructions")
+                : Msg.of("setup.launch.basic");
+        return instructions.build(RecruitmentHub.RUSSIAN.language()) + "\n" + russianRoster(members, gameFunName);
+    }
+
+    static String russianRoster(List<Member> members, String gameFunName) {
+        var language = RecruitmentHub.RUSSIAN.language();
+        StringBuilder roster = new StringBuilder(Msg.of("setup.roster.players").build(language));
+        if (StringUtils.isNotBlank(gameFunName))
+            roster.insert(
+                    0,
+                    Msg.of("setup.roster.name")
+                                    .with("name", safeName(gameFunName))
+                                    .build(language) + "\n");
+        int headerLength = roster.length();
+        StringBuilder hours = new StringBuilder();
+        int index = 0;
+        for (Member member : members) {
+            var player = GameManager.getManagedPlayer(member.getId());
+            String stats = UserGameInfoService.isOverStandardGameLimit(player)
+                    ? Msg.of("setup.roster.limit")
+                            .with("active", UserGameInfoService.countOngoingGamesThatAffectJoinLimit(player))
+                            .with("limit", UserGameInfoService.standardGameLimit(player))
+                            .build(language)
+                    : Msg.of("setup.roster.completed")
+                            .with("count", UserGameInfoService.countCompletedGamesThatAffectJoinLimit(player))
+                            .build(language);
+            roster.append("\n")
+                    .append(++index)
+                    .append(". ")
+                    .append(member.getAsMention())
+                    .append(" ")
+                    .append(stats);
+            var fastest = UserGameInfoService.get().getUsersThreeFastestDaysToComplete6PlayerGames(member.getId());
+            if (!fastest.isEmpty())
+                roster.append(" ")
+                        .append(Msg.of("setup.roster.days")
+                                .with(
+                                        "days",
+                                        fastest.stream()
+                                                .limit(3)
+                                                .map(String::valueOf)
+                                                .collect(Collectors.joining(", ")))
+                                .build(language));
+            String summary = UserSettings.summarizeActiveHoursEmoji(
+                    UserSettingsManager.get(member.getId()).getActiveHours());
+            if (summary != null) {
+                if (hours.isEmpty())
+                    hours.append("\n")
+                            .append(Msg.of("setup.roster.hours")
+                                    .with("start", "<t:1767225600:t>")
+                                    .build(language));
+                hours.append("\n").append(index).append(". ").append(summary);
+            }
+        }
+        if (roster.length() + hours.length() <= 1600) return roster.toString() + hours;
+        if (roster.length() <= 1600) return roster.toString();
+        return roster.substring(0, headerLength) + "\n"
+                + members.stream().map(Member::getAsMention).collect(Collectors.joining(" "));
     }
 
     public static String generateMemberListMessage(List<Member> members, String gameFunName) {
@@ -350,15 +467,24 @@ public class CreateGameButtonHandler {
             if (blocker.isPresent()) {
                 event.getHook()
                         .setEphemeral(true)
-                        .sendMessage("You can't join this game because "
-                                + blocker.get().reason() + askToBeAddedSuggestion(blocker.get()))
+                        .sendMessage(
+                                RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                        ? Msg.of("setup.queue.incompatible").build(RecruitmentHub.RUSSIAN.language())
+                                                + (blocker.get().canBeAddedByMember()
+                                                        ? " "
+                                                                + Msg.of("setup.queue.ask")
+                                                                        .build(RecruitmentHub.RUSSIAN.language())
+                                                        : "")
+                                        : "You can't join this game because "
+                                                + blocker.get().reason() + askToBeAddedSuggestion(blocker.get()))
                         .queue(Consumers.nop(), BotLogger::catchRestError);
                 return;
             }
             members.add(event.getMember());
         }
         event.getMessage()
-                .editMessage(generateMemberListMessage(members, fetchSillyNameFromMessage(event)))
+                .editMessage(generateMemberListMessage(
+                        members, fetchSillyNameFromMessage(event), event.getGuild(), event.getChannel()))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToEventChannel(
                 event,
@@ -366,11 +492,13 @@ public class CreateGameButtonHandler {
                         .with("player", event.getUser().getEffectiveName())
                         .build(Lang.forChannel(event.getChannel())));
         MatchmakingQueueSearchService.get().updateForRoster(event.getChannelId(), memberIds(members));
-        if (!RecruitmentHub.RUSSIAN.owns(event.getGuild())
-                && MatchmakerService.get().leaveQueue(event.getUser().getId())) {
+        if (MatchmakerService.get().leaveQueue(event.getUser().getId(), MatchmakingPool.of(event.getGuild()))) {
             event.getHook()
                     .setEphemeral(true)
-                    .sendMessage("Because you joined a game, you are no longer queued to find a game.")
+                    .sendMessage(
+                            RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                    ? Msg.of("setup.queue.joined").build(RecruitmentHub.RUSSIAN.language())
+                                    : "Because you joined a game, you are no longer queued to find a game.")
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
     }
@@ -393,7 +521,8 @@ public class CreateGameButtonHandler {
 
         Duration hostWait = Duration.between(message.getTimeCreated().toInstant(), Instant.now());
         if (hostWait.isNegative()) hostWait = Duration.ZERO;
-        List<String> addedIds = PlayerSearchService.get().searchAndAdd(criteria, existingIds, exemptUserIds, hostWait);
+        List<String> addedIds =
+                PlayerSearchService.get().searchAndAdd(criteria, existingIds, exemptUserIds, hostWait, guild);
 
         List<Member> added = new ArrayList<>();
         for (String id : addedIds) {
@@ -404,12 +533,16 @@ public class CreateGameButtonHandler {
         }
         if (added.isEmpty()) return 0;
 
-        message.editMessage(generateMemberListMessage(members, fetchSillyNameFromMessage(content)))
+        message.editMessage(generateMemberListMessage(
+                        members, fetchSillyNameFromMessage(message), guild, message.getChannel()))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         String mentions = added.stream().map(Member::getAsMention).collect(Collectors.joining(" & "));
         MessageHelper.sendMessageToChannel(
                 message.getChannel(),
-                mentions + (added.size() == 1 ? " was" : " were") + " added to the game from the matchmaking queue.");
+                RecruitmentHub.RUSSIAN.owns(guild)
+                        ? Msg.of("setup.queue.added").with("players", mentions).build(RecruitmentHub.RUSSIAN.language())
+                        : mentions + (added.size() == 1 ? " was" : " were")
+                                + " added to the game from the matchmaking queue.");
         return added.size();
     }
 
@@ -418,7 +551,8 @@ public class CreateGameButtonHandler {
         List<Member> members = fetchMembersFromMessage(event);
         members.remove(event.getMember());
         event.getMessage()
-                .editMessage(generateMemberListMessage(members, fetchSillyNameFromMessage(event)))
+                .editMessage(generateMemberListMessage(
+                        members, fetchSillyNameFromMessage(event), event.getGuild(), event.getChannel()))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToEventChannel(
                 event,
@@ -467,7 +601,7 @@ public class CreateGameButtonHandler {
 
         if (!isStaff && !members.contains(event.getMember())) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "You must be a staff member or a member of the game to launch the game.");
+                    event.getChannel(), Msg.of("setup.launch.denied").build(Lang.of(event, null)));
             return;
         }
 
@@ -485,7 +619,7 @@ public class CreateGameButtonHandler {
             return;
         }
 
-        String gameSillyName = parseOrGenerateSillyName(buttonMessage);
+        String gameSillyName = parseOrGenerateSillyName(event.getMessage());
 
         Game game = CreateGameService.createGameChannels(
                 members,
@@ -506,11 +640,12 @@ public class CreateGameButtonHandler {
         }
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
+        if (RecruitmentHub.RUSSIAN.owns(event.getGuild()) && !DatabasePersistenceGate.isDisabled())
+            LaunchNameRepository.getBean().deleteById(event.getMessageId());
         MatchmakingQueueSearchService.get().remove(event.getChannelId());
 
         CreateGameService.lockFromCreatingGames(event);
-        if (!RecruitmentHub.RUSSIAN.owns(event.getGuild()))
-            removeLaunchedMembersFromMatchmakingQueue(members, gameName, event);
+        removeLaunchedMembersFromMatchmakingQueue(members, gameName, event);
 
         MessageHelper.sendMessageToEventChannel(
                 event,
@@ -524,7 +659,7 @@ public class CreateGameButtonHandler {
             List<Member> members, String gameName, ButtonInteractionEvent event) {
         List<Member> removed = new ArrayList<>();
         for (Member member : members) {
-            if (MatchmakerService.get().leaveQueue(member.getId())) {
+            if (MatchmakerService.get().leaveQueue(member.getId(), MatchmakingPool.of(event.getGuild()))) {
                 removed.add(member);
                 BotLogger.info("Removed user " + member.getId() + " from the matchmaking queue because they are in"
                         + " newly launched game " + gameName + ".");
@@ -534,8 +669,12 @@ public class CreateGameButtonHandler {
         String mentions = removed.stream().map(Member::getAsMention).collect(Collectors.joining(" & "));
         MessageHelper.sendMessageToEventChannel(
                 event,
-                mentions + (removed.size() == 1 ? " was" : " were")
-                        + " removed from the matchmaking queue because they are in this newly launched game.");
+                RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                        ? Msg.of("setup.queue.started")
+                                .with("players", mentions)
+                                .build(RecruitmentHub.RUSSIAN.language())
+                        : mentions + (removed.size() == 1 ? " was" : " were")
+                                + " removed from the matchmaking queue because they are in this newly launched game.");
     }
 
     private static void resetPbdNumber(String gameName) {
@@ -543,8 +682,8 @@ public class CreateGameButtonHandler {
         GameManager.resetLatestPbdNumberFrom(pbdNumber);
     }
 
-    private static String parseOrGenerateSillyName(String buttonMessage) {
-        String gameSillyName = StringUtils.substringBetween(buttonMessage, "Game Fun Name: ", "\n");
+    private static String parseOrGenerateSillyName(Message message) {
+        String gameSillyName = fetchSillyNameFromMessage(message);
         if (gameSillyName == null || gameSillyName.isEmpty()) {
             gameSillyName = CreateGameService.autoGenerateGameName();
         }
@@ -604,7 +743,9 @@ public class CreateGameButtonHandler {
         if (!members.isEmpty()) {
             return members;
         }
-        return parseMembersFromButtonMessage(event, buttonMessage);
+        return RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                ? members
+                : parseMembersFromButtonMessage(event, buttonMessage);
     }
 
     private static List<Member> parseMembersFromButtonMessage(ButtonInteractionEvent event, String buttonMsg) {
@@ -645,19 +786,30 @@ public class CreateGameButtonHandler {
             if (ongoingAmount > completedGames + 2 + limitIncrease && ongoingAmount != 0) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        member.getUser().getAsMention()
-                                + " is at their game limit (# of ongoing games must be equal or less than # of completed games + 3 - dropped games) and so cannot join more games at the moment."
-                                + " Their number of ongoing games is " + ongoingAmount
-                                + ", their number of completed games is " + completedGames
-                                + " and their number of dropped games is " + Math.abs(droppedGames) + ".\n\n"
-                                + "If you're playing a private game with friends, you can ping a bothelper for a 1-game exemption from the limit.");
+                        RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                ? Msg.of("setup.launch.limit")
+                                        .with("active", ongoingAmount)
+                                        .with("completed", completedGames)
+                                        .with("dropped", Math.abs(droppedGames))
+                                        .with("player", member.getAsMention())
+                                        .build(RecruitmentHub.RUSSIAN.language())
+                                : member.getUser().getAsMention()
+                                        + " is at their game limit (# of ongoing games must be equal or less than # of completed games + 3 - dropped games) and so cannot join more games at the moment."
+                                        + " Their number of ongoing games is " + ongoingAmount
+                                        + ", their number of completed games is " + completedGames
+                                        + " and their number of dropped games is " + Math.abs(droppedGames) + ".\n\n"
+                                        + "If you're playing a private game with friends, you can ping a bothelper for a 1-game exemption from the limit.");
                 return false;
             }
             if (ongoingAmount == completedGames + 2 + limitIncrease && ongoingAmount != 0) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        member.getUser().getAsMention()
-                                + " this is a notice that you are now at your game limit. Your game limit is equal to your number of completed games + 3. If you are playing a private game with friends, you can ping a bothelper for a 1-game exemption from the limit. If you get replaced or drop any games, your limit decreases by 1.");
+                        RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                ? Msg.of("setup.launch.last")
+                                        .with("player", member.getAsMention())
+                                        .build(RecruitmentHub.RUSSIAN.language())
+                                : member.getUser().getAsMention()
+                                        + " this is a notice that you are now at your game limit. Your game limit is equal to your number of completed games + 3. If you are playing a private game with friends, you can ping a bothelper for a 1-game exemption from the limit. If you get replaced or drop any games, your limit decreases by 1.");
             }
             // Used for specific people we are limiting the amount of games of
 
@@ -665,8 +817,14 @@ public class CreateGameButtonHandler {
 
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        member.getUser().getAsMention() + " is currently under a " + userSettings.getGameLimit()
-                                + "-game limit and cannot join more games at this time");
+                        RecruitmentHub.RUSSIAN.owns(event.getGuild())
+                                ? Msg.of("setup.launch.personal")
+                                        .with("limit", userSettings.getGameLimit())
+                                        .with("player", member.getAsMention())
+                                        .build(RecruitmentHub.RUSSIAN.language())
+                                : member.getUser().getAsMention() + " is currently under a "
+                                        + userSettings.getGameLimit()
+                                        + "-game limit and cannot join more games at this time");
                 return false;
             }
         }

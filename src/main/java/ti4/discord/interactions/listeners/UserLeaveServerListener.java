@@ -148,6 +148,7 @@ class UserLeaveServerListener extends ListenerAdapter {
                     notice.with("game", game.getPing())
                             .with("player", player.getName())
                             .with("role", hub.helperLabel(guild))
+                            .with("channel", hub.replacementLink(guild))
                             .build(game));
             hub.reportGame(
                     guild,
@@ -163,6 +164,7 @@ class UserLeaveServerListener extends ListenerAdapter {
                     Msg.of("common.support.invite")
                             .with("invite", Helper.getGuildInviteURL(guild, 1))
                             .with("role", hub.helperLabel(guild))
+                            .with("channel", hub.replacementLink(guild))
                             .build(hub.language()),
                     user);
         }

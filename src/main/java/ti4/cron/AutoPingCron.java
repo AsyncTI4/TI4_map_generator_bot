@@ -226,6 +226,7 @@ public class AutoPingCron {
                         ? Msg.of("cron.autoping.localReplacement")
                                 .with("gamePing", Arg.raw(game.getPing()))
                                 .with("role", RecruitmentHub.RUSSIAN.helperLabel(game.getGuild()))
+                                .with("channel", RecruitmentHub.RUSSIAN.replacementLink(game.getGuild()))
                         : CronMessages.replacementReminder(game.getPing()),
                 game);
     }

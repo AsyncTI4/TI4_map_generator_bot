@@ -13,6 +13,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
+import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingButtonHandler;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -38,7 +39,9 @@ public class CreateGameLaunchPostService {
 
     public static void postLaunchButtons(
             ThreadChannel channel, List<Member> members, String gameFunName, Consumer<Message> onPosted) {
-        var language = Lang.forChannel(channel);
+        var language = RecruitmentHub.RUSSIAN.owns(channel.getGuild())
+                ? RecruitmentHub.RUSSIAN.language()
+                : Lang.forChannel(channel);
         List<ActionRow> rows = new ArrayList<>();
         rows.add(ActionRow.of(
                 Buttons.green("joinGameList", Msg.of("setup.createGameButton.joinGame.button"), language),
@@ -47,9 +50,10 @@ public class CreateGameLaunchPostService {
                 Buttons.gray("removePlayers~MDL", Msg.of("setup.createGameButton.removePlayers.button"), language),
                 Buttons.gray("addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), language)));
         String parentName = channel.getParentChannel().getName();
-        if (!RecruitmentHub.RUSSIAN.owns(channel.getGuild())
-                && (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
-                        || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName))) {
+        if (RecruitmentHub.RUSSIAN.isForum(channel)
+                || !RecruitmentHub.RUSSIAN.owns(channel.getGuild())
+                        && (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
+                                || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName))) {
             rows.add(ActionRow.of(
                     Buttons.green(
                             "searchForPlayers~MDL",
@@ -63,10 +67,20 @@ public class CreateGameLaunchPostService {
         rows.add(
                 ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), language)));
 
-        String message = Msg.of("setup.launch.instructions").build(language) + "\n"
-                + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName);
+        if (RecruitmentHub.RUSSIAN.isForum(channel)) rows.add(ActionRow.of(MatchmakingButtonHandler.russianPanel()));
+        String message = (RecruitmentHub.RUSSIAN.owns(channel.getGuild())
+                        ? ""
+                        : Msg.of("setup.launch.instructions").build(language) + "\n")
+                + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName, channel.getGuild(), channel);
         channel.sendMessage(message)
                 .addComponents(rows)
-                .queueAfter(2, TimeUnit.SECONDS, onPosted, BotLogger::catchRestError);
+                .queueAfter(
+                        2,
+                        TimeUnit.SECONDS,
+                        messagePosted -> {
+                            CreateGameButtonHandler.rememberName(messagePosted, gameFunName);
+                            onPosted.accept(messagePosted);
+                        },
+                        BotLogger::catchRestError);
     }
 }

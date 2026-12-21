@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.game.persistence.DatabasePersistenceGate;
+import ti4.i18n.Msg;
 import ti4.spring.context.SpringContext;
 
 @Service
@@ -41,31 +42,58 @@ public class MatchmakerService {
     }
 
     @Transactional
-    public Optional<String> formGroup(String creatorId, List<String> memberIds) {
-        if (DatabasePersistenceGate.isDisabled()) return Optional.of("Queueing is currently disabled.");
+    public Optional<String> formGroup(String creatorId, List<String> memberIds, MatchmakingPool pool) {
+        if (DatabasePersistenceGate.isDisabled())
+            return Optional.of(Msg.of("setup.queue.disabled").build(pool.language()));
 
         List<String> allIds = PartyValidator.distinctMembers(creatorId, memberIds);
 
         List<String> alreadyGrouped =
                 allIds.stream().filter(queueStore::existsForUser).toList();
         if (!alreadyGrouped.isEmpty()) {
-            return Optional.of("These players are already in a group or the queue and must leave first: "
-                    + alreadyGrouped.stream().map(id -> "<@" + id + ">").collect(Collectors.joining(", ")));
+            return Optional.of(Msg.of("setup.queue.busy")
+                    .with(
+                            "players",
+                            alreadyGrouped.stream().map(id -> "<@" + id + ">").collect(Collectors.joining(", ")))
+                    .build(pool.language()));
         }
 
         Optional<String> hasAvoidListConflict = PartyValidator.hasAvoidListConflicts(allIds);
-        if (hasAvoidListConflict.isPresent()) return hasAvoidListConflict;
+        if (hasAvoidListConflict.isPresent())
+            return pool == MatchmakingPool.RU
+                    ? Optional.of(Msg.of("setup.queue.conflict").build(pool.language()))
+                    : hasAvoidListConflict;
 
         Optional<String> gameLimitProblem = PartyValidator.validateGameLimits(allIds);
-        if (gameLimitProblem.isPresent()) return gameLimitProblem;
+        if (gameLimitProblem.isPresent())
+            return pool == MatchmakingPool.RU
+                    ? Optional.of(Msg.of("setup.queue.limit").build(pool.language()))
+                    : gameLimitProblem;
 
-        queueStore.createUnqueuedGroup(allIds);
+        queueStore.createUnqueuedGroup(allIds, pool);
         return Optional.empty();
     }
 
     @Transactional
     public Optional<String> queue(String queuerId, boolean tigl) {
-        if (DatabasePersistenceGate.isDisabled()) return Optional.of("Queueing is currently disabled.");
+        return queue(queuerId, tigl, MatchmakingPool.EN);
+    }
+
+    public boolean inOtherPool(String userId, MatchmakingPool pool) {
+        return !DatabasePersistenceGate.isDisabled()
+                && queueStore
+                        .findMember(userId)
+                        .flatMap(member -> queueStore.findParty(member.getPartyId()))
+                        .filter(party -> party.getPool() != pool)
+                        .isPresent();
+    }
+
+    @Transactional
+    public Optional<String> queue(String queuerId, boolean tigl, MatchmakingPool pool) {
+        if (tigl && pool != MatchmakingPool.EN)
+            return Optional.of(Msg.of("setup.queue.noTigl").build(pool.language()));
+        if (DatabasePersistenceGate.isDisabled())
+            return Optional.of(Msg.of("setup.queue.disabled").build(pool.language()));
 
         Optional<MatchmakingQueueMember> optionalMember = queueStore.findMember(queuerId);
         if (optionalMember.isPresent()) {
@@ -73,7 +101,10 @@ public class MatchmakerService {
             MatchmakingQueueParty party =
                     queueStore.findParty(member.getPartyId()).orElse(null);
             if (party != null) {
-                if (party.isQueued()) return Optional.of("You are already queued for a game.");
+                if (party.getPool() != pool)
+                    return Optional.of(Msg.of("setup.queue.other").build(pool.language()));
+                if (party.isQueued())
+                    return Optional.of(Msg.of("setup.queue.queued").build(pool.language()));
 
                 queueStore.markQueued(party, queuerId, tigl);
                 return Optional.empty();
@@ -84,20 +115,32 @@ public class MatchmakerService {
 
         // Solo queuer (group queue checks game limits on formation, so need to do so for solo here)
         Optional<String> error = PartyValidator.validateGameLimits(List.of(queuerId));
-        if (error.isPresent()) return error;
+        if (error.isPresent())
+            return pool == MatchmakingPool.RU
+                    ? Optional.of(Msg.of("setup.queue.limit").build(pool.language()))
+                    : error;
 
-        queueStore.createSoloQueuedParty(queuerId, tigl);
+        queueStore.createSoloQueuedParty(queuerId, tigl, pool);
         return Optional.empty();
     }
 
     @Transactional
     public boolean leaveQueue(String userId) {
+        return leaveQueue(userId, MatchmakingPool.EN);
+    }
+
+    @Transactional
+    public boolean leaveQueue(String userId, MatchmakingPool pool) {
         if (DatabasePersistenceGate.isDisabled()) return false;
 
         Optional<MatchmakingQueueMember> memberOpt = queueStore.findMember(userId);
         if (memberOpt.isEmpty()) return false;
 
         long partyId = memberOpt.get().getPartyId();
+        if (queueStore
+                .findParty(partyId)
+                .filter(party -> party.getPool() == pool)
+                .isEmpty()) return false;
         queueStore.deleteParties(List.of(partyId));
         return true;
     }

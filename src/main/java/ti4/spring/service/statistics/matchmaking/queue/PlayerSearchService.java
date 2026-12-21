@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.AllArgsConstructor;
+import net.dv8tion.jda.api.entities.Guild;
 import org.springframework.stereotype.Service;
 import ti4.game.persistence.DatabasePersistenceGate;
 import ti4.settings.users.UserSettings;
@@ -30,7 +31,8 @@ public class PlayerSearchService {
             PlayerSearchCriteria criteria,
             List<String> existingMemberIds,
             Set<String> exemptUserIds,
-            Duration hostWait) {
+            Duration hostWait,
+            Guild guild) {
         if (DatabasePersistenceGate.isDisabled()) return List.of();
 
         int targetSize = criteria.maxPlayerCount();
@@ -39,7 +41,8 @@ public class PlayerSearchService {
 
         MatchmakingQueueLock.LOCK.lock();
         try {
-            return searchAndAddLocked(criteria, existingMemberIds, exemptUserIds, hostWait, targetSize, openSlots);
+            return searchAndAddLocked(
+                    criteria, existingMemberIds, exemptUserIds, hostWait, targetSize, openSlots, guild);
         } finally {
             MatchmakingQueueLock.LOCK.unlock();
         }
@@ -51,8 +54,15 @@ public class PlayerSearchService {
             Set<String> exemptUserIds,
             Duration hostWait,
             int targetSize,
-            int openSlots) {
-        List<QueuedParty> queued = new ArrayList<>(pendingMatchPosts.withoutHeld(queueStore.loadQueuedParties()));
+            int openSlots,
+            Guild guild) {
+        MatchmakingPool pool = MatchmakingPool.of(guild);
+        List<QueuedParty> queued =
+                new ArrayList<>(pendingMatchPosts.withoutHeld(queueStore.loadQueuedParties()).stream()
+                        .filter(party -> party.party().getPool() == pool)
+                        .filter(party -> party.members().stream()
+                                .allMatch(member -> guild.getMemberById(member.getUserId()) != null))
+                        .toList());
         queued.sort(Comparator.comparing(party -> party.party().getQueuedAt()));
 
         Map<MatchmakingQueueMember, PlayerMatchmakingData> partyData =
@@ -63,7 +73,7 @@ public class PlayerSearchService {
         List<String> exemptMemberIds =
                 existingMemberIds.stream().filter(exemptUserIds::contains).toList();
         Map<String, PlayerMatchmakingData> hostData = PlayerMatchmakingDataFactory.buildForUsers(
-                criteriaMemberIds, criteria.restrictions(), criteria.tigl(), criteria.tiglRanks(), hostWait);
+                criteriaMemberIds, criteria.restrictions(), criteria.tigl(), criteria.tiglRanks(), hostWait, pool);
 
         Set<String> takenUserIds = new HashSet<>(existingMemberIds);
         List<PlayerMatchmakingData> selectedGroup = new ArrayList<>(hostData.values());

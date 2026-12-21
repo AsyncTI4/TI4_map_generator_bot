@@ -374,6 +374,9 @@ _Avoid_: Directional mode
 The Twilight Imperium Global Ladder, whose competitive Games report results and move Players through ranks.
 _Avoid_: Ladder game
 
+**Matchmaking pool**:
+Players, groups and recruitment posts seeking a Game in the same language. The recruitment server determines the pool.
+
 **Tournament pool**:
 One round of a tournament run with `/tournament`: its sign-up posts, seated Players, Waitlist, groups and the Games created from them. Each round, such as Prelims or Semifinals, is its own pool, and several pools can run at once.
 _Avoid_: Tournament queue, matchmaking queue

@@ -16,6 +16,16 @@ import org.junit.jupiter.api.Test;
 class CreateGameButtonHandlerTest {
 
     @Test
+    void russianRosterPreservesCyrillicAndCannotAddPlayersThroughTheName() {
+        String roster = CreateGameButtonHandler.russianRoster(List.of(), "Звёздный путь <@111>");
+        assertTrue(roster.contains("Звёздный путь"));
+        assertTrue(roster.contains("Участники партии"));
+        assertTrue(CreateGameButtonHandler.fetchMembersFromMessage(roster, mock(Guild.class))
+                .isEmpty());
+        assertTrue(!roster.contains("<@"));
+    }
+
+    @Test
     void fetchMembersFromMessage_readsEveryMention() {
         Guild guild = mock(Guild.class);
         Member first = mock(Member.class);

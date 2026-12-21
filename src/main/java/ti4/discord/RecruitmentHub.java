@@ -24,6 +24,7 @@ public record RecruitmentHub(
         String logId,
         String archiveId,
         String chroniclesId,
+        String replacementsId,
         SupportedLanguage language) {
     public static final RecruitmentHub RUSSIAN = fromEnvironment(System.getenv());
 
@@ -35,6 +36,7 @@ public record RecruitmentHub(
                 id(env, "BOTHELPER_LOG"),
                 id(env, "ARCHIVE_CATEGORY"),
                 id(env, "CHRONICLES"),
+                id(env, "REPLACEMENTS"),
                 SupportedLanguage.RU);
     }
 
@@ -76,11 +78,11 @@ public record RecruitmentHub(
     }
 
     public boolean complete() {
-        return Stream.of(guildId, forumId, helperId, logId, archiveId, chroniclesId)
+        return Stream.of(guildId, forumId, helperId, logId, archiveId, chroniclesId, replacementsId)
                         .filter(id -> !id.isEmpty())
                         .distinct()
                         .count()
-                == 6;
+                == 7;
     }
 
     @Nullable
@@ -102,6 +104,21 @@ public record RecruitmentHub(
         return archiveId.isEmpty() ? null : guild.getCategoryById(archiveId);
     }
 
+    @Nullable
+    public GuildChannel replacements(Guild guild) {
+        if (!owns(guild) || replacementsId.isEmpty()) return null;
+        var channel = guild.getGuildChannelById(replacementsId);
+        return channel instanceof TextChannel
+                        || channel instanceof net.dv8tion.jda.api.entities.channel.concrete.ForumChannel
+                ? channel
+                : null;
+    }
+
+    public String replacementLink(Guild guild) {
+        GuildChannel channel = replacements(guild);
+        return channel == null ? helperLabel(guild) : "https://discord.com/channels/" + guildId + "/" + channel.getId();
+    }
+
     public boolean ready(Guild guild) {
         return owns(guild)
                 && complete()
@@ -109,7 +126,8 @@ public record RecruitmentHub(
                 && helper(guild) != null
                 && staffLog(guild) != null
                 && archive(guild) != null
-                && chronicles(guild) != null;
+                && chronicles(guild) != null
+                && replacements(guild) != null;
     }
 
     public boolean canRepair(@Nullable Member member, @Nullable Guild target) {
