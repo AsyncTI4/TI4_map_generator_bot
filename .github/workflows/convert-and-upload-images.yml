@@ -36,21 +36,6 @@ jobs:
         run: |
           python scripts/generate_data.py all
 
-      - name: Stage Twemoji PNGs
-        env:
-          TWEMOJI_VERSION: "17.0.3"
-          TWEMOJI_SHA256: a0855654b633045ae2337537e77f1bb4361162f7fcd910e613eaab1d6d9c5fca
-        run: |
-          archive="$RUNNER_TEMP/twemoji-$TWEMOJI_VERSION.tar.gz"
-          destination="src/main/resources/emojis/twemoji/$TWEMOJI_VERSION"
-          curl --fail --silent --show-error --retry 3 --proto '=https' \
-            "https://codeload.github.com/jdecked/twemoji/tar.gz/refs/tags/v$TWEMOJI_VERSION" \
-            --output "$archive"
-          echo "$TWEMOJI_SHA256  $archive" | sha256sum --check
-          mkdir -p "$destination"
-          tar -xzf "$archive" -C "$destination" --strip-components=3 --wildcards \
-            "twemoji-$TWEMOJI_VERSION/assets/72x72/*.png"
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -61,11 +46,11 @@ jobs:
         env:
           CHECK_SIZE: ${{ inputs.check_size }}
         run: |
+          options=(--include-twemoji)
           if [ "$CHECK_SIZE" = "true" ]; then
-            python scripts/convert_and_upload_to_s3.py --check-size
-          else
-            python scripts/convert_and_upload_to_s3.py
+            options+=(--check-size)
           fi
+          python scripts/convert_and_upload_to_s3.py "${options[@]}"
 
       - name: Report results
         if: always()

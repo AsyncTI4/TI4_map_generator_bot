@@ -41,11 +41,17 @@ When changes are pushed to the `master` branch:
 
 ### Unicode Faction Emoji
 
-The image workflow downloads the pinned Twemoji release, verifies the archive
-checksum, and stages its 72×72 PNGs for the existing WebP upload step. The site
-uses `/emojis/twemoji/17.0.3/{codepoints}.webp` for Unicode faction emoji.
-Keep the CDN path versioned when updating the artwork so older web builds
-continue to load their icons.
+The image workflow compares `scripts/twemoji-webp-files.txt` with its existing S3
+listing. A complete version skips the Twemoji download and conversion. For a
+missing or incomplete version, the uploader verifies the pinned archive and
+stages its 72×72 PNGs. Normal runs convert and upload only the missing files.
+An explicit `--check-size` or `--check-hash` run stages the PNGs for comparison.
+
+The site uses `/emojis/twemoji/17.0.3/{codepoints}.webp` for Unicode faction emoji.
+When updating Twemoji, update the version and archive checksum in the uploader,
+and refresh the manifest from the archive's `assets/72x72` filenames with `.webp`
+extensions. Keep the CDN path versioned so older web builds continue to load
+their icons.
 
 [Twemoji graphics](https://github.com/jdecked/twemoji/tree/v17.0.3) by Twitter,
 Inc. and other contributors are licensed under
