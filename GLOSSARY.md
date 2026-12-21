@@ -375,7 +375,7 @@ The Twilight Imperium Global Ladder, whose competitive Games report results and 
 _Avoid_: Ladder game
 
 **Matchmaking pool**:
-Players, groups and recruitment posts seeking a Game in the same language. The recruitment forum or matchmaking panel determines the pool. Games can run on any available host.
+Players, groups and recruitment posts seeking a Game in the same language. A recruitment post belongs to one pool. Players can select multiple languages in Additional Settings. An empty selection uses the matchmaking panel’s language. Games can run on any available host.
 
 **Tournament pool**:
 One round of a tournament run with `/tournament`: its sign-up posts, seated Players, Waitlist, groups and the Games created from them. Each round, such as Prelims or Semifinals, is its own pool, and several pools can run at once.

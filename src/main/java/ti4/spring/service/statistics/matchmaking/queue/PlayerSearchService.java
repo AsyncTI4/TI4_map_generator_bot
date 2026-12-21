@@ -60,7 +60,7 @@ public class PlayerSearchService {
             MatchmakingPool pool) {
         List<QueuedParty> queued =
                 new ArrayList<>(pendingMatchPosts.withoutHeld(queueStore.loadQueuedParties()).stream()
-                        .filter(party -> party.party().getPool() == pool)
+                        .filter(party -> party.party().accepts(pool))
                         .filter(party -> party.members().stream()
                                 .allMatch(member -> guild.getMemberById(member.getUserId()) != null))
                         .toList());

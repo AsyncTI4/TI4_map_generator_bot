@@ -10,4 +10,5 @@ record MatchedGame(
         String expansion,
         String pace,
         List<String> restrictions,
-        List<String> tiglRanks) {}
+        List<String> tiglRanks,
+        MatchmakingPool pool) {}

@@ -1,5 +1,7 @@
 package ti4.spring.service.statistics.matchmaking.queue;
 
+import java.util.Arrays;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.channel.Channel;
@@ -17,6 +19,16 @@ public enum MatchmakingPool {
 
     public SupportedLanguage language() {
         return this == RU ? SupportedLanguage.RU : SupportedLanguage.EN;
+    }
+
+    static List<MatchmakingPool> shared(List<List<String>> preferences, MatchmakingPool origin, boolean tigl) {
+        return Arrays.stream(values())
+                .filter(pool -> !tigl || pool == EN)
+                .filter(pool -> preferences.stream()
+                        .allMatch(tags -> tags.isEmpty()
+                                ? pool == origin
+                                : tags.contains(pool.language().tag())))
+                .toList();
     }
 
     @Nullable

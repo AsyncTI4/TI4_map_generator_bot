@@ -69,9 +69,10 @@ class MatchmakingQueueStore {
         partyRepository.save(party);
     }
 
-    void createSoloQueuedParty(String leaderId, boolean tigl, MatchmakingPool pool) {
+    void createSoloQueuedParty(String leaderId, boolean tigl, MatchmakingPool pool, List<MatchmakingPool> shared) {
         MatchmakingQueueParty party = new MatchmakingQueueParty();
         party.setPool(pool);
+        party.setAcceptedPools(shared);
         party.setQueued(true);
         party.setTigl(tigl);
         party.setQueuedAt(Instant.now());

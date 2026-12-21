@@ -49,7 +49,7 @@ public class ViewMatchmakingQueueService {
 
     private List<String> queuedPartyLines(Boolean tiglFilter, MatchmakingPool pool) {
         List<MatchmakingQueueParty> parties = partyRepository.findAllByQueuedTrueOrderByQueuedAtAsc().stream()
-                .filter(party -> party.getPool() == pool)
+                .filter(party -> party.accepts(pool))
                 .filter(party -> tiglFilter == null || party.isTigl() == tiglFilter)
                 .toList();
         if (parties.isEmpty()) {

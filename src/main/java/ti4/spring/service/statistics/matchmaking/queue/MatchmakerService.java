@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.game.persistence.DatabasePersistenceGate;
 import ti4.i18n.Msg;
+import ti4.settings.users.UserSettingsManager;
 import ti4.spring.context.SpringContext;
 
 @Service
@@ -84,7 +85,7 @@ public class MatchmakerService {
                 && queueStore
                         .findMember(userId)
                         .flatMap(member -> queueStore.findParty(member.getPartyId()))
-                        .filter(party -> party.getPool() != pool)
+                        .filter(party -> !party.canLeaveFrom(pool))
                         .isPresent();
     }
 
@@ -106,6 +107,10 @@ public class MatchmakerService {
                 if (party.isQueued())
                     return Optional.of(Msg.of("setup.queue.queued").build(pool.language()));
 
+                var shared = availableLanguages(queueStore.partyMemberIds(queuerId), pool, tigl);
+                if (shared.isEmpty())
+                    return Optional.of(Msg.of("setup.queue.noSharedLanguage").build(pool.language()));
+                party.setAcceptedPools(shared);
                 queueStore.markQueued(party, queuerId, tigl);
                 return Optional.empty();
             }
@@ -120,8 +125,30 @@ public class MatchmakerService {
                     ? Optional.of(Msg.of("setup.queue.limit").build(pool.language()))
                     : error;
 
-        queueStore.createSoloQueuedParty(queuerId, tigl, pool);
+        var shared = availableLanguages(List.of(queuerId), pool, tigl);
+        if (shared.isEmpty())
+            return Optional.of(Msg.of("setup.queue.noSharedLanguage").build(pool.language()));
+        queueStore.createSoloQueuedParty(queuerId, tigl, pool, shared);
         return Optional.empty();
+    }
+
+    private static List<MatchmakingPool> availableLanguages(
+            List<String> memberIds, MatchmakingPool origin, boolean tigl) {
+        var members = UserSettingsManager.getAll(memberIds);
+        var preferences = memberIds.stream()
+                .map(id -> members.containsKey(id) ? members.get(id).getMatchmakingLanguages() : List.<String>of())
+                .toList();
+        return MatchmakingPool.shared(preferences, origin, tigl).stream()
+                .filter(pool -> pool == MatchmakingPool.EN || pool.guild() != null)
+                .toList();
+    }
+
+    public List<MatchmakingPool> queuedLanguages(String userId) {
+        return queueStore
+                .findMember(userId)
+                .flatMap(member -> queueStore.findParty(member.getPartyId()))
+                .map(MatchmakingQueueParty::acceptedPools)
+                .orElse(List.of());
     }
 
     @Transactional
@@ -139,7 +166,7 @@ public class MatchmakerService {
         long partyId = memberOpt.get().getPartyId();
         if (queueStore
                 .findParty(partyId)
-                .filter(party -> party.getPool() == pool)
+                .filter(party -> party.canLeaveFrom(pool))
                 .isEmpty()) return false;
         queueStore.deleteParties(List.of(partyId));
         return true;

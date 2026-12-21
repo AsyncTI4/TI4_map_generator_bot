@@ -25,15 +25,6 @@ class MatchmakingGrouper {
     private static final Duration LONG_QUEUE_DURATION = Duration.ofHours(24);
 
     static List<MatchedGame> formGames(List<QueuedParty> parties) {
-        return parties.stream()
-                .collect(Collectors.groupingBy(party -> party.party().getPool()))
-                .values()
-                .stream()
-                .flatMap(pool -> formGamesInPool(pool).stream())
-                .toList();
-    }
-
-    private static List<MatchedGame> formGamesInPool(List<QueuedParty> parties) {
         List<MatchedGame> gamesToCreate = new ArrayList<>();
         Set<QueuedParty> partiesAddedToGames = new HashSet<>();
 
@@ -111,16 +102,19 @@ class MatchmakingGrouper {
         Map<GameConfig, List<QueuedParty>> partiesByConfig = new HashMap<>();
         for (QueuedParty party : parties) {
             UserSettings settings = party.leaderSettings();
+            var pools = party.party().acceptedPools();
             for (String playerCountOption : settings.getMatchmakingPlayerCounts()) {
                 if (party.size() > Integer.parseInt(playerCountOption)) continue;
                 for (String victoryPointGoalOption : settings.getMatchmakingVictoryPointGoals()) {
                     for (String expansionOption : settings.getMatchmakingExpansions()) {
                         for (String paceOption : settings.getMatchmakingPaces()) {
-                            GameConfig config = new GameConfig(
-                                    playerCountOption, victoryPointGoalOption, expansionOption, paceOption);
-                            partiesByConfig
-                                    .computeIfAbsent(config, _ -> new ArrayList<>())
-                                    .add(party);
+                            for (MatchmakingPool pool : pools) {
+                                GameConfig config = new GameConfig(
+                                        playerCountOption, victoryPointGoalOption, expansionOption, paceOption, pool);
+                                partiesByConfig
+                                        .computeIfAbsent(config, _ -> new ArrayList<>())
+                                        .add(party);
+                            }
                         }
                     }
                 }
@@ -185,7 +179,8 @@ class MatchmakingGrouper {
                 config.expansion(),
                 config.pace(),
                 restrictions,
-                tiglRanksForGame(members, playerMatchmakingData));
+                tiglRanksForGame(members, playerMatchmakingData),
+                config.pool());
         gamesToCreate.add(game);
         MatchDescriber.logFormedMatch(game, playerMatchmakingData);
         partiesAddedToGames.addAll(groupParties);

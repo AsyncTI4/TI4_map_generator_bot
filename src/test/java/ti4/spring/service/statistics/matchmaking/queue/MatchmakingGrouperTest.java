@@ -50,6 +50,53 @@ class MatchmakingGrouperTest extends BaseTi4Test {
     }
 
     @Test
+    void languageDefaultsApplyIndividuallyAndGroupsNeedACommonLanguage() {
+        var en = MatchmakingPool.EN;
+        var ru = MatchmakingPool.RU;
+        List<String> unset = List.of();
+        var both = List.of("en", "ru");
+        assertThat(MatchmakingPool.shared(List.of(unset), en, false)).containsExactly(en);
+        assertThat(MatchmakingPool.shared(List.of(unset), ru, false)).containsExactly(ru);
+        assertThat(MatchmakingPool.shared(List.of(List.of("ru")), en, false)).containsExactly(ru);
+        assertThat(MatchmakingPool.shared(List.of(both, unset), ru, false)).containsExactly(ru);
+        assertThat(MatchmakingPool.shared(List.of(both, both), ru, false)).containsExactly(en, ru);
+        assertThat(MatchmakingPool.shared(List.of(List.of("en"), List.of("ru")), en, false))
+                .isEmpty();
+        assertThat(MatchmakingPool.shared(List.of(both), en, true)).containsExactly(en);
+        assertThat(MatchmakingPool.shared(List.of(List.of("ru")), en, true)).isEmpty();
+    }
+
+    @Test
+    void selectedLanguageOverridesButtonAndDeterminesWhereTheMatchIsPosted() {
+        addSolo("onlyRussian");
+        parties.getLast().party().setAcceptedPools(List.of(MatchmakingPool.RU));
+        addSolo("bilingual");
+        parties.getLast().party().setAcceptedPools(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
+        addSolo("russianDefault");
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        var games = MatchmakingGrouper.formGames(parties);
+        assertThat(games).hasSize(1);
+        assertThat(games.getFirst().pool()).isEqualTo(MatchmakingPool.RU);
+    }
+
+    @Test
+    void bilingualPartyCannotBeSeatedTwiceInOnePass() {
+        addSolo("en1");
+        addSolo("en2");
+        addSolo("ru1");
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        addSolo("ru2");
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        addSolo("both");
+        parties.getLast().party().setAcceptedPools(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
+        var games = MatchmakingGrouper.formGames(parties);
+        assertThat(games).hasSize(1);
+        var game = games.getFirst();
+        assertThat(game.members()).extracting(MatchmakingQueueMember::getUserId).containsOnlyOnce("both");
+        assertThat(game.parties()).allMatch(party -> party.accepts(game.pool()));
+    }
+
+    @Test
     void compatiblePlayersOnlyMatchWithinTheirHubLanguage() {
         addSolo("en1");
         addSolo("en2");

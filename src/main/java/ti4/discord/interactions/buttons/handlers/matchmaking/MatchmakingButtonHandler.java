@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -85,6 +86,7 @@ public class MatchmakingButtonHandler {
     private static final String PACE_RESTRICTIONS_ID = "queue_pace_restrictions";
     private static final String RESTRICTIONS_ID = "queue_restrictions";
     private static final String MAX_QUEUE_TIME_ID = "queue_max_time";
+    private static final String LANGUAGES_ID = "queue_languages";
     private static final String AVOID_PLAYERS_ID = "queue_avoid_players";
     private static final String GROUP_MEMBERS_ID = "queue_group_members";
     private static final String TIGL_RANKS_ID = "queue_tigl_ranks";
@@ -486,9 +488,34 @@ public class MatchmakingButtonHandler {
                 AVOID_PLAYERS_ID, null, userSettings.getMatchmakingAvoidList(), 0, MAX_AVOID_PLAYERS);
         Modal modal = Modal.create(ADDITIONAL_SETTINGS_MODAL_ID, queueText(event, "setup.queue.additional"))
                 .addComponents(Label.of(queueText(event, "setup.queue.max"), maxQueueTime))
+                .addComponents(Label.of(
+                        queueText(event, "setup.queue.languages"),
+                        queueText(event, "setup.queue.languageHint"),
+                        languagePicker(userSettings, MatchmakingPool.of(event.getChannel()))))
                 .addComponents(PanelPickers.inForm(queueText(event, "setup.queue.avoid"), avoidPlayers))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    private static String languageName(MatchmakingPool pool, MatchmakingPool section) {
+        return switch (pool) {
+            case EN -> Msg.of("setup.queue.english").build(section.language());
+            case RU -> Msg.of("setup.queue.russian").build(section.language());
+        };
+    }
+
+    static CheckboxGroup languagePicker(UserSettings settings, MatchmakingPool section) {
+        var options = new ArrayList<String>();
+        var picker = CheckboxGroup.create(LANGUAGES_ID);
+        for (MatchmakingPool pool : MatchmakingPool.values()) {
+            String tag = pool.language().tag();
+            options.add(tag);
+            picker.addOption(languageName(pool, section), tag);
+        }
+        return picker.setRequired(false)
+                .setRequiredRange(0, options.size())
+                .setSelectedValues(normalizeSelectedValues(settings.getMatchmakingLanguages(), options, List.of()))
+                .build();
     }
 
     @ButtonHandler(value = LEAVE_QUEUE_BUTTON_ID, save = false)
@@ -549,10 +576,17 @@ public class MatchmakingButtonHandler {
             return;
         }
 
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
+        MatchmakingPool section = MatchmakingPool.of(event.getChannel());
+        String selectedLanguages = MatchmakerService.get().queuedLanguages(userId).stream()
+                .map(pool -> languageName(pool, section))
+                .collect(Collectors.joining(", "));
+        String summary = Msg.of("setup.queue.languageSummary")
+                .with("languages", selectedLanguages)
+                .build(section.language());
+        if (section == MatchmakingPool.RU) {
             replyEphemeral(
                     event,
-                    queueText(event, "setup.queue.entered") + "\n"
+                    queueText(event, "setup.queue.entered") + "\n" + summary + "\n"
                             + MatchmakingSelectValues.describe(new PlayerSearchCriteria(
                                     userSettings.getMatchmakingPlayerCounts(),
                                     userSettings.getMatchmakingVictoryPointGoals(),
@@ -566,7 +600,7 @@ public class MatchmakingButtonHandler {
         replyEphemeral(
                 event,
                 "You have been added to the matchmaking queue with the following preferences:\n"
-                        + describeQueuePreferences(userSettings)
+                        + summary + "\n" + describeQueuePreferences(userSettings)
                         + "\nIf these are not what you intended, use the Leave Queue button and queue again.");
     }
 
@@ -783,6 +817,7 @@ public class MatchmakingButtonHandler {
         userSettings.setMatchmakingMaxQueueTime(
                 selectedMaxQueueTime.isEmpty() ? DEFAULT_MAX_QUEUE_TIME : selectedMaxQueueTime.getFirst());
         userSettings.setMatchmakingAvoidList(avoidedUserIds);
+        userSettings.setMatchmakingLanguages(getSelectedValues(event, LANGUAGES_ID));
         UserSettingsManager.save(userSettings);
 
         replyEphemeral(event, queueText(event, "setup.queue.saved"));

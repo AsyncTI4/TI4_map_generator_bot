@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import ti4.json.JsonMapperManager;
+import ti4.settings.users.UserSettings;
+import ti4.spring.service.statistics.matchmaking.queue.MatchmakingPool;
 
 class MatchmakingSelectValuesTest {
 
@@ -19,6 +22,28 @@ class MatchmakingSelectValuesTest {
         options.addAll(MatchmakingOptions.TIGL_RANK_OPTIONS);
         options.addAll(MatchmakingOptions.MAX_QUEUE_TIME_OPTIONS_TO_HOURS.keySet());
         return options;
+    }
+
+    @Test
+    void languageCheckboxesCanBeClearedAndUseStableValuesAcrossLocales() {
+        UserSettings settings = new UserSettings();
+        var blank = MatchmakingButtonHandler.languagePicker(settings, MatchmakingPool.EN);
+        assertThat(blank.isRequired()).isFalse();
+        assertThat(blank.getMinValues()).isZero();
+        assertThat(blank.getMaxValues()).isEqualTo(2);
+        assertThat(blank.getOptions()).noneMatch(option -> option.isDefault());
+
+        settings.setMatchmakingLanguages(List.of("ru", "en"));
+        var mapper = JsonMapperManager.basic();
+        var saved = mapper.readValue(mapper.writeValueAsString(settings), UserSettings.class);
+        var both = MatchmakingButtonHandler.languagePicker(saved, MatchmakingPool.RU);
+        assertThat(both.getOptions()).extracting(option -> option.getValue()).containsExactly("en", "ru");
+        assertThat(both.getOptions()).extracting(option -> option.getLabel()).containsExactly("Английский", "Русский");
+        assertThat(both.getOptions()).allMatch(option -> option.isDefault());
+        saved.setMatchmakingLanguages(List.of());
+        assertThat(MatchmakingButtonHandler.languagePicker(saved, MatchmakingPool.RU)
+                        .getOptions())
+                .noneMatch(option -> option.isDefault());
     }
 
     @Test

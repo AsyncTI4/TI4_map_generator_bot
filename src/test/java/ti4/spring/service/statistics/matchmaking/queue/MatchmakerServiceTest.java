@@ -24,6 +24,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.settings.users.UserSettings;
+import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.statistics.matchmaking.MatchmakingRatingEventService;
 import ti4.testUtils.BaseTi4Test;
 
@@ -65,6 +66,10 @@ class MatchmakerServiceTest extends BaseTi4Test {
         when(guild.getMemberById("en")).thenReturn(mock(Member.class));
         addSoloParty("ru", Duration.ofMinutes(5));
         parties.getLast().party().setPool(MatchmakingPool.RU);
+        long bilingual = addSoloParty("both", Duration.ofMinutes(4));
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        parties.getLast().party().setAcceptedPools(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
+        when(guild.getMemberById("both")).thenReturn(mock(Member.class));
         addSoloParty("gone", Duration.ofMinutes(4));
         long eligible = addSoloParty("en", Duration.ofMinutes(3));
 
@@ -78,8 +83,32 @@ class MatchmakerServiceTest extends BaseTi4Test {
                 List.of());
         var search = new PlayerSearchService(queueStore, new PendingMatchPosts());
         assertThat(search.searchAndAdd(criteria, List.of(), Set.of(), Duration.ZERO, guild, MatchmakingPool.EN))
-                .containsExactly("en");
-        verify(queueStore).deleteParties(List.of(eligible));
+                .containsExactly("both", "en");
+        verify(queueStore).deleteParties(List.of(bilingual, eligible));
+    }
+
+    @Test
+    void queueRejectsDisjointLanguagesAndSavesTheCommonChoice() {
+        long id = addSoloParty("p1", Duration.ZERO);
+        var party = parties.getFirst();
+        party.party().setQueued(false);
+        when(queueStore.findMember("p1")).thenReturn(Optional.of(party.members().getFirst()));
+        when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
+        var ids = List.of("p1", "p2");
+        when(queueStore.partyMemberIds("p1")).thenReturn(ids);
+        var leader = settings();
+        var other = settings();
+        leader.setMatchmakingLanguages(List.of("ru"));
+        other.setMatchmakingLanguages(List.of("en"));
+        try (var users = Mockito.mockStatic(UserSettingsManager.class)) {
+            users.when(() -> UserSettingsManager.getAll(ids)).thenReturn(Map.of("p1", leader, "p2", other));
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
+            verify(queueStore, never()).markQueued(party.party(), "p1", false);
+            leader.setMatchmakingLanguages(List.of("ru", "en"));
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isEmpty();
+            verify(queueStore).markQueued(party.party(), "p1", false);
+            assertThat(matchmakerService.queuedLanguages("p1")).containsExactly(MatchmakingPool.EN);
+        }
     }
 
     @Test
@@ -202,6 +231,7 @@ class MatchmakerServiceTest extends BaseTi4Test {
         group.setId(7L);
         when(queueStore.findMember("p1")).thenReturn(Optional.of(member));
         when(queueStore.findParty(7L)).thenReturn(Optional.of(group));
+        when(queueStore.partyMemberIds("p1")).thenReturn(List.of("p1", "p2"));
 
         Optional<String> error = matchmakerService.queue("p1", true);
 

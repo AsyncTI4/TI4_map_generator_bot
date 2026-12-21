@@ -90,10 +90,10 @@ class MatchmakingNotifier {
         Map<String, ForumChannel> forumByNameCache = new HashMap<>();
         for (MatchedGame game : gamesToCreate) {
             try {
-                MatchmakingPool pool = game.parties().getFirst().getPool();
+                MatchmakingPool pool = game.pool();
                 Guild guild = pool.guild();
                 if (guild == null
-                        || game.parties().stream().anyMatch(party -> party.getPool() != pool)
+                        || game.parties().stream().anyMatch(party -> !party.accepts(pool))
                         || (pool == MatchmakingPool.RU && !game.tiglRanks().isEmpty())) {
                     report(game, outcome::notPosted);
                     continue;
@@ -111,7 +111,7 @@ class MatchmakingNotifier {
         String forumName = !game.tiglRanks().isEmpty()
                 ? CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL
                 : CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL;
-        MatchmakingPool pool = game.parties().getFirst().getPool();
+        MatchmakingPool pool = game.pool();
         ForumChannel forum = pool == MatchmakingPool.RU
                 ? guild.getForumChannelById(RecruitmentHub.RUSSIAN.forumId())
                 : forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));

@@ -27,7 +27,10 @@ The deploy, start and restart workflows pass these values to Compose. Restart af
 
 ## Routing and permissions
 
-- **Найти партию** queues a player or group in the panel's language. **Найти игроков** fills an existing roster in that language. **Прекратить поиск** stops that roster's search. **Выйти из очереди** leaves the group or queue. A bilingual player can use either section and must leave their current queue before switching. Existing records default to English. TIGL stays in its existing forum.
+- In **Additional Settings** (Настройки подбора), select **Game languages** (Языки игры). Choose English, Russian or both. Leave both boxes unchecked to use the language of the **Queue for Game** or **Найти партию** button you press. The Discord client language does not affect matching.
+- Each group member's choice applies separately. An unset preference uses the queue button's language. A group can play only in a language accepted by every member. The bot declines a queue request when no shared language is available. TIGL requires English.
+- One queue entry can appear in both language sections. The confirmation lists the eligible languages. Changes apply the next time you queue. To change an active search, leave and requeue. Existing entries keep the language of the section where they joined.
+- **Найти игроков** fills a roster in the recruitment post's language. **Прекратить поиск** stops that roster's search. **Выйти из очереди** leaves the group or queue. Automatic matches are posted in the forum for the matched language.
 - The normal host allocator places games on available servers. The saved game language controls game messages, support routing, replacement links, summaries and rematches. Hosts use the standard game archive. General moderation stays centralized.
 - Russian helpers can assist with launches in the Russian section. On their own host they can repair Russian games with `/bothelper fix_channel_permissions` and replace players with `/game replace`. The role gives visibility to newly created Russian games. Non-player helpers can also receive thread-management permissions. Review Discord permission overrides when staff change.
 - The support log receives a link to the request. The bot does not copy private cards-info messages or add helpers to a private thread.
@@ -35,7 +38,7 @@ The deploy, start and restart workflows pass these values to Compose. Restart af
 ## Live checks
 
 1. Join with only Русский, then with both language roles. Confirm translated instructions and buttons in the Russian forum with an English client. Check that neither role grants staff access.
-2. Queue compatible players in both sections. Check queue views, automatic matches and roster searches, including after a restart. Each post must appear in the corresponding forum.
+2. Verify blank preferences from each queue button. Select both languages, confirm both views show the same entry, and check that filling a roster in one section removes the entry from both. Try a group with no common language. Check queue views, automatic matches and roster searches, including after a restart. Each post must appear in the corresponding forum.
 3. Launch a Russian and an English game on the same satellite. Verify the Russian game keeps its language through invites, game setup, archive and rematch. Test a Cyrillic game name across roster edits.
 4. Test public and private support pings. Verify that a Russian helper can repair the Russian game and cannot repair the English game or a game on another host. Verify departures, NPC notices and inactivity prompts link to **поиск-замены** and published Russian summaries go to **летопись-партий**.
 5. Remove a required Russian setting and restart. Confirm English recruitment still works and the bot does not send Russian matches into the English forum.
