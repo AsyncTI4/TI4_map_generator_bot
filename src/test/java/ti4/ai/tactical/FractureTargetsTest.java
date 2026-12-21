@@ -920,6 +920,8 @@ class FractureTargetsTest extends BaseTi4Test {
 
     @Test
     void aFleetOnTheEgressThatBeatsTheGuardTakesCocytusBelowThePlayerBar() {
+        // These odds are good enough to attack only without FAILED_STRIKE_COSTS; this test checks something else.
+        AiExperiments.disable(fracture.nekro(), EnumSet.of(Experiment.FAILED_STRIKE_COSTS));
         cocytusFleetOnTheEgress();
 
         Optional<TacticalPlan> plan = attackOn(FractureScenario.COCYTUS);
@@ -961,7 +963,9 @@ class FractureTargetsTest extends BaseTi4Test {
     // gate with the whole prize, which outweighs Cocytus here, so this checks the forfeit with that flag off.
     @Test
     void aFleetOnTheEgressStrikesCocytusBeforeItsGroundForcesLeave() {
-        AiExperiments.disable(fracture.nekro(), EnumSet.of(Experiment.STYX_MARCH_VALUE));
+        // These odds are good enough to attack only without FAILED_STRIKE_COSTS; this test checks something else.
+        AiExperiments.disable(
+                fracture.nekro(), EnumSet.of(Experiment.FAILED_STRIKE_COSTS, Experiment.STYX_MARCH_VALUE));
         mahactFleetOnTheEgress();
 
         TacticalPlan top = TacticalPlanner.ranked(fracture.board.test.game, fracture.nekro())

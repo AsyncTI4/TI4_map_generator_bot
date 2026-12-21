@@ -86,7 +86,8 @@ public class AiExperiments {
         DANNEL_POINT_STAKES,
         SPINNER_STYX,
         DANNEL_STRUCTURE_LANDINGS,
-        DURABLE_OBJECTIVES_LATER
+        DURABLE_OBJECTIVES_LATER,
+        FAILED_STRIKE_COSTS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

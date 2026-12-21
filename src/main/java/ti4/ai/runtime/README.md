@@ -970,7 +970,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 68 experiments (`READY_PUBLIC_POINTS` … `DURABLE_OBJECTIVES_LATER`). Three split the spending on planets
+- **Algorithm:** 69 experiments (`READY_PUBLIC_POINTS` … `FAILED_STRIKE_COSTS`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1103,6 +1103,8 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   point a rival Styx holder loses. `SPINNER_STYX` off: Yin Spinner never ranks a held Styx or Fracture staging above
   the home dock. `DANNEL_STRUCTURE_LANDINGS` off: Dannel skips planets held only by structures (see FACTIONS.md).
   `DURABLE_OBJECTIVES_LATER` off: public objective choice ignores durability (see scoring/README.md).
+  `FAILED_STRIKE_COSTS` off: a strike that can lose its space combat pays only the build cost of what it loses, no
+  wasted token, and combat secrets count in full however likely the strike is to fail (see tactical/README.md).
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
