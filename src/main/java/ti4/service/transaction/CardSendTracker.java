@@ -1,4 +1,4 @@
-package ti4.service.leader;
+package ti4.service.transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,24 +9,34 @@ import ti4.game.Player;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 
-public enum HeroCardTracker {
-    NAALU("Naalu"),
-    YSSARIL("Yssaril"),
-    CONCORD("Concord");
+public enum CardSendTracker {
+    NAALU(
+            "heroCardsNaalu_",
+            Msg.of("common.heroCards.status"),
+            Msg.of("common.heroCards.finished").with("faction", "Naalu")),
+    YSSARIL(
+            "heroCardsYssaril_",
+            Msg.of("common.heroCards.status"),
+            Msg.of("common.heroCards.finished").with("faction", "Yssaril")),
+    CONCORD("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
 
-    private final String source;
+    private final String keyPrefix;
+    private final Msg statusTemplate;
+    private final Msg completion;
 
-    HeroCardTracker(String source) {
-        this.source = source;
+    CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completion) {
+        this.keyPrefix = keyPrefix;
+        this.statusTemplate = statusTemplate;
+        this.completion = completion;
     }
 
     String key(Player owner) {
-        if (this == CONCORD) return "concordPendingSenders_" + owner.getFaction();
-        return "heroCards" + source + "_" + owner.getFaction();
+        return keyPrefix + owner.getFaction();
     }
 
     public void start(Game game, Player owner, List<Player> senders) {
-        List<String> pending = senders.stream().map(Player::getFaction).toList();
+        List<String> pending =
+                senders.stream().map(Player::getFaction).distinct().toList();
         Progress progress = new Progress("", pending, List.of());
         String id = "";
         try {
@@ -70,13 +80,12 @@ public enum HeroCardTracker {
     }
 
     String status(Game game, Progress progress) {
-        String status = Msg.of(this == CONCORD ? "common.concord.status" : "common.heroCards.status")
+        String status = statusTemplate
                 .with("sent", names(game, progress.sent()))
                 .with("pending", names(game, progress.pending()))
                 .build(game);
-        if (this == CONCORD || !progress.pending().isEmpty()) return status;
-        return status + "\n"
-                + Msg.of("common.heroCards.finished").with("faction", source).build(game);
+        if (completion.isEmpty() || !progress.pending().isEmpty()) return status;
+        return status + "\n" + completion.build(game);
     }
 
     private static String names(Game game, List<String> factions) {

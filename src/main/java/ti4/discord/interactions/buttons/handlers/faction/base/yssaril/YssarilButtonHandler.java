@@ -17,7 +17,7 @@ import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
-import ti4.service.leader.HeroCardTracker;
+import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
 class YssarilButtonHandler {
@@ -63,7 +63,7 @@ class YssarilButtonHandler {
                 + buttonLabel
                 + " for Kyver, Blade and Key, the Yssaril hero. Use buttons to accept it, or to reject it and force them to discard 3 random action cards.";
         MessageHelper.sendMessageToChannelWithButtons(yssaril.getCardsInfoThread(), message, acButtons);
-        HeroCardTracker.YSSARIL.sent(game, yssaril, player);
+        CardSendTracker.YSSARIL.sent(game, yssaril, player);
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),

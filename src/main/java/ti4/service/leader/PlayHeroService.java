@@ -97,6 +97,7 @@ import ti4.service.info.ListTurnOrderService;
 import ti4.service.planet.PlanetService;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.tech.ListTechService;
+import ti4.service.transaction.CardSendTracker;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.spring.context.SpringContext;
@@ -939,7 +940,7 @@ public class PlayHeroService {
                                     .build(p2),
                             buttons);
                 }
-                HeroCardTracker.YSSARIL.start(game, player, pending);
+                CardSendTracker.YSSARIL.start(game, player, pending);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         build(

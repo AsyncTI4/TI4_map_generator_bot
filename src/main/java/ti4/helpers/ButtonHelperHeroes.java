@@ -58,13 +58,13 @@ import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.fow.RiftSetModeService;
 import ti4.service.franken.FrankenLeaderService;
-import ti4.service.leader.HeroCardTracker;
 import ti4.service.leader.PlayHeroService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.FlipTileService;
 import ti4.service.planet.PlanetService;
+import ti4.service.transaction.CardSendTracker;
 import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -1528,7 +1528,7 @@ public class ButtonHelperHeroes {
         if (game.isFowMode()) {
             sendToCorrectChannel(p1, naaluHeroSent(p1, sent, p2.getColorIfCanSeeStats(p1), false));
         }
-        if (oracle) HeroCardTracker.NAALU.sent(game, p2, p1);
+        if (oracle) CardSendTracker.NAALU.sent(game, p2, p1);
         ButtonHelper.deleteMessage(event);
         Helper.checkEndGame(game, p2);
     }

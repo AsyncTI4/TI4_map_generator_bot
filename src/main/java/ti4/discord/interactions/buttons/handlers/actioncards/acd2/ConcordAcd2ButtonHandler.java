@@ -25,7 +25,7 @@ import ti4.service.emoji.CardEmojis;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.info.SecretObjectiveInfoService;
-import ti4.service.leader.HeroCardTracker;
+import ti4.service.transaction.CardSendTracker;
 import ti4.service.transaction.HubrisAllianceRule;
 
 @UtilityClass
@@ -57,7 +57,7 @@ class ConcordAcd2ButtonHandler {
                 player.getRepresentation()
                         + " is resolving _Concord_. Each other player must give them 1 promissory note from their hand;"
                         + " buttons have been sent to each player's `#cards-info` thread.");
-        HeroCardTracker.CONCORD.start(game, player, playersOwingPromissoryNotes);
+        CardSendTracker.CONCORD.start(game, player, playersOwingPromissoryNotes);
     }
 
     @ButtonHandler(SEND_PN_PREFIX)
@@ -77,7 +77,7 @@ class ConcordAcd2ButtonHandler {
         int promissoryNotesBefore = player.getPromissoryNotes().size();
         ButtonHelperHeroes.resolveNaaluHeroSend(player, game, naaluSendId, event);
         if (player.getPromissoryNotes().size() < promissoryNotesBefore
-                && HeroCardTracker.CONCORD.sent(game, concordPlayer, player)) {
+                && CardSendTracker.CONCORD.sent(game, concordPlayer, player)) {
             sendAllGiveButtons(game, concordPlayer);
         }
     }
