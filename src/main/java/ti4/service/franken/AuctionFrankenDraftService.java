@@ -2,10 +2,14 @@ package ti4.service.franken;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -32,11 +36,13 @@ import ti4.draft.DraftItem;
 import ti4.draft.FrankenDraft;
 import ti4.draft.FrankenDrazDraft;
 import ti4.draft.items.FactionDraftItem;
+import ti4.draft.items.MonumentDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.DiceHelper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -46,6 +52,7 @@ import ti4.message.MessageHelper;
 import ti4.message.TaggedMessages;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.DraftErrataModel;
+import ti4.model.Mapper;
 import ti4.service.fow.GMService;
 
 @UtilityClass
@@ -222,6 +229,32 @@ public class AuctionFrankenDraftService {
         if (locked(game).containsAll(playerIds(game))) resolveBids(game);
     }
 
+    public void confirmFinalBid(Game game, Player player, ButtonInteractionEvent event, int nomination) {
+        if (!isCurrent(game, "bid", nomination)
+                || !isFinalNomination(game)
+                || locked(game).contains(player.getFaction())) return;
+        int votes = number(game, playerKey("votes", player));
+        set(game, playerKey("bids", player), votes + ",0,0");
+        addToList(game, "locked", player.getFaction());
+        ButtonHelper.deleteMessage(event);
+        MessageHelper.sendEphemeralMessageToEventChannel(event, "Your bids are locked at " + votes + " / 0 / 0.");
+        sendBidSubmissionStatus(game);
+        if (locked(game).containsAll(playerIds(game))) resolveBids(game);
+    }
+
+    public void resetFinalBid(Game game, Player player, ButtonInteractionEvent event, int nomination) {
+        if (!isCurrent(game, "bid", nomination)
+                || !isFinalNomination(game)
+                || locked(game).contains(player.getFaction())) return;
+        set(game, playerKey("bids", player), "");
+        MessageHelper.editMessageWithButtons(
+                event,
+                "Your automatic bid has been reset. Submit your bids manually after ranking your choices.",
+                List.of(Buttons.green(
+                        player.factionButtonChecker() + ACTION_PREFIX + "~MDL;bid;" + nomination,
+                        "Submit Private Bids")));
+    }
+
     public void rank(Game game, Player player, ButtonInteractionEvent event, int nomination, String alias) {
         if (!isCurrent(game, "bid", nomination)
                 || locked(game).contains(player.getFaction())
@@ -245,7 +278,7 @@ public class AuctionFrankenDraftService {
 
     public void showDraftedComponents(Game game, Player player, ButtonInteractionEvent event) {
         if (event.getMessageChannel().equals(player.getCardsInfoThread())) {
-            sendCurrentDraftedComponents(player);
+            sendDraftedComponentCategories(game, player);
             return;
         }
         ThreadChannel thread = draftedComponentsThread(game);
@@ -375,8 +408,12 @@ public class AuctionFrankenDraftService {
         set(game, "phase", "bid");
         set(game, "locked", "");
         set(game, "bidStatusMessage", "");
+        boolean finalNomination = isFinalNomination(game);
         for (Player player : players(game)) {
-            set(game, playerKey("bids", player), "");
+            set(
+                    game,
+                    playerKey("bids", player),
+                    finalNomination ? number(game, playerKey("votes", player)) + ",0,0" : "");
             set(game, playerKey("rank", player), "");
             set(game, playerKey("auto", player), "false");
         }
@@ -389,7 +426,33 @@ public class AuctionFrankenDraftService {
         if (!isCurrent(game, "bid", nomination)) return;
         for (Player player : players(game)) {
             sendComponentDisplays(player.getCardsInfoThread(), game, player, pool(game));
-            if (number(game, playerKey("votes", player)) == 0) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick")
+                            .build(game),
+                    rankButtons(game, player, nomination));
+            MessageHelper.sendMessageToChannelWithButton(
+                    player.getCardsInfoThread(),
+                    Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining")
+                            .build(game),
+                    Buttons.gray(
+                            player.factionButtonChecker() + ACTION_PREFIX + ";auto;" + nomination, "Toggle Auto-pick"));
+            if (isFinalNomination(game)) {
+                int votes = number(game, playerKey("votes", player));
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCardsInfoThread(),
+                        player.getPing() + ", this is the final nomination. Your remaining " + votes
+                                + " votes are automatically placed in your first-choice bid; your other bids are 0."
+                                + " Confirm that bid, or reset it to enter your bids manually."
+                                + "\n-# Rank your choices or toggle auto-pick before submitting.",
+                        List.of(
+                                Buttons.green(
+                                        player.factionButtonChecker() + ACTION_PREFIX + ";finalBid;" + nomination,
+                                        "Confirm Automatic Bid"),
+                                Buttons.gray(
+                                        player.factionButtonChecker() + ACTION_PREFIX + ";resetFinalBid;" + nomination,
+                                        "Reset Bid and Enter Manually")));
+            } else if (number(game, playerKey("votes", player)) == 0) {
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCardsInfoThread(),
                         player.getPing()
@@ -408,17 +471,6 @@ public class AuctionFrankenDraftService {
                                 player.factionButtonChecker() + ACTION_PREFIX + "~MDL;bid;" + nomination,
                                 "Submit Private Bids"));
             }
-            MessageHelper.sendMessageToChannelWithButton(
-                    player.getCardsInfoThread(),
-                    Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining")
-                            .build(game),
-                    Buttons.gray(
-                            player.factionButtonChecker() + ACTION_PREFIX + ";auto;" + nomination, "Toggle Auto-pick"));
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick")
-                            .build(game),
-                    rankButtons(game, player, nomination));
             sendDraftedComponentsButton(player);
         }
     }
@@ -463,9 +515,13 @@ public class AuctionFrankenDraftService {
         List<Player> remaining = new ArrayList<>(players(game));
         List<Player> order = new ArrayList<>();
         List<Integer> prices = new ArrayList<>();
-        chooseHighestBidder(remaining, order, prices, 0);
-        if (!remaining.isEmpty()) chooseHighestBidder(remaining, order, prices, 1);
-        while (!remaining.isEmpty()) chooseHighestBidder(remaining, order, prices, 2);
+        StringBuilder tieRolls = new StringBuilder();
+        Map<Player, Integer> tieGroups = new HashMap<>();
+        Map<Player, Integer> tieRanks = new HashMap<>();
+        chooseHighestBidder(remaining, order, prices, 0, tieRolls, tieGroups, tieRanks);
+        if (!remaining.isEmpty()) chooseHighestBidder(remaining, order, prices, 1, tieRolls, tieGroups, tieRanks);
+        while (!remaining.isEmpty()) chooseHighestBidder(remaining, order, prices, 2, tieRolls, tieGroups, tieRanks);
+        if (!tieRolls.isEmpty()) MessageHelper.sendMessageToChannel(auctionChannel(game), tieRolls.toString());
         setList(game, "order", order.stream().map(Player::getFaction).toList());
         for (int i = 0; i < order.size(); i++)
             set(game, "price." + order.get(i).getFaction(), String.valueOf(prices.get(i)));
@@ -484,7 +540,14 @@ public class AuctionFrankenDraftService {
         }
     }
 
-    private void chooseHighestBidder(List<Player> remaining, List<Player> order, List<Integer> prices, int bidIndex) {
+    private void chooseHighestBidder(
+            List<Player> remaining,
+            List<Player> order,
+            List<Integer> prices,
+            int bidIndex,
+            StringBuilder tieRolls,
+            Map<Player, Integer> tieGroups,
+            Map<Player, Integer> tieRanks) {
         int highBid = remaining.stream()
                 .mapToInt(player -> bids(player)[bidIndex])
                 .max()
@@ -492,10 +555,58 @@ public class AuctionFrankenDraftService {
         List<Player> tied = remaining.stream()
                 .filter(player -> bids(player)[bidIndex] == highBid)
                 .toList();
-        Player chosen = RandomHelper.pickRandomFromList(tied);
+        if (tied.size() > 1) {
+            Integer group = tieGroups.get(tied.getFirst());
+            if (group == null || tied.stream().anyMatch(player -> !group.equals(tieGroups.get(player)))) {
+                tieRolls.append("__Tie for pick ").append(order.size() + 1).append("__\n");
+                List<Player> rolledOrder = rollTieOrder(tied, tieRolls);
+                for (int i = 0; i < rolledOrder.size(); i++) {
+                    tieGroups.put(rolledOrder.get(i), order.size());
+                    tieRanks.put(rolledOrder.get(i), i);
+                }
+                tieRolls.append("-# Tie-break ranking for equal bids: ")
+                        .append(rolledOrder.stream()
+                                .map(Player::getRepresentationNoPing)
+                                .collect(Collectors.joining(" → ")))
+                        .append(".\n");
+            }
+        }
+        Player chosen = tied.stream()
+                .min(Comparator.comparingInt(player -> tieRanks.getOrDefault(player, 0)))
+                .orElseThrow();
         remaining.remove(chosen);
         order.add(chosen);
         prices.add(highBid);
+    }
+
+    private List<Player> rollTieOrder(List<Player> tied, StringBuilder output) {
+        List<DiceHelper.Die> dice = DiceHelper.rollDice(1, tied.size());
+        Map<Integer, List<Player>> results = new TreeMap<>(Comparator.reverseOrder());
+        output.append("> Rolling ").append(tied.size()).append("d10:\n");
+        for (int i = 0; i < tied.size(); i++) {
+            Player player = tied.get(i);
+            DiceHelper.Die die = dice.get(i);
+            output.append("> ")
+                    .append(player.getRepresentationNoPing())
+                    .append(": ")
+                    .append(die.getGreenDieIfSuccessOrRedDieIfFailure())
+                    .append(" **")
+                    .append(die.getResult())
+                    .append("**")
+                    .append("\n");
+            results.computeIfAbsent(die.getResult(), ignored -> new ArrayList<>())
+                    .add(player);
+        }
+        List<Player> sorted = new ArrayList<>();
+        for (List<Player> equalRolls : results.values()) {
+            if (equalRolls.size() > 1) {
+                output.append("-# Tied rolls; rolling again.\n");
+                sorted.addAll(rollTieOrder(equalRolls, output));
+            } else {
+                sorted.add(equalRolls.getFirst());
+            }
+        }
+        return sorted;
     }
 
     private void sendPickPrompt(Game game) {
@@ -812,24 +923,70 @@ public class AuctionFrankenDraftService {
                         player.factionButtonChecker() + ACTION_PREFIX + ";showDrafted", "Show Drafted Components"));
     }
 
-    private void sendCurrentDraftedComponents(Player player) {
-        List<DraftItem> drafted = player.getDraftHand().Contents;
+    private void sendDraftedComponentCategories(Game game, Player player) {
+        List<DraftItem> drafted = draftedComponentsForDisplay(game, player);
         if (drafted.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("common.game.yourDraft").build(player.getGame()));
+                    player.getCardsInfoThread(), Msg.of("common.game.yourDraft").build(game));
             return;
         }
-        String prefix = "__Your Drafted Components__\n";
-        StringBuilder message = new StringBuilder(prefix);
-        for (DraftItem item : drafted) {
-            String summary = draftedComponentSummary(player.getGame(), item) + "\n";
-            if (message.length() + summary.length() > 1900 && message.length() > prefix.length()) {
-                MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message.toString());
-                message = new StringBuilder("__Your Drafted Components (continued)__\n");
+        List<net.dv8tion.jda.api.components.buttons.Button> buttons = new ArrayList<>();
+        for (DraftCategory category : DraftCategory.values()) {
+            if (drafted.stream().noneMatch(item -> item.getItemCategory() == category)) continue;
+            String id = player.factionButtonChecker() + ACTION_PREFIX + ";showCategory;" + category.name();
+            String title = category.title(game).substring(3);
+            var emoji = category.emoji(game);
+            if (emoji == null) {
+                buttons.add(Buttons.gray(id, title));
+            } else {
+                buttons.add(Buttons.gray(id, title.replace(" " + emoji, ""), emoji));
             }
-            message.append(summary);
         }
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message.toString());
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(), "Choose a category to view your drafted components:", buttons);
+    }
+
+    public void showDraftedCategory(Game game, Player player, DraftCategory category) {
+        List<DraftItem> items = draftedComponentsForDisplay(game, player).stream()
+                .filter(item -> item.getItemCategory() == category)
+                .toList();
+        if (items.isEmpty()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(), "You have no drafted components in that category.");
+            return;
+        }
+        MessageV2Builder builder = new MessageV2Builder(player.getCardsInfoThread());
+        builder.append(category.title(game) + "\n");
+        for (DraftItem item : items) {
+            item.getTextDisplays(game, player, true).forEach(display -> builder.append(display.getContent() + "\n"));
+            builder.append("\n");
+        }
+        builder.send();
+    }
+
+    private List<DraftItem> draftedComponentsForDisplay(Game game, Player player) {
+        if (player.getDraftHand() == null) return List.of();
+        Map<String, DraftItem> items = new LinkedHashMap<>();
+        Set<String> factionIds = new LinkedHashSet<>();
+        for (DraftItem item : player.getDraftHand().Contents) {
+            items.putIfAbsent(item.getAlias(), item);
+            if (item instanceof FactionDraftItem faction) {
+                factionIds.add(faction.getItemId());
+                for (DraftItem component : faction.getComponents(game))
+                    items.putIfAbsent(component.getAlias(), component);
+            }
+        }
+        if (game.isMonumentsMode() && !factionIds.isEmpty()) {
+            for (DraftItem monument : MonumentDraftItem.buildAllItems(game)) {
+                if (!Boolean.TRUE.equals(monument.getErrata().getUndraftable())
+                        && factionIds.contains(Mapper.getUnit(monument.getItemId())
+                                .getFaction()
+                                .orElse(null))) {
+                    items.putIfAbsent(monument.getAlias(), monument);
+                }
+            }
+        }
+        return new ArrayList<>(items.values());
     }
 
     private void sendFinalDraftedComponentsSummary(Game game) {
@@ -1095,6 +1252,13 @@ public class AuctionFrankenDraftService {
 
     private boolean allNominationsComplete(Game game) {
         return auctionCategories(game).stream().allMatch(category -> remainingNominations(game, category) == 0);
+    }
+
+    private boolean isFinalNomination(Game game) {
+        return auctionCategories(game).stream()
+                        .mapToInt(category -> remainingNominations(game, category))
+                        .sum()
+                == 1;
     }
 
     private int remainingNominations(Game game, DraftCategory category) {
