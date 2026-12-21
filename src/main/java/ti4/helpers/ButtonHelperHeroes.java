@@ -26,6 +26,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.base.naalu.NaaluButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.ids.AgentStepIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -58,7 +59,6 @@ import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.fow.RiftSetModeService;
 import ti4.service.franken.FrankenLeaderService;
-import ti4.service.leader.HeroCardTracker;
 import ti4.service.leader.PlayHeroService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.megagame.MegagameGroupService;
@@ -1528,7 +1528,7 @@ public class ButtonHelperHeroes {
         if (game.isFowMode()) {
             sendToCorrectChannel(p1, naaluHeroSent(p1, sent, p2.getColorIfCanSeeStats(p1), false));
         }
-        if (oracle) HeroCardTracker.NAALU.sent(game, p2, p1);
+        if (oracle) NaaluButtonHandler.HERO_TRACKER.sent(game, p2, p1);
         ButtonHelper.deleteMessage(event);
         Helper.checkEndGame(game, p2);
     }

@@ -15,6 +15,7 @@ import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.edict.EdictPhaseHandler;
 import ti4.discord.interactions.buttons.handlers.faction.base.arborec.ArborecButtonHandlers;
+import ti4.discord.interactions.buttons.handlers.faction.base.yssaril.YssarilButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumLeadersHandler;
@@ -939,7 +940,7 @@ public class PlayHeroService {
                                     .build(p2),
                             buttons);
                 }
-                HeroCardTracker.YSSARIL.start(game, player, pending);
+                YssarilButtonHandler.HERO_TRACKER.start(game, player, pending);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         build(
