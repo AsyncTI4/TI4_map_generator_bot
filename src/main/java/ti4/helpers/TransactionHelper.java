@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.label.Label;
@@ -79,6 +80,8 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.megagame.MegagameTradeOverviewService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.relic.SendRelicService;
+import ti4.service.transaction.BrokerRoutes;
+import ti4.service.transaction.BrokeredTransactionService;
 import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.settings.users.UserSettingsManager;
@@ -1991,6 +1994,16 @@ public class TransactionHelper {
     public static void sendOffer(Game game, Player player, String buttonID, ButtonInteractionEvent event) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) return;
+        if (BrokeredTransactionService.needsBroker(game, player, p2)) {
+            BrokeredTransactionService.offerBrokerChoice(game, player, p2);
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        deliverOffer(game, player, p2, event);
+        checkTransactionLegality(game, p2, player);
+    }
+
+    public static void deliverOffer(Game game, Player player, Player p2, ButtonInteractionEvent event) {
         rescindSentOffer(game, player, p2);
         MessageHelper.sendMessageToCorrectChannel(
                 player,
@@ -2077,7 +2090,10 @@ public class TransactionHelper {
         } else {
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), p2OfferMsg, buttons);
         }
-        checkTransactionLegality(game, p2, player);
+    }
+
+    public static String publicOfferText(Player p1, Player p2, Game game, SupportedLanguage lang) {
+        return buildTradeOfferText(p1, p2, game, true, null, lang);
     }
 
     private static String receivedOffer(
@@ -2961,7 +2977,7 @@ public class TransactionHelper {
                 "\n", lines.stream().map(line -> text(line, lang, game)).toList());
     }
 
-    private static boolean canTheseTwoTransact(Game game, Player player, Player player2) {
+    public static boolean canTheseTwoTransact(Game game, Player player, Player player2) {
         if (IsPlayerElectedService.isPlayerElected(game, player2, "tf-censure")
                 || IsPlayerElectedService.isPlayerElected(game, player, "tf-censure")) {
             return false;
@@ -2987,10 +3003,7 @@ public class TransactionHelper {
 
     public static void checkTransactionLegality(Game game, Player player, Player player2) {
         if (!game.isFowMode() && !canTheseTwoTransact(game, player, player2)) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player,
-                    withPlayer(Msg.of("transaction.legality.notNeighbors"), player, PlayerForm.UNFOGGED)
-                            .with("target", Arg.raw(player2.getRepresentation(false, false))));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, notNeighborsReminder(game, player, player2));
         }
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) return;
         if (player.hasAbility("policy_the_people_control")) sendPolicyReminder(game, player);
@@ -3005,6 +3018,30 @@ public class TransactionHelper {
                             .with("icon", FactionEmojis.olradin.toString()),
                     game);
         }
+    }
+
+    static Msg notNeighborsReminder(Game game, Player player, Player player2) {
+        return notNeighborsReminder(player, player2, BrokerRoutes.shortest(game, player, player2));
+    }
+
+    static Msg notNeighborsReminder(Player player, Player player2, List<List<Player>> routes) {
+        String key;
+        if (routes.isEmpty()) {
+            key = "transaction.legality.notNeighbors";
+        } else if (routes.getFirst().size() == 1) {
+            key = "transaction.legality.notNeighborsWithBrokers";
+        } else {
+            key = "transaction.legality.notNeighborsWithRoutes";
+        }
+        return withPlayer(Msg.of(key), player, PlayerForm.UNFOGGED)
+                .with("target", Arg.raw(player2.getRepresentation(false, false)))
+                .with(
+                        "brokers",
+                        Arg.raw(routes.stream().map(BrokerRoutes::describe).collect(Collectors.joining(", "))))
+                .with(
+                        "routes",
+                        Arg.raw(BrokerRoutes.describeRoutes(
+                                routes.stream().limit(3).toList())));
     }
 
     private static void sendPolicyReminder(Game game, Player player) {
@@ -3510,9 +3547,10 @@ public class TransactionHelper {
         return offerNumber;
     }
 
-    private static void closeOffer(Game game, Player offerer, Player receiver) {
+    public static void closeOffer(Game game, Player offerer, Player receiver) {
         advanceOfferNumber(game, offerer, receiver);
         game.removeStoredValue(pendingOfferKey(offerer, receiver));
+        BrokeredTransactionService.drop(game, offerer, receiver);
     }
 
     private static int advanceOfferNumber(Game game, Player offerer, Player receiver) {
@@ -3525,11 +3563,16 @@ public class TransactionHelper {
 
     private static void rescindSentOffer(Game game, Player offerer, Player receiver) {
         if (game.getStoredValue(offerNumberKey(offerer, receiver)).isEmpty()) return;
+        boolean wasSent =
+                !game.getStoredValue(pendingOfferKey(offerer, receiver)).isEmpty();
+        withdrawOffer(game, offerer, receiver);
+        if (wasSent) notifyOfferRescinded(offerer, receiver);
+    }
+
+    public static void withdrawOffer(Game game, Player offerer, Player receiver) {
         String pendingOffer = game.getStoredValue(pendingOfferKey(offerer, receiver));
         closeOffer(game, offerer, receiver);
-        if (pendingOffer.isEmpty()) return;
         restoreBlackMarketStatus(game, pendingOffer);
-        notifyOfferRescinded(offerer, receiver);
     }
 
     private static void notifyOfferRescinded(Player offerer, Player receiver) {
@@ -3615,6 +3658,10 @@ public class TransactionHelper {
         if (isClosedOffer(game, p1, player, buttonID)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
+            return;
+        }
+        if (BrokeredTransactionService.holdForBrokers(game, p1, player)) {
+            ButtonHelper.deleteMessage(event);
             return;
         }
         if (game.isFowMode()) {

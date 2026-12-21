@@ -12,6 +12,7 @@ import ti4.i18n.LanguageChangePolicy;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
+import ti4.service.transaction.BrokeredTransactionService;
 
 @UtilityClass
 public class GameOptionService {
@@ -22,6 +23,7 @@ public class GameOptionService {
         sendShowOwnedPNsInPlayerAreaButton(game, channel);
         if (!game.isFowMode()) {
             sendRulesLinksButton(game, channel);
+            sendBrokeredTransactionsButton(game, channel);
         }
         sendLanguageButtons(game, channel);
     }
@@ -105,5 +107,18 @@ public class GameOptionService {
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                 channel, Msg.of("setup.options.links"), Lang.of(game), game, buttons);
+    }
+
+    public static final Button brokeredTransactions_ON = Buttons.green("brokeredTransactions_turnOFF", "ON");
+    public static final Button brokeredTransactions_OFF = Buttons.red("brokeredTransactions_turnON", "OFF");
+
+    private static void sendBrokeredTransactionsButton(Game game, MessageChannel channel) {
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(BrokeredTransactionService.isEnabled(game) ? brokeredTransactions_ON : brokeredTransactions_OFF);
+        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                channel,
+                "Brokered transactions: when two players cannot transact, show buttons to ask other players to broker a chain of transactions between them?\n-# Click to toggle.",
+                buttons);
     }
 }

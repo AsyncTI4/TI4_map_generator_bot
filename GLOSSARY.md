@@ -91,6 +91,14 @@ _Avoid_: Trade, deal
 An agreement between Players that may include a Transaction and is binding only if its terms can be carried out immediately.
 _Avoid_: Contract
 
+**Brokered transaction**:
+A game option, off by default and never used in Fog of War, that gives two Players who cannot transact buttons to ask other Players to broker a chain of Transactions between them. Each of those Players is a **Broker**. In the chain each Player can transact with the next, from the sender to the receiver. The receiver sees the offer at once; once they accept, every Broker must approve. The bot then settles it as that chain of Transactions, one per step, so goods pass through each Broker's hands; debt passes straight between the sender and the receiver. Players are trusted on the timing of each Transaction in the chain.
+_Avoid_: Relay trade, middleman trade
+
+**Betray**:
+A Broker's third answer to a Brokered transaction, next to Approve and Decline: keep whatever goods reach you instead of passing them on. A promise to pass goods on later is a Deal that is not binding. A Betray stays secret until every Broker has answered; a Decline from anyone calls the offer off and hides it. Then the chain plays out in turn order from the active Player, each hand-off on the turn of either Player in it, and the first betrayer to receive goods keeps them. That reveals the Betray, so nothing else moves.
+_Avoid_: Steal, double-cross
+
 ### Map and pieces
 
 **Map**:
