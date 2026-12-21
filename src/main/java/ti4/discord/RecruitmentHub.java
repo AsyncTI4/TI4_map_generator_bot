@@ -24,8 +24,8 @@ public record RecruitmentHub(
         String logId,
         String archiveId,
         String chroniclesId,
-        String replacementsId,
         SupportedLanguage language) {
+    static final String REPLACEMENTS_CHANNEL = "поиск-замены";
     public static final RecruitmentHub RUSSIAN = fromEnvironment(System.getenv());
 
     static RecruitmentHub fromEnvironment(Map<String, String> env) {
@@ -36,7 +36,6 @@ public record RecruitmentHub(
                 id(env, "BOTHELPER_LOG"),
                 id(env, "ARCHIVE_CATEGORY"),
                 id(env, "CHRONICLES"),
-                id(env, "REPLACEMENTS"),
                 SupportedLanguage.RU);
     }
 
@@ -78,11 +77,11 @@ public record RecruitmentHub(
     }
 
     public boolean complete() {
-        return Stream.of(guildId, forumId, helperId, logId, archiveId, chroniclesId, replacementsId)
+        return Stream.of(guildId, forumId, helperId, logId, archiveId, chroniclesId)
                         .filter(id -> !id.isEmpty())
                         .distinct()
                         .count()
-                == 7;
+                == 6;
     }
 
     @Nullable
@@ -106,12 +105,16 @@ public record RecruitmentHub(
 
     @Nullable
     public GuildChannel replacements(Guild guild) {
-        if (!owns(guild) || replacementsId.isEmpty()) return null;
-        var channel = guild.getGuildChannelById(replacementsId);
-        return channel instanceof TextChannel
-                        || channel instanceof net.dv8tion.jda.api.entities.channel.concrete.ForumChannel
-                ? channel
-                : null;
+        if (!owns(guild)) return null;
+        var matches = Stream.concat(
+                        guild.getTextChannelsByName(REPLACEMENTS_CHANNEL, true).stream(),
+                        guild.getForumChannelsByName(REPLACEMENTS_CHANNEL, true).stream())
+                .toList();
+        if (matches.size() != 1) return null;
+        GuildChannel channel = matches.getFirst();
+        return forumId.equals(channel.getId()) || logId.equals(channel.getId()) || chroniclesId.equals(channel.getId())
+                ? null
+                : channel;
     }
 
     public String replacementLink(Guild guild) {

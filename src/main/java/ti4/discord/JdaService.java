@@ -304,7 +304,8 @@ public class JdaService {
                 tryToInitGuild(hub.guildId(), false);
             } else {
                 BotLogger.warning(
-                        "Russian hub disabled. Check TI4_RU guild, forum, helper role, log, archive, chronicles and replacements IDs.");
+                        "Russian hub disabled. Check TI4_RU guild, forum, helper role, log, archive and chronicles IDs and ensure there is one dedicated #"
+                                + RecruitmentHub.REPLACEMENTS_CHANNEL + " text or forum channel.");
             }
         }
         if (isProduction()) leaveNonWhitelistedGuilds();

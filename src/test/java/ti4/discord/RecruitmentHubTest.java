@@ -38,18 +38,16 @@ class RecruitmentHubTest {
             "TI4_RU_ARCHIVE_CATEGORY_ID",
             "105",
             "TI4_RU_CHRONICLES_ID",
-            "106",
-            "TI4_RU_REPLACEMENTS_ID",
-            "107");
+            "106");
     private final RecruitmentHub hub = RecruitmentHub.fromEnvironment(config);
 
     @Test
-    void linksOnlyToTheConfiguredReplacementChannelInTheLocalGuild() {
+    void linksOnlyToTheRussianReplacementForumInTheLocalGuild() {
         Guild guild = mock(Guild.class);
         when(guild.getId()).thenReturn("101");
         ForumChannel forum = mock(ForumChannel.class);
         when(forum.getId()).thenReturn("107");
-        when(guild.getGuildChannelById("107")).thenReturn(forum);
+        when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of(forum));
         assertEquals("https://discord.com/channels/101/107", hub.replacementLink(guild));
         when(guild.getId()).thenReturn("999");
         assertNull(hub.replacements(guild));
@@ -131,11 +129,15 @@ class RecruitmentHubTest {
         assertFalse(hub.ready(guild));
         TextChannel replacements = mock(TextChannel.class);
         when(replacements.getId()).thenReturn("107");
-        when(guild.getGuildChannelById("107")).thenReturn(replacements);
+        when(guild.getTextChannelsByName("поиск-замены", true)).thenReturn(List.of(replacements));
         assertEquals("https://discord.com/channels/101/107", hub.replacementLink(guild));
         assertTrue(hub.ready(guild));
-        when(guild.getGuildChannelById("107")).thenReturn(forum);
-        assertTrue(hub.ready(guild));
+        when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of(forum));
+        assertFalse(hub.ready(guild));
+        when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of());
+        when(replacements.getId()).thenReturn("104");
+        assertFalse(hub.ready(guild));
+        when(replacements.getId()).thenReturn("107");
         assertTrue(hub.ready(guild));
         assertSame(staff, hub.staffLog(guild));
         assertSame(staff, hub.moderationLog(guild, "moderation-log"));

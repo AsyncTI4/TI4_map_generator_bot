@@ -10,9 +10,10 @@ This optional configuration supports one Russian Discord server. Keep the Englis
 | `TI4_RU_BOTHELPER_LOG_ID` | Private staff text channel for support, moderation and game events |
 | `TI4_RU_ARCHIVE_CATEGORY_ID` | Dedicated category for ended games, for example Архив партий |
 | `TI4_RU_CHRONICLES_ID` | Text channel for published summaries and maps, for example #летопись-партий |
-| `TI4_RU_REPLACEMENTS_ID` | Text or forum channel where players recruit substitutes, for example #поиск-замены |
 
-Copy the seven distinct decimal IDs using Discord developer mode. All resources must belong to the configured guild. The deploy, start and restart workflows pass the variables to Compose. An empty guild ID disables registration. Missing, duplicate or unresolved IDs prevent registration at startup. Forum posting and launch check the resources again, so deleting a configured channel can suspend recruitment until it is restored. After changing IDs, restart and check startup warnings.
+Create one dedicated text or forum channel named `#поиск-замены` on the Russian server. This is the local equivalent of `#finding-replacements`. The bot finds it by name. A missing or duplicate channel blocks recruitment.
+
+Copy the six distinct decimal IDs using Discord developer mode. All resources must belong to the configured guild. The deploy, start and restart workflows pass the variables to Compose. An empty guild ID disables registration. Missing, duplicate or unresolved IDs prevent registration at startup. Forum posting and launch check the resources again, so deleting a configured channel can suspend recruitment until it is restored. After changing IDs, restart and check startup warnings.
 
 ## Permissions and privacy
 
@@ -24,7 +25,7 @@ Copy the seven distinct decimal IDs using Discord developer mode. All resources 
 
 ## Smoke check
 
-1. Withhold one ID and confirm registration is skipped. Configure all seven and restart. Rename the forum, archive and role in Cyrillic and verify recruitment still works.
+1. Withhold one ID and confirm registration is skipped. Configure all six and restart. Rename the forum, archive and role in Cyrillic and verify recruitment still works.
 2. Create a post using an English Discord client. Check Russian launch instructions, buttons and modals. Add players, set a Cyrillic game name, launch and verify the game language is `ru`.
 3. Test pings from a game and a private thread. As a local helper, repair a test game and replace a player. Verify that global commands and repairs targeting another guild are denied.
 4. Confirm departures, staff reports and published summaries stay local. End a game, check the archive and start a rematch after the channel move settles. Verify its language and onboarding messages.
