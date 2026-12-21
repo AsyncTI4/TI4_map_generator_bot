@@ -12,6 +12,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/experimental_genome.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/experimental_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/JolNarAgent.png",
         "source": "twilights_fall"
     },
     {
@@ -25,6 +26,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/hyper_genome.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/hyper_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MentakAgent.png",
         "source": "twilights_fall"
     },
     {
@@ -39,6 +41,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/research_genome.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/research_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/DeepwroughtAgent.png",
         "source": "twilights_fall"
     },
     {
@@ -52,6 +55,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/valiant_genome.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/valiant_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/BastionAgent.png",
         "source": "twilights_fall"
     },
     {
@@ -66,6 +70,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/jolnar_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/jolnar_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/JolNarHero.png",
         "source": "twilights_fall"
     },
     {
@@ -79,6 +84,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/nekro_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/nekro_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NekroHero.png",
         "source": "twilights_fall"
     },
     {
@@ -92,6 +98,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/nekro_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/nekro_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/HacanHero.png",
         "source": "twilights_fall"
     },
     {
@@ -105,6 +112,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/xxcha_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/xxcha_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/XxchaHero.png",
         "source": "twilights_fall"
     },
     {
@@ -118,6 +126,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/keleresx_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/keleresx_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/KeleresHeroOdlynn.png",
         "source": "twilights_fall"
     },
     {
@@ -131,6 +140,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/naazrokha_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/naazrokha_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaazHero.png",
         "source": "twilights_fall"
     },
     {
@@ -145,6 +155,7 @@
         "tfNotes": "This hero is not affected by someone having bio-synthetic synergy.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/naalu_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/naalu_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaaluHero.png",
         "source": "twilights_fall"
     },
     {
@@ -158,6 +169,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/obsidian_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/obsidian_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/ObsidianHero.png",
         "source": "twilights_fall"
     },
     {
@@ -171,6 +183,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/deepwrought_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/deepwrought_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/DeepwroughtHero.png",
         "source": "twilights_fall"
     },
     {
@@ -184,6 +197,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/vuilraith_paradigm.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/vuilraith_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/CabalHero.png",
         "source": "twilights_fall"
     }
 ]

@@ -1436,7 +1436,7 @@ public class StartCombatService {
                     && DreamAbilitiesHandler.hasNexusTokenOrDreamFlagship(game, tile)) {
                 DreamBreakthroughHandler.offerDreamBtRemoveCommandTokenButton(game, player, tile, msg);
             }
-            if (player.hasUnlockedBreakthrough("zephyrionbt")
+            if (ZephyrionBreakthroughHandler.hasUnlockedBreakthrough(player)
                     && "space".equalsIgnoreCase(type)
                     && ButtonHelper.isTileInOrAdjacentToPlayersHome(game, tile, otherPlayer, player)) {
                 ZephyrionBreakthroughHandler.offerBtCombatButtons(player, otherPlayer, game, msg);

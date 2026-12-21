@@ -29,6 +29,11 @@ public class DreamLeadersHandler {
     private static final Pattern TO_ = Pattern.compile("_to_");
 
     public static int getDreamCommanderVoteCount(Game game, Player player) {
+        if (game.getLaws().containsKey("absol_government")
+                || (game.getLaws().containsKey("rep_govt")
+                        && game.getStoredValue("executiveOrder").isEmpty())) {
+            return 0;
+        }
         return game.getTileMap().values().stream()
                 .filter(tile -> DreamAbilitiesHandler.hasNexusTokenOrDreamFlagship(game, tile))
                 .mapToInt(tile -> tile.getPlanetUnitHolders().size())

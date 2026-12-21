@@ -51,6 +51,7 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
     private String imageURL;
     private String imageBackURL;
     private String tfImageURL;
+    private String portraitPath;
     private ComponentSource source;
     private List<String> searchTags = new ArrayList<>();
     private String homebrewReplacesID;

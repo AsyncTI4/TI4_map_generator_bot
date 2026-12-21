@@ -10,6 +10,7 @@
         "abilityText": "Commit up to 3 infantry from your reinforcements to any non-home, non-legendary planets and resolve ground combats on those planets; other players cannot play action cards during this action.\n\nThen, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "homebrewReplacesID": "yinhero",
+        "portraitPath": "/emojis/leaders/pok/YinHero.png",
         "source": "black_spectrum"
     },
     {
@@ -22,6 +23,7 @@
         "abilityText": "At any time:\n\nYou may exhaust this card to ready any planet. Then, you may remove 1 of any player's ground force from a system adjacent to that planet.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "xxchaagent",
+        "portraitPath": "/emojis/leaders/pok/XxchaAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -34,6 +36,7 @@
         "abilityText": "After 1 or more other players place a command token in a system that contains 1 or more of your units with PRODUCTION:\n\nYou may produce 1 unit in that system with the reduced cost of 1.",
         "unlockCondition": "Have 12 ground forces on planets you control.",
         "homebrewReplacesID": "arboreccommander",
+        "portraitPath": "/emojis/leaders/pok/ArborecCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -46,6 +49,7 @@
         "abilityText": "After a player activates a system that contains a non-delta wormhole:\n\nYou may exhaust this card. If you do, during this tactical action, for each type of wormhole present on the game board, you make players treat the active system as either containing that specific wormhole or as if it does not contain that wormhole.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "ghostagent",
+        "portraitPath": "/emojis/leaders/pok/GhostAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -58,6 +62,7 @@
         "abilityText": "Before a player makes combat rolls:\n\nYou may exhaust this card to choose 1 non-fighter ship of that player; that ship rolls 1 additional die during this combat round. After this combat round, if any of that player's ships of that type produced at least 1 hit, that player gains trade goods equal to the number of their ships of that type in the active system.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "letnevagent",
+        "portraitPath": "/emojis/leaders/pok/LetnevAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -70,6 +75,7 @@
         "abilityText": "At the start of a space combat:\n\nPlace on this card a number of trade goods equal to twice the number of your non-fighter ships in this system. During this combat, each time 1 of your units uses SUSTAIN DAMAGE, you may gain 1 trade good from this card. At the end of the combat, discard all trade goods from this card.",
         "unlockCondition": "Have 5 non-fighter ships in 1 system.",
         "homebrewReplacesID": "letnevcommander",
+        "portraitPath": "/emojis/leaders/pok/LetnevCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -83,6 +89,7 @@
         "abilityText": "Place this card near the game board. The number of non-fighter ships you can have in systems is not limited by laws or the number of command tokens in your fleet pool during this game round.\n\nAt the end of that game round, gain 2 command tokens and purge this card. For each ship removed due to excess fleet, gain 1 trade good.",
         "unlockCondition": "Have 3 scored objectives.",
         "homebrewReplacesID": "letnevhero",
+        "portraitPath": "/emojis/leaders/pok/LetnevHero.png",
         "source": "black_spectrum"
     },
     {
@@ -95,6 +102,7 @@
         "abilityText": "Your war suns gain +1 capacity for each of your war suns and flagships on the game board and for each supernova that contains your units.\n\nAfter you spend a token from your strategy pool:\nYou may gain 1 trade good.",
         "unlockCondition": "Have 2 war suns on the board.",
         "homebrewReplacesID": "muaatcommander",
+        "portraitPath": "/emojis/leaders/pok/MuaatCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -107,6 +115,7 @@
         "abilityText": "At the start of a ground combat round:\n\nYou may exhaust this card to choose 1 ground force in the active system; that unit rolls 1 additional combat die during this combat.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "solagent",
+        "portraitPath": "/emojis/leaders/pok/SolAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -119,6 +128,7 @@
         "abilityText": "During the Move Ships step, your ships may transport infantry from systems containing your command tokens, and you can land infantry on your planets along their movement path.\n\nWhen you are the defender you may resolve 1 additional transaction with 1 neighbor of your choice.",
         "unlockCondition": "Control planets that have a combined total of at least 12 resources.",
         "homebrewReplacesID": "solcommander",
+        "portraitPath": "/emojis/leaders/pok/SolCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -131,6 +141,7 @@
         "abilityText": "Game effects cannot allow other players to move ships through a system containing your flagship unless you allow it.\n\nAfter your ships move:\n\nFor each non-fighter ship that moved through 1 or more wormholes, you may place 1 fighter from your reinforcements with that ship.",
         "unlockCondition": "Have units in 3 systems that contain non-delta wormholes.",
         "homebrewReplacesID": "ghostcommander",
+        "portraitPath": "/emojis/leaders/pok/GhostCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -143,6 +154,7 @@
         "abilityText": "After a player's BOMBARDMENT roll destroys 1 or more ground forces:\n\nYou may exhaust this card to allow that player to remove 2 of their infantry in the active system. If they do, they place 1 command token from their reinforcements in their strategy pool.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "l1z1xagent",
+        "portraitPath": "/emojis/leaders/pok/L1Z1XAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -155,6 +167,7 @@
         "abilityText": "Game effects cannot prevent you from using BOMBARDMENT.\n\nAt the start of a space combat, if the number of planets in the active system is equal to or greater than the number of your dreadnoughts in that system, choose 1 of them to roll 1 additional die and to apply +1 to its roll results during this combat.",
         "unlockCondition": "Have dreadnoughts in 4 systems.",
         "homebrewReplacesID": "l1z1xcommander",
+        "portraitPath": "/emojis/leaders/pok/L1Z1XCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -167,6 +180,7 @@
         "abilityText": "After the PILLAGE faction ability is used against another player:\n\nYou may exhaust this card; if you do, you and that player each draw 1 action card. Then, you may allow 1 of these players to explore 1 of their planets.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "mentakagent",
+        "portraitPath": "/emojis/leaders/pok/MentakAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -179,6 +193,7 @@
         "abilityText": "After you win a space combat:\n\nYou may force your opponent to give you 1 promissory note and 1 action card from their hand, if able.",
         "unlockCondition": "Have 4 cruisers on the game board.",
         "homebrewReplacesID": "mentakcommander",
+        "portraitPath": "/emojis/leaders/pok/MentakCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -192,6 +207,7 @@
         "abilityText": "At the start of a space combat:\n\nYou may purge this card; if you do, when your opponent's ships are destroyed during this combat, place matching ships of those types from your reinforcements in the active system. Your opponent cannot resolve abilities that would move ships during this combat.",
         "unlockCondition": "Have 3 scored objectives.",
         "homebrewReplacesID": "mentakhero",
+        "portraitPath": "/emojis/leaders/pok/MentakHero.png",
         "source": "black_spectrum"
     },
     {
@@ -205,6 +221,7 @@
         "abilityText": "After the Move Ships step of your tactical action:\n\nYou may purge this card; if you do, other players cannot play action cards during this action and you skip to the \"Commit Ground Forces\" step. Return each of your ships in the active system to your reinforcements. For each ship removed, produce 1 hit to the defender's ground forces.",
         "unlockCondition": "Have 3 scored objectives.",
         "homebrewReplacesID": "sardakkhero",
+        "portraitPath": "/emojis/leaders/pok/SardakkHero.png",
         "source": "black_spectrum"
     },
     {
@@ -217,6 +234,7 @@
         "abilityText": "At the end of a player's tactical action:\n\nYou may exhaust this card. If you do, that player may place 2 infantry on a planet they control in the active system. If they don't, they may instead remove a number of infantry from the active system, equal to the number of tokens in their fleet pool, to remove their command token from that system.",
         "unlockCondition": "Always Unlocked",
         "homebrewReplacesID": "sardakkagent",
+        "portraitPath": "/emojis/leaders/pok/SardakkAgent.png",
         "source": "black_spectrum"
     },
     {
@@ -230,6 +248,7 @@
         "abilityText": "After you perform the secondary ability of a strategy card:\n\nYou may purge this card to perform the primary ability of that strategy card.",
         "unlockCondition": "Have 3 scored objectives.",
         "homebrewReplacesID": "winnuhero",
+        "portraitPath": "/emojis/leaders/pok/WinnuHero.png",
         "source": "black_spectrum"
     },
     {
@@ -242,6 +261,7 @@
         "abilityText": "During combat:\n\nApply +2 to the result of your flagship's combat rolls against a player holding the custodians token, if other than the Winnu.Apply +2 to the result of each of your unit's combat rolls in the Mecatol Rex system, your home system, and each system that contains a legendary planet.",
         "unlockCondition": "Control Mecatol Rex or enter into a combat in the Mecatol Rex system.",
         "homebrewReplacesID": "winnucommander",
+        "portraitPath": "/emojis/leaders/pok/WinnuCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -254,6 +274,7 @@
         "abilityText": "Each planet you exhaust to cast votes provides 1 additional vote.\n\nGame effects cannot prevent you from voting on an agenda.\n\nAfter a planet is readied during the action phase: \n\nYou may move 1 of your units on that planet into coexistence on a planet in an adjacent system.",
         "unlockCondition": "Control planets that have a combined total of at least 12 influence.",
         "homebrewReplacesID": "xxchacommander",
+        "portraitPath": "/emojis/leaders/pok/XxchaCommander.png",
         "source": "black_spectrum"
     },
     {
@@ -266,6 +287,7 @@
         "abilityText": "Your units in systems that contain your command tokens and are adjacent to the active system can make rolls for their unit abilities.\n\nWhen 1 or more of your units make a roll for a unit ability:\nYou may choose 1 of those units to roll 1 additional die.",
         "unlockCondition": "Have 6 units that have ANTI-FIGHTER BARRAGE, SPACE CANNON, or BOMBARDMENT on the game board.",
         "homebrewReplacesID": "argentcommander",
+        "portraitPath": "/emojis/leaders/pok/ArgentCommander.png",
         "source": "black_spectrum"
     }
 ]

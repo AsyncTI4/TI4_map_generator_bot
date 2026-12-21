@@ -8,6 +8,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Select 1 player and exhaust this card. That player may spend 1 influence to gain 1 command token.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/ArdentiaAgent.png",
     "source": "theodisi"
   },
   {
@@ -19,6 +20,7 @@
     "abilityWindow": "When you gain command tokens during the status phase:",
     "abilityText": "Gain 1 additional command token.",
     "unlockCondition": "Have your command tokens in 5 different systems.",
+    "portraitPath": "/emojis/leaders/theodisi/ArdentiaCommander.png",
     "source": "theodisi"
   },
   {
@@ -31,6 +33,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Choose up to 1 command token belonging to each player on the game board. Return those tokens to their owners' reinforcements; for each token returned this way, gain 1 command token and 1 trade good. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/ArdentiaHero.png",
     "source": "theodisi"
   },
   {
@@ -43,6 +46,7 @@
     "abilityText": "You may exhaust this card. If you do, each of those players gains 1 command token.",
     "notes": "Bot can't reliably tell when a promissory is returned to its owner with total accuracy, there is a button in cards info. You select the payers that had the trigger happen to be the effect of the agent.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/VerydithAgent.png",
     "source": "theodisi"
   },
   {
@@ -54,6 +58,7 @@
     "abilityWindow": "At any time:",
     "abilityText": "Increase the influence and resource values of planets you control in systems that contain command tokens by 1.",
     "unlockCondition": "Have ships in a system that contains 2 or more other players' command tokens.",
+    "portraitPath": "/emojis/leaders/theodisi/VerydithCommander.png",
     "source": "theodisi"
   },
   {
@@ -66,6 +71,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "For each other player, place 1 command token in a system that contains 1 or more of your units and no other player's command token. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/VerydithHero.png",
     "source": "theodisi"
   },
   {
@@ -77,6 +83,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Choose 1 player and exhaust this card. That player draws 1 action card and looks at the top card of the agenda deck. They may place that card on the top or bottom of the deck.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/VeylorAgent.png",
     "source": "theodisi"
   },
   {
@@ -88,6 +95,7 @@
     "abilityWindow": "After an agenda is resolved, if an outcome you voted for is not resolved:",
     "abilityText": "Produce 1 unit with a cost equal to or less than the number of votes you cast in a system that contains 1 of your ships.",
     "unlockCondition": "At the start of the agenda phase, exhaust all but 3 planets you control.",
+    "portraitPath": "/emojis/leaders/theodisi/VeylorCommander.png",
     "source": "theodisi"
   },
   {
@@ -100,6 +108,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Select up to 2 agendas in the discard pile. Immediately vote on those agendas in any order as if you were the speaker. During each of those agendas you may purge 1 \"Rider\" action card from the discard pile to use its effect as if it were in your hand. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/VeylorHero.png",
     "source": "theodisi"
   },
   {
@@ -111,6 +120,7 @@
     "abilityWindow": "When a player moves ships into a system:",
     "abilityText": "You may exhaust this card to allow that player to destroy 1 non-fighter ship with a cost equal to or less than 4 on the game board. That system gains PRODUCTION equal to that unit's cost + 2.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/MyrrAgent.png",
     "source": "theodisi"
   },
   {
@@ -122,6 +132,7 @@
     "abilityWindow": "Twice per action, when you place a PDS or space dock from your reinforcements on a planet you control:",
     "abilityText": "Draw 2 action cards, then discard 1 action card.",
     "unlockCondition": "Have 4 or more non-fighter ships of the same type in the same system.",
+    "portraitPath": "/emojis/leaders/theodisi/MyrrCommander.png",
     "source": "theodisi"
   },
   {
@@ -134,6 +145,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Remove any number of your units from the game board and place them in systems that contain a planet you control and no other player's ships. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/MyrrHero.png",
     "source": "theodisi"
   },
   {
@@ -146,6 +158,7 @@
     "abilityText": "You may exhaust this card to allow that player to draw 3 exploration cards, choose 1 to resolve, and shuffle the rest back into the deck.",
     "notes": "Until I get direction form Theodisi otherwise. This draws cards from the same deck as the explored planet.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/KairnAgent.png",
     "source": "theodisi"
   },
   {
@@ -157,6 +170,7 @@
     "abilityWindow": "At the start of the strategy phase:",
     "abilityText": "Choose 1 non-home, non-legendary planet. Explore that planet as if it had any planet trait.",
     "unlockCondition": "Have 2 cards from different exploration decks in your play area.",
+    "portraitPath": "/emojis/leaders/theodisi/KairnCommander.png",
     "source": "theodisi"
   },
   {
@@ -169,6 +183,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Place up to 5 purged exploration cards that do not place tokens on the game board on top of their respective exploration decks. Then, explore up to 5 planets you control. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/KairnHero.png",
     "source": "theodisi"
   },
   {
@@ -180,6 +195,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Select 1 player and exhaust this card. That player may return 1 non-faction technology they own to research 1 unit upgrade technology.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/KryxosAgent.png",
     "source": "theodisi"
   },
   {
@@ -191,6 +207,7 @@
     "abilityWindow": "Ongoing:",
     "abilityText": "Apply +1 to the combat rolls and unit ability rolls of your units for which you own the corresponding unit upgrade technology.",
     "unlockCondition": "Own 2 unit upgrade technologies.",
+    "portraitPath": "/emojis/leaders/theodisi/KryxosCommander.png",
     "source": "theodisi"
   },
   {
@@ -203,6 +220,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Select 1 unit upgrade technology you own. For each prerequisite on it, research 1 technology of that color. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/KryxosHero.png",
     "source": "theodisi"
   },
   {
@@ -214,6 +232,7 @@
       "abilityWindow": "At the start of a player's turn:",
       "abilityText": "You may exhaust this card to allow that player to return 1 of their non-faction, non-unit upgrade technologies to research 1 technology of a different color.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/ArcanumAgent.png",
     "source": "theodisi"
   },
   {
@@ -225,6 +244,7 @@
     "abilityWindow": "When you purge 2 or more relic fragments to resolve an ability:",
     "abilityText": "You may purge 1 technology you own as if it were a relic fragment of any type.",
     "unlockCondition": "Own 1 technology of each of 2 different colors.",
+    "portraitPath": "/emojis/leaders/theodisi/ArcanumCommander.png",
     "source": "theodisi"
   },
   {
@@ -237,6 +257,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Gain 2 purged relic fragments and research 2 technologies. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/ArcanumHero.png",
     "source": "theodisi"
   },
   {
@@ -248,6 +269,7 @@
     "abilityWindow": "When a player activates a system:",
     "abilityText": "You may exhaust this card to allow that player to choose 1 ship. That ship gains capacity and PRODUCTION values equal to the number of different unit abilities it has during that tactical action. If it already has either of those values, increase that value by that amount instead.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/XytherisAgent.png",
     "source": "theodisi"
   },
   {
@@ -259,6 +281,7 @@
     "abilityWindow": "When you produce 1 or more hits with a unit ability:",
     "abilityText": "Produce 1 additional hit.",
     "unlockCondition": "Produce 3 or more hits with a unit ability.",
+    "portraitPath": "/emojis/leaders/theodisi/XytherisCommander.png",
     "source": "theodisi"
   },
   {
@@ -271,6 +294,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Place this card near the game board. Once per action, when you would roll dice for a unit ability, apply +4 to the results of those rolls. Purge this card at the end of the game round.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/XytherisHero.png",
     "source": "theodisi"
   },
   {
@@ -282,6 +306,7 @@
     "abilityWindow": "At the start of a player's turn:",
     "abilityText": "You may exhaust this card to place 1 frontier token in a system that contains no planets. Then, look at the top card of the frontier deck. Place it on top of that deck or discard it.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/OblivionAgent.png",
     "source": "theodisi"
   },
   {
@@ -293,6 +318,7 @@
     "abilityWindow": "When you purge 1 or more components:",
     "abilityText": "You may produce 1 unit in a system that contains 1 of your ships.",
     "unlockCondition": "Have units in 3 systems adjacent to a system that contains no planets.",
+    "portraitPath": "/emojis/leaders/theodisi/OblivionCommander.png",
     "source": "theodisi"
   },
   {
@@ -305,6 +331,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Draw 2 unused red-backed tiles and 2 unused blue-backed tiles. Choose 1 of each and purge the others. Place those tiles on the edge of the game board, adjacent to 2 systems, and place a frontier token in each system that contains no planets. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/OblivionHero.png",
     "source": "theodisi"
   },
   {
@@ -316,6 +343,7 @@
     "abilityWindow": "Once per action, when a player exhausts a technology:",
     "abilityText": "You may exhaust this card to ready that technology.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantAgent.png",
     "source": "theodisi"
   },
   {
@@ -327,6 +355,7 @@
     "abilityWindow": "While the lich token is on an unlocked commander:",
     "abilityText": "You may use that commander's ability.",
     "unlockCondition": "2 other players have unlocked commanders.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantCommander.png",
     "source": "theodisi"
   },
   {
@@ -339,6 +368,7 @@
     "abilityWindow": "When you unlock this card:",
     "abilityText": "Draw 3 random unused faction reference cards. Choose 1 and attach 1 of that faction's heroes to this card, then purge the rest. This hero has the ability text of each hero attached to it.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantHero.png",
     "source": "theodisi"
   },
   {
@@ -350,6 +380,7 @@
     "abilityWindow": "Legacy:",
     "abilityText": "This retired leader is retained only for existing games.",
     "unlockCondition": "Produce 2 or more units of each of 2 different unit types at the same time.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantMyrrCommander.png",
     "source": "theodisi"
   },
   {
@@ -361,6 +392,7 @@
     "abilityWindow": "Legacy:",
     "abilityText": "This retired leader is retained only for existing games.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantXytherisAgent.png",
     "source": "theodisi"
   },
   {
@@ -372,6 +404,7 @@
     "abilityWindow": "At the start of a player's turn:",
     "abilityText": "You may exhaust this card to allow that player to produce 1 unit in a system that contains 1 or more of their ships.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantScrapyardAgent.png",
     "source": "theodisi"
   },
   {
@@ -383,6 +416,7 @@
     "abilityWindow": "Once per action, when you produce units:",
     "abilityText": "You may produce 1 additional infantry or fighter for its cost. That additional unit does not count against your PRODUCTION limit.",
     "unlockCondition": "Produce 2 or more units of each of 2 different unit types at the same time.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantPonthousCommander.png",
     "source": "theodisi"
   },
   {
@@ -395,6 +429,7 @@
     "abilityWindow": "During the action phase:",
     "abilityText": "You may treat a system that contains 1 or more of your units as if it had PRODUCTION 4 until the end of this action and immediately use that PRODUCTION ability. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantMyrrHero.png",
     "source": "theodisi"
   },
   {
@@ -407,6 +442,7 @@
     "abilityText": "You may exhaust this card to allow that player to place or spend a command token from their reinforcements instead, if able.",
     "notes": "When using on another player, it gives them a tactical token to avoid suspending placement. Make sure this is exhausted AFTER the player's token is placed in the system, which is after movement has finished.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantVerydithAgent.png",
     "source": "theodisi"
   },
   {
@@ -418,6 +454,7 @@
     "abilityWindow": "When an agenda is revealed:",
     "abilityText": "Ready 2 planets you control.",
     "unlockCondition": "Cast votes for an outcome that is not resolved.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantVeylorCommander.png",
     "source": "theodisi"
   },
   {
@@ -430,6 +467,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "For each player, you may place 1 infantry from your reinforcements on a non-home planet they control. If that planet contains their units, place that infantry into coexistence.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantThurvialiHero.png",
     "source": "theodisi"
   },
   {
@@ -441,6 +479,7 @@
     "abilityWindow": "When another player places a command token into a system:",
     "abilityText": "You may exhaust this card to move that command token to a non-home system that contains your units and no legendary planets.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantArdentiaAgent.png",
     "source": "theodisi"
   },
   {
@@ -452,6 +491,7 @@
     "abilityWindow": "Ongoing:",
     "abilityText": "Apply +1 to your unit ability rolls during your actions and +1 to your combat rolls during other players' actions.",
     "unlockCondition": "Have 5 units with different unit abilities on the game board.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantXytherisCommander.png",
     "source": "theodisi"
   },
   {
@@ -464,6 +504,7 @@
     "abilityWindow": "At any time during combat:",
     "abilityText": "You may destroy 1 unit you control participating in that combat to produce a number of hits against your opponent's units equal to the destroyed unit's cost. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantThronesHero.png",
     "source": "theodisi"
   },
   {
@@ -475,6 +516,7 @@
     "abilityWindow": "When a player passes:",
     "abilityText": "You may exhaust this card. That player returns 1 non-unit upgrade, non-faction technology with 1 or more prerequisites. Then, they may research 1 technology with exactly 1 fewer prerequisite.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantArcanumAgent.png",
     "source": "theodisi"
   },
   {
@@ -486,6 +528,7 @@
     "abilityWindow": "Ongoing:",
     "abilityText": "Technologies that have no prerequisites count as 2 technologies of that color for all purposes.",
     "unlockCondition": "Own 2 technologies that have no prerequisites.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantVanguardCommander.png",
     "source": "theodisi"
   },
   {
@@ -498,6 +541,7 @@
     "abilityWindow": "At the start of a combat:",
     "abilityText": "Research 1 unit upgrade technology corresponding to a unit you control in that system and 1 unit upgrade technology corresponding to a unit your opponent controls in that system. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantKryxosHero.png",
     "source": "theodisi"
   },
   {
@@ -509,6 +553,7 @@
     "abilityWindow": "When a player explores a planet they control:",
     "abilityText": "You may exhaust this card to allow that player to explore that planet as if it had any planet trait. If you choose another player, draw 1 action card.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantStonebornAgent.png",
     "source": "theodisi"
   },
   {
@@ -520,6 +565,7 @@
     "abilityWindow": "When you explore a planet that contains 1 of your structures:",
     "abilityText": "You may draw 1 additional exploration card. Choose 1 to resolve and discard the rest.",
     "unlockCondition": "Control a planet of each planet trait.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantOblivionCommander.png",
     "source": "theodisi"
   },
   {
@@ -532,6 +578,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "For each exploration deck, you may shuffle 1 card from its discard pile into its deck. Then, explore a planet of each trait you control. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/RevenantKairnHero.png",
     "source": "theodisi"
   },
   {
@@ -543,6 +590,7 @@
     "abilityWindow": "When a player's unit with a cost of 4 or less is destroyed:",
     "abilityText": "You may exhaust this card to allow that player to place 1 unit of that type from their reinforcements in a system that contains 1 of their space docks and no other player's units.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/ThronesAgent.png",
     "source": "theodisi"
   },
   {
@@ -555,6 +603,7 @@
     "abilityText": "You may ignore the effects of all anomalies.",
     "unlockCondition": "Have units in 3 non-home systems that contain or are adjacent to anomalies.",
     "notes": "The default when this is unlocked is to ignore the effect of all anomalies. The commander, however, is a \"may\". As such, you can choose at any time for the effects of an anomaly to apply. Due to this, the \"Travelled through rift\" buttons and \"Nebula defense bonus\" are still present because those are the ones most likely to not be ignored.",
+    "portraitPath": "/emojis/leaders/theodisi/ThronesCommander.png",
     "source": "theodisi"
   },
   {
@@ -567,6 +616,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Place 2 unused throne planets into your home system, gain control of them, and ready each planet in your home system. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/ThronesHero.png",
     "source": "theodisi"
   },
   {
@@ -578,6 +628,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Select 1 player and exhaust this card. That player may destroy 1 non-fighter ship they control and gain 2 trade goods. Then, they may place 1 neutral unit of the same type in an adjacent system that contains no non-neutral ships.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/AeternaAgent.png",
     "source": "theodisi"
   },
   {
@@ -589,6 +640,7 @@
     "abilityWindow": "Once per action, when you lose a combat:",
     "abilityText": "Gain 1 command token.",
     "unlockCondition": "Lose a combat.",
+    "portraitPath": "/emojis/leaders/theodisi/AeternaCommander.png",
     "source": "theodisi"
   },
   {
@@ -601,6 +653,7 @@
     "abilityWindow": "At the start of a combat in a non-home system:",
     "abilityText": "Destroy all of your ships in that system. Your opponent destroys ships in the active system with a combined cost equal to the combined cost of the ships you destroyed. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/AeternaHero.png",
     "source": "theodisi"
   },
   {
@@ -612,6 +665,7 @@
     "abilityWindow": "When a player's unit uses SUSTAIN DAMAGE:",
     "abilityText": "You may exhaust this card to allow that player to place 2 fighters from their reinforcements in that system and 2 infantry from their reinforcements with their units in that system.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/PonthousAgent.png",
     "source": "theodisi"
   },
   {
@@ -623,6 +677,7 @@
     "abilityWindow": "After you roll 1 or more dice:",
     "abilityText": "You may apply +2 to the result of 1 of those rolls.",
     "unlockCondition": "Have at least 1 damaged unit on the game board.",
+    "portraitPath": "/emojis/leaders/theodisi/PonthousCommander.png",
     "source": "theodisi"
   },
   {
@@ -635,6 +690,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Choose 1 non-home, non-legendary planet you control. Destroy all units on that planet, and purge its attachments and planet card. Produce a number of hits against your opponent's ships in an adjacent system up to that planet's combined resource and influence values. Those hits must be assigned to non-fighter ships. Then, place a destroyed planet token on that planet and purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/PonthousHero.png",
     "source": "theodisi"
   },
   {
@@ -646,6 +702,7 @@
     "abilityWindow": "At the start of a player's turn:",
     "abilityText": "Exhaust this card and choose 1 player. That player may either place 1 of their mechs on a non-home planet that contains their ground forces or place 1 neutral mech on that planet and resolve ground combat on that planet against that unit.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/VanguardAgent.png",
     "source": "theodisi"
   },
   {
@@ -657,6 +714,7 @@
     "abilityWindow": "Once per action, when you destroy a player's unit:",
     "abilityText": "You may spend influence equal to its cost to place 1 unit of the same type from your reinforcements with your units in that system.",
     "unlockCondition": "Win a ground combat.",
+    "portraitPath": "/emojis/leaders/theodisi/VanguardCommander.png",
     "source": "theodisi"
   },
   {
@@ -669,6 +727,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Spend any amount of resources or influence to place neutral ships of different types in a non-home system with a combined cost equal to or less than the amount spent + 5. If that system contains non-neutral units, resolve combat in that system. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/VanguardHero.png",
     "source": "theodisi"
   },
   {
@@ -680,6 +739,7 @@
     "abilityWindow": "When a player activates a system:",
     "abilityText": "You may exhaust this card. That player may choose 2 units they control on the game board and swap those units' move and combat values until the end of that tactical action.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/ScrapyardAgent.png",
     "source": "theodisi"
   },
   {
@@ -691,6 +751,7 @@
     "abilityWindow": "Once per combat, when 1 of your units is destroyed during combat:",
     "abilityText": "Apply +2 to the combat rolls of units of the same type you control during the next round of combat.",
     "unlockCondition": "Have ships of 5 different types on the game board.",
+    "portraitPath": "/emojis/leaders/theodisi/ScrapyardCommander.png",
     "source": "theodisi"
   },
   {
@@ -703,6 +764,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Destroy non-fighter ships you control with a combined cost of 12 or more, gain your War Sun unit upgrade technology, and place 2 war suns from your reinforcements in systems that contain your space docks and no other player's units. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/ScrapyardHero.png",
     "source": "theodisi"
   },
   {
@@ -714,6 +776,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "**UNLEASH**: Return 2 red fragmentum tokens from your faction sheet.\n\nExhaust this card and choose 1 player. That player may purge 1 relic fragment from their play area to explore 1 planet they control that has a trait matching the purged fragment.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/StonebornAgentDormant.png",
     "source": "theodisi"
   },
   {
@@ -725,6 +788,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Exhaust this card and choose 1 player. That player may purge 1 relic fragment from their play area to explore 1 planet they control that has a trait matching the purged fragment twice.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/StonebornAgentUnleashed.png",
     "source": "theodisi"
   },
   {
@@ -736,6 +800,7 @@
     "abilityWindow": "Once per action, when you purge a component other than an action card:",
     "abilityText": "**UNLEASH**: Return 1 green and 1 blue fragmentum token from your faction sheet.\n\nGain 1 commodity.",
     "unlockCondition": "Have 1 Fragmentum token on your faction sheet.",
+    "portraitPath": "/emojis/leaders/theodisi/StonebornCommanderDormant.png",
     "source": "theodisi"
   },
   {
@@ -747,6 +812,7 @@
     "abilityWindow": "Once per action, when you purge a component other than an action card:",
     "abilityText": "Gain 1 trade good or draw 1 action card.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/StonebornCommanderUnleashed.png",
     "source": "theodisi"
   },
   {
@@ -759,6 +825,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "**UNLEASH**: Remove fragmentum tokens of 4 different colors from your faction sheet.\n\nDraw 3 relics and choose 1 to gain. Shuffle the rest into the deck. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/StonebornHeroDormant.png",
     "source": "theodisi"
   },
   {
@@ -771,6 +838,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Gain 3 relics. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/StonebornHeroUnleashed.png",
     "source": "theodisi"
   },
   {
@@ -782,6 +850,7 @@
     "abilityWindow": "When a player other than the Morpha player discards an action card:",
     "abilityText": "You may exhaust this card and choose 1 player other than yourself. That player takes that action card and gives you 1 action card from their hand.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/MorphaAgent.png",
     "source": "theodisi"
   },
   {
@@ -793,6 +862,7 @@
     "abilityWindow": "During the \"Draw Action Cards\" step of the status phase:",
     "abilityText": "Draw 1 additional action card.",
     "unlockCondition": "There are 3 or more action cards in the discard pile.",
+    "portraitPath": "/emojis/leaders/theodisi/MorphaCommander.png",
     "source": "theodisi"
   },
   {
@@ -805,6 +875,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "Discard any number of action cards to resolve the primary ability of a readied strategy card with an initiative value equal to or less than the number of cards you discarded. Then, each other player may give you 1 action card to resolve the secondary ability of that strategy card without spending a command token. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/MorphaHero.png",
     "source": "theodisi"
   },
   {
@@ -816,6 +887,7 @@
     "abilityWindow": "At the start of a player's turn:",
     "abilityText": "You may exhaust this card and choose 1 other player. Each of those players may move 1 infantry from a planet they control into coexistence on a non-home planet controlled by the other player that contains that other player's ground forces.",
     "unlockCondition": "Always Unlocked",
+    "portraitPath": "/emojis/leaders/theodisi/ThurvialiAgent.png",
     "source": "theodisi"
   },
   {
@@ -827,6 +899,7 @@
     "abilityWindow": "When a player activates a system that contains 1 or more of your structures and no other player's ships:",
     "abilityText": "Place 1 fighter from your reinforcements in that system for each of those structures.",
     "unlockCondition": "Have structures on 2 planets outside of your home system.",
+    "portraitPath": "/emojis/leaders/theodisi/ThurvialiCommander.png",
     "source": "theodisi"
   },
   {
@@ -839,6 +912,7 @@
     "abilityWindow": "ACTION:",
     "abilityText": "You may allow each other player to use the PRODUCTION ability of 1 of their units, reducing the combined cost of the units they produce by 4. Then, place any number of units from your reinforcements in systems that contain your ships with a combined cost equal to or less than the combined cost of those produced units. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
+    "portraitPath": "/emojis/leaders/theodisi/ThurvialiHero.png",
     "source": "theodisi"
   }
 ]

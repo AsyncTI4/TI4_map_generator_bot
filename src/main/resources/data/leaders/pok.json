@@ -15,6 +15,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/arborecagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/arborecagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/pacific_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/ArborecAgent.png",
         "source": "pok"
     },
     {
@@ -32,6 +33,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/argentagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/argentagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/scornful_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/ArgentAgent.png",
         "source": "pok"
     },
     {
@@ -46,6 +48,7 @@
         "abilityText": "You may exhaust this card to convert their commodities to trade goods and capture 1 unit from their reinforcements that has a cost equal to or lower than their commodity value.",
         "unlockCondition": "Always Unlocked",
         "flavourText": "Three times, the freetrader ship had flown to the heart of the asteroid field in response to the summons. Each time, they brought stasis pods of unsuspecting colonists, and left them drifting next to the planetoid where they picked up their bundled ingots of precious metals. The fourth time, the freetrader ship did not return.",
+        "portraitPath": "/emojis/leaders/pok/CabalAgent.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/cabalagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/cabalagent_back.png?raw=true",
@@ -68,6 +71,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/ghostagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/ghostagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/enigmatic_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/GhostAgent.png",
         "source": "pok"
     },
     {
@@ -81,6 +85,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/redcreussagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/redcreussagent_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/RedCreussAgent.png",
         "source": "codex4"
     },
     {
@@ -94,6 +99,7 @@
         "unlockCondition": "Resolve a combat with another player",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/redcreusscommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/redcreusscommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/RedCreussCommander.png",
         "source": "codex4"
     },
     {
@@ -108,6 +114,7 @@
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/redcreusshero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/redcreusshero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/RedCreussHero.png",
         "source": "codex4"
     },
     {
@@ -125,6 +132,7 @@
         "unlockCondition": "The Nekro Virus has 5 victory points.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/orlandohero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/orlandohero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/OrlandoHero.png",
         "source": "pok"
     },
     {
@@ -142,6 +150,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/empyreanagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/empyreanagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/cosmic_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/EmpyreanAgent.png",
         "source": "pok"
     },
     {
@@ -156,6 +165,7 @@
         "abilityText": "You may exhaust this card to gain 2 commodities or replenish another player's commodities.",
         "unlockCondition": "Always Unlocked",
         "flavourText": "Responsible for all matters concerning the entire Kenara system, Carth is constantly enmeshed in a tangled web of trade deals, clan negotiations, and resource allocation pacts. To give her authority over the trading clans, she answers only to the Quieron.",
+        "portraitPath": "/emojis/leaders/pok/HacanAgent.png",
         "source": "pok",
         "shrinkName": true,
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/hacanagent.png?raw=true",
@@ -175,6 +185,7 @@
         "flavourText": "After the Sidori Quarantine Breach forced the Hacan fleet to isolate and destroy Mishka Orbital, the Emirates demanded Doctor Sucaban be turned over to them for justice. Instead the Universities had the brilliant researcher 'die' in an aircar accident and installed him as a program director at their top-secret \"Black Trench\" facility.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/jolnaragent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/jolnaragent_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/JolNarAgent.png",
         "source": "pok"
     },
     {
@@ -189,6 +200,7 @@
         "abilityText": "You may exhaust this card to allow any player to spend commodities as if they were trade goods.",
         "unlockCondition": "Always Unlocked",
         "flavourText": "\"It's honestly incredible, the way that he manages to stretch a couple aurei. To find money where there is none. The man could fund an army at the same cost you or I might get lunch. Terrifying, really.\"\n - Suffi An",
+        "portraitPath": "/emojis/leaders/pok/KeleresAgent.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/keleresagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/keleresagent_back.png?raw=true",
@@ -210,6 +222,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/l1z1xagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/l1z1xagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/brutal_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/L1Z1XAgent.png",
         "source": "pok",
         "searchTags": [
             "l1 agent"
@@ -232,6 +245,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/letnevagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/letnevagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/aristocratic_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/LetnevAgent.png",
         "source": "pok"
     },
     {
@@ -244,6 +258,7 @@
         "abilityText": "You may exhaust this card to remove 1 of the active player's command tokens from the board and use it instead.",
         "unlockCondition": "Always Unlocked",
         "flavourText": "\"If only you and the rest of your kind would submit to my will. My only hope is that you would know the rich prosperity of the slave who serves under a generous master.\"",
+        "portraitPath": "/emojis/leaders/pok/MahactAgent.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/mahactagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/mahactagent_back.png?raw=true",
@@ -261,6 +276,7 @@
         "flavourText": "\"So to deliver these guns you're saying I need to get my ship around the Isofal Nebula and through the Charon Reefs, chart a new course through the Wraith Stars, then fight a couple of Winnu battlewagons? And here I thought you were giving me a challenge!\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/mentakagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/mentakagent_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MentakAgent.png",
         "source": "pok"
     },
     {
@@ -279,6 +295,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/muaatagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/muaatagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/molten_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MuaatAgent.png",
         "source": "pok"
     },
     {
@@ -293,6 +310,7 @@
         "unlockCondition": "Always Unlocked",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/naaluagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/naaluagent_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaaluAgent.png",
         "source": "pok"
     },
     {
@@ -310,6 +328,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/naazagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/naazagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/curious_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaazAgent.png",
         "source": "pok"
     },
     {
@@ -327,6 +346,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nekroagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nekroagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/recursive_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NekroAgent.png",
         "source": "pok"
     },
     {
@@ -345,6 +365,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nomadagentartuno.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nomadagentartuno_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/investment_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NomadAgentArtuno.png",
         "source": "pok"
     },
     {
@@ -361,6 +382,7 @@
         "notes": "The timing window of this agent should probably be end of tactical action, not end of turn. The bot treats it as such, and it is more consistent with the rules.",
         "unlockCondition": "Always Unlocked",
         "flavourText": "\"The Argent Flight? The ones who left my people in poverty while they pursued some secret crusade? No, this Shikrai has no time for their pious zealotry. I'm going to take what the universe owes me by doing what I do best.\"",
+        "portraitPath": "/emojis/leaders/pok/NomadAgentMercer.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nomadagentmercer.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nomadagentmercer_back.png?raw=true",
@@ -379,6 +401,7 @@
         "abilityText": "You may exhaust this card. If you do, hits are not assigned to either player's units. Return to the start of this combat round's \"Roll Dice\" step.",
         "unlockCondition": "Always Unlocked",
         "flavourText": "\"Nothing yet,\" Feng growled. \"There is naught here but dust.\"\nThe Thundarian stood motionless on the bridge of the Memoria, as they had for hours. Suddenly, they raised a hand and pointed. Space rippled, and a gravity rift formed off the bow. Feng tensed as the first flesh ships emerged. \"Fire!\"",
+        "portraitPath": "/emojis/leaders/pok/NomadAgentThundarian.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nomadagentthundarian.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/nomadagentthundarian_back.png?raw=true",
@@ -401,6 +424,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/sardakkagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/sardakkagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/swarm_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SardakkAgent.png",
         "source": "pok"
     },
     {
@@ -418,6 +442,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/saaragent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/saaragent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/captains_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SaarAgent.png",
         "source": "pok"
     },
     {
@@ -435,6 +460,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/solagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/solagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/human_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SolAgent.png",
         "source": "pok"
     },
     {
@@ -452,6 +478,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/titansagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/titansagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/altruistic_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/TitansAgent.png",
         "source": "pok"
     },
     {
@@ -469,6 +496,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/winnuagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/winnuagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/divine_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/WinnuAgent.png",
         "source": "pok"
     },
     {
@@ -486,6 +514,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/xxchaagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/xxchaagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/diplomatic_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/XxchaAgent.png",
         "source": "pok"
     },
     {
@@ -506,6 +535,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/yinagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/yinagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/splitting_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/YinAgent.png",
         "source": "pok"
     },
     {
@@ -525,6 +555,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/yssarilagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/yssarilagent_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/clever_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/YssarilAgent.png",
         "source": "pok"
     },
     {
@@ -539,6 +570,7 @@
         "flavourText": "\"As I grow, I must expand. I send forth my Dirzuga into the galaxy, so that I may touch many lives.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/arboreccommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/arboreccommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/ArborecCommander.png",
         "source": "pok"
     },
     {
@@ -553,6 +585,7 @@
         "flavourText": "\"Nobody can fly like the Shikrai, and no Shikrai can fly like Trrakan.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/argentcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/argentcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/ArgentCommander.png",
         "source": "pok"
     },
     {
@@ -565,6 +598,7 @@
         "abilityText": "Up to 2 of those units do not count against your PRODUCTION limit.",
         "unlockCondition": "Have units in 3 gravity rifts.",
         "flavourText": "The cruiser Formidable was thought lost when it fell into the gravity rift during the battle. The rest of the fleet was shocked when the Formidable drifted free a week later; and horrified when they discovered what happened to her crew.",
+        "portraitPath": "/emojis/leaders/pok/CabalCommander.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/cabalcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/cabalcommander_back.png?raw=true",
@@ -582,6 +616,7 @@
         "flavourText": "\"When you leave the familiar safety of your universe, you enter our domain. I suggest you do not trespass here lightly.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/ghostcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/ghostcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/GhostCommander.png",
         "source": "pok"
     },
     {
@@ -596,6 +631,7 @@
         "flavourText": "Xuange, the recorder, speaker to those who are not Empyrean. They learn all there is to know from the other races, while revealing nothing in return.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/empyreancommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/empyreancommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/EmpyreanCommander.png",
         "source": "pok"
     },
     {
@@ -610,6 +646,7 @@
         "flavourText": "\"Elder Qanoj. I have heard the Xxcha's work to restore Archon Tau has run short of resources. Perhaps the Emirates may be of some assistance?\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/hacancommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/hacancommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/HacanCommander.png",
         "source": "pok",
         "shortName": "Gila the Sil\n-vertongue"
     },
@@ -625,6 +662,7 @@
         "flavourText": "After the rift between the Deepwrought and the Universities, the universally disliked Agnlan Oln of Oln Medical replaced Ta Zern in an advisory role.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/jolnarcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/jolnarcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/JolNarCommander.png",
         "source": "pok"
     },
     {
@@ -639,6 +677,7 @@
         "flavourText": "Suffi looked over the contracts. \"So I get paid twice... once each by two different contractors... for doing the same job? What's the catch?\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/kelerescommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/kelerescommander_back.png?raw=true",
+        "portraitPath": "/emojis/Reupload/KeleresCommander.png",
         "source": "pok"
     },
     {
@@ -653,6 +692,7 @@
         "flavourText": "The newly integrated network flared to life, and the warships' guns spoke with one voice. The planetary shield flared and died under the concentrated barrage.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/l1z1xcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/l1z1xcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/L1Z1XCommander.png",
         "source": "pok",
         "searchTags": [
             "l1 commander",
@@ -671,6 +711,7 @@
         "flavourText": "\"The sight of a fleet of our warships, line abreast and guns out, states our demands more clearly than a thousand diplomats.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/letnevcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/letnevcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/LetnevCommander.png",
         "source": "pok",
         "shortName": "Rear Adml Farran"
     },
@@ -687,6 +728,7 @@
         "flavourText": "Watching the flow of battle, Il Na Viroset sent the trailing flotilla forward, catching the unsuspecting Xxcha cruisers in the flank.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/mahactcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/mahactcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MahactCommander.png",
         "source": "pok"
     },
     {
@@ -701,6 +743,7 @@
         "flavourText": "The Table of Captains appreciates self-reliant military expeditions, but the ships under Captain Mentarion's command make being \"self-funded\" into an art form.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/mentakcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/mentakcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MentakCommander.png",
         "source": "pok"
     },
     {
@@ -715,6 +758,7 @@
         "flavourText": "\"Not for us, these 'garden worlds.' We owe our strength to being birthed in the galaxy's harshest forge, and we should seek out similar crucibles amongst the stars.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/muaatcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/muaatcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MuaatCommander.png",
         "source": "pok"
     },
     {
@@ -729,6 +773,7 @@
         "flavourText": "First amongst Q'uesh's sorceresses, M'aban has been gifted with radium crystal enhancements, allowing her mind to sing to thousands of Naalu at once.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/naalucommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/naalucommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaaluCommander.png",
         "source": "pok"
     },
     {
@@ -743,6 +788,7 @@
         "flavourText": "The Eidolon is a dual-role mech that needs a skilled pilot and a cunning commando who are both slightly crazy; requirements that describe Dart and Tai perfectly.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/naazcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/naazcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaazCommander.png",
         "source": "pok"
     },
     {
@@ -757,6 +803,7 @@
         "flavourText": "\"That thing took our tank apart as carefully as a surgeon... then it started doing the same to us!\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/nekrocommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/nekrocommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NekroCommander.png",
         "source": "pok"
     },
     {
@@ -771,6 +818,7 @@
         "flavourText": "Once the most skilled chartist captain in the Emirates' merchant fleet, Feng was all too happy to sail under a different flag when the Nomad made a better offer.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/nomadcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/nomadcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NomadCommander.png",
         "source": "pok"
     },
     {
@@ -785,6 +833,7 @@
         "flavourText": "An eccentric even by Saar standards, Sarrig has spent years in a small asteroid habitat, attempting to crack the puzzle of \"instant mass transference.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/saarcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/saarcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SaarCommander.png",
         "source": "pok"
     },
     {
@@ -800,6 +849,7 @@
         "flavourText": "Renowned for her vicious raids and surprise assaults into enemy territory, Sek'kus and her Valkyrie commandos are the elite vanguard of the swarm's vast armies.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/sardakkcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/sardakkcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SardakkCommander.png",
         "source": "pok"
     },
     {
@@ -814,6 +864,7 @@
         "flavourText": "Beloved in the House of the People, General Gibson sees the diversity of humanity spread across the stars as the Federation's greatest potential strength.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/solcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/solcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SolCommander.png",
         "source": "pok"
     },
     {
@@ -826,6 +877,7 @@
         "abilityText": "You may gain 1 trade good.",
         "unlockCondition": "Have 5 structures on the game board.",
         "flavourText": "While other Titans explore the galaxy, Tungstantus remains on Elysium, working tirelessly to see it become a paradise that blends the natural and the machine.",
+        "portraitPath": "/emojis/leaders/pok/TitansCommander.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/titanscommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/titanscommander_back.png?raw=true",
@@ -843,6 +895,7 @@
         "flavourText": "\"Admiral Rickani. For your victories in battle, your Emperor commands you to take your fleet to Mecatol Rex, and reclaim it for the Throne. Fail this charge at your peril.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/winnucommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/winnucommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/WinnuCommander.png",
         "source": "pok"
     },
     {
@@ -857,6 +910,7 @@
         "flavourText": "\"The Xxcha have not forgotten the Twilight Wars. Though we may speak softly, you would not be wise to attempt to silence us!\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/xxchacommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/xxchacommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/XxchaCommander.png",
         "source": "pok"
     },
     {
@@ -871,6 +925,7 @@
         "flavourText": "It is said that Omar's creation of the genetic spinner loom is the greatest breakthrough for the Brotherhood since Darien's first forbidden research centuries ago.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/yincommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/yincommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/YinCommander.png",
         "source": "pok"
     },
     {
@@ -885,6 +940,7 @@
         "flavourText": "As the blockade fleet approached Retillion, the admiral returned to her quarters to find a message chip on her desk. After reading it, her fleet quickly left the system.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/yssarilcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/commanders/yssarilcommander_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/YssarilCommander.png",
         "source": "pok"
     },
     {
@@ -904,6 +960,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/arborechero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/arborechero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/arborec_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/ArborecHero.png",
         "source": "pok"
     },
     {
@@ -923,6 +980,7 @@
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/argent_paradigm.png?raw=true",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "\"You understand the power of the swift blow, Trilossa. But only when you can direct all of our flocks to dance amongst the stars in perfect harmony will you surpass me.\"",
+        "portraitPath": "/emojis/leaders/pok/ArgentHero.png",
         "source": "pok"
     },
     {
@@ -938,6 +996,7 @@
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/cabalhero_back.png?raw=true",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "The Vuil'raith had glutted themselves on a score of unfortunate worlds. Now it would return the consumed to an unprepared and unsuspecting galaxy.",
+        "portraitPath": "/emojis/leaders/pok/CabalHero.png",
         "source": "pok"
     },
     {
@@ -957,6 +1016,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/ghosthero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/ghosthero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/creuss_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/GhostHero.png",
         "source": "pok",
         "shortName": "Riftwlkr\nMeian"
     },
@@ -976,6 +1036,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/empyreanhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/empyreanhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/empyrean_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/EmpyreanHero.png",
         "source": "pok",
         "shortName": "Conservtr Procyon"
     },
@@ -996,6 +1057,7 @@
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/hacan_paradigm.png?raw=true",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "The former Quieron created a galactic financial network, enriching all who participated in it. Especially the Hacan, who quietly retained control of their creation.",
+        "portraitPath": "/emojis/leaders/pok/HacanHero.png",
         "source": "pok"
     },
     {
@@ -1011,6 +1073,7 @@
         "flavourText": "The young Hylar's gills glared as swirling blackness filled her eyes. \"Headmaster,\" she gasped. \"I remember...I remember it all.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/jolnarhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/jolnarhero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/JolNarHero.png",
         "source": "pok",
         "shortName": "Rin, the Mstr's Lgcy"
     },
@@ -1030,6 +1093,7 @@
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/keleresa_paradigm.png?raw=true",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "Valor. Grace. Wisdom.",
+        "portraitPath": "/emojis/leaders/pok/KeleresHeroKuuasi.png",
         "source": "pok"
     },
     {
@@ -1045,6 +1109,7 @@
         "flavourText": "Peace. Community. Deterrence.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/keleresheroodlynn.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/keleresheroodlynn_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/KeleresHeroOdlynn.png",
         "source": "pok"
     },
     {
@@ -1063,6 +1128,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/keleresheroharka.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/keleresheroharka_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/keleresm_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/KeleresHeroHarka.png",
         "source": "pok"
     },
     {
@@ -1082,6 +1148,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/l1z1xhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/l1z1xhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/l1z1x_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/L1Z1XHero.png",
         "source": "pok",
         "searchTags": [
             "l1 hero"
@@ -1105,6 +1172,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/letnevhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/letnevhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/letnev_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/LetnevHero.png",
         "source": "pok"
     },
     {
@@ -1120,6 +1188,7 @@
         "flavourText": "As the army warily approached their foe, the gleaming golden figure raised their hand. Golden light flashed, and the army fell upon itself in wanton slaughter.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/mahacthero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/mahacthero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/MahactHero.png",
         "source": "pok"
     },
     {
@@ -1136,6 +1205,7 @@
         "abilityText": "You may purge this card; if you do, for each other player's ship that is destroyed during this combat, place 1 ship of that type from your reinforcements in the active system.",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "The blast doors exploded inwards and the mutineers surged onto the bridge, cutting down the loyal crew. \"Come on, mates!\" Ipswitch bellowed. \"The ship is ours!\"",
+        "portraitPath": "/emojis/leaders/pok/MentakHero.png",
         "source": "pok",
         "shrinkName": true,
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/mentakhero.png?raw=true",
@@ -1158,6 +1228,7 @@
         "notes": "This will purge all non-faction tokens (including mirage and thunders edge) except for frontier and command tokens. Any faction specific tokens (creuss wormholes) will be returned to owner instead of purged. Dane has ruled you cannot use this in the fracture due to the unusual tile shapes.",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "The star's corona began to boil and writhe, bathing the doomed worlds around it in a terrible glow. Aboard the war sun, Ba'al spread his arms wide. \"Behold,\" he said, \"The instrument of your deliverance.\"",
+        "portraitPath": "/emojis/leaders/pok/MuaatHero.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/muaathero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/muaathero_back.png?raw=true",
@@ -1177,6 +1248,7 @@
         "flavourText": "Only in their most desperate hour would the Naalu link the broken, poisoned mind of their former leader to the power of the Nefishh.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/naaluhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/naaluhero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaaluHero.png",
         "source": "pok"
     },
     {
@@ -1192,6 +1264,7 @@
         "flavourText": "\"What the two of us have created here is going to ensure the rest of the galaxy never underestimates the Naaz and Rokha again.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/naazhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/naazhero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaazHero.png",
         "source": "pok"
     },
     {
@@ -1205,6 +1278,7 @@
         "abilityText": "Choose a planet that has a technology specialty in a system that contains your units. Destroy any other player's units on that planet. Gain trade goods equal to the planet's combined resource and influence values and gain 1 technology that matches the specialty of that planet. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "Once Ordinian was a paradise world with windswept plains and shining white cities. Now it is a wasteland of bare rock under gray sky, haunted by black-armored metal nightmares.",
+        "portraitPath": "/emojis/leaders/pok/NekroHero.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/nekrohero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/nekrohero_back.png?raw=true",
@@ -1226,6 +1300,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/nomadhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/nomadhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/nomad_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NomadHero.png",
         "source": "pok"
     },
     {
@@ -1244,6 +1319,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/sardakkhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/sardakkhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/norr_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SardakkHero.png",
         "source": "pok"
     },
     {
@@ -1262,6 +1338,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/saarhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/saarhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/saar_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SaarHero.png",
         "source": "pok"
     },
     {
@@ -1280,6 +1357,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/solhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/solhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/federation_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/SolHero.png",
         "source": "pok"
     },
     {
@@ -1300,6 +1378,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/titanshero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/titanshero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/titan_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/TitansHero.png",
         "source": "pok"
     },
     {
@@ -1318,6 +1397,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/winnuhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/winnuhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/winnu_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/WinnuHero.png",
         "source": "pok"
     },
     {
@@ -1332,6 +1412,7 @@
         "unlockCondition": "Have 3 scored objectives.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/xxchahero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/xxchahero_back.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/XxchaHero.png",
         "source": "pok"
     },
     {
@@ -1350,6 +1431,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/yinhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/codex/yinhero_back.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/yin_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/YinHero.png",
         "source": "pok"
     },
     {
@@ -1365,6 +1447,7 @@
         "abilityText": "Each other player shows you 1 action card from their hand. For each player, you may either take that card or force that player to discard 3 random action cards from their hand. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "flavourText": "\"I don't know what's worse,\" Ris waved a tentacle across the report. \"Our agents that the Guild of Spies killed in one night? Or the ones who survived because they were already in the Guild's pocket!\"",
+        "portraitPath": "/emojis/leaders/pok/YssarilHero.png",
         "source": "pok",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/yssarilhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/heroes/yssarilhero_back.png?raw=true",

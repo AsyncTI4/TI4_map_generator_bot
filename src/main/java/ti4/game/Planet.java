@@ -181,11 +181,12 @@ public class Planet extends UnitHolder {
     }
 
     public boolean hasStructures(Player player) {
-        return getUnits().keySet().stream()
-                .filter(player::unitBelongsToPlayer)
-                .map(uk -> player.getPriorityUnitByAsyncID(uk.asyncID(), this))
-                .filter(Objects::nonNull)
-                .anyMatch(UnitModel::getIsStructure);
+        return (player.getPlanets().contains(getName()) && hasSuperweapon())
+                || getUnits().keySet().stream()
+                        .filter(player::unitBelongsToPlayer)
+                        .map(uk -> player.getPriorityUnitByAsyncID(uk.asyncID(), this))
+                        .filter(Objects::nonNull)
+                        .anyMatch(UnitModel::getIsStructure);
     }
 
     public boolean hasGroundForces(Game game) {
@@ -195,9 +196,14 @@ public class Planet extends UnitHolder {
     }
 
     public boolean hasStructures(Game game) {
-        return getUnits().keySet().stream()
-                .flatMap(uk -> game.getPriorityUnitByUnitKey(uk, this).stream())
-                .anyMatch(UnitModel::getIsStructure);
+        return hasSuperweapon()
+                || getUnits().keySet().stream()
+                        .flatMap(uk -> game.getPriorityUnitByUnitKey(uk, this).stream())
+                        .anyMatch(UnitModel::getIsStructure);
+    }
+
+    private boolean hasSuperweapon() {
+        return getTokenList().stream().anyMatch(token -> token.contains("superweapon"));
     }
 
     @Override

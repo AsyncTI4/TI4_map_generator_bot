@@ -24,26 +24,28 @@ import ti4.service.unit.RemoveUnitService.RemovedUnit;
 @UtilityClass
 public class XanLeaderHandler {
 
-    public static void offerStructureMoveButton(Game game, Player player, String gainedPlanet) {
+    private static final String OFFERED_KEY = "xanCommanderOffered";
+
+    public static void offerStructureMoveButton(Game game, Player player) {
+        String activeSystem = game.getActiveSystem();
+        if (activeSystem == null || activeSystem.isEmpty()) return;
+        String offer = game.getRound() + "_" + activeSystem;
+        if (offer.equals(game.getStoredValue(OFFERED_KEY + player.getFaction()))) return;
+
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock, UnitType.Pds)) {
-            if (CommandCounterHelper.hasCC(player, tile)) {
+            if (CommandCounterHelper.hasCC(player, tile) || activeSystem.equals(tile.getPosition())) {
                 continue;
             }
             for (Planet planet : tile.getPlanetUnitHolders()) {
-                if (planet.getName().equals(gainedPlanet)) {
-                    continue;
-                }
                 if (planet.getUnitCount(UnitType.Spacedock, player) > 0) {
                     buttons.add(Buttons.green(
-                            player.factionButtonChecker() + "xanCommanderMove_sd_" + planet.getName() + "_"
-                                    + gainedPlanet,
+                            player.factionButtonChecker() + "xanCommanderFrom_sd_" + planet.getName(),
                             "Move Space Dock from " + Helper.getPlanetRepresentation(planet.getName(), game)));
                 }
                 if (planet.getUnitCount(UnitType.Pds, player) > 0) {
                     buttons.add(Buttons.green(
-                            player.factionButtonChecker() + "xanCommanderMove_pds_" + planet.getName() + "_"
-                                    + gainedPlanet,
+                            player.factionButtonChecker() + "xanCommanderFrom_pds_" + planet.getName(),
                             "Move PDS from " + Helper.getPlanetRepresentation(planet.getName(), game)));
                 }
             }
@@ -51,13 +53,41 @@ public class XanLeaderHandler {
         if (buttons.isEmpty()) {
             return;
         }
+        game.setStoredValue(OFFERED_KEY + player.getFaction(), offer);
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
-                        + ", due to Pospician Meraldo, the Xan commander, you may move 1 structure from a system"
-                        + " that doesn't contain 1 of your command tokens onto "
-                        + Helper.getPlanetRepresentation(gainedPlanet, game) + ".",
+                        + ", due to Pospician Meraldo, the Xan commander, you may remove 1 of your structures from a"
+                        + " system that doesn't contain 1 of your command tokens and place it on a planet you control"
+                        + " in the active system.",
+                buttons);
+    }
+
+    @ButtonHandler("xanCommanderFrom_")
+    public static void chooseDestination(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] parts = buttonID.replace("xanCommanderFrom_", "").split("_");
+        String unitAlias = parts[0];
+        String fromPlanet = parts[1];
+        Tile activeTile = game.getTileByPosition(game.getActiveSystem());
+        if (activeTile == null) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        List<Button> buttons = new ArrayList<>();
+        for (Planet planet : activeTile.getPlanetUnitHolders()) {
+            if (!player.getPlanets().contains(planet.getName())) continue;
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "xanCommanderMove_" + unitAlias + "_" + fromPlanet + "_"
+                            + planet.getName(),
+                    "Place on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+        }
+        ButtonHelper.deleteMessage(event);
+        if (buttons.isEmpty()) return;
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentationUnfogged() + ", choose the planet in the active system to place it on.",
                 buttons);
     }
 
