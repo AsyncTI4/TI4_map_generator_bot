@@ -787,6 +787,9 @@ public class CardsInfoService {
                 buttons.add(MonumentsDSButtonHandler.getReliquatFlipButton(player));
             }
         }
+        if (ActionCardHelper.usesPlots(player)) {
+            buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_PLOT_INFO, lang));
+        }
         buttons.add(Buttons.gray("offerPlayerPref", Msg.of("cardsinfo.playerSettings.button"), lang));
         buttons.add(Buttons.gray("searchMyGames", Msg.of("cardsinfo.listMyGames.button"), lang));
         buttons.add(Buttons.green("showObjInfo_both", Msg.of("cardsinfo.scoringInfo.button"), lang));

@@ -189,7 +189,6 @@ public class ActionCardHelper {
         }
 
         sendTrapCardInfo(player);
-        sendPlotCardInfo(game, player);
         sendGarboziaInfo(game, player);
         sendMetamorphicInfo(game, player);
         HydromorphicHelper.sendHydromorphicInfo(game, player);
@@ -388,14 +387,18 @@ public class ActionCardHelper {
         return sb.toString();
     }
 
-    public static void sendPlotCardInfo(Game game, Player player) {
-        if (player.hasAbility("plotsplots")
+    public static boolean usesPlots(Player player) {
+        return player.hasAbility("plotsplots")
                 || player.hasAbility("bladesorchestra")
-                || player.hasAbility("puppetsoftheblade")) { // firmament/obsidian plot abilities
-            List<Button> buttons = getPlotCardButtons(player);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCardsInfoThread(), getPlotCardInfo(game, player), buttons);
-        }
+                || player.hasAbility("puppetsoftheblade");
+    }
+
+    @ButtonHandler(value = "refreshPlotInfo", save = false)
+    public static void sendPlotCardInfo(Game game, Player player) {
+        if (!usesPlots(player)) return;
+        List<Button> buttons = getPlotCardButtons(player);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(), getPlotCardInfo(game, player), buttons);
     }
 
     private static List<Button> getPlotCardButtons(Player player) {
