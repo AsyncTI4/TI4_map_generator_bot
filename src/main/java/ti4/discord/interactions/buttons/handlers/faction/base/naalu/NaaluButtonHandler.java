@@ -16,7 +16,12 @@ import ti4.service.leader.PlayHeroService;
 import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
-class NaaluButtonHandler {
+public class NaaluButtonHandler {
+
+    public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
+            "heroCardsNaalu_",
+            Msg.of("common.heroCards.status"),
+            Msg.of("common.heroCards.finished").with("faction", "Naalu"));
 
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
@@ -41,7 +46,7 @@ class NaaluButtonHandler {
                 player,
                 "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.",
                 "naaluOracleSend_");
-        CardSendTracker.NAALU.start(game, player, pending);
+        HERO_TRACKER.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }
 

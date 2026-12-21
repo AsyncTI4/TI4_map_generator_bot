@@ -31,6 +31,8 @@ import ti4.service.transaction.HubrisAllianceRule;
 @UtilityClass
 class ConcordAcd2ButtonHandler {
 
+    private static final CardSendTracker TRACKER =
+            new CardSendTracker("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
     private static final String SEND_PN_PREFIX = "concordSendPN_";
     private static final String GIVE_PREFIX = "concordGive_";
     private static final String ACTION_CARD = "ac";
@@ -57,7 +59,7 @@ class ConcordAcd2ButtonHandler {
                 player.getRepresentation()
                         + " is resolving _Concord_. Each other player must give them 1 promissory note from their hand;"
                         + " buttons have been sent to each player's `#cards-info` thread.");
-        CardSendTracker.CONCORD.start(game, player, playersOwingPromissoryNotes);
+        TRACKER.start(game, player, playersOwingPromissoryNotes);
     }
 
     @ButtonHandler(SEND_PN_PREFIX)
@@ -76,8 +78,7 @@ class ConcordAcd2ButtonHandler {
 
         int promissoryNotesBefore = player.getPromissoryNotes().size();
         ButtonHelperHeroes.resolveNaaluHeroSend(player, game, naaluSendId, event);
-        if (player.getPromissoryNotes().size() < promissoryNotesBefore
-                && CardSendTracker.CONCORD.sent(game, concordPlayer, player)) {
+        if (player.getPromissoryNotes().size() < promissoryNotesBefore && TRACKER.sent(game, concordPlayer, player)) {
             sendAllGiveButtons(game, concordPlayer);
         }
     }

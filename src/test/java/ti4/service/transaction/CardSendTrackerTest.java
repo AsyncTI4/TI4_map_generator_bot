@@ -3,15 +3,26 @@ package ti4.service.transaction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import ti4.discord.interactions.buttons.handlers.faction.base.naalu.NaaluButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.base.yssaril.YssarilButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.service.transaction.CardSendTracker.Progress;
 import ti4.testUtils.BaseTi4Test;
 
 class CardSendTrackerTest extends BaseTi4Test {
+    private static final CardSendTracker CONCORD =
+            new CardSendTracker("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
+
+    private static Stream<CardSendTracker> heroTrackers() {
+        return Stream.of(NaaluButtonHandler.HERO_TRACKER, YssarilButtonHandler.HERO_TRACKER);
+    }
+
     @Test
     void simultaneousEffectsKeepIndependentProgressForTheSameRecipient() {
         Game game = new Game();
@@ -21,15 +32,14 @@ class CardSendTrackerTest extends BaseTi4Test {
         game.setStoredValue("heroCardsNaalu_sol", pending);
         game.setStoredValue("heroCardsYssaril_sol", pending);
         game.setStoredValue("concordPendingSenders_sol", pending);
-        assertThat(CardSendTracker.NAALU.sent(game, owner, sender)).isTrue();
-        assertThat(game.getStoredValue(CardSendTracker.YSSARIL.key(owner))).isEqualTo(pending);
-        assertThat(game.getStoredValue(CardSendTracker.CONCORD.key(owner))).isEqualTo(pending);
+        assertThat(NaaluButtonHandler.HERO_TRACKER.sent(game, owner, sender)).isTrue();
+        assertThat(game.getStoredValue(YssarilButtonHandler.HERO_TRACKER.key(owner)))
+                .isEqualTo(pending);
+        assertThat(game.getStoredValue(CONCORD.key(owner))).isEqualTo(pending);
     }
 
     @ParameterizedTest
-    @EnumSource(
-            value = CardSendTracker.class,
-            names = {"NAALU", "YSSARIL"})
+    @MethodSource("heroTrackers")
     void onlyEligibleSendersCountOnceAndProgressSurvivesStorage(CardSendTracker hero) {
         Game game = new Game();
         Player owner = seat(game, "naalu", "blue");
@@ -69,7 +79,7 @@ class CardSendTrackerTest extends BaseTi4Test {
         Player owner = seat(game, "naalu", "blue");
         Player first = seat(game, "sol", "red");
         Player second = seat(game, "arborec", "green");
-        var tracker = CardSendTracker.CONCORD;
+        var tracker = CONCORD;
         String key = tracker.key(owner);
         game.setStoredValue(key, new Progress("", List.of("sol", "arborec"), List.of()).encode());
         assertThat(tracker.sent(game, owner, owner)).isFalse();
@@ -93,10 +103,8 @@ class CardSendTrackerTest extends BaseTi4Test {
         Game game = new Game();
         Player owner = seat(game, "naalu", "blue");
         game.setStoredValue("concordPendingSenders_naalu", "sol,arborec");
-        assertThat(CardSendTracker.CONCORD.sent(game, owner, seat(game, "sol", "red")))
-                .isFalse();
-        assertThat(CardSendTracker.CONCORD.sent(game, owner, seat(game, "arborec", "green")))
-                .isTrue();
+        assertThat(CONCORD.sent(game, owner, seat(game, "sol", "red"))).isFalse();
+        assertThat(CONCORD.sent(game, owner, seat(game, "arborec", "green"))).isTrue();
         assertThat(game.getStoredValue("concordPendingSenders_naalu")).isEmpty();
     }
 

@@ -9,27 +9,7 @@ import ti4.game.Player;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 
-public enum CardSendTracker {
-    NAALU(
-            "heroCardsNaalu_",
-            Msg.of("common.heroCards.status"),
-            Msg.of("common.heroCards.finished").with("faction", "Naalu")),
-    YSSARIL(
-            "heroCardsYssaril_",
-            Msg.of("common.heroCards.status"),
-            Msg.of("common.heroCards.finished").with("faction", "Yssaril")),
-    CONCORD("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
-
-    private final String keyPrefix;
-    private final Msg statusTemplate;
-    private final Msg completion;
-
-    CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completion) {
-        this.keyPrefix = keyPrefix;
-        this.statusTemplate = statusTemplate;
-        this.completion = completion;
-    }
-
+public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completion) {
     String key(Player owner) {
         return keyPrefix + owner.getFaction();
     }
