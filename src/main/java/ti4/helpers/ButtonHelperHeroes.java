@@ -26,6 +26,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.base.naalu.NaaluButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.ids.AgentStepIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -1465,9 +1466,15 @@ public class ButtonHelperHeroes {
                 .toList();
     }
 
+    @ButtonHandler("naaluOracleSend_")
+    public static void sendOracleNote(Player player, Game game, String buttonID, ButtonInteractionEvent event) {
+        resolveNaaluHeroSend(player, game, buttonID, event);
+    }
+
     @ButtonHandler("naaluHeroSend")
     public static void resolveNaaluHeroSend(Player p1, Game game, String buttonID, ButtonInteractionEvent event) {
-        buttonID = buttonID.replace("naaluHeroSend_", "");
+        boolean oracle = buttonID.startsWith("naaluOracleSend_");
+        buttonID = buttonID.substring(buttonID.indexOf('_') + 1);
         String factionToTrans = buttonID.substring(0, buttonID.indexOf('_'));
         String amountToTrans = buttonID.substring(buttonID.indexOf('_') + 1);
         Player p2 = game.getPlayerFromColorOrFaction(factionToTrans);
@@ -1521,6 +1528,7 @@ public class ButtonHelperHeroes {
         if (game.isFowMode()) {
             sendToCorrectChannel(p1, naaluHeroSent(p1, sent, p2.getColorIfCanSeeStats(p1), false));
         }
+        if (oracle) NaaluButtonHandler.HERO_TRACKER.sent(game, p2, p1);
         ButtonHelper.deleteMessage(event);
         Helper.checkEndGame(game, p2);
     }

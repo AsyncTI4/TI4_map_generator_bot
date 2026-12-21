@@ -25,11 +25,14 @@ import ti4.service.emoji.CardEmojis;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.info.SecretObjectiveInfoService;
+import ti4.service.transaction.CardSendTracker;
 import ti4.service.transaction.HubrisAllianceRule;
 
 @UtilityClass
 class ConcordAcd2ButtonHandler {
 
+    private static final CardSendTracker TRACKER =
+            new CardSendTracker("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
     private static final String SEND_PN_PREFIX = "concordSendPN_";
     private static final String GIVE_PREFIX = "concordGive_";
     private static final String ACTION_CARD = "ac";
@@ -51,18 +54,12 @@ class ConcordAcd2ButtonHandler {
             sendAllGiveButtons(game, player);
             return;
         }
-        game.setStoredValue(
-                pendingSendersKey(player),
-                String.join(
-                        ",",
-                        playersOwingPromissoryNotes.stream()
-                                .map(Player::getFaction)
-                                .toList()));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentation()
                         + " is resolving _Concord_. Each other player must give them 1 promissory note from their hand;"
                         + " buttons have been sent to each player's `#cards-info` thread.");
+        TRACKER.start(game, player, playersOwingPromissoryNotes);
     }
 
     @ButtonHandler(SEND_PN_PREFIX)
@@ -81,28 +78,9 @@ class ConcordAcd2ButtonHandler {
 
         int promissoryNotesBefore = player.getPromissoryNotes().size();
         ButtonHelperHeroes.resolveNaaluHeroSend(player, game, naaluSendId, event);
-        if (player.getPromissoryNotes().size() < promissoryNotesBefore) {
-            markPromissoryNoteSent(game, concordPlayer, player);
+        if (player.getPromissoryNotes().size() < promissoryNotesBefore && TRACKER.sent(game, concordPlayer, player)) {
+            sendAllGiveButtons(game, concordPlayer);
         }
-    }
-
-    private static void markPromissoryNoteSent(Game game, Player concordPlayer, Player sender) {
-        String pendingSenders = game.getStoredValue(pendingSendersKey(concordPlayer));
-        if (pendingSenders.isEmpty()) {
-            return;
-        }
-        List<String> stillPending = new ArrayList<>(List.of(pendingSenders.split(",")));
-        stillPending.remove(sender.getFaction());
-        if (!stillPending.isEmpty()) {
-            game.setStoredValue(pendingSendersKey(concordPlayer), String.join(",", stillPending));
-            return;
-        }
-        game.removeStoredValue(pendingSendersKey(concordPlayer));
-        sendAllGiveButtons(game, concordPlayer);
-    }
-
-    private static String pendingSendersKey(Player concordPlayer) {
-        return "concordPendingSenders_" + concordPlayer.getFaction();
     }
 
     private static void sendAllGiveButtons(Game game, Player concordPlayer) {

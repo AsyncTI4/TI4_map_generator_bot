@@ -497,6 +497,19 @@
         ]
     },
     {
+        "alias": "classified_weapons_ds_mod",
+        "type": "DIE_MOD",
+        "value": "+4",
+        "scope": "",
+        "persistenceType": "ONE_UNIT_ABILITY_ROLL",
+        "related": [
+            {
+                "type": "action_cards",
+                "alias": "classified_weapons"
+            }
+        ]
+    },
+    {
         "alias": "classified_weapons_mod",
         "type": "extrarolls",
         "value": "+2",

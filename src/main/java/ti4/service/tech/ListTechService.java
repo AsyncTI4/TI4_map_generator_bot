@@ -300,6 +300,15 @@ public class ListTechService {
                     Buttons.gray("acquireATechWithSC_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
         }
         String message = player.getRepresentation() + ", please choose which technology you wish to get.";
+        if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
+            String reminder =
+                    "_Strain Dispersal_: You may discard an action card to ignore 1 prerequisite when researching a technology.";
+            if (game.isFowMode()) {
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), reminder);
+            } else {
+                message += "\n-# " + reminder;
+            }
+        }
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {
             String reminder =
                     "You have _Extraction Science_; while researching, you may treat 1 of your technology specialties as any color.";
@@ -356,6 +365,9 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
+            wilds++;
+        }
         if (tech.isUnitUpgrade() && player.hasRelic("beans_buried_supercomputer")) {
             wilds++;
         }

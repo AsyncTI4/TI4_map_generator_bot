@@ -14,6 +14,7 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.SpinService;
+import ti4.service.strategycard.ImperialDrawQueue;
 
 class CustomizationOptions extends GameStateSubcommand {
 
@@ -238,6 +239,7 @@ class CustomizationOptions extends GameStateSubcommand {
                 game.setStoredValue(key, "");
                 game.setStoredValue(key2, "");
                 game.setStoredValue(key3, "");
+                ImperialDrawQueue.clearAwaitedResponses(game);
             }
         }
 

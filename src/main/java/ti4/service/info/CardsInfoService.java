@@ -623,6 +623,10 @@ public class CardsInfoService {
             buttons.add(Buttons.gray(
                     "useLanefirBt", Msg.of("cardsinfo.actions.lanefir.button"), lang, FactionEmojis.lanefir));
         }
+        if (player.hasReadyBreakthrough("axisbt")) {
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + "axisBrokerageUse", "Use Arms Brokerage", FactionEmojis.axis));
+        }
         if (player.hasRelicReady("superweapongrom")) {
             buttons.add(Buttons.gray(
                     "exhaustSuperweapon_grom", Msg.of("cardsinfo.actions.grom.button"), lang, FactionEmojis.belkosea));

@@ -82,6 +82,7 @@ import ti4.model.TileHelper;
 import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.agenda.MonumentsAgendaService;
+import ti4.service.breakthrough.KhraskBreakthroughService;
 import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
@@ -1668,7 +1669,11 @@ public final class ButtonHelperModifyUnits {
             }
             boolean deployedDaedalonIntoCoexistence =
                     TnelisUnitHandler.consumeDeployCoexistence(game, player, tile, unitHolder);
-            if (player != player2 && players.contains(player) && !deployedDaedalonIntoCoexistence) {
+            boolean mendedGroveCoexistence = KhraskBreakthroughService.consumeCoexistence(game, player, unitHolder);
+            if (player != player2
+                    && players.contains(player)
+                    && !deployedDaedalonIntoCoexistence
+                    && !mendedGroveCoexistence) {
                 boolean edynAgentCanBeUsedByLandingPlayer =
                         EdynBrAgent.canUseToAllowCoexistence(game, player, player, unitHolder);
                 boolean anotherEdynAgentCanBeUsed = game.getRealPlayers().stream()
