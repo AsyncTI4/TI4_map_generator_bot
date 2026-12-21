@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.TransactionHelper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -60,6 +61,22 @@ class BrokeredOfferLifecycleTest extends BaseTi4Test {
         startNewDraft();
 
         assertThat(jolnar.getTg()).isEqualTo(2);
+        verifyRescindNotices(0);
+    }
+
+    @Test
+    void aBetrayedOfferIsFinishedAndNeverAnnouncedAsRescinded() {
+        sendThroughHacan();
+        accept();
+
+        try (MockedStatic<DisasterWatchHelper> _ = mockStatic(DisasterWatchHelper.class)) {
+            BrokeredTransactionService.betray(event(), game, hacan, "betrayBrokeredTransaction_blue_purple_1");
+        }
+        startNewDraft();
+
+        assertThat(hacan.getTg()).isEqualTo(2);
+        assertThat(jolnar.getTg()).isZero();
+        assertThat(pendingRequest()).isEmpty();
         verifyRescindNotices(0);
     }
 
