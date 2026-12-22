@@ -32,6 +32,7 @@ final class SavedGameReplay {
     // Flags that only shape the batch or this harness, not the game itself.
     private static final Set<String> BATCH_FLAGS = Set.of(
             "ai.selfplay.games",
+            "ai.selfplay.slots",
             "ai.selfplay.threads",
             "ai.selfplay.full",
             "ai.selfplay.stopround",

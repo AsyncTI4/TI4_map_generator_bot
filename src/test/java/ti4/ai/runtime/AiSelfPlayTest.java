@@ -121,7 +121,8 @@ class AiSelfPlayTest extends BaseTi4Test {
     @Test
     @EnabledIfSystemProperty(named = "ai.selfplay.full", matches = "true")
     void sixAiSeatsPlayFullGames() throws Exception {
-        int games = Integer.getInteger("ai.selfplay.games", 1);
+        List<Integer> slots = batchSlots();
+        int games = slots.size();
         int threads = Math.clamp(
                 Integer.getInteger("ai.selfplay.threads", Runtime.getRuntime().availableProcessors() / 2), 1, games);
         ti4.ai.trace.TimingReport.reset();
@@ -136,7 +137,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         long batchStart = System.nanoTime();
         List<SelfPlayGame.Outcome> played;
         try (FlightRecording ignored = FlightRecording.startIfAsked()) {
-            played = playAll(games, threads);
+            played = playAll(slots, threads);
         }
         long batchSeconds = (System.nanoTime() - batchStart) / 1_000_000_000L;
         List<SelfPlayGame.Outcome> unfinished = new ArrayList<>();
@@ -1326,16 +1327,32 @@ class AiSelfPlayTest extends BaseTi4Test {
     // N + 1) replays on its own with the same seed, name and clock. Game numbers in the log count from the first slot.
     private static final int FIRST_SLOT = Integer.getInteger("ai.selfplay.firstslot", 0);
 
+    // -Dai.selfplay.slots=5,21,26 plays exactly those slots of an earlier batch instead of a run of them, and wins over
+    // ai.selfplay.games and ai.selfplay.firstslot. Give both slots of a pair to have it counted in an A/B result.
+    private static List<Integer> batchSlots() {
+        String chosen = System.getProperty("ai.selfplay.slots", "");
+        if (chosen.isBlank()) return slotsFrom(FIRST_SLOT, Integer.getInteger("ai.selfplay.games", 1));
+        return java.util.Arrays.stream(chosen.split(","))
+                .map(String::trim)
+                .map(Integer::valueOf)
+                .distinct()
+                .toList();
+    }
+
+    private static List<Integer> slotsFrom(int first, int games) {
+        return java.util.stream.IntStream.range(first, first + games).boxed().toList();
+    }
+
     // Every game gets its own thread, environment and fake Discord. Their virtual clocks start a millisecond apart and
     // only ever move in whole steps, so no two games can stamp the same message id. With -Dai.selfplay.seed the clock
     // start and game names are fixed too, since message ids and names feed the AI: the same seed then replays the
     // batch.
-    private static List<SelfPlayGame.Outcome> playAll(int games, int threads) throws Exception {
+    private static List<SelfPlayGame.Outcome> playAll(List<Integer> slots, int threads) throws Exception {
         long clockStart = SelfPlayGame.CLOCK_START;
         if (threads == 1) {
             List<SelfPlayGame.Outcome> outcomes = new ArrayList<>();
-            for (int slot = FIRST_SLOT; slot < FIRST_SLOT + games; slot++)
-                outcomes.add(playFullGame(clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot), slot, games));
+            for (int slot : slots)
+                outcomes.add(playFullGame(clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot), slot, slots));
             return outcomes;
         }
         java.util.concurrent.atomic.AtomicInteger names = new java.util.concurrent.atomic.AtomicInteger();
@@ -1343,10 +1360,9 @@ class AiSelfPlayTest extends BaseTi4Test {
                 threads, task -> new Thread(task, "ai-self-play-" + names.incrementAndGet()));
         try {
             List<java.util.concurrent.Future<SelfPlayGame.Outcome>> futures = new ArrayList<>();
-            for (int i = 0; i < games; i++) {
-                int slot = FIRST_SLOT + i;
+            for (int slot : slots) {
                 long clock = clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot);
-                futures.add(pool.submit(() -> playFullGame(clock, slot, games)));
+                futures.add(pool.submit(() -> playFullGame(clock, slot, slots)));
             }
             List<SelfPlayGame.Outcome> outcomes = new ArrayList<>();
             for (java.util.concurrent.Future<SelfPlayGame.Outcome> future : futures) outcomes.add(future.get());
@@ -1358,17 +1374,17 @@ class AiSelfPlayTest extends BaseTi4Test {
 
     // CPU time of the game's own thread next to its wall time shows how much of a game is computing and how much is
     // waiting, which is what decides how many games are worth running at once.
-    private static SelfPlayGame.Outcome playFullGame(long clockStart, int slot, int games) throws Exception {
+    private static SelfPlayGame.Outcome playFullGame(long clockStart, int slot, List<Integer> slots) throws Exception {
         java.lang.management.ThreadMXBean threads = java.lang.management.ManagementFactory.getThreadMXBean();
         long cpuStart = threads.getCurrentThreadCpuTime();
         int stopRound = Integer.getInteger("ai.selfplay.stopround", Integer.MAX_VALUE);
         SelfPlayGame.Outcome outcome =
                 play(game -> game.getRound() > stopRound, 14 * VIRTUAL_DAY, 100_000, clockStart, slot);
         long cpuSeconds = (threads.getCurrentThreadCpuTime() - cpuStart) / 1_000_000_000L;
-        System.out.println(
-                "Game " + (slot - FIRST_SLOT + 1) + "/" + games + " finished: " + outcome.ending() + " in round "
-                        + outcome.round() + ", victory points " + outcome.victoryPoints() + ", wall time "
-                        + outcome.wallSeconds() + "s, game thread CPU " + cpuSeconds + "s");
+        System.out.println("Game " + (slots.indexOf(slot) + 1) + "/" + slots.size() + " finished: " + outcome.ending()
+                + " in round "
+                + outcome.round() + ", victory points " + outcome.victoryPoints() + ", wall time "
+                + outcome.wallSeconds() + "s, game thread CPU " + cpuSeconds + "s");
         return outcome;
     }
 
