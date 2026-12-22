@@ -81,7 +81,7 @@ public class MindsieveService {
             if (naalu.getPromissoryNotesInPlayArea().contains(pn) || !ownerInGroup(naalu, pn)) continue;
             if (hidesAllianceFrom(game, primary, model)) {
                 msg.append(Msg.of("faction.mindsieve.hubris")
-                        .with("franken", game.isFrankenGame() ? "yes" : "no")
+                        .with("franken", Arg.yesNo(game.isFrankenGame()))
                         .with("ability", Arg.model(ModelType.ABILITY, "hubris"))
                         .with("note", Arg.raw(model.localizedName(lang)))
                         .build(lang));

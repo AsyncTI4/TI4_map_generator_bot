@@ -208,10 +208,8 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                         old.append(", for a total of ").append(totalDice).append(totalDice == 1 ? " die" : " dice");
                     }
                     old.append(".");
-                    String total = mentionCount > 1 && totalDice > 0
-                            ? en(TacticalActionMessages.spaceCannonTotal(totalDice))
-                            : "";
-                    assertThat(en(TacticalActionMessages.spaceCannonRange(player, mentions, total)))
+                    int shownTotal = mentionCount > 1 ? totalDice : 0;
+                    assertThat(en(TacticalActionMessages.spaceCannonRange(player, mentions, shownTotal)))
                             .isEqualTo(old.toString());
                 }
             }

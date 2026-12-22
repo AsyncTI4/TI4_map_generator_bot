@@ -21,6 +21,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -454,18 +455,15 @@ public class MonumentsService {
         Tile tile = getPlayerMonumentTile(game, player);
         if (tile == null) return "not on the game board";
         Planet planet = getPlayerMonumentPlanet(game, player);
-        String location = planet == null
-                ? Msg.of("homebrew.monuments.in")
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game)
-                : Msg.of("common.monuments.on")
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game);
-        return isMonumentExhausted(game, player, monument.getId())
-                ? Msg.of("homebrew.monuments.exhausted")
-                        .with("location", location)
-                        .build(game)
-                : location;
+        return Msg.of("homebrew.monuments.location")
+                .with("place", Arg.spaceOrPlanet(planet == null))
+                .with(
+                        "location",
+                        planet == null
+                                ? tile.getRepresentationForButtons(game, player)
+                                : Helper.getPlanetRepresentation(planet.getName(), game))
+                .with("exhausted", Arg.yesNo(isMonumentExhausted(game, player, monument.getId())))
+                .build(game);
     }
 
     @ButtonHandler("scoreToppleAMonument")

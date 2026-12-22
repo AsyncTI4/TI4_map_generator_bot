@@ -27,6 +27,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -1225,19 +1226,15 @@ public class TheodisiMonumentsHandler {
         String token = Mapper.getCCID(activePlayer.getColor());
         origin.removeCC(token);
         destination.addCC(token);
-        String movement = game.isFowMode()
-                ? Msg.of("homebrew.theodisiMonuments.hiddenMove").build(game)
-                : Msg.of("homebrew.theodisiMonuments.movedCommandToken")
-                        .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", origin.getRepresentationForButtons(game, owner))
-                        .with("system2", destination.getRepresentationForButtons(game, owner))
-                        .build(game);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
                 Msg.of("homebrew.theodisiMonuments.exhaustedAndUsingAccordSSanctuary")
                         .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .with("movement", movement)
+                        .with("hidden", Arg.yesNo(game.isFowMode()))
+                        .with("player2", Arg.player(activePlayer, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("system", origin.getRepresentationForButtons(game, owner))
+                        .with("system2", destination.getRepresentationForButtons(game, owner))
                         .build(game));
         FoWHelper.notifyAffectedInFog(
                 game,

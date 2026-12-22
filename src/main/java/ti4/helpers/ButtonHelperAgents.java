@@ -161,7 +161,7 @@ public final class ButtonHelperAgents {
         var parsedUnit = new ParsedUnit(unitKey);
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
         String msg = Msg.of("leader.arborec.removed")
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitKey.unitEmoji())
                 .with("emoji", player.getFactionEmoji())
                 .build(game);
@@ -295,16 +295,14 @@ public final class ButtonHelperAgents {
     public static void pharadnAgentKill(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.replace("pharadnAgentKill_", "");
 
-        String message = Msg.of("leader.choseToDestroyAllInfantryOn")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("planet", Helper.getPlanetRepresentation(planet, game))
-                .build(game);
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         int amountToKill = uH.getUnitCount(UnitType.Infantry, player.getColor());
 
         int commoditiesTotal = player.getCommoditiesTotal();
         int comms = Math.min(commoditiesTotal, amountToKill);
-        message += Msg.of("leader.pharadnAgent.commodities")
+        String message = Msg.of("leader.pharadnAgent.destroyedInfantry")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("count", amountToKill)
                 .with("goods", comms)
                 .build(game);
@@ -337,13 +335,13 @@ public final class ButtonHelperAgents {
         message = message.withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("unit", unit)
                 .with("planet", Helper.getPlanetRepresentation(planetDestination, game))
-                .with("intrigue", "no");
+                .with("intrigue", Arg.yesNo(false));
 
         List<RemoveUnitService.RemovedUnit> removedUnits = RemoveUnitService.removeUnits(
                 event, tileRemoval, game, player.getColor(), unit + " " + removalLocation);
         if (buttonID.contains("lizhobt")) {
             ButtonHelper.deleteMessage(event);
-            message = message.with("intrigue", "yes");
+            message = message.with("intrigue", Arg.yesNo(true));
             game.setStoredValue("coexistFlag", "yes");
         }
         AddUnitService.addUnits(
@@ -774,7 +772,7 @@ public final class ButtonHelperAgents {
                 Msg.of("leader.jolnar.removed")
                         .with("emoji", player.getFactionEmoji())
                         .with("holder", ButtonHelper.getUnitHolderRep(unitHolder, tile, game))
-                        .with("yssaril", player.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no")
+                        .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent")))
                         .build(game));
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 infantry " + unitHName);
         ButtonHelper.resolveInfantryRemoval(player, 1, tile);

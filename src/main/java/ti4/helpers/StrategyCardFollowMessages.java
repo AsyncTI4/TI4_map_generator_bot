@@ -35,7 +35,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg followToken(String key, String card) {
-        return Msg.of(key).with("anyCard", card == null ? "yes" : "no").with("card", card == null ? "" : card);
+        return Msg.of(key).with("anyCard", Arg.yesNo(card == null)).with("card", card == null ? "" : card);
     }
 
     static Msg noFollowToken() {

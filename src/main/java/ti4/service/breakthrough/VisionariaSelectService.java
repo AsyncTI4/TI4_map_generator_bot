@@ -46,7 +46,7 @@ public class VisionariaSelectService {
         String message = Msg.of("faction.visionariaSelect.exhausted")
                 .with("ping", game.getPing())
                 .with("name", visionariaName(game))
-                .with("fog", game.isFowMode() ? "yes" : "no")
+                .with("fog", Arg.yesNo(game.isFowMode()))
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(game);
 

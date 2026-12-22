@@ -25,6 +25,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -371,34 +372,29 @@ public class MiltyDraftManager {
         MiltyDraftEventRecorder.recordPick(game, player, category, item, pickSource(auto, force, queue));
 
         // Send success message
-        String middle = " " + Msg.of("setup.draft.pick").build(game) + " ";
-        if (auto) middle = " " + Msg.of("setup.draft.auto").build(game) + " ";
-        if (force) middle = " " + Msg.of("setup.draft.force").build(game) + " ";
-        if (queue) middle = " " + Msg.of("setup.draft.queue").build(game) + " ";
+        Msg announcement = Msg.of("setup.draft.announcePick")
+                .with("player", player.getPing())
+                .with("how", Arg.choice(queue ? "queue" : force ? "force" : auto ? "auto" : "other"));
         try {
-            String drafted = player.getPing() + middle
-                    + switch (category) {
-                        case "slice" ->
-                            Msg.of("setup.draft.slice").with("id", item).build(game);
-                        case "faction" ->
-                            DraftMessages.factionName(
-                                    item,
-                                    Mapper.getFaction(item).getFactionTitle().replace("Keleres - Mentak", "Keleres"),
-                                    Lang.of(game));
-                        case "order" ->
-                            Lang.of(game).isEnglish()
-                                    ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
-                                    : Msg.of("setup.draft.order")
-                                            .with("id", item)
-                                            .build(game);
-                        default -> "Error parsing milty button press: " + buttonID;
-                    }
-                    + "!";
-            MessageHelper.sendMessageToChannel(mainGameChannel, drafted);
+            String pick = switch (category) {
+                case "slice" -> Msg.of("setup.draft.slice").with("id", item).build(game);
+                case "faction" ->
+                    DraftMessages.factionName(
+                            item,
+                            Mapper.getFaction(item).getFactionTitle().replace("Keleres - Mentak", "Keleres"),
+                            Lang.of(game));
+                case "order" ->
+                    Lang.of(game).isEnglish()
+                            ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
+                            : Msg.of("setup.draft.order").with("id", item).build(game);
+                default -> "Error parsing milty button press: " + buttonID;
+            };
+            MessageHelper.sendMessageToChannel(
+                    mainGameChannel, announcement.with("pick", pick).build(game));
         } catch (Exception e) {
             // Shouldn't get errors here, but fallback to a boring message
-            String drafted = player.getPing() + middle + item;
-            MessageHelper.sendMessageToChannel(mainGameChannel, drafted);
+            MessageHelper.sendMessageToChannel(
+                    mainGameChannel, announcement.with("pick", item).build(game));
         }
 
         if ("faction".equals(category) && item.contains("keleres")) {
@@ -451,7 +447,9 @@ public class MiltyDraftManager {
         } else {
             MessageHelper.sendMessageToChannel(
                     mainGameChannel,
-                    game.getPing() + " " + Msg.of("setup.draft.finished").build(game));
+                    Msg.of("setup.draft.finished")
+                            .with("players", game.getPing())
+                            .build(game));
             mapChanged |= FinishDraftService.finishDraft(event, this, game);
             game.updateActivePlayer(null);
         }

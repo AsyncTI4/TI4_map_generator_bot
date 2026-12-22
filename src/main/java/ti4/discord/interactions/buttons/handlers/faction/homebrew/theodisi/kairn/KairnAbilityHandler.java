@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -150,14 +151,15 @@ public class KairnAbilityHandler {
                 continue;
             }
 
+            boolean attached = "attach".equalsIgnoreCase(explore.getResolution());
             message.append(Msg.of("homebrew.kairnAbility.card")
                     .with("card", explore.getNameRepresentation(Lang.of(game)))
+                    .with("attached", Arg.yesNo(attached))
                     .build(game));
-            if (!"attach".equalsIgnoreCase(explore.getResolution())) {
+            if (!attached) {
                 continue;
             }
 
-            message.append(Msg.of("homebrew.kairnAbility.found").build(game));
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
             ExploreService.resolveExplore(
                     event,

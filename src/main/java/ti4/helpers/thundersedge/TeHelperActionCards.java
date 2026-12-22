@@ -425,7 +425,7 @@ public class TeHelperActionCards {
         String message = planetText(
                 Msg.of("ac.resolve.te.crashLanding.crashed")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("unit", "infantry".equals(unit) ? "infantry" : "mech"),
+                        .with("unit", Arg.choice("infantry".equals(unit) ? "infantry" : "mech")),
                 planet,
                 player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -506,7 +506,7 @@ public class TeHelperActionCards {
         boolean pingOwner = owner != null && !game.isFowMode();
         Msg placed = Msg.of("ac.resolve.te.exchangeProgram.placed")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("ownerPing", pingOwner ? "yes" : "no")
+                .with("ownerPing", Arg.yesNo(pingOwner))
                 .with("owner", pingOwner ? Arg.player(owner, PlayerForm.REPRESENTATION) : Arg.raw(""));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), planetText(placed, planet, player));
         ButtonHelper.deleteMessage(event);

@@ -247,7 +247,7 @@ public class PlayHeroService {
             boolean purged = true;
             LeaderModel playerLeaderModel = playerLeader.getLeaderModel().orElse(null);
             String msg = heroRemoval(playerLeader, playerLeaderModel, "leader.playHero.removed")
-                    .with("reason", removalReason == LeaderRemovalReason.ATTACHED ? "attached" : "purged")
+                    .with("reason", Arg.choice(removalReason == LeaderRemovalReason.ATTACHED ? "attached" : "purged"))
                     .build(game);
             if (!"mykomentorihero".equals(playerLeader.getId())) {
                 purged = removeLeader(game, player, playerLeader);
@@ -501,7 +501,7 @@ public class PlayHeroService {
                         event.getMessageChannel(),
                         Msg.of("leader.playHero.winnu.imperialSeal")
                                 .with("player", hero(player, showFlavourText))
-                                .with("seal", RandomHelper.isOneInX(50) ? "yes" : "no")
+                                .with("seal", Arg.yesNo(RandomHelper.isOneInX(50)))
                                 .build(game),
                         buttons);
             }
@@ -684,7 +684,7 @@ public class PlayHeroService {
                         Msg.of("leader.playHero.sanction.produce")
                                 .with("player", rep(player))
                                 .with("production", productionValue)
-                                .with("cabalCommander", cabalCommander ? "yes" : "no")
+                                .with("cabalCommander", Arg.yesNo(cabalCommander))
                                 .build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
@@ -1102,7 +1102,7 @@ public class PlayHeroService {
     }
 
     private static Msg heroRemoval(Leader leader, LeaderModel model, String key) {
-        Msg msg = Msg.of(key).with("known", model == null ? "no" : "yes").with("id", Arg.raw(leader.getId()));
+        Msg msg = Msg.of(key).with("known", Arg.yesNo(model != null)).with("id", Arg.raw(leader.getId()));
         if (model == null) {
             return msg.with("name", Arg.raw("")).with("faction", Arg.raw(""));
         }

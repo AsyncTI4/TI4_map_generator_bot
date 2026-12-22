@@ -53,7 +53,7 @@ class ActionCardHandButtonHandler {
         if (victim == null || XinTechHandler.hasAstromanticCloakSteel(victim)) {
             Msg cannotTake = Msg.of("ac.steal.cannotForciblyTake")
                     .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .with("known", victim == null ? "no" : "yes")
+                    .with("known", Arg.yesNo(victim != null))
                     .with("victim", Arg.raw(victim == null ? "" : victim.getRepresentationNoPing()));
             MessageHelper.sendMessageToCorrectChannel(player, cannotTake);
             ButtonHelper.deleteMessage(event);
@@ -361,7 +361,7 @@ class ActionCardHandButtonHandler {
         String message = player.hasAbility("autonetic_memory")
                 ? player.getFactionEmoji() + " triggered **Autonetic Memory** option."
                 : Msg.of("ac.draw.drewTwo")
-                        .with("scheming", player.hasAbility("scheming") ? "yes" : "no")
+                        .with("scheming", Arg.yesNo(player.hasAbility("scheming")))
                         .build(Lang.of(game));
         ReactionService.addReaction(event, game, player, message);
         ActionCardHelper.drawActionCardsSilent(player, 2);

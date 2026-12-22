@@ -20,6 +20,7 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -102,7 +103,7 @@ public class DeorbitBarrageService {
             buttons.add(Buttons.gray("deorbitBarrageResource_" + planet + "_" + x, "" + x));
         }
         String message = Msg.of("faction.deorbitBarrage.chooseAmount")
-                .with("goods", player.getTg() > 0 ? "yes" : "no")
+                .with("goods", Arg.yesNo(player.getTg() > 0))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);

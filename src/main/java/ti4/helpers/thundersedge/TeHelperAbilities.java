@@ -31,6 +31,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -130,13 +131,12 @@ public final class TeHelperAbilities {
             for (String unit : system.getValue()) {
                 String[] data = unit.split(" ");
                 UnitType type = Units.findUnitType(data[0]);
+                boolean inSpace = "space".equals(data[1]);
                 sb.append("\n")
                         .append(Msg.of("faction.teAbilities.survival.unitLine")
                                 .with("unit", unitName(type))
-                                .with("where", "space".equals(data[1]) ? "space" : "planet")
-                                .with(
-                                        "planet",
-                                        "space".equals(data[1]) ? "" : Helper.getPlanetRepresentation(data[1], game))
+                                .with("where", Arg.spaceOrPlanet(inSpace))
+                                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(data[1], game))
                                 .build(game));
             }
         }
@@ -495,14 +495,14 @@ public final class TeHelperAbilities {
     static Msg place(Game game, String unitHolderName) {
         boolean space = "space".equals(unitHolderName);
         return Msg.of("faction.teAbilities.place")
-                .with("where", space ? "space" : "planet")
+                .with("where", Arg.spaceOrPlanet(space))
                 .with("planet", space ? "" : Helper.getPlanetRepresentation(unitHolderName, game));
     }
 
     private static Msg landingLabel(Game game, int count, boolean damaged, Object unit, Planet planet) {
         return Msg.of("faction.teAbilities.miniLanding.button")
                 .with("count", count)
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unit)
                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game));
     }

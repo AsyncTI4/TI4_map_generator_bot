@@ -179,7 +179,7 @@ class DeleteButtonsButtonHandler {
                         MessageHelper.sendMessageToChannel(
                                 player.getPrivateChannel(),
                                 Msg.of("tactical.done.homeworkReminder")
-                                        .with("agenda", game.isCustodiansScored() ? "yes" : "no")
+                                        .with("agenda", Arg.yesNo(game.isCustodiansScored()))
                                         .with(
                                                 "url",
                                                 Arg.raw(game.getMainGameChannel()
@@ -197,7 +197,7 @@ class DeleteButtonsButtonHandler {
                     .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                     .with("initial", Arg.raw(shortCCs))
                     .with("final", Arg.raw(finalCCs))
-                    .with("showGain", showsNetGain ? "yes" : "no")
+                    .with("showGain", Arg.yesNo(showsNetGain))
                     .with("gain", Arg.count(netGain))
                     .build(player);
             if (kind != DoneButtonKind.REDISTRIBUTING_CC && leadership) {

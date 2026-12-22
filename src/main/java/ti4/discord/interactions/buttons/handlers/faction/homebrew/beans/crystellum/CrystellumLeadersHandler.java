@@ -20,6 +20,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -196,13 +197,14 @@ public class CrystellumLeadersHandler {
                 event, event.getMessageChannel(), unitButtons, message, buttonPrefix, buttonID)) {
             return;
         }
+        boolean inSpace = "space".equals(unitHolderName);
         if (tile == null
                 || unit == null
                 || unit.getIsStructure()
                 || unit.getCost() < 0
                 || unitHalfCost > remainingHalfCost
                 || !FoWHelper.playerHasActualShipsInSystem(player, tile)
-                || (!"space".equals(unitHolderName)
+                || (!inSpace
                         && (unit.getIsSpaceOnly()
                                 || tile.getPlanetUnitHolders().stream()
                                         .map(Planet::getName)
@@ -212,11 +214,7 @@ public class CrystellumLeadersHandler {
         }
 
         AddUnitService.addUnits(
-                event,
-                tile,
-                game,
-                player.getColor(),
-                "1 " + unit.getAsyncId() + ("space".equals(unitHolderName) ? "" : " " + unitHolderName));
+                event, tile, game, player.getColor(), "1 " + unit.getAsyncId() + (inSpace ? "" : " " + unitHolderName));
         game.setStoredValue(HERO_BUDGET + player.getFaction(), Integer.toString(remainingHalfCost - unitHalfCost));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
@@ -224,13 +222,8 @@ public class CrystellumLeadersHandler {
                 Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("name", unit.localizedName(Lang.of(game)))
-                        .with(
-                                "planet",
-                                ("space".equals(unitHolderName)
-                                        ? Msg.of("homebrew.choice.inSpaceIn")
-                                        : Msg.of("homebrew.choice.on").build(game)
-                                                + Helper.getPlanetRepresentation(unitHolderName, game)
-                                                + Msg.of("homebrew.choice.in")))
+                        .with("place", Arg.spaceOrPlanet(inSpace))
+                        .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(unitHolderName, game))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         sendCrystellumHeroSystemButtons(event, game, player);

@@ -32,11 +32,35 @@ class MessageKeyHygieneTest {
     private static final Pattern KIND =
             Pattern.compile("\\.(button|select|placeholder|modalTitle|modalLabel|embedField|embedTitle)$");
 
-    /** Optional clauses that are passed into, or follow, another message. */
-    private static final Set<String> ALLOWED_CONTINUATIONS =
-            Set.of("leader.pharadnAgent.commodities", "tactical.activation.spaceCannonTotal");
+    /**
+     * Clauses that still depend on the text around them: a reason or place handed to a message that many callers share,
+     * the last line of a list of any length, a label that follows a unit icon, or a word used by code whose own text is not localized yet. An optional
+     * clause of one message does not belong here, it goes inside that message as {x, select, yes{...} other{}}.
+     */
+    private static final Set<String> ALLOWED_CONTINUATIONS = Set.of(
+            "agenda.extra.sanction",
+            "agenda.voteCount.xxchaAlliance",
+            "agenda.voteCount.xxchaCommander",
+            "combat.combatRoll.on",
+            "common.mahactTokens.reason.exchangeProgram",
+            "common.mahactTokens.reason.firesOfTheGashlai",
+            "common.mahactTokens.reason.malevolency",
+            "common.payment.freelancers",
+            "common.payment.totalBoth",
+            "common.payment.totalInfluence",
+            "common.payment.totalResources",
+            "faction.mahactTokens.reason.geneticRecombination",
+            "homebrew.migoAbility.afterGainingControlOf",
+            "homebrew.migoAbility.fromTheirNevermenOn",
+            "homebrew.monuments.onPlanet.button",
+            "homebrew.zephyrionUnit.on",
+            "setup.draft.next",
+            "tactical.reaction.neuroReason",
+            "turn.spendable.tradeGoods");
 
-    private static final Pattern CONTINUATION = Pattern.compile("^[,.;:!?](?!\\.\\.)");
+    private static final Pattern CONTINUATION = Pattern.compile(
+            "^(?:\\\\u0020|\\s)*(?:[,.;:!?](?!\\.\\.)|(?:and|or|but|due to|for|on|in|at|from|to|by|with|of|as"
+                    + "|after|than|into)\\s)|,(?:\\\\u0020|\\s)*$");
     private static final Pattern RAW_PLAYER =
             Pattern.compile("\\.with\\(\\s*\"player\",\\s*(?:Arg\\.raw\\(\\s*)?\\w+\\."
                     + "getRepresentation(?:|NoPing|Unfogged|UnfoggedNoPing)\\(\\)");
@@ -81,7 +105,8 @@ class MessageKeyHygieneTest {
         entries.keySet().removeAll(ALLOWED_CONTINUATIONS);
 
         assertThat(continuations(entries))
-                .as("Write the whole sentence in one message, for example '{player}, please ...' with withPlayer")
+                .as("Write the whole sentence in one message: '{player}, please ...' with withPlayer, and optional"
+                        + " clauses as {x, select, yes{ and ...} other{}}")
                 .isEmpty();
     }
 
@@ -103,8 +128,14 @@ class MessageKeyHygieneTest {
 
     @Test
     void selfTestReportsContinuationsAndRawPlayers() {
-        assertThat(continuations(Map.of("a.x", ", please choose.", "a.y", "...and more", "a.z", "{player}, hello")))
-                .containsExactly("a.x");
+        assertThat(continuations(Map.of(
+                        "a.x", ", please choose.",
+                        "a.y", "...and more",
+                        "a.z", "{player}, hello",
+                        "a.reason", "\\u0020due to _Neuroglaive_",
+                        "a.dangling", "After the others are done,",
+                        "a.forbidden", "forbidden")))
+                .containsExactlyInAnyOrder("a.x", "a.reason", "a.dangling");
         assertThat(RAW_PLAYER
                         .matcher(".with(\"player\", p1.getRepresentationNoPing())")
                         .find())

@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -193,7 +194,7 @@ public class Expeditions {
 
     static String lastExpeditionMessage(Game game, Player player) {
         return Msg.of("common.expeditions.last")
-                .with("fog", game.isFowMode() ? "yes" : "no")
+                .with("fog", Arg.yesNo(game.isFowMode()))
                 .with("ping", game.getPing())
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);

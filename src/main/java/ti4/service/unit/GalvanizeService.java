@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -111,9 +112,9 @@ public class GalvanizeService {
 
     public static Msg toggleLabel(boolean add, UnitKey unit, boolean space, String place) {
         return Msg.of("common.galvanize.toggle.button")
-                .with("add", add ? "yes" : "no")
+                .with("add", Arg.yesNo(add))
                 .with("unit", unit.unitName())
-                .with("where", space ? "space" : "planet")
+                .with("where", Arg.spaceOrPlanet(space))
                 .with("place", place);
     }
 
@@ -130,13 +131,13 @@ public class GalvanizeService {
         refreshGalvanizeButtons(event, game, player, tile);
         String msg = Msg.of("common.galvanize.toggled")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("add", add ? "yes" : "no")
+                .with("add", Arg.yesNo(add))
                 .with(
                         "unit",
                         Msg.of("common.unitType.name")
                                 .with("unit", unit.unitType().plainName())
                                 .with("name", unit.unitType().humanReadableName()))
-                .with("where", uh instanceof Planet ? "planet" : "space")
+                .with("where", Arg.spaceOrPlanet(!(uh instanceof Planet)))
                 .with("holder", uh.getRepresentation(game))
                 .with("tile", tile.getRepresentationForButtons(game, player))
                 .build(game);

@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -80,7 +81,7 @@ public class GameSummaryService {
         EmbedBuilder eb = baseEmbed(displayName(game));
         eb.setDescription(Msg.of("game.summary.state")
                 .with("variant", variant)
-                .with("state", game.isHasEnded() ? "ended" : "active")
+                .with("state", Arg.choice(game.isHasEnded() ? "ended" : "active"))
                 .build(game));
         inline(game, eb, Msg.of("game.summary.owner").build(game), game.getOwnerName());
         inline(

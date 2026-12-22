@@ -229,12 +229,12 @@ public final class AgendaHelper {
     public static Msg chooseToAbstainButton(String name, boolean futureSight, boolean titleCase) {
         return Msg.of("agenda.vote.chooseToAbstain.button")
                 .with("name", raw(name))
-                .with("futureSight", futureSight ? "yes" : "no")
-                .with("titleCase", titleCase ? "yes" : "no");
+                .with("futureSight", Arg.yesNo(futureSight))
+                .with("titleCase", Arg.yesNo(titleCase));
     }
 
     static Msg forceAbstainButton(boolean titleCase) {
-        return Msg.of("agenda.vote.forceAbstain.button").with("titleCase", titleCase ? "yes" : "no");
+        return Msg.of("agenda.vote.forceAbstain.button").with("titleCase", Arg.yesNo(titleCase));
     }
 
     private static void exhaustPlanetsForVotingVersion2(
@@ -243,7 +243,7 @@ public final class AgendaHelper {
         String formattedOutcome = getAgendaOutcomeName(game, outcome, true);
         String voteMessage = Msg.of("agenda.vote.choseOutcome")
                 .with("outcome", raw(formattedOutcome))
-                .with("bold", game.getCurrentAgendaInfo().contains("Elect Strategy Card") ? "yes" : "no")
+                .with("bold", Arg.yesNo(game.getCurrentAgendaInfo().contains("Elect Strategy Card")))
                 .build(player);
         game.setLatestOutcomeVotedFor(outcome);
         game.setStoredValue("latestOutcomeVotedFor" + player.getFaction(), outcome);
@@ -1058,11 +1058,9 @@ public final class AgendaHelper {
                         }
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
-                                FoWHelper.actorOrAnon(game, winningR, "Someone")
-                                        + " "
-                                        + Msg.of("agenda.extra.sanctum").build(game)
-                                        + " "
-                                        + Msg.of("agenda.extra.draw").build(game));
+                                Msg.of("agenda.extra.sanctum")
+                                        .with("player", FoWHelper.actorOrAnon(game, winningR, "Someone"))
+                                        .build(game));
                     }
 
                     if (winningR != null
@@ -1170,7 +1168,7 @@ public final class AgendaHelper {
                         if (specificVote.contains("Keleres Rider")) {
                             String keleresMessage = Msg.of("agenda.rider.keleres.won")
                                     .withPlayer(winningR, PlayerForm.UNFOGGED)
-                                    .with("scheming", winningR.hasAbility("scheming") ? "yes" : "no")
+                                    .with("scheming", Arg.yesNo(winningR.hasAbility("scheming")))
                                     .with("tg", raw(winningR.gainTG(2)))
                                     .build(winningR);
                             MessageHelper.sendMessageToChannel(channel, keleresMessage);
@@ -1181,7 +1179,7 @@ public final class AgendaHelper {
                         if (specificVote.contains("Politics Rider")) {
                             String message = Msg.of("agenda.rider.politics.won")
                                     .withPlayer(winningR, PlayerForm.UNFOGGED)
-                                    .with("scheming", winningR.hasAbility("scheming") ? "yes" : "no")
+                                    .with("scheming", Arg.yesNo(winningR.hasAbility("scheming")))
                                     .with("speakerToken", raw(MiscEmojis.SpeakerToken))
                                     .build(winningR);
                             game.setSpeakerUserID(winningR.getUserID());
@@ -2273,14 +2271,15 @@ public final class AgendaHelper {
     private static void proceedToFinalizingVote(Game game, Player player, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
         String votes = Helper.buildSpentThingsMessageForVoting(player, game, true);
+        boolean singleVote = "1".equals(votes);
         boolean prevoting =
                 !game.getStoredValue("preVoting" + player.getFaction()).isEmpty();
         String msg = Helper.buildSpentThingsMessageForVoting(player, game, false) + "\n\n"
                 + Msg.of("agenda.vote.finalizing")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("prevoting", prevoting ? "yes" : "no")
+                        .with("prevoting", Arg.yesNo(prevoting))
                         .with("votes", raw(votes))
-                        .with("single", "1".equals(votes) ? "yes" : "no")
+                        .with("single", Arg.yesNo(singleVote))
                         .build(player);
         if (player.getPromissoryNotesInPlayArea().contains("blood_pact")) {
             msg += " " + Msg.of("agenda.vote.bloodPactAdded").build(player);
@@ -2291,9 +2290,7 @@ public final class AgendaHelper {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "resolveAgendaVote_" + votes,
-                Msg.of("agenda.vote.confirm.button")
-                        .with("votes", raw(votes))
-                        .with("single", "1".equals(votes) ? "yes" : "no"),
+                Msg.of("agenda.vote.confirm.button").with("votes", raw(votes)).with("single", Arg.yesNo(singleVote)),
                 Lang.of(player)));
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "distinguished_" + votes,
@@ -2505,14 +2502,17 @@ public final class AgendaHelper {
                     .with("count", raw(1))
                     .build(game);
         } else if (cannotVoteExplained) {
-            voteText = Msg.of("agenda.voteCount.stellarAtomics").build(game)
-                    + voteCountSuffix(additionalVotes, additionalVotesText, game);
+            voteText = withAdditionalVotes(
+                            Msg.of("agenda.voteCount.stellarAtomics"), additionalVotes, additionalVotesText)
+                    .build(game);
         } else {
-            voteText = Msg.of("agenda.voteCount.count")
-                            .with("emoji", raw(voteCountEmoji(player)))
-                            .with("count", raw(voteCount))
-                            .build(game)
-                    + voteCountSuffix(additionalVotes, additionalVotesText, game);
+            voteText = withAdditionalVotes(
+                            Msg.of("agenda.voteCount.count")
+                                    .with("emoji", raw(voteCountEmoji(player)))
+                                    .with("count", raw(voteCount)),
+                            additionalVotes,
+                            additionalVotesText)
+                    .build(game);
         }
         if (!cannotVoteExplained && cannotVote(game, player)) {
             return " "
@@ -2534,19 +2534,19 @@ public final class AgendaHelper {
         return String.valueOf(MiscEmojis.influence);
     }
 
-    private static String voteCountSuffix(Map<String, Integer> additionalVotes, String additionalVotesText, Game game) {
-        if (additionalVotesText.isEmpty()) {
-            return "**";
-        }
-        int additionalVoteCount =
-                additionalVotes.values().stream().mapToInt(Integer::intValue).sum();
-        if (additionalVoteCount > 0) {
-            return Msg.of("agenda.voteCount.additional")
-                    .with("count", raw(additionalVoteCount))
-                    .with("sources", raw(additionalVotesText))
-                    .build(game);
-        }
-        return "**  " + additionalVotesText;
+    private static Msg withAdditionalVotes(Msg voteText, Map<String, Integer> additionalVotes, String sources) {
+        return voteText.with("extra", Arg.choice(additionalVotesKind(additionalVotes)))
+                .with("additional", raw(additionalVoteCount(additionalVotes)))
+                .with("sources", raw(sources));
+    }
+
+    private static String additionalVotesKind(Map<String, Integer> additionalVotes) {
+        if (additionalVotes.isEmpty()) return "none";
+        return additionalVoteCount(additionalVotes) > 0 ? "votes" : "notes";
+    }
+
+    private static int additionalVoteCount(Map<String, Integer> additionalVotes) {
+        return additionalVotes.values().stream().mapToInt(Integer::intValue).sum();
     }
 
     private static boolean cannotVote(Game game, Player player) {
@@ -2886,7 +2886,7 @@ public final class AgendaHelper {
             String formattedOutcome = getAgendaOutcomeName(game, outcome, true);
             String voteMessage = Msg.of("agenda.vote.choseOutcomeOnly")
                     .with("outcome", raw(formattedOutcome))
-                    .with("bold", game.getCurrentAgendaInfo().contains("Elect Strategy Card") ? "yes" : "no")
+                    .with("bold", Arg.yesNo(game.getCurrentAgendaInfo().contains("Elect Strategy Card")))
                     .build(player);
             game.setStoredValue("latestOutcomeVotedFor" + player.getFaction(), outcome);
             game.setLatestOutcomeVotedFor(outcome);
@@ -3321,7 +3321,9 @@ public final class AgendaHelper {
                 String message;
                 message = Msg.of("agenda.reveal.politicsOrder")
                         .with("holder", raw(game.getStoredValue(politicsHolder)))
-                        .with("known", game.getStoredValue(politicsHolder).isEmpty() ? "no" : "yes")
+                        .with(
+                                "known",
+                                Arg.yesNo(!game.getStoredValue(politicsHolder).isEmpty()))
                         .with("order", raw(game.getStoredValue(key).replace("_", ", ")))
                         .build(game);
                 MessageHelper.sendMessageToChannel(channel, message);
@@ -3947,7 +3949,7 @@ public final class AgendaHelper {
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
                 Msg.of("agenda.vote.forcefullyAbstained")
-                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .with("fog", Arg.yesNo(game.isFowMode()))
                         .with("target", raw(game.isFowMode() ? "" : p2.getRepresentation()))
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game));

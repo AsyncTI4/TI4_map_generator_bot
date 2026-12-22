@@ -63,7 +63,7 @@ class TacticalActionMessages {
 
     static Msg dummySpaceCannonCoverage(boolean neutral, String system, String position) {
         return Msg.of("tactical.spaceCannon.dummyCoverage")
-                .with("neutral", neutral ? "yes" : "no")
+                .with("neutral", Arg.yesNo(neutral))
                 .with("system", Arg.raw(system))
                 .with("position", Arg.raw(position));
     }
@@ -86,14 +86,11 @@ class TacticalActionMessages {
         return noPing("tactical.activation.spaceCannonDice", owner).with("count", Arg.count(dice));
     }
 
-    static Msg spaceCannonRange(Player player, String owners, String total) {
+    static Msg spaceCannonRange(Player player, String owners, int totalDice) {
         return noPing("tactical.activation.spaceCannonRange", player)
                 .with("owners", Arg.raw(owners))
-                .with("total", Arg.raw(total));
-    }
-
-    static Msg spaceCannonTotal(int dice) {
-        return Msg.of("tactical.activation.spaceCannonTotal").with("count", Arg.count(dice));
+                .with("showTotal", Arg.yesNo(totalDice > 0))
+                .with("count", Arg.count(totalDice));
     }
 
     static Msg l1z1xAgent(Player player, String agent) {
@@ -101,7 +98,8 @@ class TacticalActionMessages {
     }
 
     static Msg flipBreachButton(boolean breachIsActive) {
-        return Msg.of("tactical.activation.flipBreach.button").with("state", breachIsActive ? "inactive" : "active");
+        return Msg.of("tactical.activation.flipBreach.button")
+                .with("state", Arg.choice(breachIsActive ? "inactive" : "active"));
     }
 
     static Msg activeSystemFleet(String summary) {
@@ -119,7 +117,7 @@ class TacticalActionMessages {
         return noPing("tactical.remove.removed", player)
                 .with("color", Arg.raw(color))
                 .with("unit", Arg.raw(unit))
-                .with("inSpace", "space".equals(holder) ? "yes" : "no")
+                .with("inSpace", Arg.yesNo("space".equals(holder)))
                 .with("holder", Arg.raw(StringUtils.capitalize(holder)))
                 .with("system", Arg.raw(system));
     }
@@ -134,7 +132,7 @@ class TacticalActionMessages {
     static Msg capturedUnit(Player player, String unit, String holder, String system, Player captor) {
         return noPing("tactical.capture.captured", player)
                 .with("unit", Arg.raw(unit))
-                .with("inSpace", "space".equals(holder) ? "yes" : "no")
+                .with("inSpace", Arg.yesNo("space".equals(holder)))
                 .with("holder", Arg.raw(StringUtils.capitalize(holder)))
                 .with("system", Arg.raw(system))
                 .with("captor", Arg.player(captor, PlayerForm.REPRESENTATION));

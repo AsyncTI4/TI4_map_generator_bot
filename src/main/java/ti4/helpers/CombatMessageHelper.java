@@ -214,13 +214,13 @@ public final class CombatMessageHelper {
         }
         if (modifier == 0) {
             return Msg.of("combat.roll.unit.hitsOn")
-                    .with("always", toHit <= 1 ? "yes" : "no")
+                    .with("always", Arg.yesNo(toHit <= 1))
                     .with("target", Arg.raw(String.valueOf(toHit)))
                     .build(lang);
         }
         int target = toHit - modifier;
         return Msg.of("combat.roll.unit.hitsOnWithMods")
-                .with("always", target <= 1 ? "yes" : "no")
+                .with("always", Arg.yesNo(target <= 1))
                 .with("target", Arg.raw(String.valueOf(target)))
                 .with("mods", Arg.raw(signed(modifier)))
                 .build(lang);
@@ -237,9 +237,9 @@ public final class CombatMessageHelper {
             }
             int threshold = Math.max(1, toHit - groupModifier);
             groups.add(Msg.of("combat.roll.unit.hitsForDice")
-                    .with("always", threshold == 1 ? "yes" : "no")
+                    .with("always", Arg.yesNo(threshold == 1))
                     .with("target", Arg.raw(String.valueOf(threshold)))
-                    .with("position", groupStart == 0 ? "first" : "remaining")
+                    .with("position", Arg.choice(groupStart == 0 ? "first" : "remaining"))
                     .with("dice", Arg.count(groupEnd - groupStart))
                     .with("mods", Arg.raw(signed(groupModifier)))
                     .build(lang));

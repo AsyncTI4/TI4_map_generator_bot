@@ -1735,7 +1735,7 @@ public final class ButtonHelperFactionSpecific {
                 Msg.of("faction.empyreanFlagship.repaired")
                         .with("player", nameArg(player))
                         .with("unit", Arg.raw(Mapper.getUnitBaseTypeFromAsyncID(unit)))
-                        .with("owner", Arg.raw(p2 == player ? "self" : "other"))
+                        .with("owner", Arg.choice(p2 == player ? "self" : "other"))
                         .with("ownerName", nameArg(p2)),
                 game);
         UnitHolder space = tile.getUnitHolders().get(unitHolderName);
@@ -3922,7 +3922,7 @@ public final class ButtonHelperFactionSpecific {
                     "jolnar".equalsIgnoreCase(game.getPNOwner("ra").getFaction());
             Msg msg = Msg.of("faction.researchAgreement.offer")
                     .with("player", unfoggedArg(p2))
-                    .with("owner", Arg.raw(ownerIsJolNar ? "jolnar" : "other"))
+                    .with("owner", Arg.choice(ownerIsJolNar ? "jolnar" : "other"))
                     .with("tech", Arg.raw(researched.getRepresentation(false)));
             Button transact = Buttons.green(
                     "resolvePNPlay_ra_" + AliasHandler.resolveTech(tech),
@@ -3946,7 +3946,7 @@ public final class ButtonHelperFactionSpecific {
             }
             String msg = Msg.of("faction.militarySupport.offer")
                     .with("player", unfoggedArg(p2))
-                    .with("owner", Arg.raw(game.isFrankenGame() ? "other" : "sol"))
+                    .with("owner", Arg.choice(game.isFrankenGame() ? "other" : "sol"))
                     .build(Lang.of(p2));
             if (!game.isFowMode()) {
                 msg += " "
@@ -4847,7 +4847,7 @@ public final class ButtonHelperFactionSpecific {
     }
 
     private static Msg withOrigin(Msg msg, @Nullable Tile origin, Game game, Player player) {
-        return msg.with("from", Arg.raw(origin == null ? "none" : "yes"))
+        return msg.with("from", Arg.choice(origin == null ? "none" : "yes"))
                 .with("origin", origin == null ? Arg.raw("") : systemArg(origin, game, player));
     }
 
@@ -4902,7 +4902,7 @@ public final class ButtonHelperFactionSpecific {
         StringBuilder sb = new StringBuilder(Msg.of("faction.nivyn.moved")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("system", tile.getRepresentationForButtons(game, player))
-                .with("from", origin.isEmpty() ? "no" : "yes")
+                .with("from", Arg.yesNo(!origin.isEmpty()))
                 .with("origin", origin)
                 .build(game));
         boolean damaged = false;
@@ -4969,8 +4969,8 @@ public final class ButtonHelperFactionSpecific {
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("unit", unit)
                         .with("system", tile.getRepresentation(Lang.of(game)))
-                        .with("hits", hits ? "yes" : "no")
-                        .with("token", token ? "yes" : "no")
+                        .with("hits", Arg.yesNo(hits))
+                        .with("token", Arg.yesNo(token))
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
@@ -5085,7 +5085,7 @@ public final class ButtonHelperFactionSpecific {
                 event,
                 Msg.of("faction.greyfireMutagen.replaced")
                         .with("player", game.isFowMode() ? emojiArg(player) : Arg.raw(player.getRepresentationNoPing()))
-                        .with("opponent", Arg.raw(hideOpponent ? "unnamed" : "named"))
+                        .with("opponent", Arg.choice(hideOpponent ? "unnamed" : "named"))
                         .with("opponentName", Arg.raw(hideOpponent ? "" : opponent))
                         .with("planet", planetArg(planet, game)),
                 game);
@@ -5644,7 +5644,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.agendaOtherHasBeenQuash")
-                        .with("joke", RandomHelper.isOneInX(50) ? "yes" : "no")
+                        .with("joke", Arg.yesNo(RandomHelper.isOneInX(50)))
                         .with("player", String.valueOf(player.getRepresentationUnfogged()))
                         .with("stratCC", String.valueOf(stratCC))
                         .with("stratCC4", String.valueOf((stratCC - 1)))

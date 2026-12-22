@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -185,7 +186,7 @@ public final class DSHelperBreakthroughs {
         var parsedUnit = new ParsedUnit(unitKey);
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
         String msg = Msg.of("homebrew.breakthroughs.removed")
-                .with("actor", damaged ? Msg.of("homebrew.breakthroughs.damage").build(game) : "")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("value", unitKey.unitEmoji())
                 .with("recipient", player.getFactionEmoji())
                 .build(game);

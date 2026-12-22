@@ -471,11 +471,10 @@ public class EndGameService {
         if (gameModesText.isEmpty())
             gameModesText = Msg.of("common.playerStats.none").build(game);
         int vpCount = game.getVp();
-        sb.append(Msg.of("game.conclusion.modes").build(game) + " ")
-                .append(gameModesText)
-                .append(", ")
-                .append(vpCount)
-                .append(" " + Msg.of("game.conclusion.goal").build(game))
+        sb.append(Msg.of("game.conclusion.modes")
+                        .with("modes", gameModesText)
+                        .with("count", vpCount)
+                        .build(game))
                 .append('\n');
 
         var winner = game.getWinner();

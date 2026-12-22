@@ -37,6 +37,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -475,7 +476,7 @@ public final class FOWPlusService {
                 Msg.of("fow.fowPlus.wave.ejected")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("position", targetPos)
-                        .with("left", infs > 0 ? "yes" : "no")
+                        .with("left", Arg.yesNo(infs > 0))
                         .with("count", String.valueOf(infs))
                         .with("emoji", StringUtils.repeat(UnitEmojis.infantry.toString(), infs))
                         .build(game));

@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -171,7 +172,7 @@ public class ResonanceGeneratorService {
 
         String msg = Msg.of("faction.resonanceGenerator.placedActive")
                 .with("tile", tile.getDetailedDescription())
-                .with("exile", exile ? "yes" : "no")
+                .with("exile", Arg.yesNo(exile))
                 .with("name", exile ? "" : resonanceRep())
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

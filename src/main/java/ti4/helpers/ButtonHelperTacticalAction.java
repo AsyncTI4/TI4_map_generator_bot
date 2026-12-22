@@ -111,6 +111,7 @@ import ti4.helpers.thundersedge.TeHelperAbilities;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.thundersedge.TeHelperPromissories;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -1125,18 +1126,18 @@ public final class ButtonHelperTacticalAction {
                                 valhavnPlayer.factionButtonChecker()
                                         + "placeOneNDone_skipbuild_mech_"
                                         + planet.getName(),
-                                Msg.of("tactical.activation.mech.button").build(game) + " "
-                                        + Helper.getPlanetRepresentation(planet.getName(), game)));
+                                Msg.of("common.place1MechOn.button")
+                                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
+                                Lang.of(game)));
                     }
                 }
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         valhavnPlayer.getCorrectChannel(),
-                        valhavnPlayer.getRepresentationNoPing() + ", "
-                                + (game.isFowMode()
-                                        ? Msg.of("fow.anotherPlayer").build(game)
-                                        : player.getRepresentationNoPing())
-                                + " " + Msg.of("tactical.activation.pds").build(game),
+                        Msg.of("tactical.activation.pds")
+                                .with("owner", Arg.player(valhavnPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                                .with("player", Arg.playerOrFog(player, "fow.anotherPlayer"))
+                                .build(game),
                         buttons);
             }
         }
@@ -1242,10 +1243,11 @@ public final class ButtonHelperTacticalAction {
                         && tile == MonumentsService.getMonumentTile(game, monumentOwner, "rhodun_monument")) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             monumentOwner.getCorrectChannel(),
-                            monumentOwner.getRepresentation()
-                                    + ", " + (player == monumentOwner ? " you " : player.getRepresentation())
-                                    + " "
-                                    + Msg.of("tactical.activation.vault").build(game),
+                            Msg.of("tactical.activation.vault")
+                                    .with("owner", Arg.player(monumentOwner, PlayerForm.REPRESENTATION))
+                                    .with("own", Arg.yesNo(player == monumentOwner))
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .build(game),
                             MonumentsDSButtonHandler.getVaultFlipButtons(monumentOwner));
                 }
                 if (monumentOwner != player
@@ -1340,8 +1342,9 @@ public final class ButtonHelperTacticalAction {
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
                 game.getStoredValue("currentActionSummary" + player.getFaction()) + " "
-                        + Msg.of("tactical.activation.summaryActivated").build(game)
-                        + " " + tile.getRepresentationForButtons(game, player) + ".");
+                        + Msg.of("tactical.activation.summaryActivated")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game));
         GameEventDraft.open(game);
         if ((game.playerHasLeaderUnlockedOrAlliance(player, "celdauricommander") || player.hasTech("tf-starbasewebway"))
                 && CheckUnitContainmentService.getTilesContainingPlayersUnits(game, player, UnitType.Spacedock)
@@ -1375,11 +1378,9 @@ public final class ButtonHelperTacticalAction {
                         .build(player));
             }
             if (!mentions.isEmpty()) {
-                String total = mentions.size() > 1 && totalDice > 0
-                        ? TacticalActionMessages.spaceCannonTotal(totalDice).build(player)
-                        : "";
+                int shownTotal = mentions.size() > 1 ? totalDice : 0;
                 message.append('\n')
-                        .append(TacticalActionMessages.spaceCannonRange(player, String.join(", ", mentions), total)
+                        .append(TacticalActionMessages.spaceCannonRange(player, String.join(", ", mentions), shownTotal)
                                 .build(player));
             }
         }

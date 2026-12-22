@@ -74,7 +74,7 @@ public final class BookOfLatviniaService {
                 Msg.of("explore.relic.bookOfLatvinia.groupSpeakerTaken")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("group", MegagameGroupService.label(group))
-                        .with("from", prevSpeaker == null ? "no" : "yes")
+                        .with("from", Arg.yesNo(prevSpeaker != null))
                         .with("previous", Arg.raw(prevSpeaker == null ? "" : prevSpeaker.getRepresentation()))
                         .with("emoji", Arg.raw(String.valueOf(MiscEmojis.SpeakerToken))));
     }
@@ -92,7 +92,7 @@ public final class BookOfLatviniaService {
                 event.getMessageChannel(),
                 Msg.of("explore.relic.bookOfLatvinia.scored")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("added", added ? "yes" : "no"),
+                        .with("added", Arg.yesNo(added)),
                 Lang.of(player));
         Helper.checkEndGame(game, player);
     }

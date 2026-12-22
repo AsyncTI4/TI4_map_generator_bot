@@ -21,6 +21,7 @@ import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -115,7 +116,7 @@ public class RoundSummaryHelper {
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
                 Msg.of("game.roundSummary.storedNotice")
-                        .with("gm", game.getPlayersWithGMRole().contains(player) ? "yes" : "no")
+                        .with("gm", Arg.yesNo(game.getPlayersWithGMRole().contains(player)))
                         .build(game));
     }
 

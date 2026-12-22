@@ -20,6 +20,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -304,11 +305,12 @@ class ThirtyKRelicBoardButtonHandler {
         if (amount < 1) return;
         ThirtyKRelics.exhaust(game, player, event, ThirtyKRelics.DEFIANT_PROPAGANDA);
         DestroyUnitService.destroyUnits(event, tile, game, owner.getColor(), amount + " inf " + planetName, false);
-        String result = Msg.of("homebrew.thirtyKRelicBoard.theLeafletsDidTheirWorkDestroyed")
+        Msg result = Msg.of("homebrew.thirtyKRelicBoard.theLeafletsDidTheirWorkDestroyed")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("amount", amount)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                .build(game);
+                .with("placed", Arg.yesNo(false))
+                .with("home", "");
         Tile homeTile = player.getHomeSystemTile();
         List<Planet> homePlanets = homeTile == null
                 ? List.of()
@@ -318,12 +320,9 @@ class ThirtyKRelicBoardButtonHandler {
         if (homePlanets.size() == 1) {
             String home = homePlanets.getFirst().getName();
             AddUnitService.addUnits(event, homeTile, game, player.getColor(), amount + " inf " + home);
-            result += Msg.of("homebrew.thirtyKRelicBoard.placedInfantry")
-                    .with("amount", amount)
-                    .with("planet", Helper.getPlanetRepresentation(home, game))
-                    .build(game);
+            result = result.with("placed", Arg.yesNo(true)).with("home", Helper.getPlanetRepresentation(home, game));
         }
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), result + ".");
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), result, game);
         if (homePlanets.size() > 1) {
             List<Button> buttons = new ArrayList<>();
             for (Planet home : homePlanets) {

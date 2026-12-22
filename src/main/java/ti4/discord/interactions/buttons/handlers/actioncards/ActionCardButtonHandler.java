@@ -119,7 +119,7 @@ class ActionCardButtonHandler {
         Msg canceled = Msg.of("ac.sabotage.canceled")
                 .with("gamePing", Arg.raw(gamePing))
                 .with("card", Arg.raw(acName))
-                .with("targetKnown", targetPlayer == null ? "no" : "yes")
+                .with("targetKnown", Arg.yesNo(targetPlayer != null))
                 .with("target", Arg.raw(target))
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
                 .with("exhaust", "none")
@@ -148,7 +148,7 @@ class ActionCardButtonHandler {
                 if (game.isTwilightsFallMode()) {
                     canceled = canceled.with("exhaust", "twilight");
                 } else {
-                    canceled = canceled.with("exhaust", "yes");
+                    canceled = canceled.with("exhaust", Arg.yesNo(true));
                     player.exhaustTech(AliasHandler.resolveTech("Instinct Training"));
                 }
                 if (player.getStrategicCC() > 0) {
@@ -161,7 +161,7 @@ class ActionCardButtonHandler {
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
                         player,
                         Msg.of("ac.sabotage.noInstinctTraining")
-                                .with("twilight", game.isTwilightsFallMode() ? "yes" : "no"));
+                                .with("twilight", Arg.yesNo(game.isTwilightsFallMode())));
             }
         } else if ("ac".equalsIgnoreCase(type)) {
             canceled = canceled.with("method", "sabotage");

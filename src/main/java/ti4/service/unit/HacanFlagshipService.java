@@ -87,7 +87,7 @@ public class HacanFlagshipService {
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                 .with("dice", String.valueOf(tot))
                 .with("flagship", flagship())
-                .with("fog", game.isFowMode() ? "yes" : "no")
+                .with("fog", Arg.yesNo(game.isFowMode()))
                 .with("tg", String.valueOf(player.getTg()))
                 .build(game);
         if (game.isFowMode()) {

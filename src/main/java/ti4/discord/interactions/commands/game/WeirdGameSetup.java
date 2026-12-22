@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -190,7 +191,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("setup.weirdGameSetup.addedMonumentsCardsAndStrategy")
-                                .with("franken", game.isFrankenGame() ? "yes" : "no")
+                                .with("franken", Arg.yesNo(game.isFrankenGame()))
                                 .build(game));
             }
         }

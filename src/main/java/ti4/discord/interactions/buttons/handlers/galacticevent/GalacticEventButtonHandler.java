@@ -12,6 +12,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -173,7 +174,8 @@ class GalacticEventButtonHandler {
             }
         }
         if (message == null) return;
-        MessageHelper.sendMessageToChannel(event.getChannel(), message.with("state", enable ? "on" : "off"), game);
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(), message.with("state", Arg.choice(enable ? "on" : "off")), game);
         if ("PlayersChoice".equalsIgnoreCase(mode) && enable) PlayersChoiceEventService.offerPicks(game);
         List<Button> buttons = TEOptionService.getGalacticEventButtons(game);
         event.getMessage()

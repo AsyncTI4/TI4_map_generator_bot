@@ -370,7 +370,7 @@ public class ScorePublicObjectiveService {
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("strategy", Arg.count(spentFromStrat))
                         .with("tactic", Arg.count(spentFromTactics))
-                        .with("emelpar", Arg.raw(hasReadiedEmelpar ? "yes" : "no")));
+                        .with("emelpar", Arg.yesNo(hasReadiedEmelpar)));
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.REDISTRIBUTE_CCs);

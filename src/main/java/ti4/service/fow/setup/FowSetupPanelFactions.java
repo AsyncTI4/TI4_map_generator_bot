@@ -359,13 +359,13 @@ final class FowSetupPanelFactions {
                 .setPlaceholder(Msg.of("fow.factions.tile.placeholder").build(game))
                 .setRequired(true)
                 .build();
-        String name = player == null
-                ? ""
-                : " "
-                        + Msg.of("fow.factions.forName")
-                                .with("name", player.getUserName())
-                                .build(game);
-        return Modal.create(modalId, StringUtils.left(title + name, Modal.MAX_TITLE_LENGTH))
+        String fullTitle = player == null
+                ? title
+                : Msg.of("fow.factions.forName")
+                        .with("title", title)
+                        .with("name", player.getUserName())
+                        .build(game);
+        return Modal.create(modalId, StringUtils.left(fullTitle, Modal.MAX_TITLE_LENGTH))
                 .addComponents(
                         Label.of(Msg.of("fow.factions.position.modalLabel").build(game), position))
                 .build();

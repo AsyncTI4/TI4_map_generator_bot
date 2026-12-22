@@ -138,7 +138,7 @@ public class QuantumEntanglerService {
                                 game.isFowMode()
                                         ? target.getRepresentationUnfogged()
                                         : target.getRepresentationNoPing())
-                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .with("fog", Arg.yesNo(game.isFowMode()))
                         .build(Lang.of(target)),
                 getRelicEmbeds(drawn, Lang.of(target)),
                 getRelicButtons(target, drawn, CHOOSE_FOR_OWNER + FoWHelper.factionOrColorForButtonId(player) + "|"));
@@ -173,7 +173,7 @@ public class QuantumEntanglerService {
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("owner", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
                 .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
-                .with("purged", purgedRelic != null ? "yes" : "no")
+                .with("purged", Arg.yesNo(purgedRelic != null))
                 .with(
                         "removed",
                         purgedRelic == null ? "" : Mapper.getRelic(purgedRelic).localizedName(Lang.of(game)))

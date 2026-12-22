@@ -19,6 +19,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -87,6 +88,7 @@ public class MonumentsActionCardHandler {
                             continue;
                         }
                         for (UnitHolder holder : tile.getUnitHolders().values()) {
+                            boolean inSpace = !(holder instanceof Planet);
                             for (UnitKey key : holder.getUnitKeysForPlayer(neighbor)) {
                                 UnitModel unit = neighbor.getUnitFromUnitKey(key);
                                 if (unit == null || !unit.getIsStructure()) {
@@ -96,15 +98,9 @@ public class MonumentsActionCardHandler {
                                     if (holder.getUnitCountForState(key, state) < 1) {
                                         continue;
                                     }
-                                    String location = holder instanceof Planet
-                                            ? Msg.of("ac.monumentsActionCard.onPlanet.button")
-                                                    .with(
-                                                            "planet",
-                                                            Helper.getPlanetRepresentation(holder.getName(), game))
-                                                    .build(game)
-                                            : Msg.of("ac.monumentsActionCard.inSystem")
-                                                    .with("system", tile.getRepresentationForButtons(game, player))
-                                                    .build(game);
+                                    String location = inSpace
+                                            ? tile.getRepresentationForButtons(game, player)
+                                            : Helper.getPlanetRepresentation(holder.getName(), game);
                                     buttons.add(Buttons.red(
                                             player.factionButtonChecker() + REBEL_BOMBING + neighbor.getFaction()
                                                     + "|" + tile.getPosition() + "|" + holder.getName() + "|"
@@ -118,6 +114,7 @@ public class MonumentsActionCardHandler {
                                                                             key.unitType()
                                                                                     .plainName())
                                                                     .with("name", key.humanReadableName()))
+                                                    .with("place", Arg.spaceOrPlanet(inSpace))
                                                     .with("location", location)
                                                     .build(game),
                                             key.unitEmoji()));
@@ -147,6 +144,7 @@ public class MonumentsActionCardHandler {
                         continue;
                     }
                     for (UnitHolder holder : tile.getUnitHolders().values()) {
+                        boolean inSpace = !(holder instanceof Planet);
                         for (UnitKey key : holder.getUnitKeysForPlayer(player)) {
                             UnitModel unit = player.getUnitFromUnitKey(key);
                             if (unit == null || !unit.getIsStructure()) {
@@ -156,13 +154,9 @@ public class MonumentsActionCardHandler {
                                 if (holder.getUnitCountForState(key, state) < 1) {
                                     continue;
                                 }
-                                String location = holder instanceof Planet
-                                        ? Msg.of("ac.monumentsActionCard.onPlanet.button")
-                                                .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
-                                                .build(game)
-                                        : Msg.of("ac.monumentsActionCard.inSystem")
-                                                .with("system", tile.getRepresentationForButtons(game, player))
-                                                .build(game);
+                                String location = inSpace
+                                        ? tile.getRepresentationForButtons(game, player)
+                                        : Helper.getPlanetRepresentation(holder.getName(), game);
                                 buttons.add(Buttons.green(
                                         player.factionButtonChecker() + RENOVATION_STRUCTURE + tile.getPosition() + "|"
                                                 + holder.getName() + "|"
@@ -176,6 +170,7 @@ public class MonumentsActionCardHandler {
                                                                         key.unitType()
                                                                                 .plainName())
                                                                 .with("name", key.humanReadableName()))
+                                                .with("place", Arg.spaceOrPlanet(inSpace))
                                                 .with("location", location)
                                                 .build(game),
                                         key.unitEmoji()));

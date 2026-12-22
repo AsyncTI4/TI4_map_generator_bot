@@ -141,11 +141,12 @@ class TacticalMessagesTest extends BaseTi4Test {
         String linePrefix = "> ";
         for (String owner : OWNERS) {
             for (String state : STATES) {
-                assertThat(en(TacticalMessages.moved(2, owner, state, "<:dd:1>")))
+                assertThat(en(TacticalMessages.moved(2, owner, state, "<:dd:1>", null)))
                         .isEqualTo(linePrefix + " moved " + 2 + owner + state + " " + "<:dd:1>");
             }
         }
-        assertThat(en(TacticalMessages.fromPlanet("Jord"))).isEqualTo(" from the planet " + "Jord");
+        assertThat(en(TacticalMessages.moved(2, "", "", "<:dd:1>", "Jord")))
+                .isEqualTo(linePrefix + " moved 2 <:dd:1>" + " from the planet " + "Jord");
         assertThat(en(TacticalMessages.fromElsewhere("<:dd:1>, <:fs:1>")))
                 .isEqualTo("-# Units from elsewhere: " + "<:dd:1>, <:fs:1>");
         assertThat(en(TacticalMessages.gravityRifts(2)))

@@ -22,12 +22,11 @@ class RiftUnitsHelperTextTest extends BaseTi4Test {
     private static final String IDENT = ":sol:";
 
     private static final Map<String, String> OUTCOMES = Map.of(
-            "common.riftUnits.survived", " and survived. May you always be so lucky.",
-            "common.riftUnits.failed", " and failed. Condolences for your loss.",
+            "survived", " and survived. May you always be so lucky.",
+            "failed", " and failed. Condolences for your loss.",
             // The rift set mode used to strip "Condolences for your loss." and append its own line.
-            "common.riftUnits.failedNoDebris", " and failed. " + "Mysteriously, not even debris was left behind...",
-            "common.riftUnits.gholaPending",
-                    " and would fail; resolve the _Ghola_ prompt before resolving the gravity-rift outcome.");
+            "failedNoDebris", " and failed. " + "Mysteriously, not even debris was left behind...",
+            "gholaPending", " and would fail; resolve the _Ghola_ prompt before resolving the gravity-rift outcome.");
 
     private static String oldRoll(boolean damaged) {
         String msg = UNIT + " in tile " + TILE + " rolled a " + DIE;
@@ -37,20 +36,22 @@ class RiftUnitsHelperTextTest extends BaseTi4Test {
         return msg;
     }
 
-    private static Msg roll(boolean damaged, Msg outcome) {
+    private static Msg roll(boolean damaged, String result) {
         return Msg.of("common.riftUnits.roll")
                 .with("damaged", damaged ? "yes" : "no")
                 .with("unit", UNIT)
                 .with("tile", TILE)
                 .with("die", DIE)
-                .with("outcome", outcome);
+                .with("rerolled", "no")
+                .with("newDie", DIE)
+                .with("result", result);
     }
 
     @Test
     void everyOutcomeMatchesTheOldRollLine() {
         for (boolean damaged : new boolean[] {false, true}) {
             for (Map.Entry<String, String> outcome : OUTCOMES.entrySet()) {
-                assertThat(roll(damaged, Msg.of(outcome.getKey())).build(SupportedLanguage.EN))
+                assertThat(roll(damaged, outcome.getKey()).build(SupportedLanguage.EN))
                         .isEqualTo(oldRoll(damaged) + outcome.getValue());
             }
         }
@@ -58,17 +59,26 @@ class RiftUnitsHelperTextTest extends BaseTi4Test {
 
     @Test
     void kaltrimRerollMatches() {
-        Msg reroll = Msg.of("common.riftUnits.kaltrimReroll")
-                .with("die", DIE2)
-                .with("outcome", Msg.of("common.riftUnits.failed"));
+        Msg reroll = roll(false, "failed").with("rerolled", "yes").with("newDie", DIE2);
         String old = oldRoll(false) + " but due to Kaltrim's leadership, it rerolls!" + " It now rolled a " + DIE2
                 + " and failed. Condolences for your loss.";
-        assertThat(roll(false, reroll).build(SupportedLanguage.EN)).isEqualTo(old);
+        assertThat(reroll.build(SupportedLanguage.EN)).isEqualTo(old);
+    }
+
+    @Test
+    void failureAfterAGholaDecisionMatches() {
+        for (String result : new String[] {"failed", "failedNoDebris"}) {
+            assertThat(Msg.of("common.riftUnits.resolved")
+                            .with("unit", UNIT)
+                            .with("result", result)
+                            .build(SupportedLanguage.EN))
+                    .isEqualTo(UNIT + OUTCOMES.get(result));
+        }
     }
 
     @Test
     void sentLinesMatch() {
-        Msg roll = roll(true, Msg.of("common.riftUnits.survived"));
+        Msg roll = roll(true, "survived");
         String rollText = oldRoll(true) + " and survived. May you always be so lucky.";
         assertThat(Msg.of("common.riftUnits.rolled.single")
                         .with("faction", IDENT)
@@ -102,8 +112,16 @@ class RiftUnitsHelperTextTest extends BaseTi4Test {
 
     @Test
     void weirdWormholeRollsKeepTheResultAndLocalizeTheControls() {
-        var outcome = Msg.of("common.wormhole.changed").with("newUnit", "<carrier>");
-        var message = Msg.of("common.wormhole.single").with("faction", IDENT).with("roll", roll(true, outcome));
+        var changed = Msg.of("common.wormhole.roll")
+                .with("damaged", "yes")
+                .with("unit", UNIT)
+                .with("tile", TILE)
+                .with("die", DIE)
+                .with("result", "changed")
+                .with("newUnit", "<carrier>");
+        var message = Msg.of("common.wormhole.single").with("faction", IDENT).with("roll", changed);
+        assertThat(changed.with("result", "unchanged").build(SupportedLanguage.EN))
+                .isEqualTo(oldRoll(true) + " and remained unchanged due to no valid options");
         assertThat(message.build(SupportedLanguage.EN))
                 .isEqualTo(IDENT + " damaged " + UNIT + " in tile " + TILE + " rolled a " + DIE
                         + " and changed into a <carrier>.");
@@ -119,7 +137,7 @@ class RiftUnitsHelperTextTest extends BaseTi4Test {
 
     @Test
     void russianRollReadsAsOneSentence() {
-        assertThat(roll(true, Msg.of("common.riftUnits.failed")).build(SupportedLanguage.RU))
+        assertThat(roll(true, "failed").build(SupportedLanguage.RU))
                 .isEqualTo("Повреждённый отряд " + UNIT + " в системе " + TILE + ": выпало " + DIE
                         + ". Отряд уничтожен. Соболезнуем вашей потере.");
         assertThat(Msg.of("common.riftUnits.rift.button")

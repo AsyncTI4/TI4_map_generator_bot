@@ -805,7 +805,7 @@ public final class AgendaWhensAftersHelper {
                                             "count",
                                             Arg.count(AgendaHelper.getPlayersWhoNeedToPreVoted(game)
                                                     .size()))
-                                    .with("hidden", game.isHiddenAgendaMode() ? "yes" : "no"),
+                                    .with("hidden", Arg.yesNo(game.isHiddenAgendaMode())),
                             game);
                     for (Player p2 : AgendaHelper.getPlayersWhoNeedToPreVoted(game)) {
                         MessageHelper.sendMessageToPlayerCardsInfoThread(
@@ -847,7 +847,7 @@ public final class AgendaWhensAftersHelper {
                 Msg.of("agenda.whens.pingedNonresponders")
                         .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                         .with("count", Arg.count(num))
-                        .with("voting", voting ? "yes" : "no")
+                        .with("voting", Arg.yesNo(voting))
                         .with("voters", Arg.count(voters)));
     }
 
@@ -995,7 +995,7 @@ public final class AgendaWhensAftersHelper {
         }
         return Msg.of(omega ? "agenda.preVote.omega.zealOther" : "agenda.preVote.hidden.zealOther")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("zeal", "argent".equalsIgnoreCase(argent.getFaction()) ? "argent" : "other");
+                .with("zeal", Arg.choice("argent".equalsIgnoreCase(argent.getFaction()) ? "argent" : "other"));
     }
 
     private static List<Button> getWhenButtons(Game game) {

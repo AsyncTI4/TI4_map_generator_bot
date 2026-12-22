@@ -17,6 +17,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.model.CombatModifierModel;
 import ti4.model.Mapper;
@@ -58,6 +59,7 @@ public class ArcanumUnitHandler {
                 if (readyMechs <= 0) {
                     continue;
                 }
+                boolean inSpace = Constants.SPACE.equals(holder.getName());
                 for (int i = 1; i <= readyMechs; i++) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker()
@@ -72,13 +74,12 @@ public class ArcanumUnitHandler {
                                     + ";"
                                     + payType,
                             Msg.of("homebrew.arcanumUnit.damageRuneBoundSentinelIn")
+                                    .with("place", Arg.spaceOrPlanet(inSpace))
                                     .with(
-                                            "planet",
-                                            (Constants.SPACE.equals(holder.getName())
-                                                    ? Msg.of("homebrew.choice.spaceAreaOf")
-                                                                    .build(game)
-                                                            + tile.getRepresentationForButtons(game, player)
-                                                    : Helper.getPlanetRepresentation(holder.getName(), game)))
+                                            "location",
+                                            inSpace
+                                                    ? tile.getRepresentationForButtons(game, player)
+                                                    : Helper.getPlanetRepresentation(holder.getName(), game))
                                     .with("readyMechs", (readyMechs > 1 ? " (" + i + "/" + readyMechs + ")" : ""))
                                     .build(game)));
                 }

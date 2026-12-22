@@ -106,4 +106,16 @@ public final class Arg {
     public static Value raw(String preEscaped) {
         return new Raw(preEscaped);
     }
+
+    public static Value choice(String option) {
+        return new Raw(option);
+    }
+
+    public static Value yesNo(boolean yes) {
+        return choice(yes ? "yes" : "no");
+    }
+
+    public static Value spaceOrPlanet(boolean space) {
+        return choice(space ? "space" : "planet");
+    }
 }

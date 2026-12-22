@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -504,7 +505,7 @@ public class FractureService {
 
         StringBuilder automatic = new StringBuilder(Msg.of("map.fracture.nowInPlay")
                 .with("ping", game.getPing())
-                .with("listed", !game.isFowMode() && !automaticAdds.isEmpty() ? "yes" : "no")
+                .with("listed", Arg.yesNo(!game.isFowMode() && !automaticAdds.isEmpty()))
                 .build(game));
         for (Tile t : automaticAdds) {
             t.addToken(Constants.TOKEN_INGRESS, "space");

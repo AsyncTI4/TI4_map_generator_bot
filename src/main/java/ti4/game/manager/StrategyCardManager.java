@@ -13,6 +13,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -48,7 +49,7 @@ public class StrategyCardManager {
                         game.getActionsChannel(),
                         Msg.of("game.strategyCardManager.tradeGoodsWouldBePlaced")
                                 .with("scname", String.valueOf(Helper.getSCName(strategyCard, game)))
-                                .with("franken", game.isFrankenGame() ? "yes" : "no")
+                                .with("franken", Arg.yesNo(game.isFrankenGame()))
                                 .build(player.getGame()));
             }
         }

@@ -111,7 +111,7 @@ public final class ActionCardResolvePrompts {
     }
 
     private Msg introMsg(Msg msg) {
-        return msg.with("sabo", cancelable ? "yes" : "no").with("card", Arg.raw(cardName));
+        return msg.with("sabo", Arg.yesNo(cancelable)).with("card", Arg.raw(cardName));
     }
 
     private Msg withPlayer(Msg msg) {

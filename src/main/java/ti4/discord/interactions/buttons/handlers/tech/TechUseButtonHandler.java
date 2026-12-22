@@ -20,6 +20,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -101,7 +102,7 @@ class TechUseButtonHandler {
                                     "industrialJugReplace_" + tile.getPosition() + "_" + uH.getName(),
                                     Msg.of("tech.techUse.juggernaut.dock.button")
                                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
-                                            .with("where", inSpace ? "space" : "planet")
+                                            .with("where", Arg.spaceOrPlanet(inSpace))
                                             .with(
                                                     "planet",
                                                     inSpace ? "" : Helper.getPlanetRepresentation(uH.getName(), game)),

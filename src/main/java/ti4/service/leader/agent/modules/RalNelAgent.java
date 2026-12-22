@@ -6,6 +6,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.thundersedge.TeHelperAgents;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -26,7 +27,7 @@ public final class RalNelAgent extends UntargetedAgent {
         Player user = use.user();
         List<Button> drawnCards = TeHelperAgents.drawRalNelAgentCards(game, user);
         Msg prompt = Msg.of("leader.ralnel.choose")
-                .with("over", user.getActionCards().size() > ButtonHelper.getACLimit(game, user) ? "yes" : "no");
+                .with("over", Arg.yesNo(user.getActionCards().size() > ButtonHelper.getACLimit(game, user)));
         return AgentOutcome.of(Message.addressedTo(user, prompt, drawnCards).inCardsInfoThread());
     }
 }

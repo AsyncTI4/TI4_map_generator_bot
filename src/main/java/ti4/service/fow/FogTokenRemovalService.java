@@ -26,6 +26,7 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -200,9 +201,9 @@ public class FogTokenRemovalService {
                 .withPlayer(remover, PlayerForm.UNFOGGED)
                 .with("effect", effectName(kind))
                 .with("reason", reason)
-                .with("mahact", mahact ? "yes" : "no")
+                .with("mahact", Arg.yesNo(mahact))
                 .with("card", mahact ? Helper.getSCName(Integer.parseInt(target), game) : "")
-                .with("follow", remover.getStrategicCC() > 0 ? "yes" : "no")
+                .with("follow", Arg.yesNo(remover.getStrategicCC() > 0))
                 .build(remover);
         MessageHelper.sendMessageToChannel(remover.getCorrectChannel(), message);
     }

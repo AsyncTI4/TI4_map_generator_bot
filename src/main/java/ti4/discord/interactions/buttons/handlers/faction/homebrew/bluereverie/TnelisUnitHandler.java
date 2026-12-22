@@ -19,6 +19,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -91,7 +92,7 @@ public class TnelisUnitHandler {
                     Msg.of("homebrew.tnelisUnit.oneWasDestroyedByOther")
                             .with("unit", String.valueOf(unit.humanReadableName()))
                             .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet.getName(), game)))
-                            .with("fog", game.isFowMode() ? "yes" : "no")
+                            .with("fog", Arg.yesNo(game.isFowMode()))
                             .build(game));
         }
         ButtonHelper.deleteMessage(event);

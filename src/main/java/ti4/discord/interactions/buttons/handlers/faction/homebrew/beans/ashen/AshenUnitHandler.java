@@ -550,7 +550,7 @@ public class AshenUnitHandler {
                     && !planet.isSpaceStation()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + ASHEN_MECH_REVIVE_PREFIX + planet.getName(),
-                        Msg.of("homebrew.ashenUnit.place1MechOn.button")
+                        Msg.of("common.place1MechOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         UnitEmojis.mech));

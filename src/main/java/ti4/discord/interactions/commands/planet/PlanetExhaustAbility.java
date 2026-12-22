@@ -28,6 +28,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -176,7 +177,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             case "faunus" -> {
                 output = Msg.of("planet.planetAbility.faunus")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .with("fog", Arg.yesNo(game.isFowMode()))
                         .build(language);
                 buttons = FaunusService.getFaunusButtons(game, player);
             }

@@ -109,7 +109,7 @@ public class ThundersParadoxService {
             String message = Msg.of("faction.thundersParadox.exhausted")
                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("agent", agent)
-                    .with("found", agent.isEmpty() ? "no" : "yes")
+                    .with("found", Arg.yesNo(!agent.isEmpty()))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 

@@ -27,6 +27,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -361,19 +362,17 @@ public class MyrrLeadersHandler {
                         .forEach(holder -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + HERO_PLACE + unitKey.asyncID() + "|" + state.name()
                                         + "|" + tile.getPosition() + "|" + holder.getName(),
-                                Msg.of("homebrew.myrrLeaders.placeIn.button")
-                                        .with("system", tile.getRepresentationForButtons(game, player))
-                                        .with(
-                                                "planet",
-                                                (Constants.SPACE.equals(holder.getName())
-                                                        ? Msg.of("homebrew.choice.space.button")
-                                                        : Msg.of("homebrew.choice.on2.button")
-                                                                        .build(game)
-                                                                + Helper.getPlanetRepresentation(
-                                                                        holder.getName(), game)))
-                                        .build(game),
+                                heroDestinationLabel(game, player, tile, holder).build(game),
                                 unitKey.unitEmoji()))));
         return buttons;
+    }
+
+    private static Msg heroDestinationLabel(Game game, Player player, Tile tile, UnitHolder holder) {
+        boolean inSpace = Constants.SPACE.equals(holder.getName());
+        return Msg.of("homebrew.myrrLeaders.placeIn.button")
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("place", Arg.spaceOrPlanet(inSpace))
+                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(holder.getName(), game));
     }
 
     private static boolean isHeroDestination(Game game, Player player, Tile tile) {

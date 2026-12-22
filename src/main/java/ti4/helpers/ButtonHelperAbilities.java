@@ -1059,7 +1059,7 @@ public final class ButtonHelperAbilities {
                 sendToCorrectChannel(
                         player,
                         Msg.of("faction.pillageResolve.useMentakAgent")
-                                .with("yssaril", player.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no"),
+                                .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent"))),
                         buttons);
             }
             for (Player p2 : game.getRealPlayers()) {
@@ -2917,7 +2917,7 @@ public final class ButtonHelperAbilities {
         boolean nameOpponent = opponent != null && !game.isFowMode();
         return Msg.of("faction.indoctrination.replaced")
                 .with("player", game.isFowMode() ? emojiArg(player) : Arg.raw(player.getRepresentationNoPing()))
-                .with("opponent", nameOpponent ? "named" : "unnamed")
+                .with("opponent", Arg.choice(nameOpponent ? "named" : "unnamed"))
                 .with("opponentName", Arg.raw(nameOpponent ? opponent.getRepresentationNoPing() : ""))
                 .with("unit", unit)
                 .with("planet", planetArg(planet, game));

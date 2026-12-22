@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -72,11 +73,11 @@ public final class ButtonHelperStats {
         message = message.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
         if (game.isFowMode())
             FoWHelper.pingAllPlayersWithFullStats(
-                    game, event, player, withCombatNote(game, message.with("fog", "yes"), tile));
+                    game, event, player, withCombatNote(game, message.with("fog", Arg.yesNo(true)), tile));
 
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), withCombatNote(game, message.with("fog", "no"), tile));
+                player.getCorrectChannel(), withCombatNote(game, message.with("fog", Arg.yesNo(false)), tile));
 
         if (deleteMsg) ButtonHelper.deleteMessage(event);
     }
@@ -125,8 +126,8 @@ public final class ButtonHelperStats {
                 .with("count", player.getCommodities() - initComm)
                 .with("before", initComm)
                 .with("after", player.getCommoditiesRepresentation());
-        String fogMessage = gainedMsg.with("fog", "yes").build(game);
-        String message = gainedMsg.with("fog", "no").build(game);
+        String fogMessage = gainedMsg.with("fog", Arg.yesNo(true)).build(game);
+        String message = gainedMsg.with("fog", Arg.yesNo(false)).build(game);
         if (limited) {
             message += "\n"
                     + Msg.of("common.stats.gainedCommsLimited")
@@ -161,10 +162,11 @@ public final class ButtonHelperStats {
 
         if (!skipOutput)
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), message.with("fog", "no").build(game));
+                    player.getCorrectChannel(),
+                    message.with("fog", Arg.yesNo(false)).build(game));
         if (game.isFowMode())
             FoWHelper.pingAllPlayersWithFullStats(
-                    game, event, player, message.with("fog", "yes").build(game));
+                    game, event, player, message.with("fog", Arg.yesNo(true)).build(game));
 
         afterGainCommsChecks(game, player, finalComm - initComm);
         ButtonHelper.resolveMinisterOfCommerceCheck(game, player, event);
@@ -217,10 +219,11 @@ public final class ButtonHelperStats {
                 .with("change", player.gainTG(amt));
         if (!skipOutput)
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), message.with("fog", "no").build(game));
+                    player.getCorrectChannel(),
+                    message.with("fog", Arg.yesNo(false)).build(game));
         if (game.isFowMode())
             FoWHelper.pingAllPlayersWithFullStats(
-                    game, event, player, message.with("fog", "yes").build(game));
+                    game, event, player, message.with("fog", Arg.yesNo(true)).build(game));
 
         // After gain tg checks
         ButtonHelperAbilities.pillageCheck(player, game);
@@ -249,7 +252,7 @@ public final class ButtonHelperStats {
         String message = Msg.of("common.stats.gainTokens")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("tokens", player.getCCRepresentation())
-                .with("redistribute", redistribute ? "yes" : "no")
+                .with("redistribute", Arg.yesNo(redistribute))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }

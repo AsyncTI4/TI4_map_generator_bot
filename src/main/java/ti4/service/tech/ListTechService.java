@@ -125,7 +125,7 @@ public class ListTechService {
         List<Button> buttons = unitUpgradeButtons(game, player);
         String message = Msg.of("tech.techChoice.unitUpgrade")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("none", buttons.isEmpty() ? "yes" : "no")
+                .with("none", Arg.yesNo(buttons.isEmpty()))
                 .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
@@ -168,7 +168,7 @@ public class ListTechService {
                 String msg = Msg.of("tech.entropicScar.gained")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("tech", Arg.raw(model.getNameRepresentation(Lang.of(game))))
-                        .with("scepter", scepter ? "yes" : "no")
+                        .with("scepter", Arg.yesNo(scepter))
                         .with("relic", scepter ? RelicHelper.sillySpelling() : "")
                         .with("before", tokensBefore)
                         .with("after", tokensBefore - 1)

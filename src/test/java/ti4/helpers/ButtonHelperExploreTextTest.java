@@ -18,17 +18,16 @@ class ButtonHelperExploreTextTest extends BaseTi4Test {
 
     @Test
     void singleFragmentPurgeMatches() {
-        String[][] traits = {{"cultural", " a "}, {"hazardous", " a "}, {"industrial", " an "}, {"unknown", " an "}};
+        String[][] traits = {{"cultural", "a "}, {"hazardous", "a "}, {"industrial", "an "}, {"unknown", "an "}};
         for (String[] trait : traits) {
             for (String fragId : new String[] {"crf1", "supermassive" + trait[0]}) {
                 String old = P + " purged " + trait[1] + (fragId.contains("supermassive") ? "supermassive " : "")
                         + ":frag:" + trait[0] + " relic fragment.";
-                String now = en(Msg.of("explore.purged").with("player", P))
-                        + en(Msg.of("explore.purged.one")
-                                .with("supermassive", fragId.contains("supermassive") ? "yes" : "no")
-                                .with("emoji", ":frag:")
-                                .with("trait", trait[0]))
-                        + en(Msg.of("explore.purged.oneEnd"));
+                String fragment = en(Msg.of("explore.purged.one")
+                        .with("supermassive", fragId.contains("supermassive") ? "yes" : "no")
+                        .with("emoji", ":frag:")
+                        .with("trait", trait[0]));
+                String now = en(purged(fragment, false));
                 assertThat(now).isEqualTo(old);
             }
         }
@@ -36,9 +35,15 @@ class ButtonHelperExploreTextTest extends BaseTi4Test {
 
     @Test
     void manyFragmentsAndFreelancersMatch() {
-        assertThat(en(Msg.of("explore.purged").with("player", P)) + ":c::h:" + en(Msg.of("explore.purged.manyEnd")))
-                .isEqualTo(P + " purged " + ":c::h:" + " relic fragments.");
+        assertThat(en(purged(":c::h:", true))).isEqualTo(P + " purged " + ":c::h:" + " relic fragments.");
         assertThat(en(Msg.of("common.explore.freelancers.produce").with("player", P)))
                 .isEqualTo(P + " Use the buttons to produce 1 unit. ");
+    }
+
+    private static Msg purged(String fragments, boolean many) {
+        return Msg.of("explore.purged")
+                .with("player", P)
+                .with("fragments", fragments)
+                .with("many", many ? "yes" : "no");
     }
 }

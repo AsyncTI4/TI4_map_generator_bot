@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
@@ -56,7 +57,7 @@ public final class CabalAgent extends TargetedAgent {
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
         return Msg.of("common.exhausted")
                 .with("agent", use.agentName())
-                .with("targeted", "yes")
+                .with("targeted", Arg.yesNo(true))
                 .with("target", use.payload().getFactionEmojiOrColor());
     }
 

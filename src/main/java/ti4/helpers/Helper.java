@@ -1788,23 +1788,19 @@ public final class Helper {
             } else {
                 if (thing.contains("dwsDiscount")) {
                     String faction = thing.replace("dwsDiscount_", "");
-                    if (game.isFowMode()) {
-                        faction = "someone";
-                    }
+                    boolean ownDiscount = !game.isFowMode() && "deepwrought".equals(faction);
+                    boolean hidden = game.isFowMode() || "someone".equals(faction);
                     appendPaymentLine(
                             msg,
                             Msg.of("common.payment.aello")
+                                    .with("source", Arg.choice(ownDiscount ? "none" : hidden ? "hidden" : "named"))
                                     .with(
-                                            "source",
-                                            "deepwrought".equals(faction)
-                                                    ? Msg.EMPTY
-                                                    : "someone".equals(faction)
-                                                            ? Msg.of("common.payment.anonymousSource")
-                                                            : Msg.of("common.payment.namedSource")
-                                                                    .with(
-                                                                            "player",
-                                                                            game.getPlayerFromColorOrFaction(faction)
-                                                                                    .getRepresentationNoPing()))
+                                            "player",
+                                            ownDiscount || hidden
+                                                    ? ""
+                                                    : Arg.player(
+                                                            game.getPlayerFromColorOrFaction(faction),
+                                                            Arg.PlayerForm.REPRESENTATION_NO_PING))
                                     .with("emoji", Arg.emoji(MiscEmojis.Resources_1)),
                             lang,
                             game);
@@ -1962,7 +1958,7 @@ public final class Helper {
             Integer amount = buildCost.isEmpty() ? null : Integer.parseInt(buildCost);
             msg.append(Msg.of("common.payment.totalResources")
                     .with("count", res)
-                    .with("buildCost", amount == null ? "none" : "known")
+                    .with("buildCost", Arg.choice(amount == null ? "none" : "known"))
                     .with("cost", amount == null ? 0 : amount)
                     .build(lang));
             if (amount != null && amount > res) {
@@ -1979,7 +1975,7 @@ public final class Helper {
             msg.append(Msg.of("common.payment.totalBoth")
                     .with("count", res)
                     .with("influence", inf)
-                    .with("combined", xxchaHero ? "yes" : "no")
+                    .with("combined", Arg.yesNo(xxchaHero))
                     .build(lang));
             if (xxchaBt && !xxchaHero) {
                 msg.append('\n').append(Msg.of("common.payment.archonsGift").build(lang));

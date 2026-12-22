@@ -102,8 +102,9 @@ public abstract class ListenerContext {
             }
 
             if (player == null && !allowsNonPlayerInteraction()) {
-                String message = event.getUser().getAsMention() + " "
-                        + Msg.of("common.interaction.outside").build(game);
+                String message = Msg.of("common.interaction.outside")
+                        .with("user", event.getUser().getAsMention())
+                        .build(game);
                 if (event instanceof IReplyCallback replyCallback) {
                     if (replyCallback.isAcknowledged()) {
                         replyCallback

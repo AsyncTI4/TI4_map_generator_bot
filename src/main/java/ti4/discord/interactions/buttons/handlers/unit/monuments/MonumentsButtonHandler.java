@@ -243,7 +243,7 @@ public class MonumentsButtonHandler {
 
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "placeOneNDone_skipbuild_" + unit + "_" + planet.getName(),
-                        Msg.of("ac.monumentsActionCard.onPlanet.button")
+                        Msg.of("homebrew.monuments.onPlanet.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         "pds".equals(unit) ? UnitEmojis.pds : UnitEmojis.spacedock));
@@ -783,6 +783,7 @@ public class MonumentsButtonHandler {
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
+        boolean inSpace = "space".equals(parts[3]);
         if (remaining < 1
                 || remaining > 3
                 || tile == null
@@ -792,11 +793,11 @@ public class MonumentsButtonHandler {
                         .contains(tile)
                 || tile.getPlanetUnitHolders().stream()
                         .noneMatch(planet -> player.getPlanets().contains(planet.getName()))
-                || ("space".equals(parts[3])
+                || (inSpace
                         && tile.getSpaceUnitHolder()
                                 .getUnitKeysForPlayer(player)
                                 .isEmpty())
-                || (!"space".equals(parts[3])
+                || (!inSpace
                         && (!"gf".equals(parts[2])
                                 || !player.getPlanets().contains(parts[3])
                                 || tile.getUnitHolderFromPlanet(parts[3]) == null))) return;
@@ -810,13 +811,12 @@ public class MonumentsButtonHandler {
                                 ("ff".equals(parts[2])
                                         ? Msg.of("homebrew.choice.fighter")
                                         : Msg.of("homebrew.choice.infantry")))
+                        .with("place", Arg.spaceOrPlanet(inSpace))
                         .with(
-                                "planet",
-                                ("space".equals(parts[3])
-                                        ? Msg.of("homebrew.choice.in2").build(game)
-                                                + tile.getRepresentationForButtons(game, player)
-                                        : Msg.of("homebrew.choice.on").build(game)
-                                                + Helper.getPlanetRepresentation(parts[3], game)))
+                                "location",
+                                inSpace
+                                        ? tile.getRepresentationForButtons(game, player)
+                                        : Helper.getPlanetRepresentation(parts[3], game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
         if (remaining > 1) {
@@ -1415,11 +1415,7 @@ public class MonumentsButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.placed1InfantryWithFlaahOrbitals")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with(
-                                "detail",
-                                (containsAnotherPlayersUnits
-                                        ? Msg.of("homebrew.choice.intoCoexistenceOn")
-                                        : Msg.of("homebrew.choice.on")))
+                        .with("coexisting", Arg.yesNo(containsAnotherPlayersUnits))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }

@@ -441,12 +441,12 @@ public final class ButtonHelperTwilightsFallActionCards {
                 .with(
                         "target",
                         FoWHelper.identityOrColorIfCanSeeStats(game, player, p2, player.getRepresentationNoPing()))
-                .with("veiled", "no");
+                .with("veiled", Arg.yesNo(false));
         MessageChannel channel = p2.getCorrectChannel();
         if (game.isVeiledHeartMode()) {
             MessageHelper.sendMessageToChannel(
                     channel, choosingGift(game, p2.getRepresentationNoPing(), player.getRepresentationNoPing()));
-            msg = msg.with("veiled", "yes");
+            msg = msg.with("veiled", Arg.yesNo(true));
             channel = p2.getCardsInfoThread();
             buttons.addAll(VeiledHeartService.getVeiledGiveButtonsForCoerce(p2, player));
         }
@@ -572,12 +572,12 @@ public final class ButtonHelperTwilightsFallActionCards {
         Msg msg = Msg.of("tf.actionCards.transpose.chooseGive")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                .with("veiled", "no");
+                .with("veiled", Arg.yesNo(false));
         MessageChannel channel = player.getCorrectChannel();
         if (game.isVeiledHeartMode()) {
             MessageHelper.sendMessageToChannel(
                     channel, choosingGift(game, player.getRepresentation(), p2.getRepresentation()));
-            msg = msg.with("veiled", "yes");
+            msg = msg.with("veiled", Arg.yesNo(true));
             channel = player.getCardsInfoThread();
             buttons.addAll(VeiledHeartService.getVeiledGiveButtonsForTranspose(player, p2));
         }
@@ -994,15 +994,16 @@ public final class ButtonHelperTwilightsFallActionCards {
 
         Msg msg = Msg.of("tf.actionCards.irradiate.searched")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("found", "no")
+                .with("found", Arg.yesNo(false))
                 .with("card", "")
-                .with("veiled", "no");
+                .with("veiled", Arg.yesNo(false));
         for (String card : unitSpliceDeck) {
             embeds.add(Mapper.getUnit(card).getRepresentationEmbed(false, Lang.of(game)));
             if (Mapper.getUnit(card).getBaseType().equalsIgnoreCase(unitT)) {
-                msg = msg.with("found", "yes").with("card", Mapper.getUnit(card).getNameRepresentation());
+                msg = msg.with("found", Arg.yesNo(true))
+                        .with("card", Mapper.getUnit(card).getNameRepresentation());
                 if (game.isVeiledHeartMode()) {
-                    msg = msg.with("veiled", "yes");
+                    msg = msg.with("veiled", Arg.yesNo(true));
                     VeiledHeartService.doSilentAction(
                             VeiledHeartService.VeiledCardAction.DRAW,
                             VeiledHeartService.VeiledCardType.UNIT,

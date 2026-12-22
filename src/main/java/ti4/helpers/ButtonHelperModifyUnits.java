@@ -2770,14 +2770,14 @@ public final class ButtonHelperModifyUnits {
 
     private static Msg unitsOnPlanet(
             Msg base, boolean placed, String count, String unit, String planetName, Game game) {
-        return base.with("placed", placed ? "yes" : "no")
+        return base.with("placed", Arg.yesNo(placed))
                 .with("count", count)
                 .with("unit", Arg.raw(unit))
                 .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)));
     }
 
     private static Msg unitsInSystem(Msg base, boolean placed, String count, String unit, String system) {
-        return base.with("placed", placed ? "yes" : "no")
+        return base.with("placed", Arg.yesNo(placed))
                 .with("count", count)
                 .with("unit", Arg.raw(unit))
                 .with("system", Arg.raw(system));

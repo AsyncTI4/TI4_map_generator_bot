@@ -512,7 +512,7 @@ public class ThronesUnitHandler {
         String result = RiftUnitsHelper.resolveFailedRiftUnit(
                 event, game, player, tile, unitKey, Boolean.parseBoolean(payload[3]), cabal);
         game.removeStoredValue(PENDING_GHOLA_RIFT + pendingId);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), unitKey.unitEmoji() + result);
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), result);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -541,8 +541,7 @@ public class ThronesUnitHandler {
                 String result = RiftUnitsHelper.resolveFailedRiftUnit(
                         null, game, player, tile, unitKey, Boolean.parseBoolean(payload[3]), cabal);
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        unitKey.unitEmoji() + result + " The unresolved Ghola decision was closed.");
+                        player.getCorrectChannel(), result + " The unresolved Ghola decision was closed.");
             }
             game.removeStoredValue(key);
         }

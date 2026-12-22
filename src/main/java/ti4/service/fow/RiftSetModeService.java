@@ -30,6 +30,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -258,7 +259,7 @@ public final class RiftSetModeService {
                 Msg.of("fow.riftSetMode.followingUnitsCurrentlyHeldCaptive")
                         .with("player", String.valueOf(player.getRepresentation(false, false)))
                         .with("capturedUnits", String.valueOf(capturedUnits))
-                        .with("empty", capturedUnits.isEmpty() ? "yes" : "no")
+                        .with("empty", Arg.yesNo(capturedUnits.isEmpty()))
                         .build(game));
     }
 

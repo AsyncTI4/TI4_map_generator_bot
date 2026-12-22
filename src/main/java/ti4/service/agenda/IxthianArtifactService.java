@@ -104,9 +104,9 @@ public class IxthianArtifactService {
     private String resultMessage(Game game, Die result, boolean heartUsed, SupportedLanguage lang) {
         String icons = result.isSuccess() ^ heartUsed ? techs : booms;
         Msg msg = Msg.of("agenda.ixthian.result")
-                .with("heart", heartUsed ? "yes" : "no")
+                .with("heart", Arg.yesNo(heartUsed))
                 .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
-                .with("legacy", game.isTwilightsFallMode() ? "yes" : "no")
+                .with("legacy", Arg.yesNo(game.isTwilightsFallMode()))
                 .with("icons", Arg.raw(icons));
         return msg.build(lang);
     }
