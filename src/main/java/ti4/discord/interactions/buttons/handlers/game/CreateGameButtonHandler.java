@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
@@ -109,11 +110,26 @@ public class CreateGameButtonHandler {
             return;
         }
 
-        createGameAndChannels(event);
+        boolean claimed = LaunchPostClaims.launchOnce(event.getMessageId(), () -> createGameAndChannels(event));
+        if (!claimed) refuseBecauseLaunching(event);
+    }
+
+    private static boolean refuseIfLaunching(IReplyCallback event, Message launchPost) {
+        if (!LaunchPostClaims.isClaimed(launchPost.getId())) return false;
+        refuseBecauseLaunching(event);
+        return true;
+    }
+
+    private static void refuseBecauseLaunching(IReplyCallback event) {
+        event.getHook()
+                .setEphemeral(true)
+                .sendMessage(Msg.of("setup.launch.already").build(Lang.forChannel(event.getMessageChannel())))
+                .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ModalHandler("signupModal")
     public static void finishSignup(ModalInteractionEvent event) {
+        if (refuseIfLaunching(event, event.getMessage())) return;
         List<Member> members = event.getValue("players").getAsMentions().getMembers();
         List<Member> membersOG = fetchMembersFromMessage(event);
         boolean addedByPlayerInTheGame = membersOG.contains(event.getMember());
@@ -135,7 +151,7 @@ public class CreateGameButtonHandler {
             }
             membersOG.add(member);
             if (addedByPlayerInTheGame) exemptedIds.add(member.getId());
-            MatchmakerService.get().leaveQueue(member.getId(), MatchmakingPool.of(event.getChannel()));
+            MatchmakerService.get().leaveQueue(member.getId());
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("setup.launch.added")
@@ -173,6 +189,7 @@ public class CreateGameButtonHandler {
 
     @ModalHandler("removeSignupModal")
     public static void removeSignup(ModalInteractionEvent event) {
+        if (refuseIfLaunching(event, event.getMessage())) return;
         List<Member> members = event.getValue("players").getAsMentions().getMembers();
         List<Member> membersOG = fetchMembersFromMessage(event);
         for (Member member : members) {
@@ -194,6 +211,7 @@ public class CreateGameButtonHandler {
 
     @ModalHandler("addSillyNameModal")
     public static void addSillyNameModal(ModalInteractionEvent event) {
+        if (refuseIfLaunching(event, event.getMessage())) return;
         String sillyName = safeName(event.getValue("sillyName").getAsString());
         if (sillyName.isBlank()) return;
         rememberName(event.getMessage(), sillyName);
@@ -460,6 +478,7 @@ public class CreateGameButtonHandler {
 
     @ButtonHandler(value = "joinGameList", save = false)
     public static void joinGameList(ButtonInteractionEvent event) {
+        if (refuseIfLaunching(event, event.getMessage())) return;
         List<Member> members = fetchMembersFromMessage(event);
         if (!members.contains(event.getMember())) {
             Optional<JoinBlocker> blocker =
@@ -492,7 +511,7 @@ public class CreateGameButtonHandler {
                         .with("player", event.getUser().getEffectiveName())
                         .build(Lang.forChannel(event.getChannel())));
         MatchmakingQueueSearchService.get().updateForRoster(event.getChannelId(), memberIds(members));
-        if (MatchmakerService.get().leaveQueue(event.getUser().getId(), MatchmakingPool.of(event.getChannel()))) {
+        if (MatchmakerService.get().leaveQueue(event.getUser().getId())) {
             event.getHook()
                     .setEphemeral(true)
                     .sendMessage(
@@ -515,6 +534,7 @@ public class CreateGameButtonHandler {
 
     public static int addPlayersFromQueueSearch(
             Guild guild, Message message, PlayerSearchCriteria criteria, Set<String> exemptUserIds) {
+        if (LaunchPostClaims.isClaimed(message.getId())) return 0;
         String content = message.getContentRaw();
         List<Member> members = fetchMembersFromMessage(content, guild);
         List<String> existingIds = members.stream().map(Member::getId).toList();
@@ -554,6 +574,7 @@ public class CreateGameButtonHandler {
 
     @ButtonHandler(value = "leaveGameList", save = false)
     public static void leaveGameList(ButtonInteractionEvent event) {
+        if (refuseIfLaunching(event, event.getMessage())) return;
         List<Member> members = fetchMembersFromMessage(event);
         members.remove(event.getMember());
         event.getMessage()
@@ -627,16 +648,7 @@ public class CreateGameButtonHandler {
 
         String gameSillyName = parseOrGenerateSillyName(event.getMessage());
 
-        Game game = CreateGameService.createGameChannels(
-                members,
-                event,
-                gameSillyName,
-                gameName,
-                gameOwner,
-                categoryChannel,
-                RecruitmentHub.RUSSIAN.contains(event.getChannel())
-                        ? RecruitmentHub.RUSSIAN.language()
-                        : SupportedLanguage.EN);
+        Game game = createChannelsForLaunchPost(event, members, gameSillyName, gameName, gameOwner, categoryChannel);
 
         if (game == null) {
             resetPbdNumber(gameName);
@@ -645,6 +657,7 @@ public class CreateGameButtonHandler {
             return;
         }
 
+        LaunchPostClaims.markLaunched(event.getMessageId());
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         if (RecruitmentHub.RUSSIAN.contains(event.getChannel()) && !DatabasePersistenceGate.isDisabled())
             LaunchNameRepository.getBean().deleteById(event.getMessageId());
@@ -661,11 +674,42 @@ public class CreateGameButtonHandler {
         GameManager.save(game, "Created game channels");
     }
 
+    private static Game createChannelsForLaunchPost(
+            ButtonInteractionEvent event,
+            List<Member> members,
+            String gameSillyName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel) {
+        Message launchPost = event.getMessage();
+        launchPost.editMessageComponents(List.of()).queue(Consumers.nop(), BotLogger::catchRestError);
+        Game game = null;
+        try {
+            game = CreateGameService.createGameChannels(
+                    members,
+                    event,
+                    gameSillyName,
+                    gameName,
+                    gameOwner,
+                    categoryChannel,
+                    RecruitmentHub.RUSSIAN.contains(event.getChannel())
+                            ? RecruitmentHub.RUSSIAN.language()
+                            : SupportedLanguage.EN);
+            return game;
+        } finally {
+            if (game == null) {
+                launchPost
+                        .editMessageComponents(launchPost.getComponents())
+                        .queue(Consumers.nop(), BotLogger::catchRestError);
+            }
+        }
+    }
+
     private static void removeLaunchedMembersFromMatchmakingQueue(
             List<Member> members, String gameName, ButtonInteractionEvent event) {
         List<Member> removed = new ArrayList<>();
         for (Member member : members) {
-            if (MatchmakerService.get().leaveQueue(member.getId(), MatchmakingPool.of(event.getChannel()))) {
+            if (MatchmakerService.get().leaveQueue(member.getId())) {
                 removed.add(member);
                 BotLogger.info("Removed user " + member.getId() + " from the matchmaking queue because they are in"
                         + " newly launched game " + gameName + ".");

@@ -47,7 +47,11 @@ class MatchmakingQueueParty {
     }
 
     boolean canLeaveFrom(MatchmakingPool section) {
-        return pool == section || (queued && accepts(section));
+        return pool == section || isSectionUnavailable() || (queued && accepts(section));
+    }
+
+    boolean isSectionUnavailable() {
+        return !MatchmakingPool.available().contains(pool);
     }
 
     @Id

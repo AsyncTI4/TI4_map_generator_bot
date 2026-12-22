@@ -96,7 +96,7 @@ public class MatchmakerService {
             MatchmakingQueueParty party =
                     queueStore.findParty(member.getPartyId()).orElse(null);
             if (party != null) {
-                if (party.getPool() != pool)
+                if (party.getPool() != pool && !party.isSectionUnavailable())
                     return Optional.of(Msg.of("setup.queue.other").build(pool.language()));
                 if (party.isQueued())
                     return Optional.of(Msg.of("setup.queue.queued").build(pool.language()));
@@ -104,6 +104,7 @@ public class MatchmakerService {
                 var shared = availableLanguages(queueStore.partyMemberIds(queuerId), pool, tigl);
                 if (shared.isEmpty())
                     return Optional.of(Msg.of("setup.queue.noSharedLanguage").build(pool.language()));
+                party.setPool(pool);
                 party.setAcceptedPools(shared);
                 queueStore.markQueued(party, queuerId, tigl);
                 return Optional.empty();
@@ -128,12 +129,16 @@ public class MatchmakerService {
 
     private static List<MatchmakingPool> availableLanguages(
             List<String> memberIds, MatchmakingPool origin, boolean tigl) {
+        var available = MatchmakingPool.available();
+        var availableTags =
+                available.stream().map(pool -> pool.language().tag()).toList();
         var members = UserSettingsManager.getAll(memberIds);
         var preferences = memberIds.stream()
                 .map(id -> members.containsKey(id) ? members.get(id).getMatchmakingLanguages() : List.<String>of())
+                .map(tags -> tags.stream().filter(availableTags::contains).toList())
                 .toList();
         return MatchmakingPool.shared(preferences, origin, tigl).stream()
-                .filter(pool -> pool == MatchmakingPool.EN || pool.guild() != null)
+                .filter(available::contains)
                 .toList();
     }
 
@@ -146,22 +151,18 @@ public class MatchmakerService {
     }
 
     @Transactional
-    public boolean leaveQueue(String userId) {
-        return leaveQueue(userId, MatchmakingPool.EN);
+    public boolean leaveQueue(String userId, MatchmakingPool pool) {
+        return !inOtherPool(userId, pool) && leaveQueue(userId);
     }
 
     @Transactional
-    public boolean leaveQueue(String userId, MatchmakingPool pool) {
+    public boolean leaveQueue(String userId) {
         if (DatabasePersistenceGate.isDisabled()) return false;
 
         Optional<MatchmakingQueueMember> memberOpt = queueStore.findMember(userId);
         if (memberOpt.isEmpty()) return false;
 
         long partyId = memberOpt.get().getPartyId();
-        if (queueStore
-                .findParty(partyId)
-                .filter(party -> party.canLeaveFrom(pool))
-                .isEmpty()) return false;
         queueStore.deleteParties(List.of(partyId));
         return true;
     }

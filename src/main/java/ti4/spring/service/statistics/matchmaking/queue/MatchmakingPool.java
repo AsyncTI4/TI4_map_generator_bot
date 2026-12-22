@@ -31,9 +31,12 @@ public enum MatchmakingPool {
                 .toList();
     }
 
+    public static List<MatchmakingPool> available() {
+        return RecruitmentHub.RUSSIAN.ready(JdaService.guildPrimary) ? List.of(EN, RU) : List.of(EN);
+    }
+
     @Nullable
     Guild guild() {
-        Guild guild = JdaService.guildPrimary;
-        return this == EN || RecruitmentHub.RUSSIAN.ready(guild) ? guild : null;
+        return available().contains(this) ? JdaService.guildPrimary : null;
     }
 }

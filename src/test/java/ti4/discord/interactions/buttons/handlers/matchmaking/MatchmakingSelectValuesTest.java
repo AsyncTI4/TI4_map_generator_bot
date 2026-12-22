@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import ti4.json.JsonMapperManager;
 import ti4.settings.users.UserSettings;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakingPool;
@@ -44,6 +45,15 @@ class MatchmakingSelectValuesTest {
         assertThat(MatchmakingButtonHandler.languagePicker(saved, MatchmakingPool.RU)
                         .getOptions())
                 .noneMatch(option -> option.isDefault());
+    }
+
+    @Test
+    void languageChoiceIsOnlyOfferedWhenTheRussianHubIsAvailable() {
+        assertThat(MatchmakingButtonHandler.offersLanguageChoice()).isFalse();
+        try (var pools = Mockito.mockStatic(MatchmakingPool.class, Mockito.CALLS_REAL_METHODS)) {
+            pools.when(MatchmakingPool::available).thenReturn(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
+            assertThat(MatchmakingButtonHandler.offersLanguageChoice()).isTrue();
+        }
     }
 
     @Test

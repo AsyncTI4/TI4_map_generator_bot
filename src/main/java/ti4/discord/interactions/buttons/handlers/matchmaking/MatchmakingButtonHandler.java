@@ -486,15 +486,20 @@ public class MatchmakingButtonHandler {
                 List.of(DEFAULT_MAX_QUEUE_TIME));
         EntitySelectMenu avoidPlayers = PanelPickers.users(
                 AVOID_PLAYERS_ID, null, userSettings.getMatchmakingAvoidList(), 0, MAX_AVOID_PLAYERS);
-        Modal modal = Modal.create(ADDITIONAL_SETTINGS_MODAL_ID, queueText(event, "setup.queue.additional"))
-                .addComponents(Label.of(queueText(event, "setup.queue.max"), maxQueueTime))
-                .addComponents(Label.of(
-                        queueText(event, "setup.queue.languages"),
-                        queueText(event, "setup.queue.languageHint"),
-                        languagePicker(userSettings, MatchmakingPool.of(event.getChannel()))))
-                .addComponents(PanelPickers.inForm(queueText(event, "setup.queue.avoid"), avoidPlayers))
-                .build();
-        event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
+        Modal.Builder modal = Modal.create(ADDITIONAL_SETTINGS_MODAL_ID, queueText(event, "setup.queue.additional"))
+                .addComponents(Label.of(queueText(event, "setup.queue.max"), maxQueueTime));
+        if (offersLanguageChoice()) {
+            modal.addComponents(Label.of(
+                    queueText(event, "setup.queue.languages"),
+                    queueText(event, "setup.queue.languageHint"),
+                    languagePicker(userSettings, MatchmakingPool.of(event.getChannel()))));
+        }
+        modal.addComponents(PanelPickers.inForm(queueText(event, "setup.queue.avoid"), avoidPlayers));
+        event.replyModal(modal.build()).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    static boolean offersLanguageChoice() {
+        return MatchmakingPool.available().size() > 1;
     }
 
     private static String languageName(MatchmakingPool pool, MatchmakingPool section) {
@@ -817,10 +822,11 @@ public class MatchmakingButtonHandler {
         userSettings.setMatchmakingMaxQueueTime(
                 selectedMaxQueueTime.isEmpty() ? DEFAULT_MAX_QUEUE_TIME : selectedMaxQueueTime.getFirst());
         userSettings.setMatchmakingAvoidList(avoidedUserIds);
-        userSettings.setMatchmakingLanguages(getSelectedValues(event, LANGUAGES_ID));
+        boolean languagesOffered = event.getValue(LANGUAGES_ID) != null;
+        if (languagesOffered) userSettings.setMatchmakingLanguages(getSelectedValues(event, LANGUAGES_ID));
         UserSettingsManager.save(userSettings);
 
-        replyEphemeral(event, queueText(event, "setup.queue.saved"));
+        replyEphemeral(event, queueText(event, languagesOffered ? "setup.queue.saved" : "setup.queue.savedAdditional"));
     }
 
     private static void replyEphemeral(ModalInteractionEvent event, String message) {

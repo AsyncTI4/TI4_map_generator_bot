@@ -100,7 +100,8 @@ class MatchmakerServiceTest extends BaseTi4Test {
         var other = settings();
         leader.setMatchmakingLanguages(List.of("ru"));
         other.setMatchmakingLanguages(List.of("en"));
-        try (var users = Mockito.mockStatic(UserSettingsManager.class)) {
+        try (var users = Mockito.mockStatic(UserSettingsManager.class);
+                var pools = availablePools(MatchmakingPool.EN, MatchmakingPool.RU)) {
             users.when(() -> UserSettingsManager.getAll(ids)).thenReturn(Map.of("p1", leader, "p2", other));
             assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
             verify(queueStore, never()).markQueued(party.party(), "p1", false);
@@ -119,11 +120,74 @@ class MatchmakerServiceTest extends BaseTi4Test {
         when(queueStore.findMember("p1")).thenReturn(Optional.of(party.members().getFirst()));
         when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
 
-        assertThat(matchmakerService.inOtherPool("p1", MatchmakingPool.EN)).isTrue();
-        assertThat(matchmakerService.leaveQueue("p1", MatchmakingPool.EN)).isFalse();
-        assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
+        try (var pools = availablePools(MatchmakingPool.EN, MatchmakingPool.RU)) {
+            assertThat(matchmakerService.inOtherPool("p1", MatchmakingPool.EN)).isTrue();
+            assertThat(matchmakerService.leaveQueue("p1", MatchmakingPool.EN)).isFalse();
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
+        }
         assertThat(party.party().getPool()).isEqualTo(MatchmakingPool.RU);
         verify(queueStore, never()).deleteParties(any());
+    }
+
+    // Joining or launching any game, tournaments included, must not leave the player queued for another one.
+    @Test
+    void joiningAGameRemovesAPartyQueuedInTheOtherLanguage() {
+        long id = addRussianParty("p1");
+
+        try (var pools = availablePools(MatchmakingPool.EN, MatchmakingPool.RU)) {
+            assertThat(matchmakerService.leaveQueue("p1")).isTrue();
+        }
+
+        verify(queueStore).deleteParties(List.of(id));
+    }
+
+    @Test
+    void aRussianPartyCanLeaveFromEnglishOnceTheRussianSectionIsUnavailable() {
+        long id = addRussianParty("p1");
+        parties.getFirst().party().setQueued(false);
+
+        try (var pools = availablePools(MatchmakingPool.EN)) {
+            assertThat(matchmakerService.inOtherPool("p1", MatchmakingPool.EN)).isFalse();
+            assertThat(matchmakerService.leaveQueue("p1", MatchmakingPool.EN)).isTrue();
+        }
+
+        verify(queueStore).deleteParties(List.of(id));
+    }
+
+    @Test
+    void aRussianOnlyGroupCanQueueInEnglishOnceTheRussianSectionIsUnavailable() {
+        addRussianParty("p1");
+        var party = parties.getFirst().party();
+        party.setQueued(false);
+        when(queueStore.partyMemberIds("p1")).thenReturn(List.of("p1"));
+        var russianOnly = settings();
+        russianOnly.setMatchmakingLanguages(List.of("ru"));
+
+        try (var users = Mockito.mockStatic(UserSettingsManager.class);
+                var pools = availablePools(MatchmakingPool.EN)) {
+            users.when(() -> UserSettingsManager.getAll(List.of("p1"))).thenReturn(Map.of("p1", russianOnly));
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isEmpty();
+        }
+
+        verify(queueStore).markQueued(party, "p1", false);
+        assertThat(party.getPool()).isEqualTo(MatchmakingPool.EN);
+        assertThat(party.acceptedPools()).containsExactly(MatchmakingPool.EN);
+    }
+
+    private long addRussianParty(String userId) {
+        long id = addSoloParty(userId, Duration.ofMinutes(1));
+        QueuedParty party = parties.getLast();
+        party.party().setPool(MatchmakingPool.RU);
+        when(queueStore.findMember(userId))
+                .thenReturn(Optional.of(party.members().getFirst()));
+        when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
+        return id;
+    }
+
+    private static MockedStatic<MatchmakingPool> availablePools(MatchmakingPool... available) {
+        MockedStatic<MatchmakingPool> pools = Mockito.mockStatic(MatchmakingPool.class, Mockito.CALLS_REAL_METHODS);
+        pools.when(MatchmakingPool::available).thenReturn(List.of(available));
+        return pools;
     }
 
     @Test
