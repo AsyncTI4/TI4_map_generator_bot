@@ -570,7 +570,8 @@ public class AuctionFrankenDraftService {
     }
 
     private String rankingPromptMessage(Player player) {
-        return Msg.of("setup.auctionFrankenDraft.ranking.prompt").build(player);
+        return Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick")
+                .build(player);
     }
 
     private void resolveBids(Game game) {
@@ -748,7 +749,7 @@ public class AuctionFrankenDraftService {
         if (allNominationsComplete(game)) {
             set(game, "phase", "complete");
             MessageHelper.sendMessageToChannel(
-                    auctionChannel(game), Msg.of("common.game.auctionEnd").build(game));
+                    auctionChannel(game), Msg.of("setup.auctionDraftComplete").build(game));
             sendFinalDraftedComponentsSummary(game);
             MessageHelper.sendMessageToChannel(
                     auctionLogChannel(game),
@@ -757,9 +758,13 @@ public class AuctionFrankenDraftService {
                             .build(game),
                     List.of(
                             Buttons.green(
-                                    "startFrankenSliceBuild", Msg.of("common.game.randomSlices.button"), Lang.of(game)),
+                                    "startFrankenSliceBuild",
+                                    Msg.of("common.randomizeSlicesSorta.button"),
+                                    Lang.of(game)),
                             Buttons.green(
-                                    "startFrankenMantisBuild", Msg.of("common.game.mantis.button"), Lang.of(game))));
+                                    "startFrankenMantisBuild",
+                                    Msg.of("common.mantisBuildSlices.button"),
+                                    Lang.of(game))));
             if (game.getActiveBagDraft() instanceof AuctionFrankenDrazDraft) {
                 FrankenDrazDraft.expandFactionPackages(game);
             }
@@ -1005,7 +1010,7 @@ public class AuctionFrankenDraftService {
             if (item instanceof FactionDraftItem) {
                 builder.append(Buttons.gray(
                         player.factionButtonChecker() + "frankenFactionComponents;" + item.getItemId(),
-                        Msg.of("setup.auctionFrankenDraft.showComponents.button"),
+                        Msg.of("setup.bag.showItems.button"),
                         Lang.of(player),
                         item.getItemEmoji()));
             }
@@ -1027,7 +1032,8 @@ public class AuctionFrankenDraftService {
         List<DraftItem> drafted = draftedComponentsForDisplay(game, player);
         if (drafted.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("common.game.yourDraft").build(game));
+                    player.getCardsInfoThread(),
+                    Msg.of("setup.notDraftedAnyComponentsYet").build(game));
             return;
         }
         List<net.dv8tion.jda.api.components.buttons.Button> buttons = new ArrayList<>();
@@ -1192,14 +1198,11 @@ public class AuctionFrankenDraftService {
                                     .with("player", draftedPlayer.getRepresentationNoPing())
                                     .build(game)
                             + "\n" + draftedComponentsSummary(game, drafted),
-                    Buttons.gray(
-                            ACTION_PREFIX + ";showDrafted",
-                            Msg.of("setup.auctionFrankenDraft.showComponents.button"),
-                            Lang.of(game)));
+                    Buttons.gray(ACTION_PREFIX + ";showDrafted", Msg.of("setup.bag.showItems.button"), Lang.of(game)));
         }
         if (!hasDraftedComponents)
             MessageHelper.sendMessageToChannel(
-                    thread, Msg.of("common.game.draftEmpty").build(game));
+                    thread, Msg.of("setup.noComponentsDraftedYet").build(game));
     }
 
     private String draftedComponentsSummary(Game game, List<String> aliases) {
@@ -1279,10 +1282,7 @@ public class AuctionFrankenDraftService {
         MessageHelper.sendMessageToChannelWithButton(
                 thread,
                 Msg.of("setup.auctionFrankenDraft.drafted.header").build(game),
-                Buttons.gray(
-                        ACTION_PREFIX + ";showDrafted",
-                        Msg.of("setup.auctionFrankenDraft.showComponents.button"),
-                        Lang.of(game)));
+                Buttons.gray(ACTION_PREFIX + ";showDrafted", Msg.of("setup.bag.showItems.button"), Lang.of(game)));
         sendAllDraftedComponents(game, thread);
     }
 

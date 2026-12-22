@@ -129,7 +129,7 @@ public class VyserixLeaderHandler {
         VyserixAbilityHandler.ignoreScatteredLegionsOn(game, planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.vyserixLeader.attachedTriangulationToItNowCounts")
+                Msg.of("homebrew.vyserixLeader.attachedTriangulationToItNowCounts")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -137,7 +137,7 @@ public class VyserixLeaderHandler {
         if (game.isFowMode() && planetOwner != null && planetOwner != player) {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
-                    Msg.of("common.vyserixLeader.attachedAnAttachmentToItNow")
+                    Msg.of("homebrew.vyserixLeader.attachedAnAttachmentToItNow")
                             .with("player", planetOwner.getRepresentation())
                             .with("player2", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
@@ -146,7 +146,7 @@ public class VyserixLeaderHandler {
         if (player.getPlanets().contains(planet)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.vyserixLeader.placed1PdsOnDueTo")
+                    Msg.of("homebrew.vyserixLeader.placed1PdsOnDueTo")
                             .with("faction", player.getFactionEmoji())
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));

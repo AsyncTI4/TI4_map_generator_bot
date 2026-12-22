@@ -19,25 +19,25 @@ class YinHeroButtonHandlerTextTest extends BaseTi4Test {
 
     @Test
     void heroTextsMatch() {
-        assertThat(en(Msg.of("common.yinHero.mallice.button"))).isEqualTo("Invade Mallice");
-        assertThat(en(Msg.of("common.yinHero.unowned.button"))).isEqualTo("Take Unowned Planet");
-        assertThat(en(Msg.of("common.yinHero.invading").with("player", P).with("planet", PLANET)))
+        assertThat(en(Msg.of("leader.yinHero.mallice.button"))).isEqualTo("Invade Mallice");
+        assertThat(en(Msg.of("leader.yinHero.unowned.button"))).isEqualTo("Take Unowned Planet");
+        assertThat(en(Msg.of("leader.yinHero.invading").with("player", P).with("planet", PLANET)))
                 .isEqualTo(P + " is invading " + PLANET + ".");
         for (int x = 1; x < 4; x++) {
-            assertThat(en(Msg.of("common.yinHero.land.button").with("count", x)))
+            assertThat(en(Msg.of("leader.yinHero.land.button").with("count", x)))
                     .isEqualTo("Land " + x + " infantry");
-            assertThat(en(Msg.of("common.yinHero.landed")
+            assertThat(en(Msg.of("leader.yinHero.landed")
                             .with("player", ":yin:")
                             .with("count", x)
                             .with("planet", PLANET)))
                     .isEqualTo(":yin:" + " Chose to land " + x + " infantry on " + PLANET);
         }
-        assertThat(en(Msg.of("common.yinHero.defenderNotice").with("player", P).with("planet", PLANET)))
+        assertThat(en(Msg.of("leader.yinHero.defenderNotice").with("player", P).with("planet", PLANET)))
                 .isEqualTo(P + ", infantry landed on your planet " + PLANET + ".");
-        assertThat(en(Msg.of("common.yinHero.skipSpaceCannon").with("player", P)))
+        assertThat(en(Msg.of("leader.yinHero.skipSpaceCannon").with("player", P)))
                 .isEqualTo(
                         P + ", reminder that Dannel of the Tenth, the Yin hero, skips the space cannon defense step.");
-        assertThat(en(Msg.of("common.yinHero.mapCaption").with("planet", PLANET)))
+        assertThat(en(Msg.of("leader.yinHero.mapCaption").with("planet", PLANET)))
                 .isEqualTo("Yin hero landing on " + PLANET);
     }
 }

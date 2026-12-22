@@ -28,7 +28,7 @@ class PlayerAreaWarningButtonHandler {
         AffectedSystems affected = PlayerAreaWarningService.affectedSystems(game, buttonID);
         if (affected == null || affected.positions().isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Msg.of("common.areaWarning.noSystems").build(Lang.of(event, game)));
+                    event, Msg.of("map.areaWarning.noSystems").build(Lang.of(event, game)));
             return;
         }
         MessageChannel channel =
@@ -42,7 +42,7 @@ class PlayerAreaWarningButtonHandler {
         if (channel != event.getMessageChannel()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
-                    Msg.of("common.areaWarning.sent")
+                    Msg.of("map.areaWarning.sent")
                             .with("channel", channel.getAsMention())
                             .build(Lang.of(event, game)));
         }
@@ -61,9 +61,7 @@ class PlayerAreaWarningButtonHandler {
             MessageHelper.sendMessageWithFile(
                     channel,
                     picture,
-                    Msg.of("common.areaWarning.system")
-                            .with("position", position)
-                            .build(game),
+                    Msg.of("map.areaWarning.system").with("position", position).build(game),
                     false);
         } catch (IOException e) {
             BotLogger.error(new LogOrigin(event, game), "Failed to close FileUpload", e);

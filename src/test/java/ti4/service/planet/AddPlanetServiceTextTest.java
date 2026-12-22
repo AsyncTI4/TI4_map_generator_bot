@@ -16,13 +16,13 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
     private static final String P = "<@1>";
 
     private static Msg msg(String key) {
-        return Msg.of("common.addPlanet." + key);
+        return Msg.of(key);
     }
 
     @Test
     void lostControlMatches() {
         for (boolean neutral : new boolean[] {true, false}) {
-            String en = msg("lostControl")
+            String en = msg("planet.addPlanet.lostControl")
                     .with("player", P)
                     .with("planet", "Arc Prime")
                     .with("neutral", neutral ? "yes" : "no")
@@ -36,12 +36,12 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
     @Test
     void objectiveMessagesMatch() {
         String marrow = "A Song Like Marrow";
-        assertThat(msg("objective.scored")
+        assertThat(msg("planet.addPlanet.objective.scored")
                         .with("player", P)
                         .with("objective", marrow)
                         .build(SupportedLanguage.EN))
                 .isEqualTo(P + " scored '" + marrow + "'");
-        assertThat(msg("objective.addedAndScored")
+        assertThat(msg("planet.addPlanet.objective.addedAndScored")
                         .with("player", P)
                         .with("objective", marrow)
                         .build(SupportedLanguage.EN))
@@ -53,7 +53,7 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
     void tradeGoodGainsMatch() {
         int tg = 1234;
         String fac = "F";
-        assertThat(msg("scavenge")
+        assertThat(msg("planet.addPlanet.scavenge")
                         .with("emoji", fac)
                         .with("before", String.valueOf(tg))
                         .with("after", String.valueOf(tg + 1))
@@ -61,7 +61,7 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
                 .isEqualTo(
                         fac + " gained 1 trade good from **Scavenge** (" + tg + "->" + (tg + 1)
                                 + "). Reminder that you do not legally have this trade good prior to exploring, and that this was mandatory.");
-        assertThat(msg("ministerExploration")
+        assertThat(msg("planet.addPlanet.ministerExploration")
                         .with("emoji", fac)
                         .with("before", String.valueOf(tg))
                         .with("after", String.valueOf(tg + 1))
@@ -71,7 +71,7 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
 
     @Test
     void saarMechPromptKeepsItsQuotes() {
-        assertThat(msg("saarMech.prompt").with("player", P).build(SupportedLanguage.EN))
+        assertThat(msg("planet.addPlanet.saarMech.prompt").with("player", P).build(SupportedLanguage.EN))
                 .isEqualTo(
                         P
                                 + " you may pay 1 trade good to place 1 Scavenger mech here. Do not do this prior to exploring. It is an \"after\", while exploring is a \"when\".");

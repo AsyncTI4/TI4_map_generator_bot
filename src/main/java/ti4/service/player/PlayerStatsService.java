@@ -82,9 +82,9 @@ public class PlayerStatsService {
         appendStat(
                 sb,
                 game,
-                Msg.of("cardsinfo.stats.speaker"),
+                Msg.of("common.speaker"),
                 flag(game, game.getSpeakerUserID().equals(player.getUserID())));
-        appendStat(sb, game, Msg.of("cardsinfo.stats.passed"), flag(game, player.isPassed()));
+        appendStat(sb, game, Msg.of("common.passed"), flag(game, player.isPassed()));
         appendStat(sb, game, Msg.of("cardsinfo.stats.dummy"), flag(game, player.isDummy()));
         appendStat(sb, game, Msg.of("cardsinfo.stats.npc"), flag(game, player.isNpc()));
         appendStat(sb, game, Msg.of("cardsinfo.stats.emoji"), player.getFactionEmoji());
@@ -94,7 +94,7 @@ public class PlayerStatsService {
         Tile homeSystemTile = player.getHomeSystemTile();
         if (homeSystemTile != null) {
             sb.append("> ")
-                    .append(statLabel(game, Msg.of("cardsinfo.stats.home")))
+                    .append(statLabel(game, Msg.of("common.homeSystem")))
                     .append(":  `")
                     .append(homeSystemTile.getPosition())
                     .append("`\n");
@@ -102,13 +102,16 @@ public class PlayerStatsService {
 
         appendStat(sb, game, Msg.of("cardsinfo.stats.abilities"), player.getAbilities());
         appendStat(sb, game, Msg.of("cardsinfo.stats.planets"), player.getPlanets());
-        appendStat(sb, game, Msg.of("cardsinfo.stats.tech"), player.getTechs());
+        appendStat(sb, game, Msg.of("common.technologies"), player.getTechs());
         appendStat(sb, game, Msg.of("cardsinfo.stats.factionTech"), player.getFactionTechs());
         appendStat(sb, game, Msg.of("cardsinfo.stats.fragments"), player.getFragments());
-        appendStat(sb, game, Msg.of("cardsinfo.stats.relics"), player.getRelics());
+        appendStat(sb, game, Msg.of("common.relics"), player.getRelics());
         if (player.getBreakthroughIDs().isEmpty()) {
             appendStat(
-                    sb, game, Msg.of("cardsinfo.stats.breakthrough"), statLabel(game, Msg.of("cardsinfo.stats.none")));
+                    sb,
+                    game,
+                    Msg.of("cardsinfo.stats.breakthrough"),
+                    statLabel(game, Msg.of("common.playerStats.none")));
         } else {
             appendStat(sb, game, Msg.of("cardsinfo.stats.breakthrough"), player.getBreakthroughIDs());
         }

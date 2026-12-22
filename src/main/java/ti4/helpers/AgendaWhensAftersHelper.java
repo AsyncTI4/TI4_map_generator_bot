@@ -95,7 +95,7 @@ public final class AgendaWhensAftersHelper {
 
     private static void sendDeclinedAfter(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("queueAnAfter", Msg.of("agenda.afters.playAnAfter.button"), Lang.of(player)));
+        buttons.add(Buttons.red("queueAnAfter", Msg.of("common.playAfter.button"), Lang.of(player)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.declined"), buttons);
     }
 
@@ -484,7 +484,7 @@ public final class AgendaWhensAftersHelper {
             msg = withPossibleList(msg, "agenda.whens.possibleList", whens, lang, game);
             List<Button> buttons = new ArrayList<>();
 
-            buttons.add(Buttons.gray("queueAWhen", Msg.of("agenda.whens.playAWhen.button"), lang));
+            buttons.add(Buttons.gray("queueAWhen", Msg.of("common.playWhen.button"), lang));
             buttons.add(Buttons.passOnWhens(lang));
             GMService.addForcePassWhenButtonForFowGM(game, player, buttons);
             buttons.add(Buttons.gray("explainQueue", Msg.of("agenda.whens.explain.button"), lang));
@@ -778,8 +778,7 @@ public final class AgendaWhensAftersHelper {
                                 msg = withPossibleList(msg, "agenda.afters.possibleList", afters, lang, game);
                                 List<Button> buttons = new ArrayList<>();
 
-                                buttons.add(
-                                        Buttons.gray("queueAnAfter", Msg.of("agenda.afters.playAnAfter.button"), lang));
+                                buttons.add(Buttons.gray("queueAnAfter", Msg.of("common.playAfter.button"), lang));
                                 buttons.add(Buttons.passOnAfters(lang));
                                 GMService.addForcePassAfterButtonForFowGM(game, p2, buttons);
                                 MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
@@ -883,7 +882,7 @@ public final class AgendaWhensAftersHelper {
         msg = withPossibleList(msg, "agenda.afters.possibleList", afters, lang, game);
         List<Button> buttons = new ArrayList<>();
 
-        buttons.add(Buttons.gray("queueAnAfter", Msg.of("agenda.afters.playAnAfter.button"), lang));
+        buttons.add(Buttons.gray("queueAnAfter", Msg.of("common.playAfter.button"), lang));
         buttons.add(Buttons.passOnAfters(lang));
         GMService.addForcePassAfterButtonForFowGM(game, player, buttons);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);

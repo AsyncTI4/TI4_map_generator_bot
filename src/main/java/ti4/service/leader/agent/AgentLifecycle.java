@@ -158,7 +158,7 @@ public class AgentLifecycle {
         if (payload.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     replyChannel,
-                    Msg.of("common.agentLifecycle.couldNotWorkOutHow")
+                    Msg.of("leader.agentLifecycle.couldNotWorkOutHow")
                             .with("agentName", String.valueOf(agentName))
                             .build(game));
             return false;
@@ -167,7 +167,7 @@ public class AgentLifecycle {
         if (unusable.isPresent()) {
             MessageHelper.sendMessageToChannel(
                     replyChannel,
-                    Msg.of("common.agent.notExhausted")
+                    Msg.of("leader.notExhausted")
                             .with("reason", unusable.get())
                             .with("agent", agentName)
                             .build(game));

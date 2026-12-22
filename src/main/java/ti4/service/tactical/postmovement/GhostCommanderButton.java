@@ -18,7 +18,7 @@ public final class GhostCommanderButton implements PostMovementAbilityButton {
         return List.of(Buttons.blue(
                 ctx.player().factionButtonChecker() + "placeGhostCommanderFF_"
                         + ctx.tile().getPosition(),
-                Msg.of("common.commanders.creuss.place.button").build(ctx.game()),
+                Msg.of("common.creuss.place.button").build(ctx.game()),
                 FactionEmojis.Ghost));
     }
 }

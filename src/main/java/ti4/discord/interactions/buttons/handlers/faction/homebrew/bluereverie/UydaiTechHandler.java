@@ -82,7 +82,7 @@ public class UydaiTechHandler {
         ButtonHelper.deleteTheOneButton(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.uydaiTech.placed1OnWithMessiahProtocols")
+                Msg.of("homebrew.uydaiTech.placed1OnWithMessiahProtocols")
                         .with("player", player.getRepresentationNoPing())
                         .with("emoji", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))

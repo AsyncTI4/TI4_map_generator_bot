@@ -38,7 +38,7 @@ public class PsychosporeService {
 
     public void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {
         List<Button> buttons = getPsychosporeButtons(game, player);
-        String message = Msg.of("common.psychospore.choose")
+        String message = Msg.of("faction.psychospore.choose")
                 .with("card", psychosporeRep(game))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
@@ -53,7 +53,7 @@ public class PsychosporeService {
 
             // Remove Token
             Tile tile = game.getTileByPosition(pos);
-            String msg = Msg.of("common.psychospore.removed")
+            String msg = Msg.of("faction.psychospore.removed")
                     .with("player", player.getRepresentationNoPing())
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .with("card", psychosporeRep(game))
@@ -73,8 +73,8 @@ public class PsychosporeService {
                 String label = Helper.getUnitHolderRepresentation(tile, planetOrSpace, game, player);
                 bonusInfantry.add(Buttons.green(id, label, PlanetEmojis.getPlanetEmoji(planetOrSpace)));
             }
-            bonusInfantry.add(Buttons.gray("deleteButtons", Msg.of("common.psychospore.skip.button"), Lang.of(game)));
-            String postPsychosporeMsg = Msg.of("common.psychospore.place")
+            bonusInfantry.add(Buttons.gray("deleteButtons", Msg.of("faction.psychospore.skip.button"), Lang.of(game)));
+            String postPsychosporeMsg = Msg.of("faction.psychospore.place")
                     .with("player", player.getRepresentationUnfogged())
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(

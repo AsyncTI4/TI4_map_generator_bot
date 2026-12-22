@@ -25,7 +25,7 @@ class RemoveCustomAdjacentTile extends GameStateSubcommand {
         if (primaryTile.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.removeCustomAdjacentTile.badDataTryAgain").build(getGame()));
+                    Msg.of("map.removeCustomAdjacentTile.badDataTryAgain").build(getGame()));
             return;
         }
 

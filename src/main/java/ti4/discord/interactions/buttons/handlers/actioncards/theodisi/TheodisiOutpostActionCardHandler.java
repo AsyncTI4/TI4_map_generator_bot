@@ -41,7 +41,7 @@ public class TheodisiOutpostActionCardHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "placeTheodisiOutpost_" + outpost + "|" + planetName,
-                    Msg.of("ac.theodisiOutpostActionCard.attachTo")
+                    Msg.of("ac.theodisiOutpostActionCard.attachTo.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game)));
         }
@@ -147,7 +147,7 @@ public class TheodisiOutpostActionCardHandler {
                         if (planetModel != null && !planetModel.getPlanetTypes().isEmpty()) {
                             buttons.add(Buttons.green(
                                     player.factionButtonChecker() + "resolveExplorationOutpost_" + otherPlanet,
-                                    Msg.of("ac.archaeologistCoopLL.explore")
+                                    Msg.of("ac.archaeologistCoopLL.explore.button")
                                             .with("planet", Helper.getPlanetRepresentation(otherPlanet, game))
                                             .build(game)));
                         }
@@ -211,7 +211,7 @@ public class TheodisiOutpostActionCardHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("ac.theodisiOutpostActionCard.chooseHowToExplore")
+                Msg.of("common.chooseHowExplore")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),

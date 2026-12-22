@@ -136,7 +136,7 @@ public class AeternaPromissoryHandler {
         for (Tile tile : ButtonHelper.getTilesWithShipsInTheSystem(player, game)) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_STASIS_FIGHTER + tile.getPosition(),
-                    Msg.of("common.aeternaPromissory.placeFighterIn")
+                    Msg.of("homebrew.aeternaPromissory.placeFighterIn.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game)));
         }

@@ -39,46 +39,49 @@ public class StrategyCardSecondaryButtonService {
                 List.of(localized(
                         game,
                         Buttons.spendAndGainCommandTokens(Lang.of(game)),
-                        Msg.of("scs.controls.leadership.button")));
+                        Msg.of("common.spendGainCommandTokens.button")));
             case "pok2diplomacy", "base2", "luminous1" ->
                 List.of(localized(
-                        game, Buttons.diploReadyTwoPlanets(Lang.of(game)), Msg.of("scs.controls.readyTwo.button")));
+                        game, Buttons.diploReadyTwoPlanets(Lang.of(game)), Msg.of("common.ready2Planets.button")));
             case "anarchy2" ->
                 List.of(
+                        localized(game, Buttons.readyAComponent(Lang.of(game)), Msg.of("common.readyComponent.button")),
                         localized(
-                                game, Buttons.readyAComponent(Lang.of(game)), Msg.of("scs.controls.component.button")),
-                        localized(
-                                game, Buttons.diploReadyPlanets(Lang.of(game)), Msg.of("scs.controls.planets.button")));
+                                game, Buttons.diploReadyPlanets(Lang.of(game)), Msg.of("common.readyPlanets.button")));
             case "anarchy3", "luminous9" ->
                 List.of(Buttons.gray("anarchy3secondary", Msg.of("scs.actions.unchosen.button"), Lang.of(game)));
             case "luminous2" ->
                 List.of(
                         Buttons.gray(
                                 "lumiACdraw",
-                                Msg.of("scs.actions.draw.button"),
+                                Msg.of("common.draw1ActionCard.button"),
                                 Lang.of(game),
                                 CardEmojis.getACEmoji(game)),
                         Buttons.gray("exploreAPlanet", Msg.of("scs.actions.explore.button"), Lang.of(game)));
             case "pok3politics", "evenfall3", "ignisaurora3" ->
                 List.of(Buttons.gray(
-                        "draw2 AC", Msg.of("scs.controls.drawTwo.button"), Lang.of(game), CardEmojis.getACEmoji(game)));
+                        "draw2 AC",
+                        Msg.of("common.draw2ActionCards.button"),
+                        Lang.of(game),
+                        CardEmojis.getACEmoji(game)));
             case "cryypter_3" ->
                 List.of(Buttons.gray(
                         "cryypterSC3Draw",
-                        Msg.of("scs.secondary.draw.button"),
+                        Msg.of("common.cryypter.drawActionCards.button"),
                         Lang.of(game),
                         CardEmojis.getACEmoji(game)));
             case "pok4construction", "te4construction", "monuments4construction", "monumentstf4" ->
                 getConstructionButtons(game, scModel);
             case "pok5trade" ->
                 List.of(localized(
-                        game, Buttons.replenishCommodities(Lang.of(game)), Msg.of("scs.controls.replenish.button")));
+                        game,
+                        Buttons.replenishCommodities(Lang.of(game)),
+                        Msg.of("common.replenishCommodities.button")));
             case "pok6warfare", "anarchy7", "luminous7" ->
-                List.of(localized(
-                        game, Buttons.warfareBuildAtHome(Lang.of(game)), Msg.of("scs.controls.build.button")));
+                List.of(localized(game, Buttons.warfareBuildAtHome(Lang.of(game)), Msg.of("common.buildHome.button")));
             case "te6warfare" ->
                 List.of(localized(
-                        game, Buttons.warfareTeBuildAtHome(Lang.of(game)), Msg.of("scs.controls.build.button")));
+                        game, Buttons.warfareTeBuildAtHome(Lang.of(game)), Msg.of("common.buildHome.button")));
             case "anarchy8" ->
                 List.of(Buttons.green("resolveAnarchy8Secondary", Msg.of("scs.secondary.lift.button"), Lang.of(game)));
             case "anarchy10" ->
@@ -91,8 +94,7 @@ public class StrategyCardSecondaryButtonService {
                         Lang.of(game)));
             case "tf6" ->
                 List.of(
-                        localized(
-                                game, Buttons.warfareTeBuildAtHome(Lang.of(game)), Msg.of("scs.controls.build.button")),
+                        localized(game, Buttons.warfareTeBuildAtHome(Lang.of(game)), Msg.of("common.buildHome.button")),
                         Buttons.blue(
                                 "participateInSplice_6",
                                 Msg.of("scs.twilightsFall.participateInSplice.button"),
@@ -107,8 +109,8 @@ public class StrategyCardSecondaryButtonService {
                         localized(
                                 game,
                                 Buttons.nonScDrawSecretObjective(Lang.of(game)),
-                                Msg.of("scs.controls.drawSecret.button")),
-                        Buttons.gray("drawParadigm", Msg.of("scs.twilightsFall.drawParadigm.button"), Lang.of(game)));
+                                Msg.of("common.drawSecretObjective.button")),
+                        Buttons.gray("drawParadigm", Msg.of("common.drawParadigm.button"), Lang.of(game)));
             case "ignisaurora2" ->
                 List.of(Buttons.green(
                         "ignisAuroraSC8Secondary",
@@ -116,13 +118,12 @@ public class StrategyCardSecondaryButtonService {
                         Lang.of(game),
                         ExploreEmojis.UFrag));
             case "pok7technology", "manytech8", "manytech9", "manytech10", "manytech11", "manytech12" ->
-                List.of(localized(
-                        game, Buttons.getATech(Lang.of(game)), Msg.of("scs.technology.getTechnology.button")));
+                List.of(localized(game, Buttons.getATech(Lang.of(game)), Msg.of("common.getTechnology.button")));
             case "pok8imperial", "anarchy11", "manytech13" ->
                 List.of(localized(
                         game,
                         Buttons.nonScDrawSecretObjective(Lang.of(game)),
-                        Msg.of("scs.controls.drawSecret.button")));
+                        Msg.of("common.drawSecretObjective.button")));
             default -> List.of();
         };
     }
@@ -130,7 +131,7 @@ public class StrategyCardSecondaryButtonService {
     private static List<Button> getConstructionButtons(Game game, StrategyCardModel scModel) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(localized(game, Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK, Msg.of("scs.controls.dock.button")));
-        buttons.add(localized(game, Buttons.CONSTRUCTION_PLACE_1_PDS, Msg.of("scs.controls.pds.button")));
+        buttons.add(localized(game, Buttons.CONSTRUCTION_PLACE_1_PDS, Msg.of("common.place1Pds.button")));
         if (game.isFacilitiesMode()) {
             buttons.add(Buttons.green("construction_facility", Msg.of("scs.actions.facility.button"), Lang.of(game)));
         }

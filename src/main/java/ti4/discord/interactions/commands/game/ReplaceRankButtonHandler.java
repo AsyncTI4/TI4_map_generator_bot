@@ -30,7 +30,7 @@ public class ReplaceRankButtonHandler {
             MessageChannel channel, Game game, Player replacedPlayer, User replacementUser, TIGLRank incomingRank) {
         TIGLRank gameRank = game.getMinimumTIGLRankAtGameStart();
 
-        String message = Msg.of("common.action.replaceRankButtonHandler.rank")
+        String message = Msg.of("game.replaceRank.rank")
                 .with("actor", ti4.service.emoji.MiscEmojis.TIGL)
                 .with("name", replacementUser.getName())
                 .with("detail", incomingRank.getShortName())
@@ -45,7 +45,7 @@ public class ReplaceRankButtonHandler {
                 List.of(
                         Buttons.red(
                                 buttonId,
-                                Msg.of("common.action.replaceRankButtonHandler.lower.button")
+                                Msg.of("game.replaceRank.lower.button")
                                         .with("rank", incomingRank.getShortName())
                                         .build(game)),
                         Buttons.cancel(Lang.of(game))));
@@ -57,7 +57,7 @@ public class ReplaceRankButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 channel,
-                Msg.of("common.action.replaceRankButtonHandler.unavailable")
+                Msg.of("game.replaceRank.unavailable")
                         .with("name", replacementUser.getName())
                         .with("required", required)
                         .with("detail", Helper.getDateRepresentation(game.getCreationDateTime()))

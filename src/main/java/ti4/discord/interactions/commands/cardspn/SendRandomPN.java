@@ -29,7 +29,7 @@ class SendRandomPN extends GameStateSubcommand {
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         PromissoryNoteHelper.sendRandom(event, game, getPlayer(), otherPlayer);

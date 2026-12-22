@@ -18,14 +18,14 @@ class CabalButtonHandlerTextTest extends BaseTi4Test {
 
     @Test
     void captureAndBlockadeMatch() {
-        assertThat(en(Msg.of("common.cabal.agentCaptured")
+        assertThat(en(Msg.of("faction.cabal.agentCaptured")
                         .with("victim", P)
                         .with("unit", "infantry")
                         .with("agent", "The Stillness of Stars")
                         .with("commodities", 3)))
                 .isEqualTo(P + " a " + "infantry" + " of yours has been captured by " + "The Stillness of Stars" + ". "
                         + "Rejoice, for your " + 3 + " commodities been washed.");
-        assertThat(en(Msg.of("common.cabal.heroBlockaded").with("player", P).with("victim", "<@2>")))
+        assertThat(en(Msg.of("faction.cabal.heroBlockaded").with("player", P).with("victim", "<@2>")))
                 .isEqualTo(
                         P + " has failed to eat units owned by " + "<@2>" + " because they were blockaded. Womp Womp.");
     }
@@ -34,14 +34,14 @@ class CabalButtonHandlerTextTest extends BaseTi4Test {
     void overLimitMatchesAllThreeLimits() {
         String tile = "Jord (102)";
         for (boolean mixed : new boolean[] {true, false}) {
-            assertThat(en(Msg.of("common.cabal.overLimit")
+            assertThat(en(Msg.of("faction.cabal.overLimit")
                             .with("player", P)
                             .with("limit", mixed ? "both" : "fleet")
                             .with("tile", tile)))
                     .isEqualTo(P + ", you are exceeding your fleet pool " + (mixed ? "and capacity limits" : "limit")
                             + " in tile " + tile + ". Please remove some units.");
         }
-        assertThat(en(Msg.of("common.cabal.overLimit")
+        assertThat(en(Msg.of("faction.cabal.overLimit")
                         .with("player", P)
                         .with("limit", "capacity")
                         .with("tile", tile)))

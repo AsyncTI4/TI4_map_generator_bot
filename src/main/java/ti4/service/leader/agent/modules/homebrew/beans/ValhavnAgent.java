@@ -102,7 +102,7 @@ public final class ValhavnAgent extends TargetedAgent {
                 }
                 buttons.add(Buttons.green(
                         target.factionButtonChecker() + "placeOneNDone_skipbuild_pds_" + planetName,
-                        Msg.of("common.blueReverieTech.place1PdsOn")
+                        Msg.of("common.blueReverieTech.place1PdsOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
             }
@@ -116,7 +116,7 @@ public final class ValhavnAgent extends TargetedAgent {
         for (String planetName : pdsPlanets(game, holder)) {
             buttons.add(Buttons.green(
                     holder.factionButtonChecker() + "placeOneNDone_skipbuild_2gf_" + planetName,
-                    Msg.of("ac.enlistmentLL.place2InfantryOn")
+                    Msg.of("common.yin.infantry.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game)));
         }

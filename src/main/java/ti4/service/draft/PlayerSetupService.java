@@ -394,10 +394,7 @@ public class PlayerSetupService {
                             + Msg.of("setup.afterDraft.chooseTech").build(game);
                     if (techs.isEmpty()) {
                         buttons = List.of(
-                                Buttons.green(
-                                        "acquireAFreeTech",
-                                        Msg.of("scs.technology.getTechnology.button"),
-                                        Lang.of(game)),
+                                Buttons.green("acquireAFreeTech", Msg.of("common.getTechnology.button"), Lang.of(game)),
                                 Buttons.doneDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         if (factionModel.getStartingTechAmount() > 1) {
@@ -693,7 +690,7 @@ public class PlayerSetupService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "rapidMobilization_" + player.getFaction(),
-                        Msg.of("setup.afterDraft.rapid").build(game) + " " + player.getFaction()));
+                        Msg.of("setup.afterDraft.rapid.button").build(game) + " " + player.getFaction()));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("setup.afterDraft.wait").build(game),

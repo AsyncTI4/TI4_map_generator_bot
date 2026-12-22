@@ -45,7 +45,7 @@ public final class ArgentAgent extends AgentModule<Tile> {
         Player producer = use.user();
         return AgentOutcome.of(Message.addressedTo(
                 producer,
-                Msg.of("common.agent.argent.place").with("agent", use.agentName()),
+                Msg.of("leader.argent.place").with("agent", use.agentName()),
                 placementButtons(use.game(), producer, use.payload())));
     }
 
@@ -64,19 +64,19 @@ public final class ArgentAgent extends AgentModule<Tile> {
                 String planetRepresentation = Helper.getPlanetRepresentation(planetName, game);
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + "place_infantry_" + planetName,
-                        Msg.of("common.agent.argent.infantry.button").with("planet", planetRepresentation),
+                        Msg.of("common.argent.infantry.button").with("planet", planetRepresentation),
                         Lang.of(game),
                         UnitEmojis.infantry));
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + "place_mech_" + planetName,
-                        Msg.of("common.agent.argent.mech.button").with("planet", planetRepresentation),
+                        Msg.of("common.argent.mech.button").with("planet", planetRepresentation),
                         Lang.of(game),
                         UnitEmojis.mech));
             }
         }
         buttons.add(Buttons.red(
                 producer.factionButtonChecker() + "deleteButtons_spitItOut",
-                Msg.of("common.agent.argent.done.button"),
+                Msg.of("leader.argent.done.button"),
                 Lang.of(game)));
         return buttons;
     }

@@ -38,7 +38,7 @@ class AssignPlayerPriority extends GameStateSubcommand {
             if (specificAssignment < -1 || specificAssignment > maxPosition) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.assignPlayerPriority.priorityPositionMustBeBetween")
+                        Msg.of("homebrew.assignPlayerPriority.priorityPositionMustBeBetween")
                                 .with("maxPosition", String.valueOf(maxPosition))
                                 .build(getGame()));
                 return;

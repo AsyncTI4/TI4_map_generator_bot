@@ -191,7 +191,7 @@ public class OblivionPromissoryHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.oblivionPromissory.placedPurgedTheOther2Red")
+                Msg.of("homebrew.oblivionPromissory.placedPurgedTheOther2Red")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

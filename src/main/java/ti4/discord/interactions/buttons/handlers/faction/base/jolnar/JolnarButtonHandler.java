@@ -26,7 +26,7 @@ class JolnarButtonHandler {
             Player player, Game game, String buttonID, ButtonInteractionEvent event) {
         List<Button> buttons = getJolNarHeroSwapInOptions(player, game, buttonID);
         boolean statusPhase = game.getPhaseOfGame().toLowerCase().contains("status");
-        String message = Msg.of("common.jolnarHero.chooseTech")
+        String message = Msg.of("faction.jolnarHero.chooseTech")
                 .with("player", Arg.raw(player.getRepresentationUnfogged()))
                 .with("status", statusPhase ? "yes" : "no")
                 .build(player);
@@ -58,7 +58,7 @@ class JolnarButtonHandler {
         player.removeTech(techOut);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.faction.jolnar.techSwapped")
+                Msg.of("faction.jolnar.techSwapped")
                         .with("player", player.getFactionEmoji())
                         .with("out", techM1.localizedName(Lang.of(player)))
                         .with("in", techM2.localizedName(Lang.of(player)))

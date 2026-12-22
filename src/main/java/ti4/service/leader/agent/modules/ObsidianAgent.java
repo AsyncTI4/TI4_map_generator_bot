@@ -17,7 +17,7 @@ public final class ObsidianAgent extends UntargetedAgent {
 
     @Override
     public AgentOutcome resolve(AgentUse<Player> use) {
-        return AgentOutcome.of(Message.plain(
-                use.user(), Msg.of("common.agent.obsidian.destroy").build(use.user())));
+        return AgentOutcome.of(
+                Message.plain(use.user(), Msg.of("leader.obsidian.destroy").build(use.user())));
     }
 }

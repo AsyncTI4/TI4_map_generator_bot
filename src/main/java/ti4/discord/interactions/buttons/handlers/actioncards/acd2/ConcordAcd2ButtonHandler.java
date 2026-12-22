@@ -32,7 +32,7 @@ import ti4.service.transaction.HubrisAllianceRule;
 class ConcordAcd2ButtonHandler {
 
     private static final CardSendTracker TRACKER =
-            new CardSendTracker("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
+            new CardSendTracker("concordPendingSenders_", Msg.of("homebrew.concord.status"), Msg.EMPTY);
     private static final String SEND_PN_PREFIX = "concordSendPN_";
     private static final String GIVE_PREFIX = "concordGive_";
     private static final String ACTION_CARD = "ac";

@@ -74,7 +74,7 @@ public class XyrixPromissoryHandler {
         holder.addToken(Mapper.getAttachmentImagePath(ATTACHMENT));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixPromissory.attachedDarkMatterSpawningStationTo")
+                Msg.of("homebrew.xyrixPromissory.attachedDarkMatterSpawningStationTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -89,7 +89,7 @@ public class XyrixPromissoryHandler {
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixPromissory.placedAFrontierTokenInWith")
+                Msg.of("homebrew.xyrixPromissory.placedAFrontierTokenInWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

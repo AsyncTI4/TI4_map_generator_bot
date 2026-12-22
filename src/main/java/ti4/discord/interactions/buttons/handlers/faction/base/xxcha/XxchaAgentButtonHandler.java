@@ -27,13 +27,13 @@ class XxchaAgentButtonHandler {
         ButtonHelper.resolveInfantryRemoval(p2, 1, game.getTileFromPlanet(planet));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.faction.xxcha.agent.removed")
+                Msg.of("leader.xxcha.agent.removed")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", planetRep)
                         .build(player));
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
-                Msg.of("common.faction.xxcha.agent.removedYours")
+                Msg.of("leader.xxcha.agent.removedYours")
                         .with("player", p2.getRepresentationUnfogged())
                         .with("planet", planetRep)
                         .build(p2));

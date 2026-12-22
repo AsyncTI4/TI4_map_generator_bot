@@ -155,7 +155,7 @@ public final class ButtonHelperActionCards {
                             + "_" + tgAlready;
                     Button validTile2 = Buttons.red(
                             buttonID,
-                            Msg.of("ac.resolve.scuttle.removeDamaged.button")
+                            Msg.of("common.removeDamaged.button")
                                     .with("unit", raw(prettyName))
                                     .build(player),
                             unitKey.unitEmoji());
@@ -165,7 +165,7 @@ public final class ButtonHelperActionCards {
                 for (int x = 1; x < totalUnits + 1 && x < 2; x++) {
                     Button validTile2 = Buttons.red(
                             factionChecker + "scuttleOn_" + tile.getPosition() + "_" + unitName + "_" + tgAlready,
-                            Msg.of("ac.resolve.scuttle.remove.button")
+                            Msg.of("common.remove.button")
                                     .with("count", raw(x))
                                     .with("unit", raw(prettyName))
                                     .build(player),
@@ -559,7 +559,7 @@ public final class ButtonHelperActionCards {
     @ButtonHandler("resolveSummit")
     public static void resolveSummit(Game game, Player player, ButtonInteractionEvent event) {
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-        String message2 = Msg.of("ac.resolve.summit.gainTokens")
+        String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("tokens", raw(player.getCCRepresentation()))
                 .build(player);
@@ -584,7 +584,7 @@ public final class ButtonHelperActionCards {
                 Msg.of("ac.resolve.freeTrade.convert.button").build(player),
                 MiscEmojis.Wash);
         Button get2CommButton = Buttons.blue(
-                "gain_2_comms_stay", Msg.of("ac.resolve.freeTrade.gain.button").build(player), MiscEmojis.comm);
+                "gain_2_comms_stay", Msg.of("common.gain2Commodities.button").build(player), MiscEmojis.comm);
         List<Button> buttons = List.of(convert2CommButton, get2CommButton, Buttons.doneRedDeleteButtons(Lang.of(game)));
         String message = Msg.of("ac.resolve.freeTrade.prompt").build(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
@@ -611,7 +611,7 @@ public final class ButtonHelperActionCards {
         ButtonHelper.deleteMessage(event);
         if (game.getLaws().containsKey("regulations") && player.getEffectiveFleetCC() > 4) {
             var buttons = ButtonHelper.getLoseFleetCCButtons(player);
-            String msg = Msg.of("ac.resolve.rally.fleetRegulations")
+            String msg = Msg.of("common.reminderFleetRegulationsLawPlayLimiting")
                     .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(player);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
@@ -730,7 +730,7 @@ public final class ButtonHelperActionCards {
         if (player == null) {
             MessageHelper.sendMessageToChannel(
                     hacan.getCorrectChannel(),
-                    Msg.of("ac.resolve.forwardSupplyBase.noTarget").build(hacan));
+                    Msg.of("common.couldNotResolveTargetPlayerResolve").build(hacan));
             return;
         }
         ActionCardTargets.record(game, "Forward Supply Base", hacan, player);
@@ -968,7 +968,7 @@ public final class ButtonHelperActionCards {
 
     @ButtonHandler("resolveReparationsStep1")
     public static void resolveReparationsStep1(Player player, Game game, ButtonInteractionEvent event) {
-        String message = Msg.of("ac.resolve.reparations.chooseReady")
+        String message = Msg.of("common.choosePlanetReady")
                 .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(player);
         List<Button> buttons = new ArrayList<>();
@@ -989,7 +989,7 @@ public final class ButtonHelperActionCards {
             // "Readied" is hidden state, so it cannot narrow the fog list at all - the list is simply the
             // planets the actor knows exist, and an unreadied pick comes to nothing at resolution.
             buttons = PlanetTargetService.targetButtons(game, player, reparationsSpec(), buttons);
-            reparationsPrompt = Msg.of("ac.resolve.chooseExhaustPlanet");
+            reparationsPrompt = Msg.of("common.choosePlanetExhaust");
         } else {
             for (Player p2 : game.getRealPlayers()) {
                 if (p2 == player) {
@@ -1116,9 +1116,7 @@ public final class ButtonHelperActionCards {
                     Msg.of("ac.resolve.unexpected.liftOther.button").build(player)));
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Msg.of("ac.resolve.unexpected.chooseOwnSystem").build(player),
-                buttons);
+                event.getMessageChannel(), Msg.of("common.actionMenu.remove").build(player), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1195,7 +1193,7 @@ public final class ButtonHelperActionCards {
             // handler, which discarded the planet and posted the victim's entire readied-planet list.
             // "Readied" and "not a home system" are hidden state, so they are enforced at resolution.
             buttons = PlanetTargetService.targetButtons(game, player, uprisingSpec(), buttons);
-            msg = Msg.of("ac.resolve.chooseExhaustPlanet");
+            msg = Msg.of("common.choosePlanetExhaust");
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -1323,7 +1321,7 @@ public final class ButtonHelperActionCards {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("ac.resolve.noActiveSystemRoll").build(player));
+                    Msg.of("common.couldNotFindActiveSystemNeed").build(player));
         }
         game.setStoredValue("EBSFaction", "");
 
@@ -1339,7 +1337,7 @@ public final class ButtonHelperActionCards {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("ac.resolve.noActiveSystemRoll").build(player));
+                    Msg.of("common.couldNotFindActiveSystemNeed").build(player));
         }
         game.removeStoredValue("BlitzFaction");
         ButtonHelper.deleteMessage(event);
@@ -1715,7 +1713,7 @@ public final class ButtonHelperActionCards {
         if (game.isFowMode()) {
             // Hazardous is a printed planet trait, so it is safe to filter the list on it.
             buttons = PlanetTargetService.targetButtons(game, player, unstableSpec(game), buttons);
-            msg = Msg.of("ac.resolve.chooseExhaustPlanet");
+            msg = Msg.of("common.choosePlanetExhaust");
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -1951,7 +1949,7 @@ public final class ButtonHelperActionCards {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("ac.resolve.chooseExhaustPlanet")
+                Msg.of("common.choosePlanetExhaust")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player),
                 buttons);
@@ -2035,7 +2033,7 @@ public final class ButtonHelperActionCards {
         if (p2.getReadiedPlanets().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.resolve.uprising.noReadiedPlanets").build(player));
+                    Msg.of("common.chosenPlayerNoReadiedPlanetsNothing").build(player));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -2043,7 +2041,7 @@ public final class ButtonHelperActionCards {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("ac.resolve.chooseExhaustPlanet")
+                Msg.of("common.choosePlanetExhaust")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player),
                 buttons);
@@ -2571,8 +2569,8 @@ public final class ButtonHelperActionCards {
                     + " Start-of-strategy-phase is an awkward timing window for async, so if you intend to play it, it's best to pre-play it now."
                     + " Feel free to ignore this message if you don't intend to play it any time soon.";
             List<Button> buttons = new ArrayList<>();
-            buttons.add(
-                    Buttons.green("resolvePreassignment_Compose", Msg.of("common.game.compose.button"), Lang.of(game)));
+            buttons.add(Buttons.green(
+                    "resolvePreassignment_Compose", Msg.of("common.prePlayCompose.button"), Lang.of(game)));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         }
@@ -2739,7 +2737,7 @@ public final class ButtonHelperActionCards {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("ac.resolve.chooseExhaustPlanet")
+                Msg.of("common.choosePlanetExhaust")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player),
                 buttons);
@@ -3255,7 +3253,7 @@ public final class ButtonHelperActionCards {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "nekroTechExhaust",
-                    Msg.of("ac.resolve.research.exhaustPlanets.button").build(player)));
+                    Msg.of("common.exhaustPlanets.button").build(player)));
             String message2 = propagationInstead(player, game);
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -3283,7 +3281,7 @@ public final class ButtonHelperActionCards {
         if (!player.hasAbility("propagation")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("ac.resolve.focusedResearch.getTech")
+                    Msg.of("common.intrigue.technology")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(player),
                     List.of(Buttons.getATech(Lang.of(game))));
@@ -3618,7 +3616,7 @@ public final class ButtonHelperActionCards {
         player.setTg(oldTg + count);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("ac.resolve.industrialInitiative.gained")
+                Msg.of("ac.resolve.uprising.gainedTradeGoods")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("count", Arg.count(count))
                         .with("old", raw(oldTg))
@@ -3812,7 +3810,7 @@ public final class ButtonHelperActionCards {
     }
 
     private static String propagationInstead(Player player, Game game) {
-        return Msg.of("ac.resolve.research.propagation")
+        return Msg.of("common.wouldResearchTechnologyButPropagationInstead")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("tokens", raw(player.getCCRepresentation()))
                 .build(player);

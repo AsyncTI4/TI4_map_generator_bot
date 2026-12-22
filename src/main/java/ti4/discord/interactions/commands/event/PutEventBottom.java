@@ -31,11 +31,11 @@ class PutEventBottom extends GameStateSubcommand {
         boolean success = game.putEventBottom(eventID, player);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), Msg.of("common.game.eventBottom").build(game));
+                    game.getActionsChannel(),
+                    Msg.of("homebrew.eventPutBottomDeck").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Msg.of("common.game.eventIdAbsent").build(game));
+                    game.getActionsChannel(), Msg.of("homebrew.noEventIdFound").build(game));
         }
     }
 }

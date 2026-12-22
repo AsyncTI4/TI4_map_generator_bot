@@ -68,7 +68,7 @@ public final class BloomAgent extends TargetedAgent {
         target.refreshPlanet(planetName);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                Msg.of("common.bloomAgent.readiedWith")
+                Msg.of("homebrew.bloomAgent.readiedWith")
                         .with("player", target.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
@@ -109,7 +109,7 @@ public final class BloomAgent extends TargetedAgent {
         BloomAbilityHandler.syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
-                Msg.of("common.bloomAgent.placed1InfantryIntoCoexistenceOn")
+                Msg.of("homebrew.bloomAgent.placed1InfantryIntoCoexistenceOn")
                         .with("player", owner.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

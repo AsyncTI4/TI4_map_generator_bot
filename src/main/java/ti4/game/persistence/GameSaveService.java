@@ -94,7 +94,7 @@ class GameSaveService {
             BotLogger.critical(new LogOrigin(game), "Could not save map: " + game.getName(), e);
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Msg.of("common.gameSave.failedSaveGameDuringLast").build(game));
+                    Msg.of("game.gameSave.failedSaveGameDuringLast").build(game));
             return false;
         } finally {
             deleteTemporaryFileIfNeeded(temporarySavePath);

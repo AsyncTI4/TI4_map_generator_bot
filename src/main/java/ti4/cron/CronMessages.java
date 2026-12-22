@@ -43,7 +43,7 @@ class CronMessages {
     }
 
     static Msg deleteTheseButtons() {
-        return Msg.of("cron.autoping.disableOffer.delete.button");
+        return Msg.of("common.deleteTheseButtons.button");
     }
 
     static Msg replacementReminder(String gamePing) {
@@ -88,7 +88,7 @@ class CronMessages {
     }
 
     static Msg playWhenButton() {
-        return Msg.of("cron.autoping.agenda.whens.play.button");
+        return Msg.of("common.playWhen.button");
     }
 
     static Msg aftersReminder(Player player) {
@@ -96,7 +96,7 @@ class CronMessages {
     }
 
     static Msg playAfterButton() {
-        return Msg.of("cron.autoping.agenda.afters.play.button");
+        return Msg.of("common.playAfter.button");
     }
 
     static Msg voteReminder(Player player) {

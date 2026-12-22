@@ -41,7 +41,7 @@ public class PharadnBreakthroughHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.pharadnBreakthrough.produced1InfantryOnUsingHidden")
+                Msg.of("homebrew.pharadnBreakthrough.produced1InfantryOnUsingHidden")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet.getID(), game))
                         .build(game));
@@ -79,7 +79,7 @@ public class PharadnBreakthroughHandler {
 
         Button destroyUnits = Buttons.red(
                 player.factionButtonChecker() + "getDamageButtons_" + position + "_remove",
-                Msg.of("common.pharadnBreakthrough.destroyUnitsIn")
+                Msg.of("homebrew.pharadnBreakthrough.destroyUnitsIn.button")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         Button selectAnotherSystem = Buttons.gray(

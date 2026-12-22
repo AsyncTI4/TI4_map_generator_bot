@@ -37,7 +37,7 @@ public class CrisisAgendaResolver implements AgendaResolver {
                 if (!game.isFowMode() && Helper.getPlayerFromAbility(game, "propagation") != null) {
                     scButtons.add(Buttons.green(
                             "leadershipGenerateCCButtons",
-                            Msg.of("agenda.resolve.crisis.nekroLeadership.button"),
+                            Msg.of("common.gain3CommandTokensNekro.button"),
                             Lang.of(game)));
                 }
             }

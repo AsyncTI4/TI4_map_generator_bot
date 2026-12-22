@@ -29,7 +29,7 @@ class SendACRandom extends GameStateSubcommand {
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         ActionCardHelper.sendRandomACPart2(event, game, getPlayer(), otherPlayer);

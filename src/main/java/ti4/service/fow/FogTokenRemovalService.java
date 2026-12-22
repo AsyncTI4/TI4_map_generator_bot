@@ -67,7 +67,7 @@ public class FogTokenRemovalService {
             if (visible.contains(tile.getPosition())) {
                 buttons.add(Buttons.green(
                         checker + REMOVE + ref + "~" + tile.getPosition(),
-                        Msg.of("fow.fogToken.remove.button")
+                        Msg.of("common.resonanceGenerator.remove.button")
                                 .with("tile", tile.getRepresentationForButtons(game, remover)),
                         Lang.of(game)));
             }
@@ -109,7 +109,7 @@ public class FogTokenRemovalService {
     public static void openNegotiation(ButtonInteractionEvent event, Game game, String buttonID) {
         String ref = buttonID.replace(NEGOTIATE, "").replace("~MDL", "");
         TextInput position = TextInput.create(POSITION, TextInputStyle.SHORT)
-                .setPlaceholder(Msg.of("fow.fogToken.modal.placeholder").build(game))
+                .setPlaceholder(Msg.of("fow.factions.tile.placeholder").build(game))
                 .setRequiredRange(2, 6)
                 .build();
         Modal modal = Modal.create(

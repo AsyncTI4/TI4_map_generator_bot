@@ -21,7 +21,7 @@ class PlanetExhaustAbilityTextTest extends BaseTi4Test {
             String output = P
                     + ", please choose a planet to gain control of, that is non-home, non-legendary planet, with no units, and has no attachments.";
             if (fow) output += " Additionally, in Fog of War, you need vision of the planet.";
-            assertThat(Msg.of("common.planetAbility.faunus")
+            assertThat(Msg.of("planet.planetAbility.faunus")
                             .with("player", P)
                             .with("fog", fow ? "yes" : "no")
                             .build(SupportedLanguage.EN))
@@ -32,7 +32,7 @@ class PlanetExhaustAbilityTextTest extends BaseTi4Test {
     @Test
     void malliceConvertMatches() {
         int commCount = 1000;
-        assertThat(Msg.of("common.planetAbility.mallice.convert")
+        assertThat(Msg.of("planet.planetAbility.mallice.convert")
                         .with("count", String.valueOf(commCount))
                         .build(SupportedLanguage.EN))
                 .isEqualTo("Use buttons to gain 2 trade goods or to convert all " + commCount
@@ -41,7 +41,7 @@ class PlanetExhaustAbilityTextTest extends BaseTi4Test {
 
     @Test
     void usedHeaderMatches() {
-        assertThat(Msg.of("common.planetAbility.used")
+        assertThat(Msg.of("planet.planetAbility.used")
                         .with("emoji", "F")
                         .with("planet", "Mallice")
                         .build(SupportedLanguage.EN))

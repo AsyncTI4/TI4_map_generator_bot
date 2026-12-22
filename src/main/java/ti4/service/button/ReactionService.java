@@ -247,7 +247,7 @@ public class ReactionService {
     }
 
     public static void handleAllPlayersReactingToStrategyCard(Message message, Game game) {
-        String response = Msg.of("scs.allReacted").build(Lang.of(game));
+        String response = Msg.of("common.allReacted").build(Lang.of(game));
         DiscordChannelUtility.retrieveThreadChannelById(message.getGuild(), message.getId())
                 .queue(
                         thread -> thread.sendMessage(response)

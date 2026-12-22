@@ -28,31 +28,30 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
 
     @Test
     void muaatReasonsMatchTheOldStrings() {
-        assertThat(en(Msg.of("common.commanders.muaat.reason.unknown"))).isEqualTo("some unknown trigger");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.followed").with("strategyCard", "Trade")))
+        assertThat(en(Msg.of("leader.muaat.reason.unknown"))).isEqualTo("some unknown trigger");
+        assertThat(en(Msg.of("leader.muaat.reason.followed").with("strategyCard", "Trade")))
                 .isEqualTo("followed **Trade**");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.quashed")
-                        .with("ability", Arg.model(ModelType.ABILITY, "quash"))))
+        assertThat(en(Msg.of("faction.muaat.reason.quashed").with("ability", Arg.model(ModelType.ABILITY, "quash"))))
                 .isEqualTo("**Quash**'d");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.starForge")
+        assertThat(en(Msg.of("faction.muaat.reason.starForge")
                         .with("faction", Arg.emoji(FactionEmojis.Muaat))
                         .with("ability", Arg.model(ModelType.ABILITY, "star_forge"))))
                 .isEqualTo(FactionEmojis.Muaat + "Star Forge");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.nullificationField")
+        assertThat(en(Msg.of("common.muaat.reason.nullificationField")
                         .with("faction", Arg.emoji(FactionEmojis.Xxcha))
                         .with("techEmoji", Arg.emoji(TechEmojis.CyberneticTech))
                         .with("tech", Arg.model(ModelType.TECHNOLOGY, "nf"))))
                 .isEqualTo(FactionEmojis.Xxcha + " " + TechEmojis.CyberneticTech + "Nullification Field");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.orbitalDrop")
+        assertThat(en(Msg.of("turn.muaat.reason.orbitalDrop")
                         .with("faction", Arg.emoji(FactionEmojis.Sol))
                         .with("ability", Arg.model(ModelType.ABILITY, "orbital_drop"))))
                 .isEqualTo(FactionEmojis.Sol + " **Orbital Drop**'d");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.inferno")
+        assertThat(en(Msg.of("turn.muaat.reason.inferno")
                         .with("faction", Arg.emoji(FactionEmojis.Muaat))
                         .with("unitEmoji", Arg.emoji(UnitEmojis.flagship))
                         .with("unit", Arg.model(ModelType.UNIT, "muaat_flagship"))))
                 .isEqualTo("built with " + FactionEmojis.Muaat + " " + UnitEmojis.flagship + "The Inferno");
-        assertThat(en(Msg.of("common.commanders.muaat.reason.scored")
+        assertThat(en(Msg.of("common.muaat.reason.scored")
                         .with("emoji", Arg.emoji(CardEmojis.Public2))
                         .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize"))))
                 .isEqualTo("scored " + CardEmojis.Public2 + " _Galvanize the People_.");
@@ -62,13 +61,13 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
     void deliberateEnglishFixes() {
         // Was "used the Entropic Scar." from the tech list (a double period inside the sentence) and a bare
         // "Entropic Scar" from the status phase ("when you Entropic Scar."); both now read the same.
-        assertThat(en(Msg.of("common.commanders.muaat.reason.entropicScar"))).isEqualTo("used the Entropic Scar");
+        assertThat(en(Msg.of("common.muaat.reason.entropicScar"))).isEqualTo("used the Entropic Scar");
     }
 
     @Test
     void leadFromTheFrontUsesTheCardName() {
         // The card data used to read "Lead From the Front"; it now matches the printed card, lowercase "from".
-        Msg lead = Msg.of("common.commanders.muaat.reason.scored")
+        Msg lead = Msg.of("common.muaat.reason.scored")
                 .with("emoji", Arg.emoji(CardEmojis.Public1))
                 .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead"));
         assertThat(en(lead)).isEqualTo("scored " + CardEmojis.Public1 + " _Lead from the Front_.");
@@ -76,7 +75,7 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
 
     @Test
     void mahactReasonsMatchTheOldStrings() {
-        assertThat(en(Msg.of("common.mahactTokens.reason.geneticRecombination")
+        assertThat(en(Msg.of("faction.mahactTokens.reason.geneticRecombination")
                         .with("tech", Arg.model(ModelType.TECHNOLOGY, "gr"))))
                 .isEqualTo("due to defying the will of _Genetic Recombination_");
         assertThat(en(Msg.of("common.mahactTokens.reason.firesOfTheGashlai")
@@ -93,42 +92,44 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
     @Test
     void mahactFleetPoolTextsMatch() {
         String reason = "due to _Neuroglaive_";
-        assertThat(en(Msg.of("common.mahactTokens.fleetPool.forcedLoss")
+        assertThat(en(Msg.of("faction.mahactTokens.fleetPool.forcedLoss")
                         .with("player", P)
                         .with("emoji", ":red:")
                         .with("reason", reason)))
                 .isEqualTo(P + " has been forced to lose the " + ":red:" + " command token from their fleet pool "
                         + reason + ".");
-        assertThat(en(Msg.of("common.mahactTokens.fleetPool.mustLose")
+        assertThat(en(Msg.of("faction.mahactTokens.fleetPool.mustLose")
                         .with("player", P)
                         .with("reason", reason)))
                 .isEqualTo(
                         P + ", you are being forced to lose 1 command token from your fleet pool, " + reason
                                 + " You have the option to remove another player's command token from your pool instead of your own.");
-        assertThat(en(Msg.of("common.mahactTokens.fleetPool.removed")
+        assertThat(en(Msg.of("faction.mahactTokens.fleetPool.removed")
                         .with("player", P)
                         .with("reason", reason)
                         .with("change", "(3->2)")))
                 .isEqualTo(P + " has removed a command token from their fleet pool " + reason + " " + "(3->2)" + ".");
-        assertThat(en(Msg.of("common.mahactTokens.loseOwn.button"))).isEqualTo("Lose your own token");
-        assertThat(en(Msg.of("common.mahactTokens.loseOther.button").with("owner", "sol")))
+        assertThat(en(Msg.of("faction.mahactTokens.loseOwn.button"))).isEqualTo("Lose your own token");
+        assertThat(en(Msg.of("faction.mahactTokens.loseOther.button").with("owner", "sol")))
                 .isEqualTo("Lose " + "sol" + " token");
-        assertThat(en(Msg.of("common.mahactTokens.removedOther")
+        assertThat(en(Msg.of("faction.mahactTokens.removedOther")
                         .with("player", P)
                         .with("emoji", ":red:")))
                 .isEqualTo(P + " removed " + "the " + ":red:" + " token from their fleet pool.");
-        assertThat(en(Msg.of("common.mahactTokens.removedOwn").with("player", P).with("change", "(3->2)")))
+        assertThat(en(Msg.of("faction.mahactTokens.removedOwn")
+                        .with("player", P)
+                        .with("change", "(3->2)")))
                 .isEqualTo(P + " removed " + "one of their own tokens from their fleet pool " + "(3->2)");
-        assertThat(en(Msg.of("common.mahactTokens.removeError").with("color", "red")))
+        assertThat(en(Msg.of("faction.mahactTokens.removeError").with("color", "red")))
                 .isEqualTo("Error. Unable to remove " + "red" + " token.");
     }
 
     @Test
     void russianNestsTheReasonAndUsesCardNames() {
-        Msg reason = Msg.of("common.commanders.muaat.reason.starForge")
+        Msg reason = Msg.of("faction.muaat.reason.starForge")
                 .with("faction", Arg.emoji(FactionEmojis.Muaat))
                 .with("ability", Arg.model(ModelType.ABILITY, "star_forge"));
-        String text = ru(Msg.of("common.commanders.muaat.gained")
+        String text = ru(Msg.of("leader.muaat.gained")
                 .with("player", P)
                 .with("tradeGoods", "(0->1)")
                 .with("reason", reason));

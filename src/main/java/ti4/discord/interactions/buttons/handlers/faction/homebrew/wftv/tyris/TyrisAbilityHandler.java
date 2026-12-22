@@ -177,16 +177,16 @@ public class TyrisAbilityHandler {
             if (tile.getSpaceUnitHolder().getUnitCount(UnitType.Fighter, player.getColor()) > 0) {
                 buttons.add(Buttons.green(
                         "temporalDisplacementMove_" + destPos + "_" + tile.getPosition(),
-                        Msg.of("common.tyrisAbility.moveFighterFrom")
+                        Msg.of("homebrew.tyrisAbility.moveFighterFrom.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)));
             }
         }
-        buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.movementDone.button"), Lang.of(game)));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("homebrew.doneMovingSystem.button"), Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.tyrisAbility.useButtonsToChooseTheFighters")
+                Msg.of("homebrew.tyrisAbility.useButtonsToChooseTheFighters")
                         .with("player", player.getRepresentation())
                         .with("system", destTile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -205,7 +205,7 @@ public class TyrisAbilityHandler {
         AddUnitService.addUnits(event, destTile, game, player.getColor(), "ff", removedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.tyrisAbility.moved1FighterFromToUsing")
+                Msg.of("homebrew.tyrisAbility.moved1FighterFromToUsing")
                         .with("faction", player.getFactionEmojiOrColor())
                         .with("system", srcTile.getRepresentationForButtons(game, player))
                         .with("system2", destTile.getRepresentationForButtons(game, player))

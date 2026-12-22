@@ -73,7 +73,7 @@ public class ThronesUnitHandler {
         CommodityConversionService.convertAllComm(event, player, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.thronesUnit.washCommodities")
+                Msg.of("homebrew.thronesUnit.washCommodities")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(AURELION_STATION, game))
                         .with("count", commodities)
@@ -351,7 +351,7 @@ public class ThronesUnitHandler {
         } else if (Boolean.parseBoolean(pending[4])) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.thronesUnit.resolve1AdditionalHitFrom").build(game));
+                    Msg.of("homebrew.thronesUnit.resolve1AdditionalHitFrom").build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

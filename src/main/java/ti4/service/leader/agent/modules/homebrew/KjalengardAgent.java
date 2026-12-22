@@ -38,7 +38,7 @@ public final class KjalengardAgent extends UntargetedAgent {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return Msg.of("common.agent.kjalengard.exhausted").with("agent", use.agentName());
+        return Msg.of("homebrew.kjalengard.exhausted").with("agent", use.agentName());
     }
 
     @Override

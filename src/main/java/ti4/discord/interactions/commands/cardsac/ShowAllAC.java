@@ -30,7 +30,7 @@ class ShowAllAC extends GameStateSubcommand {
         Player factionToShowTo = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (factionToShowTo == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         Player player = getPlayer();

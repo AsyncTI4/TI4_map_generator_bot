@@ -150,7 +150,7 @@ public class BlueReverieRelicHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.blueReverieRelic.youMayExhaustAendSTorch")
+                Msg.of("homebrew.blueReverieRelic.youMayExhaustAendSTorch")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -202,7 +202,7 @@ public class BlueReverieRelicHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), "1 " + ship.getAsyncId());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.blueReverieRelic.exhaustedAendSTorchAndPlaced")
+                Msg.of("homebrew.blueReverieRelic.exhaustedAendSTorchAndPlaced")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", ship.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -287,7 +287,7 @@ public class BlueReverieRelicHandler {
                 .toList();
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.blueReverieRelic.destroyedAndCapturedAllUnitsOn")
+                Msg.of("homebrew.blueReverieRelic.destroyedAndCapturedAllUnitsOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -296,7 +296,7 @@ public class BlueReverieRelicHandler {
                 .forEach(captured -> FoWHelper.notifyAffectedInFog(
                         game,
                         captured,
-                        Msg.of("common.blueReverieRelic.yourUnitsOnWereDestroyedAnd")
+                        Msg.of("homebrew.blueReverieRelic.yourUnitsOnWereDestroyedAnd")
                                 .with("player", captured.getRepresentation())
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
@@ -384,7 +384,7 @@ public class BlueReverieRelicHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.selectedMissing").build(game));
+                    Msg.of("homebrew.unableFindSelectedPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

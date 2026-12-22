@@ -21,34 +21,35 @@ class SmallOfficialTextsTest extends BaseTi4Test {
 
     @Test
     void ralNelAndYssarilMatch() {
-        assertThat(en(Msg.of("common.ralnelCommander.noRetreat")))
+        assertThat(en(Msg.of("faction.ralnelCommander.noRetreat")))
                 .isEqualTo("## There are no valid systems to retreat to!");
-        assertThat(en(Msg.of("common.ralnelCommander.using").with("player", P)))
+        assertThat(en(Msg.of("faction.ralnelCommander.using").with("player", P)))
                 .isEqualTo(
                         P
                                 + ", is using Watchful Ojz, the Ral Nel commander, to immediately retreat 2 ships (and maybe transport).\nReminder: You need a valid retreat location before you can announce retreats and use this commander, but after you clear that hurdle, the system this commander retreats to does not have to follow a conventionally valid retreat path.");
-        assertThat(en(Msg.of("common.ralnelCommander.chooseSystem").with("player", P)))
+        assertThat(en(Msg.of("faction.ralnelCommander.chooseSystem").with("player", P)))
                 .isEqualTo(P + ", please choose which system you wish to move units to.");
-        assertThat(en(Msg.of("common.ralnelCommander.riftFirst").with("player", P)))
+        assertThat(en(Msg.of("common.applicableRiftRetreatingUnitsBeforeChoosing")
+                        .with("player", P)))
                 .isEqualTo(
                         "## " + P
                                 + ", if applicable, use this button to rift retreating units __before__ choosing where to retreat. It needs to be before you actually select where to retreat.");
         assertThat(en(Msg.of("combat.retreat.riftUnits.button"))).isEqualTo("Rift Units");
         String card = "Sabotage";
-        assertThat(en(Msg.of("common.yssaril.hero.take.button").with("card", card)))
+        assertThat(en(Msg.of("faction.yssaril.hero.take.button").with("card", card)))
                 .isEqualTo("Take " + card);
-        assertThat(en(Msg.of("common.yssaril.hero.reject.button").with("card", card)))
+        assertThat(en(Msg.of("faction.yssaril.hero.reject.button").with("card", card)))
                 .isEqualTo("Reject " + card + " and Force Discard");
-        assertThat(en(Msg.of("common.yssaril.hero.offered")
+        assertThat(en(Msg.of("faction.yssaril.hero.offered")
                         .with("player", P)
                         .with("offerer", "Sol")
                         .with("card", card)))
                 .isEqualTo(
                         P + " " + "Sol" + " has offered you the action card " + card
                                 + " for Kyver, Blade and Key, the Yssaril hero. Use buttons to accept it, or to reject it and force them to discard 3 random action cards.");
-        assertThat(en(Msg.of("common.yssaril.ministerOfPolicy").with("player", ":yssaril:")))
+        assertThat(en(Msg.of("faction.yssaril.ministerOfPolicy").with("player", ":yssaril:")))
                 .isEqualTo(":yssaril:" + " is drawing their _Minister of Policy_ action card.");
-        assertThat(en(Msg.of("common.yssaril.hero.rejected").with("player", P)))
+        assertThat(en(Msg.of("faction.yssaril.hero.rejected").with("player", P)))
                 .isEqualTo(
                         P
                                 + " Kyver, Blade and Key, the Yssaril hero, has rejected your offering and so is forcing you to discard 3 random action cards. The action cards have been automatically discarded.");
@@ -56,14 +57,14 @@ class SmallOfficialTextsTest extends BaseTi4Test {
 
     @Test
     void tradeStationAndThundersEdgeMatch() {
-        assertThat(en(Msg.of("common.tradeStation.none").with("player", P)))
+        assertThat(en(Msg.of("planet.tradeStation.none").with("player", P)))
                 .isEqualTo(P + ", you have no readied space stations.");
         for (int c : new int[] {0, 1, 3}) {
-            assertThat(en(Msg.of("common.tradeStation.choose").with("player", P).with("count", c)))
+            assertThat(en(Msg.of("planet.tradeStation.choose").with("player", P).with("count", c)))
                     .isEqualTo(P + ", please choose the space station you wish to exhaust to wash your commodit"
                             + (c == 1 ? "y" : "ies")
                             + ". A reminder that the space station must be readied in order to exhaust it this way.");
-            assertThat(en(Msg.of("common.tradeStation.used")
+            assertThat(en(Msg.of("planet.tradeStation.used")
                             .with("player", P)
                             .with("station", "Oluz")
                             .with("count", c)))
@@ -94,19 +95,18 @@ class SmallOfficialTextsTest extends BaseTi4Test {
 
     @Test
     void roundSummaryAndPingIntervalMatch() {
-        assertThat(en(Msg.of("common.roundSummary.create.button").with("round", 3)))
+        assertThat(en(Msg.of("game.roundSummary.create.button").with("round", 3)))
                 .isEqualTo("Create round 3 summary");
-        assertThat(en(Msg.of("common.roundSummary.edit.button").with("round", 3)))
-                .isEqualTo("Edit round 3 summary");
-        assertThat(en(Msg.of("common.roundSummary.modal.placeholder")))
+        assertThat(en(Msg.of("game.roundSummary.edit.button").with("round", 3))).isEqualTo("Edit round 3 summary");
+        assertThat(en(Msg.of("game.roundSummary.modal.placeholder")))
                 .isEqualTo("Edit your round summary here. Or, leave blank to delete it");
-        assertThat(en(Msg.of("common.roundSummary.modal.title").with("round", "3")))
+        assertThat(en(Msg.of("game.roundSummary.modal.title").with("round", "3")))
                 .isEqualTo("End of Round " + "3" + " Summary");
-        assertThat(en(Msg.of("common.roundSummary.modal.label"))).isEqualTo("Edit summary");
-        assertThat(en(Msg.of("common.roundSummary.stored").with("player", ":sol:")))
+        assertThat(en(Msg.of("game.roundSummary.modal.label"))).isEqualTo("Edit summary");
+        assertThat(en(Msg.of("game.roundSummary.stored").with("player", ":sol:")))
                 .isEqualTo(":sol:" + " stored a round summary.");
         for (boolean gm : new boolean[] {true, false}) {
-            assertThat(en(Msg.of("common.roundSummary.storedNotice").with("gm", gm ? "yes" : "no")))
+            assertThat(en(Msg.of("game.roundSummary.storedNotice").with("gm", gm ? "yes" : "no")))
                     .isEqualTo((gm ? "GM" : "A player") + " has stored a round summary.");
         }
         assertThat(en(Msg.of("common.pingInterval.choose").with("user", P).with("interval", "8")))

@@ -44,15 +44,16 @@ public class ShowActionCardsService {
                     .forEach(unplayedACs::add);
             Collections.sort(unplayedACs);
         }
-        String title =
-                Msg.of("common.browse.acTitle").with("name", game.getName()).build(game);
+        String title = Msg.of("common.unplayedActionCards")
+                .with("name", game.getName())
+                .build(game);
         String actionCardString = unplayedActionCardsText(unplayedACs, title, showFullText, game);
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 actionCardString,
                 showFullText
                         ? null
-                        : Buttons.green("ACShowUnplayedFullText", Msg.of("common.browse.full.button"), Lang.of(game)));
+                        : Buttons.green("ACShowUnplayedFullText", Msg.of("common.showFullText.button"), Lang.of(game)));
     }
 
     public static void showDiscard(Game game, GenericInteractionCreateEvent event, boolean showFullText) {
@@ -97,7 +98,7 @@ public class ShowActionCardsService {
                 sb.toString(),
                 showFullText
                         ? null
-                        : Buttons.green("ACShowDiscardFullText", Msg.of("common.browse.full.button"), Lang.of(game)));
+                        : Buttons.green("ACShowDiscardFullText", Msg.of("common.showFullText.button"), Lang.of(game)));
     }
 
     private static Player viewer(Game game, GenericInteractionCreateEvent event) {
@@ -112,8 +113,8 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         String title = hideUnplayed
-                ? Msg.of("common.browse.played").build(game)
-                : Msg.of("common.browse.discard").build(game);
+                ? Msg.of("common.actionCardsPlayed").build(game)
+                : Msg.of("common.actionCardDiscardList").build(game);
         return acDiscardText(showFullText, discards, title, game);
     }
 
@@ -124,7 +125,7 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         if (!purged.isEmpty()) {
-            String title = Msg.of("common.browse.removed").build(game);
+            String title = Msg.of("common.purgedActionCards").build(game);
             return acDiscardText(showFullText, purged, title, game);
         }
         return null;
@@ -135,7 +136,7 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.ralnelbt)
                 .toList();
         if (!dataSkimmer.isEmpty()) {
-            String title = Msg.of("common.browse.on")
+            String title = Msg.of("common.actionCards")
                     .with("card", FactionEmojis.Ralnel + " _Data Skimmer_")
                     .build(game);
             return acDiscardText(showFullText, dataSkimmer, title, game);
@@ -148,7 +149,7 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.morphabt)
                 .toList();
         if (!metamorphic.isEmpty()) {
-            String title = Msg.of("common.browse.on")
+            String title = Msg.of("common.actionCards")
                     .with("card", FactionEmojis.morpha + " _Metamorphic_")
                     .build(game);
             return acDiscardText(showFullText, metamorphic, title, game);
@@ -161,7 +162,7 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.garbozia)
                 .toList();
         if (!garbozia.isEmpty()) {
-            String title = Msg.of("common.browse.on")
+            String title = Msg.of("common.actionCards")
                     .with("card", MiscEmojis.LegendaryPlanet + " _Dok 'N Pic's Salvage Yard_")
                     .build(game);
             return acDiscardText(showFullText, garbozia, title, game);

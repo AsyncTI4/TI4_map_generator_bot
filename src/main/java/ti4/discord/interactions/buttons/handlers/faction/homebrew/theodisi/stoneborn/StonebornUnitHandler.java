@@ -178,7 +178,7 @@ public class StonebornUnitHandler {
                 .collect(java.util.stream.Collectors.joining(", "));
         MessageHelper.sendMessageToChannel(
                 getOutputChannel(game, player, event),
-                Msg.of("common.stonebornUnit.usedGolemsAndFoundOn")
+                Msg.of("homebrew.stonebornUnit.usedGolemsAndFoundOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("foundCards", foundCards)
                         .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName))
@@ -296,7 +296,7 @@ public class StonebornUnitHandler {
         List<Button> buttons = tiles.stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_STALACTIUM_SYSTEM + cost + "|" + tile.getPosition(),
-                        Msg.of("common.stonebornUnit.placeDreadnoughtIn")
+                        Msg.of("homebrew.stonebornUnit.placeDreadnoughtIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

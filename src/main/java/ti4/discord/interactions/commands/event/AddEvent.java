@@ -25,10 +25,10 @@ class AddEvent extends GameStateSubcommand {
         boolean success = game.addEventInEffect(eventID);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventAdded").build(game));
+                    event.getChannel(), Msg.of("homebrew.eventAdded").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventIdMissing").build(game));
+                    event.getChannel(), Msg.of("homebrew.eventIdNotFound").build(game));
         }
     }
 }

@@ -32,7 +32,7 @@ class FactionGames extends Subcommand {
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.factionGames.factionNotValid")
+                    Msg.of("stats.factionGames.factionNotValid")
                             .with("rawFaction", String.valueOf(rawFaction))
                             .build(Lang.of(event, null)));
             return;

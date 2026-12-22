@@ -33,7 +33,7 @@ public class ArborecButtonHandlers {
                 player, game, event, game.getTileByPosition(pos), unit);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Msg.of("common.faction.arborec.agent.choosePlace")
+                Msg.of("faction.arborec.agent.choosePlace")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game),
                 buttons);
@@ -46,7 +46,7 @@ public class ArborecButtonHandlers {
         List<Button> buttons = ButtonHelperAgents.getUnitsToArboAgent(player, game.getTileByPosition(pos));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Msg.of("common.faction.arborec.agent.chooseReplace")
+                Msg.of("faction.arborec.agent.chooseReplace")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game),
                 buttons);
@@ -86,7 +86,7 @@ public class ArborecButtonHandlers {
                 unitEmoji += UnitEmojis.warsun;
             }
         }
-        String successMessage = Msg.of("common.arborecButtonHandlers.replacedShip")
+        String successMessage = Msg.of("faction.replacedShip")
                 .with("player", player.getFactionEmojiOrColor())
                 .with("unit", unitEmoji)
                 .with("system", tile.getRepresentationForButtons(game, player))

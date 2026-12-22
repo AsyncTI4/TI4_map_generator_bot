@@ -92,7 +92,7 @@ public class ZephyrionUnitHandler {
 
     private static String describe(Game game, Tile tile, UnitHolder holder) {
         if (holder instanceof Planet) {
-            return Msg.of("common.zephyrionUnit.on")
+            return Msg.of("homebrew.zephyrionUnit.on")
                     .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
                     .with("position", tile.getPosition())
                     .build(game);

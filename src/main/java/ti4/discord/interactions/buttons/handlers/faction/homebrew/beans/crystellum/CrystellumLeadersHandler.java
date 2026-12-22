@@ -56,7 +56,7 @@ public class CrystellumLeadersHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + placePrefix + "_fighter_" + tile.getPosition(),
-                    Msg.of("common.crystellumLeaders.produce1FighterIn")
+                    Msg.of("homebrew.crystellumLeaders.produce1FighterIn.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     FactionEmojis.crystellum));
@@ -157,7 +157,7 @@ public class CrystellumLeadersHandler {
         }
 
         ButtonHelper.deleteMessage(event);
-        String placementMessage = Msg.of("common.crystellumLeaders.pleaseChooseAUnitToPlace")
+        String placementMessage = Msg.of("homebrew.crystellumLeaders.pleaseChooseAUnitToPlace")
                 .with("player", player.getRepresentationUnfogged())
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
@@ -186,7 +186,7 @@ public class CrystellumLeadersHandler {
                 tile == null ? List.of() : getCrystellumHeroPlacementButtons(game, player, tile, remainingHalfCost);
         String message = tile == null
                 ? ""
-                : Msg.of("common.crystellumLeaders.pleaseChooseAUnitToPlace")
+                : Msg.of("homebrew.crystellumLeaders.pleaseChooseAUnitToPlace")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game);
@@ -220,16 +220,16 @@ public class CrystellumLeadersHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.crystellumLeaders.placed1WithFacetTheCrystellum")
+                Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
                         .with("player", player.getRepresentation())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with(
                                 "planet",
                                 ("space".equals(unitHolderName)
-                                        ? Msg.of("common.choice.inSpaceIn")
-                                        : Msg.of("common.choice.on").build(game)
+                                        ? Msg.of("homebrew.choice.inSpaceIn")
+                                        : Msg.of("homebrew.choice.on").build(game)
                                                 + Helper.getPlanetRepresentation(unitHolderName, game)
-                                                + Msg.of("common.choice.in")))
+                                                + Msg.of("homebrew.choice.in")))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         sendCrystellumHeroSystemButtons(event, game, player);
@@ -261,7 +261,7 @@ public class CrystellumLeadersHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HERO_SYSTEM + tile.getPosition(),
-                        Msg.of("common.crystellumLeaders.choose")
+                        Msg.of("homebrew.crystellumLeaders.choose.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -317,7 +317,7 @@ public class CrystellumLeadersHandler {
                                     + unit.getAsyncId()
                                     + "|"
                                     + planet.getName(),
-                            Msg.of("common.crystellumLeaders.placeOnCost")
+                            Msg.of("homebrew.crystellumLeaders.placeOnCost.button")
                                     .with("name", unit.localizedName(Lang.of(game)))
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .with("unit", unit.getCost())

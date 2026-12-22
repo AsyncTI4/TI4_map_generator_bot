@@ -36,7 +36,7 @@ class RelicSendFragments extends GameStateSubcommand {
         Player receiver = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (receiver == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         String trait = event.getOption(Constants.TRAIT, null, OptionMapping::getAsString);

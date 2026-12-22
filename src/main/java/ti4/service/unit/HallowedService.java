@@ -84,7 +84,7 @@ public class HallowedService {
                 buttons.add(Buttons.green(
                         factionChecker + "hallow_" + tile.getPosition() + "_" + unit.asyncID() + "_" + holderName,
                         unitHolder instanceof Planet
-                                ? Msg.of("common.hallow.onPlanet")
+                                ? Msg.of("common.hallow.onPlanet.button")
                                         .with(
                                                 "unit",
                                                 Msg.of("common.unitType.name")
@@ -286,7 +286,7 @@ public class HallowedService {
 
     private static void addHallowSystemCompletionButton(List<Button> buttons, Game game, Player player) {
         if (!isHeroHallowing(game, player)) {
-            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.game.hallowedDone.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.doneHallowingUnits.button"), Lang.of(game)));
             return;
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "valdyrjurHeroFinishHallow", "Done Hallowing Units"));
@@ -294,7 +294,7 @@ public class HallowedService {
 
     private static void addHallowUnitCompletionButton(List<Button> buttons, Game game, Player player) {
         if (!isHeroHallowing(game, player)) {
-            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.game.hallowedDone.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.doneHallowingUnits.button"), Lang.of(game)));
             return;
         }
         buttons.add(

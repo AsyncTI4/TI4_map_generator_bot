@@ -30,7 +30,8 @@ class FogTokenRemovalServiceTextTest extends BaseTi4Test {
                         + " You may agree on it through official communication first (`/fow whisper`), but they are"
                         + " free to lie. If there is no token at the position you type, " + "Jae Mir Kan"
                         + " fizzles.");
-        assertThat(en(Msg.of("fow.fogToken.remove.button").with("tile", "305"))).isEqualTo("Remove from " + "305");
+        assertThat(en(Msg.of("common.resonanceGenerator.remove.button").with("tile", "305")))
+                .isEqualTo("Remove from " + "305");
     }
 
     @Test

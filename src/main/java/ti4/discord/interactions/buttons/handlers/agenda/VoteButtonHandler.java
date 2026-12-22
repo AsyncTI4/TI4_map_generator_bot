@@ -154,7 +154,7 @@ class VoteButtonHandler {
             }
             if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, Msg.of("agenda.vote.checksAndBalancesReminder"), game);
+                        event, Msg.of("agenda.preVote.checksAndBalances"), game);
             }
             ButtonHelper.deleteMessage(event);
             String votePrompt = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n\n" + voteMessage.build(player);

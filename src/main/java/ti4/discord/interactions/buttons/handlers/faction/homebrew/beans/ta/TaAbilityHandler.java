@@ -118,7 +118,7 @@ public class TaAbilityHandler {
         }
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
 
-        String message = Msg.of("common.taAbility.youMayAttach1DesignFrom")
+        String message = Msg.of("homebrew.taAbility.youMayAttach1DesignFrom")
                 .with("player", player.getRepresentationUnfogged())
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);
@@ -280,7 +280,7 @@ public class TaAbilityHandler {
         CommanderUnlockCheckService.checkPlayer(player, "ta");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.taAbility.attachedTo")
+                Msg.of("homebrew.taAbility.attachedTo")
                         .with("player", player.getRepresentation())
                         .with("getDesignName", getDesignName(design))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))

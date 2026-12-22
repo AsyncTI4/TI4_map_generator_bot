@@ -50,7 +50,7 @@ class TechUseButtonHandlerTextTest extends BaseTi4Test {
                 int count = countInTier[tier];
                 String old = FACTION + " has used _Sarween Tools_ to save " + StringHelper.pluralize(count, "resource")
                         + " in this game so far. " + OLD_QUIPS.get(tier).get(pick);
-                assertThat(Msg.of("common.techUse.sarween.saved")
+                assertThat(Msg.of("tech.techUse.sarween.saved")
                                 .with("faction", FACTION)
                                 .with("count", count)
                                 .with("quip", TechUseButtonHandler.sarweenQuip(count, pick))
@@ -62,7 +62,7 @@ class TechUseButtonHandlerTextTest extends BaseTi4Test {
 
     @Test
     void sarweenWithoutQuipKeepsTheTrailingSpace() {
-        assertThat(Msg.of("common.techUse.sarween.saved")
+        assertThat(Msg.of("tech.techUse.sarween.saved")
                         .with("faction", FACTION)
                         .with("count", 1)
                         .with("quip", Msg.EMPTY)
@@ -75,13 +75,13 @@ class TechUseButtonHandlerTextTest extends BaseTi4Test {
     void juggernautDockButtonsMatch() {
         String tile = "Jord (102)";
         String planet = "Jord";
-        assertThat(Msg.of("common.techUse.juggernaut.dock.button")
+        assertThat(Msg.of("tech.techUse.juggernaut.dock.button")
                         .with("tile", tile)
                         .with("where", "space")
                         .with("planet", "")
                         .build(SupportedLanguage.EN))
                 .isEqualTo(tile + " " + "in space");
-        assertThat(Msg.of("common.techUse.juggernaut.dock.button")
+        assertThat(Msg.of("tech.techUse.juggernaut.dock.button")
                         .with("tile", tile)
                         .with("where", "planet")
                         .with("planet", planet)

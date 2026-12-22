@@ -194,7 +194,7 @@ public class TeHelperGeneral {
                     buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Msg.of("common.teHelperGeneral.canUseButtonUseTe").build(game),
+                            Msg.of("common.canUseButtonUseTe").build(game),
                             buttons2);
                 }
             }

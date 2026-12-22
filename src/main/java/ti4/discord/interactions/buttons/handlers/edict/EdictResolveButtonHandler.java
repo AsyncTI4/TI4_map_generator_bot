@@ -86,7 +86,7 @@ public class EdictResolveButtonHandler {
         boolean isOrangeBonusResolution = buttonID.contains("orangetf");
         String fogPhrase = !isOrangeBonusResolution && player.isTyrant()
                 ? Msg.of("agenda.edict.tyrant").build(game)
-                : Msg.of("agenda.edict.someone").build(game);
+                : Msg.of("fow.someoneCapital").build(game);
         String resolverRep = FoWHelper.actorOrAnon(game, player, fogPhrase);
         String message = Msg.of("agenda.edict.resolving")
                 .with("player", resolverRep)

@@ -42,7 +42,7 @@ public class StellarGenesisService {
         Predicate<Tile> nonHomeAndAdj = nonHome.and(adjToPlanetTiles::contains);
         List<Button> avernusLocations =
                 ButtonHelper.getTilesWithPredicateForAction(player, game, "placeAvernus", nonHomeAndAdj, false);
-        String message = Msg.of("common.stellarGenesis.choose").build(game);
+        String message = Msg.of("faction.stellarGenesis.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, avernusLocations);
     }
 
@@ -58,7 +58,7 @@ public class StellarGenesisService {
 
             AddPlanetService.addPlanet(player, Constants.AVERNUS, game, event, false);
             player.getExhaustedPlanets().remove(Constants.AVERNUS);
-            String message = Msg.of("common.stellarGenesis.placed")
+            String message = Msg.of("faction.stellarGenesis.placed")
                     .with("player", player.getRepresentation())
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .build(game);
@@ -77,7 +77,7 @@ public class StellarGenesisService {
             if (tile.isHomeSystem(game)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.stellarGenesis.home")
+                        Msg.of("faction.stellarGenesis.home")
                                 .with("player", player.getRepresentation())
                                 .build(game));
                 return;
@@ -89,7 +89,7 @@ public class StellarGenesisService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.stellarGenesis.ifAvernusHadPdsMay").build(game),
+                        Msg.of("faction.stellarGenesis.ifAvernusHadPdsMay").build(game),
                         spaceCannonButtons);
             }
         }

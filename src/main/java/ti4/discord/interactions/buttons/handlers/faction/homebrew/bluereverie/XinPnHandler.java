@@ -232,9 +232,9 @@ public class XinPnHandler {
         xin.removeStoredValue(selectedGroundForceKey(holder));
         MessageHelper.sendMessageToChannel(
                 xin.getCorrectChannel(),
-                Msg.of("common.xinPn.placed1IntoCoexistenceOnUsing")
+                Msg.of("homebrew.xinPn.placed1IntoCoexistenceOnUsing")
                         .with("player", xin.getRepresentation())
-                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

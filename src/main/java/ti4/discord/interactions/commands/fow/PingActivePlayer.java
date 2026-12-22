@@ -24,13 +24,15 @@ class PingActivePlayer extends GameStateSubcommand {
         String playerID = game.getActivePlayerID();
         if (playerID == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.noActive").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("fow.thereNoActivePlayerRight").build(game));
             return;
         }
         Player activePlayer = game.getPlayer(playerID);
         if (activePlayer == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.noActive").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("fow.thereNoActivePlayerRight").build(game));
             return;
         }
 
@@ -78,7 +80,7 @@ class PingActivePlayer extends GameStateSubcommand {
                                                         == GMService.getGMChannel(game)
                                                                 .getIdLong()
                                                 ? activePlayer.getRepresentationUnfoggedNoPing()
-                                                : Msg.of("setup.pingActivePlayer.anonymous")
+                                                : Msg.of("game.summary.activePlayer")
                                                         .build(game))
                                 .with("isAfk", isAfk)
                                 .build(game));

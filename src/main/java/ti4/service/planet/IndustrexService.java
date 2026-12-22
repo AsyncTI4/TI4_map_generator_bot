@@ -40,7 +40,7 @@ public class IndustrexService {
         List<Button> buttons = new ArrayList<>();
         for (UnitType type : typesAvailable) {
             String id = player.factionButtonChecker() + "industrexPickType_" + type.getValue();
-            Msg label = Msg.of("common.industrex.place.button")
+            Msg label = Msg.of("planet.industrex.place.button")
                     .with("type", type.plainName())
                     .with("name", type.humanReadableName());
             buttons.add(Buttons.green(id, label, Lang.of(game), type.getUnitTypeEmoji()));

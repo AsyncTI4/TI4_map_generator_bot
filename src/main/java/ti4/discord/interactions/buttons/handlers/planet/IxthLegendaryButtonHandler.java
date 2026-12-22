@@ -172,7 +172,7 @@ public class IxthLegendaryButtonHandler {
                 String activator = game.isFowMode() ? "A player" : activePlayer.getRepresentationNoPing();
                 MessageHelper.sendMessageToChannelWithButtons(
                         owner.getCorrectChannel(),
-                        Msg.of("common.ixthLegendary.activatedTheSystemOfInterplanetaryHub")
+                        Msg.of("planet.ixthLegendary.activatedTheSystemOfInterplanetaryHub")
                                 .with("player", owner.getRepresentationUnfogged())
                                 .with("activator", activator)
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
@@ -243,7 +243,7 @@ public class IxthLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.ixthLegendary.placedAFrontierTokenInUsing")
+                Msg.of("planet.ixthLegendary.placedAFrontierTokenInUsing")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -285,7 +285,7 @@ public class IxthLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.ixthLegendary.ignoresTheAnomalyEffectsOfFor")
+                Msg.of("planet.ixthLegendary.ignoresTheAnomalyEffectsOfFor")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -367,7 +367,7 @@ public class IxthLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
-                Msg.of("common.ixthLegendary.attachedToUsingNewElysium")
+                Msg.of("planet.ixthLegendary.attachedToUsingNewElysium")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", initiative.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(LLOYD, game))
@@ -623,7 +623,7 @@ public class IxthLegendaryButtonHandler {
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.ixthLegendary.noUnchosenFactionCommanderAvailable")
+                    Msg.of("planet.ixthLegendary.noUnchosenFactionCommanderAvailable")
                             .build(game));
             return;
         }

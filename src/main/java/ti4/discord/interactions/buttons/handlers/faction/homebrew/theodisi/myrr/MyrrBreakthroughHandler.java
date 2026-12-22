@@ -94,7 +94,7 @@ public class MyrrBreakthroughHandler {
         int production = Helper.getProductionValue(player, game, tile, false);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.myrrBreakthrough.isResolvingRemoteWorkforceInIts")
+                Msg.of("homebrew.myrrBreakthrough.isResolvingRemoteWorkforceInIts")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("production", production)

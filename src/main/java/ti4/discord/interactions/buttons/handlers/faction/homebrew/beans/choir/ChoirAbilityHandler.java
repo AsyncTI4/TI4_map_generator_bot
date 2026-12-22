@@ -286,7 +286,7 @@ public class ChoirAbilityHandler {
                 : unit.localizedName(Lang.of(game));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.choirAbility.left1DamagedInDueTo")
+                Msg.of("homebrew.choirAbility.left1DamagedInDueTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("unitName", unitName)
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -381,7 +381,7 @@ public class ChoirAbilityHandler {
                     : unit.localizedName(Lang.of(game));
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PICK + game.getRound() + "|" + index,
-                    Msg.of("common.choirAbility.leaveDamagedIn")
+                    Msg.of("homebrew.choirAbility.leaveDamagedIn.button")
                             .with("unitName", unitName)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game)));

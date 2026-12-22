@@ -59,14 +59,14 @@ class ShowGameButtonHandler {
         List<Button> buttons = List.of(
                 Buttons.gray(
                         MapSegmentService.withSegment(PREVIEW_CLASSIC, segment),
-                        Msg.of("common.showGame.classic.button"),
+                        Msg.of("game.showGame.classic.button"),
                         Lang.of(event, null)),
                 Buttons.blue(
                         MapSegmentService.withSegment(PREVIEW_V2, segment),
-                        Msg.of("common.showGame.previewV2.button"),
+                        Msg.of("game.showGame.previewV2.button"),
                         Lang.of(event, null)));
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                event, Msg.of("common.showGame.whichPlayerAreasDoWant").build(Lang.of(event, null)), buttons);
+                event, Msg.of("game.showGame.whichPlayerAreasDoWant").build(Lang.of(event, null)), buttons);
     }
 
     @ButtonHandler(value = PREVIEW_CLASSIC, save = false)
@@ -90,16 +90,16 @@ class ShowGameButtonHandler {
 
     private static void offerMapParts(Game game, ButtonInteractionEvent event, @Nullable String segment) {
         SupportedLanguage lang = Lang.of(event, game);
-        String message = Msg.of("common.showGame.whichPart").build(lang);
+        String message = Msg.of("game.showGame.whichPart").build(lang);
         List<Button> buttons = List.of(
                 Buttons.gray(
                         MapSegmentService.withSegment(SHOW_MAP, segment),
                         Msg.of("turn.startButtons.showMap.button"),
                         lang),
-                Buttons.gray(SHOW_PLAYER_AREAS, Msg.of("common.showGame.playerStats.button"), lang),
+                Buttons.gray(SHOW_PLAYER_AREAS, Msg.of("game.showGame.playerStats.button"), lang),
                 Buttons.gray(
                         MapSegmentService.withSegment(SHOW_FULL_MAP, segment),
-                        Msg.of("common.showGame.fullMap.button"),
+                        Msg.of("game.showGame.fullMap.button"),
                         lang));
         if (postsInChannel(event)) {
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
@@ -114,7 +114,7 @@ class ShowGameButtonHandler {
     private static boolean mayRenderHere(@Nullable Game game, ButtonInteractionEvent event) {
         if (game == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Msg.of("common.showGame.noGame").build(Lang.of(event, null)));
+                    event, Msg.of("game.showGame.noGame").build(Lang.of(event, null)));
             return false;
         }
         return ShowGameService.mayShowMap(game, event);

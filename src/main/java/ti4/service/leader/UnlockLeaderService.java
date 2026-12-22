@@ -29,12 +29,12 @@ public class UnlockLeaderService {
         LeaderModel leaderModel = playerLeader.getLeaderModel().orElse(null);
         String message;
         if (leaderModel != null) {
-            message = Msg.of("common.unlockLeader.unlockedType")
+            message = Msg.of("leader.unlockLeader.unlockedType")
                     .with("player", player.getRepresentation())
                     .with("type", leaderModel.getType())
                     .build(game);
         } else {
-            message = Msg.of("common.unlockLeader.unlocked")
+            message = Msg.of("leader.unlockLeader.unlocked")
                     .with("player", player.getRepresentation())
                     .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
                     .build(game);
@@ -90,7 +90,7 @@ public class UnlockLeaderService {
             CardsInfoService.sendVariousAdditionalButtons(game, player);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.unlockLeader.naaluCommander")
+                    Msg.of("leader.unlockLeader.naaluCommander")
                             .with("player", player.getRepresentationUnfogged())
                             .build(game));
         }
@@ -98,7 +98,7 @@ public class UnlockLeaderService {
         if ("xxchahero".equals(leaderID)) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.unlockLeader.xxchaHeroReminder")
+                    Msg.of("leader.unlockLeader.xxchaHeroReminder")
                             .with("player", player.getRepresentationUnfogged())
                             .with("both", game.getPhaseOfGame().contains("status") ? "yes" : "no")
                             .build(game));
@@ -121,7 +121,7 @@ public class UnlockLeaderService {
 
         if (playerLeader.isExhausted()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Msg.of("common.game.leaderExhausted").build(game));
+                    channel, Msg.of("leader.leaderAlsoExhausted").build(game));
         }
     }
 

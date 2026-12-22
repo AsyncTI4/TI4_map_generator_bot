@@ -259,7 +259,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.hopeOfTheCosmosAgent.moved1InfantryFromIntoCoexistence")
+                Msg.of("homebrew.hopeOfTheCosmosAgent.moved1InfantryFromIntoCoexistence")
                         .with("player", mover.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(source.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destination.getName(), game))
@@ -268,7 +268,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
         if (game.isFowMode() && destinationOwner != mover) {
             MessageHelper.sendMessageToChannel(
                     destinationOwner.getCorrectChannel(),
-                    Msg.of("common.hopeOfTheCosmosAgent.moved1InfantryIntoCoexistenceOn")
+                    Msg.of("homebrew.hopeOfTheCosmosAgent.moved1InfantryIntoCoexistenceOn")
                             .with("player", destinationOwner.getRepresentation())
                             .with("player2", mover.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(destination.getName(), game))
@@ -325,7 +325,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + FoWHelper.factionOrColorForButtonId(destinationOwner)
                             + SEPARATOR
                             + planetName,
-                    Msg.of("common.hopeOfTheCosmosAgent.moveInfantryFrom")
+                    Msg.of("homebrew.hopeOfTheCosmosAgent.moveInfantryFrom.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     agentEmoji(game)));
@@ -356,7 +356,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + source.getName()
                             + SEPARATOR
                             + planetName,
-                    Msg.of("ac.orbitalEvacuationLL.moveTo")
+                    Msg.of("ac.orbitalEvacuationLL.moveTo.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     agentEmoji(game)));

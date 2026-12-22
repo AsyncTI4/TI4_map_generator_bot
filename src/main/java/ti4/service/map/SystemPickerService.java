@@ -276,7 +276,7 @@ public class SystemPickerService {
         if (area.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("common.systemPicker.partMapNoLongerAvailable").build(game),
+                    Msg.of("map.systemPicker.partMapNoLongerAvailable").build(game),
                     ButtonHelper.getPossibleRings(player, game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -284,7 +284,7 @@ public class SystemPickerService {
         Predicate<Tile> selectable = selectableFor(game, player);
         List<String> positions = selectablePositions(game, area.get().positions(), selectable);
         List<Button> buttons = new ArrayList<>();
-        String message = Msg.of("fow.fOWPlus.chooseSystemWishActivate").build(game);
+        String message = Msg.of("fow.fowPlus.chooseSystemWishActivate").build(game);
         if (step.length == 1) {
             if (positions.size() <= MAX_TILE_BUTTONS) {
                 buttons.addAll(tileButtons(player, game, positions));
@@ -313,8 +313,8 @@ public class SystemPickerService {
             }
         }
         buttons.add(Buttons.red(
-                DifferentDestinationIds.FROM_RING_PICKER, Msg.of("common.browse.ring.button"), Lang.of(game)));
-        buttons.add(Buttons.red("resetTacticalMovement", Msg.of("common.game.resetMovement.button"), Lang.of(game)));
+                DifferentDestinationIds.FROM_RING_PICKER, Msg.of("common.getDifferentRing.button"), Lang.of(game)));
+        buttons.add(Buttons.red("resetTacticalMovement", Msg.of("common.resetAllUnitMovement.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

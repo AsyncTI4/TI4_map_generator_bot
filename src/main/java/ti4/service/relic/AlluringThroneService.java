@@ -50,7 +50,7 @@ public class AlluringThroneService {
         Predicate<Tile> nonHomeAndAdj = nonHome.and(adjToPlanetTiles::contains);
         List<Button> illustrionLocations =
                 ButtonHelper.getTilesWithPredicateForAction(player, game, "placeIllustrion", nonHomeAndAdj, false);
-        String message = Msg.of("common.alluringThrone.choose").build(game);
+        String message = Msg.of("explore.alluringThrone.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, illustrionLocations);
     }
 
@@ -71,7 +71,7 @@ public class AlluringThroneService {
 
             AddPlanetService.addPlanet(player, ILLUSTRION, game, event, false);
             player.getExhaustedPlanets().remove(ILLUSTRION);
-            String message = Msg.of("common.alluringThrone.placed")
+            String message = Msg.of("explore.alluringThrone.placed")
                     .with("player", player.getRepresentation())
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
@@ -94,7 +94,7 @@ public class AlluringThroneService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.alluringThrone.ifIllustrionHadPdsMay").build(game),
+                        Msg.of("explore.alluringThrone.ifIllustrionHadPdsMay").build(game),
                         spaceCannonButtons);
             }
         }
@@ -122,13 +122,13 @@ public class AlluringThroneService {
                     Buttons.red(
                             player.factionButtonChecker() + USE_ILLUSTRION + activeSystem.getPosition() + "|"
                                     + FoWHelper.factionOrColorForButtonId(activePlayer),
-                            Msg.of("common.alluringThrone.use.button").build(game)),
+                            Msg.of("explore.alluringThrone.use.button").build(game)),
                     Buttons.gray(
                             player.factionButtonChecker() + "deleteButtons",
                             Msg.of("common.decline.button").build(player)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.alluringThrone.offer")
+                    Msg.of("explore.alluringThrone.offer")
                             .with("player", player.getRepresentationUnfogged())
                             .with("active", activePlayerName(game, activePlayer))
                             .build(game),
@@ -162,14 +162,14 @@ public class AlluringThroneService {
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "_Alluring Throne_");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.alluringThrone.used")
+                Msg.of("explore.alluringThrone.used")
                         .with("player", player.getRepresentation())
                         .with("active", activePlayerName(game, activePlayer))
                         .build(game));
         FoWHelper.notifyAffectedInFog(
                 game,
                 activePlayer == player ? null : activePlayer,
-                Msg.of("common.alluringThrone.ended")
+                Msg.of("explore.alluringThrone.ended")
                         .with("active", activePlayer.getRepresentation())
                         .with("player", player.getRepresentationNoPing())
                         .build(game));

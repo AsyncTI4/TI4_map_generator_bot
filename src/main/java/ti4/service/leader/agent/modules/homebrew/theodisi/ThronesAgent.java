@@ -199,7 +199,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                 game,
                 target.getColor(),
                 "1 " + placement.ship().getAsyncId());
-        String message = Msg.of("common.ashenAgent.exhaustedToPlaceSIn")
+        String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
                 .with("player", owner.getRepresentation())
                 .with("use", use.agentNameFor(target))
                 .with("player2", target.getRepresentation())
@@ -255,7 +255,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
         return eligibleDestinations(game, target).stream()
                 .map(tile -> Buttons.gray(
                         placePrefix(target, agentOwner, ship) + tile.getPosition(),
-                        Msg.of("common.ashenAgent.placeIn")
+                        Msg.of("homebrew.ashenAgent.placeIn.button")
                                 .with("name", ship.localizedName(Lang.of(game)))
                                 .with("system", tile.getRepresentationForButtons(game, target))
                                 .build(game)))

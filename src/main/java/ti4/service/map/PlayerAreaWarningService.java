@@ -109,7 +109,7 @@ public final class PlayerAreaWarningService {
         String unit = lang.isEnglish() || stock.model() == null
                 ? stock.unitKey().unitType().humanReadableName()
                 : stock.model().localizedName(lang);
-        String message = Msg.of("common.limits.plastic")
+        String message = Msg.of("map.limits.plastic")
                 .with("player", player.getRepresentationUnfogged())
                 .with("unit", unit)
                 .build(lang);
@@ -131,7 +131,7 @@ public final class PlayerAreaWarningService {
     }
 
     private static Warning tooManyTokens(Player player, String kind) {
-        String message = Msg.of("common.limits.tokens")
+        String message = Msg.of("map.limits.tokens")
                 .with("player", player.getRepresentationUnfogged())
                 .with("kind", kind)
                 .build(player);
@@ -141,7 +141,7 @@ public final class PlayerAreaWarningService {
     private static void addGalvanizeWarning(List<Warning> warnings, Game game, Player player) {
         if (player.hasAbility("galvanize")
                 && PlayerAreaSupplies.galvanizeOverLimit(game, PlayerAreaSupplies.galvanizedCount(game))) {
-            String message = Msg.of("common.limits.galvanize")
+            String message = Msg.of("map.limits.galvanize")
                     .with("player", player.getRepresentationUnfogged())
                     .build(game);
             warnings.add(new Warning(message, showSystemsId(player, GALVANIZE), null, false));
@@ -169,7 +169,7 @@ public final class PlayerAreaWarningService {
     private static List<Button> buttonsOf(Game game, Warning warning) {
         List<Button> buttons = new ArrayList<>();
         if (!game.isFowMode()) {
-            buttons.add(Buttons.gray(warning.showSystemsId(), Msg.of("common.limits.show.button"), Lang.of(game)));
+            buttons.add(Buttons.gray(warning.showSystemsId(), Msg.of("map.limits.show.button"), Lang.of(game)));
         }
         if (warning.extraButtons() != null) {
             buttons.addAll(warning.extraButtons().get());

@@ -33,7 +33,7 @@ public class TfForetellResolver implements EdictResolver {
             buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
         }
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
-                .withLabel(Msg.of("agenda.edict.finish").build(game)));
+                .withLabel(Msg.of("common.donePeeking").build(game)));
         return buttons;
     }
 

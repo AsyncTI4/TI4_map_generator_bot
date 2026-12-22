@@ -77,7 +77,7 @@ public class RevenantUnitsHandler {
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 inf " + planetName);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.revenantUnits.damaged1GraveRobberAndPlaced")
+                Msg.of("homebrew.revenantUnits.damaged1GraveRobberAndPlaced")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -94,7 +94,7 @@ public class RevenantUnitsHandler {
                 }
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DAMAGE_GRAVE_ROBBERS + planet.getName(),
-                        Msg.of("common.revenantUnits.damageGraveRobberOn")
+                        Msg.of("homebrew.revenantUnits.damageGraveRobberOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

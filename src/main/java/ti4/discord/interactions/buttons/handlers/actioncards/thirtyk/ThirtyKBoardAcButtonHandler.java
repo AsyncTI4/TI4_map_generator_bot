@@ -249,7 +249,7 @@ public class ThirtyKBoardAcButtonHandler {
                 if (infantry < 1) continue;
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + CUMULATIVE_PLACE + planet,
-                        Msg.of("ac.thirtyKBoardAc.infantry")
+                        Msg.of("ac.thirtyKBoardAc.infantry.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .with("infantry", infantry)
                                 .build(game)));
@@ -458,7 +458,7 @@ public class ThirtyKBoardAcButtonHandler {
         }
         String reveal = Msg.of("ac.thirtyKBoardAc.oldStarChartsShowWhatWaits")
                 .with("planetName", planetName)
-                .with("detail", Msg.of("common.planet.traitName").with("trait", trait))
+                .with("detail", Msg.of("homebrew.planet.traitName.button").with("trait", trait))
                 .build(game);
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannelWithEmbed(

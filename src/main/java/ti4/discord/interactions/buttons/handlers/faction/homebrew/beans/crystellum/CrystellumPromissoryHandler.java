@@ -69,7 +69,7 @@ public class CrystellumPromissoryHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), fighters + " fighter " + Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.crystellumPromissory.placeFighters")
+                Msg.of("homebrew.crystellumPromissory.placeFighters")
                         .with("player", player.getRepresentationNoPing())
                         .with("fighters", fighters)
                         .with("system", tile.getRepresentationForButtons(game, player))

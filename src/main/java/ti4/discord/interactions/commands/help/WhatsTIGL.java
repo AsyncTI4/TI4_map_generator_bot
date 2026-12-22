@@ -18,7 +18,7 @@ class WhatsTIGL extends Subcommand {
         String message = HelpFiles.read(file, HelpFiles.languageFor(event, file));
         if (message == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.whatsTIGL.seePinsHttpsDiscordCom").build(Lang.of(event, null)));
+                    event, Msg.of("command.whatsTIGL.seePinsHttpsDiscordCom").build(Lang.of(event, null)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(event, message);

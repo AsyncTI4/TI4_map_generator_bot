@@ -25,7 +25,7 @@ public final class RalNelAgent extends UntargetedAgent {
         Game game = use.game();
         Player user = use.user();
         List<Button> drawnCards = TeHelperAgents.drawRalNelAgentCards(game, user);
-        Msg prompt = Msg.of("common.agent.ralnel.choose")
+        Msg prompt = Msg.of("leader.ralnel.choose")
                 .with("over", user.getActionCards().size() > ButtonHelper.getACLimit(game, user) ? "yes" : "no");
         return AgentOutcome.of(Message.addressedTo(user, prompt, drawnCards).inCardsInfoThread());
     }

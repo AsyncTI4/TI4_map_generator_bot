@@ -61,35 +61,35 @@ class StrategyCardFollowMessages {
     static Button dontFollow(int sc, String card, SupportedLanguage lang) {
         return Buttons.red(
                 "preDeclineSC_" + sc + "_yes",
-                Msg.of("scs.preDecline.dontFollow.button").with("card", card),
+                Msg.of("common.dontFollow.button").with("card", card),
                 lang);
     }
 
     static Button decideLater(int sc, SupportedLanguage lang) {
-        return Buttons.gray("preDeclineSC_" + sc + "_no", Msg.of("scs.preDecline.decideLater.button"), lang);
+        return Buttons.gray("preDeclineSC_" + sc + "_no", Msg.of("common.decideLater.button"), lang);
     }
 
     static Msg currentCommandTokens(Player player) {
-        return Msg.of("scs.commandTokens.current")
+        return Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
                 .with("player", unfogged(player))
                 .with("tokens", Arg.raw(player.getCCRepresentation()));
     }
 
     static List<Button> gainCommandTokenButtons(String prefix, SupportedLanguage lang) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(prefix + "increase_tactic_cc", Msg.of("scs.commandTokens.gainTactic.button"), lang));
-        buttons.add(Buttons.green(prefix + "increase_fleet_cc", Msg.of("scs.commandTokens.gainFleet.button"), lang));
-        buttons.add(
-                Buttons.green(prefix + "increase_strategy_cc", Msg.of("scs.commandTokens.gainStrategy.button"), lang));
+        buttons.add(Buttons.green(prefix + "increase_tactic_cc", Msg.of("common.gain1TacticToken.button"), lang));
+        buttons.add(Buttons.green(prefix + "increase_fleet_cc", Msg.of("common.gain1FleetToken.button"), lang));
+        buttons.add(Buttons.green(prefix + "increase_strategy_cc", Msg.of("common.gain1StrategyToken.button"), lang));
         return buttons;
     }
 
     static Button resetCommandTokens(Player player, SupportedLanguage lang) {
-        return Buttons.gray(player.factionButtonChecker() + "resetCCs", Msg.of("scs.commandTokens.reset.button"), lang);
+        return Buttons.gray(
+                player.factionButtonChecker() + "resetCCs", Msg.of("common.resetCommandTokens.button"), lang);
     }
 
     static Msg choosePlanetsToExhaust(Player player) {
-        return Msg.of("scs.leadership.choosePlanetsToExhaust").with("player", unfogged(player));
+        return Msg.of("common.choosePlanetsExhaust").with("player", unfogged(player));
     }
 
     static Msg reinforcements(int commandTokens, int tradeGoods) {
@@ -105,7 +105,7 @@ class StrategyCardFollowMessages {
     static Button doneReadying(Player player, SupportedLanguage lang) {
         return Buttons.red(
                 player.factionButtonChecker() + "deleteButtons_diplomacy",
-                Msg.of("scs.diplomacy.doneReadying.button"),
+                Msg.of("common.doneReadyingPlanets.button"),
                 lang);
     }
 
@@ -122,7 +122,7 @@ class StrategyCardFollowMessages {
     }
 
     static Button exhaustPlanets(SupportedLanguage lang) {
-        return Buttons.red("nekroTechExhaust", Msg.of("scs.technology.exhaustPlanets.button"), lang);
+        return Buttons.red("nekroTechExhaust", Msg.of("common.exhaustPlanets.button"), lang);
     }
 
     static Msg exhaustPlanetsPrompt(Player player) {
@@ -134,11 +134,11 @@ class StrategyCardFollowMessages {
     }
 
     static Msg drewSecret() {
-        return Msg.of("scs.imperial.drewSecret");
+        return Msg.of("common.drewSecretObjective");
     }
 
     static Msg drewSecondSecret() {
-        return Msg.of("scs.imperial.drewSecondSecret");
+        return Msg.of("common.drewSecondSecretObjectivePlausibleDeniability");
     }
 
     static Msg secretQueued() {
@@ -146,7 +146,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg secretQueueWaitingOn(Player blocker) {
-        return Msg.of("scs.imperial.queuedWaitingOn").with("player", unfogged(blocker));
+        return Msg.of("common.oneGameCurrentlyWaiting").with("player", unfogged(blocker));
     }
 
     static Msg secretQueueMustDiscard() {
@@ -237,7 +237,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg produceUnits() {
-        return Msg.of("scs.production.produceUnits");
+        return Msg.of("common.produceUnits");
     }
 
     static Msg productionBiomes(Player player) {

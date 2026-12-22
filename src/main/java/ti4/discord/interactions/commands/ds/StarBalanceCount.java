@@ -26,7 +26,7 @@ class StarBalanceCount extends GameStateSubcommand {
         BlueReverieHelper.checkXinHarmony(getGame());
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.starBalanceCount.setStarBalanceCount")
+                Msg.of("homebrew.starBalanceCount.setStarBalanceCount")
                         .with("count", String.valueOf(count))
                         .build(getGame()));
     }

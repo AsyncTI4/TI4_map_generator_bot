@@ -27,7 +27,7 @@ public class PlanetExhaustAll extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.planets.exhaustedAll")
+                Msg.of("planet.planets.exhaustedAll")
                         .with("player", player.getRepresentation())
                         .build(player));
     }

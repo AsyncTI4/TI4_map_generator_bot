@@ -103,7 +103,7 @@ public final class RavenousGenome extends Genome<Tile> {
             if (producer.getPlanetsAllianceMode().contains(planet.getName())) {
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + PLACE + "gf_" + planet.getName(),
-                        Msg.of("ac.enlistmentLL.place2InfantryOn")
+                        Msg.of("common.yin.infantry.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         UnitEmojis.infantry));

@@ -68,7 +68,7 @@ public class IronTechHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ironTech.chooseAShipToReplaceIn")
+                Msg.of("homebrew.ironTech.chooseAShipToReplaceIn")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),

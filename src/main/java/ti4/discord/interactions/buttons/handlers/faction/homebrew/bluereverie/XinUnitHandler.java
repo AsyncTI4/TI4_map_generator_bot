@@ -230,7 +230,7 @@ public class XinUnitHandler {
         if (!game.isFowMode()) return;
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                Msg.of("common.xinUnit.hitsWereAssignedToYourShips")
+                Msg.of("homebrew.xinUnit.hitsWereAssignedToYourShips")
                         .with("player", target.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, target))
                         .with("summary", summary)

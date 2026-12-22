@@ -74,7 +74,7 @@ public class ZelianHeroService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.zelianHero.zelianRZelianHeroWas").build(game));
+                        Msg.of("leader.zelianHero.zelianRZelianHeroWas").build(game));
             }
         }
     }

@@ -35,7 +35,7 @@ class WinnuButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), unit + " " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.faction.winnu.structurePlaced")
+                Msg.of("faction.winnu.structurePlaced")
                         .with("player", player.getFactionEmoji())
                         .with("unit", unit)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
@@ -53,7 +53,7 @@ class WinnuButtonHandler {
                         || player.getStrategicCC() < 1)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.faction.winnu.invalid")
+                    Msg.of("faction.winnu.invalid")
                             .with("player", player.getRepresentation())
                             .build(game));
             ButtonHelper.deleteMessage(event);
@@ -61,11 +61,10 @@ class WinnuButtonHandler {
         }
         if (isBlueReverieOverrule) {
             player.setStrategicCC(player.getStrategicCC() - 1);
-            ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player, game, event, Msg.of("common.faction.winnu.resolved"));
+            ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, Msg.of("faction.winnu.resolved"));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.faction.winnu.spent")
+                    Msg.of("faction.winnu.spent")
                             .with("player", player.getRepresentation())
                             .build(game));
         }
@@ -76,7 +75,7 @@ class WinnuButtonHandler {
         if (isOverrule && sc == 5 && !game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("common.faction.winnu.replenish")
+                    Msg.of("faction.winnu.replenish")
                             .with("player", player.getRepresentationUnfogged())
                             .build(game));
         }
@@ -99,8 +98,8 @@ class WinnuButtonHandler {
                 buttons.add(Buttons.gray(buttonID, p2.getFactionModel().getShortName(), p2.getFactionEmoji()));
             }
         }
-        buttons.add(Buttons.red("deleteButtons", Msg.of("common.faction.winnu.done.button"), Lang.of(game)));
-        String message = Msg.of("common.faction.winnu.choose")
+        buttons.add(Buttons.red("deleteButtons", Msg.of("faction.winnu.done.button"), Lang.of(game)));
+        String message = Msg.of("faction.winnu.choose")
                 .with("player", player.getRepresentation())
                 .with("card", Helper.getSCName(sc, game))
                 .build(game);
@@ -117,13 +116,13 @@ class WinnuButtonHandler {
         }
         follower.removeFollowedSC(sc);
         String scName = Helper.getSCName(sc, game);
-        String message = Msg.of("common.faction.winnu.allow")
+        String message = Msg.of("faction.winnu.allow")
                 .with("target", follower.getRepresentationUnfogged())
                 .with("player", player.getFactionEmojiOrColor())
                 .with("card", scName)
                 .build(game);
         if (!"leadership".equalsIgnoreCase(scName)) {
-            message += " " + Msg.of("common.faction.winnu.cost").build(game);
+            message += " " + Msg.of("faction.winnu.cost").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 follower.getCorrectChannel(),

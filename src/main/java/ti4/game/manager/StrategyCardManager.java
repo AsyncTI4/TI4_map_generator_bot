@@ -46,7 +46,7 @@ public class StrategyCardManager {
                 tradeGoodCount = 0;
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        Msg.of("common.strategyCardManager.tradeGoodsWouldBePlaced")
+                        Msg.of("game.strategyCardManager.tradeGoodsWouldBePlaced")
                                 .with("scname", String.valueOf(Helper.getSCName(strategyCard, game)))
                                 .with("franken", game.isFrankenGame() ? "yes" : "no")
                                 .build(player.getGame()));

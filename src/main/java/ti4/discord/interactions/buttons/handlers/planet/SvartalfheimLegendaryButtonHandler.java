@@ -46,7 +46,7 @@ public class SvartalfheimLegendaryButtonHandler {
             if (unit == null || tile == null || !unit.getIsShip() || unit.getUnitType() == UnitType.Fighter) continue;
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PRODUCE_EXTRA_SHIP + unitAlias + "|" + tile.getPosition(),
-                    Msg.of("common.svartalfheimLegendary.produce1In")
+                    Msg.of("planet.svartalfheimLegendary.produce1In.button")
                             .with("name", unit.localizedName(Lang.of(game)))
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game),
@@ -81,7 +81,7 @@ public class SvartalfheimLegendaryButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + payload[0] + " " + Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.svartalfheimLegendary.exhaustedAndvariSArtificingToProduce")
+                Msg.of("planet.svartalfheimLegendary.exhaustedAndvariSArtificingToProduce")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))

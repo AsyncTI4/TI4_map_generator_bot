@@ -225,7 +225,7 @@ public class RiggedExplosivesLLButtonHandler {
                                 + holder.getName()
                                 + "|"
                                 + unitKey.asyncID(),
-                        Msg.of("ac.riggedExplosivesLL.selectOn")
+                        Msg.of("ac.riggedExplosivesLL.selectOn.button")
                                 .with("name", unit.localizedName(Lang.of(game)))
                                 .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
                                 .build(game),

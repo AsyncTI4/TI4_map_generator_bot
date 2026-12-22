@@ -33,7 +33,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         if (!Mapper.isValidEvent(eventID)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound").build(getGame()));
+                    Msg.of("homebrew.revealSpecificEvent.noSuchEventIdFound").build(getGame()));
             return;
         }
 
@@ -41,7 +41,8 @@ class RevealSpecificEvent extends GameStateSubcommand {
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventRetry").build(game));
+                    event.getChannel(),
+                    Msg.of("homebrew.eventNotFoundDeckRetry").build(game));
             return;
         }
 

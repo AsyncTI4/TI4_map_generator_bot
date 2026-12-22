@@ -131,7 +131,7 @@ public class ValhavnBreakthroughHandler {
         context.activeTile().getSpaceUnitHolder().addUnitsWithStates(unitKey, states);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.valhavnBreakthrough.cancelled1SpaceCannonOffenseHit")
+                Msg.of("homebrew.valhavnBreakthrough.cancelled1SpaceCannonOffenseHit")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", sourceTile.getRepresentationForButtons(game, player))

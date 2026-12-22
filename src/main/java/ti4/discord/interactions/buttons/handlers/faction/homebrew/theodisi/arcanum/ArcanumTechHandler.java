@@ -46,7 +46,7 @@ public class ArcanumTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.exploreReturn").build(game));
+                    Msg.of("common.noEligiblePurgedExplorationCard").build(game));
             return;
         }
 
@@ -171,7 +171,7 @@ public class ArcanumTechHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.arcanumTech.youMayExhaustSigilOfTransmutation")
+                Msg.of("homebrew.arcanumTech.youMayExhaustSigilOfTransmutation")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -202,7 +202,7 @@ public class ArcanumTechHandler {
         game.setStoredValue(SIGIL_OF_TRANSMUTATION_TILE + player.getFaction(), tile.getPosition());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.arcanumTech.exhaustedSigilOfTransmutationHasSpace")
+                Msg.of("homebrew.arcanumTech.exhaustedSigilOfTransmutationHasSpace")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

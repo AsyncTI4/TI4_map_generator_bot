@@ -89,9 +89,8 @@ public class FractureService {
     }
 
     public static String whyFractureCannotEnterPlay(Game game) {
-        if (isFractureInPlay(game))
-            return Msg.of("common.fracture.alreadyInPlay").build(game);
-        if (game.isNoFractureMode()) return Msg.of("common.fracture.disabled").build(game);
+        if (isFractureInPlay(game)) return Msg.of("map.fracture.alreadyInPlay").build(game);
+        if (game.isNoFractureMode()) return Msg.of("map.fracture.disabled").build(game);
         return "";
     }
 
@@ -161,7 +160,7 @@ public class FractureService {
                             + " Ingress tokens will automatically have been placed in their position on the map, if there were no choices to be made.");
             if (spawnFracture(event, game, false)) spawnIngressTokens(event, game, player, bt);
         } else if ("cabalbt".equals(bt)) {
-            String msg = Msg.of("common.fracture.alraith")
+            String msg = Msg.of("map.fracture.alraith")
                     .with("player", player.getRepresentation(false, false))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -194,12 +193,12 @@ public class FractureService {
                                 .toList());
 
                         String msg = game.isFowMode()
-                                ? Msg.of("common.fracture.ingress.chooseFog")
+                                ? Msg.of("map.fracture.ingress.chooseFog")
                                         .with("gm", GMService.gmPing(game))
                                         .with("type", type.emoji())
                                         .with("player", player.getRepresentationUnfoggedNoPing())
                                         .build(game)
-                                : Msg.of("common.fracture.ingress.choose")
+                                : Msg.of("map.fracture.ingress.choose")
                                         .with("player", player.getRepresentation())
                                         .with("type", type.emoji())
                                         .build(game);
@@ -212,7 +211,7 @@ public class FractureService {
                             goneThrough = true;
                             MessageHelper.sendMessageToChannel(
                                     game.getMainGameChannel(),
-                                    Msg.of("common.fracture.onlyOneIngress").build(game));
+                                    Msg.of("map.fracture.onlyOneIngress").build(game));
                         }
                     }
                     String newTileID = "";
@@ -226,7 +225,7 @@ public class FractureService {
                     if (redTilesToPullFrom.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.fracture.everyFractureSystemTileAlready")
+                                Msg.of("map.fracture.everyFractureSystemTileAlready")
                                         .build(game));
                         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
                         return;
@@ -272,7 +271,7 @@ public class FractureService {
 
                 } else {
                     if (spawnFracture(event, game, game.isRefractureMode() && result == 10)) {
-                        String msg = Msg.of("common.fracture.rolledIn")
+                        String msg = Msg.of("map.fracture.rolledIn")
                                 .with("player", player.getRepresentation(false, false))
                                 .with("dice", diceDisplay)
                                 .build(game);
@@ -283,11 +282,11 @@ public class FractureService {
             } else if (result == 6 && RandomHelper.isOneInX(10)) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.fracture.thunderRolled")
+                        Msg.of("map.fracture.thunderRolled")
                                 .with("die", DiceEmojis.getGrayDieEmoji(6))
                                 .build(game));
             } else { // fail
-                String msg = Msg.of("common.fracture.rolledOut")
+                String msg = Msg.of("map.fracture.rolledOut")
                         .with("player", player.getRepresentation(true, false))
                         .with("dice", diceDisplay)
                         .build(game);
@@ -344,13 +343,13 @@ public class FractureService {
             int layout = new Die(0).getResult();
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                    Msg.of("common.fracture.refractureLayoutRoll")
+                    Msg.of("map.fracture.refractureLayoutRoll")
                             .with("diceEmojis", String.valueOf(DiceEmojis.getGrayDieEmoji(layout)))
                             .build(game));
             if (!RefractureLayoutRegistry.isConfigured(layout)) {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                        Msg.of("common.fracture.refractureLayoutWasRolledBut")
+                        Msg.of("map.fracture.refractureLayoutWasRolledBut")
                                 .with("layout", String.valueOf(layout))
                                 .build(game));
                 return false;
@@ -502,7 +501,7 @@ public class FractureService {
             }
         }
 
-        StringBuilder automatic = new StringBuilder(Msg.of("common.fracture.nowInPlay")
+        StringBuilder automatic = new StringBuilder(Msg.of("map.fracture.nowInPlay")
                 .with("ping", game.getPing())
                 .with("listed", !game.isFowMode() && !automaticAdds.isEmpty() ? "yes" : "no")
                 .build(game));
@@ -535,12 +534,12 @@ public class FractureService {
                     .toList());
 
             String msg = game.isFowMode()
-                    ? Msg.of("common.fracture.ingress.chooseFog")
+                    ? Msg.of("map.fracture.ingress.chooseFog")
                             .with("gm", GMService.gmPing(game))
                             .with("type", type.emoji())
                             .with("player", player.getRepresentationUnfoggedNoPing())
                             .build(game)
-                    : Msg.of("common.fracture.ingress.choose")
+                    : Msg.of("map.fracture.ingress.choose")
                             .with("player", player.getRepresentation())
                             .with("type", type.emoji())
                             .build(game);
@@ -551,14 +550,14 @@ public class FractureService {
                 goneThrough = true;
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Msg.of("common.fracture.ingress.limit").build(game));
+                        Msg.of("map.fracture.ingress.limit").build(game));
             }
         }
 
         if (game.isFowMode() && anyChoicesToMake) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.fracture.ingress.fogWait")
+                    Msg.of("map.fracture.ingress.fogWait")
                             .with("player", player.getRepresentationUnfogged())
                             .with("gm", GMService.gmPing(game))
                             .build(game));
@@ -587,7 +586,7 @@ public class FractureService {
             FoWHelper.pingSystem(
                     game,
                     tile.getPosition(),
-                    Msg.of("common.fracture.ingress.tears").build(game),
+                    Msg.of("map.fracture.ingress.tears").build(game),
                     false);
         } else {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), confirmation);
@@ -599,8 +598,7 @@ public class FractureService {
     private static Button ingressButton(Game game, Player player, String id, Tile tile, TechnologyType type) {
         return Buttons.red(
                 id,
-                Msg.of("common.fracture.ingress.add.button")
-                        .with("tile", tile.getRepresentationForButtons(game, player)),
+                Msg.of("map.fracture.ingress.add.button").with("tile", tile.getRepresentationForButtons(game, player)),
                 Lang.of(game),
                 type.emoji());
     }

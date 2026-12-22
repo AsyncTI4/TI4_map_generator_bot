@@ -31,14 +31,14 @@ public class MigoTechHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "readyPlanetWithSFL_" + planet,
-                Msg.of("ac.monumentsActionCard.ready")
+                Msg.of("common.ready.button")
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game)));
         buttons.add(Buttons.red("deleteButtons", "Decline"));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.migoTech.youMayExhaustSynapticFeedbackLoop")
+                Msg.of("homebrew.migoTech.youMayExhaustSynapticFeedbackLoop")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
@@ -61,7 +61,7 @@ public class MigoTechHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.migoTech.readiedUsingSynapticFeedbackLoop")
+                Msg.of("homebrew.migoTech.readiedUsingSynapticFeedbackLoop")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

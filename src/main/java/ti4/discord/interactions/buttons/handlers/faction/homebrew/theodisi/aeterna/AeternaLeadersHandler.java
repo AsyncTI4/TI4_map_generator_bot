@@ -352,7 +352,7 @@ public class AeternaLeadersHandler {
         AddUnitService.addUnits(event, destination, game, game.getNeutral().getColor(), "1 " + payload[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.aeternaLeaders.placed1NeutralInWithMorwen")
+                Msg.of("homebrew.aeternaLeaders.placed1NeutralInWithMorwen")
                         .with("player", player.getRepresentationNoPing())
                         .with("payload", payload[1])
                         .with("system", destination.getRepresentationForButtons(game, player))
@@ -375,7 +375,7 @@ public class AeternaLeadersHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + SELECT_AGENT_SHIP + tile.getPosition() + "|"
                                 + unitKey.asyncID(),
-                        Msg.of("common.aeternaLeaders.destroy1In")
+                        Msg.of("homebrew.aeternaLeaders.destroy1In.button")
                                 .with(
                                         "unit",
                                         Msg.of("common.unitType.name")

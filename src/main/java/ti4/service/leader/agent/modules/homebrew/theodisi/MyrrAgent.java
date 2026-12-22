@@ -171,7 +171,7 @@ public final class MyrrAgent extends AgentModule<MyrrAgent.ShipsMoved> {
         game.setStoredValue(POSITION + player.getFaction(), tile.getPosition());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.myrrAgent.destroyed1UsingKelronDrossThe")
+                Msg.of("homebrew.myrrAgent.destroyed1UsingKelronDrossThe")
                         .with("player", player.getRepresentation())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))

@@ -47,7 +47,7 @@ public class TaBreakthroughHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.taBreakthrough.youMayPlace1InfantryOn")
+                Msg.of("homebrew.taBreakthrough.youMayPlace1InfantryOn")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
@@ -75,7 +75,7 @@ public class TaBreakthroughHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.taBreakthrough.placed1InfantryOnWithSafe")
+                Msg.of("homebrew.taBreakthrough.placed1InfantryOnWithSafe")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(parts[1], game))
                         .build(game));
@@ -112,7 +112,7 @@ public class TaBreakthroughHandler {
         BreakthroughCommandHelper.exhaustBreakthrough(player, SAFE_HAVENS);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.taBreakthrough.forcedTheirGroundForcesIntoCoexistence")
+                Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -120,7 +120,7 @@ public class TaBreakthroughHandler {
             for (Player other : othersOnPlanet) {
                 MessageHelper.sendMessageToChannel(
                         other.getCorrectChannel(),
-                        Msg.of("common.taBreakthrough.forcedTheirGroundForcesIntoCoexistence2")
+                        Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence2")
                                 .with("player", other.getRepresentation())
                                 .with("player2", player.getRepresentationNoPing())
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))

@@ -117,7 +117,7 @@ public class RoundOneService {
                                 for (Planet planet : tile.getPlanetUnitHolders()) {
                                     buttons.add(Buttons.green(
                                             "addShrine_" + planet.getName() + "_" + shrine,
-                                            Msg.of("common.roundOne.inTile")
+                                            Msg.of("game.roundOne.inTile.button")
                                                     .with(
                                                             "planet",
                                                             Helper.getPlanetRepresentation(planet.getName(), game))
@@ -135,7 +135,7 @@ public class RoundOneService {
                                 for (Planet planet : tile.getPlanetUnitHolders()) {
                                     buttons.add(Buttons.green(
                                             "addShrine_" + planet.getName() + "_" + shrine,
-                                            Msg.of("common.roundOne.inTile")
+                                            Msg.of("game.roundOne.inTile.button")
                                                     .with(
                                                             "planet",
                                                             Helper.getPlanetRepresentation(planet.getName(), game))

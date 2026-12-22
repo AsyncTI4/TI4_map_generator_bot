@@ -28,7 +28,7 @@ public final class DeepwroughtAgent extends TargetedAgent {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return Msg.of("common.agent.deepwrought.exhausted")
+        return Msg.of("leader.deepwrought.exhausted")
                 .with("agent", use.agentName())
                 .with("target", use.payload().getRepresentationNoPing());
     }
@@ -39,13 +39,12 @@ public final class DeepwroughtAgent extends TargetedAgent {
         return AgentOutcome.offer(
                         Message.addressedTo(
                                 use.user(),
-                                Msg.of("common.agent.deepwrought.coexist")
+                                Msg.of("leader.deepwrought.coexist")
                                         .with("target", use.payload().getRepresentationNoPing()),
                                 coexistButtons(use.game(), use.user(), researcher)),
-                        Message.addressedTo(use.user(), Msg.of("common.agent.deepwrought.noPlanet")))
+                        Message.addressedTo(use.user(), Msg.of("leader.deepwrought.noPlanet")))
                 .and(Message.addressedTo(
-                        researcher,
-                        Msg.of("common.agent.deepwrought.ignore").with("agent", use.agentNameFor(researcher))));
+                        researcher, Msg.of("leader.deepwrought.ignore").with("agent", use.agentNameFor(researcher))));
     }
 
     private static List<Button> coexistButtons(Game game, Player deepwrought, Player researcher) {

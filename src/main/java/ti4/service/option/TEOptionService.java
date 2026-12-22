@@ -99,7 +99,7 @@ public class TEOptionService {
 
     @ButtonHandler(value = "editTFHomebrew", save = false)
     private static void postTwilightFallHomebrewOptions(ButtonInteractionEvent event, Game game) {
-        String msg = Msg.of("setup.twilight.homebrew").build(game);
+        String msg = Msg.of("common.weirdGameSetup.options").build(game);
         List<ContainerChildComponent> sections = getTFHomebrewInfo(game);
         MessageV2Builder builder = new MessageV2Builder(homebrewChannel(game));
         builder.append(msg);

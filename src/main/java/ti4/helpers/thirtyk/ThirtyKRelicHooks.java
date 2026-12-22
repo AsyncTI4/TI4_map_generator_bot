@@ -56,12 +56,12 @@ public class ThirtyKRelicHooks {
             String name = Helper.getPlanetRepresentation(planet, game);
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "thirtyKOverpop_add_" + planet,
-                    Msg.of("common.thirtyKRelicHooks.spend2Res4InfantryOn")
+                    Msg.of("homebrew.thirtyKRelicHooks.spend2Res4InfantryOn.button")
                             .with("name", name)
                             .build(game)));
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "thirtyKOverpop_remove_" + planet,
-                    Msg.of("common.thirtyKRelicHooks.remove1InfantryOn")
+                    Msg.of("homebrew.thirtyKRelicHooks.remove1InfantryOn.button")
                             .with("name", name)
                             .build(game)));
         }
@@ -210,7 +210,7 @@ public class ThirtyKRelicHooks {
         if (blockedForChronoReturn(game, owner, planet)) {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    Msg.of("common.thirtyKRelicHooks.yourInfantryStepsOutOfChrono")
+                    Msg.of("homebrew.thirtyKRelicHooks.yourInfantryStepsOutOfChrono")
                             .with("player", owner.getRepresentationUnfogged())
                             .with("name", name)
                             .build(game));
@@ -218,7 +218,7 @@ public class ThirtyKRelicHooks {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCardsInfoThread(),
-                Msg.of("common.thirtyKRelicHooks.theChronoStasisFieldIsFading")
+                Msg.of("homebrew.thirtyKRelicHooks.theChronoStasisFieldIsFading")
                         .with("player", owner.getRepresentationUnfogged())
                         .with("name", name)
                         .build(game),
@@ -247,7 +247,7 @@ public class ThirtyKRelicHooks {
             if (!hasUnitsInOrAdjacent(game, holder, tile)) continue;
             MessageHelper.sendMessageToChannelWithButtons(
                     holder.getCardsInfoThread(),
-                    Msg.of("common.thirtyKRelicHooks.wasJustExhaustedYouMayExhaust")
+                    Msg.of("homebrew.thirtyKRelicHooks.wasJustExhaustedYouMayExhaust")
                             .with("player", holder.getRepresentationUnfogged())
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),

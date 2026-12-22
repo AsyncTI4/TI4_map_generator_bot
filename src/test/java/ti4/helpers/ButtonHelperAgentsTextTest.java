@@ -18,7 +18,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
     @Test
     void cabalOfferMatchesForOneAndManyCommodities() {
         for (int count : new int[] {1, 3}) {
-            assertThat(Msg.of("common.agents.cabal.offer")
+            assertThat(Msg.of("leader.cabal.offer")
                             .with("player", P)
                             .with("agent", "A")
                             .with("target", "T")
@@ -32,7 +32,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
     @Test
     void arborecRemovedMatchesDamagedAndUndamaged() {
         for (boolean damaged : new boolean[] {false, true}) {
-            assertThat(Msg.of("common.agents.arborec.removed")
+            assertThat(Msg.of("leader.arborec.removed")
                             .with("damaged", damaged ? "yes" : "no")
                             .with("unit", "U")
                             .with("emoji", "F")
@@ -52,7 +52,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
                 planet += " into coexistence. They used _Professional Intrigue_ to do this";
             }
             String flag = intrigue ? "yes" : "no";
-            assertThat(Msg.of("common.agents.groundMove.fromSpace")
+            assertThat(Msg.of("leader.groundMove.fromSpace")
                             .with("system", "S")
                             .with("player", "F")
                             .with("unit", "mech")
@@ -60,7 +60,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
                             .with("intrigue", flag)
                             .build(SupportedLanguage.EN))
                     .isEqualTo(space + ".");
-            assertThat(Msg.of("common.agents.groundMove.fromPlanet")
+            assertThat(Msg.of("leader.groundMove.fromPlanet")
                             .with("origin", "O")
                             .with("player", "F")
                             .with("unit", "mech")
@@ -74,7 +74,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
     @Test
     void artunoOfferMatchesForOneAndManyTradeGoods() {
         for (int tg : new int[] {1, 2}) {
-            assertThat(Msg.of("common.agents.artuno.offer")
+            assertThat(Msg.of("leader.artuno.offer")
                             .with("player", P)
                             .with("agent", "A")
                             .with("count", tg)
@@ -87,7 +87,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
     @Test
     void jolNarRemovedMatchesWithAndWithoutYssaril() {
         for (boolean yssaril : new boolean[] {false, true}) {
-            assertThat(Msg.of("common.agents.jolnar.removed")
+            assertThat(Msg.of("leader.jolnar.removed")
                             .with("emoji", "F")
                             .with("holder", "H")
                             .with("yssaril", yssaril ? "yes" : "no")

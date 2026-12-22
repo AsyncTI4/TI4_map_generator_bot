@@ -96,8 +96,8 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
     void russianPlacementActivationAndAgentTextUseTheGameLanguage() {
         var game = new Game();
         game.setLanguage("ru");
-        assertThat(Msg.of("common.faction.yin.spinner.place").build(game)).contains("2 отряда пехоты", "ваши корабли");
-        assertThat(Msg.of("fow.fOWPlus.chooseSystemWishActivate").build(game))
+        assertThat(Msg.of("faction.yin.spinner.place").build(game)).contains("2 отряда пехоты", "ваши корабли");
+        assertThat(Msg.of("fow.fowPlus.chooseSystemWishActivate").build(game))
                 .isEqualTo("Выберите систему для активации.");
         assertThat(Msg.of("tactical.activate.areaRing").with("area", "Alpha").build(game))
                 .contains("кольцо карты `Alpha`");

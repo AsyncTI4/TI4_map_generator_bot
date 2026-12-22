@@ -157,7 +157,7 @@ public class FogViewService {
                         "on",
                         Msg.of("fow.view.on").build(player),
                         "off",
-                        Msg.of("fow.view.off").build(player)));
+                        Msg.of("game.summary.off").build(player)));
         addChoices(
                 body,
                 owner,

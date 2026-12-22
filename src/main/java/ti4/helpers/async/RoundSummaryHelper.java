@@ -41,7 +41,7 @@ public class RoundSummaryHelper {
         MessageChannel playerChannel = player.isRealPlayer() ? player.getCardsInfoThread() : eventChannel;
         MessageHelper.sendMessageToChannelWithButtons(
                 playerChannel,
-                Msg.of("common.roundSummary.chooseRoundSummaryViewEdit").build(game),
+                Msg.of("game.roundSummary.chooseRoundSummaryViewEdit").build(game),
                 buttons);
     }
 
@@ -50,10 +50,10 @@ public class RoundSummaryHelper {
         String buttonID = "editRoundSummary_" + round + "~MDL";
         if (roundSummary.isEmpty()) {
             return Buttons.green(
-                    buttonID, Msg.of("common.roundSummary.create.button").with("round", round), Lang.of(game));
+                    buttonID, Msg.of("game.roundSummary.create.button").with("round", round), Lang.of(game));
         } else {
             return Buttons.blue(
-                    buttonID, Msg.of("common.roundSummary.edit.button").with("round", round), Lang.of(game));
+                    buttonID, Msg.of("game.roundSummary.edit.button").with("round", round), Lang.of(game));
         }
     }
 
@@ -67,16 +67,15 @@ public class RoundSummaryHelper {
 
         String fieldID = "summary";
         TextInput summary = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
-                .setPlaceholder(Msg.of("common.roundSummary.modal.placeholder").build(game))
+                .setPlaceholder(Msg.of("game.roundSummary.modal.placeholder").build(game))
                 .setValue(currentSummary)
                 .build();
         Modal modal = Modal.create(
                         modalId,
-                        Msg.of("common.roundSummary.modal.title")
+                        Msg.of("game.roundSummary.modal.title")
                                 .with("round", roundNum)
                                 .build(game))
-                .addComponents(
-                        Label.of(Msg.of("common.roundSummary.modal.label").build(game), summary))
+                .addComponents(Label.of(Msg.of("game.roundSummary.modal.label").build(game), summary))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
         // ButtonHelper.deleteMessage(event); Breaks submiting the summary for some reason
@@ -109,13 +108,13 @@ public class RoundSummaryHelper {
         MessageChannel playerChannel = player.isRealPlayer() ? player.getCardsInfoThread() : eventChannel;
         MessageHelper.sendMessageToChannelWithButton(
                 playerChannel,
-                Msg.of("common.roundSummary.stored")
+                Msg.of("game.roundSummary.stored")
                         .with("player", resolvePlayerEmoji(player))
                         .build(game),
                 Buttons.editSummaries(Lang.of(game)));
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Msg.of("common.roundSummary.storedNotice")
+                Msg.of("game.roundSummary.storedNotice")
                         .with("gm", game.getPlayersWithGMRole().contains(player) ? "yes" : "no")
                         .build(game));
     }

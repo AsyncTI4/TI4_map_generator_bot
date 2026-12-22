@@ -36,7 +36,7 @@ public class ListSlashCommandsUsedService {
         }
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.listSlashCommandsUsed.slashCommandsUsed"),
+                Msg.of("stats.listSlashCommandsUsed.slashCommandsUsed"),
                 Lang.of(event, null),
                 msg.toString());
     }

@@ -33,9 +33,7 @@ public final class MuaatAgent extends TargetedAgent {
                         .toList();
         return AgentOutcome.offer(
                 Message.addressedTo(
-                        producer,
-                        Msg.of("common.agent.chooseSystem").with("agent", use.agentNameFor(producer)),
-                        systems),
-                use.noteToUser(producer, Msg.of("common.agent.muaat.none")));
+                        producer, Msg.of("leader.chooseSystem").with("agent", use.agentNameFor(producer)), systems),
+                use.noteToUser(producer, Msg.of("leader.muaat.none")));
     }
 }

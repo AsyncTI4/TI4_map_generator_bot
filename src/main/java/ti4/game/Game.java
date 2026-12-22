@@ -2512,7 +2512,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                     if (p.getSecretsUnscored().containsKey("dp")) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                Msg.of("common.game.dictatePolicyReminder")
+                                Msg.of("common.reminderDictatePolicy3rdLaw")
                                         .with("player", p.getRepresentationUnfogged())
                                         .build(p));
                     }
@@ -3421,7 +3421,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                     .with("limit", player.getMaxSOCount())
                     .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            String secretScoreMsg = Msg.of("common.deck.discardSecret").build(player.getGame());
+            String secretScoreMsg =
+                    Msg.of("common.clickBelowDiscardSecretObjective").build(player.getGame());
             List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
             if (!soButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), secretScoreMsg, soButtons);

@@ -47,7 +47,7 @@ public class DreamBreakthroughHandler {
             if (!getDreamBtNexusDestinations(game, player, tile).isEmpty()) {
                 buttons.add(Buttons.blue(
                         "dream_bt_move_nexus_from_" + tile.getPosition(),
-                        Msg.of("common.dreamBreakthrough.moveNexusFrom")
+                        Msg.of("homebrew.dreamBreakthrough.moveNexusFrom.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)));
             }
@@ -74,7 +74,7 @@ public class DreamBreakthroughHandler {
         if (!DreamAbilitiesHandler.hasNexusToken(fromTile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamBreakthrough.systemDoesNotContainMovable")
+                    Msg.of("homebrew.dreamBreakthrough.systemDoesNotContainMovable")
                             .build(game));
             return;
         }
@@ -82,7 +82,7 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
                                 .with("system", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -123,7 +123,7 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
                                 .with("system", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -144,7 +144,7 @@ public class DreamBreakthroughHandler {
         String[] parts = TO_.split(buttonID.replace("dream_bt_move_nexus_", ""), 2);
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusParse").build(game));
+                    event, Msg.of("homebrew.couldNotParseNexusMove").build(game));
             return;
         }
         Tile fromTile = game.getTileByPosition(parts[0]);
@@ -154,20 +154,20 @@ public class DreamBreakthroughHandler {
                 || !getDreamBtNexusDestinations(game, player, fromTile).contains(toTile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergence")
+                    Msg.of("homebrew.dreamBreakthrough.notValidDreamSpaceConvergence")
                             .build(game));
             return;
         }
         if (!DreamUnitsHandler.moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusAbsent").build(game));
+                    event, Msg.of("homebrew.sourceSystemDoesNotContain").build(game));
             return;
         }
         BreakthroughCommandHelper.exhaustBreakthrough(player, DREAM_SPACE_CONVERGENCE);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.dreamBreakthrough.movedANexusTokenTo")
+                Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
                         .with("player", player.getRepresentation())
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -194,7 +194,7 @@ public class DreamBreakthroughHandler {
                 || !DreamAbilitiesHandler.hasNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergenceUse")
+                    Msg.of("homebrew.dreamBreakthrough.notValidDreamSpaceConvergenceUse")
                             .build(game));
             return;
         }
@@ -203,7 +203,7 @@ public class DreamBreakthroughHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                Msg.of("common.dreamBreakthrough.removedTheirCommandTokenFromWith")
+                Msg.of("homebrew.dreamBreakthrough.removedTheirCommandTokenFromWith")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

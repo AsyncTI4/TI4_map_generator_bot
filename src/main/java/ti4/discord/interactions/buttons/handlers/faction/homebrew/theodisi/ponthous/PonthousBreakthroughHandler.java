@@ -179,7 +179,7 @@ public class PonthousBreakthroughHandler {
                                     + unitId
                                     + "|"
                                     + holder.getName(),
-                            Msg.of("common.ponthousBreakthrough.produceHitsOn")
+                            Msg.of("homebrew.ponthousBreakthrough.produceHitsOn.button")
                                     .with("hits", hits)
                                     .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
                                     .build(game)));

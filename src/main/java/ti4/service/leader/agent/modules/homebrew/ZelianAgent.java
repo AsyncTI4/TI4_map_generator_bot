@@ -55,7 +55,7 @@ public final class ZelianAgent extends TargetedAgent {
         RemoveUnitService.removeUnits(use.event(), tile, use.game(), target.getColor(), "1 inf");
         AddUnitService.addUnits(use.event(), tile, use.game(), target.getColor(), "1 mech");
 
-        String message = Msg.of("common.zelianAgent.replace1InfantryWith1Mech")
+        String message = Msg.of("homebrew.zelianAgent.replace1InfantryWith1Mech")
                 .with("faction", target.getFactionEmojiOrColor())
                 .with("system", tile.getRepresentationForButtons(use.game(), target))
                 .with("use", use.agentNameFor(target))
@@ -66,7 +66,7 @@ public final class ZelianAgent extends TargetedAgent {
         }
         return outcome.and(Message.addressedTo(
                 target,
-                Msg.of("common.zelianAgent.youMayNowLandTroopsIn")
+                Msg.of("homebrew.zelianAgent.youMayNowLandTroopsIn")
                         .with("system", tile.getRepresentationForButtons(use.game(), target))
                         .build(target),
                 TacticalActionService.getLandingTroopsButtons(use.game(), target, tile)));

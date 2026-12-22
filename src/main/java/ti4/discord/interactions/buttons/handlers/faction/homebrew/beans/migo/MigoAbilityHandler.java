@@ -153,7 +153,7 @@ public class MigoAbilityHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.migoAbility.youExhaustedWhilePayingForTechnology")
+                Msg.of("homebrew.migoAbility.youExhaustedWhilePayingForTechnology")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetId, game))
                         .with("planet2", planet.getInfluence())
@@ -209,7 +209,7 @@ public class MigoAbilityHandler {
         announceHarvestCardsGained(
                 player,
                 gainedCards,
-                Msg.of("common.migoAbility.afterGainingControlOf")
+                Msg.of("homebrew.migoAbility.afterGainingControlOf")
                         .with("planet", Helper.getPlanetRepresentation(planetId, player.getGame()))
                         .build(player));
     }
@@ -308,7 +308,7 @@ public class MigoAbilityHandler {
         game.setStoredValue(promptKey, "true");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.migoAbility.choose1HarvestCardToGain")
+                Msg.of("homebrew.migoAbility.choose1HarvestCardToGain")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -342,7 +342,7 @@ public class MigoAbilityHandler {
             announceHarvestCardsGained(
                     player,
                     List.of(card),
-                    Msg.of("common.migoAbility.fromTheirNevermenOn")
+                    Msg.of("homebrew.migoAbility.fromTheirNevermenOn")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }

@@ -68,7 +68,7 @@ public class SarcosaHeroHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + SELECT_SYSTEM + tile.getPosition(),
-                    Msg.of("common.sarcosaHero.placeNeutralWarSunIn")
+                    Msg.of("homebrew.sarcosaHero.placeNeutralWarSunIn.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     UnitType.Warsun.getUnitTypeEmoji()));

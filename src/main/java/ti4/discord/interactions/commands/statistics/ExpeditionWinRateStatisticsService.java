@@ -173,7 +173,7 @@ class ExpeditionWinRateStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.expeditionWinRateStatistics.thunderSEdgeExpeditionWin"),
+                Msg.of("stats.expeditionWinRateStatistics.thunderSEdgeExpeditionWin"),
                 Lang.of(event, null),
                 sb.toString());
     }

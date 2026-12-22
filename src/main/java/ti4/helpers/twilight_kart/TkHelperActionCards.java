@@ -156,14 +156,14 @@ public class TkHelperActionCards {
 
         Button button = Buttons.red(
                 "discardSpliceCard_genome",
-                Msg.of("common.game.discardGenome.button"),
+                Msg.of("common.discard1Genome.button"),
                 Lang.of(game),
                 MiscEmojis.tf_genome);
         Button deleteButton = Buttons.DONE_DELETE_BUTTONS;
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.game.discardGenomePrompt").build(game),
+                Msg.of("homebrew.discardGenomeCard").build(game),
                 List.of(button, deleteButton));
     }
 
@@ -228,7 +228,7 @@ public class TkHelperActionCards {
             String units = "mech " + planet + ", pds " + planet;
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, units);
             player.setTg(player.getTg() - 2);
-            String message = Msg.of("ac.tkHelperActionCards.paidSomeMercenaries2TradeGoods")
+            String message = Msg.of("ac.resolve.te.mercenaryContract.paid")
                     .with("player", player.getRepresentation())
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
@@ -263,7 +263,7 @@ public class TkHelperActionCards {
             }
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, "dd, 2 ff");
 
-            String message = Msg.of("ac.tkHelperActionCards.conscriptedSomePiratesToPostUp")
+            String message = Msg.of("ac.actionCards.conscriptedSomePiratesToPostUp")
                     .with("player", player.getRepresentation())
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
@@ -360,7 +360,7 @@ public class TkHelperActionCards {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "dn");
 
             String stateMsg = state.humanDescr() + (state == UnitState.none ? "" : " ");
-            String message = Msg.of("common.tk.replaceDreadnought")
+            String message = Msg.of("homebrew.tk.replaceDreadnought")
                     .with("player", player.getRepresentationUnfogged())
                     .with("state", stateMsg)
                     .with(
@@ -464,7 +464,7 @@ public class TkHelperActionCards {
         for (String planet : player.getExhaustedPlanets()) {
             if (ButtonHelper.checkForTechSkips(game, planet)) {
                 String id = player.factionButtonChecker() + "ordainReadyPlanet_" + planet;
-                String label = Msg.of("ac.monumentsActionCard.ready")
+                String label = Msg.of("common.ready.button")
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 buttons.add(Buttons.green(id, label));
@@ -570,8 +570,7 @@ public class TkHelperActionCards {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem")
-                            .build(game));
+                    Msg.of("common.couldNotFindActiveSystemNeed").build(game));
         }
         game.removeStoredValue("BlitzFaction");
         player.removeStoredValue("RazeFaction");

@@ -50,7 +50,7 @@ class SendAC extends GameStateSubcommand {
         Player playerToSendTo = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (playerToSendTo == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 

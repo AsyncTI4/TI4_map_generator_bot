@@ -31,8 +31,8 @@ public record ArtifactAgendaResolver(String agendaId) implements ForAgainstAgend
                 MessageHelper.sendMessageWithFile(watchParty, systemWithContext, message, false);
             }
         }
-        var ixthianButton = Buttons.green(
-                "rollIxthian", Msg.of("agenda.resolve.artifact.roll.button"), Lang.of(game), PlanetEmojis.Mecatol);
+        var ixthianButton =
+                Buttons.green("rollIxthian", Msg.of("agenda.ballot.roll.button"), Lang.of(game), PlanetEmojis.Mecatol);
         String msg = Msg.of("agenda.resolve.artifact.roll")
                 .with("gamePing", game.getPing())
                 .build(game);
@@ -41,6 +41,6 @@ public record ArtifactAgendaResolver(String agendaId) implements ForAgainstAgend
 
     @Override
     public void handleAgainst(Game game, ButtonInteractionEvent event, int agendaNumericId) {
-        AgendaTexts.toGame(game, Msg.of("agenda.resolve.artifact.against"));
+        AgendaTexts.toGame(game, Msg.of("agenda.ballot.against"));
     }
 }

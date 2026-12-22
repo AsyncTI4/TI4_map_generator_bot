@@ -30,7 +30,7 @@ public class ObsidianPromissoryHandler {
         if (!MALEVOLENCY.equals(pnAlias) || !losesFleetTokenToMalevolency(receiver)) return;
         MessageHelper.sendMessageToChannel(
                 receiver.getCardsInfoThread(),
-                Msg.of("common.obsidianPromissory.received")
+                Msg.of("faction.obsidianPromissory.received")
                         .with("player", receiver.getRepresentationUnfogged())
                         .build(receiver));
     }
@@ -43,7 +43,7 @@ public class ObsidianPromissoryHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.obsidianPromissory.statusReminder")
+                Msg.of("faction.obsidianPromissory.statusReminder")
                         .with("player", player.getRepresentationUnfogged())
                         .build(player));
     }
@@ -51,7 +51,7 @@ public class ObsidianPromissoryHandler {
     public static void sendMahactFleetTokenReminder(Player player) {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.obsidianPromissory.mahactReminder")
+                Msg.of("faction.obsidianPromissory.mahactReminder")
                         .with("player", player.getRepresentationUnfogged())
                         .build(player));
     }
@@ -67,7 +67,7 @@ public class ObsidianPromissoryHandler {
         buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.obsidianPromissory.passWindow")
+                Msg.of("faction.obsidianPromissory.passWindow")
                         .with("player", player.getRepresentationUnfogged())
                         .build(player),
                 buttons);
@@ -76,13 +76,13 @@ public class ObsidianPromissoryHandler {
     public static void resolvePlay(Game game, Player player, GenericInteractionCreateEvent event) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.obsidianPromissory.paying")
+                Msg.of("faction.obsidianPromissory.paying")
                         .with("player", player.getFactionEmojiOrColor())
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.influence").build(game), buttons);
+                player.getCorrectChannel(), Msg.of("common.spend1Influence").build(game), buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> neighborButtons = new ArrayList<>();
         for (Player p2 : player.getAbilityNeighbours()) {
@@ -92,7 +92,7 @@ public class ObsidianPromissoryHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.obsidianPromissory.chooseNeighbor")
+                Msg.of("faction.obsidianPromissory.chooseNeighbor")
                         .with("player", player.getRepresentation())
                         .build(game),
                 neighborButtons);
@@ -104,7 +104,7 @@ public class ObsidianPromissoryHandler {
         if (malevolencyIndex == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.obsidianPromissory.notInHand")
+                    Msg.of("faction.obsidianPromissory.notInHand")
                             .with("player", player.getRepresentationNoPing())
                             .build(game));
             return;
@@ -113,7 +113,7 @@ public class ObsidianPromissoryHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass")
+                    Msg.of("faction.obsidianPromissory.couldNotResolveNeighborPass")
                             .build(game));
             return;
         }

@@ -96,7 +96,7 @@ public class BelkoseaBreakthroughHandler {
                 if (affectedPlayer == player || !affectedPlayer.isRealPlayer()) continue;
                 MessageHelper.sendMessageToChannel(
                         affectedPlayer.getCorrectChannel(),
-                        Msg.of("common.belkoseaBreakthrough.allUnitsOnWereDestroyedAnd")
+                        Msg.of("homebrew.belkoseaBreakthrough.allUnitsOnWereDestroyedAnd")
                                 .with("player", affectedPlayer.getRepresentation())
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game));
@@ -105,7 +105,7 @@ public class BelkoseaBreakthroughHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.belkoseaBreakthrough.purged1CommandTokenFromTheir")
+                Msg.of("homebrew.belkoseaBreakthrough.purged1CommandTokenFromTheir")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -130,7 +130,7 @@ public class BelkoseaBreakthroughHandler {
         for (String planet : getEligiblePlanetNames(game, player)) {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + SELECT_TARGET + planet,
-                    Msg.of("common.belkoseaBreakthrough.destroyUnitsOn")
+                    Msg.of("homebrew.belkoseaBreakthrough.destroyUnitsOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         }

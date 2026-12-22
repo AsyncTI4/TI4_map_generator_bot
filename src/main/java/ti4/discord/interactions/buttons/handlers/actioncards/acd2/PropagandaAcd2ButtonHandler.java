@@ -87,7 +87,7 @@ class PropagandaAcd2ButtonHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "propagandaTeChoose_" + remaining + "_" + planet,
-                    Msg.of("ac.propagandaAcd2.influence")
+                    Msg.of("ac.propagandaAcd2.influence.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .with("uH", uH.getInfluence())
                             .build(game)));

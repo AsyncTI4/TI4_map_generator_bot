@@ -52,7 +52,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
             buttons.add(Buttons.declineDeleteButtons(Lang.of(p)));
             MessageHelper.sendMessageToChannelWithButtons(
                     p.getCardsInfoThread(),
-                    Msg.of("common.agent.arvaxi.offer")
+                    Msg.of("homebrew.arvaxi.offer")
                             .with("player", p.getRepresentationUnfoggedNoPing())
                             .with("discarder", discarder.getFactionNameOrColor())
                             .with("card", acName)
@@ -70,7 +70,8 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
         if (acID == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.discardGone").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.actionCardNoLongerDiscard").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -86,13 +87,13 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.eligibleMissing").build(game));
+                    Msg.of("homebrew.noEligiblePlayersFound").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("common.agent.arvaxi.choose")
+                Msg.of("homebrew.arvaxi.choose")
                         .with("player", player.getRepresentationUnfogged())
                         .with("card", acName)
                         .build(player),
@@ -126,7 +127,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Retrieval> use) {
-        return Msg.of("common.agent.arvaxi.exhausted")
+        return Msg.of("homebrew.arvaxi.exhausted")
                 .with("agent", use.agentName())
                 .with("target", use.payload().target().getRepresentationNoPing())
                 .with("card", cardName(use.game(), use.payload(), Lang.of(use.game())))
@@ -146,7 +147,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         spendButtons.add(Buttons.doneExhaustingPlanets(Lang.of(target)));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCardsInfoThread(),
-                Msg.of("common.agent.arvaxi.received")
+                Msg.of("homebrew.arvaxi.received")
                         .with("player", target.getRepresentationUnfogged())
                         .with("agent", use.agentNameFor(target))
                         .with("card", acName)
@@ -159,6 +160,6 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         String acID = ActionCardHelper.getDiscardedAcID(game, retrieval.actionCardIndex());
         return acID != null
                 ? Mapper.getActionCard(acID).localizedName(language)
-                : Msg.of("common.agent.arvaxi.card").build(language);
+                : Msg.of("homebrew.arvaxi.card").build(language);
     }
 }

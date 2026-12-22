@@ -54,7 +54,7 @@ public final class CabalAgent extends TargetedAgent {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return Msg.of("common.agent.exhaustedOn")
+        return Msg.of("common.exhausted")
                 .with("agent", use.agentName())
                 .with("targeted", "yes")
                 .with("target", use.payload().getFactionEmojiOrColor());
@@ -64,10 +64,8 @@ public final class CabalAgent extends TargetedAgent {
     public AgentOutcome resolve(AgentUse<Player> use) {
         return AgentOutcome.offer(
                         Message.addressedTo(
-                                use.user(),
-                                Msg.of("common.agent.cabal.chooseUnit"),
-                                captureButtons(use, use.payload())),
-                        Message.addressedTo(use.user(), Msg.of("common.agent.cabal.nothing")))
+                                use.user(), Msg.of("common.cabal.chooseUnit"), captureButtons(use, use.payload())),
+                        Message.addressedTo(use.user(), Msg.of("leader.cabal.nothing")))
                 .deletingPressedMessage();
     }
 
@@ -80,7 +78,7 @@ public final class CabalAgent extends TargetedAgent {
                 .map(unit -> Buttons.red(
                         ownedStepId(
                                 use.user(), CAPTURE_PREFIX + unit.unit() + "_" + victim.getFaction(), use.viaYssaril()),
-                        Msg.of("common.agent.cabal.capture.button").with("unit", unit.unit()),
+                        Msg.of("leader.cabal.capture.button").with("unit", unit.unit()),
                         Lang.of(use.game()),
                         unit.emoji()))
                 .toList();

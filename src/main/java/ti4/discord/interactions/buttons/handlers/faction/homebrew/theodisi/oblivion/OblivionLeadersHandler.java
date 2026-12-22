@@ -149,7 +149,7 @@ public class OblivionLeadersHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + COMMANDER_UNIT + payload[0] + "|" + payload[1] + "|"
                                 + planet.getName(),
-                        Msg.of("common.oblivionLeaders.produceOn")
+                        Msg.of("homebrew.oblivionLeaders.produceOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }
@@ -402,7 +402,7 @@ public class OblivionLeadersHandler {
 
         ButtonHelper.deleteMessage(event);
 
-        String result = Msg.of("common.oblivionLeaders.placed")
+        String result = Msg.of("homebrew.oblivionLeaders.placed")
                 .with("player", player.getRepresentation())
                 .with("system", placedTile.getRepresentationForButtons(game, player))
                 .build(game);

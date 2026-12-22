@@ -67,7 +67,7 @@ public class ValhavnUnitHandler {
                 buttons.add(Buttons.green(
                         ctx.mainPlayer.factionButtonChecker() + BILROST_COMMIT + ctx.planetName + "|" + sourcePlanet
                                 + "|" + unitType.getValue(),
-                        Msg.of("common.valhavnUnit.commit")
+                        Msg.of("homebrew.valhavnUnit.commit.button")
                                 .with(
                                         "unit",
                                         Msg.of("common.unitType.name")
@@ -124,7 +124,7 @@ public class ValhavnUnitHandler {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.valhavnUnit.committed1FromToUsingBilr")
+                    Msg.of("homebrew.valhavnUnit.committed1FromToUsingBilr")
                             .with("player", player.getRepresentationNoPing())
                             .with(
                                     "unit",

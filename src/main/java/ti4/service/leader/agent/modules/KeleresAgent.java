@@ -18,7 +18,7 @@ public final class KeleresAgent extends SelfOrTargetedAgent {
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
         boolean self = use.payload() == use.user();
-        return Msg.of("common.agent.keleres.exhausted")
+        return Msg.of("leader.keleres.exhausted")
                 .with("agent", use.agentName())
                 .with("self", self ? "yes" : "no")
                 .with("target", self ? "" : use.payload().getRepresentationNoPing());

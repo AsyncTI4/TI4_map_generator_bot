@@ -190,7 +190,7 @@ public class ChoirLeadersHandler {
         choirPlayer.refreshPlanet(planet);
         MessageHelper.sendMessageToChannel(
                 choirPlayer.getCorrectChannel(),
-                Msg.of("common.choirLeaders.readiedWithLyraOfTheCrypt")
+                Msg.of("homebrew.choirLeaders.readiedWithLyraOfTheCrypt")
                         .with("player", choirPlayer.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -219,7 +219,7 @@ public class ChoirLeadersHandler {
                 .sorted()
                 .map(planet -> Buttons.green(
                         choirPlayer.factionButtonChecker() + READY_PLANET + shipCost + "|" + planet,
-                        Msg.of("ac.monumentsActionCard.ready")
+                        Msg.of("common.ready.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();
@@ -270,7 +270,7 @@ public class ChoirLeadersHandler {
                                 + target.tile().getPosition() + "|"
                                 + target.unitKey().asyncID() + "|"
                                 + target.unitKey().colorID(),
-                        Msg.of("common.choirLeaders.repairIn")
+                        Msg.of("homebrew.choirLeaders.repairIn.button")
                                 .with("name", target.unit().localizedName(Lang.of(game)))
                                 .with("system", target.tile().getRepresentationForButtons(game, targetPlayer))
                                 .build(game)))

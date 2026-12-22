@@ -142,7 +142,7 @@ public class ArcanumPrimordialTechHandler {
                 .map(Planet::getName)
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + PLACE_THREE_INFANTRY + planet,
-                        Msg.of("common.arcanumPrimordialTech.place3InfantryOn")
+                        Msg.of("homebrew.arcanumPrimordialTech.place3InfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game),
                         UnitEmojis.infantry))
@@ -173,7 +173,7 @@ public class ArcanumPrimordialTechHandler {
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "3 gf " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.arcanumPrimordialTech.placed3InfantryOnWithPower")
+                Msg.of("homebrew.arcanumPrimordialTech.placed3InfantryOnWithPower")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -364,13 +364,13 @@ public class ArcanumPrimordialTechHandler {
         game.setStoredValue(stateKey, String.valueOf(placed + 1));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.arcanumPrimordialTech.placed1InfantryOnWithPower")
+                Msg.of("homebrew.arcanumPrimordialTech.placed1InfantryOnWithPower")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("placed", (placed + 1))
                         .with(
                                 "detail",
-                                (placed == 3 ? Msg.of("common.choice.pressDonePlacingInfantryWhenFinished") : ""))
+                                (placed == 3 ? Msg.of("homebrew.choice.pressDonePlacingInfantryWhenFinished") : ""))
                         .build(game));
     }
 
@@ -401,7 +401,7 @@ public class ArcanumPrimordialTechHandler {
             }
             planetButtons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_INFANTRY + round + "_" + planetName,
-                    Msg.of("common.arcanumPrimordialTech.add1InfantryTo")
+                    Msg.of("homebrew.arcanumPrimordialTech.add1InfantryTo.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     UnitEmojis.infantry));
@@ -432,7 +432,8 @@ public class ArcanumPrimordialTechHandler {
         List<Button> buttons = getPlaneShiftSystemButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.planeShift").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("common.noSystemWithoutPlanetsAvailable").build(game));
             return;
         }
 
@@ -485,7 +486,7 @@ public class ArcanumPrimordialTechHandler {
         ButtonHelperTacticalAction.selectActiveSystem(player, game, event, "ringTile_" + position);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.arcanumPrimordialTech.activatedWithPowerWordPlaneShift")
+                Msg.of("homebrew.arcanumPrimordialTech.activatedWithPowerWordPlaneShift")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -929,7 +930,7 @@ public class ArcanumPrimordialTechHandler {
                         "Choose Another System"),
                 DoneButtonKind.PRODUCING.red(player.factionButtonChecker(), source.getPosition()),
                 Buttons.gray(player.factionButtonChecker() + "resetProducedThings", "Reset Build"));
-        String message = Msg.of("common.arcanumPrimordialTech.useTheNormalProductionButtonsTo")
+        String message = Msg.of("homebrew.arcanumPrimordialTech.useTheNormalProductionButtonsTo")
                 .with("player", player.getRepresentation())
                 .with("system", destination.getRepresentationForButtons(game, player))
                 .with("getFabricateProductionLimit", getFabricateProductionLimit(game, player, source))
@@ -956,7 +957,7 @@ public class ArcanumPrimordialTechHandler {
     }
 
     private static String getFabricateSystemMessage(Game game, Player player, Tile source) {
-        return Msg.of("common.arcanumPrimordialTech.chooseASystemInWhichTo")
+        return Msg.of("homebrew.arcanumPrimordialTech.chooseASystemInWhichTo")
                 .with("player", player.getRepresentation())
                 .with("system", source.getRepresentationForButtons(game, player))
                 .build(game);
@@ -1035,7 +1036,7 @@ public class ArcanumPrimordialTechHandler {
             if (production > 0) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + FABRICATE_SELECT_SOURCE + tile.getPosition(),
-                        Msg.of("common.arcanumPrimordialTech.production")
+                        Msg.of("homebrew.arcanumPrimordialTech.production.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .with("production", production)
                                 .build(game)));

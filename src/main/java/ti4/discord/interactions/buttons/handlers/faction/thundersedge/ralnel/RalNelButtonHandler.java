@@ -39,19 +39,19 @@ class RalNelButtonHandler {
                 .isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.ralnelCommander.noRetreat").build(game));
+                    Msg.of("faction.ralnelCommander.noRetreat").build(game));
             return;
         }
         ButtonHelper.deleteTheOneButton(event);
         List<Button> buttons = ButtonHelperModifyUnits.getRalnelCommanderButtons(player, game, buttonID.split("_")[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.ralnelCommander.using")
+                Msg.of("faction.ralnelCommander.using")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ralnelCommander.chooseSystem")
+                Msg.of("faction.ralnelCommander.chooseSystem")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game),
                 buttons);
@@ -66,7 +66,7 @@ class RalNelButtonHandler {
                     MiscEmojis.GravityRift);
             buttons = new ArrayList<>();
             buttons.add(rift);
-            String message2 = Msg.of("common.ralnelCommander.riftFirst")
+            String message2 = Msg.of("common.applicableRiftRetreatingUnitsBeforeChoosing")
                     .with("player", player.getRepresentationUnfogged())
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message2, buttons);

@@ -41,7 +41,7 @@ public class DeepTechHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "produceAbyssalGenesis_" + tile.getPosition(),
-                    Msg.of("common.deepTech.produceIn")
+                    Msg.of("homebrew.deepTech.produceIn.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game)));
         }
@@ -92,7 +92,7 @@ public class DeepTechHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "itLooksBackSystem_" + tile.getPosition(),
-                    Msg.of("common.deepTech.produceIn")
+                    Msg.of("homebrew.deepTech.produceIn.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game)));
         }

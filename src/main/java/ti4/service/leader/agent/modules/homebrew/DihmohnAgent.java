@@ -43,7 +43,7 @@ public final class DihmohnAgent extends AgentModule<String> {
                 use.event(), use.game().getTileFromPlanet(planet), use.game(), user.getColor(), "1 inf " + planet);
         return AgentOutcome.of(Message.plain(
                 user,
-                Msg.of("common.dihmohnAgent.landed1ExtraOnUsingN")
+                Msg.of("homebrew.dihmohnAgent.landed1ExtraOnUsingN")
                         .with("faction", user.getFactionEmojiOrColor())
                         .with("emoji", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentation(planet, use.game()))

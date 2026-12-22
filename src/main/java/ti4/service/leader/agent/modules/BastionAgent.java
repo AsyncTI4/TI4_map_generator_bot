@@ -21,7 +21,7 @@ public final class BastionAgent extends TargetedAgent {
     @Override
     public Optional<String> unusableReason(Game game, Player user, Player target) {
         if (activeSystem(game).isEmpty()) {
-            return Optional.of(Msg.of("common.agent.noActive").build(game));
+            return Optional.of(Msg.of("leader.thereNoActiveSystem").build(game));
         }
         return Optional.empty();
     }
@@ -32,9 +32,9 @@ public final class BastionAgent extends TargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         target,
-                        Msg.of("common.agent.bastion.choose"),
+                        Msg.of("leader.bastion.choose"),
                         GalvanizeService.getToggleGalvanizeButtons(
                                 target, use.game(), activeSystem(use.game()).orElseThrow())),
-                use.noteToUser(target, Msg.of("common.agent.bastion.none")));
+                use.noteToUser(target, Msg.of("leader.bastion.none")));
     }
 }

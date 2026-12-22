@@ -72,7 +72,7 @@ public class ChoiceSetting<T> extends SettingInterface {
         List<Button> ls = new ArrayList<>();
         Button choose = Buttons.gray(
                 idPrefix + "change" + id,
-                displayLanguage.isEnglish() ? lang + " " + name : control("setup.control.pick"));
+                displayLanguage.isEnglish() ? lang + " " + name : control("setup.control.pick.button"));
         if (emoji != null) choose = choose.withEmoji(Emoji.fromFormatted(emoji));
         ls.add(choose);
         return ls;

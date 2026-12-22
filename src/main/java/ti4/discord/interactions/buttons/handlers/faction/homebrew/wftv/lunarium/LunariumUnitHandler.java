@@ -42,7 +42,7 @@ public class LunariumUnitHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.lunariumUnit.placed1MechOnUsingLunar")
+                Msg.of("homebrew.lunariumUnit.placed1MechOnUsingLunar")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

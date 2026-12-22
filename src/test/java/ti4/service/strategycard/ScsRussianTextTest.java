@@ -60,7 +60,7 @@ class ScsRussianTextTest {
     @Test
     void buttonsUseSentenceCaseWithoutAFinalPeriod() {
         assertThat(ru(Msg.of("scs.follow.notFollowing.button"))).isEqualTo("Не применять");
-        assertThat(ru(Msg.of("scs.preDecline.dontFollow.button").with("card", Arg.raw("Warfare"))))
+        assertThat(ru(Msg.of("common.dontFollow.button").with("card", Arg.raw("Warfare"))))
                 .isEqualTo("Не применять «Warfare»");
     }
 

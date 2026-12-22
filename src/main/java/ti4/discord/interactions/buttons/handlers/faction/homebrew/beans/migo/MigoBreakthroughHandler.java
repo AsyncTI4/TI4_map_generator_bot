@@ -71,7 +71,7 @@ public class MigoBreakthroughHandler {
         player.exhaustTech(context[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.migoBreakthrough.exhaustedToResolveYthicSymbiosisOn")
+                Msg.of("homebrew.migoBreakthrough.exhaustedToResolveYthicSymbiosisOn")
                         .with("player", committingPlayer.getRepresentation())
                         .with("player2", player.getRepresentationNoPing())
                         .with("name", Mapper.getTech(context[1]).localizedName(Lang.of(game)))
@@ -130,7 +130,7 @@ public class MigoBreakthroughHandler {
     }
 
     private static String getYthicSymbiosisMessage(Game game, Player player, String planetName) {
-        return Msg.of("common.migoBreakthrough.chooseATechnologyToExhaustTo")
+        return Msg.of("homebrew.migoBreakthrough.chooseATechnologyToExhaustTo")
                 .with("player", player.getRepresentationNoPing())
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);

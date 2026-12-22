@@ -93,7 +93,7 @@ public class TwilightsFallMonumentsButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.twilightsFallMonuments.placedHaloCortexInTheSpace")
+                Msg.of("homebrew.twilightsFallMonuments.placedHaloCortexInTheSpace")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

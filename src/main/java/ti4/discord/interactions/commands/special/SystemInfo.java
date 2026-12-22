@@ -94,7 +94,7 @@ class SystemInfo extends GameStateSubcommand {
                         || !FoWHelper.getTilePositionsToShow(game, ogPlayer).contains(tile.getPosition()))) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.systemInfo.noVisibility")
+                    Msg.of("command.systemInfo.noVisibility")
                             .with("tile", String.valueOf(tile.getPosition()))
                             .build(game));
             return;

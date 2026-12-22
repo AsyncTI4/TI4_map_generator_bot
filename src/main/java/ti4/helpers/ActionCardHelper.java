@@ -177,7 +177,7 @@ public class ActionCardHelper {
         if (actionCards != null && !actionCards.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    Msg.of("ac.hand.playPrompt"),
+                    Msg.of("common.clickBelowPlayActionCard"),
                     Lang.of(player),
                     getPlayActionCardButtons(game, player));
         }
@@ -239,7 +239,7 @@ public class ActionCardHelper {
 
         Map<String, Integer> actionCards = game.getDiscardActionCards();
         if (actionCards == null || actionCards.isEmpty()) {
-            sb.append(Msg.of("cardsinfo.hand.none").build(game));
+            sb.append(Msg.of("common.none").build(game));
             return sb.toString();
         }
 
@@ -353,7 +353,7 @@ public class ActionCardHelper {
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();
         if (trapCards != null) {
             if (trapCards.isEmpty()) {
-                sb.append(Msg.of("cardsinfo.hand.none").build(player));
+                sb.append(Msg.of("common.none").build(player));
             } else {
                 for (Map.Entry<String, Integer> trapCard : trapCards.entrySet()) {
                     Integer value = trapCard.getValue();
@@ -494,7 +494,7 @@ public class ActionCardHelper {
 
         Map<String, Integer> actionCards = player.getActionCards();
         if (actionCards == null || actionCards.isEmpty()) {
-            sb.append(Msg.of("cardsinfo.hand.none").build(language));
+            sb.append(Msg.of("common.none").build(language));
             return sb.toString();
         }
 
@@ -553,7 +553,8 @@ public class ActionCardHelper {
             acButtons.add(
                     Buttons.blue("getDiscardButtonsACs", Msg.of("ac.hand.discardCensured.button"), Lang.of(player)));
         } else {
-            acButtons.add(Buttons.blue("getDiscardButtonsACs", Msg.of("ac.hand.discard.button"), Lang.of(player)));
+            acButtons.add(
+                    Buttons.blue("getDiscardButtonsACs", Msg.of("common.discardActionCard.button"), Lang.of(player)));
         }
         if (actionCards != null
                 && !actionCards.isEmpty()
@@ -1125,7 +1126,7 @@ public class ActionCardHelper {
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                     mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);
             if (actionCardIsSabotageOrShatter && game.isWildWildGalaxyMode()) {
-                Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.game.firstCard.button"), Lang.of(game));
+                Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.card1.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("ac.sabotage.wildWildGalaxyPickUp")
@@ -1135,7 +1136,7 @@ public class ActionCardHelper {
             }
         } else {
             String buttonLabel =
-                    withCard(Msg.of("ac.resolve.button"), actionCardTitle).build(Lang.of(player));
+                    withCard(Msg.of("common.resolve.button"), actionCardTitle).build(Lang.of(player));
             String automationID = actionCard.getAutomationID();
 
             if (!actionCardIsCancelable) {
@@ -1546,7 +1547,7 @@ public class ActionCardHelper {
                 if (glsReady) {
                     codedButtons.add(Buttons.gray(
                             "exhaustTech_gls",
-                            prompts.text(Msg.of("ac.resolve.gls.button")),
+                            prompts.text(Msg.of("common.exhaustGravitonLaserSystem.button")),
                             TechEmojis.CyberneticTech));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.experimental(glsReady), codedButtons);
@@ -2152,7 +2153,7 @@ public class ActionCardHelper {
             }
             if ("tf-mutate1".equals(automationID) || "tf-mutate2".equals(automationID)) {
                 codedButtons.add(Buttons.red(
-                        "discardSpliceCard_ability", prompts.text(Msg.of("ac.resolve.discardAbility.button"))));
+                        "discardSpliceCard_ability", prompts.text(Msg.of("common.discard1Ability.button"))));
                 codedButtons.add(Buttons.drawOneAbility(Lang.of(game)));
                 codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
@@ -2168,13 +2169,13 @@ public class ActionCardHelper {
             if ("tf-helix".equals(automationID)) {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "startSplice_7_all",
-                        prompts.text(Msg.of("ac.resolve.spliceAbility.button"))));
+                        prompts.text(Msg.of("common.initiateAbilitySplice.button"))));
                 codedButtons.add(Buttons.gray(
                         player.factionButtonChecker() + "startSplice_2_all",
                         prompts.text(Msg.of("ac.resolve.spliceGenome.button"))));
                 codedButtons.add(Buttons.blue(
                         player.factionButtonChecker() + "startSplice_6_all",
-                        prompts.text(Msg.of("ac.resolve.spliceUnitUpgrade.button"))));
+                        prompts.text(Msg.of("common.initiateUnitUpgradeSplice.button"))));
                 codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 for (Player p : game.getRealPlayers()) {
                     ButtonHelperActionCards.checkForPlayingSpliceCards(game, p);
@@ -2281,11 +2282,11 @@ public class ActionCardHelper {
             if ("tf-reflect".equals(automationID)) {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "convertComms_1_stay",
-                        prompts.text(Msg.of("ac.resolve.convertCommodity.button")),
+                        prompts.text(Msg.of("common.convert1CommodityTradeGood.button")),
                         MiscEmojis.Wash));
                 codedButtons.add(Buttons.blue(
                         player.factionButtonChecker() + "gainComms_1_stay",
-                        prompts.text(Msg.of("ac.resolve.gainCommodity.button")),
+                        prompts.text(Msg.of("common.gain1Commodity.button")),
                         MiscEmojis.comm));
                 codedButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
@@ -2298,7 +2299,7 @@ public class ActionCardHelper {
             if ("tf-elevate".equals(automationID)) {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "drawParadigmAC",
-                        prompts.text(Msg.of("ac.resolve.drawParadigm.button"))));
+                        prompts.text(Msg.of("common.drawParadigm.button"))));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("messiah".equals(automationID)) {

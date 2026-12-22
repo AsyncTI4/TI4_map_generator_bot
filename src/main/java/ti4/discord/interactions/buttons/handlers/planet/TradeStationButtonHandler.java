@@ -36,14 +36,14 @@ class TradeStationButtonHandler {
         } else if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.tradeStation.none")
+                    Msg.of("planet.tradeStation.none")
                             .with("player", player.getRepresentation())
                             .build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.tradeStation.choose")
+                Msg.of("planet.tradeStation.choose")
                         .with("player", player.getRepresentation())
                         .with("count", player.getCommodities())
                         .build(game),
@@ -57,7 +57,7 @@ class TradeStationButtonHandler {
         CommodityConversionService.convertAllComm(event, player, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.tradeStation.used")
+                Msg.of("planet.tradeStation.used")
                         .with("player", player.getRepresentation())
                         .with("station", Helper.getPlanetRepresentation(planet, game))
                         .with("count", player.getCommodities())

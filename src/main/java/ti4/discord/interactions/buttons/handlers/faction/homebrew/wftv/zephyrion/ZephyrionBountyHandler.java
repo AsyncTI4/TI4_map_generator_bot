@@ -155,7 +155,7 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -191,13 +191,14 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
 
         if (totalBountyTokens(game) >= 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.bounties").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.already3BountiesPlaced").build(game));
             return;
         }
         UnitType unitType = unitTypeFromName(unitTypeString);
@@ -219,7 +220,7 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         UnitType unitType = unitTypeFromName(unitTypeString);

@@ -33,7 +33,7 @@ public final class ExhaustOnlyAgent extends AgentModule<ExhaustOnlyAgent.Choice>
     @Override
     public Msg exhaustAnnouncement(AgentUse<Choice> use) {
         Optional<Player> target = use.payload().target().filter(t -> t != use.user());
-        return Msg.of("common.agent.exhaustedOn")
+        return Msg.of("common.exhausted")
                 .with("agent", use.agentName())
                 .with("targeted", target.isPresent() ? "yes" : "no")
                 .with("target", target.map(Player::getRepresentationNoPing).orElse(""));

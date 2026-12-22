@@ -794,7 +794,7 @@ public final class ButtonHelperSCs {
         game.setStoredValue("lumi7System", pos);
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "lumi7Build", "place");
-        String message = Msg.of("scs.options.produce")
+        String message = Msg.of("common.muaat.produce")
                 .with("player", player.getRepresentation())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
@@ -824,36 +824,36 @@ public final class ButtonHelperSCs {
         if (!Helper.getRemainingSCs(game).contains(1)
                 || (game.getScPlayed().get(1) != null && game.getScPlayed().get(1))) {
             scButtons.add(Buttons.spendAndGainCommandTokens(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.leadership.button").build(game)));
+                    .withLabel(Msg.of("common.spendGainCommandTokens.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(2)
                 || (game.getScPlayed().get(2) != null && game.getScPlayed().get(2))) {
             scButtons.add(Buttons.readyAComponent(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.component.button").build(game)));
+                    .withLabel(Msg.of("common.readyComponent.button").build(game)));
             scButtons.add(Buttons.diploReadyPlanets(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.planets.button").build(game)));
+                    .withLabel(Msg.of("common.readyPlanets.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(4)
                 || (game.getScPlayed().get(4) != null && game.getScPlayed().get(4))) {
             scButtons.add(Buttons.gray(
-                    "draw2 AC", Msg.of("scs.controls.drawTwo.button"), Lang.of(game), CardEmojis.ActionCard));
+                    "draw2 AC", Msg.of("common.draw2ActionCards.button"), Lang.of(game), CardEmojis.ActionCard));
         }
         if (!Helper.getRemainingSCs(game).contains(5)
                 || (game.getScPlayed().get(5) != null && game.getScPlayed().get(5))) {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK.withLabel(
                     Msg.of("scs.controls.dock.button").build(game)));
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS.withLabel(
-                    Msg.of("scs.controls.pds.button").build(game)));
+                    Msg.of("common.place1Pds.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(6)
                 || (game.getScPlayed().get(6) != null && game.getScPlayed().get(6))) {
             scButtons.add(Buttons.replenishCommodities(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.replenish.button").build(game)));
+                    .withLabel(Msg.of("common.replenishCommodities.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(7)
                 || (game.getScPlayed().get(7) != null && game.getScPlayed().get(7))) {
             scButtons.add(Buttons.warfareBuildAtHome(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.build.button").build(game)));
+                    .withLabel(Msg.of("common.buildHome.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(8)
                 || (game.getScPlayed().get(8) != null && game.getScPlayed().get(8))) {
@@ -863,12 +863,12 @@ public final class ButtonHelperSCs {
         if (!Helper.getRemainingSCs(game).contains(9)
                 || (game.getScPlayed().get(9) != null && game.getScPlayed().get(9))) {
             scButtons.add(Buttons.getATech(Lang.of(game))
-                    .withLabel(Msg.of("scs.technology.getTechnology.button").build(game)));
+                    .withLabel(Msg.of("common.getTechnology.button").build(game)));
         }
         if (!Helper.getRemainingSCs(game).contains(11)
                 || (game.getScPlayed().get(11) != null && game.getScPlayed().get(11))) {
             scButtons.add(Buttons.nonScDrawSecretObjective(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.drawSecret.button").build(game)));
+                    .withLabel(Msg.of("common.drawSecretObjective.button").build(game)));
         }
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
@@ -929,7 +929,8 @@ public final class ButtonHelperSCs {
                     LeaderModel leaderM = Mapper.getLeader(leader);
                     buttons.add(Buttons.green(
                             "anarchy2ReadyAgent_" + leader + "_" + p2.getFaction(),
-                            Msg.of("scs.options.ready.button").with("name", leaderM.localizedName(Lang.of(game))),
+                            Msg.of("common.readyStrategyCardTarget.button")
+                                    .with("name", leaderM.localizedName(Lang.of(game))),
                             Lang.of(game)));
                 }
             }
@@ -941,7 +942,7 @@ public final class ButtonHelperSCs {
             }
             buttons.add(Buttons.green(
                     "anarchy2ReadyRelic_" + relic,
-                    Msg.of("scs.options.ready.button").with("name", relicName),
+                    Msg.of("common.readyStrategyCardTarget.button").with("name", relicName),
                     Lang.of(game)));
         }
 
@@ -966,9 +967,9 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(2)
                 && (game.getScPlayed().get(2) == null || !game.getScPlayed().get(2))) {
             scButtons.add(Buttons.readyAComponent(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.component.button").build(game)));
+                    .withLabel(Msg.of("common.readyComponent.button").build(game)));
             scButtons.add(Buttons.diploReadyPlanets(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.planets.button").build(game)));
+                    .withLabel(Msg.of("common.readyPlanets.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(3)
                 && (game.getScPlayed().get(3) == null || !game.getScPlayed().get(3))) {
@@ -977,24 +978,24 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(4)
                 && (game.getScPlayed().get(4) == null || !game.getScPlayed().get(4))) {
             scButtons.add(Buttons.gray(
-                    "draw2 AC", Msg.of("scs.controls.drawTwo.button"), Lang.of(game), CardEmojis.ActionCard));
+                    "draw2 AC", Msg.of("common.draw2ActionCards.button"), Lang.of(game), CardEmojis.ActionCard));
         }
         if (Helper.getRemainingSCs(game).contains(5)
                 && (game.getScPlayed().get(5) == null || !game.getScPlayed().get(5))) {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK.withLabel(
                     Msg.of("scs.controls.dock.button").build(game)));
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS.withLabel(
-                    Msg.of("scs.controls.pds.button").build(game)));
+                    Msg.of("common.place1Pds.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(6)
                 && (game.getScPlayed().get(6) == null || !game.getScPlayed().get(6))) {
             scButtons.add(Buttons.replenishCommodities(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.replenish.button").build(game)));
+                    .withLabel(Msg.of("common.replenishCommodities.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(7)
                 && (game.getScPlayed().get(7) == null || !game.getScPlayed().get(7))) {
             scButtons.add(Buttons.warfareBuildAtHome(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.build.button").build(game)));
+                    .withLabel(Msg.of("common.buildHome.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(8)
                 && (game.getScPlayed().get(8) == null || !game.getScPlayed().get(8))) {
@@ -1004,12 +1005,12 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(9)
                 && (game.getScPlayed().get(9) == null || !game.getScPlayed().get(9))) {
             scButtons.add(Buttons.getATech(Lang.of(game))
-                    .withLabel(Msg.of("scs.technology.getTechnology.button").build(game)));
+                    .withLabel(Msg.of("common.getTechnology.button").build(game)));
         }
         if (Helper.getRemainingSCs(game).contains(11)
                 && (game.getScPlayed().get(11) == null || !game.getScPlayed().get(11))) {
             scButtons.add(Buttons.nonScDrawSecretObjective(Lang.of(game))
-                    .withLabel(Msg.of("scs.controls.drawSecret.button").build(game)));
+                    .withLabel(Msg.of("common.drawSecretObjective.button").build(game)));
         }
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 

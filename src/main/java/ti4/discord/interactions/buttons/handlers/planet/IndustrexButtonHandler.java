@@ -27,7 +27,7 @@ class IndustrexButtonHandler {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             UnitType type = Units.findUnitType(matcher.group("unittype"));
 
-            String msg = Msg.of("common.industrex.chooseTile")
+            String msg = Msg.of("planet.industrex.chooseTile")
                     .with("unit", Arg.emoji(type.getUnitTypeEmoji()))
                     .build(game);
             List<Button> buttons = IndustrexService.getIndustrexButtonsPart2(game, player, type);

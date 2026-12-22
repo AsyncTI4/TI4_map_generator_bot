@@ -141,8 +141,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(), Msg.of("status.transition.wait"), game);
                 } else {
-                    Button flipAgenda =
-                            Buttons.blue("flip_agenda", Msg.of("status.transition.flip.button"), Lang.of(game));
+                    Button flipAgenda = Buttons.blue("flip_agenda", Msg.of("common.flipAgenda.button"), Lang.of(game));
                     List<Button> buttons = List.of(flipAgenda);
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), Msg.of("status.transition.flip"), game, buttons);
@@ -239,9 +238,8 @@ public class StartPhaseService {
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(x);
             buttons.add(Buttons.green("queueScPick_" + num, game.getSCName(x, language), scEmoji));
         }
-        if (!hasQueue)
-            buttons.add(Buttons.red("deleteButtons", Msg.of("status.actions.decline.button"), Lang.of(game)));
-        buttons.add(Buttons.gray("restartSCQueue", Msg.of("status.actions.restart.button"), Lang.of(game)));
+        if (!hasQueue) buttons.add(Buttons.red("deleteButtons", Msg.of("common.declineQueue.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartSCQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         return buttons;
     }
 
@@ -438,7 +436,7 @@ public class StartPhaseService {
                 for (String order : List.of("first", "second")) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player2.getCorrectChannel(),
-                            Msg.of("common.zealots.purge")
+                            Msg.of("game.zealots.purge")
                                     .with("player", player2.getRepresentationUnfogged())
                                     .with("order", order)
                                     .build(game),
@@ -525,7 +523,7 @@ public class StartPhaseService {
                             .build(game);
                     buttons.add(Buttons.red(
                             "deleteButtons_spitItOut",
-                            Msg.of("status.actions.ready.button"),
+                            Msg.of("common.doneReadyingPlanets.button"),
                             Lang.of(game))); // spitItOut
                 }
                 MessageHelper.sendMessageToChannelWithButtons(player2.getCorrectChannel(), message, buttons);
@@ -822,8 +820,7 @@ public class StartPhaseService {
     private static void handleStartOfStrategyForAcd2(Game game) {
         boolean deflectionDiscarded = game.isACInDiscard("Deflection");
         boolean revolutionDiscarded = game.isACInDiscard("Revolution");
-        StringJoiner stringJoiner =
-                new StringJoiner(" " + Msg.of("status.window.and").build(game) + " ");
+        StringJoiner stringJoiner = new StringJoiner(" " + Msg.of("common.and").build(game) + " ");
         if (!deflectionDiscarded) stringJoiner.add("_Deflection_");
         if (!revolutionDiscarded) stringJoiner.add("_Revolution_");
         String acd2Shenanigans;
@@ -1408,7 +1405,7 @@ public class StartPhaseService {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "startArbiter", Msg.of("status.actions.arbiter.button"), Lang.of(game), CardEmojis.Agenda));
-                    buttons.add(Buttons.red("declineArbiter", Msg.of("status.actions.decline.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("declineArbiter", Msg.of("common.declineQueue.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
@@ -1492,10 +1489,10 @@ public class StartPhaseService {
                     List<Button> scButtons = new ArrayList<>();
                     scButtons.add(Buttons.red(
                             "preDeclineSC_" + sc + "_yes",
-                            Msg.of("status.transition.skip.button").with("card", card),
+                            Msg.of("common.dontFollow.button").with("card", card),
                             Lang.of(game)));
                     scButtons.add(Buttons.gray(
-                            "preDeclineSC_" + sc + "_no", Msg.of("status.actions.later.button"), Lang.of(game)));
+                            "preDeclineSC_" + sc + "_no", Msg.of("common.decideLater.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCardsInfoThread(),
                             Msg.of("status.transition.decide").with("card", card),

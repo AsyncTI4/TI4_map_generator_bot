@@ -73,11 +73,10 @@ public class TheIconService {
         if (getEligibleIconDestinations(game, player).isEmpty()) return;
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(
-                Buttons.blue("useTheIcon", Msg.of("common.game.icon.button"), Lang.of(game), FactionEmojis.Bastion));
+        buttons.add(Buttons.blue("useTheIcon", Msg.of("faction.icon.button"), Lang.of(game), FactionEmojis.Bastion));
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.decline.button"), Lang.of(game)));
 
-        String msg = Msg.of("common.theIcon.offer")
+        String msg = Msg.of("faction.theIcon.offer")
                 .with("player", player.getRepresentationUnfogged())
                 .with("card", theIcon(game))
                 .build(game);
@@ -95,7 +94,7 @@ public class TheIconService {
                 || getEligibleIconDestinations(game, player).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.theIcon.somethingWentWrongIDon").build(game));
+                    Msg.of("faction.theIcon.somethingWentWrongIDon").build(game));
             return;
         }
 
@@ -112,7 +111,7 @@ public class TheIconService {
             }
         }
 
-        String msg = Msg.of("common.theIcon.destination")
+        String msg = Msg.of("faction.theIcon.destination")
                 .with("ships", producedSummary.toString())
                 .build(game);
         List<Button> destButtons = new ArrayList<>();
@@ -153,7 +152,7 @@ public class TheIconService {
                 }
             }
 
-            String msg = Msg.of("common.theIcon.placed")
+            String msg = Msg.of("faction.theIcon.placed")
                     .with("player", player.getRepresentation())
                     .with("tile", dest.getRepresentationForButtons(game, player))
                     .with("card", theIcon(game))

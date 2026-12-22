@@ -163,7 +163,7 @@ class ActionCardHandButtonHandler {
 
         if (channel == null) {
             event.getChannel()
-                    .sendMessage(Msg.of("ac.effect.noChannel").build(game))
+                    .sendMessage(Msg.of("common.couldNotFindChannelPlayCard").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -199,7 +199,7 @@ class ActionCardHandButtonHandler {
                     SupportedLanguage lang = Lang.of(player);
                     List<Button> buttons = new ArrayList<>(
                             Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                    buttons.add(Buttons.red("deleteButtons", Msg.of("ac.discard.yssarilMech.decline.button"), lang));
+                    buttons.add(Buttons.red("deleteButtons", Msg.of("common.declineDropMech.button"), lang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             channel2, Msg.of("ac.discard.yssarilMech.prompt"), lang, buttons);
                 }
@@ -314,7 +314,7 @@ class ActionCardHandButtonHandler {
         }
         if (channel == null) {
             event.getChannel()
-                    .sendMessage(Msg.of("ac.play.channelMissing").build(game))
+                    .sendMessage(Msg.of("common.couldNotFindChannelPlayCard").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }

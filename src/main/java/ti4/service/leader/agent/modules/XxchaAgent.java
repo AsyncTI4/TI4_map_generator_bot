@@ -29,7 +29,7 @@ public final class XxchaAgent extends TargetedAgent {
         Player xxcha = use.user();
         if (use.game().isFowMode() && !use.viaYssaril()) {
             return AgentOutcome.of(Message.addressedTo(
-                    xxcha, Msg.of("common.agent.xxcha.choose"), fogSafePlanetButtons(use.game(), xxcha)));
+                    xxcha, Msg.of("common.choosePlanetReady"), fogSafePlanetButtons(use.game(), xxcha)));
         }
         // TODO: fog leak - a Yssaril copy still lists the target's exhausted planets; Blind Target ids cannot carry the
         // ~cc copy flag.
@@ -40,8 +40,8 @@ public final class XxchaAgent extends TargetedAgent {
                         Helper.getPlanetRepresentation(planet, use.game())))
                 .toList();
         return AgentOutcome.offer(
-                Message.addressedTo(xxcha, Msg.of("common.agent.xxcha.choose"), planets),
-                Message.addressedTo(xxcha, Msg.of("common.agent.xxcha.none")));
+                Message.addressedTo(xxcha, Msg.of("common.choosePlanetReady"), planets),
+                Message.addressedTo(xxcha, Msg.of("leader.xxcha.none")));
     }
 
     private static List<Button> fogSafePlanetButtons(Game game, Player xxcha) {

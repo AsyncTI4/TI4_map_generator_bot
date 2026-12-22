@@ -70,7 +70,7 @@ public final class FreeSystemsAgent extends SelfOrTargetedAgent {
         PlanetExhaustAbility.doAction(event, player, planet, game, false);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.freeSystemsAgent.choseToReplicateTheLegendaryAbility")
+                Msg.of("homebrew.freeSystemsAgent.choseToReplicateTheLegendaryAbility")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))

@@ -128,9 +128,9 @@ public class KairnAbilityHandler {
                 player.getRepresentation() + ", please remove 1 command token from any pool.",
                 ButtonHelper.getLoseCCButtons(player));
         List<String> revealedCards = new ArrayList<>();
-        StringBuilder message = new StringBuilder(Msg.of("common.kairnAbility.reveal")
+        StringBuilder message = new StringBuilder(Msg.of("homebrew.kairnAbility.reveal")
                 .with("player", player.getRepresentation())
-                .with("trait", Msg.of("common.planet.traitName").with("trait", trait))
+                .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", trait))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game));
 
@@ -149,21 +149,21 @@ public class KairnAbilityHandler {
                 continue;
             }
 
-            message.append(Msg.of("common.kairnAbility.card")
+            message.append(Msg.of("homebrew.kairnAbility.card")
                     .with("card", explore.getNameRepresentation(Lang.of(game)))
                     .build(game));
             if (!"attach".equalsIgnoreCase(explore.getResolution())) {
                 continue;
             }
 
-            message.append(Msg.of("common.kairnAbility.found").build(game));
+            message.append(Msg.of("homebrew.kairnAbility.found").build(game));
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
             ExploreService.resolveExplore(
                     event,
                     cardID,
                     tile,
                     planetName,
-                    Msg.of("common.kairnAbility.resolvedAnAttachmentWithColonyOutposts")
+                    Msg.of("homebrew.kairnAbility.resolvedAnAttachmentWithColonyOutposts")
                             .with("player", player.getRepresentation())
                             .with(
                                     "planet",
@@ -246,7 +246,8 @@ public class KairnAbilityHandler {
         if (exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kairnAbility.activePlayerControlsNoPlanets").build(game));
+                    Msg.of("homebrew.kairnAbility.activePlayerControlsNoPlanets")
+                            .build(game));
             if (isPrompt) {
                 ButtonHelper.deleteMessage(event);
             } else {
@@ -281,7 +282,7 @@ public class KairnAbilityHandler {
             for (String trait : List.of("cultural", "hazardous", "industrial")) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "movedNExplored_filler_" + planet.getName() + "_" + trait,
-                        Msg.of("common.kairnAbility.exploreAs")
+                        Msg.of("homebrew.kairnAbility.exploreAs.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .with("stringUtils", StringUtils.capitalize(trait))
                                 .build(game),

@@ -33,19 +33,16 @@ public class TkCatalyzeResolver implements EdictResolver {
         String draw = player.factionButtonChecker() + "drawSingularNewSpliceCard_";
         buttons.add(Buttons.green(
                 draw + "ability",
-                Msg.of("agenda.edict.ability.button"),
+                Msg.of("common.draw1Ability.button"),
                 Lang.of(player.getGame()),
                 MiscEmojis.tf_ability));
         buttons.add(Buttons.green(
                 draw + "units",
-                Msg.of("agenda.edict.upgrade.button"),
+                Msg.of("common.draw1UnitUpgrade.button"),
                 Lang.of(player.getGame()),
                 TechEmojis.UnitUpgradeTech));
         buttons.add(Buttons.green(
-                draw + "genome",
-                Msg.of("agenda.edict.genome.button"),
-                Lang.of(player.getGame()),
-                MiscEmojis.tf_genome));
+                draw + "genome", Msg.of("common.draw1Genome.button"), Lang.of(player.getGame()), MiscEmojis.tf_genome));
 
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "rollCatalyze",

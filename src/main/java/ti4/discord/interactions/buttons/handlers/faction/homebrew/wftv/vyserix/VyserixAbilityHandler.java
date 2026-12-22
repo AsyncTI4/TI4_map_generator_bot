@@ -24,7 +24,7 @@ public class VyserixAbilityHandler {
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile, UnitHolder unitHolder) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.vyserixAbility.placed1PdsOnDueTo")
+                Msg.of("homebrew.vyserixAbility.placed1PdsOnDueTo")
                         .with("faction", player.getFactionEmoji())
                         .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                         .build(game));

@@ -121,7 +121,7 @@ public class BastionTechService {
             if (p2 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.bastionTech.cannotUseBecauseThereNo")
+                        Msg.of("tech.bastionTech.cannotUseBecauseThereNo")
                                 .with("proxima", String.valueOf(proxima()))
                                 .with("planet", String.valueOf(planet.getRepresentation(game)))
                                 .build(game));
@@ -224,7 +224,7 @@ public class BastionTechService {
 
     private static String rolledAgainst(Game game, String message, Player opponent) {
         return message + "\n"
-                + Msg.of("common.faction.mechReroll.rolledAgainst")
+                + Msg.of("common.mechReroll.rolledAgainst")
                         .with("opponent", opponent.getRepresentationNoPing())
                         .build(game)
                 + "\n\n";
@@ -233,7 +233,7 @@ public class BastionTechService {
     private static void offerAutoAssign(
             ButtonInteractionEvent event, Game game, Player target, String planetN, int hits) {
         SupportedLanguage lang = Lang.of(game);
-        String msg = Msg.of("common.bastion.mayAutoAssign")
+        String msg = Msg.of("tech.bastion.mayAutoAssign")
                 .with("player", target.getRepresentationUnfogged())
                 .with("count", hits)
                 .build(lang);
@@ -241,7 +241,7 @@ public class BastionTechService {
         String factionChecker = "FFCC_" + target.getFaction() + "_";
         buttons.add(Buttons.green(
                 factionChecker + AutoAssignGroundHitsButtonIds.format(planetN, hits),
-                Msg.of("common.bastion.autoAssign.button").with("count", hits),
+                Msg.of("tech.bastion.autoAssign.button").with("count", hits),
                 lang));
         buttons.add(Buttons.declineDeleteButtons(lang));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);

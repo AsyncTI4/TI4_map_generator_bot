@@ -513,7 +513,7 @@ public class CombatRollService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     notice(
-                            Msg.of("combat.notes.cannotFindPlanet")
+                            Msg.of("common.cannotFindPlanetTile")
                                     .with("planet", Arg.raw(unitHolderName))
                                     .with("tile", Arg.raw(tile.getPosition())),
                             player));
@@ -1568,7 +1568,7 @@ public class CombatRollService {
                     String planet = game.getStoredValue("bombardmentTarget" + player.getFaction());
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "meteorSlings_" + planet,
-                            Msg.of("combat.rollNote.infantry").build(game) + " "
+                            Msg.of("combat.rollNote.infantry.button").build(game) + " "
                                     + Helper.getPlanetRepresentation(planet, game)));
 
                     KhraskBreakthroughService.addMendedGroveButton(buttons, game, player, planet, h);
@@ -1598,7 +1598,7 @@ public class CombatRollService {
                                             .with(
                                                     "player2",
                                                     (game.isFowMode()
-                                                            ? Msg.of("common.choice.anotherPlayer")
+                                                            ? Msg.of("fow.anotherPlayer")
                                                             : player.getRepresentationNoPing()))
                                             .build(game));
                             continue;
@@ -1612,7 +1612,7 @@ public class CombatRollService {
                                         .with(
                                                 "player2",
                                                 (game.isFowMode()
-                                                        ? Msg.of("common.choice.anotherPlayer")
+                                                        ? Msg.of("fow.anotherPlayer")
                                                         : player.getRepresentationNoPing()))
                                         .build(game));
                         break;
@@ -2715,7 +2715,7 @@ public class CombatRollService {
                                 }
                             }
                             buttons.add(Buttons.red(
-                                    "deleteButtons", Msg.of("common.game.noExplore.button"), Lang.of(game)));
+                                    "deleteButtons", Msg.of("combat.noValidExploration.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -2742,7 +2742,7 @@ public class CombatRollService {
                                 }
                             }
                             buttons.add(Buttons.red(
-                                    "deleteButtons", Msg.of("common.game.noExplore.button"), Lang.of(game)));
+                                    "deleteButtons", Msg.of("combat.noValidExploration.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }

@@ -64,7 +64,7 @@ public class IxthianArtifactService {
         } else {
             SupportedLanguage lang = Lang.of(player);
             Button ixthianButton = Buttons.green(
-                    "rollIxthianIgnoreSpeaker", Msg.of("agenda.ixthian.roll.button"), lang, PlanetEmojis.Mecatol);
+                    "rollIxthianIgnoreSpeaker", Msg.of("agenda.ballot.roll.button"), lang, PlanetEmojis.Mecatol);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getChannel(), Msg.of("agenda.ixthian.rollAnyway"), lang, List.of(ixthianButton));
         }

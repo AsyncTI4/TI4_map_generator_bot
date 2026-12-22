@@ -42,7 +42,7 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
     void mindsieve() {
         String mindsieve = Mapper.getBreakthrough("naalubt").getNameRepresentation();
         assertBoth(
-                Msg.of("common.mindsieve.offer")
+                Msg.of("faction.mindsieve.offer")
                         .with("player", P)
                         .with("mindsieve", Arg.raw(mindsieve))
                         .with("target", "blue")
@@ -52,7 +52,7 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
                         + " note to send.");
         for (boolean franken : List.of(true, false)) {
             assertBoth(
-                    Msg.of("common.mindsieve.hubris")
+                    Msg.of("faction.mindsieve.hubris")
                             .with("franken", franken ? "yes" : "no")
                             .with("ability", Arg.model(ModelType.ABILITY, "hubris"))
                             .with("note", "Alliance"),
@@ -60,13 +60,13 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
                             "\n-# Since they %s, you cannot send them your _Alliance_ promissory note.",
                             franken ? "have the **Hubris** ability" : "are playing Mahact"));
         }
-        assertBoth(Msg.of("common.mindsieve.send.button").with("note", "Alliance"), "Send Alliance");
+        assertBoth(Msg.of("faction.mindsieve.send.button").with("note", "Alliance"), "Send Alliance");
         assertBoth(
-                Msg.of("common.mindsieve.decline.button")
+                Msg.of("faction.mindsieve.decline.button")
                         .with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, "naalubt")),
                 "Decline Mindsieve");
         assertBoth(
-                Msg.of("common.mindsieve.sent")
+                Msg.of("faction.mindsieve.sent")
                         .with("player", P)
                         .with("target", "blue")
                         .with("mindsieve", Arg.raw(mindsieve))
@@ -74,7 +74,7 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
                 P + " sent a promissory note to blue via " + mindsieve + " to perform the secondary ability of"
                         + " **Politics** without spending a command token.");
         assertBoth(
-                Msg.of("common.mindsieve.failed").with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, "naalubt")),
+                Msg.of("faction.mindsieve.failed").with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, "naalubt")),
                 "Failed to send promissory note using _Mindsieve_. Are you sure you still have that promissory note in"
                         + " your hand?");
     }
@@ -92,10 +92,10 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
                 P + " has used _Yin Ascendant_ to acquire a new commander, Brother Omar!");
         String unit = Mapper.getUnit("naalu_mech_te").getNameRepresentation();
         assertBoth(
-                Msg.of("common.iconoclast.deploy").with("player", P).with("unit", Arg.raw(unit)),
+                Msg.of("faction.iconoclast.deploy").with("player", P).with("unit", Arg.raw(unit)),
                 P + ", you have " + unit + ", and somebody just drew a relic."
                         + " You may use the buttons to DEPLOY 1 Iconoclast onto a planet you control:");
-        assertBoth(Msg.of("common.iconoclast.decline.button"), "Decline To Deploy Mech");
+        assertBoth(Msg.of("faction.iconoclast.decline.button"), "Decline To Deploy Mech");
     }
 
     @Test
@@ -123,7 +123,7 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
     @ValueSource(ints = {0, 1, 2, 5})
     void malliceConversion(int commodities) {
         assertBoth(
-                Msg.of("common.mallice.converted")
+                Msg.of("planet.mallice.converted")
                         .with("player", P)
                         .with("count", commodities)
                         .with("before", 3)
@@ -136,20 +136,20 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
     @Test
     void planetAndTechnologyTexts() {
         assertBoth(
-                Msg.of("common.mallice.exhausted")
+                Msg.of("planet.mallice.exhausted")
                         .with("player", P)
                         .with("planet", Arg.model(ModelType.PLANET, "mallice"))
                         .with("gain", "(1->3)"),
                 P + " exhausted Mallice ability and gained trade goods (1->3).");
         assertBoth(
-                Msg.of("common.jolnarHero.chooseTech").with("player", P).with("status", "no"),
+                Msg.of("faction.jolnarHero.chooseTech").with("player", P).with("status", "no"),
                 P + ", please choose the technology you wish to acquire.");
         assertBoth(
-                Msg.of("common.jolnarHero.chooseTech").with("player", P).with("status", "yes"),
+                Msg.of("faction.jolnarHero.chooseTech").with("player", P).with("status", "yes"),
                 P + ", please choose the technology you wish to acquire. It must contain exactly 1 more prerequisite"
                         + " than the technology you are swapping out.");
         assertBoth(
-                Msg.of("common.industrex.chooseTile").with("unit", Arg.emoji(UnitEmojis.carrier)),
+                Msg.of("planet.industrex.chooseTile").with("unit", Arg.emoji(UnitEmojis.carrier)),
                 "Choose a tile in which to place your " + UnitEmojis.carrier);
         assertBoth(
                 Msg.of("common.playerPromissory.researchAgreement")
@@ -158,16 +158,16 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
                         .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "ra")),
                 P + " acquired the technology _Antimass Deflectors_ via _Research Agreement_.");
         assertBoth(
-                Msg.of("common.readiedPlanet.byYou").with("player", P).with("planet", "Meer (0/4)"),
+                Msg.of("leader.readiedPlanet.byYou").with("player", P).with("planet", "Meer (0/4)"),
                 P + ", you readied Meer (0/4).");
         assertBoth(
-                Msg.of("common.readiedPlanet.yours").with("player", P).with("planet", "Meer (0/4)"),
+                Msg.of("leader.readiedPlanet.yours").with("player", P).with("planet", "Meer (0/4)"),
                 P + " your planet Meer (0/4) was readied.");
         assertBoth(
-                Msg.of("common.readiedPlanet.removeInfantry").with("player", P),
+                Msg.of("leader.readiedPlanet.removeInfantry").with("player", P),
                 P + " you have the opportunity to remove 1 of the infantry on the readied planet if you wish.");
         assertBoth(
-                Msg.of("common.relicDraw.choose").with("player", P),
+                Msg.of("explore.relicDraw.choose").with("player", P),
                 P + ", please choose the relic that you wish to draw. The relic text is reproduced for your"
                         + " convenience.");
     }
@@ -178,7 +178,7 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
             names = {"Fighter", "Destroyer", "Cruiser", "Carrier", "Dreadnought", "Flagship", "Warsun"})
     void industrexButtons(UnitType type) {
         assertBoth(
-                Msg.of("common.industrex.place.button")
+                Msg.of("planet.industrex.place.button")
                         .with("type", type.plainName())
                         .with("name", type.humanReadableName()),
                 "Place " + type.humanReadableName());
@@ -187,12 +187,12 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
     @Test
     void entropicScar() {
         assertBoth(
-                Msg.of("common.entropicScar.noTokens").with("player", P),
+                Msg.of("tech.entropicScar.noTokens").with("player", P),
                 P + ", you seem to have misplaced your strategy tokens, and cannot use the Entropic Scar anomaly.");
         assertBoth(
-                Msg.of("common.entropicScar.alreadyOwned").with("player", P).with("tech", "Neuroglaive"),
+                Msg.of("tech.entropicScar.alreadyOwned").with("player", P).with("tech", "Neuroglaive"),
                 P + ", you already have Neuroglaive");
-        Msg gained = Msg.of("common.entropicScar.gained")
+        Msg gained = Msg.of("tech.entropicScar.gained")
                 .with("player", P)
                 .with("tech", "Neuroglaive")
                 .with("relic", "Scepter of Emelpar")
@@ -211,12 +211,12 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
     void deepgloomExploreAndRules() {
         Arg.Value scheming = Arg.model(ModelType.ABILITY, "scheming");
         assertBoth(
-                Msg.of("common.deepgloom.revoke.button")
+                Msg.of("faction.deepgloom.revoke.button")
                         .with("ability", scheming)
                         .with("player", "Hacan"),
                 "Revoke Scheming For Hacan");
         assertBoth(
-                Msg.of("common.deepgloom.allow.button")
+                Msg.of("faction.deepgloom.allow.button")
                         .with("ability", scheming)
                         .with("player", "Hacan"),
                 "Allow Scheming For Hacan");

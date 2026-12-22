@@ -118,7 +118,7 @@ public class CombatButtonHandler {
             player.addNewTempCombatMod(combatModAC);
             Msg confirmation = "classified_weapons".equals(acAlias)
                     ? Msg.of("combat.tempMod.classifiedWeapons")
-                    : Msg.of("combat.tempMod.nextRoll");
+                    : Msg.of("common.combatModifierAppliedNextTime");
             MessageHelper.sendMessageToChannel(event.getChannel(), confirmation.build(player));
         }
         ButtonHelper.deleteMessage(event);
@@ -205,7 +205,8 @@ public class CombatButtonHandler {
                                 "combatRoundTracker" + activePlayer.getFaction() + game.getActiveSystem() + "space")
                         .isEmpty()) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("pay1tgToAnnounceARetreat", Msg.of("combat.retreat.pay.button"), Lang.of(game)));
+            buttons.add(
+                    Buttons.green("pay1tgToAnnounceARetreat", Msg.of("common.pay1TradeGood.button"), Lang.of(game)));
             buttons.add(Buttons.red("deleteButtons", Msg.of("combat.retreat.exempt.button"), Lang.of(game)));
             String raiders = "\n" + player.getRepresentation()
                     + Msg.of("combat.retreat.raiders").build(game)
@@ -441,7 +442,7 @@ public class CombatButtonHandler {
                             + Msg.of("combat.retreat.lastStand").build(game),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_spacecombat",
-                            Msg.of("combat.buttons.assignHits.button"),
+                            Msg.of("common.assignHits.button"),
                             Lang.of(game)));
             return;
         }
@@ -467,7 +468,7 @@ public class CombatButtonHandler {
                             + Msg.of("combat.retreat.lastStand").build(game),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_groundcombat",
-                            Msg.of("combat.buttons.assignHits.button"),
+                            Msg.of("common.assignHits.button"),
                             Lang.of(game)));
             return;
         }

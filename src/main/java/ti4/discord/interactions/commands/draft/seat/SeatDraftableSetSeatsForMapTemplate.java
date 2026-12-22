@@ -20,13 +20,13 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         SeatDraftable draftable = SeatDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.seatRequired").build(getGame()));
+                    event.getChannel(), Msg.of("setup.seatsArentDraftableNeed").build(getGame()));
             return;
         }
         String mapTemplateId = getGame().getMapTemplateID();
         if (mapTemplateId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.template").build(getGame()));
+                    event.getChannel(), Msg.of("setup.mapTemplateIdNotSet").build(getGame()));
             return;
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);

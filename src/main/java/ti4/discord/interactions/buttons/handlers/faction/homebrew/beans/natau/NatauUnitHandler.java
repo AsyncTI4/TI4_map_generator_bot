@@ -34,7 +34,7 @@ public class NatauUnitHandler {
         ButtonHelper.deleteButtonsWithPartialID(event, NATAU_DEPLOY);
         ti4.message.MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.natauUnit.committedASchismNatauMechTo")
+                Msg.of("homebrew.natauUnit.committedASchismNatauMechTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

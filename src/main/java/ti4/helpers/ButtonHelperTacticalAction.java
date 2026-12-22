@@ -369,7 +369,7 @@ public final class ButtonHelperTacticalAction {
                     && game.getStoredValue("ardentiaSubjugate").isEmpty()) {
                 Button redistro = Buttons.blue(
                         player.factionButtonChecker() + "redistributeCCButtons_deleteThisButton",
-                        Msg.of("tactical.end.redistribute.button"),
+                        Msg.of("common.redistributeCommandTokens.button"),
                         Lang.of(player));
                 String warfareDone = TacticalActionMessages.unfogged("tactical.end.warfareDone", player)
                         .build(player);
@@ -585,7 +585,7 @@ public final class ButtonHelperTacticalAction {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String trueIdentity = player.getRepresentationUnfogged();
             String message2 =
-                    trueIdentity + Msg.of("tactical.activation.tokens").build(game)
+                    trueIdentity + Msg.of("common.currentCommandTokens").build(game)
                             + " " + player.getCCRepresentation()
                             + Msg.of("tactical.activation.gain").build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
@@ -1120,7 +1120,7 @@ public final class ButtonHelperTacticalAction {
                                 valhavnPlayer.factionButtonChecker()
                                         + "placeOneNDone_skipbuild_mech_"
                                         + planet.getName(),
-                                Msg.of("tactical.activation.mech").build(game) + " "
+                                Msg.of("tactical.activation.mech.button").build(game) + " "
                                         + Helper.getPlanetRepresentation(planet.getName(), game)));
                     }
                 }
@@ -1129,8 +1129,7 @@ public final class ButtonHelperTacticalAction {
                         valhavnPlayer.getCorrectChannel(),
                         valhavnPlayer.getRepresentationNoPing() + ", "
                                 + (game.isFowMode()
-                                        ? Msg.of("tactical.activation.anonymous")
-                                                .build(game)
+                                        ? Msg.of("fow.anotherPlayer").build(game)
                                         : player.getRepresentationNoPing())
                                 + " " + Msg.of("tactical.activation.pds").build(game),
                         buttons);
@@ -1601,7 +1600,7 @@ public final class ButtonHelperTacticalAction {
             for (Planet planetUH : tile.getPlanetUnitHolders()) {
                 String planet = planetUH.getName();
                 if (player.getPlanetsAllianceMode().contains(planetUH.getName()) && !planetUH.isSpaceStation()) {
-                    String msg10 = Msg.of("tactical.buttonHelperTacticalAction.whenYouGetToTheInvasion")
+                    String msg10 = Msg.of("tactical.tacticalAction.whenYouGetToTheInvasion")
                             .with("player", player.getRepresentationUnfogged())
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game);
@@ -1615,7 +1614,7 @@ public final class ButtonHelperTacticalAction {
             for (Planet planetUH : tile.getPlanetUnitHolders()) {
                 String planet = planetUH.getName();
                 if (player.getPlanetsAllianceMode().contains(planetUH.getName())) {
-                    String msg10 = Msg.of("tactical.buttonHelperTacticalAction.whenYouGetToTheInvasion2")
+                    String msg10 = Msg.of("tactical.tacticalAction.whenYouGetToTheInvasion2")
                             .with("player", player.getRepresentationUnfogged())
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game);

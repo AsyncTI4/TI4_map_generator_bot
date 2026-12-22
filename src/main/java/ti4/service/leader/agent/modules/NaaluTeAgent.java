@@ -45,13 +45,13 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 ownedButtonId(naalu, ID, system.getPosition(), tokenOwner.getFaction()),
-                Msg.of("common.agent.naaluTe.remove.button").with("system", systemRepresentation),
+                Msg.of("leader.naaluTe.remove.button").with("system", systemRepresentation),
                 Lang.of(game),
                 LeaderEmojis.NaaluAgent));
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
         String addressee = tokenOwner == naalu ? naalu.getRepresentation() : naalu.getRepresentationNoPing();
-        String message = Msg.of("common.agent.naaluTe.offer")
+        String message = Msg.of("leader.naaluTe.offer")
                 .with("player", addressee)
                 .with("agent", Mapper.getLeader(ID).getNameRepresentation())
                 .with("color", tokenOwner.getColor())
@@ -78,7 +78,7 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Removal> use) {
-        return Msg.of("common.agent.naaluTe.exhausted")
+        return Msg.of("leader.naaluTe.exhausted")
                 .with("agent", use.agentName())
                 .with("system", use.payload().system().getRepresentationForButtons(Lang.of(use.game())));
     }

@@ -312,7 +312,7 @@ public class KairnLeadershandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.game.turnChoice").build(game),
+                Msg.of("homebrew.chooseWhetherEndTurnTake").build(game),
                 StartTurnService.getStartOfTurnButtons(player, game, true, event));
 
         ButtonHelper.deleteMessage(event);
@@ -350,7 +350,8 @@ public class KairnLeadershandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.planetName").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotResolvePlanetName").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -359,7 +360,7 @@ public class KairnLeadershandler {
         for (String trait : List.of("cultural", "hazardous", "industrial")) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    Msg.of("common.kairnAbility.exploreAs")
+                    Msg.of("homebrew.kairnAbility.exploreAs.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .with("stringUtils", StringUtils.capitalize(trait))
                             .build(game),
@@ -368,7 +369,7 @@ public class KairnLeadershandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.kairnLeadershandler.pleaseChooseAnExplorationTraitFor")
+                Msg.of("homebrew.kairnLeadershandler.pleaseChooseAnExplorationTraitFor")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),

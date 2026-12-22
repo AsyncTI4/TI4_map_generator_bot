@@ -305,7 +305,7 @@ public class HydromorphicCardHandler {
         game.removeStoredValue(TIDAL_BOUNTY + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.hydromorphicCard.placed1NeutralInWithTidal")
+                Msg.of("homebrew.hydromorphicCard.placed1NeutralInWithTidal")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "unit",

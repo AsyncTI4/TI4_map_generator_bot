@@ -62,7 +62,7 @@ public class IronBreakthroughHandler {
         List<Button> buttons = getProducerButtons(game, player, tile);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.ironBreakthrough.choose1UnitWhoseProductionAbility")
+                Msg.of("homebrew.ironBreakthrough.choose1UnitWhoseProductionAbility")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -97,7 +97,7 @@ public class IronBreakthroughHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "ironBt", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.ironBreakthrough.resolveSProductionAbilityInWith")
+                Msg.of("homebrew.ironBreakthrough.resolveSProductionAbilityInWith")
                         .with("player", player.getRepresentation())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))

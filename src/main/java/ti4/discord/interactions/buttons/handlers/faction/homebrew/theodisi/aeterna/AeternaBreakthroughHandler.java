@@ -61,7 +61,7 @@ public class AeternaBreakthroughHandler {
         cannon.setSpaceCannonDieCount(1);
         cannon.setSpaceCannonHitsOn(6);
         cannon.setDeepSpaceCannon(deepSpaceCannon);
-        cannon.setName(Msg.of("common.aeternaBreakthrough.spaceCannon")
+        cannon.setName(Msg.of("homebrew.aeternaBreakthrough.spaceCannon")
                 .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet.getName()))
                 .build(player));
         cannon.setAsyncId(planet.getName() + "aeternabt");

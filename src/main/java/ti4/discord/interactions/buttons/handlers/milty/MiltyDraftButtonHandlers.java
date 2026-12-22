@@ -55,7 +55,7 @@ class MiltyDraftButtonHandlers {
         MiltyDraftManager manager = game.getMiltyDraftManager();
         List<Button> buttons = manager.getQueueButtons(player, game);
         String msg = getMiltyQueueMessage(game, player);
-        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         if (buttons.size() == 1) {
             msg += Msg.of("setup.milty.queue.retry").build(game);
         } else {
@@ -126,7 +126,7 @@ class MiltyDraftButtonHandlers {
                 game.getStoredValue(player.getUserID() + "queuedMiltyPick") + "_" + remainingID);
         List<Button> buttons = manager.getQueueButtons(player, game);
         String msg = getMiltyQueueMessage(game, player);
-        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         if (buttons.size() == 1) {
             msg += Msg.of("setup.milty.queue.retry").build(game);
         } else {

@@ -44,7 +44,7 @@ class OtherHeroButtonHandler {
         ButtonHelperHeroes.killShipsSardakkHero(player, game, event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.otherHero.sardakk.continue")
+                Msg.of("leader.otherHero.sardakk.continue")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game));
     }
@@ -86,7 +86,7 @@ class OtherHeroButtonHandler {
         if (unitHolder == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetLookup").build(game));
+                    Msg.of("leader.couldNotLocatePlanet").build(game));
             return;
         }
 
@@ -132,7 +132,7 @@ class OtherHeroButtonHandler {
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.otherHero.useButtonsRemoveCommandToken").build(game),
+                    Msg.of("leader.otherHero.useButtonsRemoveCommandToken").build(game),
                     buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);
@@ -167,7 +167,7 @@ class OtherHeroButtonHandler {
             p.append("p");
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "orlandohero", "F.S.S. Orlando, the Orlando hero");
-        String msg = Msg.of("common.otherHero.orlando.choose")
+        String msg = Msg.of("leader.otherHero.orlando.choose")
                 .with("player", player.getRepresentationNoPing())
                 .with("p", p.toString())
                 .build(game);
@@ -181,7 +181,7 @@ class OtherHeroButtonHandler {
     @ButtonHandler("purgeBastionHero_")
     public static void purgeBastionHero(ButtonInteractionEvent event, Player player, Game game) { // TODO: add service
         PurgeHeroService.purgeHeroPreamble(event, player, game, "bastionhero", "Lyra Keen, the Bastion hero");
-        String msg = Msg.of("common.otherHero.bastion.choose")
+        String msg = Msg.of("leader.otherHero.bastion.choose")
                 .with("player", player.getRepresentationNoPing())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(

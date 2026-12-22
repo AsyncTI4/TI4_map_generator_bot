@@ -94,7 +94,7 @@ public class RepurposeBrActionCardHandler {
                 if (unit != null && unit.getIsShip() && key.unitType() != UnitType.Fighter) {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + SELECT_SHIP + tile.getPosition() + "|" + key.asyncID(),
-                            Msg.of("ac.repurposeBrActionCard.replaceIn")
+                            Msg.of("ac.repurposeBrActionCard.replaceIn.button")
                                     .with("name", unit.localizedName(Lang.of(game)))
                                     .with("system", tile.getRepresentationForButtons(game, player))
                                     .build(game),

@@ -314,7 +314,7 @@ public class ScrapyardLeaderHandler {
                 .filter(tile -> !FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + PLACE_HERO_WARSUN + tile.getPosition(),
-                        Msg.of("common.scrapyardLeader.placeWarSunIn")
+                        Msg.of("homebrew.scrapyardLeader.placeWarSunIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

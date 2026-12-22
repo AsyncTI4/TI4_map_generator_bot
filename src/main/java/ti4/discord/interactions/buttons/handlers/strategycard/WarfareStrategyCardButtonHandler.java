@@ -26,7 +26,7 @@ class WarfareStrategyCardButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "warfare");
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
-                channel, Msg.of("scs.warfare.removeToken").build(player), buttons);
+                channel, Msg.of("common.actionMenu.remove").build(player), buttons);
     }
 
     @ButtonHandler("primaryOfTeWarfare")
@@ -37,7 +37,7 @@ class WarfareStrategyCardButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "redistributeCCButtons_deleteThisButton",
-                Msg.of("scs.actions.redistribute.button"),
+                Msg.of("common.redistributeCommandTokens.button"),
                 Lang.of(player)));
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "beginTacticalTeWarfare",

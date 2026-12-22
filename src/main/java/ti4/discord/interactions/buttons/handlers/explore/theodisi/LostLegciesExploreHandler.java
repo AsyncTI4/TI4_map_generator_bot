@@ -79,7 +79,7 @@ public class LostLegciesExploreHandler {
         if (FractureService.isFractureInPlay(game)) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "addIngressToken_" + tile.getPosition() + "_1",
-                    Msg.of("explore.lostLegciesExplore.addIngressTo")
+                    Msg.of("explore.lostLegciesExplore.addIngressTo.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game)));
         }
@@ -417,7 +417,7 @@ public class LostLegciesExploreHandler {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + SELECT_POLY_SHIP + planetName + "|" + unitTile.getPosition()
                                     + "|" + unitKey.asyncID() + "|" + state,
-                            Msg.of("explore.lostLegciesExplore.remove1In")
+                            Msg.of("explore.lostLegciesExplore.remove1In.button")
                                     .with("stateText", stateText)
                                     .with("name", unit.localizedName(Lang.of(game)))
                                     .with("system", unitTile.getRepresentationForButtons(game, player))
@@ -637,14 +637,15 @@ public class LostLegciesExploreHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (asyncId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.shipMissing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindShip").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.systemMissing").build(game));
+                    Msg.of("common.couldNotFindSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -663,7 +664,8 @@ public class LostLegciesExploreHandler {
         }
         if (destinations.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.adjacent").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.thereNoEligibleAdjacentSystems").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -710,7 +712,8 @@ public class LostLegciesExploreHandler {
         }
         if (unit == null || unitKey == null || origTile.getSpaceUnitHolder().getUnitCount(unitKey) < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.shipMissing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindShip").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -718,7 +721,7 @@ public class LostLegciesExploreHandler {
                 || FoWHelper.otherPlayersHaveShipsInSystem(player, destTile, game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.systemIneligible").build(game));
+                    Msg.of("homebrew.systemNoLongerEligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -59,7 +59,7 @@ public class MonumentsActionCardHandler {
                     if (hasStructure) {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + FESTIVAL_PLANET + planetName,
-                                Msg.of("ac.monumentsActionCard.ready")
+                                Msg.of("common.ready.button")
                                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                         .build(game)));
                     }
@@ -96,7 +96,7 @@ public class MonumentsActionCardHandler {
                                         continue;
                                     }
                                     String location = holder instanceof Planet
-                                            ? Msg.of("ac.monumentsActionCard.onPlanet")
+                                            ? Msg.of("ac.monumentsActionCard.onPlanet.button")
                                                     .with(
                                                             "planet",
                                                             Helper.getPlanetRepresentation(holder.getName(), game))
@@ -108,7 +108,7 @@ public class MonumentsActionCardHandler {
                                             player.factionButtonChecker() + REBEL_BOMBING + neighbor.getFaction()
                                                     + "|" + tile.getPosition() + "|" + holder.getName() + "|"
                                                     + key.unitType().getValue() + "|" + state.name(),
-                                            Msg.of("ac.monumentsActionCard.destroy")
+                                            Msg.of("ac.monumentsActionCard.destroy.button")
                                                     .with(
                                                             "unit",
                                                             Msg.of("common.unitType.name")
@@ -156,7 +156,7 @@ public class MonumentsActionCardHandler {
                                     continue;
                                 }
                                 String location = holder instanceof Planet
-                                        ? Msg.of("ac.monumentsActionCard.onPlanet")
+                                        ? Msg.of("ac.monumentsActionCard.onPlanet.button")
                                                 .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
                                                 .build(game)
                                         : Msg.of("ac.monumentsActionCard.inSystem")
@@ -166,7 +166,7 @@ public class MonumentsActionCardHandler {
                                         player.factionButtonChecker() + RENOVATION_STRUCTURE + tile.getPosition() + "|"
                                                 + holder.getName() + "|"
                                                 + key.unitType().getValue() + "|" + state.name(),
-                                        Msg.of("ac.monumentsActionCard.replace")
+                                        Msg.of("ac.monumentsActionCard.replace.button")
                                                 .with(
                                                         "unit",
                                                         Msg.of("common.unitType.name")
@@ -287,8 +287,8 @@ public class MonumentsActionCardHandler {
                         .with(
                                 "detail",
                                 ("infantry".equals(unit)
-                                        ? Msg.of("common.choice.4Infantry")
-                                        : Msg.of("common.choice.1Mech")))
+                                        ? Msg.of("homebrew.choice.4Infantry")
+                                        : Msg.of("homebrew.choice.1Mech")))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }

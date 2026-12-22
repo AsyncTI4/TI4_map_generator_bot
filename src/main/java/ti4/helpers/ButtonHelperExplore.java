@@ -281,7 +281,7 @@ public class ButtonHelperExplore {
     public static void resolvePurgedFragments(
             Game game, Player player, ButtonInteractionEvent event, List<String> fragmentsToPurge) {
         ThirtyKActionCardHooks.onFragmentsPurged(game, player, fragmentsToPurge);
-        StringBuilder message = new StringBuilder(Msg.of("common.explore.purged")
+        StringBuilder message = new StringBuilder(Msg.of("explore.purged")
                 .with("player", player.getRepresentation())
                 .build(game));
         if (fragmentsToPurge.size() == 1) {
@@ -331,7 +331,7 @@ public class ButtonHelperExplore {
                     message.append(fragmentName(game, fragId, ExploreEmojis.UFrag, "unknown"));
                 default -> message.append(' ').append(fragId);
             }
-            message.append(Msg.of("common.explore.purged.oneEnd").build(game));
+            message.append(Msg.of("explore.purged.oneEnd").build(game));
         } else {
             for (String fragId : fragmentsToPurge) {
                 player.removeFragment(fragId);
@@ -376,7 +376,7 @@ public class ButtonHelperExplore {
                     default -> message.append(' ').append(fragId);
                 }
             }
-            message.append(Msg.of("common.explore.purged.manyEnd").build(game));
+            message.append(Msg.of("explore.purged.manyEnd").build(game));
         }
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
         BeansRelicHandler.offerOuroborosFragments(game, player, fragmentsToPurge);
@@ -397,7 +397,7 @@ public class ButtonHelperExplore {
     }
 
     static String fragmentName(Game game, String fragId, Object emoji, String trait) {
-        return Msg.of("common.explore.purged.one")
+        return Msg.of("explore.purged.one")
                 .with("supermassive", fragId.contains("supermassive") ? "yes" : "no")
                 .with("emoji", emoji)
                 .with("trait", trait)

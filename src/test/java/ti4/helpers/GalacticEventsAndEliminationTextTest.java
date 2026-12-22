@@ -33,7 +33,7 @@ class GalacticEventsAndEliminationTextTest extends BaseTi4Test {
 
     @Test
     void mahactAndEliminationTextsMatch() {
-        assertThat(en(Msg.of("common.faction.mahact.crimsonLoss").with("player", P)))
+        assertThat(en(Msg.of("faction.mahact.crimsonLoss").with("player", P)))
                 .isEqualTo(P + ", please resolve Crimson Legionnaire loss using the buttons.");
         String card = "_Sabotage_ (Action): Cancel 1 action card.";
         assertThat(en(Msg.of("common.elimination.discardedActionCard")
@@ -44,7 +44,7 @@ class GalacticEventsAndEliminationTextTest extends BaseTi4Test {
 
     @Test
     void russianRowsExist() {
-        assertThat(Msg.of("common.faction.mahact.crimsonLoss").with("player", P).build(SupportedLanguage.RU))
+        assertThat(Msg.of("faction.mahact.crimsonLoss").with("player", P).build(SupportedLanguage.RU))
                 .contains("Алый Легионер")
                 .doesNotContain("please");
         assertThat(Msg.of("ac.sabotage.wildWildGalaxyPickUp").with("player", P).build(SupportedLanguage.RU))

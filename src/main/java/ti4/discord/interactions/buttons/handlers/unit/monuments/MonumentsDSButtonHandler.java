@@ -410,7 +410,7 @@ public class MonumentsDSButtonHandler {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + SELECT_MIRRORFORGE_SOURCE + opponent.getFaction() + "|"
                                 + position,
-                        Msg.of("common.monumentsDS.moveShipsFrom")
+                        Msg.of("homebrew.monumentsDS.moveShipsFrom.button")
                                 .with("color", opponent.getColor())
                                 .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                 .build(game)));
@@ -463,7 +463,7 @@ public class MonumentsDSButtonHandler {
             game.removeStoredValue(MIRRORFORGE_MOVEMENT + player.getFaction());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.monumentsDS.movedResourcesWorthOfShipsInto")
+                    Msg.of("homebrew.monumentsDS.movedResourcesWorthOfShipsInto")
                             .with("player", player.getRepresentationUnfogged())
                             .with("movedCost", movedCost)
                             .with("player2", opponent.getRepresentationNoPing())
@@ -506,7 +506,7 @@ public class MonumentsDSButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.monumentsDS.moveNonFighterShipsFromUntil")
+                Msg.of("homebrew.monumentsDS.moveNonFighterShipsFromUntil")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", sourceTile.getRepresentationForButtons(Lang.of(game)))
                         .with("movedCost", movedCost)
@@ -616,7 +616,7 @@ public class MonumentsDSButtonHandler {
                                 .contains(type.toLowerCase()))) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + SELECT_FORBIDDEN_LIBRARY_PLANET + planet.getName(),
-                            Msg.of("ac.sharedResourcesLL.use")
+                            Msg.of("ac.sharedResourcesLL.use.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .build(game)));
                 }
@@ -695,7 +695,7 @@ public class MonumentsDSButtonHandler {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + PLACE_KYRO_RELIQUARY
                                         + destroyedUnit.tile().getPosition() + "|" + planet.getName(),
-                                Msg.of("common.monumentsDS.placeKyroReliquaryOn")
+                                Msg.of("homebrew.monumentsDS.placeKyroReliquaryOn.button")
                                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                         .build(game)));
                     }
@@ -942,7 +942,7 @@ public class MonumentsDSButtonHandler {
                                 player.factionButtonChecker() + DESTROY_DAWNSTAR_UNIT + monumentTile.getPosition() + "|"
                                         + planet.getName() + "|" + target.getFaction() + "|" + unitKey.asyncID()
                                         + "|" + state.name(),
-                                Msg.of("common.monumentsDS.destroy1OfSOn")
+                                Msg.of("homebrew.monumentsDS.destroy1OfSOn.button")
                                         .with("color", target.getColorDisplayName())
                                         .with(
                                                 "unit",
@@ -1016,7 +1016,7 @@ public class MonumentsDSButtonHandler {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Decline"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.monumentsDS.chooseThePlayerWhoWonCombat")
+                Msg.of("homebrew.monumentsDS.chooseThePlayerWhoWonCombat")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -1081,7 +1081,7 @@ public class MonumentsDSButtonHandler {
                 .filter(planet -> planet.getTokenList().contains(Constants.GLEDGE_CORE_PNG))
                 .map(planet -> Buttons.red(
                         player.factionButtonChecker() + EXHAUST_CORE_PLANET + planet.getName(),
-                        Msg.of("common.monumentsDS.exhaust")
+                        Msg.of("common.exhaust.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)))
                 .toList();
@@ -1198,7 +1198,7 @@ public class MonumentsDSButtonHandler {
                 player.getRepresentation() + ", use the production button to place the mech.",
                 Buttons.green(
                         player.factionButtonChecker() + "placeOneNDone_skipbuild_mech_" + monumentPlanet.getName(),
-                        Msg.of("common.monumentsDS.produceMechOn")
+                        Msg.of("common.argent.mech.button")
                                 .with("planet", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
                                 .build(game),
                         UnitEmojis.mech));
@@ -1527,7 +1527,7 @@ public class MonumentsDSButtonHandler {
                         player.factionButtonChecker(), "florzenMonument_" + monumentTile.getPosition()));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.monumentsDS.produceUpToFightersInWithout")
+                Msg.of("homebrew.monumentsDS.produceUpToFightersInWithout")
                         .with("player", player.getRepresentationNoPing())
                         .with("player2", player.getStasisFighters())
                         .with("system", monumentTile.getRepresentationForButtons(game, player))
@@ -1642,7 +1642,7 @@ public class MonumentsDSButtonHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + CELDAURI_MONUMENT_COMMIT + destination.getName() + "|"
                                 + unitType.name(),
-                        Msg.of("common.monumentsDS.commit1FromTo")
+                        Msg.of("homebrew.monumentsDS.commit1FromTo.button")
                                 .with("unitName", unitName)
                                 .with("planet", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
                                 .with("planet2", Helper.getPlanetRepresentation(destination.getName(), game))
@@ -1709,7 +1709,7 @@ public class MonumentsDSButtonHandler {
                 removedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.monumentsDS.committed1FromToWithHyperlane")
+                Msg.of("homebrew.monumentsDS.committed1FromToWithHyperlane")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "unit",
@@ -1770,7 +1770,7 @@ public class MonumentsDSButtonHandler {
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.monumentsDS.youMayPlaceAnyOfYour")
+                Msg.of("homebrew.monumentsDS.youMayPlaceAnyOfYour")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -1807,7 +1807,7 @@ public class MonumentsDSButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + asyncId + " space", removedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.monumentsDS.placed1CapturedInTheSpace")
+                Msg.of("homebrew.monumentsDS.placed1CapturedInTheSpace")
                         .with("player", player.getRepresentationUnfogged())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -2025,7 +2025,7 @@ public class MonumentsDSButtonHandler {
     public static Button getAiConclaveButton(Game game, Player player) {
         return Buttons.gray(
                 player.factionButtonChecker() + USE_CONCLAVE,
-                Msg.of("common.monumentsDS.explore")
+                Msg.of("common.monumentsDS.explore.button")
                         .with(
                                 "system",
                                 MonumentsService.getMonumentTile(game, player, "augurs_monument")

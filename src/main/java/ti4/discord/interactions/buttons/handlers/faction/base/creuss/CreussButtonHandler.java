@@ -41,7 +41,7 @@ class CreussButtonHandler {
         game.rebuildTilePositionAutoCompleteList();
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.faction.creuss.hero.swapped")
+                Msg.of("faction.creuss.hero.swapped")
                         .with("player", player.getRepresentationUnfogged())
                         .with("from", tile2.getRepresentationForButtons(game, player))
                         .with("to", tile.getRepresentationForButtons(game, player))
@@ -69,7 +69,7 @@ class CreussButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.faction.creuss.hero.chooseSwap")
+                Msg.of("faction.creuss.hero.chooseSwap")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile1.getRepresentationForButtons(game, player))
                         .build(game),

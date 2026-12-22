@@ -25,7 +25,7 @@ public class VyserixBreakthroughHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "vyserixMoraySystem_" + tile.getPosition(),
-                Msg.of("common.vyserixBreakthrough.place1FighterIn")
+                Msg.of("homebrew.vyserixBreakthrough.place1FighterIn.button")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game)));
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
@@ -41,7 +41,7 @@ public class VyserixBreakthroughHandler {
         String pos = buttonID.replace("vyserixMoraySystem_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) return;
-        String msg = Msg.of("common.vyserixBreakthrough.canceledOneAntiFighterBarrageHit")
+        String msg = Msg.of("homebrew.vyserixBreakthrough.canceledOneAntiFighterBarrageHit")
                 .with("player", player.getRepresentation())
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);

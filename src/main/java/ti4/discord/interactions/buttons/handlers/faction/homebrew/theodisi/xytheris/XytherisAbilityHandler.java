@@ -784,7 +784,7 @@ public class XytherisAbilityHandler {
         List<String> mineSystems = game.getTileMap().values().stream()
                 .filter(tile -> getStingOfTheHiveMineCount(game, tile) > 0)
                 .sorted(Comparator.comparing(Tile::getPosition))
-                .map(tile -> Msg.of("common.xytherisAbility.mines")
+                .map(tile -> Msg.of("homebrew.xytherisAbility.mines")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("position", tile.getPosition())
                         .with("getStingOfTheHiveMineCount", getStingOfTheHiveMineCount(game, tile))

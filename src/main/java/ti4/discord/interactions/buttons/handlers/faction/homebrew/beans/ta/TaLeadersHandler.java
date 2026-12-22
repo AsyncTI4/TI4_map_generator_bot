@@ -160,7 +160,7 @@ public class TaLeadersHandler {
         CommanderUnlockCheckService.checkPlayer(target, "ta");
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                Msg.of("common.taLeaders.attachedToWith")
+                Msg.of("homebrew.taLeaders.attachedToWith")
                         .with("player", target.getRepresentationUnfogged())
                         .with("name", Mapper.getAttachmentInfo(attachment).localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(parts[0], game))
@@ -260,7 +260,7 @@ public class TaLeadersHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 target.getCorrectChannel(),
-                Msg.of("common.taLeaders.chooseAnAttachmentToAddTo")
+                Msg.of("homebrew.taLeaders.chooseAnAttachmentToAddTo")
                         .with("player", target.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
@@ -290,7 +290,7 @@ public class TaLeadersHandler {
         int commoditiesGained = player.getCommodities() - commoditiesBefore;
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.taLeaders.gainedFromExploringDueToZul")
+                Msg.of("homebrew.taLeaders.gainedFromExploringDueToZul")
                         .with("player", player.getRepresentationUnfogged())
                         .with("commoditiesGained", commoditiesGained)
                         .with("emoji", MiscEmojis.comm)
@@ -305,7 +305,7 @@ public class TaLeadersHandler {
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.taLeaders.becauseHasAnAttachmentYouMay")
+                    Msg.of("homebrew.taLeaders.becauseHasAnAttachmentYouMay")
                             .with("player", player.getRepresentationUnfogged())
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
@@ -376,7 +376,7 @@ public class TaLeadersHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + HERO_ATTACH_PREFIX + hs.getPosition() + "|" + planetName,
-                    Msg.of("common.taLeaders.attachGrandDesignPinnacleTo")
+                    Msg.of("homebrew.taLeaders.attachGrandDesignPinnacleTo.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game)));
         }
@@ -434,7 +434,7 @@ public class TaLeadersHandler {
         if (tokenPath == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.taLeaders.couldNotFindGrandDesign").build(game));
+                    Msg.of("homebrew.taLeaders.couldNotFindGrandDesign").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

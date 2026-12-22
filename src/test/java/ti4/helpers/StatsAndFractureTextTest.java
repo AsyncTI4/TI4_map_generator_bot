@@ -87,23 +87,23 @@ class StatsAndFractureTextTest extends BaseTi4Test {
     @Test
     void fractureAndNekroMatch() {
         String hits = ":one:" + " or a " + ":zero:";
-        Msg roll = Msg.of("common.fracture.roll.prompt").with("one", ":one:").with("zero", ":zero:");
+        Msg roll = Msg.of("faction.fracture.roll.prompt").with("one", ":one:").with("zero", ":zero:");
         assertThat(en(roll))
                 .isEqualTo("It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
                         + "\n If you roll a " + hits + ", The Fracture will appear.");
-        Msg cosmic = Msg.of("common.fracture.roll.cosmicConvergence")
+        Msg cosmic = Msg.of("faction.fracture.roll.cosmicConvergence")
                 .with("one", ":one:")
                 .with("zero", ":zero:");
         assertThat(en(cosmic))
                 .isEqualTo("_Cosmic Convergence_: use the button to roll 2 dice. If either is a " + hits
                         + ", The Fracture expands.");
-        assertThat(en(Msg.of("common.fracture.roll.button"))).isEqualTo("Roll For The Fracture");
-        assertThat(en(Msg.of("common.fracture.spawn.button"))).isEqualTo("Spawn Fracture");
-        assertThat(en(Msg.of("common.nekroBreakthrough.removeToken.button").with("faction", "Sol")))
+        assertThat(en(Msg.of("faction.fracture.roll.button"))).isEqualTo("Roll For The Fracture");
+        assertThat(en(Msg.of("faction.fracture.spawn.button"))).isEqualTo("Spawn Fracture");
+        assertThat(en(Msg.of("faction.nekroBreakthrough.removeToken.button").with("faction", "Sol")))
                 .isEqualTo("Remove " + "Sol" + " Token");
-        assertThat(en(Msg.of("common.nekroBreakthrough.addToken.button").with("faction", "Sol")))
+        assertThat(en(Msg.of("faction.nekroBreakthrough.addToken.button").with("faction", "Sol")))
                 .isEqualTo("Add " + "Sol" + " Token");
-        assertThat(en(Msg.of("common.agent.chooseTarget").with("player", P)))
+        assertThat(en(Msg.of("faction.chooseTargetAgent").with("player", P)))
                 .isEqualTo(P + ", please choose the target of your agent.");
     }
 }

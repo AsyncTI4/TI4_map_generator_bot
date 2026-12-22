@@ -62,7 +62,7 @@ public class PuppetsOfTheBladeService {
         // Announce Plots
         SupportedLanguage language = Lang.of(game);
         String factionName = player.getRepresentationNoPing();
-        StringBuilder plotInfo = new StringBuilder(Msg.of("common.puppets.plotsRevealed")
+        StringBuilder plotInfo = new StringBuilder(Msg.of("faction.puppets.plotsRevealed")
                 .with("player", factionName)
                 .build(language));
         Map<Player, List<GenericCardModel>> puppetedPlots = new HashMap<>();
@@ -83,7 +83,7 @@ public class PuppetsOfTheBladeService {
                     }
                 }
                 plotInfo.append('\n')
-                        .append(Msg.of("common.puppets.puppetedFor")
+                        .append(Msg.of("faction.puppets.puppetedFor")
                                 .with("plot", plot.localizedName(language))
                                 .with("factions", factions.toString())
                                 .build(language));
@@ -98,7 +98,7 @@ public class PuppetsOfTheBladeService {
                     .collect(Collectors.joining(", "));
             MessageHelper.sendMessageToChannel(
                     puppet.getCorrectChannel(),
-                    Msg.of("common.puppets.revealedToPuppet")
+                    Msg.of("faction.puppets.revealedToPuppet")
                             .with("player", puppet.getRepresentation())
                             .with("faction", factionName)
                             .with("plots", plotNames)

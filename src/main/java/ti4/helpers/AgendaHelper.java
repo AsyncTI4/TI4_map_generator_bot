@@ -146,7 +146,7 @@ public final class AgendaHelper {
                 }
                 if (player.getTg() >= 1) {
                     buttons.add(Buttons.green(
-                            "sendTGTo_" + p2.getFaction() + "_tg", Msg.of("agenda.debt.sendTradeGood.button"), lang));
+                            "sendTGTo_" + p2.getFaction() + "_tg", Msg.of("common.send1TradeGood.button"), lang));
                 }
                 if (p2.getDebtTokenCount(player.getColor()) >= 3 && player.getTg() >= 3) {
                     buttons.add(Buttons.green(
@@ -729,7 +729,7 @@ public final class AgendaHelper {
             SupportedLanguage lang = Lang.of(game);
             resolutions.add(Buttons.blue(
                     "agendaResolution_" + winner, Msg.of("agenda.resolve.withCurrentWinner.button"), lang));
-            resolutions.add(Buttons.red("autoresolve_manual", Msg.of("agenda.resolve.manually.button"), lang));
+            resolutions.add(Buttons.red("autoresolve_manual", Msg.of("common.resolveManually.button"), lang));
         }
         return resolutions;
     }
@@ -1001,7 +1001,7 @@ public final class AgendaHelper {
                         ButtonHelperAgents.resolveArtunoCheck(keleres, size);
                         MessageHelper.sendMessageToChannel(keleres.getCorrectChannel(), msg2);
                         List<Button> buttons = ButtonHelper.getGainCCButtons(keleres);
-                        String msg3 = Msg.of("agenda.rider.gainCommandTokens")
+                        String msg3 = Msg.of("common.currentCommandTokensGainCommandTokens")
                                 .withPlayer(keleres, PlayerForm.UNFOGGED)
                                 .with("tokens", raw(keleres.getCCRepresentation()))
                                 .build(keleres);
@@ -1101,7 +1101,7 @@ public final class AgendaHelper {
                                                 winningR.factionButtonChecker() + "valefarZ_" + techGiver.getFaction();
                                         nekroBs.add(Buttons.blue(
                                                 vfzID,
-                                                Msg.of("agenda.rider.galacticThreat.copyFlagship.button"),
+                                                Msg.of("common.copyFlagship.button"),
                                                 Lang.of(winningR),
                                                 techGiver.getFactionEmoji()));
                                     }
@@ -1133,7 +1133,7 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Leadership Rider")) {
                             List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                            String message = Msg.of("agenda.rider.currentCommandTokens")
+                            String message = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
                                     .withPlayer(winningR, PlayerForm.UNFOGGED)
                                     .with("tokens", raw(winningR.getCCRepresentation()))
                                     .build(winningR);
@@ -1148,7 +1148,7 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Technology Rider") && winningR.hasAbility("propagation")) {
                             List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                            String message = Msg.of("agenda.rider.technology.propagation")
+                            String message = Msg.of("common.wouldResearchTechnologyButPropagationInstead")
                                     .withPlayer(winningR, PlayerForm.REPRESENTATION)
                                     .with("tokens", raw(winningR.getCCRepresentation()))
                                     .build(winningR);
@@ -1333,7 +1333,7 @@ public final class AgendaHelper {
                                     && !getLosingVoters(winner, game).contains(winningR)) {
                                 List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
                                 String message = identity
-                                        + Msg.of("agenda.extra.tokens").build(game)
+                                        + Msg.of("common.currentCommandTokens").build(game)
                                         + " "
                                         + winningR.getCCRepresentation()
                                         + Msg.of("agenda.extra.gainTokens").build(game);
@@ -1348,11 +1348,13 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Tarrock Ability")) {
                             String message = winningR.getFactionEmoji() + " "
-                                    + Msg.of("agenda.extra.drawSecret").build(game);
+                                    + Msg.of("common.drewSecretObjective").build(game);
                             game.drawSecretObjective(winningR.getUserID());
                             if (winningR.hasAbility("plausible_deniability")) {
                                 game.drawSecretObjective(winningR.getUserID());
-                                message += " " + Msg.of("agenda.extra.second").build(game);
+                                message += " "
+                                        + Msg.of("common.drewSecondSecretObjectivePlausibleDeniability")
+                                                .build(game);
                             }
                             if (winningR.hasAbility("multitasking")) {
                                 LunariumAbilityHandler.offerFactionSheetCCButtons(game, winningR);
@@ -2233,7 +2235,7 @@ public final class AgendaHelper {
         }
 
         SupportedLanguage lang = Lang.of(game);
-        proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
+        proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("common.skipWaiting.button"), lang));
         proceedButtons.add(Buttons.transaction(lang));
         if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
         proceedButtons.add(Buttons.eraseMyRiders(Lang.of(game)));
@@ -2449,12 +2451,12 @@ public final class AgendaHelper {
             }
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("agenda.errors.lawNotFound").build(player));
+                    event.getChannel(), Msg.of("common.lawIdNotFound").build(player));
         }
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "ministerOfWar");
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
-                channel, Msg.of("agenda.ministerOfWar.chooseSystem").build(player), buttons);
+                channel, Msg.of("common.actionMenu.remove").build(player), buttons);
     }
 
     private static String getPlayerVoteText(Game game, Player player) {
@@ -3263,7 +3265,7 @@ public final class AgendaHelper {
             listVoteCount(game, channel);
             SupportedLanguage lang = Lang.of(game);
             msg = Msg.of("agenda.reveal.helpButtons").build(game);
-            proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
+            proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("common.skipWaiting.button"), lang));
             proceedButtons.add(Buttons.transaction(lang));
             if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
             proceedButtons.add(Buttons.eraseMyRiders(Lang.of(game)));
@@ -3619,7 +3621,7 @@ public final class AgendaHelper {
         if (nekro != null && players.contains(nekro)) {
             Player player = nekro;
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = Msg.of("agenda.rider.technology.propagation")
+            String message2 = Msg.of("common.wouldResearchTechnologyButPropagationInstead")
                     .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("tokens", raw(player.getCCRepresentation()))
                     .build(player);
@@ -3905,7 +3907,7 @@ public final class AgendaHelper {
         List<Button> voteActionRow = Helper.getPlanetRefreshButtons(player, game);
         Button concludeRefreshing = Buttons.red(
                 player.factionButtonChecker() + "votes_" + votes,
-                Msg.of("agenda.vote.doneReadying.button"),
+                Msg.of("common.doneReadyingPlanets.button"),
                 Lang.of(player));
         voteActionRow.add(concludeRefreshing);
         String voteMessage2 = Msg.of("agenda.vote.readyPlanets").build(player);

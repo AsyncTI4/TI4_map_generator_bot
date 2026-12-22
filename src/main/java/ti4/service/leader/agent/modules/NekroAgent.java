@@ -38,12 +38,12 @@ public final class NekroAgent extends PlayerPickerAgent {
                 pickNote(use),
                 Message.addressedTo(
                         target,
-                        Msg.of("common.agent.nekro.gained")
+                        Msg.of("leader.nekro.gained")
                                 .with("count", TRADE_GOODS_GAINED)
                                 .with("tradeGoods", tradeGoods)),
                 Message.addressedTo(
                                 target,
-                                Msg.of("common.agent.nekro.discard"),
+                                Msg.of("leader.nekro.discard"),
                                 ActionCardHelper.getDiscardActionCardButtons(target, false))
                         .inCardsInfoThread(),
                 AgentPrompts.loseCommandTokens(game, target));

@@ -220,7 +220,7 @@ class CustomizationOptions extends GameStateSubcommand {
         if (oneWayAdjacency != null) {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("common.game.fogAdjacent").build(game));
+                        event.getChannel(), Msg.of("game.fogGamesAlwaysOneWay").build(game));
             } else {
                 game.setOneWayAdjacency(oneWayAdjacency);
             }

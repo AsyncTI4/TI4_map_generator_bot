@@ -97,7 +97,7 @@ public class RelicHelper {
                     .append(relicData.localizedText(Lang.of(game)))
                     .append('\n');
         }
-        String msg = Msg.of("common.relicDraw.choose")
+        String msg = Msg.of("explore.relicDraw.choose")
                 .with("player", Arg.raw(player.getRepresentationUnfogged()))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -150,7 +150,7 @@ public class RelicHelper {
         String relicID = game.drawRelic(position);
         if (relicID.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("explore.relic.deckEmpty"), Lang.of(player));
+                    event.getMessageChannel(), Msg.of("common.relicDeckEmpty"), Lang.of(player));
             return;
         }
         relicID = relicID.replace("extra1", "");
@@ -212,10 +212,7 @@ public class RelicHelper {
 
                 if (game.isFowMode()) {
                     FoWHelper.pingAllPlayersWithFullStats(
-                            game,
-                            event,
-                            player,
-                            Msg.of("explore.relic.obsidian.fogDrew").build(game));
+                            game, event, player, Msg.of("explore.secret.drew").build(game));
                 }
 
                 boolean plausibleDeniability = player.hasAbility("plausible_deniability");
@@ -475,7 +472,7 @@ public class RelicHelper {
         }
 
         if (player != null && "action".equalsIgnoreCase(game.getPhaseOfGame()) && !over && game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(channel, Msg.of("explore.relic.remaining.foggy"), lang);
+            MessageHelper.sendMessageToChannel(channel, Msg.of("explore.deckInfo.foggy"), lang);
         } else {
             MessageHelper.sendMessageToChannel(channel, text.toString());
         }

@@ -53,7 +53,7 @@ public class MapJsonIOService {
         if (jsonString == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.mapJsonIO.failedReadJsonFromUrl").build(game));
+                    Msg.of("map.mapJsonIO.failedReadJsonFromUrl").build(game));
             return;
         }
         importMapFromJson(game, jsonString, event.getChannel());
@@ -260,10 +260,10 @@ public class MapJsonIOService {
 
             imported = true;
             MessageHelper.sendMessageToChannel(
-                    feedbackChannel, Msg.of("common.game.imported").build(game));
+                    feedbackChannel, Msg.of("map.mapImportedJson").build(game));
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
-                    Msg.of("common.game.frontierPrompt").build(game),
+                    Msg.of("map.addFrontierTokens").build(game),
                     Arrays.asList(
                             Buttons.green(
                                     "addFrontierTokens",
@@ -273,7 +273,7 @@ public class MapJsonIOService {
             BotLogger.error(new LogOrigin(game), "Failed to import map from JSON " + Constants.solaxPing(), e);
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    Msg.of("common.mapJsonIO.failedImportMapFromJson")
+                    Msg.of("map.mapJsonIO.failedImportMapFromJson")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(game));
         }
@@ -281,7 +281,7 @@ public class MapJsonIOService {
         if (!errorSb.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    Msg.of("common.mapJsonIO.somePartsMapDidNot")
+                    Msg.of("map.mapJsonIO.somePartsMapDidNot")
                             .with("errorSb", String.valueOf(errorSb))
                             .build(game));
         }

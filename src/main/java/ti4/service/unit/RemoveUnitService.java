@@ -215,7 +215,7 @@ public class RemoveUnitService {
         if (toRemoveCount > 0 && event != null) {
             MessageHelper.replyToMessage(
                     event,
-                    Msg.of("common.command.shortUnits")
+                    Msg.of("common.didNotFindEnoughUnits")
                             .with("color", parsedUnit.unitKey().getColor())
                             .with("count", toRemoveCount)
                             .build(game));
@@ -305,7 +305,7 @@ public class RemoveUnitService {
                             + " " + parsedUnit.location());
         } else if (event != null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownLocation").build(game));
+                    event, Msg.of("common.unableDetermineWhereUnitsBeing").build(game));
         }
     }
 }

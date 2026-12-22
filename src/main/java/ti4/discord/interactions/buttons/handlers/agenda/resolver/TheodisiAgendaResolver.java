@@ -163,7 +163,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 .filter(planet -> isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MINISTER_RELATIONS_PLACE + planet + "|" + scNum,
-                        Msg.of("agenda.theodisiAgendaResolver.placeInfantryOn")
+                        Msg.of("agenda.theodisiAgendaResolver.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();
@@ -410,7 +410,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
             List<Button> buttons = List.of(
                     Buttons.green(
                             player.factionButtonChecker() + PEACE_SUMMIT_PLACE + planet,
-                            Msg.of("agenda.theodisiAgendaResolver.place1InfantryOn")
+                            Msg.of("agenda.theodisiAgendaResolver.place1InfantryOn.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                                     .build(game)),
                     Buttons.DECLINE_DELETE_BUTTONS);
@@ -706,7 +706,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                     buttons.add(Buttons.red(
                             chooser.factionButtonChecker() + LEGISLATIVE_ANARCHY_DESTROY + tile.getPosition() + "|"
                                     + holder.getName() + "|" + key.unitType().name() + "|" + key.colorID(),
-                            Msg.of("agenda.theodisiAgendaResolver.destroyIn")
+                            Msg.of("agenda.theodisiAgendaResolver.destroyIn.button")
                                     .with("faction", owner.getFactionNameOrColor())
                                     .with(
                                             "unit",
@@ -817,12 +817,12 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         for (String planet : player.getPlanets()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + REELECTION_STRUCTURE + planet + "|pds",
-                    Msg.of("agenda.theodisiAgendaResolver.placePdsOn")
+                    Msg.of("agenda.theodisiAgendaResolver.placePdsOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + REELECTION_STRUCTURE + planet + "|spacedock",
-                    Msg.of("agenda.theodisiAgendaResolver.placeSpaceDockOn")
+                    Msg.of("agenda.theodisiAgendaResolver.placeSpaceDockOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         }
@@ -1125,7 +1125,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                         .map(tile -> Buttons.green(
                                 player.factionButtonChecker() + ACCULTURATION_PLACE + faction.getAlias() + "|"
                                         + tile.getPosition(),
-                                Msg.of("agenda.theodisiAgendaResolver.placeUnitsIn")
+                                Msg.of("agenda.theodisiAgendaResolver.placeUnitsIn.button")
                                         .with("system", tile.getRepresentationForButtons(game, player))
                                         .build(game)))
                         .toList();

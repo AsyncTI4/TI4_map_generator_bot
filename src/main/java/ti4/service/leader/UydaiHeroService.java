@@ -27,7 +27,7 @@ public class UydaiHeroService {
         game.setStoredValue(HERO_SYSTEM, activeTile.getPosition());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.uydaiHero.allOfYourUnitsAreTreated")
+                Msg.of("leader.uydaiHero.allOfYourUnitsAreTreated")
                         .with("player", player.getRepresentation())
                         .with("system", activeTile.getRepresentationForButtons(game, player))
                         .build(game));

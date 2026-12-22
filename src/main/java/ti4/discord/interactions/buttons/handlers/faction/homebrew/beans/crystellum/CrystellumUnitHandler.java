@@ -61,7 +61,7 @@ public class CrystellumUnitHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                Msg.of("common.crystellumUnit.youMayReturnUpToCaptured")
+                Msg.of("homebrew.crystellumUnit.youMayReturnUpToCaptured")
                         .with("player", player.getRepresentationUnfogged())
                         .with("capacity", capacity)
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -99,7 +99,7 @@ public class CrystellumUnitHandler {
                 .map(Planet::getName)
                 .map(planetName -> Buttons.green(
                         player.factionButtonChecker() + PLACE_REFRACTUM_DEPLOY + tile.getPosition() + "|" + planetName,
-                        Msg.of("common.crystellumUnit.placeOn")
+                        Msg.of("homebrew.crystellumUnit.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game),
                         UnitEmojis.mech))
@@ -130,7 +130,7 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.crystellumUnit.returned2CapturedFightersAndPlaced")
+                Msg.of("homebrew.crystellumUnit.returned2CapturedFightersAndPlaced")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
@@ -255,7 +255,7 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.crystellumUnit.returnFighters")
+                Msg.of("homebrew.crystellumUnit.returnFighters")
                         .with("player", player.getRepresentation())
                         .with("returned", returned)
                         .with("emoji", ship.getUnitEmoji())
@@ -314,7 +314,7 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.crystellumUnit.place1FighterInWithThe")
+                Msg.of("homebrew.crystellumUnit.place1FighterInWithThe")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -352,7 +352,7 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.crystellumUnit.placed1FighterInWithThe")
+                Msg.of("homebrew.crystellumUnit.placed1FighterInWithThe")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -365,7 +365,7 @@ public class CrystellumUnitHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SHARD_SWARM_SYSTEM + tile.getPosition(),
-                        Msg.of("common.crystellumLeaders.choose")
+                        Msg.of("homebrew.crystellumLeaders.choose.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

@@ -164,8 +164,7 @@ public class TkHelperStarflare {
                 != 4) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.tkHelperStarflare.somethingWentWrongTkStarflare")
-                            .build(game));
+                    Msg.of("homebrew.somethingWentWrongTkStarflare").build(game));
         }
 
         String position = buttonIdSplit[1];

@@ -39,7 +39,7 @@ public class BloomBreakthroughHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PRODUCE_INFANTRY + productionTile.getPosition() + "|" + planetName,
-                    Msg.of("common.bloomBreakthrough.produce1InfantryOn")
+                    Msg.of("common.argent.infantry.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     FactionEmojis.bloom));
@@ -88,7 +88,7 @@ public class BloomBreakthroughHandler {
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.bloomBreakthrough.placed1InfantryIntoCoexistenceOn")
+                Msg.of("homebrew.bloomBreakthrough.placed1InfantryIntoCoexistenceOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

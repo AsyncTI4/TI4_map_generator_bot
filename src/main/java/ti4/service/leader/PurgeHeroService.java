@@ -39,17 +39,17 @@ public class PurgeHeroService {
         if (purged) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.purgeHero.purged").with("hero", heroTitle).build(game));
+                    Msg.of("leader.purgeHero.purged").with("hero", heroTitle).build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.purgeHero.failed").with("hero", heroTitle).build(game));
+                    Msg.of("leader.purgeHero.failed").with("hero", heroTitle).build(game));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
     private static String playingMessage(Game game, Player player, String heroTitle) {
-        return Msg.of("common.purgeHero.playing")
+        return Msg.of("leader.purgeHero.playing")
                 .with("player", player.getRepresentation())
                 .with("hero", heroTitle)
                 .build(game);

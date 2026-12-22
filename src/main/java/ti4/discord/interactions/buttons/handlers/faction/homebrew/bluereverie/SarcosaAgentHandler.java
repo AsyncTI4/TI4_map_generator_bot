@@ -84,7 +84,7 @@ public class SarcosaAgentHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), units);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                Msg.of("common.sarcosaAgent.placedNeutralShipsInWithDrift")
+                Msg.of("homebrew.sarcosaAgent.placedNeutralShipsInWithDrift")
                         .with("player", target.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, target))
                         .build(game));

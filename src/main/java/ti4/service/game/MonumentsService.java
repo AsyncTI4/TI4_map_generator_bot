@@ -455,14 +455,14 @@ public class MonumentsService {
         if (tile == null) return "not on the game board";
         Planet planet = getPlayerMonumentPlanet(game, player);
         String location = planet == null
-                ? Msg.of("common.monuments.in")
+                ? Msg.of("homebrew.monuments.in")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game)
                 : Msg.of("common.monuments.on")
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game);
         return isMonumentExhausted(game, player, monument.getId())
-                ? Msg.of("common.monuments.exhausted")
+                ? Msg.of("homebrew.monuments.exhausted")
                         .with("location", location)
                         .build(game)
                 : location;

@@ -68,7 +68,7 @@ public class NatauBreakthroughHandler {
         if (sourceTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.natauBreakthrough.removedTheirCommandTokenFromWith")
+                    Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith")
                             .with("player", player.getRepresentationNoPing())
                             .with("system", activeTile.getRepresentationForButtons(game, player))
                             .build(game));
@@ -83,7 +83,7 @@ public class NatauBreakthroughHandler {
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.natauBreakthrough.removedTheirCommandTokenFromWith2")
+                Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith2")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", activeTile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -129,7 +129,7 @@ public class NatauBreakthroughHandler {
         activeTile.getSpaceUnitHolder().addUnitsWithStates(unitKey, states);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.natauBreakthrough.removed1FromAndPlacedIt")
+                Msg.of("homebrew.natauBreakthrough.removed1FromAndPlacedIt")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", sourceTile.getRepresentationForButtons(game, player))

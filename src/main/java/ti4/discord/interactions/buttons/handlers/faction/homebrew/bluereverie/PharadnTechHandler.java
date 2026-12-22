@@ -77,7 +77,7 @@ public class PharadnTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.pharadnTech.usedRealityFieldImpactorAnomaliesIn")
+                Msg.of("homebrew.pharadnTech.usedRealityFieldImpactorAnomaliesIn")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

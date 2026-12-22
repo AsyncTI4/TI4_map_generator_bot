@@ -76,7 +76,7 @@ public class CrystellumAbilityHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.crystellumAbility.returnUpTo2CapturedFighters")
+                Msg.of("homebrew.crystellumAbility.returnUpTo2CapturedFighters")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -115,7 +115,7 @@ public class CrystellumAbilityHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.crystellumAbility.returnFighters")
+                Msg.of("homebrew.crystellumAbility.returnFighters")
                         .with("player", player.getRepresentation())
                         .with("amount", amount)
                         .with("system", tile.getRepresentationForButtons(game, player))

@@ -34,7 +34,7 @@ class RemoveTeamMate extends GameStateSubcommand {
             TeamMateAccessService.revokeAccess(game, player, targetPlayer.getId());
             MegagameFactionRoles.takeRoleFromFormerTeamMate(game, player, targetPlayer.getId());
         }
-        String message = Msg.of("common.action.removeTeamMate.team")
+        String message = Msg.of("command.removeTeamMate.team")
                 .with("player", targetPlayer.getAsMention())
                 .with("target", player.getFaction())
                 .build(game);

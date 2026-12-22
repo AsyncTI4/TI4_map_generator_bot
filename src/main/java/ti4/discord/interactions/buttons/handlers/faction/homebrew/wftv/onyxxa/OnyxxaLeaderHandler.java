@@ -101,7 +101,7 @@ public class OnyxxaLeaderHandler {
                 .filter(tile -> !FOWPlusService.preventRemovingCCFromTile(game, player, tile))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "onyxxaHeroRemoveToken_" + tile.getPosition(),
-                        Msg.of("explore.explore.removeTokenFrom")
+                        Msg.of("common.removeToken.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -126,7 +126,7 @@ public class OnyxxaLeaderHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.onyxxaLeader.removedTheirCommandTokenFromWith")
+                Msg.of("homebrew.onyxxaLeader.removedTheirCommandTokenFromWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -200,7 +200,7 @@ public class OnyxxaLeaderHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                Msg.of("common.onyxxaLeader.placedACommandTokenFromS")
+                Msg.of("homebrew.onyxxaLeader.placedACommandTokenFromS")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "player2",
@@ -208,7 +208,7 @@ public class OnyxxaLeaderHandler {
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 target,
-                Msg.of("common.onyxxaLeader.placed1OfYourCommandTokens")
+                Msg.of("homebrew.onyxxaLeader.placed1OfYourCommandTokens")
                         .with("player", target.getRepresentationUnfogged())
                         .with("foWHelper", FoWHelper.actorOrAnon(game, player, "someone"))
                         .with("system", tile.getRepresentationForButtons(game, target))

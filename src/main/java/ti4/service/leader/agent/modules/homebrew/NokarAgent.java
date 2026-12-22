@@ -46,7 +46,7 @@ public final class NokarAgent extends TargetedAgent {
         Player target = use.payload();
         Tile tile = activeSystem(use.game()).orElseThrow();
         AddUnitService.addUnits(use.event(), tile, use.game(), target.getColor(), "1 destroyer");
-        String message = Msg.of("common.nokarAgent.place1DestroyerInDueTo")
+        String message = Msg.of("homebrew.nokarAgent.place1DestroyerInDueTo")
                 .with("faction", target.getFactionEmojiOrColor())
                 .with("system", tile.getRepresentationForButtons(use.game(), target))
                 .with("use", use.agentNameFor(target))

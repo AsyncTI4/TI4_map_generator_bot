@@ -245,7 +245,7 @@ public final class RiftSetModeService {
     public static void addCapturedUnitsButton(List<Button> buttons, Game game) {
         if (!isActive(game)) return;
         buttons.add(Buttons.gray(
-                "riftsetshowcaptured", Msg.of("common.game.captured.button"), Lang.of(game), SourceEmojis.Eronous));
+                "riftsetshowcaptured", Msg.of("fow.showCapturedUnits.button"), Lang.of(game), SourceEmojis.Eronous));
     }
 
     @ButtonHandler(value = "riftsetshowcaptured", save = false)

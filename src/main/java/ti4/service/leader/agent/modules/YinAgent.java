@@ -43,7 +43,7 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
     public static List<Button> fighterButtons(Player owner, Tile system) {
         return List.of(Buttons.green(
                 owner.factionButtonChecker() + PLACE_PREFIX + "_2ff_" + system.getPosition(),
-                Msg.of("common.agent.yin.fighters.button"),
+                Msg.of("leader.yin.fighters.button"),
                 Lang.of(owner),
                 UnitEmojis.fighter));
     }
@@ -54,7 +54,7 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
             String planetName = planet.getName();
             buttons.add(Buttons.green(
                     owner.factionButtonChecker() + PLACE_PREFIX + "_2gf_" + planetName,
-                    Msg.of("common.agent.yin.infantry.button")
+                    Msg.of("common.yin.infantry.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                     Lang.of(game),
                     UnitEmojis.infantry));
@@ -86,7 +86,7 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
         Player owner = use.payload().owner();
         return AgentOutcome.of(Message.addressedTo(
                 owner,
-                Msg.of("common.agent.resolveWithButtons").with("agent", use.agentNameFor(owner)),
+                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(owner)),
                 fightersOrInfantryButtons(use.game(), owner, use.payload().system())));
     }
 }

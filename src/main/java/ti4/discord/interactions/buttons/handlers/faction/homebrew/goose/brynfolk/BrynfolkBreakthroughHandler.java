@@ -118,7 +118,7 @@ public class BrynfolkBreakthroughHandler {
         game.setStoredValue(getRollContextKey(player), "decision|" + tile.getPosition() + "|" + planet + "|" + hits);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.brynfolkBreakthrough.bombardmentHits")
+                Msg.of("homebrew.brynfolkBreakthrough.bombardmentHits")
                         .with("player", player.getRepresentation())
                         .with("hits", hits)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
@@ -146,7 +146,7 @@ public class BrynfolkBreakthroughHandler {
                 if (!buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
-                            Msg.of("common.ashenBreakthrough.assignHits")
+                            Msg.of("homebrew.ashenBreakthrough.assignHits")
                                     .with("player", target.getRepresentationUnfogged())
                                     .with("context", context.hits())
                                     .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
@@ -178,7 +178,7 @@ public class BrynfolkBreakthroughHandler {
                 ButtonHelperModifyUnits.getRetreatSystemButtons(player, game, context.position(), false, false);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.brynfolkBreakthrough.committedInfantry")
+                Msg.of("homebrew.brynfolkBreakthrough.committedInfantry")
                         .with("player", player.getRepresentationNoPing())
                         .with("context", context.hits())
                         .with("infantry", infantry)

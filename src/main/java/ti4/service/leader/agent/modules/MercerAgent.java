@@ -55,7 +55,7 @@ public final class MercerAgent extends AgentModule<String> {
     public Optional<String> unusableReason(Game game, Player user, String planet) {
         if (ButtonHelper.getGroundForceMoveButtonsWithoutDone(game, planet, user)
                 .isEmpty()) {
-            return Optional.of(Msg.of("common.agent.noForces")
+            return Optional.of(Msg.of("leader.noGroundForcesCanMove")
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game));
         }
@@ -68,7 +68,7 @@ public final class MercerAgent extends AgentModule<String> {
         String planet = use.payload();
         return AgentOutcome.of(Message.addressedTo(
                 user,
-                Msg.of("common.agent.mercer.move")
+                Msg.of("leader.mercer.move")
                         .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
                         .with("agent", use.agentName()),
                 ButtonHelper.getButtonsForMovingGroundForcesToAPlanet(use.game(), planet, user)));

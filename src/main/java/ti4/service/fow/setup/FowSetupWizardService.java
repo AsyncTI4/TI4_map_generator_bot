@@ -231,7 +231,7 @@ public final class FowSetupWizardService {
             case FACTIONS -> Msg.of("fow.wizard.factions").build(game);
             case TABLE_ORDER -> Msg.of("fow.wizard.seating").build(game);
             case FOG_TYPE -> Msg.of("fow.wizard.fog").build(game);
-            case DECKS -> Msg.of("fow.wizard.decks").build(game);
+            case DECKS -> Msg.of("game.summary.decks").build(game);
             case NEUTRAL_PLAYER -> Msg.of("fow.wizard.neutral").build(game);
             case DEAL_SO -> Msg.of("fow.wizard.start").build(game);
             case DONE -> Msg.of("fow.wizard.done").build(game);
@@ -536,7 +536,10 @@ public final class FowSetupWizardService {
                 event.getMessageChannel(),
                 Msg.of("fow.wizard.warning").build(game),
                 List.of(
-                        Buttons.red("fowSetupBaseGameOnlyConfirm", Msg.of("fow.wizard.continue.button"), Lang.of(game)),
+                        Buttons.red(
+                                "fowSetupBaseGameOnlyConfirm",
+                                Msg.of("common.continueBaseGameSetup.button"),
+                                Lang.of(game)),
                         Buttons.cancel(Lang.of(game))));
     }
 

@@ -51,13 +51,13 @@ public class VerydithUnitHandler {
         for (int i = 0; i < mechCount; i++) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.verydithUnit.toReturnTheCommandTokenFrom")
+                    Msg.of("homebrew.verydithUnit.toReturnTheCommandTokenFrom")
                             .with("player", player.getRepresentation())
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .with(
                                     "detail",
                                     (mechCount > 1
-                                            ? Msg.of("common.sentinel.mechIndex")
+                                            ? Msg.of("homebrew.sentinel.mechIndex")
                                                     .with("index", i + 1)
                                                     .with("total", mechCount)
                                             : Msg.EMPTY))
@@ -88,7 +88,7 @@ public class VerydithUnitHandler {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.verydithUnit.leftTheCommandTokenInIf")
+                    Msg.of("homebrew.verydithUnit.leftTheCommandTokenInIf")
                             .with("player", player.getRepresentation())
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
@@ -153,7 +153,7 @@ public class VerydithUnitHandler {
             RemoveUnitService.removeUnit(event, tile, game, player, holder, key.unitType(), 1, state);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.verydithUnit.destroyed1InForAPactforged")
+                    Msg.of("homebrew.verydithUnit.destroyed1InForAPactforged")
                             .with("player", player.getRepresentation())
                             .with(
                                     "unit",

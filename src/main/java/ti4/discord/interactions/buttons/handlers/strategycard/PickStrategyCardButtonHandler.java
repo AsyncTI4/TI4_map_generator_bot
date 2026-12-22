@@ -59,9 +59,9 @@ public class PickStrategyCardButtonHandler {
         if (number <= numQueued) {
             msg += "\n" + Msg.of("scs.queue.restart").build(game);
             buttons = new ArrayList<>();
-            buttons.add(Buttons.gray("restartSCQueue", Msg.of("status.actions.restart.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("restartSCQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         } else {
-            msg += "\n" + Msg.of("scs.queue.more").build(game);
+            msg += "\n" + Msg.of("common.twilightsFall.queue.another").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -103,7 +103,7 @@ public class PickStrategyCardButtonHandler {
                         ActionCardHelper.playAC(event, game, p2, "disgrace", game.getMainGameChannel());
                         ActionCardTargets.record(game, "Public Disgrace", p2, player);
                         game.setStoredValue("Public Disgrace", "");
-                        String msg = Msg.of("scs.pick.disgrace.picked")
+                        String msg = Msg.of("scs.pick.chosen")
                                 .with("player", player.getRepresentationUnfogged())
                                 .with("card", game.getSCEmojiWordRepresentation(scpick))
                                 .build(game);

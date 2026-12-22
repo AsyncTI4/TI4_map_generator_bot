@@ -27,7 +27,7 @@ public final class ArborecAgent extends TargetedAgent {
         Player replacer = use.payload();
         List<Button> systems = systemsWithShips(use.game(), replacer);
         if (systems.isEmpty()) {
-            return AgentOutcome.of(use.noteToUser(replacer, Msg.of("common.agent.arborec.noShips")));
+            return AgentOutcome.of(use.noteToUser(replacer, Msg.of("leader.arborec.noShips")));
         }
         List<Button> buttons = new ArrayList<>(systems);
         buttons.add(Buttons.red(
@@ -35,7 +35,7 @@ public final class ArborecAgent extends TargetedAgent {
                 Msg.of("common.decline.button"),
                 Lang.of(use.game())));
         return AgentOutcome.of(Message.addressedTo(
-                replacer, Msg.of("common.agent.chooseSystem").with("agent", use.agentNameFor(replacer)), buttons));
+                replacer, Msg.of("leader.chooseSystem").with("agent", use.agentNameFor(replacer)), buttons));
     }
 
     private static List<Button> systemsWithShips(Game game, Player replacer) {

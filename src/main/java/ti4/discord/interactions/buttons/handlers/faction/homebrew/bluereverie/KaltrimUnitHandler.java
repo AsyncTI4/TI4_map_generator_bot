@@ -632,14 +632,14 @@ public class KaltrimUnitHandler {
                 }
                 String location = holder instanceof Planet planet
                         ? planet.getRepresentation(game)
-                        : Msg.of("common.kaltrimUnit.spaceArea")
+                        : Msg.of("homebrew.kaltrimUnit.spaceArea")
                                 .with("system", tile.getRepresentationForButtons(game, owner))
                                 .build(game);
                 buttons.add(Buttons.green(
                         owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + activatedSystem.getPosition()
                                 + "|" + tile.getPosition() + "|" + holder.getName(),
-                        Msg.of("common.kaltrimUnit.capture1InfantryOn")
+                        Msg.of("homebrew.kaltrimUnit.capture1InfantryOn.button")
                                 .with("location", location)
                                 .build(game),
                         FactionEmojis.kaltrim));

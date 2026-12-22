@@ -27,7 +27,7 @@ class DerelictStationAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("derelictStationFrontier", Msg.of("ac.effect.frontier.button"), Lang.of(game)));
         buttons.add(Buttons.blue(
-                "derelictStationComms", Msg.of("common.gameplay.gain.button"), Lang.of(game), MiscEmojis.comm));
+                "derelictStationComms", Msg.of("common.gain2Commodities.button"), Lang.of(game), MiscEmojis.comm));
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(

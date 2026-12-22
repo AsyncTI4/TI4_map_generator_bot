@@ -30,7 +30,7 @@ class CacheAcd2ButtonHandler {
                 .filter(planet -> !planet.isHomePlanet(game))
                 .map(planet -> Buttons.green(
                         "resolveCacheStep2_" + planet.getName(),
-                        Msg.of("ac.cacheAcd2.tg")
+                        Msg.of("ac.cacheAcd2.tg.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .with("planet2", planet.getSumResourcesInfluence())
                                 .build(game)))

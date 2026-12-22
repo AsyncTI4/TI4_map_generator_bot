@@ -202,7 +202,7 @@ public class OnyxxaTechHandler {
         player.setStrategicCC(player.getStrategicCC() + 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.onyxxaTech.destroyed1InWithSacrificialCommand")
+                Msg.of("homebrew.onyxxaTech.destroyed1InWithSacrificialCommand")
                         .with("player", player.getRepresentationUnfogged())
                         .with(
                                 "unit",
@@ -226,7 +226,7 @@ public class OnyxxaTechHandler {
                 if (unitModel == null || !unitModel.getIsShip()) continue;
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + buttonPrefix + position + "_" + unitKey.asyncID(),
-                        Msg.of("common.onyxxaTech.destroyIn")
+                        Msg.of("homebrew.onyxxaTech.destroyIn.button")
                                 .with(
                                         "unit",
                                         Msg.of("common.unitType.name")
@@ -287,7 +287,7 @@ public class OnyxxaTechHandler {
         if (scMessageId != null) {
             ReactionService.addReaction(player, false, null, null, scMessageId, game);
         }
-        String msg = Msg.of("common.onyxxaTech.destroyed1InWithSacrificialCommand2")
+        String msg = Msg.of("homebrew.onyxxaTech.destroyed1InWithSacrificialCommand2")
                 .with("player", player.getRepresentationUnfogged())
                 .with(
                         "unit",

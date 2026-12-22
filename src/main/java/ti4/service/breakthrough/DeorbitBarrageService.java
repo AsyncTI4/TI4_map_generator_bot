@@ -62,7 +62,7 @@ public class DeorbitBarrageService {
 
             buttons.add(Buttons.red("deorbitBarrageTarget_" + p2.getFaction(), null, p2.fogSafeEmoji()));
         }
-        String msg = Msg.of("common.deorbitBarrage.choosePlayer")
+        String msg = Msg.of("faction.deorbitBarrage.choosePlayer")
                 .with("player", player.getRepresentation())
                 .with("name", deorbitRep(true))
                 .build(game);
@@ -80,14 +80,14 @@ public class DeorbitBarrageService {
                     .filter(planet -> planet.getUnitCount(player2.getColorID()) > 0)
                     .map(pl -> Buttons.gray(
                             prefixID + pl.getName(),
-                            Msg.of("common.deorbitBarrage.target.button")
+                            Msg.of("faction.deorbitBarrage.target.button")
                                     .with("planet", Helper.getPlanetName(pl.getName(), Lang.of(game))),
                             Lang.of(game)))
                     .toList();
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.planetTarget").build(game),
+                    Msg.of("faction.choosePlanetTarget").build(game),
                     buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -100,7 +100,7 @@ public class DeorbitBarrageService {
         for (int x = 0; x < Helper.getPlayerResourcesAvailable(player, game) + player.getTg() + 1; x++) {
             buttons.add(Buttons.gray("deorbitBarrageResource_" + planet + "_" + x, "" + x));
         }
-        String message = Msg.of("common.deorbitBarrage.chooseAmount")
+        String message = Msg.of("faction.deorbitBarrage.chooseAmount")
                 .with("goods", player.getTg() > 0 ? "yes" : "no")
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -119,7 +119,7 @@ public class DeorbitBarrageService {
         String planetRep = Helper.getPlanetRepresentation(planet, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.deorbitBarrage.targeting")
+                Msg.of("faction.deorbitBarrage.targeting")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", planetRep)
                         .with("count", amount)
@@ -135,7 +135,7 @@ public class DeorbitBarrageService {
                     hits++;
                 }
             }
-            String msg = Msg.of("common.deorbitBarrage.rolled")
+            String msg = Msg.of("faction.deorbitBarrage.rolled")
                     .with("emoji", FactionEmojis.Saar.toString())
                     .with("dice", String.join(", ", results))
                     .with("hits", hits)
@@ -151,7 +151,7 @@ public class DeorbitBarrageService {
                         Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
-                        Msg.of("common.deorbitBarrage.assign")
+                        Msg.of("faction.deorbitBarrage.assign")
                                 .with("player", p2.getRepresentation())
                                 .with("hits", hits)
                                 .build(game),
@@ -162,7 +162,7 @@ public class DeorbitBarrageService {
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.deorbitBarrage.payOtherRolledDice")
+                    Msg.of("faction.deorbitBarrage.payOtherRolledDice")
                             .with("count", amount)
                             .build(game),
                     buttons);

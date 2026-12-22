@@ -179,7 +179,7 @@ public class BloomPromissoryHandler {
         addInfantryIntoCoexistence(event, game, holder, target.planetId());
         MessageHelper.sendMessageToChannelWithButtons(
                 partner.getCorrectChannel(),
-                Msg.of("common.bloomPromissory.anotherPlayerPlaced1InfantryInto")
+                Msg.of("homebrew.bloomPromissory.anotherPlayerPlaced1InfantryInto")
                         .with("player", partner.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
                         .build(game),
@@ -239,7 +239,7 @@ public class BloomPromissoryHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     holder.getCorrectChannel(),
-                    Msg.of("common.bloomPromissory.placed1InfantryIntoCoexistenceOn")
+                    Msg.of("homebrew.bloomPromissory.placed1InfantryIntoCoexistenceOn")
                             .with("player", holder.getRepresentationUnfogged())
                             .with("player2", partner.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(holderPlanet, game))

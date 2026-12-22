@@ -50,12 +50,12 @@ public class LunariumAbilityHandler {
         List<Button> buttons = List.of(
                 Buttons.green(
                         "lunariumMoveCCToSheet",
-                        Msg.of("common.game.toSheet.button"),
+                        Msg.of("homebrew.moveTokenFactionSheet.button"),
                         Lang.of(game),
                         FactionEmojis.lunarium),
                 Buttons.red(
                         "lunariumMoveCCFromSheet",
-                        Msg.of("common.game.fromSheet.button"),
+                        Msg.of("homebrew.lunariumAbility.moveTokenFactionSheet.button"),
                         Lang.of(game),
                         FactionEmojis.lunarium),
                 Buttons.DONE_DELETE_BUTTONS);
@@ -110,7 +110,7 @@ public class LunariumAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), carriers + " fighter");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.lunariumAbility.placeFighters")
+                Msg.of("homebrew.lunariumAbility.placeFighters")
                         .with("player", player.getRepresentation())
                         .with("carriers", carriers)
                         .with("system", tile.getRepresentationForButtons(Lang.of(game)))

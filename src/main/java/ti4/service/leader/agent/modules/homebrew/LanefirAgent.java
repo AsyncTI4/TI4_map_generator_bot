@@ -118,7 +118,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         if (tile == null) {
             return;
         }
-        String messageText = Msg.of("common.lanefirAgent.exploredThePlanetInTile")
+        String messageText = Msg.of("homebrew.lanefirAgent.exploredThePlanetInTile")
                 .with("player", player.getRepresentation())
                 .with("emoji", ExploreEmojis.getTraitEmoji(drawColor))
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
@@ -154,13 +154,13 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         if (cardID == null) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.lanefirAgent.thereNoExplorationCardLeft").build(game));
+                    Msg.of("homebrew.lanefirAgent.thereNoExplorationCardLeft").build(game));
             return AgentOutcome.none();
         }
         if (exploration.isFrontier()) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.lanefirAgent.found")
+                    Msg.of("homebrew.lanefirAgent.found")
                             .with(
                                     "explore",
                                     String.valueOf(Mapper.getExplore(cardID).getName()))
@@ -172,7 +172,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
             return AgentOutcome.none();
         }
         String planetName = exploration.planet();
-        String messageText = Msg.of("common.lanefirAgent.exploredPlanetTile")
+        String messageText = Msg.of("homebrew.lanefirAgent.exploredPlanetTile")
                 .with("player", player.getRepresentation())
                 .with("emoji", ExploreEmojis.getTraitEmoji(exploration.trait()))
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))

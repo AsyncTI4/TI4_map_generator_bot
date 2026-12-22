@@ -46,7 +46,7 @@ class CombatHitAssignmentTextTest extends BaseTi4Test {
             assertThat(en("combat.hits.autoAssignForDummy.button", h))
                     .isEqualTo("Auto-assign Hit" + (h == 1 ? "" : "s") + " For Dummy");
         }
-        assertThat(en(Msg.of("combat.hits.cancel.button"))).isEqualTo("Cancel a Hit");
+        assertThat(en(Msg.of("common.cancelHit.button"))).isEqualTo("Cancel a Hit");
         assertThat(en(Msg.of("combat.hits.duraniumRepair.button"))).isEqualTo("Repair With Duranium Armor");
         assertThat(en(Msg.of("combat.hits.thalnos.button"))).isEqualTo("Roll Thalnos");
     }

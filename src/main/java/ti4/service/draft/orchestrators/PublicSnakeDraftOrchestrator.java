@@ -186,8 +186,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         // Send announcement of pick
         Player player = draftManager.getGame().getPlayer(playerUserId);
         StringBuilder sb = new StringBuilder();
-        sb.append(player.getPing())
-                .append(" " + Msg.of("setup.draft.snake.picked").build(draftManager.getGame()) + " ");
+        sb.append(player.getPing()).append(" " + Msg.of("setup.draft.pick").build(draftManager.getGame()) + " ");
         if (source == CommandSource.DETERMINISTIC_PICK) {
             sb.append(Msg.of("setup.draft.snake.auto").build(draftManager.getGame()) + " ");
         } else if (source == CommandSource.SLASH_COMMAND) {

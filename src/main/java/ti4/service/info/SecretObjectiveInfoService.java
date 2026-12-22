@@ -79,7 +79,7 @@ public class SecretObjectiveInfoService {
             buttons.addAll(SecretObjectiveHelper.getUnscoredSecretObjectiveButtons(player));
         } else {
             Button scoreB =
-                    Buttons.red("get_so_score_buttons", Msg.of("cardsinfo.secret.score.button"), Lang.of(player));
+                    Buttons.red("get_so_score_buttons", Msg.of("common.scoreSecretObjective.button"), Lang.of(player));
             if (canScore) buttons.add(scoreB);
         }
         Msg secretMsg = canScore ? Msg.of("cardsinfo.secret.choose") : Msg.of("cardsinfo.secret.onlyDiscard");
@@ -125,7 +125,7 @@ public class SecretObjectiveInfoService {
         }
         sb.append("):").append('\n');
         if (scoredSecretObjective.isEmpty()) {
-            sb.append(Msg.of("cardsinfo.secret.none").build(language));
+            sb.append(Msg.of("common.none").build(language));
         } else {
             for (Map.Entry<String, Integer> so : scoredSecretObjective.entrySet()) {
                 SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -160,7 +160,7 @@ public class SecretObjectiveInfoService {
         sb.append(":__").append('\n');
         if (secretObjective != null) {
             if (secretObjective.isEmpty()) {
-                sb.append(Msg.of("cardsinfo.secret.none").build(language));
+                sb.append(Msg.of("common.none").build(language));
             } else {
                 for (Map.Entry<String, Integer> so : secretObjective.entrySet()) {
                     SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());

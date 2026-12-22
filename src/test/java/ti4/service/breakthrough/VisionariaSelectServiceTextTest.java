@@ -32,7 +32,7 @@ class VisionariaSelectServiceTextTest extends BaseTi4Test {
             message += "\n> Use the buttons to research non-faction, non-unit upgrade technology, or decline.";
             message +=
                     "\n-# > Reminder: This research costs 3 trade goods, and you must give the Deepwrought player a promissory note of your choice.";
-            assertThat(en(Msg.of("common.visionariaSelect.exhausted")
+            assertThat(en(Msg.of("faction.visionariaSelect.exhausted")
                             .with("ping", "@game")
                             .with("name", NAME)
                             .with("fog", fow ? "yes" : "no")
@@ -43,21 +43,23 @@ class VisionariaSelectServiceTextTest extends BaseTi4Test {
 
     @Test
     void followUpMessagesMatch() {
-        assertThat(en(Msg.of("common.visionariaSelect.notice").with("player", P).with("name", NAME)))
+        assertThat(en(Msg.of("faction.visionariaSelect.notice")
+                        .with("player", P)
+                        .with("name", NAME)))
                 .isEqualTo(P + ", this is a notice that " + NAME
                         + " was played, in case you would like to research a technology.");
-        assertThat(en(Msg.of("common.visionariaSelect.sendPn")
+        assertThat(en(Msg.of("faction.visionariaSelect.sendPn")
                         .with("player", P)
                         .with("target", "<@2>")
                         .with("name", NAME)))
                 .isEqualTo(
                         P + ", please choose a promissory note to send to " + "<@2>" + " as part of _" + NAME + "_.");
-        assertThat(en(Msg.of("common.visionariaSelect.copied")
+        assertThat(en(Msg.of("faction.visionariaSelect.copied")
                         .with("player", P)
                         .with("tech", "_Gravity Drive_")
                         .with("name", NAME)))
                 .isEqualTo(P + " also acquired " + "_Gravity Drive_" + " due to _" + NAME + "_.");
-        assertThat(en(Msg.of("common.visionariaSelect.gainTokens")
+        assertThat(en(Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
                         .with("player", P)
                         .with("tokens", "3/3/2")))
                 .isEqualTo(

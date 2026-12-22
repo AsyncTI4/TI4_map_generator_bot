@@ -15,7 +15,7 @@ public class FrankenPlotService {
     public static void addPlot(GenericInteractionCreateEvent event, Player player, String itemID) {
         player.setPlotCard(itemID);
         GenericCardModel model = Mapper.getPlot(itemID);
-        String msg = Msg.of("common.frankenPlot.addedPlotCard")
+        String msg = Msg.of("setup.frankenPlot.addedPlotCard")
                 .with("player", player.getRepresentation())
                 .with("name", model.getNameRepresentation(Lang.of(player)))
                 .build(player);
@@ -26,7 +26,7 @@ public class FrankenPlotService {
         player.getPlotCardsRaw().remove(itemID);
         player.removePlotCardFaction(itemID);
         GenericCardModel model = Mapper.getPlot(itemID);
-        String msg = Msg.of("common.frankenPlot.removedPlotCard")
+        String msg = Msg.of("setup.frankenPlot.removedPlotCard")
                 .with("player", player.getRepresentation())
                 .with("name", model.getNameRepresentation(Lang.of(player)))
                 .build(player);

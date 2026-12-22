@@ -411,7 +411,7 @@ public class BeansMonumentHandler {
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.beansMonument.placed1CapturedInfantryOnWith")
+                Msg.of("homebrew.beansMonument.placed1CapturedInfantryOnWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -473,7 +473,7 @@ public class BeansMonumentHandler {
         game.removeStoredValue(CRYSTELLUM_STATE + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.beansMonument.readiedWithTheGlassway")
+                Msg.of("homebrew.beansMonument.readiedWithTheGlassway")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -608,7 +608,7 @@ public class BeansMonumentHandler {
                             .toList());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.beansMonument.moved1PdsFromToWith")
+                    Msg.of("homebrew.beansMonument.moved1PdsFromToWith")
                             .with("player", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                             .with("planet2", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
@@ -719,7 +719,7 @@ public class BeansMonumentHandler {
         if (!exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.beansMonument.pleaseExploreWithTheCyst")
+                    Msg.of("homebrew.beansMonument.pleaseExploreWithTheCyst")
                             .with("player", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
@@ -788,11 +788,11 @@ public class BeansMonumentHandler {
         placeBloomMonumentInfantry(event, game, monumentOwner, planetName);
         BloomAbilityHandler.syncCoexistingAbilities(game, monumentOwner);
         String message = game.isFowMode()
-                ? Msg.of("common.beansMonument.readiedAndPlaced1InfantryInto")
+                ? Msg.of("homebrew.beansMonument.readiedAndPlaced1InfantryInto")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game)
-                : Msg.of("common.beansMonument.readiedAndPlaced1InfantryInto2")
+                : Msg.of("homebrew.beansMonument.readiedAndPlaced1InfantryInto2")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("player2", monumentOwner.getRepresentationNoPing())
@@ -871,7 +871,7 @@ public class BeansMonumentHandler {
         if (repairButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.beansMonument.thereNoDamagedShipsCan").build(game));
+                    Msg.of("homebrew.beansMonument.thereNoDamagedShipsCan").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1121,7 +1121,7 @@ public class BeansMonumentHandler {
         clearTaMonumentAction(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.beansMonument.movedFromToWithTheExchange")
+                Msg.of("homebrew.beansMonument.movedFromToWithTheExchange")
                         .with("player", player.getRepresentationNoPing())
                         .with("getAttachmentName", getAttachmentName(attachment))
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
@@ -1185,7 +1185,7 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + planet.getName() + "|"
                                 + monumentPlanet.getName() + "|" + activatedTile.getPosition(),
-                        Msg.of("common.beansMonument.movePdsFrom")
+                        Msg.of("homebrew.beansMonument.movePdsFrom.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)))
                 .toList();
@@ -1204,7 +1204,7 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + USE_MIGO_MONUMENT_EXPLORE + planet.getName() + "|"
                                 + activeTile.getPosition(),
-                        Msg.of("common.beansMonument.useTheCyst")
+                        Msg.of("homebrew.beansMonument.useTheCyst.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)))
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
@@ -1518,7 +1518,7 @@ public class BeansMonumentHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.beansMonument.placedInTheSpaceAreaOf")
+                Msg.of("homebrew.beansMonument.placedInTheSpaceAreaOf")
                         .with("player", player.getRepresentationNoPing())
                         .with("monumentName", monumentName)
                         .with("system", tile.getRepresentationForButtons(game, player))

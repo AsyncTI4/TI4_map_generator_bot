@@ -37,7 +37,7 @@ class MoveCoatl extends GameStateSubcommand {
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.moveCoatl.couldNotResolveTileidTile")
+                    Msg.of("command.moveCoatl.couldNotResolveTileidTile")
                             .with("tileName", String.valueOf(tileName))
                             .build(game));
             return;
@@ -60,7 +60,7 @@ class MoveCoatl extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.moveCoatl.moved")
+                Msg.of("command.moveCoatl.moved")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .with("origin", origin)

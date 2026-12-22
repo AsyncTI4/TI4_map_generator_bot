@@ -34,7 +34,7 @@ class ChangeUnitDecal extends GameStateSubcommand {
         if ("none".equals(newDecalSet)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.changeUnitDecal.decalSetRemoved")
+                    Msg.of("command.changeUnitDecal.decalSetRemoved")
                             .with("player", String.valueOf(player.getDecalSet()))
                             .build(getGame()));
             player.setDecalSet(null);
@@ -43,7 +43,7 @@ class ChangeUnitDecal extends GameStateSubcommand {
         if (!Mapper.isValidDecalSet(newDecalSet)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.changeUnitDecal.decalSetNotValid")
+                    Msg.of("command.changeUnitDecal.decalSetNotValid")
                             .with("newDecalSet", String.valueOf(newDecalSet))
                             .build(getGame()));
             player.setDecalSet(null);
@@ -51,14 +51,14 @@ class ChangeUnitDecal extends GameStateSubcommand {
         }
         if (!UnitDecalService.userMayUseDecal(player.getUserID(), newDecalSet)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.changeUnitDecal.decalSetMayOnlyBe").build(getGame()));
+                    event, Msg.of("command.changeUnitDecal.decalSetMayOnlyBe").build(getGame()));
             return;
         }
 
         player.setDecalSet(newDecalSet);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.changeUnitDecal.decals")
+                Msg.of("command.changeUnitDecal.decals")
                         .with("player", player.getFactionEmojiOrColor())
                         .with("newDecalSet", newDecalSet)
                         .build(player.getGame()));

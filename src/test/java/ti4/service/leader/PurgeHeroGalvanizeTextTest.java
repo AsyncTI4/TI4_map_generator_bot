@@ -22,10 +22,10 @@ class PurgeHeroGalvanizeTextTest extends BaseTi4Test {
     void purgeTextsMatch() {
         String p = "<@1>";
         String hero = "Dannel of the Tenth, the Yin";
-        assertThat(en(Msg.of("common.purgeHero.playing").with("player", p).with("hero", hero)))
+        assertThat(en(Msg.of("leader.purgeHero.playing").with("player", p).with("hero", hero)))
                 .isEqualTo(p + " is playing " + hero + ".");
-        assertThat(en(Msg.of("common.purgeHero.purged").with("hero", hero))).isEqualTo(hero + " has been purged.");
-        assertThat(en(Msg.of("common.purgeHero.failed").with("hero", hero)))
+        assertThat(en(Msg.of("leader.purgeHero.purged").with("hero", hero))).isEqualTo(hero + " has been purged.");
+        assertThat(en(Msg.of("leader.purgeHero.failed").with("hero", hero)))
                 .isEqualTo(hero + " was not purged - something went wrong.");
     }
 

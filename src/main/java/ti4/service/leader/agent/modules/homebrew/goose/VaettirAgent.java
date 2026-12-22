@@ -114,7 +114,7 @@ public final class VaettirAgent extends AgentModule<Player> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirAbility.pleaseChooseTheRootTokenTo")
+                Msg.of("homebrew.vaettirAbility.pleaseChooseTheRootTokenTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -144,7 +144,7 @@ public final class VaettirAgent extends AgentModule<Player> {
         int productionLimit = VaettirAbilityHandler.getPlanetTraitCount(planet);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirAgent.addedTheRootTokenToWith")
+                Msg.of("homebrew.vaettirAgent.addedTheRootTokenToWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("payload", payload[2])
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))

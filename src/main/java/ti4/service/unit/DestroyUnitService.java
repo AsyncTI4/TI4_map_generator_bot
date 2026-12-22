@@ -359,11 +359,11 @@ public class DestroyUnitService {
                     String msg = player.getRepresentation()
                             + " it appears you have been defeated. Instruct your killer (if any) to use the attached buttons to buyout any of your planets that they want (and claim the boon) before pressing the button to finish your elimination";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green("claimMMBoon", Msg.of("common.game.boon.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("claimMMBoon", Msg.of("common.claimBoon.button"), Lang.of(game)));
                     for (String planet : player.getPlanets()) {
                         buttons.add(Buttons.blue(
                                 "buyoutPlanet_" + planet + "_" + player.getFaction(),
-                                Msg.of("common.destroyUnit.buy")
+                                Msg.of("common.destroyUnit.buy.button")
                                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                                         .build(game)));
                     }
@@ -456,7 +456,7 @@ public class DestroyUnitService {
                     buttons.add(Buttons.gray(
                             "totalWarCommGain_" + winnings + "_" + p2.getFaction(), p2.getFactionNameOrColor()));
                 }
-                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.nobody.button"), Lang.of(game)));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.noOne.button"), Lang.of(game)));
                 String msg =
                         player.getRepresentation() + ", please tell the bot who killed your " + unit.getTotalRemoved()
                                 + " " + unit.unitKey().unitType().getUnitTypeEmoji() + ".";
@@ -469,7 +469,7 @@ public class DestroyUnitService {
                     if (planet.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.game.commodityPlanet").build(game));
+                                Msg.of("common.couldNotFindPlanetPlace").build(game));
 
                     } else {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);

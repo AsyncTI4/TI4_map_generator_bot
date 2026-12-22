@@ -132,7 +132,7 @@ public class IronLeadersHandler {
                 Helper.getPlaceUnitButtons(event, player, game, tile, "ironAgent", "placeOneNDone_dontskip");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.ironLeaders.produce1UnitInWith")
+                Msg.of("homebrew.ironLeaders.produce1UnitInWith")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("agentNameShownTo", agentNameShownTo(game, player))
@@ -185,7 +185,7 @@ public class IronLeadersHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "ironHero", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.ironLeaders.resolveProductionInWithHyperForge")
+                Msg.of("homebrew.ironLeaders.resolveProductionInWithHyperForge")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),

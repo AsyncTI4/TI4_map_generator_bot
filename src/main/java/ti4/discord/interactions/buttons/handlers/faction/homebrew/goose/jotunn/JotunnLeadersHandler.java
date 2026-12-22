@@ -163,9 +163,9 @@ public class JotunnLeadersHandler {
         String structure = "pds".equals(payload[2]) ? "PDS" : "space dock";
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.jotunnLeaders.placed1OnUsingRnsteinnThe")
+                Msg.of("homebrew.jotunnLeaders.placed1OnUsingRnsteinnThe")
                         .with("player", player.getRepresentationNoPing())
-                        .with("detail", Msg.of("common.unit.label").with("unit", structure))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", structure))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -188,7 +188,7 @@ public class JotunnLeadersHandler {
         }
         ButtonHelperStats.gainComms(event, game, player, excessHits, false);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), Msg.of("common.game.jotunn").build(game));
+                player.getCorrectChannel(), Msg.of("homebrew.jotunnCommander").build(game));
     }
 
     public static boolean hasDeepFrostCoverage(Game game, Player player) {

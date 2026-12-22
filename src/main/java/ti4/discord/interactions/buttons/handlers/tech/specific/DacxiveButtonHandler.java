@@ -22,19 +22,19 @@ class DacxiveButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Msg.of("common.dacxive.planetGone").build(Lang.of(event, game)));
+                    event, Msg.of("common.planetNoLongerMap").build(Lang.of(event, game)));
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "infantry " + planet);
         player.setDacxiveCounter(player.getDacxiveCounter() + 1);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.dacxive.placed")
+                Msg.of("tech.dacxive.placed")
                                 .with("player", player.getFactionEmojiOrColor())
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)
                         + "\n"
-                        + Msg.of("common.dacxive.counter")
+                        + Msg.of("tech.dacxive.counter")
                                 .with("count", player.getDacxiveCounter())
                                 .build(game));
         ButtonHelper.deleteMessage(event);

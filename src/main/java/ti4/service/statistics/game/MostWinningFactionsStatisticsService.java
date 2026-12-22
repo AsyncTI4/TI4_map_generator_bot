@@ -48,7 +48,7 @@ class MostWinningFactionsStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.mostWinningFactionsStatistics.winsPerFaction"),
+                Msg.of("stats.mostWinningFactionsStatistics.winsPerFaction"),
                 Lang.of(event, null),
                 sb.toString());
     }

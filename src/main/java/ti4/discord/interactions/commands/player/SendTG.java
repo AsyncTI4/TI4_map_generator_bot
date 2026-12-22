@@ -54,7 +54,7 @@ class SendTG extends GameStateSubcommand {
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         int targetTG = targetPlayer.getTg();
@@ -65,11 +65,11 @@ class SendTG extends GameStateSubcommand {
         String p1 = player.getRepresentation();
         String p2 = targetPlayer.getRepresentation();
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
-        String tgString = Msg.of("common.action.tradeGoods")
+        String tgString = Msg.of("command.tradeGoods")
                 .with("count", sendTG)
                 .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game))
                 .build(game);
-        String message = Msg.of("common.action.sendTG.sentGoods")
+        String message = Msg.of("command.sendTG.sentGoods")
                 .with("p1", p1)
                 .with("tgString", tgString)
                 .with("p2", p2)
@@ -80,7 +80,7 @@ class SendTG extends GameStateSubcommand {
             targetPlayer.clearDebt(player, sendTG);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.action.sendCommodities.paid")
+                    Msg.of("command.sendCommodities.paid")
                             .with("player", targetPlayer.getRepresentation())
                             .with("count", sendTG)
                             .with("recipient", player.getRepresentation())

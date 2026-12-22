@@ -31,14 +31,15 @@ public class SpeakerService {
         }
         if (newSpeaker.isSpeaker()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.speaker").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("game.playerAlreadySpeaker").build(game));
             return;
         }
         game.setStoredValue("hasntSetSpeaker", "");
         for (Player player_ : game.getPlayers().values()) {
             if (player_.getFaction().equals(faction)) {
                 game.setSpeakerUserID(player_.getUserID());
-                String message = Msg.of("common.speaker.assigned")
+                String message = Msg.of("game.speaker.assigned")
                         .with("emoji", Arg.emoji(MiscEmojis.SpeakerToken))
                         .with("player", Arg.raw(player_.getRepresentation(false, true)))
                         .build(game);
@@ -68,7 +69,7 @@ public class SpeakerService {
         if (MegagameGroupService.isGroupSpeaker(game, newSpeaker)) {
             MessageHelper.sendMessageToChannel(
                     politicsHolder.getCorrectChannel(),
-                    Msg.of("common.speaker.playerAlreadySpeakerTheirGroup").build(game));
+                    Msg.of("game.speaker.playerAlreadySpeakerTheirGroup").build(game));
             return;
         }
         MegagameGroupService.setGroupSpeaker(game, group, newSpeaker);

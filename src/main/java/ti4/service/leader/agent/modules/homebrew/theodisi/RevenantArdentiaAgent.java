@@ -54,7 +54,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             }
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     agentOwner.getCardsInfoThread(),
-                    Msg.of("common.revenantArdentiaAgent.placedACommandTokenInYou")
+                    Msg.of("homebrew.revenantArdentiaAgent.placedACommandTokenInYou")
                             .with("player", agentOwner.getRepresentationNoPing())
                             .with("player2", tokenOwner.getRepresentationNoPing())
                             .with("system", sourceTile.getRepresentationForButtons(game, agentOwner))
@@ -111,7 +111,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         destinationTile.addCC(Mapper.getCCID(tokenOwner.getColor()));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.revenantArdentiaAgent.movedSCommandTokenToWith")
+                Msg.of("homebrew.revenantArdentiaAgent.movedSCommandTokenToWith")
                         .with("player", agentOwner.getRepresentationNoPing())
                         .with("player2", tokenOwner.getRepresentationNoPing())
                         .with("system", destinationTile.getRepresentationForButtons(game, agentOwner))
@@ -119,7 +119,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     tokenOwner.getCorrectChannel(),
-                    Msg.of("common.revenantArdentiaAgent.movedYourCommandTokenTo")
+                    Msg.of("homebrew.revenantArdentiaAgent.movedYourCommandTokenTo")
                             .with("player", tokenOwner.getRepresentation())
                             .with("player2", agentOwner.getRepresentationNoPing())
                             .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner))
@@ -153,7 +153,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                 .filter(tile -> !tile.hasCC(token))
                 .map(tile -> Buttons.green(
                         movePrefix(agentOwner, tokenOwner) + tile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
                                 .with("system", tile.getRepresentationForButtons(game, agentOwner))
                                 .build(game)))
                 .toList();

@@ -59,7 +59,7 @@ class AgendaRussianTextTest {
 
     @Test
     void whenAndAfterChoicesUseTimingWindowWording() {
-        assertThat(ru(Msg.of("agenda.whens.playAWhen.button"))).isEqualTo("Сыграть «когда»");
+        assertThat(ru(Msg.of("common.playWhen.button"))).isEqualTo("Сыграть «когда»");
         assertThat(ru(Msg.of("agenda.afters.noAfters.button"))).isEqualTo("Без «после» (пока)");
         assertThat(ru(Msg.of("agenda.afters.possibleList").with("count", Arg.count(2))))
                 .isEqualTo("Способности «после», которые вы можете применить:");

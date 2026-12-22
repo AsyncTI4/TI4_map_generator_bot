@@ -191,7 +191,7 @@ public class ThirtyKSecretHooks {
         offerScore(
                 winner,
                 EXPLOIT_EXHAUSTION,
-                Msg.of("common.thirtyKSecretHooks.youCaughtAPassedPlayerOff")
+                Msg.of("homebrew.thirtyKSecretHooks.youCaughtAPassedPlayerOff")
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
     }

@@ -26,7 +26,7 @@ public class PlanetRefreshAll extends GameStateSubcommand {
         PlanetService.refreshAllPlanets(player);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.planets.readiedAll")
+                Msg.of("planet.planets.readiedAll")
                         .with("player", player.getRepresentation())
                         .build(player));
     }

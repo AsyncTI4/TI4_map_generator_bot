@@ -36,18 +36,18 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
     @Test
     void agentUseLabel() {
         assertBoth(
-                Msg.of("common.agent.use.button")
+                Msg.of("leader.use.button")
                         .with("clever", "no")
                         .with("agent", Arg.raw("Nekro Agent"))
                         .with("planet", "none"),
                 "Use Nekro Agent");
         assertBoth(
-                Msg.of("common.agent.use.button")
+                Msg.of("leader.use.button")
                         .with("clever", "yes")
                         .with("agent", Arg.raw("N'orr Agent"))
                         .with("planet", Arg.raw("Lodor")),
                 "Use Clever Clever N'orr Agent on Lodor");
-        assertThat(ru(Msg.of("common.agent.use.button")
+        assertThat(ru(Msg.of("leader.use.button")
                         .with("clever", "no")
                         .with("agent", Arg.model(ModelType.LEADER, "sardakkagent"))
                         .with("planet", Arg.model(ModelType.PLANET, "lodor"))))
@@ -73,26 +73,25 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
     @ParameterizedTest
     @CsvSource({"propulsion,Propulsion", "biotic,Biotic", "cybernetic,Cybernetic", "warfare,Warfare"})
     void technologyTypeButtons(String type, String readable) {
-        assertBoth(Msg.of("common.techUse.freeTech.button").with("type", type), "Get a " + readable + " Technology");
-        assertBoth(Msg.of("common.buttons.getUnitUpgradeTechnology"), "Get a Unit Upgrade Technology");
+        assertBoth(Msg.of("tech.techUse.freeTech.button").with("type", type), "Get a " + readable + " Technology");
+        assertBoth(Msg.of("common.researchUnitUpgradeTechnology.button"), "Get a Unit Upgrade Technology");
     }
 
     @Test
     void technologyChoiceTexts() {
         assertBoth(
-                Msg.of("common.techChoice.unitUpgrade").with("player", P).with("none", "yes"),
+                Msg.of("tech.techChoice.unitUpgrade").with("player", P).with("none", "yes"),
                 P + ", there is no unit upgrade technology you can research right now.");
         assertBoth(
-                Msg.of("common.techChoice.unitUpgrade").with("player", P).with("none", "no"),
+                Msg.of("tech.techChoice.unitUpgrade").with("player", P).with("none", "no"),
                 P + ", please choose which unit upgrade technology you wish to research.");
         assertBoth(
-                Msg.of("common.techChoice.type").with("player", P),
-                P + ", what type of technology do you wish to get?");
+                Msg.of("tech.techChoice.type").with("player", P), P + ", what type of technology do you wish to get?");
         assertBoth(
-                Msg.of("common.techChoice.choose").with("player", P),
+                Msg.of("tech.techChoice.choose").with("player", P),
                 P + ", please choose which technology you wish to get.");
         assertBoth(
-                Msg.of("common.techChoice.prerequisitesNote").with("otherTech", Msg.of("common.game.otherTech.button")),
+                Msg.of("tech.techChoice.prerequisitesNote").with("otherTech", Msg.of("tech.getOtherTechnology.button")),
                 " The buttons shown correspond to technologies that the bot believes you meet the prerequisites for."
                         + " To get a technology that isn't shown, please use the \"Get Other Technology\" button.");
     }
@@ -100,7 +99,7 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
     @Test
     void speakerAndDiplomacy() {
         assertBoth(
-                Msg.of("common.speaker.assigned")
+                Msg.of("game.speaker.assigned")
                         .with("emoji", Arg.emoji(MiscEmojis.SpeakerToken))
                         .with("player", P),
                 MiscEmojis.SpeakerToken + " Speaker has been assigned to " + P + ".");
@@ -144,14 +143,14 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
     @Test
     void autoFactories() {
         assertBoth(
-                Msg.of("common.autoFactories.gained")
+                Msg.of("faction.autoFactories.gained")
                         .with("player", P)
                         .with("breakthrough", Arg.raw("_Auto-Factories_"))
                         .with("change", Arg.raw("(3->4)")),
                 P + " gained a command token into their fleet pool from _Auto-Factories_.\n-# Fleet pool increased"
                         + " from (3->4).");
         assertBoth(
-                Msg.of("common.autoFactories.regulations")
+                Msg.of("faction.autoFactories.regulations")
                         .with("player", P)
                         .with("breakthrough", Arg.raw("_Auto-Factories_"))
                         .with("law", Arg.model(ModelType.AGENDA, "regulations")),
@@ -162,7 +161,7 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
     @Test
     void nekroHeroExploreAndRoundOne() {
         assertBoth(
-                Msg.of("common.nekroHero.scoured")
+                Msg.of("leader.nekroHero.scoured")
                         .with("emoji", Arg.raw("<N>"))
                         .with("count", 6)
                         .with("before", "21")
@@ -170,7 +169,7 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
                         .with("planet", Arg.raw("Meer")),
                 "<N> gained 6 trade goods (21->27) from scouring Meer.");
         assertBoth(
-                Msg.of("common.nekroHero.scoured")
+                Msg.of("leader.nekroHero.scoured")
                         .with("emoji", Arg.raw("<N>"))
                         .with("count", 1)
                         .with("before", "0")
@@ -178,7 +177,7 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
                         .with("planet", Arg.raw("Meer")),
                 "<N> gained 1 trade good (0->1) from scouring Meer.");
         assertBoth(
-                Msg.of("common.nekroHero.casualties")
+                Msg.of("leader.nekroHero.casualties")
                         .with("player", P)
                         .with("units", Arg.raw("<inf>"))
                         .with("planet", Arg.raw("Meer")),

@@ -45,7 +45,7 @@ class RelicButtonHandler {
         if (!player.hasRelicReady(relic)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.relicUse.notReady")
+                    Msg.of("explore.relicUse.notReady")
                             .with("player", player.getFactionEmoji())
                             .with("relic", relic)
                             .build(game));
@@ -54,7 +54,7 @@ class RelicButtonHandler {
         player.addExhaustedRelic(relic);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.relicUse.exhausted")
+                Msg.of("explore.relicUse.exhausted")
                         .with("player", player.getFactionEmoji())
                         .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
                         .build(game));
@@ -70,7 +70,7 @@ class RelicButtonHandler {
         if (deck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.relicUse.deckEmpty")
+                    Msg.of("explore.relicUse.deckEmpty")
                             .with("emoji", ExploreEmojis.Relic.toString())
                             .build(game));
             return;
@@ -78,14 +78,14 @@ class RelicButtonHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.relic.topCardRelicDeckHas")
+                    Msg.of("explore.relic.topCardRelicDeckHas")
                             .with("exploreEmojis", String.valueOf(ExploreEmojis.Relic))
                             .with("player", String.valueOf(player.getFactionEmojiOrColor()))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.relicUse.lookedTop")
+                    Msg.of("explore.relicUse.lookedTop")
                             .with("player", player.getRepresentation(true, false))
                             .with("emoji", ExploreEmojis.Relic.toString())
                             .build(game));
@@ -93,7 +93,7 @@ class RelicButtonHandler {
 
         String topCard = deck.getFirst();
         RelicModel relic = Mapper.getRelic(topCard);
-        String message = Msg.of("common.relicUse.sawTop")
+        String message = Msg.of("explore.relicUse.sawTop")
                 .with("emoji", ExploreEmojis.Relic.toString())
                 .with("relic", relic.localizedName(Lang.of(game)))
                 .build(game);
@@ -142,12 +142,12 @@ class RelicButtonHandler {
         String relicName = Mapper.getRelic(relicId).getName();
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.relicUse.dominusPurged")
+                Msg.of("explore.relicUse.dominusPurged")
                         .with("player", player.getRepresentationNoPing())
                         .with("relic", Mapper.getRelic(relicId).localizedName(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteMessage(event);
-        String message = Msg.of("common.relicUse.chooseMoveFrom").build(game);
+        String message = Msg.of("common.chooseSystemMove").build(game);
         List<Button> systemButtons = TacticalActionService.getTilesToMoveFrom(player, game, event);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
     }
@@ -180,13 +180,13 @@ class RelicButtonHandler {
         player.addExhaustedRelic("emphidia");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.relicUse.crownExhausted")
+                Msg.of("explore.relicUse.crownExhausted")
                         .with("player", player.getFactionEmojiOrColor())
                         .with("relic", Mapper.getRelic("emphidia").localizedName(Lang.of(game)))
                         .build(game));
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), Msg.of("common.game.exploreButtons").build(game), buttons);
+                event.getMessageChannel(), Msg.of("explore.explore").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

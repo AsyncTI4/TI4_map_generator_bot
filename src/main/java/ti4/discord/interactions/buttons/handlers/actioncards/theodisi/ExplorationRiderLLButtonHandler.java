@@ -95,7 +95,7 @@ public class ExplorationRiderLLButtonHandler {
             if (planet == null || game.getTileFromPlanet(planetName) == null) continue;
             for (String trait : TRAITS) {
                 if (completedTraits.contains(trait) || !planet.getPlanetTypes().contains(trait)) continue;
-                String label = Msg.of("ac.archaeologistCoopLL.explore")
+                String label = Msg.of("ac.archaeologistCoopLL.explore.button")
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game);
                 if (planet.getPlanetTypes().size() > 1) label += " as " + trait;

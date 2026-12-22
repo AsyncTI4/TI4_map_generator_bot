@@ -28,7 +28,7 @@ class MysteriousBrokersAcd2ButtonHandler {
         for (String relicId : player.getActualRelics()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "mysteriousBrokersPurge_" + relicId,
-                    Msg.of("ac.effect.purgeRelic.button")
+                    Msg.of("common.purge.button")
                             .with("relic", Mapper.getRelic(relicId).getName()),
                     Lang.of(player.getGame())));
         }
@@ -76,7 +76,7 @@ class MysteriousBrokersAcd2ButtonHandler {
                         .build(player.getGame()),
                 Buttons.green(
                         player.factionButtonChecker() + "drawRelic",
-                        Msg.of("scs.actions.relic.button"),
+                        Msg.of("common.drawRelic.button"),
                         Lang.of(player)));
     }
 

@@ -24,7 +24,7 @@ class PickStrategyCardButtonHandlerTextTest extends BaseTi4Test {
                         .with("player", P)
                         .with("card", 2)))
                 .isEqualTo(P + " preset for _Public Disgrace_ was removed due to you picking " + 2 + " yourself.");
-        assertThat(en(Msg.of("scs.pick.disgrace.picked").with("player", P).with("card", CARD)))
+        assertThat(en(Msg.of("scs.pick.chosen").with("player", P).with("card", CARD)))
                 .isEqualTo(P + " picked " + CARD + ".");
         assertThat(en(Msg.of("scs.pick.disgrace.hit").with("player", P).with("card", CARD)))
                 .isEqualTo(

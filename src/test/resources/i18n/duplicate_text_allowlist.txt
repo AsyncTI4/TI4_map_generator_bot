@@ -1,0 +1,13 @@
+# English text that is allowed to appear under more than one message key, one group of keys per line.
+# Only add a group when the translations must differ (gender, case, a different meaning) or a key is built at runtime.
+ac.effect.captureUnit.button leader.cabal.capture.button
+agenda.whens.undoPass.button common.undoPass.button
+cardsinfo.secret.phase setup.tradeOverview.other
+common.unableDetermineWhoTargetPlayer fow.whisper.target
+cron.autoping.ping.1 setup.pingActivePlayer.reminder
+cron.autoping.ping.14 cron.autoping.ping.15
+fow.option.ghost_hexes.title fow.view.ghosts
+fow.preset.normal.title game.conclusion.mode.normal game.summary.normal
+fow.preset.fog_plus.title game.summary.fogPlus
+game.conclusion.mode.homebrew game.summary.homebrew
+status.actions.purge.button status.survey.answer.purge.button

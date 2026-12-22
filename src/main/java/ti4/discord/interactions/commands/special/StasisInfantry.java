@@ -54,7 +54,7 @@ class StasisInfantry extends GameStateSubcommand {
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.stasisInfantry.couldNotParseNumber")
+                    Msg.of("command.stasisInfantry.couldNotParseNumber")
                             .with("constants", String.valueOf(Constants.COUNT))
                             .build(Lang.of(event, null)));
         }
