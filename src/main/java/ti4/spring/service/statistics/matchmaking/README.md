@@ -77,7 +77,7 @@ flowchart LR
 | [MatchmakingGrouper](queue/MatchmakingGrouper.java) | The matching algorithm (`formGames`): full games first, then near matches. |
 | [MatchmakingCompatibilityService](queue/MatchmakingCompatibilityService.java) | Decides whether two players may share a game. |
 | [PlayerMatchmakingDataFactory](queue/PlayerMatchmakingDataFactory.java), [PlayerMatchmakingData](queue/PlayerMatchmakingData.java) | One player's matching inputs: rating, avoid list, active hours, roles, restrictions, TIGL ranks, wait time. |
-| [PartyValidator](queue/PartyValidator.java) | Valid paces and restrictions for a group, avoid-list conflicts, game limits. |
+| [PartyValidator](queue/PartyValidator.java) | Valid paces and restrictions for a group, game limits. |
 | [MatchDescriber](queue/MatchDescriber.java) | Forum thread title and body for a matched game, plus the "Matchmade" log line. |
 | [MatchQualityCalculator](queue/MatchQualityCalculator.java) | TrueSkill match quality. Only logged and shown in `game_mmr`; it never decides a match. |
 | [MatchmakingNotifier](queue/MatchmakingNotifier.java) | Expiry DMs, forum posts, launch buttons, LFG and TIGL rank pings. Reports each post's outcome through `MatchPostOutcome`. |
@@ -157,8 +157,8 @@ flowchart TD
     I --> J
 ```
 
-- **Groups.** Form Group picks up to 7 others. It refuses anyone already in a group or the queue, avoid-list
-  conflicts within the group, and members over their game limit. The group is stored unqueued until a member
+- **Groups.** Form Group picks up to 7 others. It refuses anyone already in a group or the queue and members
+  over their game limit. Avoid lists don't apply inside a group. The group is stored unqueued until a member
   queues it; that member's preferences become the group's.
 - **TIGL** is always 6 players with Prophecy of Kings and Thunder's Edge, and offers only ranks at or below the
   player's own TIGL rank. A group of up to 6 may queue for TIGL; it is capped by its lowest-ranked member's rank, so
@@ -301,8 +301,8 @@ sequenceDiagram
 - A party is picked only if its player counts include the thread's size, its expansions, VP and pace overlap the
   thread's, TIGL ranks still intersect, every pair is compatible with the players already in the thread, and it
   doesn't avoid anyone added by hand.
-- **Manual joins** on a recruiting thread go through `QueuedGameJoinValidator`. A full roster, a TIGL rank above
-  the player's, or an avoid list always blocks. A pace or active-hours mismatch blocks a self-join, but a member
+- **Manual joins** on a recruiting thread go through `QueuedGameJoinValidator`. A full roster or a TIGL rank above
+  the player's always blocks; avoid lists don't apply. A pace or active-hours mismatch blocks a self-join, but a member
   can still add that player; added players are exempt from the hour checks.
 - Each roster change drops player counts the roster has outgrown and narrows the TIGL ranks.
 - Launch is refused until the roster size is one of the queued player counts.
