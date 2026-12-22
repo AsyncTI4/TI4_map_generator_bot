@@ -7,20 +7,14 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import ti4.discord.interactions.buttons.handlers.faction.base.naalu.NaaluButtonHandler;
-import ti4.discord.interactions.buttons.handlers.faction.base.yssaril.YssarilButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Msg;
 import ti4.service.transaction.CardSendTracker.Progress;
 import ti4.testUtils.BaseTi4Test;
 
 class CardSendTrackerTest extends BaseTi4Test {
-    private static final CardSendTracker CONCORD =
-            new CardSendTracker("concordPendingSenders_", Msg.of("homebrew.concord.status"), Msg.EMPTY);
-
     private static Stream<CardSendTracker> heroTrackers() {
-        return Stream.of(NaaluButtonHandler.HERO_TRACKER, YssarilButtonHandler.HERO_TRACKER);
+        return Stream.of(CardSendTracker.NAALU_HERO, CardSendTracker.YSSARIL_HERO);
     }
 
     @Test
@@ -32,10 +26,9 @@ class CardSendTrackerTest extends BaseTi4Test {
         game.setStoredValue("heroCardsNaalu_sol", pending);
         game.setStoredValue("heroCardsYssaril_sol", pending);
         game.setStoredValue("concordPendingSenders_sol", pending);
-        assertThat(NaaluButtonHandler.HERO_TRACKER.sent(game, owner, sender)).isTrue();
-        assertThat(game.getStoredValue(YssarilButtonHandler.HERO_TRACKER.key(owner)))
-                .isEqualTo(pending);
-        assertThat(game.getStoredValue(CONCORD.key(owner))).isEqualTo(pending);
+        assertThat(CardSendTracker.NAALU_HERO.sent(game, owner, sender)).isTrue();
+        assertThat(game.getStoredValue(CardSendTracker.YSSARIL_HERO.key(owner))).isEqualTo(pending);
+        assertThat(game.getStoredValue(CardSendTracker.CONCORD.key(owner))).isEqualTo(pending);
     }
 
     @ParameterizedTest
@@ -65,7 +58,7 @@ class CardSendTrackerTest extends BaseTi4Test {
         game.setFowMode(false);
         assertThat(updated.record("arborec")).isTrue();
         assertThat(hero.status(game, updated))
-                .endsWith("hero has finished resolving.")
+                .endsWith(hero.completion().build(game))
                 .doesNotContain("<@");
         hero.sent(game, owner, second);
         assertThat(game.getStoredValue(hero.key(owner))).isEmpty();
@@ -74,12 +67,24 @@ class CardSendTrackerTest extends BaseTi4Test {
     }
 
     @Test
+    void yssarilHeroStaysOpenAfterTheLastOffer() {
+        Game game = new Game();
+        seat(game, "sol", "red");
+        Progress allOffered = new Progress("", List.of(), List.of("sol"));
+        assertThat(CardSendTracker.NAALU_HERO.status(game, allOffered))
+                .endsWith("The Naalu hero has finished resolving.");
+        assertThat(CardSendTracker.YSSARIL_HERO.status(game, allOffered))
+                .endsWith("All offers are in. The Yssaril player can take or reject each offered card.")
+                .doesNotContain("finished");
+    }
+
+    @Test
     void concordFinishesCollectionOnlyOnceAndKeepsTheReturnStepOpen() {
         Game game = new Game();
         Player owner = seat(game, "naalu", "blue");
         Player first = seat(game, "sol", "red");
         Player second = seat(game, "arborec", "green");
-        var tracker = CONCORD;
+        var tracker = CardSendTracker.CONCORD;
         String key = tracker.key(owner);
         game.setStoredValue(key, new Progress("", List.of("sol", "arborec"), List.of()).encode());
         assertThat(tracker.sent(game, owner, owner)).isFalse();
@@ -103,8 +108,10 @@ class CardSendTrackerTest extends BaseTi4Test {
         Game game = new Game();
         Player owner = seat(game, "naalu", "blue");
         game.setStoredValue("concordPendingSenders_naalu", "sol,arborec");
-        assertThat(CONCORD.sent(game, owner, seat(game, "sol", "red"))).isFalse();
-        assertThat(CONCORD.sent(game, owner, seat(game, "arborec", "green"))).isTrue();
+        assertThat(CardSendTracker.CONCORD.sent(game, owner, seat(game, "sol", "red")))
+                .isFalse();
+        assertThat(CardSendTracker.CONCORD.sent(game, owner, seat(game, "arborec", "green")))
+                .isTrue();
         assertThat(game.getStoredValue("concordPendingSenders_naalu")).isEmpty();
     }
 

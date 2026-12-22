@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
@@ -17,12 +18,9 @@ import ti4.service.leader.PlayHeroService;
 import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
-public class NaaluButtonHandler {
+class NaaluButtonHandler {
 
-    public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
-            "heroCardsNaalu_",
-            Msg.of("faction.heroCards.status"),
-            Msg.of("faction.heroCards.finished").with("faction", "Naalu"));
+    private static final String ORACLE_SEND_PREFIX = "naaluOracleSend_";
 
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
@@ -43,9 +41,17 @@ public class NaaluButtonHandler {
             return;
         }
         var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
-                game, player, Msg.of("faction.naalu.hero.sendNote").build(game), "naaluOracleSend_");
-        HERO_TRACKER.start(game, player, pending);
+                game, player, Msg.of("faction.naalu.hero.sendNote").build(game), ORACLE_SEND_PREFIX);
+        CardSendTracker.NAALU_HERO.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler(ORACLE_SEND_PREFIX)
+    public static void sendOracleNote(Player player, Game game, String buttonID, ButtonInteractionEvent event) {
+        String receiverAndNote = buttonID.substring(ORACLE_SEND_PREFIX.length());
+        if (!ButtonHelperHeroes.sendChosenPromissoryNote(player, game, receiverAndNote, event)) return;
+        String receiverFaction = receiverAndNote.substring(0, receiverAndNote.indexOf('_'));
+        CardSendTracker.NAALU_HERO.sent(game, game.getPlayerFromColorOrFaction(receiverFaction), player);
     }
 
     @ButtonHandler("naaluCommander")
