@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.HandCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -23,9 +25,7 @@ import ti4.service.transaction.CardSendTracker;
 public class YssarilButtonHandler {
 
     public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
-            "heroCardsYssaril_",
-            Msg.of("common.heroCards.status"),
-            Msg.of("common.heroCards.finished").with("faction", "Yssaril"));
+            "heroCardsYssaril_", Msg.of("faction.heroCards.status"), Msg.of("faction.heroCards.allOffersIn"));
 
     @ButtonHandler("yssarilHeroInitialOffering_")
     public static void yssarilHeroInitialOffering(
@@ -40,16 +40,11 @@ public class YssarilButtonHandler {
             return;
         }
 
-        String acStringID = null;
-        for (String acStrId : player.getActionCards().keySet()) {
-            if ((player.getActionCards().get(acStrId) + "").equalsIgnoreCase(acID)) {
-                acStringID = acStrId;
-            }
-        }
+        String acStringID = HandCards.findCardId(player.getActionCards(), Integer.parseInt(acID));
         if (acStringID == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.yssaril.unableFindAcId")
+                    Msg.of("faction.yssaril.unableFindAcId")
                             .with("acID", String.valueOf(acID))
                             .with("player", String.valueOf(player.getUserName()))
                             .build(game));
@@ -61,18 +56,25 @@ public class YssarilButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         acButtons.add(Buttons.green(
-                "takeAC_" + acID + "_" + player.getFaction(), "Take " + buttonLabel, CardEmojis.getACEmoji(game)));
+                "takeAC_" + acID + "_" + player.getFaction(),
+                Msg.of("faction.yssaril.hero.take.button").with("card", buttonLabel),
+                Lang.of(yssaril),
+                CardEmojis.getACEmoji(game)));
         acButtons.add(Buttons.red(
-                "yssarilHeroRejection_" + player.getFaction(), "Reject " + buttonLabel + " and Force Discard"));
-        String message = yssaril.getRepresentationUnfogged() + " " + offerName + " has offered you the action card "
-                + buttonLabel
-                + " for Kyver, Blade and Key, the Yssaril hero. Use buttons to accept it, or to reject it and force them to discard 3 random action cards.";
+                "yssarilHeroRejection_" + player.getFaction(),
+                Msg.of("faction.yssaril.hero.reject.button").with("card", buttonLabel),
+                Lang.of(yssaril)));
+        String message = Msg.of("faction.yssaril.hero.offered")
+                .withPlayer(yssaril, PlayerForm.UNFOGGED)
+                .with("offerer", offerName)
+                .with("card", buttonLabel)
+                .build(yssaril);
         MessageHelper.sendMessageToChannelWithButtons(yssaril.getCardsInfoThread(), message, acButtons);
         HERO_TRACKER.sent(game, yssaril, player);
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),
-                Msg.of("common.yssaril.referenceTextActionCardsOffered").build(game),
+                Msg.of("faction.yssaril.referenceTextActionCardsOffered").build(game),
                 ac.getRepresentationEmbed(false, false, game, Lang.of(yssaril)));
     }
 
@@ -80,7 +82,9 @@ public class YssarilButtonHandler {
     public static void yssarilMinisterOfPolicy(ButtonInteractionEvent event, Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " is drawing their _Minister of Policy_ action card.");
+                Msg.of("faction.yssaril.ministerOfPolicy")
+                        .with("player", player.getFactionEmoji())
+                        .build(game));
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
@@ -90,8 +94,9 @@ public class YssarilButtonHandler {
         String playerFaction = buttonID.replace("yssarilHeroRejection_", "");
         Player notYssaril = game.getPlayerFromColorOrFaction(playerFaction);
         if (notYssaril != null) {
-            String message = notYssaril.getRepresentationUnfogged()
-                    + " Kyver, Blade and Key, the Yssaril hero, has rejected your offering and so is forcing you to discard 3 random action cards. The action cards have been automatically discarded.";
+            String message = Msg.of("faction.yssaril.hero.rejected")
+                    .withPlayer(notYssaril, PlayerForm.UNFOGGED)
+                    .build(notYssaril);
             MessageHelper.sendMessageToChannel(notYssaril.getCardsInfoThread(), message);
             ActionCardHelper.discardRandomAC(event, game, notYssaril, 3);
             ButtonHelper.deleteMessage(event);

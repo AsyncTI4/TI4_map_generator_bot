@@ -69,7 +69,7 @@ class SetupStartingFleet extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setupStartingFleet.positionNotValidSelectValid")
+                    Msg.of("tf.setupStartingFleet.positionNotValidSelectValid")
                             .with("positionHS", String.valueOf(positionHS))
                             .build(game));
         }

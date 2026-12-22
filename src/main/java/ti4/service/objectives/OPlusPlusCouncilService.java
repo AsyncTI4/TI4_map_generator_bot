@@ -126,14 +126,14 @@ public class OPlusPlusCouncilService {
         if (player == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.oPlusPlusCouncil.couldnTFindGameAnymore").build(game));
+                    Msg.of("common.oplusPlusCouncil.couldnTFindGameAnymore").build(game));
             return;
         }
 
         if (player.isOplusplusCouncilConfirmed()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.oPlusPlusCouncil.veAlreadyConfirmedObjectiveChoices")
+                    Msg.of("common.oplusPlusCouncil.veAlreadyConfirmedObjectiveChoices")
                             .build(game));
             return;
         }
@@ -320,7 +320,7 @@ public class OPlusPlusCouncilService {
         if (thread == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Msg.of("common.oPlusPlusCouncil.couldnTFindOrCreate")
+                    Msg.of("common.oplusPlusCouncil.couldnTFindOrCreate")
                             .with("player", String.valueOf(player.getRepresentation()))
                             .build(game));
             return;

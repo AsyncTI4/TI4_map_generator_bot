@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.service.leader.agent.modules.AgentModuleFixture.assertOwnedAgentButton;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.modules.AgentModuleFixture;
 import ti4.testUtils.BaseTi4Test;
 
@@ -36,7 +37,9 @@ class HomebrewFlagAgentsTest extends BaseTi4Test {
         var toldar = new ToldarAgent();
         var choice = toldar.decode(fixture.game, fixture.user, "pi_hacan").orElseThrow();
 
-        assertThat(toldar.exhaustAnnouncementAfterName(fixture.use(toldar, choice)))
+        assertThat(toldar.exhaustAnnouncement(fixture.use(toldar, choice))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("Maertin Donaais, the Toldar agent on");
     }
 }

@@ -19,6 +19,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.tactical.LandingContext;
 import ti4.service.unit.AddUnitService;
@@ -66,8 +68,15 @@ public class ValhavnUnitHandler {
                 buttons.add(Buttons.green(
                         ctx.mainPlayer.factionButtonChecker() + BILROST_COMMIT + ctx.planetName + "|" + sourcePlanet
                                 + "|" + unitType.getValue(),
-                        "Commit " + unitType.humanReadableName() + ": "
-                                + Helper.getPlanetRepresentation(sourcePlanet, ctx.game) + " → " + ctx.planetRep));
+                        Msg.of("homebrew.valhavnUnit.commit.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", unitType.plainName())
+                                                .with("name", unitType.humanReadableName()))
+                                .with("planet", Helper.getPlanetRepresentation(sourcePlanet, ctx.game))
+                                .with("ctx", ctx.planetRep)
+                                .build(ctx.game)));
             }
         }
         return buttons;
@@ -116,10 +125,16 @@ public class ValhavnUnitHandler {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " committed 1 " + unitType.humanReadableName() + " from "
-                            + Helper.getPlanetRepresentation(sourcePlanet.getName(), game) + " to "
-                            + Helper.getPlanetRepresentation(destinationPlanet.getName(), game)
-                            + " using Bilröst.");
+                    Msg.of("homebrew.valhavnUnit.committed1FromToUsingBilr")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with(
+                                    "unit",
+                                    Msg.of("common.unitType.name")
+                                            .with("unit", unitType.plainName())
+                                            .with("name", unitType.humanReadableName()))
+                            .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                            .with("planet2", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
+                            .build(game));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

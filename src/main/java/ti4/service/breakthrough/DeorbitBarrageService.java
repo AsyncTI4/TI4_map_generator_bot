@@ -20,7 +20,9 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -62,8 +64,10 @@ public class DeorbitBarrageService {
 
             buttons.add(Buttons.red("deorbitBarrageTarget_" + p2.getFaction(), null, p2.fogSafeEmoji()));
         }
-        String msg = player.getRepresentation() + ", please choose the player whose planet you want to target with "
-                + deorbitRep(true) + ".";
+        String msg = Msg.of("faction.deorbitBarrage.choosePlayer")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("name", deorbitRep(true))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -76,12 +80,16 @@ public class DeorbitBarrageService {
             String prefixID = player.factionButtonChecker() + "deorbitBarragePlanet_";
             List<Button> buttons = getAllPlanetsInRange(game, player).stream()
                     .filter(planet -> planet.getUnitCount(player2.getColorID()) > 0)
-                    .map(pl -> Buttons.gray(prefixID + pl.getName(), "Target " + Helper.getPlanetName(pl.getName())))
+                    .map(pl -> Buttons.gray(
+                            prefixID + pl.getName(),
+                            Msg.of("faction.deorbitBarrage.target.button")
+                                    .with("planet", Helper.getPlanetName(pl.getName(), Lang.of(game))),
+                            Lang.of(game)))
                     .toList();
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.planetTarget").build(game),
+                    Msg.of("faction.choosePlanetTarget").build(game),
                     buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -94,10 +102,9 @@ public class DeorbitBarrageService {
         for (int x = 0; x < Helper.getPlayerResourcesAvailable(player, game) + player.getTg() + 1; x++) {
             buttons.add(Buttons.gray("deorbitBarrageResource_" + planet + "_" + x, "" + x));
         }
-        String message = "Choose how many resources you wish to spend.";
-        if (player.getTg() > 0) {
-            message = "Choose how many resources you wish to spend (you may spend trade goods as resources).";
-        }
+        String message = Msg.of("faction.deorbitBarrage.chooseAmount")
+                .with("goods", Arg.yesNo(player.getTg() > 0))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -114,43 +121,50 @@ public class DeorbitBarrageService {
         String planetRep = Helper.getPlanetRepresentation(planet, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " is targeting " + planetRep + ". They spent "
-                        + StringHelper.pluralize(amount, "resource") + " to roll " + amount
-                        + " dice, hitting on a 4+.");
+                Msg.of("faction.deorbitBarrage.targeting")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", planetRep)
+                        .with("count", amount)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (amount > 0) {
             int hits = 0;
-            StringBuilder msg = new StringBuilder(FactionEmojis.Saar + " rolled ");
+            List<String> results = new ArrayList<>();
             for (int x = 0; x < amount; x++) {
                 Die d1 = new Die(4);
-                msg.append(d1.getResult()).append(", ");
+                results.add(String.valueOf(d1.getResult()));
                 if (d1.isSuccess()) {
                     hits++;
                 }
             }
-            msg = new StringBuilder(msg.substring(0, msg.length() - 2) + ", producing "
-                    + (hits == 0 ? "no" : "a total of " + hits) + " hit" + (hits == 1 ? "" : "s") + ".");
-            // bombard msg
-            MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg.toString());
+            String msg = Msg.of("faction.deorbitBarrage.rolled")
+                    .with("emoji", FactionEmojis.Saar.toString())
+                    .with("dice", String.join(", ", results))
+                    .with("hits", hits)
+                    .build(game);
+            MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg);
             if (hits > 0) {
                 if (p2.hasAbility("data_recovery")) {
                     ButtonHelperAbilities.dataRecovery(p2, game, event, "dataRecovery_" + player.getColor());
                 }
                 buttons.add(Buttons.red(
                         "getDamageButtons_" + game.getTileFromPlanet(planet).getPosition() + "_bombardment",
-                        "Assign Hit" + (hits == 1 ? "" : "s")));
+                        Msg.of("combat.hits.assign.button").with("count", hits),
+                        Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
-                        p2.getRepresentation() + ", please assign the hits" + (hits == 1 ? "" : "s")
-                                + ". Reminder that the player who did the barrage officially assigns the hits, but that you can sustain if they assign a hit to mechs. Ask them how they would like you to assign hits.",
+                        Msg.of("faction.deorbitBarrage.assign")
+                                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                .with("hits", hits)
+                                .build(game),
                         buttons);
             }
             buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsFinishComponentAction(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.deorbitBarrage.payOtherRolledDice")
+                    Msg.of("faction.deorbitBarrage.payOtherRolledDice")
                             .with("count", amount)
                             .build(game),
                     buttons);

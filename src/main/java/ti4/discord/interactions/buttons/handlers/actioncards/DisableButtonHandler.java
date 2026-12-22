@@ -24,8 +24,7 @@ class DisableButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("ac.disable.nothingToDisable").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                    Lang.forCorrectChannel(player),
-                    game);
+                    Lang.of(player));
             return;
         }
         DisableService.activate(game, tile, player);
@@ -34,8 +33,7 @@ class DisableButtonHandler {
                 game.isFowMode() ? player.getCorrectChannel() : event.getChannel(),
                 Msg.of("ac.disable.resolved")
                         .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                        .with("system", Arg.raw(tile.getRepresentation())),
-                Lang.forCorrectChannel(player),
-                game);
+                        .with("system", Arg.raw(tile.getRepresentation(Lang.of(game)))),
+                Lang.of(player));
     }
 }

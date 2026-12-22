@@ -243,8 +243,7 @@ public class TournamentGameCreator {
         if (tournament.isFogMode() && TournamentDiscord.isPublic(reportChannel)) {
             MessageHelper.sendMessageToChannel(
                     reportChannel,
-                    Msg.of("common.tournamentGameCreator.rosterIsnTPostedBecause")
-                            .build(Lang.forChannel(reportChannel)));
+                    Msg.of("game.tournamentGameCreator.rosterIsnTPostedBecause").build(Lang.forChannel(reportChannel)));
             return;
         }
         TournamentRoster.post(tournament, entries, reportChannel);
@@ -310,7 +309,7 @@ public class TournamentGameCreator {
             TournamentLeftovers.remove(guild, gameName);
             MessageHelper.sendMessageToChannel(
                     reportChannel,
-                    Msg.of("common.tournamentGameCreator.removedUnfinishedLeftByEarlier")
+                    Msg.of("game.tournamentGameCreator.removedUnfinishedLeftByEarlier")
                             .with("gameName", String.valueOf(gameName))
                             .build(Lang.forChannel(reportChannel)));
         }
@@ -349,7 +348,7 @@ public class TournamentGameCreator {
         if (!setupProblems.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     reportChannel,
-                    Msg.of("common.tournamentGameCreator.setupNotes")
+                    Msg.of("game.tournamentGameCreator.setupNotes")
                             .with("gameName", String.valueOf(gameName))
                             .with("setupProblems", String.join("\n", setupProblems))
                             .build(game));
@@ -400,14 +399,14 @@ public class TournamentGameCreator {
             if (problem != null)
                 MessageHelper.sendMessageToChannel(
                         reportChannel,
-                        Msg.of("common.tournamentGameCreator.setupNotesByProblem")
+                        Msg.of("game.tournamentGameCreator.setupNotesByProblem")
                                 .with("problem", String.valueOf(problem))
                                 .build(Lang.forChannel(reportChannel)));
         } catch (RuntimeException e) {
             BotLogger.error("Could not finish the setup of tournament game " + gameName, e);
             MessageHelper.sendMessageToChannel(
                     reportChannel,
-                    Msg.of("common.tournamentGameCreator.setupNotesSetupCouldNot")
+                    Msg.of("game.tournamentGameCreator.setupNotesSetupCouldNot")
                             .with("gameName", String.valueOf(gameName))
                             .build(Lang.forChannel(reportChannel)));
         }

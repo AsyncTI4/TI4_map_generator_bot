@@ -27,6 +27,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
@@ -50,20 +51,20 @@ public class PlayerStatsPanel {
     private static final int MAX_SEAT_BUTTONS = 15;
     private static final int SECTIONS_PER_ROW = 3;
     private static final int TEXT_LIMIT = 3800;
-    private static final String NOT_AVAILABLE = "That player isn't available to you.";
+    private static final Msg NOT_AVAILABLE = Msg.of("fow.stats.unavailable");
 
     enum Section {
-        MAIN("Main stats", MiscEmojis.tg),
-        TECHNOLOGY("Technology", TechEmojis.SynergyAll),
-        PLANETS("Planets", MiscEmojis.ResInf),
-        LEADERS_AND_CARDS("Leaders & PNs", LeaderEmojis.Agent),
-        UNITS("Units & stats", UnitEmojis.carrier),
-        OTHERS("Others", ExploreEmojis.Relic);
+        MAIN(Msg.of("fow.stats.main.button"), MiscEmojis.tg),
+        TECHNOLOGY(Msg.of("common.technology.button"), TechEmojis.SynergyAll),
+        PLANETS(Msg.of("common.planets.button"), MiscEmojis.ResInf),
+        LEADERS_AND_CARDS(Msg.of("fow.stats.leaders.button"), LeaderEmojis.Agent),
+        UNITS(Msg.of("fow.stats.units.button"), UnitEmojis.carrier),
+        OTHERS(Msg.of("fow.stats.other.button"), ExploreEmojis.Relic);
 
-        private final String label;
+        private final Msg label;
         private final TI4Emoji emoji;
 
-        Section(String label, TI4Emoji emoji) {
+        Section(Msg label, TI4Emoji emoji) {
             this.label = label;
             this.emoji = emoji;
         }
@@ -92,14 +93,15 @@ public class PlayerStatsPanel {
         if (game == null || !game.isFowMode()) {
             return Optional.empty();
         }
-        return Optional.of(Buttons.blue(OPEN_BUTTON, "Player Stats"));
+        return Optional.of(
+                Buttons.blue(OPEN_BUTTON, Msg.of("fow.stats.open.button").build(game)));
     }
 
     @ButtonHandler(value = OPEN_BUTTON, save = false)
     public static void open(ButtonInteractionEvent event, Game game) {
         List<Player> seats = PlayerAreaPanel.visibleSeats(game, event);
         if (seats.isEmpty()) {
-            ComponentPanel.tell(event, "Only players in this game can open the player stats.");
+            ComponentPanel.tell(event, Msg.of("fow.stats.playersOnly").build(game));
             return;
         }
         View view = new View(seats.getFirst().getColor(), Section.MAIN);
@@ -118,13 +120,17 @@ public class PlayerStatsPanel {
     @ButtonHandler(value = VIEW_PREFIX, save = false)
     public static void show(ButtonInteractionEvent event, Game game, String buttonID) {
         View.decode(buttonID.substring(VIEW_PREFIX.length()))
-                .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
+                .ifPresentOrElse(
+                        view -> refresh(event, game, view),
+                        () -> ComponentPanel.tell(event, NOT_AVAILABLE.build(game)));
     }
 
     @ButtonHandler(value = SEAT_BUTTON, save = false)
     public static void showSeat(ButtonInteractionEvent event, Game game, String buttonID) {
         View.decode(buttonID.substring(SEAT_BUTTON.length()))
-                .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
+                .ifPresentOrElse(
+                        view -> refresh(event, game, view),
+                        () -> ComponentPanel.tell(event, NOT_AVAILABLE.build(game)));
     }
 
     @SelectionHandler(value = SEAT_SELECT, save = false)
@@ -140,7 +146,7 @@ public class PlayerStatsPanel {
                 .filter(candidate -> candidate.getColor().equals(view.color()))
                 .findFirst();
         if (seat.isEmpty()) {
-            ComponentPanel.tell(event, NOT_AVAILABLE);
+            ComponentPanel.tell(event, NOT_AVAILABLE.build(game));
             return;
         }
         ComponentPanel.show(
@@ -156,7 +162,8 @@ public class PlayerStatsPanel {
         body.add(Separator.createDivider(Separator.Spacing.SMALL));
         body.add(TextDisplay.of(StringUtils.abbreviate(sectionText(game, seat, facts, view.section()), TEXT_LIMIT)));
         List<ActionRow> controls = sectionRows(seat, view.section());
-        return ComponentPanel.compose("### Player stats", null, PanelView.of(body, controls), List.of());
+        return ComponentPanel.compose(
+                Msg.of("fow.stats.title").build(game), null, PanelView.of(body, controls), List.of());
     }
 
     private static List<ContainerChildComponent> seatControls(List<Player> seats, Player shown, Section section) {
@@ -193,7 +200,7 @@ public class PlayerStatsPanel {
                 })
                 .toList();
         return StringSelectMenu.create(SEAT_SELECT + section.name())
-                .setPlaceholder("Show another player")
+                .setPlaceholder(Msg.of("fow.stats.seat").build(shown))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -203,7 +210,8 @@ public class PlayerStatsPanel {
         List<Button> buttons = new ArrayList<>();
         for (Section section : Section.values()) {
             String id = VIEW_PREFIX + new View(seat.getColor(), section).encode();
-            Button button = section == shown ? Buttons.gray(id, section.label) : Buttons.blue(id, section.label);
+            String label = section.label.build(seat);
+            Button button = section == shown ? Buttons.gray(id, label) : Buttons.blue(id, label);
             buttons.add(button.withEmoji(section.emoji.asEmoji()));
         }
         List<ActionRow> rows = new ArrayList<>();
@@ -236,8 +244,13 @@ public class PlayerStatsPanel {
 
     private static String othersText(Game game, Player seat, PlayerAreaFacts facts) {
         String abilities = facts.in(Category.ABILITIES).stream().map(Item::name).collect(Collectors.joining(" · "));
-        String extras = PlayerAreaText.extras(PlayerAreaExtras.of(game, seat, facts.hidesSecrets()));
-        return abilities.isEmpty() ? extras : extras + "\n\n**Abilities:** " + abilities;
+        String extras = PlayerAreaText.extras(game, PlayerAreaExtras.of(game, seat, facts.hidesSecrets()));
+        return abilities.isEmpty()
+                ? extras
+                : extras + "\n\n"
+                        + Msg.of("fow.stats.abilities")
+                                .with("abilities", abilities)
+                                .build(game);
     }
 
     @Nullable

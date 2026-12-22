@@ -47,7 +47,7 @@ class VictoryPointsScoredStatisticsService {
         }
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.victoryPointsScoredStatistics.secretObjectiveScoreCounts"),
+                Msg.of("stats.victoryPointsScoredStatistics.secretObjectiveScoreCounts"),
                 Lang.of(event, null),
                 sb.toString());
 
@@ -66,7 +66,7 @@ class VictoryPointsScoredStatisticsService {
         }
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.victoryPointsScoredStatistics.publicObjectivesRevealed"),
+                Msg.of("stats.victoryPointsScoredStatistics.publicObjectivesRevealed"),
                 Lang.of(event, null),
                 sb.toString());
 
@@ -85,7 +85,7 @@ class VictoryPointsScoredStatisticsService {
         }
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.victoryPointsScoredStatistics.relicsDrawnCount"),
+                Msg.of("stats.victoryPointsScoredStatistics.relicsDrawnCount"),
                 Lang.of(event, null),
                 sb.toString());
     }

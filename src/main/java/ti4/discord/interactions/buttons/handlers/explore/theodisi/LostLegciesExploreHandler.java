@@ -27,6 +27,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -78,7 +80,9 @@ public class LostLegciesExploreHandler {
         if (FractureService.isFractureInPlay(game)) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "addIngressToken_" + tile.getPosition() + "_1",
-                    "Add Ingress To " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("explore.lostLegciesExplore.addIngressTo.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         buttons.add(Buttons.green(player.factionButtonChecker() + GAINN_CC_DRAW_AC, "Gain 1 CC And Draw 1 AC"));
 
@@ -243,8 +247,10 @@ public class LostLegciesExploreHandler {
                     event, tile, game, neutral.getColor(), "1 mech " + planetName + ", 2 infantry " + planetName);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " placed 1 infantry, 1 neutral mech, and 2 neutral infantry on "
-                            + Helper.getPlanetRepresentation(planetName, game) + " due to _Battleworld_.");
+                    Msg.of("explore.lostLegciesExplore.placed1Infantry1NeutralMech")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
     }
 
@@ -266,10 +272,10 @@ public class LostLegciesExploreHandler {
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", after you win this ground combat against the neutral units on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + ", press this button to gain 1 command token due to _Battleworld_.",
+                Msg.of("explore.lostLegciesExplore.afterYouWinThisGroundCombat")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 Buttons.gray(
                         player.factionButtonChecker() + CLAIM_BATTLEWORLD_CC + planet.getName(),
                         "Claim Battleworld Command Token"));
@@ -308,15 +314,18 @@ public class LostLegciesExploreHandler {
             game.setStoredValue(IMMEDIATE_ASSEMBLY_PRODUCTION + player.getFaction(), planetName);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getRepresentationNoPing() + " is using a mech to resolve _Immediate Assembly_. "
-                            + Helper.getPlanetRepresentation(planetName, game)
-                            + " has **PRODUCTION 3** until the end of their turn.");
+                    Msg.of("explore.lostLegciesExplore.isUsingAMechToResolve")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         } else if ("mech".equals(result)) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planetName);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getRepresentationNoPing() + " is using a mech to resolve _Immediate Assembly_. "
-                            + "Placed 1 mech on " + Helper.getPlanetRepresentation(planetName, game) + ".");
+                    Msg.of("explore.lostLegciesExplore.isUsingAMechToResolve2")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -345,15 +354,18 @@ public class LostLegciesExploreHandler {
             game.setStoredValue(IMMEDIATE_ASSEMBLY_PRODUCTION + player.getFaction(), planetName);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getRepresentationNoPing() + " removed 1 infantry to resolve _Immediate Assembly_. "
-                            + Helper.getPlanetRepresentation(planetName, game)
-                            + " has **PRODUCTION 3** until the end of their turn.");
+                    Msg.of("explore.lostLegciesExplore.removed1InfantryToResolveImmediate")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         } else if ("mech".equals(result)) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planetName);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getRepresentationNoPing() + " removed 1 infantry to resolve _Immediate Assembly_. "
-                            + "Placed 1 mech on " + Helper.getPlanetRepresentation(planetName, game) + ".");
+                    Msg.of("explore.lostLegciesExplore.removed1InfantryToResolveImmediate2")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -406,8 +418,11 @@ public class LostLegciesExploreHandler {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + SELECT_POLY_SHIP + planetName + "|" + unitTile.getPosition()
                                     + "|" + unitKey.asyncID() + "|" + state,
-                            "Remove 1 " + stateText + unit.getName() + " in "
-                                    + unitTile.getRepresentationForButtons(game, player),
+                            Msg.of("explore.lostLegciesExplore.remove1In.button")
+                                    .with("stateText", stateText)
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", unitTile.getRepresentationForButtons(game, player))
+                                    .build(game),
                             unitKey.unitEmoji()));
                 }
             }
@@ -623,14 +638,15 @@ public class LostLegciesExploreHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (asyncId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.shipMissing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindShip").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.systemMissing").build(game));
+                    Msg.of("common.couldNotFindSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -649,7 +665,8 @@ public class LostLegciesExploreHandler {
         }
         if (destinations.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.adjacent").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.thereNoEligibleAdjacentSystems").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -696,7 +713,8 @@ public class LostLegciesExploreHandler {
         }
         if (unit == null || unitKey == null || origTile.getSpaceUnitHolder().getUnitCount(unitKey) < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.shipMissing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindShip").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -704,7 +722,7 @@ public class LostLegciesExploreHandler {
                 || FoWHelper.otherPlayersHaveShipsInSystem(player, destTile, game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.systemIneligible").build(game));
+                    Msg.of("homebrew.systemNoLongerEligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

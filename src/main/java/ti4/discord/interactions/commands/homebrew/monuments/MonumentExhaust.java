@@ -24,7 +24,7 @@ class MonumentExhaust extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.monumentExhaust.doNotReadyMonumentBoard").build(getGame()));
+                    Msg.of("homebrew.monumentExhaust.doNotReadyMonumentBoard").build(getGame()));
         }
     }
 }

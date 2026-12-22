@@ -67,7 +67,7 @@ class SendPN extends GameStateSubcommand {
                     if (pnName.contains(value) || pn.getKey().contains(value)) {
                         if (foundSimilarName && !cardName.equals(pnName)) {
                             MessageHelper.sendMessageToEventChannel(
-                                    event, Msg.of("transaction.command.multipleMatchesFounds"), getGame());
+                                    event, Msg.of("transaction.command.multipleMatches"), getGame());
                             return;
                         }
                         id = pn.getKey();
@@ -91,7 +91,8 @@ class SendPN extends GameStateSubcommand {
         Game game = getGame();
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 
@@ -151,7 +152,7 @@ class SendPN extends GameStateSubcommand {
                 .with("pnEmoji", Arg.emoji(CardEmojis.PN))
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer), game);
+            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer));
             MessageHelper.sendMessageToCorrectChannel(player, Msg.of("transaction.command.sent"));
         } else {
             MessageHelper.sendMessageToCorrectChannel(player, message);

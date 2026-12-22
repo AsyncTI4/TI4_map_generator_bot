@@ -46,7 +46,7 @@ public class DraftMessages {
         Msg label = switch (draftable.getType().toString()) {
             case "Slice" -> Msg.of("setup.draft.category.Slice");
             case "Seat" -> Msg.of("setup.draft.category.Seat");
-            case "Faction" -> Msg.of("setup.draft.category.Faction");
+            case "Faction" -> Msg.of("common.faction");
             case "King" -> Msg.of("setup.draft.category.King");
             case "SpeakerOrder" -> Msg.of("setup.draft.category.SpeakerOrder");
             default -> null;

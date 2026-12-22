@@ -36,8 +36,7 @@ class AddCustomAdjacentTile extends GameStateSubcommand {
         if (primaryTile.isBlank() || adjacentTiles.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.addCustomAdjacentTile.badDataTryAgainExample")
-                            .build(getGame()));
+                    Msg.of("map.addCustomAdjacentTile.badDataTryAgainExample").build(getGame()));
             return;
         }
 

@@ -31,8 +31,8 @@ class ActionCardHelperTest {
         var message = ArgumentCaptor.forClass(Msg.class);
         try (var messages = mockStatic(MessageHelper.class)) {
             ActionCardHelper.discardAC(event, game, player, 1234);
-            messages.verify(() -> MessageHelper.sendMessageToChannel(
-                    eq(channel), message.capture(), eq(SupportedLanguage.EN), eq(game)));
+            messages.verify(
+                    () -> MessageHelper.sendMessageToChannel(eq(channel), message.capture(), eq(SupportedLanguage.EN)));
         }
         assertThat(Texts.getBean().build(message.getValue(), SupportedLanguage.EN))
                 .isEqualTo("Action card ID 1234 not found. Check the ID and try again.");

@@ -33,6 +33,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
@@ -444,13 +446,23 @@ public class Tile {
 
     @JsonIgnore
     public String getRepresentation() {
-        String representation = Mapper.getTileRepresentation(tileID);
+        return getRepresentation(SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public String getRepresentation(SupportedLanguage language) {
+        String representation = Mapper.getTileRepresentation(tileID, language);
         return representation == null ? tileID + "(" + getPosition() + ")" : representation;
     }
 
     @JsonIgnore
     public String getRepresentationForButtons() {
         return getRepresentationForButtons(null, null);
+    }
+
+    @JsonIgnore
+    public String getRepresentationForButtons(SupportedLanguage language) {
+        return getAutoCompleteName(language);
     }
 
     @JsonIgnore
@@ -461,12 +473,12 @@ public class Tile {
 
                 Set<String> tilesToShow = FoWHelper.getTilePositionsToShow(game, player);
                 if (tilesToShow.contains(getPosition()) && !StringUtils.isEmpty(getRepresentation())) {
-                    return getPosition() + " (" + getRepresentation() + ")";
+                    return getPosition() + " (" + getRepresentation(Lang.of(game)) + ")";
                 } else {
                     return getPosition();
                 }
             } else {
-                return getPosition() + " (" + getRepresentation() + ")";
+                return getPosition() + " (" + getRepresentation(Lang.of(game)) + ")";
             }
 
         } catch (Exception e) {
@@ -476,8 +488,13 @@ public class Tile {
 
     @JsonIgnore
     public String getAutoCompleteName() {
+        return getAutoCompleteName(SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public String getAutoCompleteName(SupportedLanguage language) {
         try {
-            return getPosition() + " (" + getRepresentation() + ")";
+            return getPosition() + " (" + getRepresentation(language) + ")";
         } catch (Exception e) {
             return tileID;
         }

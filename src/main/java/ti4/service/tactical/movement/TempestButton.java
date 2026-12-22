@@ -18,7 +18,7 @@ public final class TempestButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "planetAbilityExhaust_tempesta",
-                Msg.of("tactical.tempestButton.exhaustIonianFuelRefinery.button"),
+                Msg.of("tactical.tempest.exhaustIonianFuelRefinery.button"),
                 Lang.of(ctx.game),
                 MiscEmojis.LegendaryPlanet));
     }

@@ -80,13 +80,13 @@ class HowToMoveUnits extends Subcommand {
         if (examplesOnly) {
             MessageHelper.sendMessageToThread(
                     event.getChannel(),
-                    Msg.of("common.howToMoveUnits.howMoveUnitsExamplesOnly"),
+                    Msg.of("command.howToMoveUnits.howMoveUnitsExamplesOnly"),
                     Lang.of(event, null),
                     examples);
         } else {
             MessageHelper.sendMessageToThread(
                     event.getChannel(),
-                    Msg.of("common.howToMoveUnits.howMoveUnits"),
+                    Msg.of("command.howToMoveUnits.howMoveUnits"),
                     Lang.of(event, null),
                     message + examples);
         }

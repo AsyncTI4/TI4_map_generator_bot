@@ -12,6 +12,9 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -28,14 +31,17 @@ class IntegratedEconomyButtonHandler {
             resources = plan.getResources();
         }
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "integrated" + planet, "place");
-        String message = player.getRepresentation()
-                + " is using _Integrated Economy_ on " + Helper.getPlanetRepresentation(planet, game)
-                + ". Use the buttons to produce units with a combined cost up to the planet (" + resources
-                + ") resources.\n"
+        String message = Msg.of("tactical.production.integrated")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("tech", Arg.model(ModelType.TECHNOLOGY, "ie"))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("resources", resources)
+                        .build(game)
+                + "\n"
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.produce").build(game), buttons);
+                player.getCorrectChannel(), Msg.of("common.produceUnits").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

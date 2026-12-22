@@ -44,7 +44,7 @@ public class KairnUnitHandler {
         if (planet == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.selectedPlanet").build(game));
+                    Msg.of("homebrew.couldNotResolveSelectedPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -52,7 +52,7 @@ public class KairnUnitHandler {
         if (planet.getUnitCount(UnitType.Mech, player) != 2) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kairnUnit.planetDoesNotExactly2").build(game));
+                    Msg.of("homebrew.kairnUnit.planetDoesNotExactly2").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -61,7 +61,7 @@ public class KairnUnitHandler {
         if (traits.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kairnUnit.planetDoesNotExplorationTrait").build(game));
+                    Msg.of("homebrew.kairnUnit.planetDoesNotExplorationTrait").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -70,8 +70,10 @@ public class KairnUnitHandler {
         for (String trait : traits) {
             multiType.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    "Explore " + Helper.getPlanetRepresentation(planetName, game) + " As "
-                            + StringUtils.capitalize(trait),
+                    Msg.of("homebrew.kairnAbility.exploreAs.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .with("stringUtils", StringUtils.capitalize(trait))
+                            .build(game),
                     ExploreEmojis.getTraitEmoji(trait)));
         }
 

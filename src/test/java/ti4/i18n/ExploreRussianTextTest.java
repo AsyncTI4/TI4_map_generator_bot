@@ -103,8 +103,8 @@ class ExploreRussianTextTest {
         assertThat(ru(Msg.of("cardsinfo.header")
                         .with("player", Arg.raw("@Ann"))
                         .with("kind", Arg.raw("slash"))
-                        .with("command", Arg.raw("/cards_info"))))
-                .isEqualTo("@Ann: информация о картах обновлена командой `/cards_info`");
+                        .with("command", Arg.command("/cards_info"))))
+                .isEqualTo("@Ann: информация о картах обновлена командой `/мои_карты`");
         assertThat(ru(Msg.of("cardsinfo.header")
                         .with("player", Arg.raw("@Ann"))
                         .with("kind", Arg.raw("none"))

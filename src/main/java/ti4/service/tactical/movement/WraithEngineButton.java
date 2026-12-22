@@ -17,7 +17,7 @@ public final class WraithEngineButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "exhaustTech_dslizhb",
-                Msg.of("tactical.wraithEngineButton.exhaustWraithEngine.button"),
+                Msg.of("tactical.wraithEngine.exhaustWraithEngine.button"),
                 Lang.of(ctx.game),
                 FactionEmojis.lizho));
     }

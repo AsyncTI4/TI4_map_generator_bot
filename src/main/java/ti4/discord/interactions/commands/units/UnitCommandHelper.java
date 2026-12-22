@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.ShowGameService;
@@ -23,7 +24,8 @@ class UnitCommandHelper {
         if (generateMap) {
             ShowGameService.simpleShowGame(game, event);
         } else {
-            MessageHelper.replyToMessage(event, "Update completed");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("command.updateCompleted").build(game));
         }
     }
 
@@ -54,8 +56,9 @@ class UnitCommandHelper {
         }
         MessageHelper.replyToMessage(
                 event,
-                Constants.TARGET_FACTION_OR_COLOR
-                        + " option is not valid. Use `/special2 setup_neutral_player` for neutrals.");
+                Msg.of("command.optionNotValidNeutrals")
+                        .with("option", Constants.TARGET_FACTION_OR_COLOR)
+                        .build(game));
         return null;
     }
 }

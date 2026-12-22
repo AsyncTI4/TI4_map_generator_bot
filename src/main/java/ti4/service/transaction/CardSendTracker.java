@@ -2,6 +2,7 @@ package ti4.service.transaction;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.game.Game;
@@ -10,6 +11,7 @@ import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 
 public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completion) {
+
     String key(Player owner) {
         return keyPrefix + owner.getFaction();
     }
@@ -18,20 +20,27 @@ public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completi
         List<String> pending =
                 senders.stream().map(Player::getFaction).distinct().toList();
         Progress progress = new Progress("", pending, List.of());
-        String id = "";
+        store(game, owner, progress.withMessageId(postStatus(game, owner, progress)));
+    }
+
+    private String postStatus(Game game, Player owner, Progress progress) {
         try {
-            id = owner.getCorrectChannel()
+            return owner.getCorrectChannel()
                     .sendMessage(status(game, progress))
                     .setAllowedMentions(List.of())
                     .complete()
                     .getId();
         } catch (RuntimeException e) {
             BotLogger.catchRestError(e);
+            return "";
         }
-        if (pending.isEmpty()) {
+    }
+
+    private void store(Game game, Player owner, Progress progress) {
+        if (progress.pending().isEmpty()) {
             game.removeStoredValue(key(owner));
         } else {
-            game.setStoredValue(key(owner), new Progress(id, pending, List.of()).encode());
+            game.setStoredValue(key(owner), progress.encode());
         }
     }
 
@@ -40,12 +49,7 @@ public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completi
         if (value.isEmpty()) return false;
         Progress progress = Progress.parse(value);
         if (!progress.record(sender.getFaction())) return false;
-        boolean finished = progress.pending().isEmpty();
-        if (finished) {
-            game.removeStoredValue(key(owner));
-        } else {
-            game.setStoredValue(key(owner), progress.encode());
-        }
+        store(game, owner, progress);
         if (!progress.messageId().isEmpty()) {
             try {
                 owner.getCorrectChannel()
@@ -56,7 +60,7 @@ public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completi
                 BotLogger.catchRestError(e);
             }
         }
-        return finished;
+        return progress.pending().isEmpty();
     }
 
     String status(Game game, Progress progress) {
@@ -72,7 +76,7 @@ public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completi
         if (factions.isEmpty()) return "—";
         return factions.stream()
                 .map(game::getPlayerFromColorOrFaction)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .map(player -> game.isFowMode()
                         ? player.getFactionEmojiOrColor()
                         : player.getRepresentation(false, false, true))
@@ -83,6 +87,10 @@ public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completi
         Progress {
             pending = new ArrayList<>(pending);
             sent = new ArrayList<>(sent);
+        }
+
+        Progress withMessageId(String id) {
+            return new Progress(id, pending, sent);
         }
 
         boolean record(String sender) {

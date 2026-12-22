@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -48,12 +49,13 @@ public class EdictPhaseHandler {
         ActionGenome.offerWhileEdictsAreDrawn(game, tyrant, edicts.subList(0, 3));
         for (int x = 0; x < 3; x++) {
             AgendaModel edict = Mapper.getAgenda(edicts.get(x));
-            buttons.add(
-                    Buttons.green(tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x), edict.getName()));
+            buttons.add(Buttons.green(
+                    tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x),
+                    edict.localizedName(Lang.of(game))));
             embeds.add(edict.getRepresentationEmbed(Lang.of(game)));
         }
         String msg = Msg.of("agenda.edict.choose")
-                .with("player", tyrant.getRepresentation())
+                .withPlayer(tyrant, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(tyrant.getCorrectChannel(), msg, embeds, buttons);
         ButtonHelper.deleteMessage(event);

@@ -78,7 +78,7 @@ public class VerydithLeadersHandler {
         if (targetPlayer == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.playerMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -124,13 +124,14 @@ public class VerydithLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.playerMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileMissing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.verydithLeaders.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

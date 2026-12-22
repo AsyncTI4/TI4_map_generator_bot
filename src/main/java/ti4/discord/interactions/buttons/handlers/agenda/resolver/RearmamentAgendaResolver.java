@@ -29,8 +29,7 @@ public class RearmamentAgendaResolver implements ForAgainstAgendaResolver {
             }
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    AgendaTexts.withPlayer(
-                            Msg.of("agenda.resolve.rearmament.placeMech"), player, PlayerForm.REPRESENTATION),
+                    Msg.of("agenda.resolve.rearmament.placeMech").withPlayer(player, PlayerForm.REPRESENTATION),
                     Helper.getHSPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
         }
     }

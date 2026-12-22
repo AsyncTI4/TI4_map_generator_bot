@@ -24,6 +24,10 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -239,7 +243,9 @@ public class MonumentsButtonHandler {
 
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "placeOneNDone_skipbuild_" + unit + "_" + planet.getName(),
-                        " on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("homebrew.monuments.onPlanet.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         "pds".equals(unit) ? UnitEmojis.pds : UnitEmojis.spacedock));
             }
         }
@@ -608,9 +614,10 @@ public class MonumentsButtonHandler {
         game.setStoredValue("saarMonumentSpaceDock_" + player.getFaction(), position);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " chose "
-                        + spaceDockTile.getRepresentationForButtons(game, player)
-                        + " as adjacent to _Beacon of Ragh_.");
+                Msg.of("homebrew.monuments.choseAsAdjacentToBeaconOf")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", spaceDockTile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -639,7 +646,10 @@ public class MonumentsButtonHandler {
                 if (target != player && FoWHelper.playerHasShipsInSystem(target, tile)) {
                     buttons.add(Buttons.red(
                             prefix + tile.getPosition() + "|" + target.getFaction(),
-                            "Hit " + target.getColor() + " in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("homebrew.monuments.hitIn.button")
+                                    .with("color", target.getColor())
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }
@@ -685,8 +695,10 @@ public class MonumentsButtonHandler {
             CombatRollService.sendSpaceAssignHitsButtons(event, game, target, tile, 1);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    target.getRepresentation() + ", your ships in " + tile.getRepresentationForButtons(game, target)
-                            + " suffer 1 hit from _Glory Furnace_.");
+                    Msg.of("homebrew.monuments.yourShipsInSuffer1Hit")
+                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .with("system", tile.getRepresentationForButtons(game, target))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
         if (remaining > 1) sendGloryFurnaceChoices(game, player, remaining - 1, 0);
@@ -705,7 +717,10 @@ public class MonumentsButtonHandler {
                 continue;
             }
             buttons.add(Buttons.green(
-                    prefix + tile.getPosition(), "Produce in " + tile.getRepresentationForButtons(game, player)));
+                    prefix + tile.getPosition(),
+                    Msg.of("homebrew.deepTech.produceIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         List<Button> done = List.of(Buttons.red(player.factionButtonChecker() + FIREFLY_DONE_PRODUCING, "Done"));
         if (buttons.size() <= 24) buttons.addAll(done);
@@ -768,6 +783,7 @@ public class MonumentsButtonHandler {
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
+        boolean inSpace = "space".equals(parts[3]);
         if (remaining < 1
                 || remaining > 3
                 || tile == null
@@ -777,23 +793,31 @@ public class MonumentsButtonHandler {
                         .contains(tile)
                 || tile.getPlanetUnitHolders().stream()
                         .noneMatch(planet -> player.getPlanets().contains(planet.getName()))
-                || ("space".equals(parts[3])
+                || (inSpace
                         && tile.getSpaceUnitHolder()
                                 .getUnitKeysForPlayer(player)
                                 .isEmpty())
-                || (!"space".equals(parts[3])
+                || (!inSpace
                         && (!"gf".equals(parts[2])
                                 || !player.getPlanets().contains(parts[3])
                                 || tile.getUnitHolderFromPlanet(parts[3]) == null))) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + parts[2] + " " + parts[3]);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " produced 1 " + ("ff".equals(parts[2]) ? "fighter" : "infantry") + " "
-                        + ("space".equals(parts[3])
-                                ? "in " + tile.getRepresentationForButtons(game, player)
-                                : "on " + Helper.getPlanetRepresentation(parts[3], game))
-                        + " with _G'hom Firefly Beacon_.");
+                Msg.of("homebrew.monuments.produced1WithGHomFirefly")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with(
+                                "detail",
+                                ("ff".equals(parts[2])
+                                        ? Msg.of("homebrew.choice.fighter")
+                                        : Msg.of("homebrew.choice.infantry")))
+                        .with("place", Arg.spaceOrPlanet(inSpace))
+                        .with(
+                                "location",
+                                inSpace
+                                        ? tile.getRepresentationForButtons(game, player)
+                                        : Helper.getPlanetRepresentation(parts[3], game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (remaining > 1) {
             sendFireflyUnitChoices(game, player, tile, remaining - 1);
@@ -829,23 +853,33 @@ public class MonumentsButtonHandler {
         String prefix = player.factionButtonChecker() + PLACE_FIREFLY_UNIT + remaining + "|" + tile.getPosition() + "|";
         if (!tile.getSpaceUnitHolder().getUnitKeysForPlayer(player).isEmpty()) {
             buttons.add(Buttons.green(
-                    prefix + "ff|space", "Produce Fighter in " + tile.getRepresentationForButtons(game, player)));
+                    prefix + "ff|space",
+                    Msg.of("homebrew.monuments.produceFighterIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
             buttons.add(Buttons.green(
-                    prefix + "gf|space", "Produce Infantry in " + tile.getRepresentationForButtons(game, player)));
+                    prefix + "gf|space",
+                    Msg.of("homebrew.monuments.produceInfantryIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         for (Planet planet : tile.getPlanetUnitHolders()) {
             if (player.getPlanets().contains(planet.getName())) {
                 buttons.add(Buttons.green(
                         prefix + "gf|" + planet.getName(),
-                        "Produce Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("homebrew.monuments.produceInfantryOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
         }
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + FIREFLY_CHOOSE_ANOTHER_SYSTEM + remaining, "Done Producing"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose a unit to produce in "
-                        + tile.getRepresentationForButtons(game, player) + " with _G'hom Firefly Beacon_.",
+                Msg.of("homebrew.monuments.chooseAUnitToProduceIn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -883,9 +917,15 @@ public class MonumentsButtonHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + type + " " + planet.getName());
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " replaced _G'hom Firefly Beacon_ with a " + ("pds".equals(type) ? "PDS" : "space dock")
-                            + " on " + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+                    Msg.of("homebrew.monuments.replacedGHomFireflyBeaconWith")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with(
+                                    "detail",
+                                    ("pds".equals(type)
+                                            ? Msg.of("homebrew.choice.pds")
+                                            : Msg.of("homebrew.choice.spaceDock")))
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -941,9 +981,11 @@ public class MonumentsButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " exhausted _Erwan's Fist_ and damaged " + damaged
-                        + (damaged == 1 ? " ship" : " ships") + " in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.monuments.exhaustedErwanSFistAndDamaged")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("damaged", damaged)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1048,9 +1090,12 @@ public class MonumentsButtonHandler {
         CommandCounterHelper.addCC(event, tokenOwner, monumentTile);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " moved " + tokenOwner.getRepresentationNoPing()
-                        + "'s command token from " + targetTile.getRepresentationForButtons(game, player) + " to "
-                        + monumentTile.getRepresentationForButtons(game, player) + " with **[0.0.2]**.");
+                Msg.of("homebrew.monuments.movedSCommandTokenFromTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("system", targetTile.getRepresentationForButtons(game, player))
+                        .with("system2", monumentTile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1176,8 +1221,11 @@ public class MonumentsButtonHandler {
                             buttons.add(Buttons.green(
                                     "offerToTransact_MonumentUnits_" + sender.getColor() + "_" + receiver.getColor()
                                             + "_" + detail,
-                                    "Trade " + stateText + unit.getName() + " in "
-                                            + tile.getRepresentationForButtons(game, sender),
+                                    Msg.of("homebrew.monuments.tradeIn.button")
+                                            .with("stateText", stateText)
+                                            .with("name", unit.localizedName(Lang.of(game)))
+                                            .with("system", tile.getRepresentationForButtons(game, sender))
+                                            .build(game),
                                     unitKey.unitEmoji()));
                         }
                     }
@@ -1230,8 +1278,14 @@ public class MonumentsButtonHandler {
                 destinationButtons.add(Buttons.green(
                         receiver.factionButtonChecker() + "hacanMonumentPlaceUnit_" + unitKey.asyncID() + "|"
                                 + tile.getPosition(),
-                        "Place 1 " + unitKey.humanReadableName() + " in "
-                                + tile.getRepresentationForButtons(game, receiver),
+                        Msg.of("homebrew.monuments.place1In.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", unitKey.unitType().plainName())
+                                                .with("name", unitKey.humanReadableName()))
+                                .with("system", tile.getRepresentationForButtons(game, receiver))
+                                .build(game),
                         unitKey.unitEmoji()));
             }
         }
@@ -1359,10 +1413,11 @@ public class MonumentsButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry "
-                        + (containsAnotherPlayersUnits ? "into coexistence on " : "on ")
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with **Flaah Orbitals**.");
+                Msg.of("homebrew.monuments.placed1InfantryWithFlaahOrbitals")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("coexisting", Arg.yesNo(containsAnotherPlayersUnits))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     // Revenance Circuit
@@ -1425,8 +1480,10 @@ public class MonumentsButtonHandler {
                     CombatRollService.sendSpaceAssignHitsButtons(event, game, target, wormholeTile, 1);
                     MessageHelper.sendMessageToChannel(
                             target.getCorrectChannel(),
-                            target.getRepresentation() + ", **Revenance Circuit** produced 1 hit against your ships in "
-                                    + wormholeTile.getRepresentationForButtons(game, target) + ".");
+                            Msg.of("homebrew.monuments.revenanceCircuitProduced1HitAgainst")
+                                    .withPlayer(target, PlayerForm.REPRESENTATION)
+                                    .with("system", wormholeTile.getRepresentationForButtons(game, target))
+                                    .build(game));
                 }
             }
         }

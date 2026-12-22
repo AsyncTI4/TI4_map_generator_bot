@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.Mapper;
@@ -190,8 +191,9 @@ public class ThirtyKSecretHooks {
         offerScore(
                 winner,
                 EXPLOIT_EXHAUSTION,
-                "you caught a passed player off guard and won the ground combat on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+                Msg.of("homebrew.thirtyKSecretHooks.youCaughtAPassedPlayerOff")
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
     }
 
     public static void onPassed(Game game, Player player) {

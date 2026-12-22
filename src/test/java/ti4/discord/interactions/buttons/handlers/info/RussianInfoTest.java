@@ -27,7 +27,7 @@ class RussianInfoTest extends BaseTi4Test {
                 .allSatisfy(
                         label -> assertThat(label).containsPattern("[а-яА-Я]").hasSizeLessThanOrEqualTo(80));
         assertThat(PlayerStatsService.getPlayersCurrentStatsText(player, game))
-                .contains("Спикер: `да`", "Жетоны приказов:", "ПО:")
+                .contains("Председатель: `да`", "Жетоны приказов:", "ПО:")
                 .doesNotContain("true", "false");
         game.setLanguage("en");
         var en = ListPlayerInfoButtonHandler.infoButtons(game);

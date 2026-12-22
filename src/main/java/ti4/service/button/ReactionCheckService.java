@@ -18,6 +18,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -113,7 +115,7 @@ public class ReactionCheckService {
         return Msg.of("status.reactions.position")
                 .with("stage", stage)
                 .with("position", position)
-                .with("peeked", peeked ? "yes" : "no")
+                .with("peeked", Arg.yesNo(peeked))
                 .build(game);
     }
 
@@ -190,10 +192,8 @@ public class ReactionCheckService {
                 message2 += Msg.of("status.reactions.last").build(game);
 
                 buttons.add(Buttons.red(
-                        EndGameService.MOST_POINTS_END_GAME_BUTTON_ID,
-                        Msg.of("status.reactions.end.button"),
-                        Lang.of(game)));
-                buttons.add(Buttons.blue("rematch", Msg.of("status.reactions.rematch.button"), Lang.of(game)));
+                        EndGameService.MOST_POINTS_END_GAME_BUTTON_ID, Msg.of("common.endGame.button"), Lang.of(game)));
+                buttons.add(Buttons.blue("rematch", Msg.of("common.rematchMakeNewGameSame.button"), Lang.of(game)));
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), message2, buttons);
@@ -206,7 +206,7 @@ public class ReactionCheckService {
                 MessageHelper.sendMessageToChannel(
                         speaker.getCorrectChannel(),
                         Msg.of("status.reactions.speaker")
-                                .with("player", speaker.getRepresentation())
+                                .withPlayer(speaker, PlayerForm.REPRESENTATION)
                                 .build(game));
             }
         }
@@ -241,7 +241,7 @@ public class ReactionCheckService {
                     "sc_ac_draw",
                     "sc_draw_so",
                     "sc_trade_follow" -> {
-                String message = Msg.of("status.reactions.strategy").build(game);
+                String message = Msg.of("common.allReacted").build(game);
                 if (game.isFowMode()) {
                     event.getInteraction().getMessage().reply(message).queueAfter(1, TimeUnit.SECONDS);
                 } else {
@@ -271,7 +271,7 @@ public class ReactionCheckService {
                                 buttons);
                     } else {
                         Button flipAgenda =
-                                Buttons.blue("flip_agenda", Msg.of("status.transition.flip.button"), Lang.of(game));
+                                Buttons.blue("flip_agenda", Msg.of("common.flipAgenda.button"), Lang.of(game));
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
@@ -306,7 +306,7 @@ public class ReactionCheckService {
                                 buttons);
                     } else {
                         Button flipAgenda =
-                                Buttons.blue("flip_agenda", Msg.of("status.transition.flip.button"), Lang.of(game));
+                                Buttons.blue("flip_agenda", Msg.of("common.flipAgenda.button"), Lang.of(game));
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),

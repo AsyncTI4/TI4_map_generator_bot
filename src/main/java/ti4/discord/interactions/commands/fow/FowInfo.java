@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.FogGameSummaryService;
 import ti4.service.game.GameSummaryService;
@@ -39,7 +40,9 @@ class FowInfo extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannelWithEmbeds(
                 event.getChannel(),
-                "## Fog Info: " + GameSummaryService.displayName(game),
+                Msg.of("fow.fowInfo.fogInfo")
+                        .with("gameSummaryService", GameSummaryService.displayName(game))
+                        .build(game),
                 FogGameSummaryService.buildEmbeds(game, true));
     }
 

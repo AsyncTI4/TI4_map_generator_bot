@@ -16,6 +16,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.explore.ExploreService;
@@ -120,9 +122,10 @@ public class KairnPromissoryHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + " attached _Archaeological Outpost_ to "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("homebrew.kairnPromissory.attachedArchaeologicalOutpostTo")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     public static void offerArchaeologicalOutpostExplore(Game game, Tile tile) {
@@ -145,7 +148,13 @@ public class KairnPromissoryHandler {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + KAIRN_PN_EXPLORE + tile.getPosition() + "|"
                                     + planet.getName() + "|" + trait,
-                            "Explore " + Helper.getPlanetRepresentation(planet.getName(), game) + " As " + trait,
+                            Msg.of("homebrew.kairnPromissory.exploreAs.button")
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .with(
+                                            "detail",
+                                            Msg.of("homebrew.planet.traitName.button")
+                                                    .with("trait", trait))
+                                    .build(game),
                             ExploreEmojis.getTraitEmoji(trait)));
                 }
             }

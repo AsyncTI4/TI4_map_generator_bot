@@ -7,6 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -23,7 +24,7 @@ class SecretsOnlyButtonHandler {
                 .split("_", 2);
         if (tagAndSecret.length != 2 || !SecretsOnlyService.keep(game, player, tagAndSecret[0], tagAndSecret[1])) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("status.secretsOnly.offerGone"), Lang.of(player), game);
+                    player.getCardsInfoThread(), Msg.of("status.secretsOnly.offerGone"), Lang.of(player));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -43,9 +44,8 @@ class SecretsOnlyButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("status.secretsOnly.keptOne").with("player", Arg.raw(player.getRepresentationNoPing())),
-                Lang.forCorrectChannel(player),
-                game);
+                Msg.of("status.secretsOnly.keptOne").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                Lang.of(player));
         Game.checkSOLimit(player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (SecretsOnlyService.STARTING_OFFER_TAG.equals(tagAndSecret[0]) && !game.isFowMode()) {

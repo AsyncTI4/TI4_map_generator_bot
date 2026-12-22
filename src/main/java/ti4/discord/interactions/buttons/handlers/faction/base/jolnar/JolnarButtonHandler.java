@@ -10,6 +10,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -22,10 +26,13 @@ class JolnarButtonHandler {
     public static void resolveAJolNarSwapStep1(
             Player player, Game game, String buttonID, ButtonInteractionEvent event) {
         List<Button> buttons = getJolNarHeroSwapInOptions(player, game, buttonID);
-        String message = player.getRepresentationUnfogged() + ", please choose the technology you wish to acquire.";
-        if (game.getPhaseOfGame().toLowerCase().contains("status")) {
+        boolean statusPhase = game.getPhaseOfGame().toLowerCase().contains("status");
+        String message = Msg.of("faction.jolnarHero.chooseTech")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("status", Arg.yesNo(statusPhase))
+                .build(player);
+        if (statusPhase) {
             ButtonHelper.deleteMessage(event);
-            message += " It must contain exactly 1 more prerequisite than the technology you are swapping out.";
         } else {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
@@ -52,8 +59,11 @@ class JolnarButtonHandler {
         player.removeTech(techOut);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " swapped the technology _" + techM1.getName() + "_ for _" + techM2.getName()
-                        + "_.");
+                Msg.of("faction.jolnar.techSwapped")
+                        .with("player", player.getFactionEmoji())
+                        .with("out", techM1.localizedName(Lang.of(player)))
+                        .with("in", techM2.localizedName(Lang.of(player)))
+                        .build(player));
         ButtonHelper.deleteMessage(event);
     }
 }

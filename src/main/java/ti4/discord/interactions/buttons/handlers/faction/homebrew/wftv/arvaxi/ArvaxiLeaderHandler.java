@@ -81,7 +81,7 @@ public class ArvaxiLeaderHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.opponentManual").build(game));
+                    Msg.of("homebrew.couldNotFindOpponentResolve").build(game));
             return;
         }
         ForceGiveActionCardService.sendGiveACButtons(

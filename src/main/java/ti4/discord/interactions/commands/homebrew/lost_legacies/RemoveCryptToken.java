@@ -23,7 +23,8 @@ class RemoveCryptToken extends GameStateSubcommand {
         if (!AeternaUnitsHandler.changeCryptTokens(getGame(), player, -1)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.removeCryptToken.playerDoesNotCryptControl").build(getGame()));
+                    Msg.of("homebrew.removeCryptToken.playerDoesNotCryptControl")
+                            .build(getGame()));
             return;
         }
         MessageHelper.sendMessageToChannel(

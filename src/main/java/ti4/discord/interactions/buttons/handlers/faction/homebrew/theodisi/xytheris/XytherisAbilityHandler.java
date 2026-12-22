@@ -26,6 +26,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -783,9 +784,11 @@ public class XytherisAbilityHandler {
         List<String> mineSystems = game.getTileMap().values().stream()
                 .filter(tile -> getStingOfTheHiveMineCount(game, tile) > 0)
                 .sorted(Comparator.comparing(Tile::getPosition))
-                .map(tile -> "- " + tile.getRepresentationForButtons(game, player) + " (" + tile.getPosition() + "): **"
-                        + getStingOfTheHiveMineCount(game, tile) + " mine token"
-                        + (getStingOfTheHiveMineCount(game, tile) == 1 ? "" : "s") + "**")
+                .map(tile -> Msg.of("homebrew.xytherisAbility.mines")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("position", tile.getPosition())
+                        .with("getStingOfTheHiveMineCount", getStingOfTheHiveMineCount(game, tile))
+                        .build(game))
                 .toList();
         String message = mineSystems.isEmpty()
                 ? player.getRepresentationUnfogged() + ", there are no mine tokens on the map."

@@ -21,6 +21,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -31,7 +32,6 @@ import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.LoreService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.planet.AsgardLegendaryService;
-import ti4.service.tactical.TacticalMessages;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.spring.context.SpringContext;
 
@@ -59,14 +59,10 @@ class RetreatButtonHandler {
             if (!game.isTwilightsFallMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        text(
-                                withPlayer(
-                                                Msg.of("combat.retreat.foresight"),
-                                                player,
-                                                PlayerForm.FACTION_EMOJI_OR_COLOR)
-                                        .with("emoji", Arg.raw(FactionEmojis.Naalu.toString())),
-                                player,
-                                game));
+                        Msg.of("combat.retreat.foresight")
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                .with("emoji", Arg.raw(FactionEmojis.Naalu.toString()))
+                                .build(player));
                 player.setStrategicCC(player.getStrategicCC() - 1);
             }
             skilled = true;
@@ -82,8 +78,9 @@ class RetreatButtonHandler {
                     p1.getCorrectChannel(), message, btModel.getRepresentationEmbed());
         }
 
-        String message =
-                text(withPlayer(Msg.of("combat.retreat.chooseSystem"), player, PlayerForm.UNFOGGED), player, game);
+        String message = Msg.of("combat.retreat.chooseSystem")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(player);
         List<Button> retreatButtons =
                 ButtonHelperModifyUnits.getRetreatSystemButtons(player, game, pos, skilled, feint);
         if (ebbingFlow) {
@@ -92,8 +89,9 @@ class RetreatButtonHandler {
                     .toList();
         }
         if (retreatButtons.isEmpty()) {
-            message = text(
-                    withPlayer(Msg.of("combat.retreat.noValidSystems"), player, PlayerForm.UNFOGGED), player, game);
+            message = Msg.of("combat.retreat.noValidSystems")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(player);
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, retreatButtons);
 
@@ -104,14 +102,13 @@ class RetreatButtonHandler {
             Button rift = Buttons.green(
                     player.factionButtonChecker() + "getRiftButtons_" + pos,
                     Msg.of("combat.retreat.riftUnits.button"),
-                    TacticalMessages.lang(player),
+                    Lang.of(player),
                     MiscEmojis.GravityRift);
             List<Button> buttons = new ArrayList<>();
             buttons.add(rift);
-            String message2 = text(
-                    withPlayer(Msg.of("combat.retreat.riftBeforeRetreating"), player, PlayerForm.UNFOGGED),
-                    player,
-                    game);
+            String message2 = Msg.of("common.applicableRiftRetreatingUnitsBeforeChoosing")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(player);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message2, buttons);
         }
     }
@@ -129,14 +126,10 @@ class RetreatButtonHandler {
         ButtonHelperModifyUnits.retreatSpaceUnits(buttonID, event, game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                text(
-                        withPlayer(Msg.of("combat.retreat.retreatedSpaceTo"), player, PlayerForm.REPRESENTATION_NO_PING)
-                                .with(
-                                        "system",
-                                        Arg.raw(game.getTileByPosition(pos2)
-                                                .getRepresentationForButtons(game, player))),
-                        player,
-                        game));
+                Msg.of("combat.retreat.retreatedSpaceTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player)))
+                        .build(player));
         SpringContext.getBean(CombatReplayService.class)
                 .mirrorRetreatResolved(
                         game,
@@ -151,9 +144,10 @@ class RetreatButtonHandler {
         FOWCombatThreadMirroring.mirrorMessage(
                 event,
                 game,
-                withPlayer(Msg.of("combat.mirror.retreatedSpace"), player, PlayerForm.REPRESENTATION_NO_PING));
-        String message = text(
-                withPlayer(Msg.of("combat.retreat.chooseGroundForces"), player, PlayerForm.UNFOGGED), player, game);
+                Msg.of("combat.mirror.retreatedSpace").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
+        String message = Msg.of("combat.retreat.chooseGroundForces")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(player);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 message,
@@ -168,16 +162,13 @@ class RetreatButtonHandler {
             breakthroughButtons.add(Buttons.blue(
                     player.factionButtonChecker() + "moveAvernus_" + pos2,
                     Msg.of("combat.retreat.avernus.button"),
-                    TacticalMessages.lang(player),
+                    Lang.of(player),
                     FactionEmojis.Muaat));
-            breakthroughButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
-            String breakthroughMessage = text(
-                    withPlayer(Msg.of("combat.retreat.moveAvernus"), player, PlayerForm.UNFOGGED)
-                            .with(
-                                    "system",
-                                    Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player))),
-                    player,
-                    game);
+            breakthroughButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
+            String breakthroughMessage = Msg.of("combat.retreat.moveAvernus")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("system", Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player)))
+                    .build(player);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(), breakthroughMessage, breakthroughButtons);
         }
@@ -190,24 +181,15 @@ class RetreatButtonHandler {
             flagButtons.add(Buttons.blue(
                     player.factionButtonChecker() + "anarchy7Build_" + pos1,
                     Msg.of("combat.retreat.buildIn.button").with("tile", Arg.raw(pos1)),
-                    TacticalMessages.lang(player),
+                    Lang.of(player),
                     FactionEmojis.Muaat));
-            flagButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
-            String flagMessage = text(
-                    withPlayer(Msg.of("combat.retreat.buildWhereFlagshipLeft"), player, PlayerForm.UNFOGGED),
-                    player,
-                    game);
+            flagButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
+            String flagMessage = Msg.of("combat.retreat.buildWhereFlagshipLeft")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(player);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), flagMessage, flagButtons);
         }
 
         ButtonHelper.deleteMessage(event);
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.build(msg, player);
     }
 }

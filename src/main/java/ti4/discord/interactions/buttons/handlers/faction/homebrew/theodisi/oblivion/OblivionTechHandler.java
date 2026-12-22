@@ -224,7 +224,7 @@ public class OblivionTechHandler {
         if (!isEligibleComponentAction(game, player, acId)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.actionUnavailable").build(game));
+                    Msg.of("homebrew.actionCardNoLongerAvailable").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

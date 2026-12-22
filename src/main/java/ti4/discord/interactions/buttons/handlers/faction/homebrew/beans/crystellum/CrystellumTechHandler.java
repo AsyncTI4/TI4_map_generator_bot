@@ -14,6 +14,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -132,7 +134,10 @@ public class CrystellumTechHandler {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + prefix + tile.getPosition() + "|" + holder.getName() + "|"
                                     + key.asyncID(),
-                            "Destroy " + unit.getName() + " in " + tile.getRepresentationForButtons(game, player),
+                            Msg.of("homebrew.crystellumTech.destroyIn.button")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game),
                             key.unitEmoji()));
                 }
         if (!buttons.isEmpty())

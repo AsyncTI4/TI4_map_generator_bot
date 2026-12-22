@@ -19,6 +19,9 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.fow.PlanetTargetService;
@@ -271,15 +274,18 @@ public class BloomAbilityHandler {
         syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
-                owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _Sporefall_ after another player followed one of their strategy cards.");
+                Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     resolver.getCorrectChannel(),
-                    resolver.getRepresentation() + ", " + owner.getRepresentationNoPing()
-                            + " placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(planetName, game) + ".");
+                    Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                            .withPlayer(resolver, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

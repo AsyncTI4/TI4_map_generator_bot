@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -55,7 +56,7 @@ class MiltyDraftButtonHandlers {
         MiltyDraftManager manager = game.getMiltyDraftManager();
         List<Button> buttons = manager.getQueueButtons(player, game);
         String msg = getMiltyQueueMessage(game, player);
-        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         if (buttons.size() == 1) {
             msg += Msg.of("setup.milty.queue.retry").build(game);
         } else {
@@ -70,8 +71,9 @@ class MiltyDraftButtonHandlers {
         if (alreadyQueued.isEmpty()) {
             numQueued = 0;
         }
-        StringBuilder msg = new StringBuilder(player.getRepresentationNoPing()
-                + Msg.of("setup.milty.queue.title").build(game));
+        StringBuilder msg = new StringBuilder(Msg.of("setup.milty.queue.title")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .build(game));
         if (numQueued > 0) {
             int count = 1;
             for (String num : alreadyQueued.split("_")) {
@@ -126,7 +128,7 @@ class MiltyDraftButtonHandlers {
                 game.getStoredValue(player.getUserID() + "queuedMiltyPick") + "_" + remainingID);
         List<Button> buttons = manager.getQueueButtons(player, game);
         String msg = getMiltyQueueMessage(game, player);
-        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         if (buttons.size() == 1) {
             msg += Msg.of("setup.milty.queue.retry").build(game);
         } else {
@@ -152,8 +154,9 @@ class MiltyDraftButtonHandlers {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " "
-                        + Msg.of("setup.milty.queue.factions").build(game),
+                Msg.of("setup.milty.queue.factions")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 embeds);
         if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
             List<MessageEmbed> teEmbeds = new ArrayList<>();
@@ -170,8 +173,9 @@ class MiltyDraftButtonHandlers {
             if (!teEmbeds.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithEmbeds(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged()
-                                + Msg.of("setup.milty.queue.breakthroughs").build(game),
+                        Msg.of("setup.milty.queue.breakthroughs")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .build(game),
                         teEmbeds);
             }
         }
@@ -188,7 +192,9 @@ class MiltyDraftButtonHandlers {
                         Mapper.getFaction("keleres" + preset.charAt(0)).getFactionTitle();
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("setup.milty.queue.preset").build(game) + " " + keleresName);
+                        Msg.of("setup.milty.queue.preset")
+                                .with("faction", keleresName)
+                                .build(game));
                 MiltyService.offerKeleresSetupButtons(game.getMiltyDraftManager(), player);
                 ButtonHelper.deleteMessage(event);
             }

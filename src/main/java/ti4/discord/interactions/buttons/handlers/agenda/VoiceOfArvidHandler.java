@@ -16,6 +16,8 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -82,7 +84,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("agenda.arvid.prepared")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("relic", RELIC_NAME)
                         .build(game),
                 List.of(Buttons.red(CANCEL, Msg.of("agenda.arvid.cancel.button"), Lang.of(game))));
@@ -145,7 +147,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("agenda.arvid.vote")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("agenda", agendaName(chosen))
                         .build(game),
                 outcomeButtons);
@@ -164,7 +166,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("agenda.arvid.planet")
-                        .with("owner", owner.getFactionEmojiOrColor())
+                        .with("owner", Arg.player(owner, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .build(game),
                 VoteButtonHandler.getPlanetOutcomeButtons(owner, game, OUTCOME, null));
     }
@@ -243,7 +245,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
                 Msg.of("agenda.arvid.top")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("count", agendaIds.size())
                         .with("extra", extraDrawn)
                         .build(game),
@@ -336,8 +338,7 @@ public class VoiceOfArvidHandler {
     }
 
     private static String actor(Game game, Player player) {
-        return FoWHelper.actorOrAnon(
-                game, player, Msg.of("agenda.arvid.anonymous").build(game));
+        return FoWHelper.actorOrAnon(game, player, Msg.of("fow.aPlayerCapital").build(game));
     }
 
     private static void announceDiscards(Game game, Player player, List<String> agendaIds, String chosen) {
@@ -382,7 +383,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("agenda.arvid.purge")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("relic", RELIC_NAME)
                         .build(player.getGame()));
         RelicInfoService.sendRelicInfo(player);

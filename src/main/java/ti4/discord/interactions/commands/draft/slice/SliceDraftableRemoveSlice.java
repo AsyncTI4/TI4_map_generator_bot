@@ -21,7 +21,7 @@ class SliceDraftableRemoveSlice extends GameStateSubcommand {
         SliceDraftable draftable = SliceDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.sliceRequired").build(getGame()));
+                    event.getChannel(), Msg.of("setup.sliceIsntDraftableNeed").build(getGame()));
             return;
         }
 

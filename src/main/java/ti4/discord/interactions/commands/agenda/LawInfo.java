@@ -31,13 +31,13 @@ class LawInfo extends GameStateSubcommand {
                             .append(elected)
                             .append('\n');
                 } else if (Mapper.isValidPlanet(agendaText)) {
-                    var elected = Mapper.getPlanet(agendaText).getName();
+                    var elected = Mapper.getPlanet(agendaText).localizedName(language);
                     stringBuilder
                             .append("> **Planet Elected:** ")
                             .append(elected)
                             .append('\n');
                 } else if (Mapper.isValidSecretObjective(agendaText)) {
-                    var elected = Mapper.getSecretObjective(agendaText).getName();
+                    var elected = Mapper.getSecretObjective(agendaText).localizedName(language);
                     stringBuilder
                             .append("> **Objective Elected:** ")
                             .append(elected)

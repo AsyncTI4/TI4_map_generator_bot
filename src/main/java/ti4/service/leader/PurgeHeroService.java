@@ -8,6 +8,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.service.franken.FrankenAlternateTextService;
@@ -26,22 +28,31 @@ public class PurgeHeroService {
         if (leaderModel != null) {
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " is playing " + heroTitle + ".",
+                    playingMessage(game, player, heroTitle),
                     FrankenAlternateTextService.getLeaderEmbed(
                             game, leaderModel, false, true, true, showFlavourText, game.isTwilightsFallMode()));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " is playing " + heroTitle + ".\n"
-                            + Helper.getLeaderFullRepresentation(playerLeader));
+                    playingMessage(game, player, heroTitle) + "\n" + Helper.getLeaderFullRepresentation(playerLeader));
         }
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), heroTitle + " has been purged.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("leader.purgeHero.purged").with("hero", heroTitle).build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), heroTitle + " was not purged - something went wrong.");
+                    event.getMessageChannel(),
+                    Msg.of("leader.purgeHero.failed").with("hero", heroTitle).build(game));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
+    }
+
+    private static String playingMessage(Game game, Player player, String heroTitle) {
+        return Msg.of("leader.purgeHero.playing")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("hero", heroTitle)
+                .build(game);
     }
 }

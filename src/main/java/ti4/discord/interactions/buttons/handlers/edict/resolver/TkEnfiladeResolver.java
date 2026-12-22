@@ -21,6 +21,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -46,8 +48,9 @@ public class TkEnfiladeResolver implements EdictResolver {
     private static List<Button> placeButtons(Game game, Player player) {
         String id = (player != null ? player.factionButtonChecker() : "") + "enfilade_";
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(id + "sd", Msg.of("agenda.edict.dock.button"), Lang.of(game), UnitEmojis.spacedock));
-        buttons.add(Buttons.green(id + "pds", Msg.of("agenda.edict.pds.button"), Lang.of(game), UnitEmojis.pds));
+        buttons.add(
+                Buttons.green(id + "sd", Msg.of("common.place1SpaceDock.button"), Lang.of(game), UnitEmojis.spacedock));
+        buttons.add(Buttons.green(id + "pds", Msg.of("common.place1Pds.button"), Lang.of(game), UnitEmojis.pds));
         return buttons;
     }
 
@@ -162,8 +165,8 @@ public class TkEnfiladeResolver implements EdictResolver {
             }
         }
         String msg = Msg.of("agenda.edict.whichStructure")
-                .with("player", player.getRepresentationUnfogged())
-                .with("victim", victim.fogSafeEmoji())
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("victim", Arg.player(victim, PlayerForm.FACTION_EMOJI))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -191,14 +194,14 @@ public class TkEnfiladeResolver implements EdictResolver {
             if (game.isFowMode()) {
                 Msg msg = destroyed
                         .with("unit", type.getUnitTypeEmoji())
-                        .with("player", player.getRepresentationUnfogged())
-                        .with("owner", target.getRepresentation());
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("owner", Arg.player(target, PlayerForm.REPRESENTATION));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, game);
             }
             Msg msg = destroyed
                     .with("unit", type.getUnitTypeEmoji())
-                    .with("player", player.getRepresentationNoPing())
-                    .with("owner", target.getRepresentationUnfogged());
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("owner", Arg.player(target, PlayerForm.UNFOGGED));
             MessageHelper.sendMessageToChannel(target.getCorrectChannel(), msg, game);
 
             ButtonHelper.deleteMessage(event);

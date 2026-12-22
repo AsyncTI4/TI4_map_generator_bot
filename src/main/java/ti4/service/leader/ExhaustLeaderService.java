@@ -81,7 +81,8 @@ public class ExhaustLeaderService {
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.nextRoll").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("common.combatModifierAppliedNextTime").build(game));
         }
         if (game.isTwilightsFallMode()) {
             MessageHelper.sendMessageToChannel(

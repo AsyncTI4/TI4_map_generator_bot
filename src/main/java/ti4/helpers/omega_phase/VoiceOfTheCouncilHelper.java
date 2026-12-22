@@ -31,7 +31,7 @@ public final class VoiceOfTheCouncilHelper {
         if (lawID == null || poID == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Msg.of("common.voiceOfTheCouncil.cannotElectVoiceCouncilMissing")
+                    Msg.of("setup.voiceOfTheCouncil.cannotElectVoiceCouncilMissing")
                             .build(game));
             return;
         }

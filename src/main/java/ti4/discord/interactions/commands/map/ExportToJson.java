@@ -55,7 +55,7 @@ class ExportToJson extends GameStateSubcommand {
         } catch (IOException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.exportToJson.failedExportMapJson")
+                    Msg.of("map.exportToJson.failedExportMapJson")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(game));
             return;

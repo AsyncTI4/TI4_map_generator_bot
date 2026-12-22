@@ -27,6 +27,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SpinRingsHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -63,15 +65,16 @@ public class StatusCleanupService {
                             continue;
                         }
                         if (CommandCounterHelper.hasCC(player, tile)) {
-                            String msg =
-                                    player.getRepresentation() + ", in order to remove your command token from tile "
-                                            + tile.getRepresentationForButtons()
-                                            + " you need to first spend 1 command token from your command sheet, due to the ability of the Errant, the Toldar flagship."
-                                            + " If you don't wish to spend this command token, then your token will stay in the system. Use buttons to decide.";
+                            String msg = Msg.of("common.orderRemoveCommandTokenTileNeed")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                                    .build(game);
                             List<Button> buttons = new ArrayList<>();
-                            buttons.add(Buttons.gray("placeCCBack_" + tile.getPosition(), "Don't Spend"));
+                            buttons.add(Buttons.gray(
+                                    "placeCCBack_" + tile.getPosition(),
+                                    Msg.of("common.dontSpend.button").build(game)));
                             buttons.add(
-                                    Buttons.red("lose1CC", Msg.of("common.game.commandSpend.button"), Lang.of(game)));
+                                    Buttons.red("lose1CC", Msg.of("common.spend1CommandToken.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -168,13 +171,13 @@ public class StatusCleanupService {
                 List<String> afters = AgendaWhensAftersHelper.getPossibleAfterNames(player);
                 if ((player.isAutoPassOnWhensAfters() && whens.isEmpty() && afters.isEmpty()) || player.isNpc()) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.red(
-                            "undoPassOnAllWhensNAfters", Msg.of("common.game.undoPass.button"), Lang.of(game)));
+                    buttons.add(
+                            Buttons.red("undoPassOnAllWhensNAfters", Msg.of("common.undoPass.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            player.getRepresentation()
-                                    + ", at the start of the game you indicated a willingness to auto-pass on \"when\"s and \"after\"s if you had none, and so you have been auto-passed."
-                                    + " You can undo this during the agenda if necessary, or with this button.",
+                            Msg.of("common.statusCleanup.autoPassed")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .build(player),
                             buttons);
                     game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");
                 } else {
@@ -212,7 +215,10 @@ public class StatusCleanupService {
         TextChannel tableTalkChannel = game.getTableTalkChannel();
         if (!game.isFowMode() && tableTalkChannel != null && !game.isOmegaPhaseMode()) {
             MessageHelper.sendMessageToChannel(
-                    tableTalkChannel, "## End of Round #" + game.getRound() + " Scoring Info");
+                    tableTalkChannel,
+                    Msg.of("common.statusCleanup.scoringInfo")
+                            .with("round", game.getRound())
+                            .build(game));
             ListPlayerInfoService.displayerScoringProgression(game, true, tableTalkChannel, "both");
         }
         game.clearAllEmptyStoredValues();
@@ -264,8 +270,10 @@ public class StatusCleanupService {
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            "_" + pnModel.getName() + "_ has been returned to " + pnOwner.getRepresentationNoPing()
-                                    + ".");
+                            Msg.of("common.returned")
+                                    .with("note", pnModel.localizedName(Lang.of(game)))
+                                    .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING))
+                                    .build(game));
                 }
                 if ("shareknowledge".equalsIgnoreCase(pn)) {
                     String shareKnowledgeConst = "ShareKnowledge_" + player.getFaction();

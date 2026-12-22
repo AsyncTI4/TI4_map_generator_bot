@@ -99,7 +99,7 @@ public class AddBorderAnomaly extends GameStateSubcommand {
                 .collect(Collectors.joining(", "));
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.addBorderAnomaly.unknownBorderAnomalyTypeValid")
+                Msg.of("map.addBorderAnomaly.unknownBorderAnomalyTypeValid")
                         .with("anomalyTypeString", String.valueOf(anomalyTypeString))
                         .with("validTypes", String.valueOf(validTypes))
                         .build(Lang.of(event, null)));
@@ -114,7 +114,7 @@ public class AddBorderAnomaly extends GameStateSubcommand {
             if (direction == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.addBorderAnomaly.invalidDirection")
+                        Msg.of("map.addBorderAnomaly.invalidDirection")
                                 .with("dir", String.valueOf(dir))
                                 .build(Lang.of(event, null)));
             } else {

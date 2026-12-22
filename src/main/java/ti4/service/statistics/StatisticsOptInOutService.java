@@ -99,14 +99,14 @@ public final class StatisticsOptInOutService {
 
         buttons.add(Buttons.blue(
                 "setOptInStats_acceptAll",
-                Msg.of("common.statisticsOptInOut.clickDisplayAllStats.button"),
+                Msg.of("stats.statisticsOptInOut.clickDisplayAllStats.button"),
                 Lang.of(game)));
         buttons.add(Buttons.red(
                 "setOptInStats_declineAll",
-                Msg.of("common.statisticsOptInOut.clickDisplayNoStats.button"),
+                Msg.of("stats.statisticsOptInOut.clickDisplayNoStats.button"),
                 Lang.of(game)));
         buttons.add(Buttons.gray(
-                "setOptInStats_some", Msg.of("common.statisticsOptInOut.clickSubmitDecisions.button"), Lang.of(game)));
+                "setOptInStats_some", Msg.of("stats.statisticsOptInOut.clickSubmitDecisions.button"), Lang.of(game)));
         return buttons;
     }
 

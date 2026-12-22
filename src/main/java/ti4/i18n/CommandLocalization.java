@@ -73,6 +73,25 @@ public final class CommandLocalization implements LocalizationFunction {
         return production.isEmpty() ? null : production;
     }
 
+    static String displayCommand(String text, SupportedLanguage language) {
+        if (language == SupportedLanguage.EN || language == SupportedLanguage.PSEUDO) return text;
+        int slash = text.indexOf('/');
+        if (slash < 0 || (slash > 0 && !text.substring(0, slash).endsWith(" used: "))) return text;
+        LocalizationFunction localization = production();
+        if (localization == null) return text;
+        DiscordLocale locale = DiscordLocale.from(language.locale());
+        String[] parts = text.substring(slash + 1).split(" ", 4);
+        String path = "";
+        for (int i = 0; i < Math.min(parts.length, 3); i++) {
+            if (!SLASH_NAME.matcher(parts[i]).matches()) break;
+            path = path.isEmpty() ? parts[i] : path + "." + parts[i];
+            String translated = localization.apply(path + ".name").get(locale);
+            if (translated == null) break;
+            parts[i] = translated;
+        }
+        return text.substring(0, slash + 1) + String.join(" ", parts);
+    }
+
     public boolean isEmpty() {
         return bundles.isEmpty();
     }

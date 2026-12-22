@@ -62,7 +62,7 @@ class PlayerWinPercentStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.playerWinPercentStatistics.playerWinPercent"),
+                Msg.of("stats.playerWinPercentStatistics.playerWinPercent"),
                 Lang.of(event, null),
                 sb.toString());
     }

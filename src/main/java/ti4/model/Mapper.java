@@ -39,6 +39,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.DataTranslations;
 import ti4.i18n.LocalizedText;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.model.DeckModel.DeckType;
@@ -1638,6 +1639,12 @@ public class Mapper {
     public static String getTileRepresentation(String tileID) {
         TileModel tile = TileHelper.getTileById(tileID);
         return tile == null ? null : tile.getNameNullSafe();
+    }
+
+    @Nullable
+    public static String getTileRepresentation(String tileID, SupportedLanguage language) {
+        TileModel tile = TileHelper.getTileById(tileID);
+        return tile == null ? null : tile.localizedNameNullSafe(language);
     }
 
     public static String getTileID(String tileID) {

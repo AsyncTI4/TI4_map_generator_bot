@@ -28,11 +28,9 @@ public class StandardizationAgendaResolver implements AgendaResolver {
             var buttons = ButtonHelper.getLoseFleetCCButtons(p2);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     p2,
-                    AgendaTexts.withRaw(
-                            AgendaTexts.withPlayer(
-                                    Msg.of("agenda.resolve.loseFleetTokensTo"), p2, PlayerForm.REPRESENTATION),
-                            "limit",
-                            "3"),
+                    Msg.of("agenda.resolve.loseFleetTokensTo")
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                            .with("limit", "3"),
                     buttons);
         } else {
             p2.setFleetCC(3);
@@ -40,11 +38,9 @@ public class StandardizationAgendaResolver implements AgendaResolver {
         AgendaTexts.toChannel(
                 event.getChannel(),
                 game,
-                AgendaTexts.withRaw(
-                        AgendaTexts.withPlayer(
-                                Msg.of("agenda.resolve.standardization.set"), p2, PlayerForm.FACTION_EMOJI_OR_COLOR),
-                        "fleet",
-                        String.valueOf(p2.getFleetCC())));
+                Msg.of("agenda.resolve.standardization.set")
+                        .withPlayer(p2, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .with("fleet", String.valueOf(p2.getFleetCC())));
         ButtonHelper.checkFleetInEveryTile(p2, game);
     }
 }

@@ -160,11 +160,11 @@ class GameUndoService {
                         .getStoredValue(player.getUserID() + "queuedMiltyPick")
                         .isEmpty()) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.gray(
-                            "restartAllMiltyQueue", Msg.of("common.game.queuesClear.button"), Lang.of(game)));
+                    buttons.add(
+                            Buttons.gray("restartAllMiltyQueue", Msg.of("game.removeAllQueues.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             loadedGame.getMainGameChannel(),
-                            Msg.of("common.gameUndo.ifQueueCausingIssuesUse").build(game),
+                            Msg.of("game.gameUndo.ifQueueCausingIssuesUse").build(game),
                             buttons);
                     break;
                 }
