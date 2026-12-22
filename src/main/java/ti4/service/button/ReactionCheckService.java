@@ -18,6 +18,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -204,7 +205,7 @@ public class ReactionCheckService {
                 MessageHelper.sendMessageToChannel(
                         speaker.getCorrectChannel(),
                         Msg.of("status.reactions.speaker")
-                                .with("player", speaker.getRepresentation())
+                                .withPlayer(speaker, PlayerForm.REPRESENTATION)
                                 .build(game));
             }
         }

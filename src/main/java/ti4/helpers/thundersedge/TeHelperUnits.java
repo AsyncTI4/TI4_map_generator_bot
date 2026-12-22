@@ -26,6 +26,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -78,7 +79,7 @@ public final class TeHelperUnits {
             AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
             String planetRep = Helper.getPlanetRepresentation(planet, game);
             String boringMsg = Msg.of("faction.deployedARevenantOn")
-                    .with("player", player.getRepresentation(true, false))
+                    .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                     .with("planetRep", planetRep)
                     .build(game);
             String flavorMsg = Msg.of("faction.revenantLanding")
@@ -366,7 +367,7 @@ public final class TeHelperUnits {
 
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
                 String msg = Msg.of("faction.iconoclast.deploy")
-                        .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("unit", Arg.raw(icono.getNameRepresentation(null, Lang.of(game))))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);

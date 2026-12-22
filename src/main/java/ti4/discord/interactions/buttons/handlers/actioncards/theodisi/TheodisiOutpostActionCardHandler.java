@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -86,7 +87,7 @@ public class TheodisiOutpostActionCardHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("ac.theodisiOutpostActionCard.attachedTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("outpost", outpost.replace('_', ' '))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -212,7 +213,7 @@ public class TheodisiOutpostActionCardHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("common.chooseHowExplore")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 buttons);
@@ -230,7 +231,7 @@ public class TheodisiOutpostActionCardHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.theodisiOutpostActionCard.produceUpTo1UnitIn")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "assemblyOutpost", "place"));

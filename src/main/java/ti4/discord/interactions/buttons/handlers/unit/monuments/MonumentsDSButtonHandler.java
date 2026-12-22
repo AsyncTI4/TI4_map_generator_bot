@@ -34,6 +34,8 @@ import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -464,9 +466,9 @@ public class MonumentsDSButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.monumentsDS.movedResourcesWorthOfShipsInto")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("movedCost", movedCost)
-                            .with("player2", opponent.getRepresentationNoPing())
+                            .with("player2", Arg.player(opponent, PlayerForm.REPRESENTATION_NO_PING))
                             .with("system", monumentTile.getRepresentationForButtons(Lang.of(game)))
                             .build(game));
             StartCombatService.startSpaceCombat(game, player, opponent, monumentTile, event, "-mirrorforge");
@@ -507,7 +509,7 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.monumentsDS.moveNonFighterShipsFromUntil")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", sourceTile.getRepresentationForButtons(Lang.of(game)))
                         .with("movedCost", movedCost)
                         .build(game),
@@ -1017,7 +1019,7 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsDS.chooseThePlayerWhoWonCombat")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -1528,7 +1530,7 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsDS.produceUpToFightersInWithout")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", player.getStasisFighters())
                         .with("system", monumentTile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -1710,7 +1712,7 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("homebrew.monumentsDS.committed1FromToWithHyperlane")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -1771,7 +1773,7 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.monumentsDS.youMayPlaceAnyOfYour")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -1808,7 +1810,7 @@ public class MonumentsDSButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.monumentsDS.placed1CapturedInTheSpace")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

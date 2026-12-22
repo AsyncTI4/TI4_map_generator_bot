@@ -10,6 +10,8 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -73,7 +75,7 @@ class ChangeColor extends GameStateSubcommand {
                 event,
                 Msg.of("command.changeColor.changed")
                         .with("oldRepresentation", oldRepresentation)
-                        .with("target", player.getRepresentationNoPing())
+                        .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game));
     }
 }

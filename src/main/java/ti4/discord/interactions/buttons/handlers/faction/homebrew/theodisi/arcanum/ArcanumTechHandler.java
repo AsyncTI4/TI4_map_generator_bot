@@ -18,6 +18,7 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -172,7 +173,7 @@ public class ArcanumTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.arcanumTech.youMayExhaustSigilOfTransmutation")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 List.of(
@@ -203,7 +204,7 @@ public class ArcanumTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.arcanumTech.exhaustedSigilOfTransmutationHasSpace")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         if (!spaceCannonPromptAlreadyAvailable && FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {

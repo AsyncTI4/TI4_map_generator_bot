@@ -9,6 +9,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -23,7 +24,7 @@ class KeleresButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.keleres.lawsOrder")
-                        .with("player", player.getFactionEmojiOrColor())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
@@ -49,7 +50,7 @@ class KeleresButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.keleres.hero.added")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with(
                                 "system",
                                 game.getTileByPosition(game.getActiveSystem()).getRepresentation(Lang.of(game)))

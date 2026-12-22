@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.RegexHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -68,7 +69,7 @@ public class MindsieveService {
 
         SupportedLanguage lang = Lang.of(game);
         StringBuilder msg = new StringBuilder(Msg.of("faction.mindsieve.offer")
-                .with("player", Arg.raw(naalu.getRepresentation()))
+                .withPlayer(naalu, PlayerForm.REPRESENTATION)
                 .with("mindsieve", mindsieve(lang))
                 .with("target", Arg.raw(primary.getColorIfCanSeeStats(naalu)))
                 .with("strategyCard", Arg.raw(scModel.localizedName(lang)))
@@ -147,7 +148,7 @@ public class MindsieveService {
                     MessageHelper.sendMessageToChannel(
                             resultChannel,
                             Msg.of("faction.mindsieve.sent")
-                                    .with("player", Arg.raw(naalu.getRepresentationUnfogged()))
+                                    .withPlayer(naalu, PlayerForm.UNFOGGED)
                                     .with("target", Arg.raw(target))
                                     .with("mindsieve", mindsieve(lang))
                                     .with("strategyCard", Arg.raw(scModel.localizedName(lang)))

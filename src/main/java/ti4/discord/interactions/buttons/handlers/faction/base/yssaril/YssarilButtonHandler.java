@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -70,7 +71,7 @@ public class YssarilButtonHandler {
                 Msg.of("faction.yssaril.hero.reject.button").with("card", buttonLabel),
                 Lang.of(yssaril)));
         String message = Msg.of("faction.yssaril.hero.offered")
-                .with("player", yssaril.getRepresentationUnfogged())
+                .withPlayer(yssaril, PlayerForm.UNFOGGED)
                 .with("offerer", offerName)
                 .with("card", buttonLabel)
                 .build(yssaril);
@@ -100,7 +101,7 @@ public class YssarilButtonHandler {
         Player notYssaril = game.getPlayerFromColorOrFaction(playerFaction);
         if (notYssaril != null) {
             String message = Msg.of("faction.yssaril.hero.rejected")
-                    .with("player", notYssaril.getRepresentationUnfogged())
+                    .withPlayer(notYssaril, PlayerForm.UNFOGGED)
                     .build(notYssaril);
             MessageHelper.sendMessageToChannel(notYssaril.getCardsInfoThread(), message);
             ActionCardHelper.discardRandomAC(event, game, notYssaril, 3);

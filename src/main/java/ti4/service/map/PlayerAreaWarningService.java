@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -110,7 +111,7 @@ public final class PlayerAreaWarningService {
                 ? stock.unitKey().unitType().humanReadableName()
                 : stock.model().localizedName(lang);
         String message = Msg.of("map.limits.plastic")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("unit", unit)
                 .build(lang);
         return new Warning(
@@ -132,7 +133,7 @@ public final class PlayerAreaWarningService {
 
     private static Warning tooManyTokens(Player player, String kind) {
         String message = Msg.of("map.limits.tokens")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("kind", kind)
                 .build(player);
         return new Warning(message, showSystemsId(player, kind), null, false);
@@ -142,7 +143,7 @@ public final class PlayerAreaWarningService {
         if (player.hasAbility("galvanize")
                 && PlayerAreaSupplies.galvanizeOverLimit(game, PlayerAreaSupplies.galvanizedCount(game))) {
             String message = Msg.of("map.limits.galvanize")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             warnings.add(new Warning(message, showSystemsId(player, GALVANIZE), null, false));
         }

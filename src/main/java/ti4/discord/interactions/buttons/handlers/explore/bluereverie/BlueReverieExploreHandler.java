@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -135,7 +136,7 @@ public class BlueReverieExploreHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("explore.blueReverieExplore.chooseAStructureToPlaceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 buttons);
@@ -164,7 +165,7 @@ public class BlueReverieExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.blueReverieExplore.placedOnWithOvergrownInfrastructure")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", structure.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -236,7 +237,7 @@ public class BlueReverieExploreHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("explore.blueReverieExplore.useTheProductionAbilityOfIn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -421,7 +422,7 @@ public class BlueReverieExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.blueReverieExplore.placedNeutralInfantryOnUsingForgotten")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -736,7 +737,7 @@ public class BlueReverieExploreHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.blueReverieExplore.placed1InfantryIntoCoexistenceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

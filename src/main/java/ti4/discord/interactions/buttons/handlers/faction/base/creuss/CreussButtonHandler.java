@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.TileBoundData;
@@ -42,7 +43,7 @@ class CreussButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.creuss.hero.swapped")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("from", tile2.getRepresentationForButtons(game, player))
                         .with("to", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -70,7 +71,7 @@ class CreussButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("faction.creuss.hero.chooseSwap")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile1.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);

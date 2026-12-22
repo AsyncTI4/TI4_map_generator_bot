@@ -19,6 +19,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -97,7 +98,7 @@ public class BelkoseaBreakthroughHandler {
                 MessageHelper.sendMessageToChannel(
                         affectedPlayer.getCorrectChannel(),
                         Msg.of("homebrew.belkoseaBreakthrough.allUnitsOnWereDestroyedAnd")
-                                .with("player", affectedPlayer.getRepresentation())
+                                .withPlayer(affectedPlayer, PlayerForm.REPRESENTATION)
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game));
             }
@@ -106,7 +107,7 @@ public class BelkoseaBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.belkoseaBreakthrough.purged1CommandTokenFromTheir")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

@@ -23,6 +23,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -87,7 +88,7 @@ class ThirtyKRelicButtonHandler {
 
     private static String rediscoveryCardMessage(Game game, Player player, String planet) {
         return Msg.of("homebrew.thirtyKRelic.chooseTheExplorationCardFromThe")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
     }

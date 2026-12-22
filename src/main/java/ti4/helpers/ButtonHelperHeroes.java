@@ -39,6 +39,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -121,14 +122,14 @@ public class ButtonHelperHeroes {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("leader.thePlanetHasTheKaltrimCrown")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("leader.thePlanetDoesNotHaveThe")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         }
@@ -444,13 +445,13 @@ public class ButtonHelperHeroes {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.youExhausted")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planetRep", planetRep)
                         .build(game));
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
                 Msg.of("leader.yourPlanetWasExhausted")
-                        .with("player", p2.getRepresentationUnfogged())
+                        .withPlayer(p2, PlayerForm.UNFOGGED)
                         .with("planetRep", planetRep)
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -847,7 +848,7 @@ public class ButtonHelperHeroes {
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         uH.addToken("attachment_" + attachment + ".png");
         String msg = Msg.of("leader.putOn")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("attachment", attachment)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -1162,7 +1163,7 @@ public class ButtonHelperHeroes {
         PlanetService.refreshPlanet(player, planetID);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetID, game);
         String msg = Msg.of("leader.claimedThePlanetUsingTheLord")
-                .with("faction", player.getFactionEmojiOrColor())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .with("planetRep", planetRep)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -1560,7 +1561,7 @@ public class ButtonHelperHeroes {
 
     private static Msg naaluHeroSent(Player sender, String sent, String receiver, boolean period) {
         return Msg.of("leader.naalu.sent")
-                .with("player", Arg.raw(sender.getRepresentationNoPing()))
+                .withPlayer(sender, PlayerForm.REPRESENTATION_NO_PING)
                 .with("sent", sent)
                 .with("receiver", Arg.raw(receiver))
                 .with("period", period ? "yes" : "no");
@@ -1608,7 +1609,7 @@ public class ButtonHelperHeroes {
         }
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         String msg = Msg.of("leader.chooseRelicSteal")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
@@ -1709,7 +1710,7 @@ public class ButtonHelperHeroes {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("leader.resolveNextTarget")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }

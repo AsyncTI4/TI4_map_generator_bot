@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -132,7 +133,7 @@ public class BeansRelicHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.beansRelic.placedLibertaliaInAndGainedControl")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -205,7 +206,7 @@ public class BeansRelicHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.beansRelic.exhaustedRiverOfParadiseReadiedAnd")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with(
                                 "detail",

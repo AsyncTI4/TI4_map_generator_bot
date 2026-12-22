@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -77,7 +78,7 @@ public class CrystellumAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.crystellumAbility.returnUpTo2CapturedFighters")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -116,7 +117,7 @@ public class CrystellumAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.crystellumAbility.returnFighters")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("amount", amount)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

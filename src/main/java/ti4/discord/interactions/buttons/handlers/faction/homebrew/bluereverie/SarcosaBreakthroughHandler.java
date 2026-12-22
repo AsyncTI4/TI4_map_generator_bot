@@ -19,6 +19,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -87,7 +88,7 @@ public class SarcosaBreakthroughHandler {
         MessageHelper.editMessageWithButtons(
                 event,
                 Msg.of("homebrew.sarcosaBreakthrough.chooseTheNeutralStructureToPlace")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 buttons);
@@ -141,7 +142,7 @@ public class SarcosaBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.sarcosaBreakthrough.placedANeutralIntoCoexistenceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "detail",
                                 (unitType == UnitType.Pds

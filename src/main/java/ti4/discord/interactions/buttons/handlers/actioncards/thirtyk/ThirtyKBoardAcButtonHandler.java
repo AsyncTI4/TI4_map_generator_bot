@@ -25,6 +25,8 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKAcState;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -89,21 +91,21 @@ public class ThirtyKBoardAcButtonHandler {
                 game,
                 player,
                 Msg.of("ac.thirtyKBoardAc.theFiresYouLeftBehindConsume")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("destroyed", destroyed)
                         .with("planetName", planetName)
                         .build(game),
                 newOwner,
                 Msg.of("ac.thirtyKBoardAc.firestormsSweepAndDestroyOfYour")
-                        .with("player", newOwner.getRepresentationUnfogged())
+                        .withPlayer(newOwner, PlayerForm.UNFOGGED)
                         .with("planetName", planetName)
                         .with("destroyed", destroyed)
                         .build(game),
                 Msg.of("ac.thirtyKBoardAc.setAblazeWithConflagrationDestroyingOf")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planetName", planetName)
                         .with("destroyed", destroyed)
-                        .with("player2", newOwner.getRepresentationNoPing())
+                        .with("player2", Arg.player(newOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game));
     }
 
@@ -204,17 +206,17 @@ public class ThirtyKBoardAcButtonHandler {
                 game,
                 player,
                 Msg.of("ac.thirtyKBoardAc.aHangarBayDetonatesInAnd")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("where", where)
                         .build(game),
                 owner,
                 Msg.of("ac.thirtyKBoardAc.1OfYourFightersInExplodes")
-                        .with("player", owner.getRepresentationUnfogged())
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, owner))
                         .build(game),
                 Msg.of("ac.thirtyKBoardAc.watched1OfSFightersIn")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("player2", owner.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
                         .with("where", where)
                         .build(game));
         if (destroyed + 1 >= 2) {
@@ -304,7 +306,7 @@ public class ThirtyKBoardAcButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.thirtyKBoardAc.volunteersGatheredAlongTheWayRally")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("infantry", infantry)
                         .build(game));
@@ -486,7 +488,7 @@ public class ThirtyKBoardAcButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCorrectChannel(),
                 Msg.of("ac.thirtyKBoardAc.youMayPay2TradeGoods")
-                        .with("player", owner.getRepresentationUnfogged())
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("emoji", FoWHelper.factionEmojiOrAnon(game, player, "the player who revealed it"))
                         .with("planetName", planetName)
                         .build(game),
@@ -515,7 +517,7 @@ public class ThirtyKBoardAcButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.thirtyKBoardAc.youPaid2TradeGoodsFor")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 explore == null
@@ -612,7 +614,7 @@ public class ThirtyKBoardAcButtonHandler {
 
     private static String foldingMoveMessage(Game game, Player mover, Tile origin) {
         return Msg.of("ac.thirtyKBoardAc.youMayMoveYourShipsIn")
-                .with("player", mover.getRepresentationUnfogged())
+                .withPlayer(mover, PlayerForm.UNFOGGED)
                 .with("system", origin.getRepresentationForButtons(game, mover))
                 .build(game);
     }
@@ -662,7 +664,7 @@ public class ThirtyKBoardAcButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.thirtyKBoardAc.spaceFoldsAndYourShipsSlip")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", from.getRepresentationForButtons(game, player))
                         .with("system2", to.getRepresentationForButtons(game, player))
                         .build(game));
@@ -732,7 +734,7 @@ public class ThirtyKBoardAcButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.thirtyKBoardAc.2NeutralInfantryClawTheirWay")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planetRepresentation", planetRepresentation)
                         .build(game));
         if (onlyStructures) {
@@ -856,7 +858,7 @@ public class ThirtyKBoardAcButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.thirtyKBoardAc.makesAFinalStandOnFor")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
     }

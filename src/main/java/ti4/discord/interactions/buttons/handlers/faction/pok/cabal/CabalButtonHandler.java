@@ -26,6 +26,8 @@ import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -58,7 +60,7 @@ class CabalButtonHandler {
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
                 Msg.of("faction.cabal.agentCaptured")
-                        .with("victim", p2.getRepresentationUnfogged())
+                        .with("victim", Arg.player(p2, PlayerForm.UNFOGGED))
                         .with("unit", unit)
                         .with(
                                 "agent",
@@ -104,8 +106,8 @@ class CabalButtonHandler {
             if (FoWHelper.playerHasShipsInSystem(p2, tile)
                     && ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)) {
                 String msg = Msg.of("faction.cabal.heroBlockaded")
-                        .with("player", player.getRepresentationUnfogged())
-                        .with("victim", p2.getRepresentation())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("victim", Arg.player(p2, PlayerForm.REPRESENTATION))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
@@ -172,8 +174,8 @@ class CabalButtonHandler {
                         && FoWHelper.playerHasShipsInSystem(p2, tile)
                         && ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)) {
                     message.append(Msg.of("faction.cabal.heroBlockaded")
-                                    .with("player", player.getRepresentationUnfogged())
-                                    .with("victim", p2.getRepresentation())
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
+                                    .with("victim", Arg.player(p2, PlayerForm.REPRESENTATION))
                                     .build(game))
                             .append('\n');
                     content = true;
@@ -215,7 +217,7 @@ class CabalButtonHandler {
                         }
                         if (damagedUnits > 0) {
                             message.append(Msg.of("faction.cabal.roll")
-                                            .with("player", p2.getRepresentationNoPing())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("unit", unitModel.getBaseType())
                                             .with("count", damagedUnits)
                                             .with("damaged", "yes")
@@ -244,7 +246,7 @@ class CabalButtonHandler {
                         }
                         if (totalUnits > damagedUnits) {
                             message.append(Msg.of("faction.cabal.roll")
-                                            .with("player", p2.getRepresentationNoPing())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("unit", unitModel.getBaseType())
                                             .with("count", totalUnits - damagedUnits)
                                             .with("damaged", "no")
@@ -288,7 +290,7 @@ class CabalButtonHandler {
                             if (fighter2s == fleetUsed) // player has only fighter 2s in the system
                             {
                                 message.append(Msg.of("faction.cabal.excess")
-                                                .with("player", p2.getRepresentationNoPing())
+                                                .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                                 .with("count", overCapacity)
                                                 .with("capture", tf ? "no" : "yes")
                                                 .with("limit", "fleet")
@@ -306,7 +308,7 @@ class CabalButtonHandler {
                                 }
                             } else {
                                 message.append(Msg.of("faction.cabal.fleet")
-                                                .with("player", p2.getRepresentationNoPing())
+                                                .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                                 .build(game))
                                         .append('\n');
                                 resolveFighter2s.put(tile, p2);
@@ -322,7 +324,7 @@ class CabalButtonHandler {
                                 mechCount + infantryCount + fighterCount - capacity - dockedFighters);
                         if (mechCount == 0 && infantryCount == 0) {
                             message.append(Msg.of("faction.cabal.excess")
-                                            .with("player", p2.getRepresentationNoPing())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", tf ? "no" : "yes")
                                             .with("limit", "capacity")
@@ -340,7 +342,7 @@ class CabalButtonHandler {
                             }
                         } else if (fighterCount == 0 && infantryCount == 0) {
                             message.append(Msg.of("faction.cabal.excess")
-                                            .with("player", p2.getRepresentationNoPing())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", tf ? "no" : "yes")
                                             .with("limit", "capacity")
@@ -358,7 +360,7 @@ class CabalButtonHandler {
                             }
                         } else if (fighterCount == 0 && mechCount == 0) {
                             message.append(Msg.of("faction.cabal.excess")
-                                            .with("player", p2.getRepresentationNoPing())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", tf ? "no" : "yes")
                                             .with("limit", "capacity")
@@ -383,7 +385,7 @@ class CabalButtonHandler {
                                     .with("fighters", fighterCount)
                                     .with("mechs", mechCount);
                             message.append(Msg.of("faction.cabal.mixed")
-                                            .with("player", p2.getRepresentationNoPing())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", tf ? "no" : "yes")
                                             .with("units", unitListing)
@@ -550,7 +552,7 @@ class CabalButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
-                            .with("player", p2.getRepresentation())
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
                             .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
@@ -605,7 +607,7 @@ class CabalButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
-                            .with("player", p2.getRepresentation())
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
                             .with("limit", "capacity")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),

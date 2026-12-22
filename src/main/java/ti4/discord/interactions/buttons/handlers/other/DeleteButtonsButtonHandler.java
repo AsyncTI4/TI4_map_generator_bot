@@ -532,7 +532,7 @@ class DeleteButtonsButtonHandler {
                     Tile tile = game.getTileByPosition(game.getStoredValue("lumi7System"));
                     CommandCounterHelper.addCC(event, player, tile);
                     String message = Msg.of("common.commandCounter.placed1CommandTokenReinforcementsSystem")
-                            .with("player", player.getFactionEmojiOrColor())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                             .with("system", tile.getRepresentation(Lang.of(game)))
                             .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

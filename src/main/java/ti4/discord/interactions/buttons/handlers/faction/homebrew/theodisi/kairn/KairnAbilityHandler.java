@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -129,7 +130,7 @@ public class KairnAbilityHandler {
                 ButtonHelper.getLoseCCButtons(player));
         List<String> revealedCards = new ArrayList<>();
         StringBuilder message = new StringBuilder(Msg.of("homebrew.kairnAbility.reveal")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", trait))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game));
@@ -164,7 +165,7 @@ public class KairnAbilityHandler {
                     tile,
                     planetName,
                     Msg.of("homebrew.kairnAbility.resolvedAnAttachmentWithColonyOutposts")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with(
                                     "planet",
                                     Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))

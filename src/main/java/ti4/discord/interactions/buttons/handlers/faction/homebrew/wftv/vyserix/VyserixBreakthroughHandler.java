@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.modules.homebrew.wftv.VyserixAgent;
@@ -42,7 +43,7 @@ public class VyserixBreakthroughHandler {
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) return;
         String msg = Msg.of("homebrew.vyserixBreakthrough.canceledOneAntiFighterBarrageHit")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 ff");

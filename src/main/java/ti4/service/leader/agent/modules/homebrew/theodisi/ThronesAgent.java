@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -200,9 +202,9 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                 target.getColor(),
                 "1 " + placement.ship().getAsyncId());
         String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
-                .with("player", owner.getRepresentation())
+                .withPlayer(owner, PlayerForm.REPRESENTATION)
                 .with("use", use.agentNameFor(target))
-                .with("player2", target.getRepresentation())
+                .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("name", placement.ship().localizedName(Lang.of(game)))
                 .with("system", placement.destination().getRepresentationForButtons(game, target))
                 .build(game);

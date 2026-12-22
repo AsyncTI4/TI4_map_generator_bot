@@ -27,6 +27,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SpinRingsHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -64,7 +66,7 @@ public class StatusCleanupService {
                         }
                         if (CommandCounterHelper.hasCC(player, tile)) {
                             String msg = Msg.of("common.orderRemoveCommandTokenTileNeed")
-                                    .with("player", player.getRepresentation())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                     .build(game);
                             List<Button> buttons = new ArrayList<>();
@@ -174,7 +176,7 @@ public class StatusCleanupService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("common.statusCleanup.autoPassed")
-                                    .with("player", player.getRepresentation())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .build(player),
                             buttons);
                     game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");
@@ -270,7 +272,7 @@ public class StatusCleanupService {
                             player.getCorrectChannel(),
                             Msg.of("common.returned")
                                     .with("note", pnModel.localizedName(Lang.of(game)))
-                                    .with("owner", pnOwner.getRepresentationNoPing())
+                                    .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING))
                                     .build(game));
                 }
                 if ("shareknowledge".equalsIgnoreCase(pn)) {

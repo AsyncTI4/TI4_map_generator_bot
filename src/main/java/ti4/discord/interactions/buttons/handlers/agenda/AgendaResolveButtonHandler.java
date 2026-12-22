@@ -430,19 +430,20 @@ public class AgendaResolveButtonHandler {
                     MessageHelper.sendPrivateMessageToPlayer(
                             machinations,
                             game,
-                            machinations.getRepresentationUnfogged()
-                                    + Msg.of("agenda.outcome.gain").build(game) + " "
-                                    + machinations.gainTG(1, true)
-                                    + ".");
+                            Msg.of("agenda.outcome.gain")
+                                    .withPlayer(machinations, PlayerForm.UNFOGGED)
+                                    .with("tradeGoods", machinations.gainTG(1, true))
+                                    .build(game));
                 }
             } else {
                 AgendaTexts.toGame(game, message);
                 if (machinations != null) {
                     MessageHelper.sendMessageToChannel(
                             game.getMainGameChannel(),
-                            machinations.getRepresentationUnfogged()
-                                    + Msg.of("agenda.outcome.extra").build(game) + " "
-                                    + machinations.gainTG(1, true) + ".");
+                            Msg.of("agenda.outcome.extra")
+                                    .withPlayer(machinations, PlayerForm.UNFOGGED)
+                                    .with("tradeGoods", machinations.gainTG(1, true))
+                                    .build(game));
                 }
             }
         }

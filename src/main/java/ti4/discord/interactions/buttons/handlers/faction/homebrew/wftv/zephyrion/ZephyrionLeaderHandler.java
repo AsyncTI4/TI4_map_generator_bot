@@ -23,6 +23,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -143,7 +144,7 @@ public class ZephyrionLeaderHandler {
                 hunter,
                 player,
                 Msg.of("homebrew.zephyrionLeader.destroyed1InAndGainedTrade")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")

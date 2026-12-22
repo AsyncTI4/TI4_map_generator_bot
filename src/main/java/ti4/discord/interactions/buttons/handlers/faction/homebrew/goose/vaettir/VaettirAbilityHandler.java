@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -115,7 +116,7 @@ public class VaettirAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.vaettirAbility.pleaseChooseTheRootTokenTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);
@@ -141,7 +142,7 @@ public class VaettirAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.vaettirAbility.addedTheRootTokenToN")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("payload", payload[1])
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
@@ -290,7 +291,7 @@ public class VaettirAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.vaettirAbility.moved1ProducedUnitToWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", destination.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -341,7 +342,7 @@ public class VaettirAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.vaettirAbility.removedTheRootTokenFromWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("payload", payload[2])
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .with("planet2", planet.getPlanetTypes().size())

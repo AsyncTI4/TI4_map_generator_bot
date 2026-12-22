@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -104,7 +105,7 @@ public class ResonanceGeneratorService {
         }
 
         String msg = Msg.of("faction.resonanceGenerator.flipped")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("from", oldState)
                 .with("to", newState)
                 .with("tile", tile.getRepresentationForButtons(game, player))
@@ -127,7 +128,7 @@ public class ResonanceGeneratorService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.resonanceGenerator.tooMany")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
             sendRemoveBreachButtons(player, game);
         }

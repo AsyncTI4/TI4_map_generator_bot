@@ -300,7 +300,7 @@ class ExploreButtonHandler {
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
         String message = Msg.of("explore.warForgeRuins.mech")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("unit", placedUnit)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
@@ -327,7 +327,7 @@ class ExploreButtonHandler {
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
         String message = Msg.of("explore.warForgeRuins.infantry")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("unit", placedUnit)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);

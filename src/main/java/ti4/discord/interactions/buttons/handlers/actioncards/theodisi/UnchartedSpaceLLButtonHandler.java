@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
@@ -74,7 +75,7 @@ public class UnchartedSpaceLLButtonHandler {
         }
 
         String message = Msg.of("ac.unchartedSpaceLL.placedWithUnchartedSpace")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("system", placedTile.getRepresentationForButtons(game, player))
                 .build(game);
         if (placedTile.getPlanetUnitHolders().isEmpty()) {

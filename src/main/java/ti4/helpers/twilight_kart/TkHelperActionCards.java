@@ -34,6 +34,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -229,7 +230,7 @@ public class TkHelperActionCards {
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, units);
             player.setTg(player.getTg() - 2);
             String message = Msg.of("ac.resolve.te.mercenaryContract.paid")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
             if (tile != null && tile.isFracture()) {
@@ -264,7 +265,7 @@ public class TkHelperActionCards {
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, "dd, 2 ff");
 
             String message = Msg.of("ac.actionCards.conscriptedSomePiratesToPostUp")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -361,7 +362,7 @@ public class TkHelperActionCards {
 
             String stateMsg = state.humanDescr() + (state == UnitState.none ? "" : " ");
             String message = Msg.of("homebrew.tk.replaceDreadnought")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("state", stateMsg)
                     .with(
                             "unit",

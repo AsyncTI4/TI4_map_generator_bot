@@ -37,6 +37,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -102,7 +103,7 @@ public final class ButtonHelperTwilightsFall {
                 MessageHelper.sendMessageToChannel(
                         privatePlayer.getCorrectChannel(),
                         Msg.of("tf.queue.hadQueued")
-                                .with("player", Arg.raw(privatePlayer.getRepresentation(false, false)))
+                                .withPlayer(privatePlayer, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game));
                 selectASpliceCard(game, privatePlayer, "selectASpliceCard_" + unpickedSpliceCard, null);
                 return true;
@@ -134,7 +135,7 @@ public final class ButtonHelperTwilightsFall {
             numQueued = 0;
         }
         StringBuilder msg = new StringBuilder(Msg.of("tf.queue.status")
-                .with("player", Arg.raw(player.getRepresentationNoPing()))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("ahead", number - 1)
                 .with("limit", number)
                 .with("queued", numQueued)
@@ -765,7 +766,7 @@ public final class ButtonHelperTwilightsFall {
                 player,
                 game,
                 Msg.of("tf.splice.participating")
-                        .with("player", Arg.raw(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game),
                 ButtonHelper.getStratName(splice));
 
@@ -1607,7 +1608,7 @@ public final class ButtonHelperTwilightsFall {
         MessageChannel channel = player.getCorrectChannel();
         if (game.isVeiledHeartMode()) {
             String msg = Msg.of("tf.search.searching")
-                    .with("player", Arg.raw(player.getRepresentationNoPing()))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("type", type)
                     .build(game);
             MessageHelper.sendMessageToChannel(channel, msg);
@@ -1658,7 +1659,7 @@ public final class ButtonHelperTwilightsFall {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tf.sentientDatapool.paid")
-                            .with("player", Arg.raw(player.getRepresentationNoPing()))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         }
         List<String> cardsToDraw = getDeckForSplicing(game, type, 1);

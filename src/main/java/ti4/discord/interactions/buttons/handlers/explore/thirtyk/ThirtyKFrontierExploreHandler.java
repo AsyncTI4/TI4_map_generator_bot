@@ -32,6 +32,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
@@ -140,7 +141,7 @@ public class ThirtyKFrontierExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKFrontierExplore.chooseShipsToMoveToFaulty")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", home.getRepresentationForButtons(game, player))
                         .build(game),
                 choices);
@@ -203,7 +204,7 @@ public class ThirtyKFrontierExploreHandler {
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
                     Msg.of("explore.thirtyKFrontierExplore.yourCommandTokenInIsFree")
-                            .with("player", other.getRepresentationUnfogged())
+                            .withPlayer(other, PlayerForm.UNFOGGED)
                             .with("system", tile.getRepresentationForButtons(game, other))
                             .build(game));
         }
@@ -330,7 +331,7 @@ public class ThirtyKFrontierExploreHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 chosen.getCorrectChannel(),
                 Msg.of("explore.thirtyKFrontierExplore.youWereChosenByItS")
-                        .with("player", chosen.getRepresentationUnfogged())
+                        .withPlayer(chosen, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, chosen))
                         .build(game),
                 buttons);
@@ -501,7 +502,7 @@ public class ThirtyKFrontierExploreHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 speaker.getCorrectChannel(),
                 Msg.of("explore.thirtyKFrontierExplore.chooseASystemWithoutPlanetsOr")
-                        .with("player", speaker.getRepresentationUnfogged())
+                        .withPlayer(speaker, PlayerForm.UNFOGGED)
                         .with("movingShips", movingShips)
                         .build(game),
                 lostCaptainPage(game, speaker, player, tile, 0));
@@ -601,7 +602,7 @@ public class ThirtyKFrontierExploreHandler {
             MessageHelper.sendMessageToChannel(
                     explorer.getCorrectChannel(),
                     Msg.of("explore.thirtyKFrontierExplore.yourLostFleetDropsOutOf")
-                            .with("player", explorer.getRepresentationUnfogged())
+                            .withPlayer(explorer, PlayerForm.UNFOGGED)
                             .with("system", target.getRepresentationForButtons(game, explorer))
                             .build(game));
         }

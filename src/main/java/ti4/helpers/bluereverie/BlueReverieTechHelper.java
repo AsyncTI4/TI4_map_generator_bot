@@ -30,6 +30,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -343,7 +344,7 @@ public class BlueReverieTechHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.blueReverieTech.placed1OnWithNetworkedConstructors")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "detail",
                                 (unitType == UnitType.Pds
@@ -762,7 +763,7 @@ public class BlueReverieTechHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.blueReverieTech.usedAtmanWeaveSuppressorsOnUnits")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         deleteAtmanWeaveSuppressorsButton(event, deleteMessage);
@@ -960,7 +961,7 @@ public class BlueReverieTechHelper {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.blueReverieTech.chooseHowManyInfantryToMove")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(source, game))
                         .build(game),
                 buttons);
@@ -1007,7 +1008,7 @@ public class BlueReverieTechHelper {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.blueReverieTech.chooseADestinationForInfantryFrom")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(parts[0], game))
                         .build(game),
@@ -1046,7 +1047,7 @@ public class BlueReverieTechHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.blueReverieTech.movedInfantryFromToWithBioplasmosis")
-                        .with("player", player.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("count", count)
                         .with("planet", Helper.getPlanetRepresentation(parts[0], game))
                         .with("planet2", Helper.getPlanetRepresentation(parts[1], game))
@@ -1390,7 +1391,7 @@ public class BlueReverieTechHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.blueReverieTech.exhaustedDaxciveAnimatorsAndPlaced1")
-                        .with("player", player.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("player2", player.getDacxiveCounter())
                         .build(game));

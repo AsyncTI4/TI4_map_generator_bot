@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -96,7 +97,7 @@ public class TaFactionTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.taFactionTech.chooseAStructureToPlaceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(parts[1], game))
                         .build(game),
                 buttons);
@@ -127,7 +128,7 @@ public class TaFactionTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.taFactionTech.placedOnWithQuantumRestructuring")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", structure.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(parts[2], game))
                         .build(game));
@@ -260,7 +261,7 @@ public class TaFactionTechHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taFactionTech.exhaustedToReadyUsingResourceOptimization")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(costPlanet, game))
                         .with("planet2", Helper.getPlanetRepresentation(targetPlanet, game))
                         .with("readiedAbility", readiedAbility)

@@ -21,6 +21,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -184,7 +185,7 @@ public abstract class ListenerContext {
         boolean shouldAskPreference = prefersEphemeral == null;
         boolean sendEphemeral = prefersEphemeral == null || prefersEphemeral;
         String message = Msg.of("common.interaction.wrong")
-                .with("player", player.fogSafeEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .build(game);
         List<Button> buttons = Collections.emptyList();
         if (shouldAskPreference) {

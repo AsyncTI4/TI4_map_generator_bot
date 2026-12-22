@@ -18,6 +18,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -104,8 +106,8 @@ class SettlersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Msg.of("ac.settlersAcd2.playedSettlersTargetingYourUnitsOn")
-                        .with("player", target.getRepresentationUnfogged())
-                        .with("player2", player.getRepresentationNoPing())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 buttons);
@@ -141,8 +143,8 @@ class SettlersAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     acting.getCorrectChannel(),
                     Msg.of("ac.settlersAcd2.allowedSettlersPlaced2InfantryInto")
-                            .with("player", player.getRepresentationNoPing())
-                            .with("player2", acting.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("player2", Arg.player(acting, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
             return;
@@ -155,7 +157,7 @@ class SettlersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 acting.getCorrectChannel(),
                 Msg.of("ac.settlersAcd2.refusedSettlersAndExhausted")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         sendSettlersDestroyButtons(acting, game, player, planet, 2);
@@ -191,13 +193,13 @@ class SettlersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.settlersAcd2.destroyed1BelongingToOnFor")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
                                         .with("unit", type.plainName())
                                         .with("name", type.humanReadableName()))
-                        .with("player2", target.getRepresentationNoPing())
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
 
@@ -226,7 +228,7 @@ class SettlersAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     acting.getCorrectChannel(),
                     Msg.of("ac.settlersAcd2.hasNoUnitsLeftToDestroy")
-                            .with("player", target.getRepresentationNoPing())
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
             return;
@@ -236,9 +238,9 @@ class SettlersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 acting.getCorrectChannel(),
                 Msg.of("ac.settlersAcd2.chooseOfSUnitsToDestroy")
-                        .with("player", acting.getRepresentationUnfogged())
+                        .withPlayer(acting, PlayerForm.UNFOGGED)
                         .with("remainingText", remainingText)
-                        .with("player2", target.getRepresentationNoPing())
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 buttons);

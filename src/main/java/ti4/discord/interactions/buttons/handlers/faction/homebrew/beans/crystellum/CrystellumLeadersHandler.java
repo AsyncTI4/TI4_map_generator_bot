@@ -20,6 +20,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -158,7 +159,7 @@ public class CrystellumLeadersHandler {
 
         ButtonHelper.deleteMessage(event);
         String placementMessage = Msg.of("homebrew.crystellumLeaders.pleaseChooseAUnitToPlace")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -187,7 +188,7 @@ public class CrystellumLeadersHandler {
         String message = tile == null
                 ? ""
                 : Msg.of("homebrew.crystellumLeaders.pleaseChooseAUnitToPlace")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game);
         String buttonPrefix = player.factionButtonChecker() + HERO_PLACE + parts[0] + "|";
@@ -221,7 +222,7 @@ public class CrystellumLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with(
                                 "planet",

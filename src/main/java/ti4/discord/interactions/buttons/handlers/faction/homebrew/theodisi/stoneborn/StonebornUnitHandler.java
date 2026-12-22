@@ -22,6 +22,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -179,7 +180,7 @@ public class StonebornUnitHandler {
         MessageHelper.sendMessageToChannel(
                 getOutputChannel(game, player, event),
                 Msg.of("homebrew.stonebornUnit.usedGolemsAndFoundOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("foundCards", foundCards)
                         .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName))
                         .build(game));

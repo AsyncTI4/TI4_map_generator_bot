@@ -21,6 +21,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
@@ -119,7 +120,7 @@ public class BrynfolkBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.brynfolkBreakthrough.bombardmentHits")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("hits", hits)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
@@ -147,7 +148,7 @@ public class BrynfolkBreakthroughHandler {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
                             Msg.of("homebrew.ashenBreakthrough.assignHits")
-                                    .with("player", target.getRepresentationUnfogged())
+                                    .withPlayer(target, PlayerForm.UNFOGGED)
                                     .with("context", context.hits())
                                     .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
                                     .build(game),
@@ -179,7 +180,7 @@ public class BrynfolkBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.brynfolkBreakthrough.committedInfantry")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("context", context.hits())
                         .with("infantry", infantry)
                         .with("planet", Helper.getPlanetRepresentation(context.planet(), game))

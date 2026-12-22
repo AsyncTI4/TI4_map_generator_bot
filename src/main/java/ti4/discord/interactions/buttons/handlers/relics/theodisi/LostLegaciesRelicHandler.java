@@ -29,6 +29,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -210,7 +211,7 @@ public class LostLegaciesRelicHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.lostLegaciesRelic.usedHornOfTheAbyssAnd")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("payload", payload[1])
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -310,7 +311,7 @@ public class LostLegaciesRelicHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.lostLegaciesRelic.exhaustedHornOfTheAbyssAnd")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("shipList", shipList)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .with("formatHornCost", formatHornCost(totalCost))
@@ -694,7 +695,7 @@ public class LostLegaciesRelicHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.lostLegaciesRelic.exhaustedNatureSBoonFor")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         event.getChannel()

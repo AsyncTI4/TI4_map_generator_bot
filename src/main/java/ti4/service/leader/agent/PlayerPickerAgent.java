@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.leader.LeaderAgents;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -67,7 +68,7 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
         return Message.plain(
                 user,
                 Msg.of("leader.picker.selected")
-                        .with("player", user.getFactionEmojiOrColor())
+                        .withPlayer(user, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("target", use.payload().getFactionEmojiOrColor())
                         .with("agent", use.agentName())
                         .build(user));

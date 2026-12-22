@@ -125,7 +125,7 @@ class SecretObjectiveButtonHandler {
                 game.getActionsChannel(),
                 Msg.of("status.secret.retrieve.notice")
                         .with("ping", Arg.raw(game.getPing()))
-                        .with("player", Arg.raw(player.getFactionEmojiOrColor())),
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR),
                 game);
         ButtonHelper.deleteMessage(event);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);

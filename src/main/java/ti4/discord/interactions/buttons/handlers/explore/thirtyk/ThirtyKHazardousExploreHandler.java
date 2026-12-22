@@ -20,6 +20,7 @@ import ti4.helpers.ExploreHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -185,7 +186,7 @@ public class ThirtyKHazardousExploreHandler {
 
     private static String imitationMessage(Game game, Player player, String planetID) {
         return Msg.of("explore.thirtyKHazardousExplore.chooseAHazardousExplorationCardFrom")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
     }
@@ -228,7 +229,7 @@ public class ThirtyKHazardousExploreHandler {
         Tile tile = game.getTileFromPlanet(planetID);
         String message = Msg.of("explore.thirtyKHazardousExplore.theFactoriesChurnOutAPerfect")
                 .with("name", Mapper.getExplore(withoutDeckCopy(chosen)).localizedName(Lang.of(game)))
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
         ExploreService.resolveExplore(event, chosen, tile, planetID, message, player, game);
@@ -241,7 +242,7 @@ public class ThirtyKHazardousExploreHandler {
         int tradeGoods = DiceHelper.countSuccesses(dice);
         int hits = (int) results.stream().filter(result -> result <= 2).count();
         StringBuilder message = new StringBuilder(Msg.of("explore.corrosive.results")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("results", results)
                 .with("goods", tradeGoods)
                 .with("hits", hits)

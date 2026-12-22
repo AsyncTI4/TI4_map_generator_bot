@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -161,7 +162,7 @@ public class FractureService {
             if (spawnFracture(event, game, false)) spawnIngressTokens(event, game, player, bt);
         } else if ("cabalbt".equals(bt)) {
             String msg = Msg.of("map.fracture.alraith")
-                    .with("player", player.getRepresentation(false, false))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             if (spawnFracture(event, game, false)) spawnIngressTokens(event, game, player, bt);
@@ -196,10 +197,10 @@ public class FractureService {
                                 ? Msg.of("map.fracture.ingress.chooseFog")
                                         .with("gm", GMService.gmPing(game))
                                         .with("type", type.emoji())
-                                        .with("player", player.getRepresentationUnfoggedNoPing())
+                                        .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                                         .build(game)
                                 : Msg.of("map.fracture.ingress.choose")
-                                        .with("player", player.getRepresentation())
+                                        .withPlayer(player, PlayerForm.REPRESENTATION)
                                         .with("type", type.emoji())
                                         .build(game);
                         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
@@ -272,7 +273,7 @@ public class FractureService {
                 } else {
                     if (spawnFracture(event, game, game.isRefractureMode() && result == 10)) {
                         String msg = Msg.of("map.fracture.rolledIn")
-                                .with("player", player.getRepresentation(false, false))
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .with("dice", diceDisplay)
                                 .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -287,7 +288,7 @@ public class FractureService {
                                 .build(game));
             } else { // fail
                 String msg = Msg.of("map.fracture.rolledOut")
-                        .with("player", player.getRepresentation(true, false))
+                        .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                         .with("dice", diceDisplay)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -537,10 +538,10 @@ public class FractureService {
                     ? Msg.of("map.fracture.ingress.chooseFog")
                             .with("gm", GMService.gmPing(game))
                             .with("type", type.emoji())
-                            .with("player", player.getRepresentationUnfoggedNoPing())
+                            .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .build(game)
                     : Msg.of("map.fracture.ingress.choose")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("type", type.emoji())
                             .build(game);
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
@@ -558,7 +559,7 @@ public class FractureService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("map.fracture.ingress.fogWait")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("gm", GMService.gmPing(game))
                             .build(game));
         }

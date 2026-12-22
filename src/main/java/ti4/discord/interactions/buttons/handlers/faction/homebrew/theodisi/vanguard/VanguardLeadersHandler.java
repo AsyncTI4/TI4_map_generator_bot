@@ -20,6 +20,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -376,7 +377,7 @@ public class VanguardLeadersHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.vanguardLeaders.resolvedFinalAegisLastLineIn")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .with("shipNames", shipNames)
                             .build(game));
@@ -393,7 +394,7 @@ public class VanguardLeadersHandler {
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
                     Msg.of("homebrew.vanguardLeaders.neutralShipsWerePlacedIn")
-                            .with("player", other.getRepresentation())
+                            .withPlayer(other, PlayerForm.REPRESENTATION)
                             .with("shipNames", shipNames)
                             .with("system", tile.getRepresentationForButtons(game, other))
                             .build(game));

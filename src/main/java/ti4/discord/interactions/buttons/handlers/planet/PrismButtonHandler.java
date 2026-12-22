@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -29,13 +30,13 @@ class PrismButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("planet.prism.purged")
-                        .with("player", player.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("tech", techM1.getNameRepresentation())
                         .build(game));
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 Msg.of("planet.prism.chooseTech")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("count", techM1.getRequirements().orElse("").length())
                         .build(game),
                 Buttons.getAFreeTech(Lang.of(game)));

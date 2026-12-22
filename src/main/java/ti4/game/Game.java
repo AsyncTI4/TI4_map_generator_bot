@@ -96,6 +96,7 @@ import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -2513,7 +2514,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
                                 Msg.of("common.reminderDictatePolicy3rdLaw")
-                                        .with("player", p.getRepresentationUnfogged())
+                                        .withPlayer(p, PlayerForm.UNFOGGED)
                                         .build(p));
                     }
                 }
@@ -3417,7 +3418,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (player.getSecretsCountedTowardLimit() > player.getMaxSOCount()
                 && !player.getSecretsUnscored().isEmpty()) {
             String msg = Msg.of("common.deck.limit")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("limit", player.getMaxSOCount())
                     .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);

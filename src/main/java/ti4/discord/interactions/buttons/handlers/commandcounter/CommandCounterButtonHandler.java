@@ -21,6 +21,7 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -70,7 +71,7 @@ public class CommandCounterButtonHandler {
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
             String msg = Msg.of("common.reminderFleetRegulationsLawPlayLimiting")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         }
@@ -108,7 +109,7 @@ public class CommandCounterButtonHandler {
     @ButtonHandler("lose1CC")
     public static void lose1CC(ButtonInteractionEvent event, Player player, Game game) {
         String message = Msg.of("common.tokens.current")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -117,7 +118,7 @@ public class CommandCounterButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("common.tokens.lost")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
@@ -126,7 +127,7 @@ public class CommandCounterButtonHandler {
     @ButtonHandler("redistributeCCButtons") // Buttons.REDISTRIBUTE_CCs
     public static void redistributeCCButtons(ButtonInteractionEvent event, Player player, Game game) {
         String message = Msg.of("common.currentCommandTokensGainCommandTokens")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -222,7 +223,7 @@ public class CommandCounterButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         Msg.of("common.tokens.expected")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("count", properGain)
                                 .with("reasons", reasons)
                                 .build(game));
@@ -270,7 +271,7 @@ public class CommandCounterButtonHandler {
         }
         CommandCounterHelper.addCC(event, player, tile);
         String message = Msg.of("common.commandCounter.placed1CommandTokenReinforcementsSystem")
-                .with("player", player.getFactionEmojiOrColor())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("system", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         if (!game.isFowMode()) {
@@ -291,7 +292,7 @@ public class CommandCounterButtonHandler {
         String message = "";
 
         String message2 = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -327,7 +328,7 @@ public class CommandCounterButtonHandler {
     public static void placeCCBack(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
         String position = buttonID.split("_")[1];
         String message = Msg.of("common.tokens.errant")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("position", position)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

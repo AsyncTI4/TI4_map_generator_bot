@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.ForceGiveActionCardService;
@@ -185,8 +187,8 @@ public class AuditBrActionCardHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 Msg.of("ac.auditBrActionCard.placed2OfSInfantryInto")
-                        .with("player", target.getRepresentationNoPing())
-                        .with("player2", auditPlayer.getRepresentationNoPing())
+                        .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(auditPlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

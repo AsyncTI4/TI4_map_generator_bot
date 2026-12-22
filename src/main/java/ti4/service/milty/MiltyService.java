@@ -24,6 +24,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -231,8 +232,9 @@ public class MiltyService {
                     if (p != draftManager.getCurrentDraftPlayer(game) && p.getCardsInfoThread() != null) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                p.getRepresentation() + " "
-                                        + Msg.of("setup.milty.run.queue").build(game),
+                                Msg.of("setup.milty.run.queue")
+                                        .withPlayer(p, PlayerForm.REPRESENTATION)
+                                        .build(game),
                                 draftManager.getQueueButtons(p, game));
                     }
                 }

@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -104,7 +105,7 @@ class SurveyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.surveyAcd2.revealedExploringForSurveyResolveThis")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("name", card.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with(
@@ -190,7 +191,7 @@ class SurveyAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String cardId, String planetName) {
         Tile tile = game.getTileFromPlanet(planetName);
         String messageText = Msg.of("ac.surveyAcd2.resolvedOnForSurvey")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("name", Mapper.getExplore(cardId).localizedName(Lang.of(game)))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);

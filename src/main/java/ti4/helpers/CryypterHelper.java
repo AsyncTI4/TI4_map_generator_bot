@@ -28,6 +28,7 @@ import ti4.game.Space;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -677,7 +678,7 @@ public final class CryypterHelper {
         Tile tile = game.getTileByPosition(tilePos);
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
         String msg = Msg.of("common.cryypter.movedWormholeTo")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
                 .with("type", type)
                 .with("system", tile.getRepresentationForButtons(game, player))

@@ -17,6 +17,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -189,7 +190,7 @@ class YinHeroButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.yinHero.invading")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         List<Button> buttons = new ArrayList<>();
@@ -234,7 +235,7 @@ class YinHeroButtonHandler {
         Player defender = game.getPlayerThatControlsPlanet(planet, true);
         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " inf " + planet);
         String landed = Msg.of("leader.yinHero.landed")
-                .with("player", player.getFactionEmojiOrColor())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("count", Integer.parseInt(amount))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -246,7 +247,7 @@ class YinHeroButtonHandler {
                     landed,
                     defender,
                     Msg.of("leader.yinHero.defenderNotice")
-                            .with("player", defender.getRepresentationUnfogged())
+                            .withPlayer(defender, PlayerForm.UNFOGGED)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(defender),
                     landed);
@@ -259,7 +260,7 @@ class YinHeroButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("leader.yinHero.skipSpaceCannon")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
         }
         ButtonHelper.deleteMessage(event);

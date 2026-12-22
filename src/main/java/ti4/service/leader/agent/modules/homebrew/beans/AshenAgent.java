@@ -15,6 +15,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -248,9 +250,9 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                 target.getColor(),
                 "1 " + placement.unit().getAsyncId());
         String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
-                .with("player", holder.getRepresentation())
+                .withPlayer(holder, PlayerForm.REPRESENTATION)
                 .with("use", use.agentNameFor(target))
-                .with("player2", target.getRepresentation())
+                .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("name", placement.unit().localizedName(Lang.of(game)))
                 .with("system", placement.destination().getRepresentationForButtons(game, target))
                 .build(game);

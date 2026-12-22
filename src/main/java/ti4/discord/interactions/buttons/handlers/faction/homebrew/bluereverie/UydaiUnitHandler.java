@@ -22,6 +22,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -114,12 +115,12 @@ public class UydaiUnitHandler {
                 game,
                 player,
                 Msg.of("homebrew.uydaiUnit.destroyed1InfantryOnWithDeath")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 target,
                 Msg.of("homebrew.uydaiUnit.1OfYourInfantryOnWas")
-                        .with("player", target.getRepresentation())
+                        .withPlayer(target, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -147,7 +148,7 @@ public class UydaiUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.uydaiUnit.placed1DeathCommandoOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -163,7 +164,7 @@ public class UydaiUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.uydaiUnit.aDeathCommandoFailedItsRoll")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);

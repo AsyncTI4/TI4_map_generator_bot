@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -52,7 +53,7 @@ public class PlayerStatsService {
 
     public String getPlayersCurrentStatsText(Player player, Game game) {
         StringBuilder sb = new StringBuilder(Msg.of("cardsinfo.stats.header")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(game));
 
         sb.append("> ")
@@ -235,7 +236,7 @@ public class PlayerStatsService {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("scs.pick.agreement")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("card", scModel.localizedName(Lang.of(player))),
                     game);
         }
@@ -244,7 +245,7 @@ public class PlayerStatsService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("scs.pick.chosen")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("card", scModel.getEmojiWordRepresentation(channelLanguage)),
                 game);
         if (tgCount != null && tgCount != 0) {
@@ -256,7 +257,7 @@ public class PlayerStatsService {
             Msg gain = Msg.of("scs.pick.gain").with("count", tgCount);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    gain.with("player", player.getRepresentation())
+                    gain.withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("card", game.getSCName(scNumber, channelLanguage)),
                     game);
             if (game.isFowMode()) {

@@ -538,7 +538,7 @@ public final class Helper {
     }
 
     private static Msg queuedScoringWaitingOn(Player player) {
-        return Msg.of("status.scoring.queuedWaitingOn").with("player", Arg.raw(player.getRepresentationUnfogged()));
+        return Msg.of("status.scoring.queuedWaitingOn").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     public static Player getPlayerWithThisSC(Game game, int sc) {
@@ -1504,7 +1504,7 @@ public final class Helper {
 
     public static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth) {
         String header = Msg.of("common.payment.header")
-                        .with("player", Arg.raw(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(Lang.of(game))
                 + "\n";
         return buildSpentThingsMessage(player, game, resOrInfOrBoth, header);
@@ -3727,7 +3727,7 @@ public final class Helper {
         int limit = player.getCommandTokenLimit();
         if (ccCount > limit) {
             Msg msg = Msg.of("tactical.commandTokens.overLimit")
-                    .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("limit", limit)
                     .with("count", ccCount);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "## " + msg.build(Lang.of(player)));
@@ -4238,7 +4238,7 @@ public final class Helper {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
                                 Msg.of("explore.relic.crownOfEmphidia.scored")
-                                        .with("player", Arg.raw(player.getRepresentation())));
+                                        .withPlayer(player, PlayerForm.REPRESENTATION));
                     }
                 }
             }
@@ -4325,7 +4325,7 @@ public final class Helper {
     private static Msg victoryMessage(Game game, Player player) {
         return Msg.of("common.appearsThoughWonGamePress")
                 .with("ping", Arg.raw(game.getPing()))
-                .with("winner", Arg.raw(player.getRepresentationNoPing()));
+                .with("winner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
     }
 
     public static boolean mechCheck(String planetName, Game game, Player player) {

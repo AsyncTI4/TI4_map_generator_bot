@@ -3,6 +3,7 @@ package ti4.service.leader.agent;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
 public record AgentUse<P>(
@@ -21,7 +22,8 @@ public record AgentUse<P>(
             return AgentOutcome.Message.addressedTo(user, template);
         }
         return AgentOutcome.Message.plain(
-                user, template.with("player", about.getFactionEmojiOrColor()).build(user));
+                user,
+                template.withPlayer(about, PlayerForm.FACTION_EMOJI_OR_COLOR).build(user));
     }
 
     public AgentOutcome.Message noteToUser(Player about, String textAfterName) {

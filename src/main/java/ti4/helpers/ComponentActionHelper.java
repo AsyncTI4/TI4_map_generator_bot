@@ -50,6 +50,7 @@ import ti4.helpers.thirtyk.ThirtyKRelics;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.helpers.thundersedge.TeHelperBreakthroughs;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -833,7 +834,7 @@ public class ComponentActionHelper {
                     if (leadersThatNeedSpecialSelection.contains(buttonID)) {
                         List<Button> buttons = ButtonHelper.getButtonsForAgentSelection(game, buttonID);
                         String message = Msg.of("turn.actionMenu.agent")
-                                .with("player", p1.getRepresentationUnfogged())
+                                .withPlayer(p1, PlayerForm.UNFOGGED)
                                 .build(game);
                         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                     } else {
@@ -871,7 +872,7 @@ public class ComponentActionHelper {
                     }
                     List<Button> buttons = new ArrayList<>();
                     String message = Msg.of("turn.actionMenu.forge")
-                            .with("player", p1.getRepresentationNoPing())
+                            .withPlayer(p1, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game);
                     for (Tile tile : tiles) {
                         Button starTile = Buttons.green(
@@ -884,7 +885,7 @@ public class ComponentActionHelper {
                 } else if ("classifiedDevelopments".equalsIgnoreCase(buttonID)) {
                     List<Button> buttons = ButtonHelperAbilities.getSuperWeaponButtonsPart1(p1, game);
                     String message = Msg.of("turn.actionMenu.place")
-                            .with("player", p1.getRepresentation())
+                            .withPlayer(p1, PlayerForm.REPRESENTATION)
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("Contraband".equalsIgnoreCase(buttonID)) {
@@ -1087,19 +1088,19 @@ public class ComponentActionHelper {
                         MessageHelper.sendMessageToChannel(
                                 p1.getCorrectChannel(),
                                 Msg.of("turn.actionMenu.stall")
-                                        .with("player", p1.getRepresentation())
+                                        .withPlayer(p1, PlayerForm.REPRESENTATION)
                                         .build(game));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 p1.getCardsInfoThread(),
                                 Msg.of("turn.actionMenu.discard")
-                                        .with("player", p1.getRepresentationUnfogged())
+                                        .withPlayer(p1, PlayerForm.UNFOGGED)
                                         .build(game),
                                 acButtons);
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 p1.getCardsInfoThread(),
                                 Msg.of("turn.actionMenu.noCard")
-                                        .with("player", p1.getRepresentation())
+                                        .withPlayer(p1, PlayerForm.REPRESENTATION)
                                         .build(game));
                     }
                 } else if ("mantlecracking".equalsIgnoreCase(buttonID)) {
@@ -1289,7 +1290,7 @@ public class ComponentActionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         p1.getCorrectChannel(),
                         Msg.of("turn.componentAction.atomics.choosePlayer")
-                                .with("player", p1.getRepresentationUnfogged())
+                                .withPlayer(p1, PlayerForm.UNFOGGED)
                                 .build(game),
                         buttons);
             }
@@ -1386,7 +1387,7 @@ public class ComponentActionHelper {
                 MessageHelper.sendMessageToChannel(
                         p1.getCorrectChannel(),
                         Msg.of("common.actionMenu.reward")
-                                .with("player", p1.getRepresentation())
+                                .withPlayer(p1, PlayerForm.REPRESENTATION)
                                 .build(game),
                         buttons);
                 Tile tile = getTilePlayerCanTurnInBounty(game, p1);
@@ -1474,7 +1475,7 @@ public class ComponentActionHelper {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("turn.componentAction.atomics.choosePlanet")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -1512,22 +1513,22 @@ public class ComponentActionHelper {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("turn.componentAction.atomics.destroyedFog")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("planet", planetRep)
                             .build(game));
             MessageHelper.sendMessageToChannel(
                     p2.getCorrectChannel(),
                     Msg.of("turn.componentAction.atomics.nukedFog")
-                            .with("player", p2.getRepresentationUnfogged())
+                            .withPlayer(p2, PlayerForm.UNFOGGED)
                             .with("planet", planetRep)
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("turn.componentAction.atomics.nuked")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("planet", planetRep)
-                            .with("owner", p2.getRepresentationUnfogged())
+                            .with("owner", Arg.player(p2, PlayerForm.UNFOGGED))
                             .build(game));
             if (game.isStellarAtomicsMode()) {
                 DisasterWatchHelper.postTileInDisasterWatch(
@@ -1583,7 +1584,7 @@ public class ComponentActionHelper {
                             Lang.of(game)));
                     buttons3.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     String msg = Msg.of("turn.componentAction.tcs.prompt")
-                            .with("player", p2.getRepresentationUnfogged())
+                            .withPlayer(p2, PlayerForm.UNFOGGED)
                             .with("relic", relicID)
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg, buttons3);
@@ -1665,7 +1666,7 @@ public class ComponentActionHelper {
 
         RelicModel relicModel = Mapper.getRelic(relicID);
         String message = Msg.of("turn.componentAction.relic.used")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("action", purgeOrExhaust)
                 .with("relic", relicModel.getName())
                 .build(game);
@@ -1700,7 +1701,7 @@ public class ComponentActionHelper {
                     if (buttons.isEmpty()) {
                         buttons = ButtonHelper.getGainCCButtons(player);
                         String message2 = Msg.of("turn.componentAction.enigmatic.bothTechs")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("tokens", player.getCCRepresentation())
                                 .build(game);
                         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
@@ -1726,7 +1727,7 @@ public class ComponentActionHelper {
                 buttons.add(Buttons.blue("thronePoint", Msg.of("turn.actionMenu.scoreOther.button"), Lang.of(game)));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("turn.actionMenu.scoreOwn.button"), Lang.of(game)));
                 message = Msg.of("turn.actionMenu.throne")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
             }
@@ -1740,7 +1741,7 @@ public class ComponentActionHelper {
                     player.setTg(oldTg + player.getCommoditiesTotal() + 2);
                 }
                 message = Msg.of("turn.componentAction.dynamisCore")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("before", String.valueOf(oldTg))
                         .with("after", String.valueOf(player.getTg()))
                         .build(game);
@@ -1750,7 +1751,7 @@ public class ComponentActionHelper {
             }
             case "stellarconverter" -> {
                 message = Msg.of("common.actionMenu.annihilate")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(), message, ButtonHelper.getButtonsForStellar(player, game));

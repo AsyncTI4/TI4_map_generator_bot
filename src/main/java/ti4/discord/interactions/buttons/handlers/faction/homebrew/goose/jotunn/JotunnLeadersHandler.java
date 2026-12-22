@@ -21,6 +21,7 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -137,7 +138,7 @@ public class JotunnLeadersHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.blueReverieExplore.chooseAStructureToPlaceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);
@@ -164,7 +165,7 @@ public class JotunnLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.jotunnLeaders.placed1OnUsingRnsteinnThe")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", structure))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));

@@ -29,6 +29,8 @@ import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.async.RoundSummaryHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
@@ -427,7 +429,7 @@ class MessageListener extends ListenerAdapter {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 sender,
                 Msg.of("fow.whisper.future")
-                        .with("target", receiver.getRepresentationNoPing())
+                        .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING))
                         .with("body", messageContent)
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

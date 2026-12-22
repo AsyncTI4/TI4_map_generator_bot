@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -101,7 +102,7 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("tactical.atokeraHero.returnedTheirAtokeraHeroShipsTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

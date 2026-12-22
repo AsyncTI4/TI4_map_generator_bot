@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -46,7 +47,7 @@ public class SowingReapingService {
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
         String message = Msg.of("faction.sowing.offer")
-                .with("player", firmament.getRepresentation())
+                .withPlayer(firmament, PlayerForm.REPRESENTATION)
                 .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(game)))
                 .with("stored", goods(firmament.getBreakthroughTGs("firmamentbt")))
                 .with("emoji", MiscEmojis.tg(firmament.getTg()))
@@ -64,7 +65,7 @@ public class SowingReapingService {
             player.setTg(player.getTg() - amt);
 
             String message = Msg.of("faction.sowing.added")
-                    .with("player", player.getRepresentation(false, false))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("amount", goods(amt))
                     .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(player)))
                     .with("stored", goods(player.getBreakthroughTGs("firmamentbt")))
@@ -91,7 +92,7 @@ public class SowingReapingService {
 
         String change = obsidian.gainTG(tgs * 2);
         String message = Msg.of("faction.reaping.collected")
-                .with("player", obsidian.getRepresentation())
+                .withPlayer(obsidian, PlayerForm.REPRESENTATION)
                 .with("amount", goods(tgs))
                 .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(game)))
                 .with("extra", tgs)
@@ -110,7 +111,7 @@ public class SowingReapingService {
         int total = player.getBreakthroughTGs("obsidianbt") + 1;
         player.setBreakthroughTGs("obsidianbt", total);
         String message = Msg.of("faction.reaping.added")
-                .with("player", player.getRepresentation(false, false))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(player)))
                 .with("stored", goods(total))
                 .build(player);

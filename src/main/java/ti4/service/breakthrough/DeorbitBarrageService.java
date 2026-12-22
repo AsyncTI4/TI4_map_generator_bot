@@ -20,6 +20,7 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -63,7 +64,7 @@ public class DeorbitBarrageService {
             buttons.add(Buttons.red("deorbitBarrageTarget_" + p2.getFaction(), null, p2.fogSafeEmoji()));
         }
         String msg = Msg.of("faction.deorbitBarrage.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("name", deorbitRep(true))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -120,7 +121,7 @@ public class DeorbitBarrageService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.deorbitBarrage.targeting")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", planetRep)
                         .with("count", amount)
                         .build(game));
@@ -152,7 +153,7 @@ public class DeorbitBarrageService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
                         Msg.of("faction.deorbitBarrage.assign")
-                                .with("player", p2.getRepresentation())
+                                .withPlayer(p2, PlayerForm.REPRESENTATION)
                                 .with("hits", hits)
                                 .build(game),
                         buttons);

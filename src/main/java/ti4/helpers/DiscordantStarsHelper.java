@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -447,13 +448,13 @@ public final class DiscordantStarsHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.discordantStars.putATrapOnThePlanet")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Msg.of("homebrew.discordantStars.setTheTrapOnThePlanet")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("buttonHelperAbilities", ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -471,7 +472,7 @@ public final class DiscordantStarsHelper {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("homebrew.discordantStars.couldNotFindATrapFor")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
             return;
@@ -566,7 +567,7 @@ public final class DiscordantStarsHelper {
                 AddUnitService.addUnits(
                         event, planetTile, game, player.getColor(), mechsOnPlanet + " infantry " + planetId);
                 sb.append(Msg.of("homebrew.skald.placed")
-                                .with("player", player.getRepresentationNoPing())
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .with("count", mechsOnPlanet)
                                 .with("infantry", UnitEmojis.infantry)
                                 .with("planet", planet.getPlanetModel().localizedName(Lang.of(game)))

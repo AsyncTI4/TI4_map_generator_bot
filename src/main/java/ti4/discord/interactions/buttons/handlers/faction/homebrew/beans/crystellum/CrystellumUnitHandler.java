@@ -21,6 +21,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -62,7 +63,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                 Msg.of("homebrew.crystellumUnit.youMayReturnUpToCaptured")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("capacity", capacity)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -131,7 +132,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.crystellumUnit.returned2CapturedFightersAndPlaced")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
     }
@@ -256,7 +257,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.crystellumUnit.returnFighters")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("returned", returned)
                         .with("emoji", ship.getUnitEmoji())
                         .with("name", ship.localizedName(Lang.of(game)))
@@ -315,7 +316,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.crystellumUnit.place1FighterInWithThe")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 List.of(
@@ -353,7 +354,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.crystellumUnit.placed1FighterInWithThe")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

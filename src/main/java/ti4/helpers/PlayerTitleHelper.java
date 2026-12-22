@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsOptInOutService;
@@ -20,7 +21,7 @@ public class PlayerTitleHelper {
     public static void offerEveryoneTitlePossibilities(Game game) {
         for (Player player : game.getRealAndEliminatedPlayers()) {
             String msg = Msg.of("common.playerTitle.invitation")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             List<Button> buttons = new ArrayList<>();
             // buttons.add(Buttons.green("bestowTitleStep1_Life Of The Table", "Life Of The Table"));
@@ -70,7 +71,7 @@ public class PlayerTitleHelper {
             if (!userSettings.isHasIndicatedStatPreferences()) {
                 buttons = StatisticsOptInOutService.getOptInButtons(game, player);
                 msg = Msg.of("common.playerTitle.permission")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
@@ -89,7 +90,7 @@ public class PlayerTitleHelper {
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String title = buttonID.split("_")[1];
         String msg = Msg.of("common.playerTitle.recipient")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("title", titleLabel(game, title))
                 .build(game);
         List<Button> buttons = new ArrayList<>();
@@ -112,7 +113,7 @@ public class PlayerTitleHelper {
         String faction = buttonID.split("_")[2];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         String msg = Msg.of("common.playerTitle.received")
-                .with("player", p2.getRepresentation())
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
                 .with("title", titleLabel(game, title))
                 .build(game);
         String titles = game.getStoredValue("TitlesFor" + p2.getUserID());

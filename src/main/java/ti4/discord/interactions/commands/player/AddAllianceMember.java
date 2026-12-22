@@ -9,6 +9,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.abilities.MahactTokenService;
@@ -100,8 +102,8 @@ public class AddAllianceMember extends GameStateSubcommand {
                             .build(game));
         }
         String msg = Msg.of("command.addAllianceMember.notify")
-                .with("player", player.getRepresentationUnfogged())
-                .with("target", otherPlayer.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("target", Arg.player(otherPlayer, PlayerForm.UNFOGGED))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
         MessageHelper.sendMessageToChannel(otherPlayer.getCardsInfoThread(), msg);

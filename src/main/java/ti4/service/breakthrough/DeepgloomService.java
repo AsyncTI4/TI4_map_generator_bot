@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -32,7 +33,7 @@ public final class DeepgloomService {
 
                     // Message to Player
                     String msg = Msg.of("faction.deepgloom.spent")
-                            .with("player", yss.getRepresentationNoPing())
+                            .withPlayer(yss, PlayerForm.REPRESENTATION_NO_PING)
                             .with("ability", Arg.model(ModelType.ABILITY, ability))
                             .with("remaining", remaining)
                             .build(player);
@@ -40,7 +41,7 @@ public final class DeepgloomService {
 
                     // Message to Yssaril
                     String msg2 = Msg.of("faction.deepgloom.used")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("ability", Arg.model(ModelType.ABILITY, ability))
                             .with("remaining", remaining)
                             .build(yss);
@@ -71,7 +72,7 @@ public final class DeepgloomService {
 
         List<Button> buttons = List.of(enableDisableDebt, controlIndividually, revokeAll);
         String debtMsg = Msg.of("faction.deepgloom.offer")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("stall", Arg.model(ModelType.ABILITY, "stall_tactics"))
                 .with("scheming", Arg.model(ModelType.ABILITY, "scheming"))
                 .build(player);
@@ -90,7 +91,7 @@ public final class DeepgloomService {
         }
 
         String msg = Msg.of("faction.deepgloom.toggle")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("allow", enable ? "yes" : "no")
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
                 .build(game);
@@ -103,14 +104,14 @@ public final class DeepgloomService {
     private static void yssarilbtIndividual(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> schemingButtons = getButtonsForAllowRevoke(game, player, "scheming");
         String schemingMsg = Msg.of("faction.deepgloom.individual")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("ability", Arg.model(ModelType.ABILITY, "scheming"))
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), schemingMsg, schemingButtons);
 
         List<Button> stallButtons = getButtonsForAllowRevoke(game, player, "stall_tactics");
         String stallTactMsg = Msg.of("faction.deepgloom.individual")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("ability", Arg.model(ModelType.ABILITY, "stall_tactics"))
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), stallTactMsg, stallButtons);
@@ -131,7 +132,7 @@ public final class DeepgloomService {
         player.removeStoredValue("enableDeepgloomDebt");
 
         String msg = Msg.of("faction.deepgloom.revoked")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
                 .with("affected", affected.isEmpty() ? "none" : "some")
                 .with(

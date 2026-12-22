@@ -21,6 +21,7 @@ import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -114,7 +115,7 @@ public class DataSkimmerService {
         if (game.pickActionCard(ralnel.getUserID(), acNum)) {
             ActionCardModel acModel = Mapper.getActionCard(acID);
             String msg = Msg.of("faction.dataSkimmer.picked")
-                    .with("player", ralnel.getRepresentation())
+                    .withPlayer(ralnel, PlayerForm.REPRESENTATION)
                     .with("card", acModel.getName())
                     .with("name", skimmerName(game))
                     .build(game);

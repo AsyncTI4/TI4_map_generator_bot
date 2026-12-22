@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -164,7 +165,7 @@ public class ArdentiaLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.ardentiaLeaders.yourCommandTokenInWasReturned")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("system", tilePos.getRepresentationForButtons(game, target))
                         .build(game));
         String tgGain = player.gainTG(1, true);

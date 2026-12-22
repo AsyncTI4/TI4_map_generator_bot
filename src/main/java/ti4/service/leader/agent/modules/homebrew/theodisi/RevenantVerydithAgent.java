@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -64,7 +65,7 @@ public final class RevenantVerydithAgent extends AgentModule<RevenantVerydithAge
         MessageHelper.sendMessageToChannelWithButtons(
                 event == null ? player.getCorrectChannel() : event.getMessageChannel(),
                 Msg.of("homebrew.revenantVerydithAgent.youAreAboutToSpendA")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(player.getGame(), player))
                         .build(player),
                 promptButtons(player, payload));

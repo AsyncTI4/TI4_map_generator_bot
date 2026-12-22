@@ -13,6 +13,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -31,7 +32,7 @@ class IntegratedEconomyButtonHandler {
         }
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "integrated" + planet, "place");
         String message = Msg.of("tactical.production.integrated")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("tech", Arg.model(ModelType.TECHNOLOGY, "ie"))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("resources", resources)

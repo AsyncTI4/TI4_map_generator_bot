@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.AgentOutcome;
@@ -69,7 +70,7 @@ public final class BloomAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.bloomAgent.readiedWith")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
                         .build(game));
@@ -110,7 +111,7 @@ public final class BloomAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
                 Msg.of("homebrew.bloomAgent.placed1InfantryIntoCoexistenceOn")
-                        .with("player", owner.getRepresentationUnfogged())
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

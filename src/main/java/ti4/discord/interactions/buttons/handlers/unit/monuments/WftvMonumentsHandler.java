@@ -26,6 +26,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -206,7 +207,7 @@ public class WftvMonumentsHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.wftvMonuments.exhaustedAnachronSallyportOnlyGroundForces")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         MessageHelper.sendMessageToEventChannelWithButtons(
@@ -360,13 +361,13 @@ public class WftvMonumentsHandler {
                 game,
                 player,
                 Msg.of("homebrew.wftvMonuments.exhaustedWithRostrumOfDuesExtra")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planetRepresentation", planetRepresentation)
                         .with("votes", votes)
                         .build(game),
                 owner,
                 Msg.of("homebrew.wftvMonuments.exhaustedYourPlanetWithRostrumOf")
-                        .with("player", owner.getRepresentationUnfogged())
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("foWHelper", FoWHelper.actorOrAnon(game, player, "another player"))
                         .with("planetRepresentation", planetRepresentation)
                         .build(game));

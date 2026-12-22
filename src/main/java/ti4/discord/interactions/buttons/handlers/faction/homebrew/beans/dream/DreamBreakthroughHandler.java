@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -168,7 +169,7 @@ public class DreamBreakthroughHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -204,7 +205,7 @@ public class DreamBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 Msg.of("homebrew.dreamBreakthrough.removedTheirCommandTokenFromWith")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

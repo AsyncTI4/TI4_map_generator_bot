@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -103,7 +105,7 @@ public class ChoirUnitHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.choirUnit.placed1InfantryOnWithElegy")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
             return;
@@ -126,7 +128,7 @@ public class ChoirUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.choirUnit.chooseHowToWithElegyOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("action", action)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -181,7 +183,7 @@ public class ChoirUnitHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.choirUnit.placed1InfantryOnWithElegy")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
             ButtonHelper.deleteMessage(event);
@@ -216,9 +218,9 @@ public class ChoirUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.choirUnit.destroyed1BelongingToOnWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
-                        .with("player2", target.getRepresentationNoPing())
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

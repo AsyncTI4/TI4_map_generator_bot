@@ -28,6 +28,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -160,7 +161,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             case "mrte", "mc" -> {
                 channel = player.getCardsInfoThread();
                 output = Msg.of("planet.planetAbility.mecatol.discardSecret")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(language);
                 buttons.addAll(SecretObjectiveHelper.getSODiscardButtonsWithSuffix(player, "redraw"));
             }
@@ -174,28 +175,28 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             }
             case "faunus" -> {
                 output = Msg.of("planet.planetAbility.faunus")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("fog", game.isFowMode() ? "yes" : "no")
                         .build(language);
                 buttons = FaunusService.getFaunusButtons(game, player);
             }
             case "emelpar" -> {
                 output = Msg.of("planet.planetAbility.emelpar")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(language);
                 buttons = EmelparService.getReadyComponentButtons(game, player);
             }
 
             case "industrex" -> {
                 output = Msg.of("planet.planetAbility.industrex")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(language);
                 buttons.addAll(IndustrexService.getIndustrexButtonsPart1(game, player));
             }
             case "tempesta" -> {
                 PlanetModel tempesta = Mapper.getPlanet("tempesta");
                 output = Msg.of("planet.planetAbility.tempesta")
-                        .with("player", player.getFactionEmojiOrColor())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("ability", tempesta.localizedLegendaryAbilityName(language))
                         .build(language);
                 game.setStoredValue("tempestaUsed", player.getFaction());

@@ -197,7 +197,7 @@ class StrategyCardFollowMessages {
     static Msg commoditiesWashed(Player holder, Player washer) {
         return Msg.of("scs.trade.commoditiesWashed")
                 .with("player", unfogged(holder))
-                .with("washer", Arg.raw(washer.getFactionEmojiOrColor()));
+                .with("washer", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR));
     }
 
     static Msg darkPactUndo(Player player) {

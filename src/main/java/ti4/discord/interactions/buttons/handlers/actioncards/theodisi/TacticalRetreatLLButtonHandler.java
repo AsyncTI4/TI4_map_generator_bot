@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -154,7 +155,7 @@ public class TacticalRetreatLLButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("ac.tacticalRetreatLL.resolvedTacticalRetreatMovingTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("unitList", unitList)
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));
@@ -212,7 +213,7 @@ public class TacticalRetreatLLButtonHandler {
         MessageHelper.editMessageWithButtons(
                 event,
                 Msg.of("ac.tacticalRetreatLL.optionallySelectUnitsInSpaceTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);

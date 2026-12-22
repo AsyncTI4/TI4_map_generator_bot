@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
@@ -46,7 +47,7 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKIndustrialExplore.youMaySpend5ResourcesTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 buttons);
@@ -65,7 +66,7 @@ public class ThirtyKIndustrialExploreHandler {
                 player,
                 "res",
                 Msg.of("explore.thirtyKIndustrialExplore.theOldFacilitiesRoarBackTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
     }
@@ -96,7 +97,7 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKIndustrialExplore.youMayReplace1InfantryOn")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 List.of(
@@ -127,7 +128,7 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKIndustrialExplore.gain2CommoditiesOrSpend1")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 List.of(
@@ -195,7 +196,7 @@ public class ThirtyKIndustrialExploreHandler {
         }
         Tile tile = game.getTileFromPlanet(planetID);
         String message = Msg.of("explore.thirtyKIndustrialExplore.revealedTheNextIndustrialExplorationCard")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
         ExploreService.resolveExplore(event, next, tile, planetID, message, player, game);

@@ -23,6 +23,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -172,7 +173,7 @@ class Stats extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("command.stats.tokens")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("originalCCString", originalCCString)
                                 .with("newCCString", newCCString)
                                 .build(game));
@@ -190,7 +191,7 @@ class Stats extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("command.stats.changedStats")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game));
 
         OptionMapping optionTG = event.getOption(Constants.TG);
@@ -213,7 +214,7 @@ class Stats extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("command.stats.orders")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
             }
@@ -374,12 +375,12 @@ class Stats extends GameStateSubcommand {
                         "Remove View Permissions For " + player.getUserName()));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.stayChannels.button"), Lang.of(game)));
                 String msg = Msg.of("command.stats.leave")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
                 msg = Msg.of("command.stats.warning")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 

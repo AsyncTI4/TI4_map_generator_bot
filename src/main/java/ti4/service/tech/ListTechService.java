@@ -74,7 +74,7 @@ public class ListTechService {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getPrivateChannel(),
                 Msg.of("tech.propagation.choose")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player),
                 List.of(
                         Buttons.green(
@@ -154,19 +154,19 @@ public class ListTechService {
             boolean scepter = player.hasRelicReady("emelpar") || player.hasRelicReady("absol_emelpar");
             if (player.getStrategicCC() < 1 && !scepter) {
                 error = Msg.of("tech.entropicScar.noTokens")
-                        .with("player", Arg.raw(player.getRepresentation()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
             } else if (model == null) {
                 error = "Could not find tech: " + tech;
             } else if (player.hasTech(tech)) {
                 error = Msg.of("tech.entropicScar.alreadyOwned")
-                        .with("player", Arg.raw(player.getRepresentation()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("tech", Arg.raw(model.localizedName(Lang.of(game))))
                         .build(game);
             } else {
                 int tokensBefore = player.getStrategicCC();
                 String msg = Msg.of("tech.entropicScar.gained")
-                        .with("player", Arg.raw(player.getRepresentation()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("tech", Arg.raw(model.getNameRepresentation(Lang.of(game))))
                         .with("scepter", scepter ? "yes" : "no")
                         .with("relic", scepter ? RelicHelper.sillySpelling() : "")

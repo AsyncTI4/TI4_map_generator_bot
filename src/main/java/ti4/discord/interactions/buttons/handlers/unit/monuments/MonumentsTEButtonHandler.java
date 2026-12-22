@@ -24,6 +24,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
@@ -132,7 +134,7 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsTE.youAreAboutToPlaceA")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 List.of(
@@ -286,7 +288,7 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsTE.chooseHowManyInfantryToReplace")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);
@@ -326,9 +328,9 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsTE.replacedInfantryWithTheirOwnInfantry")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("amount", amount)
-                        .with("player2", puppetedPlayer.getRepresentationNoPing())
+                        .with("player2", Arg.player(puppetedPlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -531,7 +533,7 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannelWithButton(
                 owner.getCorrectChannel(),
                 Msg.of("homebrew.monumentsTE.thePelagionWasRemovedFromStart")
-                        .with("player", owner.getRepresentationNoPing())
+                        .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 Buttons.red(
@@ -660,7 +662,7 @@ public class MonumentsTEButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
                     Msg.of("homebrew.monumentsTE.aBreachBecameActiveInPlease")
-                            .with("player", owner.getRepresentationNoPing())
+                            .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                             .with("system", breachTile.getRepresentationForButtons(game, owner))
                             .build(game),
                     promptButtons);
@@ -689,7 +691,7 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.monumentsTE.yourShipsInSuffer1Hit")
-                        .with("player", target.getRepresentationNoPing())
+                        .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, target))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -813,7 +815,7 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsTE.moved1ToUsingSorTek")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("unitName", unitName)
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));
@@ -901,7 +903,7 @@ public class MonumentsTEButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsTE.placedSeraphDataCenterInThe")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);

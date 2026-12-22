@@ -273,7 +273,7 @@ class BombardmentButtonHandler {
         }
         for (String planet : BombardmentService.getBombardablePlanets(player, game, tile)) {
             summary.append(Msg.of("combat.bombard.summaryPlanet")
-                            .with("player", Arg.raw(player.fogSafeEmoji()))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("planet", Arg.raw(Helper.getPlanetRepresentationNoResInf(planet, game)))
                             .build(player))
                     .append('\n');
@@ -283,7 +283,7 @@ class BombardmentButtonHandler {
                 }
                 if (FoWHelper.playerHasUnitsOnPlanet(p2, game.getUnitHolderFromPlanet(planet))) {
                     summary.append(Msg.of("combat.bombard.summaryDefender")
-                                    .with("owner", Arg.raw(p2.fogSafeEmoji()))
+                                    .with("owner", Arg.player(p2, PlayerForm.FACTION_EMOJI))
                                     .with(
                                             "units",
                                             Arg.raw(ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(

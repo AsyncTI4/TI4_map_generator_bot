@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -73,7 +74,7 @@ public class KaloraLeaderHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 controller.getCorrectChannel(),
                 Msg.of("homebrew.kaloraLeader.justCommittedUnitsToYouMay")
-                        .with("player", controller.getRepresentationUnfogged())
+                        .withPlayer(controller, PlayerForm.UNFOGGED)
                         .with(
                                 "player2",
                                 FoWHelper.identityOrColorIfCanSeeStats(
@@ -120,7 +121,7 @@ public class KaloraLeaderHandler {
                 game,
                 player,
                 Msg.of("homebrew.kaloraLeader.purgedDreathosReturningSCommittedUnits")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with(
                                 "player2",
                                 FoWHelper.identityOrColorIfCanSeeStats(
@@ -129,7 +130,7 @@ public class KaloraLeaderHandler {
                         .build(game),
                 invader,
                 Msg.of("homebrew.kaloraLeader.purgedDreathosReturningYourCommittedUnits")
-                        .with("player", invader.getRepresentationUnfogged())
+                        .withPlayer(invader, PlayerForm.UNFOGGED)
                         .with(
                                 "player2",
                                 FoWHelper.identityOrColorIfCanSeeStats(

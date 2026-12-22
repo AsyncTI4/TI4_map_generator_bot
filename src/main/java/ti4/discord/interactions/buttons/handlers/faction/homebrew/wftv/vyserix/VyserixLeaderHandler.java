@@ -16,6 +16,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
@@ -130,7 +132,7 @@ public class VyserixLeaderHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.vyserixLeader.attachedTriangulationToItNowCounts")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         Player planetOwner = game.getPlayerThatControlsPlanet(planet);
@@ -138,8 +140,8 @@ public class VyserixLeaderHandler {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
                     Msg.of("homebrew.vyserixLeader.attachedAnAttachmentToItNow")
-                            .with("player", planetOwner.getRepresentation())
-                            .with("player2", player.getRepresentationNoPing())
+                            .withPlayer(planetOwner, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         }

@@ -20,6 +20,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -61,7 +63,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.youMayUseBloodlustToResolve")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);
@@ -87,7 +89,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.wonAGroundCombatOnWith2")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         offerGroundCombatWinEffects(event, game, player, planet);
@@ -99,7 +101,7 @@ public class ValhavnAbilityHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     getResolutionChannel(event, game, player),
                     Msg.of("homebrew.valhavnAbility.youMayUseDacxiveAnimatorsTo")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game),
                     ButtonHelper.getDacxiveButtons(planet.getName(), player));
@@ -186,7 +188,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.usedValhLlSCallTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -204,7 +206,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);
@@ -224,7 +226,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);
@@ -286,7 +288,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("tradeGoods", tradeGoods)
                         .with("tradeGoodGain", tradeGoodGain)
@@ -320,7 +322,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
                 Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("tradeGoods", tradeGoods)
                         .with("tradeGoodGain", tradeGoodGain)
@@ -335,8 +337,8 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 controller.getCorrectChannel(),
                 Msg.of("homebrew.valhavnAbility.destroyedTheirUnitsOnTheGround")
-                        .with("player", controller.getRepresentation())
-                        .with("player2", player.getRepresentationNoPing())
+                        .withPlayer(controller, PlayerForm.REPRESENTATION)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }

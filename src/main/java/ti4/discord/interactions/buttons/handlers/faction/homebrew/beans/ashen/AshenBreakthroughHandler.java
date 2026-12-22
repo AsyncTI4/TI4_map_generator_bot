@@ -24,6 +24,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
@@ -169,7 +170,7 @@ public class AshenBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.ashenBreakthrough.cancelHits")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("hits", hits)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
@@ -201,7 +202,7 @@ public class AshenBreakthroughHandler {
                         event.getMessageChannel(),
                         target,
                         Msg.of("homebrew.ashenBreakthrough.assignHits")
-                                .with("player", target.getRepresentation())
+                                .withPlayer(target, PlayerForm.REPRESENTATION)
                                 .with("context", context.hits())
                                 .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
                                 .build(game),
@@ -235,7 +236,7 @@ public class AshenBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.ashenBreakthrough.placedInfantry")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("context", context.hits())
                         .with("infantryToPlace", infantryToPlace)
                         .with("planet", Helper.getPlanetRepresentation(context.planet(), game))

@@ -16,6 +16,7 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -86,7 +87,7 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("explore.relicUse.lookedTop")
-                            .with("player", player.getRepresentation(true, false))
+                            .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .with("emoji", ExploreEmojis.Relic.toString())
                             .build(game));
         }
@@ -143,7 +144,7 @@ class RelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.relicUse.dominusPurged")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("relic", Mapper.getRelic(relicId).localizedName(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -181,7 +182,7 @@ class RelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.relicUse.crownExhausted")
-                        .with("player", player.getFactionEmojiOrColor())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("relic", Mapper.getRelic("emphidia").localizedName(Lang.of(game)))
                         .build(game));
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);

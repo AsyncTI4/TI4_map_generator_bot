@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -64,14 +65,14 @@ public class TkCatalyzeResolver implements EdictResolver {
             if (styx != null) {
                 // Destroy Styx
                 String msg = Msg.of("agenda.edict.wiped")
-                        .with("player", player.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("die", DiceEmojis.getGreenDieEmoji(result))
                         .build(game);
                 DestroyUnitService.destroyAllUnitsInSystem(event, styx, game, false);
                 AddUnitService.addUnits(event, styx, game, game.getNeutralColor(), "2 dn, 1 dd, 3 inf s");
             } else if (FractureService.canFractureEnterPlay(game)) {
                 String msg = Msg.of("agenda.edict.fracture")
-                        .with("player", player.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("die", DiceEmojis.getGreenDieEmoji(result))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -88,7 +89,7 @@ public class TkCatalyzeResolver implements EdictResolver {
                             + ".\"\n> \\- Terry Pratchett, _Guards! Guards!_");
         } else { // fail
             String msg = Msg.of("agenda.edict.unlucky")
-                    .with("player", player.getRepresentation(true, false))
+                    .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                     .with("die", DiceEmojis.getGrayDieEmoji(result))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

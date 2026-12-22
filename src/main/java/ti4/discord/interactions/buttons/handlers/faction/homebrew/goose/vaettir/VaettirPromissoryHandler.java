@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -84,7 +85,7 @@ public class VaettirPromissoryHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.vaettirPromissory.pleaseChooseTheRootTokenTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetId, game))
                         .build(game),
                 buttons);
@@ -117,7 +118,7 @@ public class VaettirPromissoryHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.vaettirPromissory.placedARootTokenOnWith")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("payload", payload[1])
                             .with("planet", Helper.getPlanetRepresentation(payload[0], game))
                             .build(game));
@@ -134,7 +135,7 @@ public class VaettirPromissoryHandler {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.vaettirPromissory.placedARootTokenOnWith2")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("payload", payload[1])
                         .with("planet", Helper.getPlanetRepresentation(payload[0], game))
                         .build(game),

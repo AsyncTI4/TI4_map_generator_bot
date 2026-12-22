@@ -32,6 +32,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -135,7 +137,7 @@ public final class TeHelperTechs {
                         .flatMap(t -> t.getUnitHolders().values().stream())
                         .forEach(uh -> uh.removeAllUnitDamage(player.getColorID()));
                 String message = Msg.of("common.errorTech.repaired")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("tech", nano.getRepresentation(false))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -198,7 +200,7 @@ public final class TeHelperTechs {
         List<Button> buttons = neuralParasiteButtons(game, player);
         TechnologyModel biorganic = getNeuralParasiteModel();
         String message = Msg.of("tech.teTechs.parasite.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("tech", biorganic.getNameRepresentation())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -241,8 +243,8 @@ public final class TeHelperTechs {
         }
 
         String message = Msg.of("tech.teTechs.parasite.chooseInfantry")
-                        .with("player", player.getRepresentation())
-                        .with("victim", victim.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("victim", Arg.player(victim, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game)
                 + "\n" + Msg.of("tech.teTechs.parasite.countHint").build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message, buttons);
@@ -285,7 +287,7 @@ public final class TeHelperTechs {
             TechnologyModel biorganic = getNeuralParasiteModel();
             String bioorganicRepresentation = biorganic.getNameRepresentation();
             String message = Msg.of("tech.teTechs.parasite.destroyed")
-                    .with("victim", victim.getRepresentationUnfogged())
+                    .with("victim", Arg.player(victim, PlayerForm.UNFOGGED))
                     .with("location", location)
                     .with("tech", bioorganicRepresentation)
                     .build(victim);
@@ -314,7 +316,7 @@ public final class TeHelperTechs {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tech.teTechs.planesplitter.noFracture")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
             return;
         }
@@ -506,7 +508,7 @@ public final class TeHelperTechs {
         } else {
             msg += Msg.of("tech.teTechs.executiveOrder.speaker")
                     .with("fog", game.isFowMode() ? "yes" : "no")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("source", sourceName)
                     .build(game);
         }

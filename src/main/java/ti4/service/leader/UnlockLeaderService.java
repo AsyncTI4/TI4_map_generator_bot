@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -30,12 +31,12 @@ public class UnlockLeaderService {
         String message;
         if (leaderModel != null) {
             message = Msg.of("leader.unlockLeader.unlockedType")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("type", leaderModel.getType())
                     .build(game);
         } else {
             message = Msg.of("leader.unlockLeader.unlocked")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
                     .build(game);
         }
@@ -91,7 +92,7 @@ public class UnlockLeaderService {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("leader.unlockLeader.naaluCommander")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
         }
 
@@ -99,7 +100,7 @@ public class UnlockLeaderService {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("leader.unlockLeader.xxchaHeroReminder")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("both", game.getPhaseOfGame().contains("status") ? "yes" : "no")
                             .build(game));
         }

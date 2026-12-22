@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -191,7 +192,7 @@ public class ChoirLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 choirPlayer.getCorrectChannel(),
                 Msg.of("homebrew.choirLeaders.readiedWithLyraOfTheCrypt")
-                        .with("player", choirPlayer.getRepresentationNoPing())
+                        .withPlayer(choirPlayer, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

@@ -34,6 +34,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -173,7 +174,7 @@ public class IxthLegendaryButtonHandler {
                 MessageHelper.sendMessageToChannelWithButtons(
                         owner.getCorrectChannel(),
                         Msg.of("planet.ixthLegendary.activatedTheSystemOfInterplanetaryHub")
-                                .with("player", owner.getRepresentationUnfogged())
+                                .withPlayer(owner, PlayerForm.UNFOGGED)
                                 .with("activator", activator)
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
@@ -244,7 +245,7 @@ public class IxthLegendaryButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("planet.ixthLegendary.placedAFrontierTokenInUsing")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -286,7 +287,7 @@ public class IxthLegendaryButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("planet.ixthLegendary.ignoresTheAnomalyEffectsOfFor")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -368,7 +369,7 @@ public class IxthLegendaryButtonHandler {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 Msg.of("planet.ixthLegendary.attachedToUsingNewElysium")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", initiative.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(LLOYD, game))
                         .build(game),

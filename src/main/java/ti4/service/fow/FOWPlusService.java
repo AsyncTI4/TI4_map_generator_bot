@@ -37,6 +37,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -352,7 +353,7 @@ public final class FOWPlusService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("fow.fowPlus.wave.choose")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         waveButtons);
                 break;
@@ -370,7 +371,7 @@ public final class FOWPlusService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("fow.fowPlus.vortex.fightersLost")
-                                    .with("player", player.getRepresentationUnfogged())
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .with("count", String.valueOf(nonCarriedFF))
                                     .with("emoji", UnitEmojis.fighter.toString())
                                     .build(game));
@@ -382,7 +383,7 @@ public final class FOWPlusService {
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
                         Msg.of("fow.fowPlus.clarity.prompt")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         Buttons.green(
                                 player.factionButtonChecker() + "redistributeCCButtons_deleteThisMessage",
@@ -412,7 +413,7 @@ public final class FOWPlusService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("fow.fowPlus.sacrifice.prompt")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         Arrays.asList(
                                 Buttons.green(
@@ -472,7 +473,7 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.fowPlus.wave.ejected")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("position", targetPos)
                         .with("left", infs > 0 ? "yes" : "no")
                         .with("count", String.valueOf(infs))

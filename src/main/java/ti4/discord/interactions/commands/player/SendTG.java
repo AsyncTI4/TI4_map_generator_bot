@@ -12,6 +12,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.TransactionHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.LieInWaitService;
@@ -81,9 +83,9 @@ class SendTG extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.sendCommodities.paid")
-                            .with("player", targetPlayer.getRepresentation())
+                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
                             .with("count", sendTG)
-                            .with("recipient", player.getRepresentation())
+                            .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(game));
         }
 

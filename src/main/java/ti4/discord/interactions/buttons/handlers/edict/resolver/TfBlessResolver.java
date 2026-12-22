@@ -14,6 +14,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -47,7 +48,7 @@ public class TfBlessResolver implements EdictResolver {
             }
         } else {
             String addl = Msg.of("agenda.edict.boons")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     game.getMainGameChannel(), gamePing(game, addl), blessButtons(game));
@@ -87,7 +88,7 @@ public class TfBlessResolver implements EdictResolver {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("agenda.edict.gained")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         player.setTg(player.getTg() + 3);
         ButtonHelperAbilities.pillageCheck(player, game);

@@ -44,6 +44,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -153,7 +154,7 @@ public class AuctionFrankenDraftService {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
                         Msg.of("setup.auctionFrankenDraft.noBansOrMulligans")
-                                .with("player", player.getRepresentationNoPing())
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game));
             }
             beginBidding(game);
@@ -175,7 +176,7 @@ public class AuctionFrankenDraftService {
             MessageHelper.sendMessageToChannel(
                     auctionLogChannel(game),
                     Msg.of("setup.auctionFrankenDraft.banned")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("item", item.getTitle(game))
                             .build(game));
         } else if ("mulligan".equals(action)) {
@@ -190,7 +191,7 @@ public class AuctionFrankenDraftService {
             MessageHelper.sendMessageToChannel(
                     auctionLogChannel(game),
                     Msg.of("setup.auctionFrankenDraft.mulliganed")
-                                    .with("player", player.getRepresentationNoPing())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                     .with("category", auctionCategoryTitle(game))
                                     .build(game)
                             + "\n" + poolItemsDescription(game, oldPool));
@@ -399,7 +400,7 @@ public class AuctionFrankenDraftService {
                         offered));
         GameManager.save(game, "Auction draft pick");
         String draftedMessage = Msg.of("setup.auctionFrankenDraft.drafted")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("item", item.getTitle(game))
                 .build(game);
         MessageHelper.sendMessageToChannel(auctionChannel(game), draftedMessage);
@@ -777,7 +778,7 @@ public class AuctionFrankenDraftService {
             MessageHelper.sendMessageToChannel(
                     auctionChannel(game),
                     Msg.of("setup.auctionFrankenDraft.nextNominator")
-                            .with("player", nominator.getRepresentationNoPing())
+                            .withPlayer(nominator, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         }
         replaceAuctionCardsInfoForPlayers(game, () -> sendNominationPrompt(game));
@@ -931,7 +932,7 @@ public class AuctionFrankenDraftService {
             text.append("> ")
                     .append(submitted ? "✅ " : "❌ ")
                     .append(Msg.of("setup.auctionFrankenDraft.bidStatus.line")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("submitted", submitted ? "yes" : "no")
                             .build(game))
                     .append('\n');
@@ -950,7 +951,7 @@ public class AuctionFrankenDraftService {
             text.append("> ")
                     .append(hasDrafted ? "✅ " : "❌ ")
                     .append(Msg.of("setup.auctionFrankenDraft.order.line")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("spent", number(game, "price." + faction))
                             .with("drafted", hasDrafted ? "yes" : "no")
                             .build(game))
@@ -1195,7 +1196,7 @@ public class AuctionFrankenDraftService {
             MessageHelper.sendMessageToChannelWithButton(
                     thread,
                     Msg.of("setup.auctionFrankenDraft.hasDrafted")
-                                    .with("player", draftedPlayer.getRepresentationNoPing())
+                                    .withPlayer(draftedPlayer, PlayerForm.REPRESENTATION_NO_PING)
                                     .build(game)
                             + "\n" + draftedComponentsSummary(game, drafted),
                     Buttons.gray(ACTION_PREFIX + ";showDrafted", Msg.of("setup.bag.showItems.button"), Lang.of(game)));

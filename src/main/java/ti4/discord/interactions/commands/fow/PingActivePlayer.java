@@ -5,6 +5,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.metadata.AutoPingMetadataManager;
@@ -68,7 +69,7 @@ class PingActivePlayer extends GameStateSubcommand {
                             .build(game));
         } else {
             String ping = Msg.of("setup.pingActivePlayer.reminder")
-                    .with("player", activePlayer.getRepresentationUnfogged())
+                    .withPlayer(activePlayer, PlayerForm.UNFOGGED)
                     .build(game);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(

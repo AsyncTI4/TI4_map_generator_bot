@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -60,7 +61,7 @@ class SpatialCollapseAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.spatialCollapseAcd2.pleaseChooseWhichSystemYouWish")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile1.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -83,7 +84,7 @@ class SpatialCollapseAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.spatialCollapseAcd2.choseToSwapWith")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile2.getRepresentationForButtons(game, player))
                         .with("system2", tile.getRepresentationForButtons(game, player))
                         .build(game));

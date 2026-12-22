@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -60,7 +61,7 @@ public class SharedResourcesLLButtonHandler {
             return;
         }
         String donorMessage = Msg.of("ac.sharedResourcesLL.chooseThePlanetWhoseResourceValue")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(source, game))
                 .build(game);
         MessageHelper.editMessageWithButtons(
@@ -79,7 +80,7 @@ public class SharedResourcesLLButtonHandler {
         String source = payload[0];
         List<Button> buttons = getDonorButtons(game, player, source);
         String message = Msg.of("ac.sharedResourcesLL.chooseThePlanetWhoseResourceValue")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(source, game))
                 .build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
@@ -105,7 +106,7 @@ public class SharedResourcesLLButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("ac.sharedResourcesLL.copyResources")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(source, game))
                         .with("donorPlanet", donorPlanet.getResources())
                         .with("planet2", Helper.getPlanetRepresentation(donor, game))
