@@ -301,12 +301,13 @@ public final class ButtonHelperAgents {
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         int amountToKill = uH.getUnitCount(UnitType.Infantry, player.getColor());
 
-        int comms = Math.min(player.getCommoditiesTotal(), amountToKill);
+        int commoditiesTotal = player.getCommoditiesTotal();
+        int comms = Math.min(commoditiesTotal, amountToKill);
         message += Msg.of("common.pharadnAgent.commodities")
                 .with("count", amountToKill)
                 .with("goods", comms)
                 .build(game);
-        player.setTg(player.getTg() + Math.min(player.getCommoditiesTotal(), player.getCommodities() + amountToKill));
+        player.setTg(player.getTg() + Math.min(commoditiesTotal, player.getCommodities() + amountToKill));
         player.setCommodities(0);
         if (amountToKill > 0) {
             ButtonHelper.resolveInfantryDestroy(player, amountToKill, game.getTileFromPlanet(planet));
