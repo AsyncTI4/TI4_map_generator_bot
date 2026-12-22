@@ -239,7 +239,7 @@ public final class CombatMessageHelper {
             groups.add(Msg.of("combat.roll.unit.hitsForDice")
                     .with("always", Arg.yesNo(threshold == 1))
                     .with("target", Arg.raw(String.valueOf(threshold)))
-                    .with("position", Arg.choice(groupStart == 0 ? "first" : "remaining"))
+                    .with("position", groupStart == 0 ? "first" : "remaining")
                     .with("dice", Arg.count(groupEnd - groupStart))
                     .with("mods", Arg.raw(signed(groupModifier)))
                     .build(lang));

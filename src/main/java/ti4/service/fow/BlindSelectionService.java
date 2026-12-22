@@ -25,7 +25,6 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -171,14 +170,12 @@ public class BlindSelectionService {
     // Say what the field wants. The old prompt was just "Target", so on a position-type selection sitting
     // under a list of planet names the natural thing to type was a planet name, and it simply failed.
     static String blindPromptLabel(String type, SupportedLanguage language) {
-        return Msg.of("fow.blindSelection.prompt.modalLabel")
-                .with("type", Arg.choice(type))
-                .build(language);
+        return Msg.of("fow.blindSelection.prompt.modalLabel").with("type", type).build(language);
     }
 
     static String blindPromptPlaceholder(String type, SupportedLanguage language) {
         return Msg.of("fow.blindSelection.prompt.placeholder")
-                .with("type", Arg.choice(type))
+                .with("type", type)
                 .build(language);
     }
 
@@ -271,7 +268,7 @@ public class BlindSelectionService {
                     event.getMessageChannel(),
                     Msg.of("fow.blindSelection.couldNotReadShortForms")
                             .with("target", String.valueOf(target))
-                            .with("hint", Arg.choice(hint))
+                            .with("hint", hint)
                             .build(game));
             return;
         }

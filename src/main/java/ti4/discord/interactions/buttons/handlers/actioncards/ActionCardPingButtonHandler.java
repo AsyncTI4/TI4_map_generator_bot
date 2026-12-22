@@ -72,7 +72,7 @@ public class ActionCardPingButtonHandler {
                 .with("planetEmoji", Arg.raw(PLANET_EMOJI))
                 .with("systemEmoji", Arg.raw(SYSTEM_EMOJI))
                 .with("playerEmoji", Arg.raw(PLAYER_EMOJI))
-                .with("scope", Arg.choice(planetScope(player.getGame(), titleForButtonId)));
+                .with("scope", planetScope(player.getGame(), titleForButtonId));
         sendPrivately(player, prompt.build(player), buttons);
     }
 
@@ -285,7 +285,7 @@ public class ActionCardPingButtonHandler {
                 Buttons.gray(base + ROUTE_NON_PUBLIC + suffix, Msg.of("ac.ping.nonPublic.button"), lang)));
         Msg question = Msg.of("ac.ping.routeQuestion")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("audience", Arg.choice(PLAYER.equals(type) ? "player" : "viewers"));
+                .with("audience", PLAYER.equals(type) ? "player" : "viewers");
         sendPrivately(player, question.build(player), buttons);
     }
 

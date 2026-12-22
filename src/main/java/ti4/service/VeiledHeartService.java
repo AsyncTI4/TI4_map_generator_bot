@@ -217,7 +217,7 @@ public class VeiledHeartService {
                 .map(type -> type.toButton(
                         "veiled_discard_" + type,
                         Msg.of("common.veiled.type.button")
-                                .with("type", Arg.choice(typeArg(type)))
+                                .with("type", typeArg(type))
                                 .build(player)))
                 .toList();
     }
@@ -234,7 +234,7 @@ public class VeiledHeartService {
         if (veiledCards.size() == 1) {
             buttons.add(Buttons.gray(
                     String.format(buttonIdFormat, veiledCards.getFirst()),
-                    Msg.of("common.veiled.foreign.button").with("type", Arg.choice(typeArg(type))),
+                    Msg.of("common.veiled.foreign.button").with("type", typeArg(type)),
                     Lang.of(activePlayer)));
             return buttons;
         }
@@ -249,13 +249,13 @@ public class VeiledHeartService {
             buttons.add(Buttons.red(
                     String.format(buttonIdFormat, veiledCard),
                     Msg.of("common.veiled.foreign.numbered.button")
-                            .with("type", Arg.choice(typeArg(type)))
+                            .with("type", typeArg(type))
                             .with("number", String.valueOf(i)),
                     Lang.of(activePlayer)));
             msgForTarget
                     .append("\n")
                     .append(Msg.of("common.veiled.foreign.line")
-                            .with("type", Arg.choice(typeArg(type)))
+                            .with("type", typeArg(type))
                             .with("number", String.valueOf(i))
                             .with("card", getRepresentation(type, veiledCard))
                             .build(targetPlayer));
@@ -755,7 +755,7 @@ public class VeiledHeartService {
     private static String keepLabel(Player player, String unit, String state) {
         return Msg.of("common.veiled.keep.button")
                 .with("unit", Mapper.getUnit(unit).getName())
-                .with("state", Arg.choice(state))
+                .with("state", state)
                 .build(player);
     }
 

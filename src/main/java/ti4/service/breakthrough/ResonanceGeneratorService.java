@@ -107,8 +107,8 @@ public class ResonanceGeneratorService {
 
         String msg = Msg.of("faction.resonanceGenerator.flipped")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                .with("from", Arg.choice(oldState))
-                .with("to", Arg.choice(newState))
+                .with("from", oldState)
+                .with("to", newState)
                 .with("tile", tile.getRepresentationForButtons(game, player))
                 .build(game);
         // msg += " using " + resonanceRep() + ".";

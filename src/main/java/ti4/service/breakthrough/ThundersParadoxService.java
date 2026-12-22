@@ -35,7 +35,7 @@ public class ThundersParadoxService {
 
     static Msg agentLabel(String action, String name) {
         return Msg.of("faction.thundersParadox.agent.button")
-                .with("action", Arg.choice(action))
+                .with("action", action)
                 .with("name", name);
     }
 

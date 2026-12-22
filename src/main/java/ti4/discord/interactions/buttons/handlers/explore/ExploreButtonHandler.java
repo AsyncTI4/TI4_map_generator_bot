@@ -23,7 +23,6 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.ExploreHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -78,7 +77,7 @@ class ExploreButtonHandler {
                 player,
                 Msg.of("explore.localFab.spent.reaction")
                         .with("planet", planetName)
-                        .with("spent", Arg.choice(spent))
+                        .with("spent", spent)
                         .build(game));
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
@@ -87,7 +86,7 @@ class ExploreButtonHandler {
                     Msg.of("explore.localFab.spent")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("planet", planetName)
-                            .with("spent", Arg.choice(spent)));
+                            .with("spent", spent));
         }
         CommanderUnlockCheckService.checkPlayer(player, "naaz");
         if (tile != null && tile.isFracture()) {
@@ -414,7 +413,7 @@ class ExploreButtonHandler {
                 event,
                 Msg.of("explore.functioningBase.spent")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("spent", Arg.choice(spent))
+                        .with("spent", spent)
                         .build(player));
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteMessage(event);

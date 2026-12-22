@@ -13,7 +13,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -193,7 +192,7 @@ public final class PlayerPreferenceHelper {
         userSettings.setPrefersWrongButtonEphemeral(prefersEphemeral);
         UserSettingsManager.save(userSettings);
         String confirmation = Msg.of("cardsinfo.preferences.warning")
-                .with("visibility", Arg.choice(prefersEphemeral ? "private" : "channel"))
+                .with("visibility", prefersEphemeral ? "private" : "channel")
                 .build(player);
         event.getMessage()
                 .editMessage(confirmation)

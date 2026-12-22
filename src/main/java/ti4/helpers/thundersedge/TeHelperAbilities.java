@@ -510,7 +510,7 @@ public final class TeHelperAbilities {
     private static String liberateMessage(Game game, Player player, String effect, String planetName) {
         return Msg.of("faction.teAbilities.liberate")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("effect", Arg.choice(effect))
+                .with("effect", effect)
                 .with("planet", planetName)
                 .build(game);
     }

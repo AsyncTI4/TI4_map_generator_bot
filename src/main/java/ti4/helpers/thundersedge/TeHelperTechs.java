@@ -459,11 +459,11 @@ public final class TeHelperTechs {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "useExecutiveOrder_top",
-                Msg.of("tech.teTechs.executiveOrder.reveal.button").with("side", Arg.choice("top")),
+                Msg.of("tech.teTechs.executiveOrder.reveal.button").with("side", "top"),
                 Lang.of(game)));
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "useExecutiveOrder_bottom",
-                Msg.of("tech.teTechs.executiveOrder.reveal.button").with("side", Arg.choice("bottom")),
+                Msg.of("tech.teTechs.executiveOrder.reveal.button").with("side", "bottom"),
                 Lang.of(game)));
         String msg = Msg.of("tech.teTechs.executiveOrder.choose")
                 .with("player", player.getPing())
@@ -496,7 +496,7 @@ public final class TeHelperTechs {
 
         String msg = Msg.of("tech.teTechs.executiveOrder.revealed")
                 .with("ping", game.getPing())
-                .with("side", Arg.choice(top ? "top" : "bottom"))
+                .with("side", top ? "top" : "bottom")
                 .with("source", sourceName)
                 .build(game);
 

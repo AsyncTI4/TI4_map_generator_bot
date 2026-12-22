@@ -1562,7 +1562,7 @@ public class ButtonHelperHeroes {
     private static Msg naaluHeroSent(Player sender, String sent, String receiver, boolean period) {
         return Msg.of("leader.naalu.sent")
                 .withPlayer(sender, PlayerForm.REPRESENTATION_NO_PING)
-                .with("sent", Arg.choice(sent))
+                .with("sent", sent)
                 .with("receiver", Arg.raw(receiver))
                 .with("period", Arg.yesNo(period));
     }

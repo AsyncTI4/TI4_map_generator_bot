@@ -425,7 +425,7 @@ public class TeHelperActionCards {
         String message = planetText(
                 Msg.of("ac.resolve.te.crashLanding.crashed")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("unit", Arg.choice("infantry".equals(unit) ? "infantry" : "mech")),
+                        .with("unit", "infantry".equals(unit) ? "infantry" : "mech"),
                 planet,
                 player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -743,7 +743,7 @@ public class TeHelperActionCards {
     public static void beginPirates(Game game, Player player, String prefix, int cost, boolean allowRes) {
         Msg chooseSystem = Msg.of("ac.resolve.te.pirates.chooseSystem")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("note", Arg.choice("none"))
+                .with("note", "none")
                 .with("cost", Arg.count(cost))
                 .with("old", Arg.raw(String.valueOf(player.getTg())))
                 .with("new", Arg.raw(String.valueOf(player.getTg() - cost)));
@@ -756,11 +756,11 @@ public class TeHelperActionCards {
                     Msg.of("ac.resolve.te.pirates.pay").build(player),
                     buttons);
         } else if (cost == 0) {
-            chooseSystem = chooseSystem.with("note", Arg.choice("free"));
+            chooseSystem = chooseSystem.with("note", "free");
         } else if (player.getTg() < cost) {
-            chooseSystem = chooseSystem.with("note", Arg.choice("cannotDeduct"));
+            chooseSystem = chooseSystem.with("note", "cannotDeduct");
         } else {
-            chooseSystem = chooseSystem.with("note", Arg.choice("deducted"));
+            chooseSystem = chooseSystem.with("note", "deducted");
             player.setTg(player.getTg() - cost);
         }
         String message = chooseSystem.build(player);

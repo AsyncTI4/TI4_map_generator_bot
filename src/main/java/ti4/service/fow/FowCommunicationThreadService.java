@@ -290,9 +290,7 @@ public class FowCommunicationThreadService {
                                     .setName(threadName.replace(NO_CHAR, YES_CHAR))
                                     .queue(nameUpdated -> threadChannel
                                             .sendMessage(notice.with(
-                                                            "state",
-                                                            Arg.choice(
-                                                                    areAllowedToTalkInAgenda ? "agenda" : "regained"))
+                                                            "state", areAllowedToTalkInAgenda ? "agenda" : "regained")
                                                     .build(game))
                                             .queue(Consumers.nop(), BotLogger::catchRestError)));
 

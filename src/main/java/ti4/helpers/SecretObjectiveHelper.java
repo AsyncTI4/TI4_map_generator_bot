@@ -163,7 +163,7 @@ public class SecretObjectiveHelper {
                         player.getCorrectChannel(),
                         Msg.of("common.secretObjective.scoredNotice")
                                 .with("ping", game.getPing())
-                                .with("phase", Arg.choice("action"))
+                                .with("phase", "action")
                                 .build(game));
             }
             if (Mapper.getSecretObjective(entry.getKey()) != null
@@ -176,7 +176,7 @@ public class SecretObjectiveHelper {
                         player.getCorrectChannel(),
                         Msg.of("common.secretObjective.scoredNotice")
                                 .with("ping", game.getPing())
-                                .with("phase", Arg.choice("agenda"))
+                                .with("phase", "agenda")
                                 .build(game));
             }
             if ("dhw".equalsIgnoreCase(entry.getKey())) { // destroy heretical works

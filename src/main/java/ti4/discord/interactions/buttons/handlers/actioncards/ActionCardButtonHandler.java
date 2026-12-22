@@ -122,12 +122,12 @@ class ActionCardButtonHandler {
                 .with("targetKnown", Arg.yesNo(targetPlayer != null))
                 .with("target", Arg.raw(target))
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("exhaust", Arg.choice("none"))
-                .with("method", Arg.choice("none"));
+                .with("exhaust", "none")
+                .with("method", "none");
         GameMessageManager.remove(game.getName(), event.getMessageId());
         boolean sendReact = true;
         if ("empy".equalsIgnoreCase(type)) {
-            canceled = canceled.with("method", Arg.choice("watcher"));
+            canceled = canceled.with("method", "watcher");
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("ac.sabotage.removeWatcher"),
@@ -135,7 +135,7 @@ class ActionCardButtonHandler {
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "mech", true));
             ButtonHelper.deleteMessage(event);
         } else if ("tf".equalsIgnoreCase(type)) {
-            canceled = canceled.with("method", Arg.choice("triune"));
+            canceled = canceled.with("method", "triune");
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("ac.sabotage.removeFighters"),
@@ -143,12 +143,12 @@ class ActionCardButtonHandler {
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "ff", true));
 
         } else if ("xxcha".equalsIgnoreCase(type)) {
-            canceled = canceled.with("method", Arg.choice("instinctTraining"));
+            canceled = canceled.with("method", "instinctTraining");
             if (player.hasTech(AliasHandler.resolveTech("Instinct Training"))) {
                 if (game.isTwilightsFallMode()) {
-                    canceled = canceled.with("exhaust", Arg.choice("twilight"));
+                    canceled = canceled.with("exhaust", "twilight");
                 } else {
-                    canceled = canceled.with("exhaust", Arg.choice("yes"));
+                    canceled = canceled.with("exhaust", "yes");
                     player.exhaustTech(AliasHandler.resolveTech("Instinct Training"));
                 }
                 if (player.getStrategicCC() > 0) {
@@ -164,7 +164,7 @@ class ActionCardButtonHandler {
                                 .with("twilight", Arg.yesNo(game.isTwilightsFallMode())));
             }
         } else if ("ac".equalsIgnoreCase(type)) {
-            canceled = canceled.with("method", Arg.choice("sabotage"));
+            canceled = canceled.with("method", "sabotage");
             boolean hasSabo = false;
             String saboID = "3";
             for (String ac : player.getActionCards().keySet()) {

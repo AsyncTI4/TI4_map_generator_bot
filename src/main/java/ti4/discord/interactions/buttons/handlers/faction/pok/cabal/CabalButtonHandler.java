@@ -293,8 +293,8 @@ class CabalButtonHandler {
                                                 .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                                 .with("count", overCapacity)
                                                 .with("capture", Arg.yesNo(!tf))
-                                                .with("limit", Arg.choice("fleet"))
-                                                .with("unit", Arg.choice("fighter"))
+                                                .with("limit", "fleet")
+                                                .with("unit", "fighter")
                                                 .build(game))
                                         .append('\n');
                                 RemoveUnitService.removeUnit(
@@ -327,8 +327,8 @@ class CabalButtonHandler {
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", Arg.yesNo(!tf))
-                                            .with("limit", Arg.choice("capacity"))
-                                            .with("unit", Arg.choice("fighter"))
+                                            .with("limit", "capacity")
+                                            .with("unit", "fighter")
                                             .build(game))
                                     .append('\n');
                             RemoveUnitService.removeUnit(
@@ -345,8 +345,8 @@ class CabalButtonHandler {
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", Arg.yesNo(!tf))
-                                            .with("limit", Arg.choice("capacity"))
-                                            .with("unit", Arg.choice("mech"))
+                                            .with("limit", "capacity")
+                                            .with("unit", "mech")
                                             .build(game))
                                     .append('\n');
                             RemoveUnitService.removeUnit(
@@ -363,8 +363,8 @@ class CabalButtonHandler {
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
                                             .with("capture", Arg.yesNo(!tf))
-                                            .with("limit", Arg.choice("capacity"))
-                                            .with("unit", Arg.choice("infantry"))
+                                            .with("limit", "capacity")
+                                            .with("unit", "infantry")
                                             .build(game))
                                     .append('\n');
                             RemoveUnitService.removeUnit(
@@ -381,7 +381,7 @@ class CabalButtonHandler {
                                     ? "ground"
                                     : mechCount == 0 ? "light" : infantryCount == 0 ? "air" : "all";
                             Msg unitListing = Msg.of("faction.cabal.mixedUnits")
-                                    .with("types", Arg.choice(types))
+                                    .with("types", types)
                                     .with("fighters", fighterCount)
                                     .with("mechs", mechCount);
                             message.append(Msg.of("faction.cabal.mixed")
@@ -553,9 +553,7 @@ class CabalButtonHandler {
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
                             .withPlayer(p2, PlayerForm.REPRESENTATION)
-                            .with(
-                                    "limit",
-                                    Arg.choice(resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet"))
+                            .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
                     buttons);
@@ -610,7 +608,7 @@ class CabalButtonHandler {
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
                             .withPlayer(p2, PlayerForm.REPRESENTATION)
-                            .with("limit", Arg.choice("capacity"))
+                            .with("limit", "capacity")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
                     buttons);

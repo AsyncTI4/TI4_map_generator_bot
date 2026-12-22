@@ -327,7 +327,7 @@ public class AgendaRiderHelper {
     public static List<Button> getLeaderTypeOutcomeButtons(String rider, String prefix, SupportedLanguage lang) {
         return List.of("agent", "commander", "hero").stream()
                 .map(type -> {
-                    Msg label = Msg.of("agenda.rider.leaderType.button").with("type", Arg.choice(type));
+                    Msg label = Msg.of("agenda.rider.leaderType.button").with("type", type);
                     return rider == null
                             ? Buttons.blue(prefix + "_" + type, label, lang)
                             : Buttons.blue(prefix + "rider_leadertype;" + type + "_" + rider, label, lang);

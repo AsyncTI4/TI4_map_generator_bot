@@ -200,7 +200,7 @@ public class FogTokenRemovalService {
         String message = Msg.of("fow.fogToken.fizzle")
                 .withPlayer(remover, PlayerForm.UNFOGGED)
                 .with("effect", effectName(kind))
-                .with("reason", Arg.choice(reason))
+                .with("reason", reason)
                 .with("mahact", Arg.yesNo(mahact))
                 .with("card", mahact ? Helper.getSCName(Integer.parseInt(target), game) : "")
                 .with("follow", Arg.yesNo(remover.getStrategicCC() > 0))

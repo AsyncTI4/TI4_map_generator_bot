@@ -25,7 +25,6 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -374,7 +373,7 @@ public class MiltyDraftManager {
         // Send success message
         Msg announcement = Msg.of("setup.draft.announcePick")
                 .with("player", player.getPing())
-                .with("how", Arg.choice(queue ? "queue" : force ? "force" : auto ? "auto" : "other"));
+                .with("how", queue ? "queue" : force ? "force" : auto ? "auto" : "other");
         try {
             String pick = switch (category) {
                 case "slice" -> Msg.of("setup.draft.slice").with("id", item).build(game);

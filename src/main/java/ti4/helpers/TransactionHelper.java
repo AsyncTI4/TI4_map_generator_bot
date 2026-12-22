@@ -1310,7 +1310,7 @@ public class TransactionHelper {
             case "TGs" -> {
                 message += " "
                         + Msg.of("transaction.new.tradeGoods")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 int limit = seeP1 ? Math.min(p1.getTg(), 20) : BLIND_AMOUNT_BUTTONS;
                 if (!seeP1) message += blindNotice;
@@ -1323,7 +1323,7 @@ public class TransactionHelper {
             case "Comms" -> {
                 message += " "
                         + Msg.of("transaction.new.commodities")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 int limit = seeP1 ? p1.getCommodities() : BLIND_AMOUNT_BUTTONS;
                 if (!seeP1) message += blindNotice;
@@ -1337,7 +1337,7 @@ public class TransactionHelper {
             case "ClearDebt" -> {
                 message += " "
                         + Msg.of("transaction.new.clearDebt")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (int x = 1; x < p1.getDebtTokenCount(p2.getColor()) + 1; x++) {
                     Button transact = Buttons.green(
@@ -1349,7 +1349,7 @@ public class TransactionHelper {
             case "SendDebt" -> {
                 message += " "
                         + Msg.of("transaction.new.sendDebt")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (int x = 1; x < 6; x++) {
                     Button transact = Buttons.green(
@@ -1361,7 +1361,7 @@ public class TransactionHelper {
             case "shipOrders" -> {
                 message += " "
                         + Msg.of("transaction.extra.choose.axis")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (String shipOrder : ButtonHelper.getPlayersShipOrders(p1)) {
                     Button transact = Buttons.green(
@@ -1373,7 +1373,7 @@ public class TransactionHelper {
             case "starCharts" -> {
                 message += " "
                         + Msg.of("transaction.extra.choose.chart")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (String starChart : ButtonHelper.getPlayersStarCharts(p1)) {
                     Button transact = Buttons.green(
@@ -1385,7 +1385,7 @@ public class TransactionHelper {
             case "Planets" -> {
                 message += " "
                         + Msg.of("transaction.new.planet")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (String planet : p1.getPlanetsAllianceMode()) {
                     if (planet.contains("custodia")
@@ -1404,7 +1404,7 @@ public class TransactionHelper {
             case "Technology" -> {
                 message += " "
                         + Msg.of("transaction.new.technology")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (String tech : p1.getTechs()) {
                     if (resolveAgeOfCommerceTechCheck(p1, p2, tech, game)) {
@@ -1418,7 +1418,7 @@ public class TransactionHelper {
                 String leaderType = "EntanglementAgent".equals(thingToTrans) ? Constants.AGENT : Constants.COMMANDER;
                 message += " "
                         + Msg.of("transaction.extra.choose.leader")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .with("type", leaderType)
                                 .build(lang);
                 for (Leader leader : getEntanglementLeaders(p1, leaderType)) {
@@ -1431,7 +1431,7 @@ public class TransactionHelper {
             case "EntanglementTechnology" -> {
                 message += " "
                         + Msg.of("transaction.extra.choose.tech")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (String tech : getEntanglementTechs(p1)) {
                     stuffToTransButtons.add(Buttons.gray(
@@ -1443,7 +1443,7 @@ public class TransactionHelper {
             case "AlliancePlanets" -> {
                 message += " "
                         + Msg.of("transaction.new.planet")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 for (String planet : p1.getPlanets()) {
                     if (planet.contains("custodia") || planet.contains("ghoti")) {
@@ -1482,7 +1482,7 @@ public class TransactionHelper {
                 } else {
                     message += Msg.of("transaction.new.actionCards.offer")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("mode", Arg.choice(requestOrOffer))
+                            .with("mode", requestOrOffer)
                             .build(lang);
                     for (String acShortHand : p1.getActionCards().keySet()) {
                         Button transact = Buttons.green(
@@ -1506,7 +1506,7 @@ public class TransactionHelper {
             case "Hydromorphic" -> {
                 message += player.getRepresentation(false, false) + " "
                         + Msg.of("transaction.extra.choose.hydro")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 if (requesting && !seeP1) {
                     stuffToTransButtons.add(Buttons.green(
@@ -1533,7 +1533,7 @@ public class TransactionHelper {
                     if (hubris) {
                         message += "\n"
                                 + Msg.of("transaction.new.promissoryNotes.hubrisRequest")
-                                        .with("source", Arg.choice(game.isFrankenGame() ? "ability" : "faction"))
+                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
                                         .build(lang);
                     }
                     for (String pnShortHand : seeP1 ? p1.getPromissoryNotesOwned() : List.<String>of()) {
@@ -1569,12 +1569,12 @@ public class TransactionHelper {
                     if (hubris) {
                         message += "\n"
                                 + Msg.of("transaction.new.promissoryNotes.hubrisSend")
-                                        .with("source", Arg.choice(game.isFrankenGame() ? "ability" : "faction"))
+                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
                                         .build(lang);
                     }
                     message += Msg.of("transaction.new.promissoryNotes.offer")
                             .withPlayer(p1, PlayerForm.UNFOGGED_NO_PING)
-                            .with("mode", Arg.choice(requestOrOffer))
+                            .with("mode", requestOrOffer)
                             .build(lang);
                     for (String pnShortHand : p1.getPromissoryNotes().keySet()) {
                         if (p1.getPromissoryNotesInPlayArea().contains(pnShortHand)
@@ -1634,7 +1634,7 @@ public class TransactionHelper {
                 } else {
                     message += Msg.of("transaction.new.secretObjectives.offer")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("mode", Arg.choice(requestOrOffer))
+                            .with("mode", requestOrOffer)
                             .build(lang);
                     String prefix = "offerToTransact_SOs_" + p1.getColor() + "_" + p2.getColor() + "_";
                     for (String soID : p1.getSecretsUnscored().keySet()) {
@@ -1646,7 +1646,7 @@ public class TransactionHelper {
             case "Frags" -> {
                 message += " "
                         + Msg.of("transaction.new.fragments")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 if (!seeP1) message += blindNotice;
                 String prefix = "offerToTransact_Frags_" + p1.getColor() + "_" + p2.getColor();
@@ -1686,7 +1686,7 @@ public class TransactionHelper {
             case "Relics" -> {
                 message += " "
                         + Msg.of("transaction.new.relics")
-                                .with("mode", Arg.choice(requestOrOffer))
+                                .with("mode", requestOrOffer)
                                 .build(lang);
                 String prefix = "offerToTransact_Relics_" + p1.getColor() + "_" + p2.getColor();
 
@@ -1759,7 +1759,7 @@ public class TransactionHelper {
         SupportedLanguage lang = Lang.of(player);
         Msg click = Msg.of("transaction.offer.click")
                 .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
-                .with("direction", Arg.choice(offering ? "offer" : "request"))
+                .with("direction", offering ? "offer" : "request")
                 .with("more", Arg.yesNo(more));
         return currentOffer(header, player, opposing, game, lang) + click.build(lang);
     }

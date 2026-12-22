@@ -166,7 +166,7 @@ public class RelicHelper {
         Msg gained = Msg.of("explore.relic.gained")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("relic", Arg.model(ModelType.RELIC, relicID))
-                .with("verb", Arg.choice(verb));
+                .with("verb", verb);
         String message = gained.build(player);
         if (game.isFowMode()) {
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, gained.build(game));

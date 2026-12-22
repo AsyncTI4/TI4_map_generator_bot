@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -135,7 +134,7 @@ public final class PlayerAreaWarningService {
     private static Warning tooManyTokens(Player player, String kind) {
         String message = Msg.of("map.limits.tokens")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("kind", Arg.choice(kind))
+                .with("kind", kind)
                 .build(player);
         return new Warning(message, showSystemsId(player, kind), null, false);
     }

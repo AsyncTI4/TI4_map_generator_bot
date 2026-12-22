@@ -131,7 +131,7 @@ public class SilverFlameService {
                         .withPlayer(flamePlayer, PlayerForm.REPRESENTATION)
                         .with("dice", dice)
                         .with("marbles", Arg.yesNo(allTheMarbles))
-                        .with("buttons", Arg.choice(buttons.size() == 1 ? "one" : "other")),
+                        .with("buttons", buttons.size() == 1 ? "one" : "other"),
                 buttons);
     }
 

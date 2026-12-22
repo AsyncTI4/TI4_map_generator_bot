@@ -1421,7 +1421,7 @@ public final class Helper {
         }
         msg.append(Msg.of("agenda.spentVotes.total")
                 .with("count", votes)
-                .with("style", Arg.choice(outcomeStyle))
+                .with("style", outcomeStyle)
                 .with("outcome", Arg.raw(formattedOutcome))
                 .build(lang));
 
@@ -1793,7 +1793,7 @@ public final class Helper {
                     appendPaymentLine(
                             msg,
                             Msg.of("common.payment.aello")
-                                    .with("source", Arg.choice(ownDiscount ? "none" : hidden ? "hidden" : "named"))
+                                    .with("source", ownDiscount ? "none" : hidden ? "hidden" : "named")
                                     .with(
                                             "player",
                                             ownDiscount || hidden
@@ -1866,9 +1866,9 @@ public final class Helper {
                     if (thing.contains("_")) {
                         int upgrades = ButtonHelper.getNumberOfUnitUpgrades(player);
                         res += upgrades;
-                        aida = aida.with("use", Arg.choice("resources")).with("count", upgrades);
+                        aida = aida.with("use", "resources").with("count", upgrades);
                     } else {
-                        aida = aida.with("use", Arg.choice("prerequisite")).with("count", 0);
+                        aida = aida.with("use", "prerequisite").with("count", 0);
                     }
                     msg.append(aida.build(lang)).append('\n');
                 }
@@ -1958,7 +1958,7 @@ public final class Helper {
             Integer amount = buildCost.isEmpty() ? null : Integer.parseInt(buildCost);
             msg.append(Msg.of("common.payment.totalResources")
                     .with("count", res)
-                    .with("buildCost", Arg.choice(amount == null ? "none" : "known"))
+                    .with("buildCost", amount == null ? "none" : "known")
                     .with("cost", amount == null ? 0 : amount)
                     .build(lang));
             if (amount != null && amount > res) {

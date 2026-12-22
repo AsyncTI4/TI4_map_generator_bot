@@ -238,7 +238,7 @@ public class PlayHeroService {
                             event.getMessageChannel(),
                             Msg.of("leader.zealots.choose")
                                     .withPlayer(player, PlayerForm.REPRESENTATION)
-                                    .with("order", Arg.choice(order))
+                                    .with("order", order)
                                     .build(game),
                             Buttons.getAFreeTech(Lang.of(game)));
                 }
@@ -247,7 +247,7 @@ public class PlayHeroService {
             boolean purged = true;
             LeaderModel playerLeaderModel = playerLeader.getLeaderModel().orElse(null);
             String msg = heroRemoval(playerLeader, playerLeaderModel, "leader.playHero.removed")
-                    .with("reason", Arg.choice(removalReason == LeaderRemovalReason.ATTACHED ? "attached" : "purged"))
+                    .with("reason", removalReason == LeaderRemovalReason.ATTACHED ? "attached" : "purged")
                     .build(game);
             if (!"mykomentorihero".equals(playerLeader.getId())) {
                 purged = removeLeader(game, player, playerLeader);

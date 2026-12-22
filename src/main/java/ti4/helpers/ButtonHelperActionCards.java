@@ -3719,7 +3719,7 @@ public final class ButtonHelperActionCards {
         String which = selectedPlanets.isEmpty() ? "first" : remainingExplores == 1 ? "last" : "another";
         String message = Msg.of("ac.resolve.explorationRider.choose")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("which", Arg.choice(which))
+                .with("which", which)
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
@@ -3755,7 +3755,7 @@ public final class ButtonHelperActionCards {
                     + planetId + "_" + trait;
             String buttonLabel = Msg.of("ac.resolve.explorationRider.explore.button")
                     .with("planet", raw(planetRepresentation))
-                    .with("trait", Arg.choice(explorationTraits.size() > 1 ? trait : "none"))
+                    .with("trait", explorationTraits.size() > 1 ? trait : "none")
                     .build(player);
             buttons.add(getExplorationRiderButton(buttonId, buttonLabel, trait));
             if (player.hasReadyBreakthrough("kolleccbt")
@@ -3763,7 +3763,7 @@ public final class ButtonHelperActionCards {
                 String breakthroughButtonId = "resolveExplorationRiderStep2_" + remainingExplores + "_"
                         + selectedPlanetsValue + "_" + planetId + "_" + trait + "kolleccbt";
                 String breakthroughLabel = Msg.of("ac.resolve.explorationRider.exploreBreakthrough.button")
-                        .with("trait", Arg.choice(trait))
+                        .with("trait", trait)
                         .with("planet", raw(planetRepresentation))
                         .build(player);
                 buttons.add(Buttons.gray(breakthroughButtonId, breakthroughLabel, ExploreEmojis.getTraitEmoji(trait)));
@@ -3821,14 +3821,14 @@ public final class ButtonHelperActionCards {
         return Msg.of("ac.resolve.plague.target")
                 .withPlayer(target, PlayerForm.UNFOGGED)
                 .with("planet", raw(planet))
-                .with("severity", Arg.choice(severity))
+                .with("severity", severity)
                 .with("count", raw(hits))
                 .build(reader);
     }
 
     private static String professionalArcheologistsLabel(String type, Player player, Game game) {
         return Msg.of("ac.resolve.professionalArcheologists.explore.button")
-                .with("type", Arg.choice(type))
+                .with("type", type)
                 .build(player);
     }
 
@@ -3836,7 +3836,7 @@ public final class ButtonHelperActionCards {
         String msg = Msg.of("ac.resolve.prePlay.offer")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("card", raw(card))
-                .with("window", Arg.choice(window))
+                .with("window", window)
                 .build(player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
@@ -3849,7 +3849,7 @@ public final class ButtonHelperActionCards {
     private static String seizeFragmentLabel(String fragment, Player player, Game game) {
         String type = fragmentType(fragment);
         return Msg.of("ac.resolve.seizeArtifact.seize.button")
-                .with("type", Arg.choice(type))
+                .with("type", type)
                 .with("fragment", raw(fragment))
                 .build(player);
     }

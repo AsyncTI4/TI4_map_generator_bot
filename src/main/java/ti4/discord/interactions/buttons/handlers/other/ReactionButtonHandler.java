@@ -6,7 +6,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.service.button.ReactionService;
@@ -26,8 +25,7 @@ class ReactionButtonHandler {
     }
 
     static String readyForNextPhaseText(Game game, Player player) {
-        Msg msg = Msg.of("status.end.readyFor.reaction")
-                .with("phase", Arg.choice(StartPhaseService.statusEndNextPhase(game)));
+        Msg msg = Msg.of("status.end.readyFor.reaction").with("phase", StartPhaseService.statusEndNextPhase(game));
         return msg.build(Lang.of(player));
     }
 }

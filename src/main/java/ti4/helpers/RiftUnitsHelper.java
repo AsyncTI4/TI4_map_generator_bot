@@ -266,7 +266,7 @@ public final class RiftUnitsHelper {
                 .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
                 .with("rerolled", Arg.yesNo(rerolled))
                 .with("newDie", finalDie.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("result", Arg.choice(result.messageOption));
+                .with("result", result.messageOption);
         return new RiftRoll(text, result.isDestroyed());
     }
 
@@ -299,7 +299,7 @@ public final class RiftUnitsHelper {
         RiftResult result = failRift(event, game, player, tile, unitKey, damaged, cabal);
         return Msg.of("common.riftUnits.resolved")
                 .with("unit", unitKey.unitEmoji())
-                .with("result", Arg.choice(result.messageOption))
+                .with("result", result.messageOption)
                 .build(game);
     }
 
@@ -373,7 +373,7 @@ public final class RiftUnitsHelper {
                 .with("unit", unitKey.unitEmoji())
                 .with("tile", tile.getPosition())
                 .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("result", Arg.choice(changed ? "changed" : "unchanged"))
+                .with("result", changed ? "changed" : "unchanged")
                 .with("newUnit", unitKey2.unitEmoji());
     }
 

@@ -1214,7 +1214,7 @@ public final class ButtonHelperTwilightsFallActionCards {
     private static String splicedIn(Game game, Player player, String kind, String card) {
         return Msg.of("tf.actionCards.manipulate.splicedIn")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("kind", Arg.choice(kind))
+                .with("kind", kind)
                 .with("card", card)
                 .build(game);
     }
@@ -1222,7 +1222,7 @@ public final class ButtonHelperTwilightsFallActionCards {
     private static String spliceComplete(Game game, Player player, String remaining) {
         return Msg.of("tf.splice.complete")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("remaining", Arg.choice(remaining))
+                .with("remaining", remaining)
                 .build(game);
     }
 

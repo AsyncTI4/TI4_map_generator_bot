@@ -8,7 +8,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.LanguageChangePolicy;
 import ti4.i18n.Msg;
@@ -39,7 +38,7 @@ final class GameOptionButtonHandler {
                 break;
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("setup.options.reactionSet").with("kind", Arg.choice(value)), game);
+                event.getMessageChannel(), Msg.of("setup.options.reactionSet").with("kind", value), game);
     }
 
     @ButtonHandler("disableAidReacts")

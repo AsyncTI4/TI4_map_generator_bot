@@ -217,7 +217,7 @@ public class Expeditions {
         boolean success = false;
         String completed = Msg.of("common.expeditions.completed")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("expedition", Arg.choice(expeditionType))
+                .with("expedition", expeditionType)
                 .build(game);
         switch (expeditionType) {
             case "techSkip" -> {

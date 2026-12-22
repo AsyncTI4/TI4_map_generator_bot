@@ -1735,7 +1735,7 @@ public final class ButtonHelperFactionSpecific {
                 Msg.of("faction.empyreanFlagship.repaired")
                         .with("player", nameArg(player))
                         .with("unit", Arg.raw(Mapper.getUnitBaseTypeFromAsyncID(unit)))
-                        .with("owner", Arg.choice(p2 == player ? "self" : "other"))
+                        .with("owner", p2 == player ? "self" : "other")
                         .with("ownerName", nameArg(p2)),
                 game);
         UnitHolder space = tile.getUnitHolders().get(unitHolderName);
@@ -1909,7 +1909,7 @@ public final class ButtonHelperFactionSpecific {
     public static void mahactStealCC(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String color = buttonID.replace("mahactStealCC_", "");
         Arg.Value ident = Arg.player(player, Arg.PlayerForm.UNFOGGED_NO_PING);
-        Arg.Value location = Arg.choice(player.hasAbility("primacy") ? "primacy" : "fleetPool");
+        String location = player.hasAbility("primacy") ? "primacy" : "fleetPool";
         if (!player.getMahactCC().contains(color)) {
             MahactTokenService.addMahactToken(game, player, color);
             Helper.isCCCountCorrect(game, color);
@@ -3634,14 +3634,14 @@ public final class ButtonHelperFactionSpecific {
                 if (numInf > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                     String id = "ralnelMechPull_infantry_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("faction.ralNelMech.unit.button")
-                            .with("unit", Arg.choice("infantry"))
+                            .with("unit", "infantry")
                             .with("planet", Arg.raw(planetName2));
                     buttons.add(Buttons.green(id, label, Lang.of(game), UnitEmojis.infantry));
                 }
                 if (numMechs > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                     String id = "ralnelMechPull_mech_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("faction.ralNelMech.unit.button")
-                            .with("unit", Arg.choice("mech"))
+                            .with("unit", "mech")
                             .with("planet", Arg.raw(planetName2));
                     buttons.add(Buttons.blue(id, label, Lang.of(game), UnitEmojis.mech));
                 }
@@ -3922,7 +3922,7 @@ public final class ButtonHelperFactionSpecific {
                     "jolnar".equalsIgnoreCase(game.getPNOwner("ra").getFaction());
             Msg msg = Msg.of("faction.researchAgreement.offer")
                     .with("player", unfoggedArg(p2))
-                    .with("owner", Arg.choice(ownerIsJolNar ? "jolnar" : "other"))
+                    .with("owner", ownerIsJolNar ? "jolnar" : "other")
                     .with("tech", Arg.raw(researched.getRepresentation(false)));
             Button transact = Buttons.green(
                     "resolvePNPlay_ra_" + AliasHandler.resolveTech(tech),
@@ -3946,7 +3946,7 @@ public final class ButtonHelperFactionSpecific {
             }
             String msg = Msg.of("faction.militarySupport.offer")
                     .with("player", unfoggedArg(p2))
-                    .with("owner", Arg.choice(game.isFrankenGame() ? "other" : "sol"))
+                    .with("owner", game.isFrankenGame() ? "other" : "sol")
                     .build(Lang.of(p2));
             if (!game.isFowMode()) {
                 msg += " "
@@ -4847,7 +4847,7 @@ public final class ButtonHelperFactionSpecific {
     }
 
     private static Msg withOrigin(Msg msg, @Nullable Tile origin, Game game, Player player) {
-        return msg.with("from", Arg.choice(origin == null ? "none" : "yes"))
+        return msg.with("from", origin == null ? "none" : "yes")
                 .with("origin", origin == null ? Arg.raw("") : systemArg(origin, game, player));
     }
 
@@ -5085,7 +5085,7 @@ public final class ButtonHelperFactionSpecific {
                 event,
                 Msg.of("faction.greyfireMutagen.replaced")
                         .with("player", game.isFowMode() ? emojiArg(player) : Arg.raw(player.getRepresentationNoPing()))
-                        .with("opponent", Arg.choice(hideOpponent ? "unnamed" : "named"))
+                        .with("opponent", hideOpponent ? "unnamed" : "named")
                         .with("opponentName", Arg.raw(hideOpponent ? "" : opponent))
                         .with("planet", planetArg(planet, game)),
                 game);

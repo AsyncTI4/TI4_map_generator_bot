@@ -92,7 +92,7 @@ public class TacticalMessages {
         return Msg.of("tactical.summary.exceedsMove")
                 .with("distance", String.valueOf(distance))
                 .with("move", String.valueOf(moveValue))
-                .with("bonus", Arg.choice(bonus));
+                .with("bonus", bonus);
     }
 
     public static Msg gravityRifts(int bonus) {

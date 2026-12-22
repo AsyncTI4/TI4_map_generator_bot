@@ -15,7 +15,6 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -113,7 +112,7 @@ class PlayerAreaText {
                 .with("tactic", header.tactics())
                 .with("fleet", header.fleet())
                 .with("strategy", header.strategy())
-                .with("bonus", Arg.choice(header.extraFleetSupply() > 0 ? "shown" : "none"))
+                .with("bonus", header.extraFleetSupply() > 0 ? "shown" : "none")
                 .with("extra", header.extraFleetSupply())
                 .with("reserve", header.tokensInReinforcements())
                 .with("tg", MiscEmojis.getTGorNomadCoinEmoji(game).toString())

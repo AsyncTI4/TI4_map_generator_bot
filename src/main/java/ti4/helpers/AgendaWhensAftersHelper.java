@@ -995,7 +995,7 @@ public final class AgendaWhensAftersHelper {
         }
         return Msg.of(omega ? "agenda.preVote.omega.zealOther" : "agenda.preVote.hidden.zealOther")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("zeal", Arg.choice("argent".equalsIgnoreCase(argent.getFaction()) ? "argent" : "other"));
+                .with("zeal", "argent".equalsIgnoreCase(argent.getFaction()) ? "argent" : "other");
     }
 
     private static List<Button> getWhenButtons(Game game) {

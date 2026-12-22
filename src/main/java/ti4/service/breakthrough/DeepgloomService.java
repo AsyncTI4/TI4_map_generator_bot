@@ -134,7 +134,7 @@ public final class DeepgloomService {
         String msg = Msg.of("faction.deepgloom.revoked")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
-                .with("affected", Arg.choice(affected.isEmpty() ? "none" : "some"))
+                .with("affected", affected.isEmpty() ? "none" : "some")
                 .with(
                         "players",
                         String.join(

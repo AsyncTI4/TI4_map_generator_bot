@@ -561,7 +561,7 @@ public class ButtonHelperCommanders {
         Msg placed = Msg.of("leader.creuss.placed")
                 .with("player", Arg.raw(factionEmoji))
                 .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
-                .with("method", Arg.choice(method));
+                .with("method", method);
         Msg total = Msg.of("leader.creuss.total")
                 .with("player", Arg.raw(factionEmoji))
                 .with("count", player.getGhostCommanderCounter());
@@ -1113,7 +1113,7 @@ public class ButtonHelperCommanders {
         }
         Msg message = Msg.of("leader.yssaril.looked")
                 .with("player", emojiArg(player))
-                .with("type", Arg.choice(type))
+                .with("type", type)
                 .with("target", Arg.player(enemy, PlayerForm.REPRESENTATION_NO_PING));
         MessageHelper.sendMessageToChannel(event.getChannel(), message, game);
         if (game.isFowMode()) {
