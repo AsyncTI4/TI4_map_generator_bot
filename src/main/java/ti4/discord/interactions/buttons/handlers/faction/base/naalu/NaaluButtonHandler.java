@@ -13,9 +13,15 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.NaaluCommanderService;
 import ti4.service.leader.PlayHeroService;
+import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
-class NaaluButtonHandler {
+public class NaaluButtonHandler {
+
+    public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
+            "heroCardsNaalu_",
+            Msg.of("common.heroCards.status"),
+            Msg.of("common.heroCards.finished").with("faction", "Naalu"));
 
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
@@ -33,9 +39,11 @@ class NaaluButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("common.naalu.oracleNaaluHeroWasNot").build(game));
+            return;
         }
-        ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
-                game, player, Msg.of("common.faction.naalu.hero.sendNote").build(game));
+        var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
+                game, player, Msg.of("common.faction.naalu.hero.sendNote").build(game), "naaluOracleSend_");
+        HERO_TRACKER.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }
 

@@ -131,6 +131,12 @@ import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
+import ti4.service.breakthrough.CymiaeBreakthroughService;
+import ti4.service.breakthrough.DihmohnBreakthroughService;
+import ti4.service.breakthrough.GheminaBreakthroughService;
+import ti4.service.breakthrough.KyroBreakthroughService;
+import ti4.service.breakthrough.MortheusBreakthroughService;
+import ti4.service.breakthrough.TnelisBreakthroughService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TechEmojis;
@@ -273,6 +279,8 @@ public class StartCombatService {
             Tile tile,
             GenericInteractionCreateEvent event,
             String specialCombatTitle) {
+        GheminaBreakthroughService.clearSelection(game, player);
+        GheminaBreakthroughService.clearSelection(game, player2);
         if ("-war-games".equals(specialCombatTitle)) {
             WarGamesBrActionCardHandler.beginCombat(game, player, tile);
         } else {
@@ -333,6 +341,8 @@ public class StartCombatService {
             GenericInteractionCreateEvent event,
             UnitHolder unitHolder,
             Tile tile) {
+        GheminaBreakthroughService.clearSelection(game, player);
+        GheminaBreakthroughService.clearSelection(game, player2);
         WarGamesBrActionCardHandler.clear(game);
         XinTechHandler.offerAstromanticCloakStarButtons(game, player, unitHolder, unitHolder.getName());
         ScrapyardLeaderHandler.clearCommanderModifiers(game);
@@ -1251,6 +1261,10 @@ public class StartCombatService {
                 otherPlayer = p2;
             }
             String msg = player.getRepresentation();
+            if ("ground".equalsIgnoreCase(type) && (!game.isFowMode() || player == p1)) {
+                TnelisBreakthroughService.sendCombatReminder(game, player, unitHolderName);
+            }
+            KyroBreakthroughService.sendCombatReminder(player, otherPlayer);
             IronPromissoryHandler.sendRetrofittingCombatButton(
                     game, player, otherPlayer, tile, "space".equalsIgnoreCase(type));
             ValdyrjurAbilityHandler.offerComposeAnEdda(game, player, tile);
@@ -1962,6 +1976,11 @@ public class StartCombatService {
             buttons.add(Buttons.gray("startFacsimile_" + tile.getPosition(), "Facsimile", FactionEmojis.mortheus));
         }
 
+        MortheusBreakthroughService.addCombatButton(buttons, p1, tile);
+        if (!game.isFowMode() && p2 != p1) {
+            MortheusBreakthroughService.addCombatButton(buttons, p2, tile);
+        }
+
         // mercenaries
         Player florzen = Helper.getPlayerFromAbility(game, "mercenaries");
         if (florzen != null && FoWHelper.playerHasFightersInAdjacentSystems(florzen, tile, game)) {
@@ -2056,6 +2075,24 @@ public class StartCombatService {
         if (!game.isFowMode()) {
             RevenantLeadersHandler.addRevThronesHeroButton(buttons, game, player2, player1, tile, unitHolderName);
         }
+        if (game.isFowMode() && ButtonHelperAgents.getGloryTokenTiles(game).contains(tile)) {
+            for (Player owner : game.getRealPlayers()) {
+                if (owner != player1
+                        && owner != player2
+                        && owner.hasUnlockedBreakthrough("kjalengardbt")
+                        && FoWHelper.getTilePositionsToShow(game, owner).contains(tile.getPosition())) {
+                    MessageHelper.sendMessageToChannelWithButton(
+                            owner.getCorrectChannel(),
+                            Msg.of("combat.bannerhalls.reminder")
+                                    .with("system", tile.getRepresentationForButtons(game, owner))
+                                    .build(game),
+                            Buttons.gray(
+                                    owner.factionButtonChecker() + "readyKjalengardBannerhalls",
+                                    Msg.of("combat.bannerhalls.ready.button").build(game),
+                                    FactionEmojis.kjalengard));
+                }
+            }
+        }
         if ("ground".equalsIgnoreCase(spaceOrGround)) {
             UnitHolder combatHolder = tile.getUnitHolders().get(unitHolderName);
             ValhavnLeadersHandler.addHearthCallButton(buttons, player1, tile, combatHolder);
@@ -2077,6 +2114,14 @@ public class StartCombatService {
             Game game, String pos, Player p1, Player p2, String groundOrSpace) {
         Tile tile = game.getTileByPosition(pos);
         List<Button> buttons = new ArrayList<>();
+        for (Player owner : game.getRealPlayers()) {
+            if (owner.hasUnlockedBreakthrough("kjalengardbt") && (!game.isFowMode() || owner == p1)) {
+                buttons.add(Buttons.gray(
+                        owner.factionButtonChecker() + "readyKjalengardBannerhalls",
+                        Msg.of("combat.bannerhalls.ready.button").build(game),
+                        FactionEmojis.kjalengard));
+            }
+        }
         SupportedLanguage lang = Lang.forCorrectChannel(p1);
         UnitHolder space = tile.getUnitHolders().get("space");
         boolean isSpaceCombat = "space".equalsIgnoreCase(groundOrSpace);
@@ -2090,6 +2135,24 @@ public class StartCombatService {
                         : null;
         UydaiFlagshipHandler.addCombatButton(buttons, game, tile, combatHolder, p1, p2, 0);
         boolean isGroundCombat = "ground".equalsIgnoreCase(groundOrSpace);
+        if (isSpaceCombat || isGroundCombat) {
+            DihmohnBreakthroughService.addCombatButton(buttons, p1, pos);
+            GheminaBreakthroughService.addCombatButton(buttons, p1, pos);
+            if (!game.isFowMode() && p2 != p1) {
+                DihmohnBreakthroughService.addCombatButton(buttons, p2, pos);
+                GheminaBreakthroughService.addCombatButton(buttons, p2, pos);
+            }
+        }
+        if (isGroundCombat) {
+            TnelisBreakthroughService.addCombatButton(buttons, p1, pos);
+            if (!game.isFowMode() && p2 != p1) {
+                TnelisBreakthroughService.addCombatButton(buttons, p2, pos);
+            }
+        }
+        CymiaeBreakthroughService.addCombatButton(buttons, p1, pos);
+        if (!game.isFowMode() && p2 != p1) {
+            CymiaeBreakthroughService.addCombatButton(buttons, p2, pos);
+        }
 
         String commanderUnitHolder = isSpaceCombat ? Constants.SPACE : null;
         if (commanderUnitHolder == null && currentCombat != null && pos.equals(currentCombat.tilePosition())) {
@@ -2284,9 +2347,6 @@ public class StartCombatService {
 
         checkAndAddFractalPlatingButton(game, p1, isSpaceCombat, tile, buttons);
         checkAndAddFractalPlatingButton(game, p2, isSpaceCombat, tile, buttons);
-
-        checkAndAddDihmonBreakthroughButton(p1, isSpaceCombat, buttons, tile);
-        if (!game.isFowMode()) checkAndAddDihmonBreakthroughButton(p2, isSpaceCombat, buttons, tile);
 
         for (Player agentHolder : game.getRealPlayers()) {
             String factionChecker = "FFCC_" + agentHolder.getFaction() + "_";
@@ -3467,25 +3527,6 @@ public class StartCombatService {
             }
         }
         return buttons;
-    }
-
-    private static void checkAndAddDihmonBreakthroughButton(
-            Player player, boolean isSpaceCombat, List<Button> buttons, Tile tile) {
-        if (isSpaceCombat && player.hasTechReady("dihmohnbt")) {
-            if (player.hasReadyBreakthrough("dihmohnbt")) {
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "exhaustBT_dihmohnbt_" + tile.getPosition(),
-                        Msg.of("combat.extra.token.button"),
-                        Lang.of(player),
-                        FactionEmojis.dihmohn));
-            } else {
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "readyBT_dihmohnbt_" + tile.getPosition(),
-                        Msg.of("combat.extra.build.button"),
-                        Lang.of(player),
-                        FactionEmojis.dihmohn));
-            }
-        }
     }
 
     private static void checkAndAddFractalPlatingButton(

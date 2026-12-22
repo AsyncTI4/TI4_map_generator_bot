@@ -9,6 +9,7 @@ import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
 import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -925,11 +926,19 @@ public class ButtonHelperCommanders {
             buttons = PlanetTargetService.targetButtons(
                     game, player, PlanetTargetSpec.of(player.factionButtonChecker() + "exchangeProgramPart3"), buttons);
         } else {
-            for (String planet : target.getPlanetsAllianceMode()) {
-                if (game.getUnitHolderFromPlanet(planet) != null
-                        && game.getUnitHolderFromPlanet(planet).hasGroundForces(target)
-                        && !ButtonHelper.getPlanetExplorationButtons(
-                                        game, game.getUnitHolderFromPlanet(planet), player, false, true)
+            Set<String> planets = new LinkedHashSet<>(target.getPlanetsAllianceMode());
+            for (Tile tile : game.getTileMap().values()) {
+                for (Planet planet : tile.getPlanetUnitHolders()) {
+                    if (FoWHelper.playerHasUnitsOnPlanet(target, planet)) {
+                        planets.add(planet.getName());
+                    }
+                }
+            }
+            for (String planet : planets) {
+                Planet holder = game.getUnitHolderFromPlanet(planet);
+                if (holder != null
+                        && (holder.hasGroundForces(target) || FoWHelper.playerHasUnitsOnPlanet(target, holder))
+                        && !ButtonHelper.getPlanetExplorationButtons(game, holder, player, false, true)
                                 .isEmpty()) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "exchangeProgramPart3_" + planet,

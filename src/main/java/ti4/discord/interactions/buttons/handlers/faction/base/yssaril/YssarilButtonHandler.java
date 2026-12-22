@@ -17,9 +17,15 @@ import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
+import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
-class YssarilButtonHandler {
+public class YssarilButtonHandler {
+
+    public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
+            "heroCardsYssaril_",
+            Msg.of("common.heroCards.status"),
+            Msg.of("common.heroCards.finished").with("faction", "Yssaril"));
 
     @ButtonHandler("yssarilHeroInitialOffering_")
     public static void yssarilHeroInitialOffering(
@@ -34,6 +40,21 @@ class YssarilButtonHandler {
             return;
         }
 
+        String acStringID = null;
+        for (String acStrId : player.getActionCards().keySet()) {
+            if ((player.getActionCards().get(acStrId) + "").equalsIgnoreCase(acID)) {
+                acStringID = acStrId;
+            }
+        }
+        if (acStringID == null) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("common.yssaril.unableFindAcId")
+                            .with("acID", String.valueOf(acID))
+                            .with("player", String.valueOf(player.getUserName()))
+                            .build(game));
+            return;
+        }
         String offerName = player.getRepresentationNoPing();
         if (game.isFowMode()) {
             offerName = player.getColor();
@@ -54,21 +75,7 @@ class YssarilButtonHandler {
                 .with("card", buttonLabel)
                 .build(yssaril);
         MessageHelper.sendMessageToChannelWithButtons(yssaril.getCardsInfoThread(), message, acButtons);
-        String acStringID = null;
-        for (String acStrId : player.getActionCards().keySet()) {
-            if ((player.getActionCards().get(acStrId) + "").equalsIgnoreCase(acID)) {
-                acStringID = acStrId;
-            }
-        }
-        if (acStringID == null) {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    Msg.of("common.yssaril.unableFindAcId")
-                            .with("acID", String.valueOf(acID))
-                            .with("player", String.valueOf(player.getUserName()))
-                            .build(game));
-            return;
-        }
+        HERO_TRACKER.sent(game, yssaril, player);
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),

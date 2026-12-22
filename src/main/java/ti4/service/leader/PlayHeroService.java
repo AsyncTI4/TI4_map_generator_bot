@@ -15,6 +15,7 @@ import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.edict.EdictPhaseHandler;
 import ti4.discord.interactions.buttons.handlers.faction.base.arborec.ArborecButtonHandlers;
+import ti4.discord.interactions.buttons.handlers.faction.base.yssaril.YssarilButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumLeadersHandler;
@@ -925,10 +926,12 @@ public class PlayHeroService {
                         buttons);
             }
             case "yssarilhero" -> {
+                List<Player> pending = new ArrayList<>();
                 for (Player p2 : game.getRealPlayers()) {
-                    if (p2 == player || p2.getAcCount() == 0) {
+                    if (p2 == player || p2.isNpc() || p2.getAcCount() == 0) {
                         continue;
                     }
+                    pending.add(p2);
                     List<Button> buttons = new ArrayList<>(getYssarilHeroActionCardButtons(player, p2));
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCardsInfoThread(),
@@ -937,8 +940,9 @@ public class PlayHeroService {
                                     .build(p2),
                             buttons);
                 }
+                YssarilButtonHandler.HERO_TRACKER.start(game, player, pending);
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
+                        player.getCorrectChannel(),
                         build(
                                 game,
                                 Msg.of("common.playHero.yssaril.offersRequested")

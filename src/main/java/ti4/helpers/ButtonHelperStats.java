@@ -170,6 +170,18 @@ public final class ButtonHelperStats {
         ButtonHelperAgents.cabalAgentInitiation(game, player);
         BloomStrainHandler.resolveRhizomaticActive(player, game);
         offerBountyBrokerageAfterReplenish(game, player);
+        if (player.hasUnlockedBreakthrough("axisbt")) {
+            int numOfNeighbors = ButtonHelper.getNumberOfUnitUpgrades(player);
+            String axisBtMessage = player.getRepresentationUnfogged()
+                    + " _Axis Breakthrough_ triggered, so your trade goods have increased due to your "
+                    + numOfNeighbors
+                    + " unit upgrade technologies (" + player.getTg() + "->" + (player.getTg() + numOfNeighbors)
+                    + ").";
+            player.setTg(numOfNeighbors + player.getTg());
+            ButtonHelperAgents.resolveArtunoCheck(player, numOfNeighbors);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), axisBtMessage);
+            ButtonHelperAbilities.pillageCheck(player, game);
+        }
         ButtonHelperFactionSpecific.offerThwart(game, player);
     }
 

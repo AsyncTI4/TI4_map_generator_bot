@@ -21,6 +21,7 @@ import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
+import ti4.service.breakthrough.RohdhnaBreakthroughService;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
 
@@ -46,6 +47,7 @@ class TransientGameInfoUpdater {
             MigoLeadersHandler.syncMigoCommanderBonus(game);
             VaettirAbilityHandler.syncOldGrowthRootCards(game);
             for (Player player : game.getRealPlayers()) {
+                RohdhnaBreakthroughService.syncStations(game, player);
                 BrynfolkAbilityHandler.syncBlotLegendaryAbility(player, game);
                 BloomAbilityHandler.syncCoexistingAbilities(game, player);
                 MigoAbilityHandler.syncHarvestCards(game, player);

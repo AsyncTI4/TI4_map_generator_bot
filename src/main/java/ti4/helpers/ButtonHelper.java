@@ -1,14 +1,7 @@
 package ti4.helpers;
 
 import static org.apache.commons.lang3.StringUtils.*;
-import static ti4.helpers.ButtonHelperTexts.build;
-import static ti4.helpers.ButtonHelperTexts.emojiArg;
-import static ti4.helpers.ButtonHelperTexts.nameArg;
-import static ti4.helpers.ButtonHelperTexts.planetArg;
-import static ti4.helpers.ButtonHelperTexts.sendToCardsInfo;
-import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
-import static ti4.helpers.ButtonHelperTexts.systemArg;
-import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
+import static ti4.helpers.ButtonHelperTexts.*;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -173,6 +166,7 @@ import ti4.service.VeiledHeartService;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.CorruptionTimingService;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.breakthrough.GhotiBreakthroughService;
 import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.button.ReactionService;
@@ -594,11 +588,10 @@ public class ButtonHelper {
                 continue;
             }
             List<Button> stuffToTransButtons = getForcedPNSendButtons(game, receiver, sender, buttonPrefix);
+            if (stuffToTransButtons.isEmpty() || sender.isNpc()) continue;
             String message = sender.getRepresentationUnfogged() + ", " + instructions;
             MessageHelper.sendMessageToChannelWithButtons(sender.getCardsInfoThread(), message, stuffToTransButtons);
-            if (!stuffToTransButtons.isEmpty() && !sender.isNpc()) {
-                playersAwaitingChoice.add(sender);
-            }
+            playersAwaitingChoice.add(sender);
         }
         return playersAwaitingChoice;
     }
@@ -1889,18 +1882,6 @@ public class ButtonHelper {
                     ButtonHelperAbilities.pillageCheck(player, game);
                 }
             }
-        }
-        if (player.hasUnlockedBreakthrough("axisbt")) {
-            int numOfNeighbors = getNumberOfUnitUpgrades(player);
-            String message = player.getRepresentationUnfogged()
-                    + " _Axis Breakthrough_ triggered, so your trade goods have increased due to your "
-                    + numOfNeighbors
-                    + " unit upgrade technologies (" + player.getTg() + "->" + (player.getTg() + numOfNeighbors)
-                    + ").";
-            player.setTg(numOfNeighbors + player.getTg());
-            ButtonHelperAgents.resolveArtunoCheck(player, numOfNeighbors);
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
-            ButtonHelperAbilities.pillageCheck(player, game);
         }
         if (player.hasAbility("bestow")) {
             int commod = Math.min(player.getCommodities(), 2);
@@ -3379,9 +3360,10 @@ public class ButtonHelper {
                             || ("space".equalsIgnoreCase(type) && removedUnit.getIsGroundForce())) {
                         continue;
                     }
+                    int unitCount = uh.getUnitCount(unit) + uh.getGalvanizedUnitCount(unit);
                     float combatValue = removedUnit.getCombatDieCount()
                             * ((11.0f - removedUnit.getCombatHitsOn()) / 10 + unrelententing)
-                            * uh.getUnitCount(unit);
+                            * unitCount;
 
                     if ("ground".equalsIgnoreCase(type) && player.hasTech("x89c4")) {
                         combatValue *= 2.0f;
@@ -5562,6 +5544,13 @@ public class ButtonHelper {
     public static List<Button> getPassingAbilities(Player player, Game game) {
         String factionChecker = player.factionButtonChecker();
         List<Button> passButtons = new ArrayList<>();
+        if (player.hasReadyBreakthrough("ghotibt")) {
+            passButtons.add(GhotiBreakthroughService.passButton(player));
+        }
+        if (player.hasUnlockedBreakthrough("olradinbt")) {
+            passButtons.add(Buttons.red(
+                    factionChecker + "olradinBtPurge", "Purge Insurrectionist Networking", FactionEmojis.olradin));
+        }
         if (player.hasAbility("heroism")) {
             passButtons.add(Buttons.gray(factionChecker + "resolveHeroism", "Return Captured Units"));
         }
@@ -5599,7 +5588,7 @@ public class ButtonHelper {
             passButtons.add(avarinButton);
         }
 
-        if (player.hasReadyBreakthrough("veldyrbt") || player.hasTech("tf-harnessedaurora")) {
+        if (player.hasUnlockedBreakthrough("veldyrbt") || player.hasTech("tf-harnessedaurora")) {
             passButtons.add(Buttons.green(
                     factionChecker + "veldyrBTExplore", "Explore Frontier Deck At Home", FactionEmojis.veldyr));
         }
@@ -5689,6 +5678,12 @@ public class ButtonHelper {
 
     public static List<Button> getEndOfTurnAbilities(Player player, Game game) {
         List<Button> endButtons = new ArrayList<>();
+        if (player.hasUnlockedBreakthrough("olradinbt") && player.getTg() > 0) {
+            endButtons.add(Buttons.gray(
+                    player.factionButtonChecker() + "olradinBtUse",
+                    "Use Insurrectionist Networking",
+                    FactionEmojis.olradin));
+        }
 
         if (player.hasRelic("beans_temporal_distortion")) {
             endButtons.add(BeansExploreHandler.temporalDistortionButton(player));
@@ -5879,21 +5874,28 @@ public class ButtonHelper {
             endButtons.add(Buttons.green(
                     player.factionButtonChecker() + "ravenMigration", "Use Migration", FactionEmojis.raven));
         }
-        if (player.hasTech("tf-armsbrokerage")) {
+        if (player.hasTechReady("tf-armsbrokerage")) {
             endButtons.add(Buttons.green(
-                    player.factionButtonChecker() + "useAxisBT", "Use Arms Brokerage", FactionEmojis.axis));
+                    player.factionButtonChecker() + "exhaustTech_tf-armsbrokerage",
+                    "Exhaust Arms Brokerage",
+                    FactionEmojis.axis));
         }
-        if (player.hasReadyBreakthrough("cheiranbt") || player.hasTech("tf-matriphagy")) {
+        if (player.hasReadyBreakthrough("cheiranbt")) {
             endButtons.add(Buttons.green(
                     player.factionButtonChecker() + "exhaustBT_cheiranbt",
                     "Exhaust Cheiran Breakthrough",
                     FactionEmojis.cheiran));
         }
-        if (player.hasReadyBreakthrough("florzenbt")) {
+        if (player.hasTechReady("tf-matriphagy")) {
             endButtons.add(Buttons.green(
-                    player.factionButtonChecker() + "useFlorzenBT",
-                    "Exhaust Florzen Breakthrough",
-                    FactionEmojis.florzen));
+                    player.factionButtonChecker() + "exhaustTech_tf-matriphagy",
+                    Msg.of("turn.endOfTurn.tech.button")
+                            .with("verb", Arg.raw("exhaust"))
+                            .with(
+                                    "tech",
+                                    Arg.raw(Mapper.getTech("tf-matriphagy").getName())),
+                    lang,
+                    FactionEmojis.cheiran));
         }
         if (SarcosaUnitHandler.canUseNauclisExplore(game, player)) {
             endButtons.add(SarcosaUnitHandler.offerNauclisExplore(player));
@@ -7227,7 +7229,8 @@ public class ButtonHelper {
                 buttons.add(Buttons.gray(buttonId, buttonLabel, ExploreEmojis.getTraitEmoji(trait)));
                 StonebornTechHandler.addDormantXenolithExploreButton(buttons, player, planetId, trait);
                 XyrixTomeHandler.addIndustrializationExploreButton(buttons, game, player, planetId);
-                if (player.hasUnlockedBreakthrough("kolleccbt") && player.hasReadyBreakthrough("kolleccbt")) {
+                if (player.hasReadyBreakthrough("kolleccbt")
+                        && !game.getExploreDiscard(trait).isEmpty()) {
                     String buttonId2 = player.factionButtonChecker() + "movedNExplored_" + source + planetId + "_"
                             + trait + "kolleccbt";
                     String buttonLabel2 = abbreviate(

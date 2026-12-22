@@ -30,6 +30,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.BreakthroughHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
@@ -229,6 +230,9 @@ public final class BreakthroughCommandHelper {
             MessageHelper.sendMessageToChannelWithEmbeds(player.getCorrectChannel(), message, embeds);
             if ("yinbt".equalsIgnoreCase(bt.getID())) {
                 BreakthroughHelper.resolveYinBreakthroughAbility(player.getGame(), player);
+            }
+            if ("kjalengardbt".equalsIgnoreCase(bt.getID())) {
+                ButtonHelperAbilities.oceanBoundCheck(game);
             }
             if ("kairnbt".equalsIgnoreCase(bt.getID())) {
                 KairnBreakthroughHandler.refreshRelics(game, player);

@@ -1,5 +1,6 @@
 package ti4.service.unit;
 
+import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -10,6 +11,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.service.unit.RemoveUnitService.RemovedUnit;
 
@@ -36,12 +38,27 @@ public class MoveUnitService {
             Tile dest,
             String uhDest,
             boolean dmg) {
+        moveUnits(event, tile, game, color, unitList, dest, uhDest, dmg ? UnitState.dmg : UnitState.none);
+    }
+
+    public void moveUnits(
+            GenericInteractionCreateEvent event,
+            Tile tile,
+            Game game,
+            String color,
+            String unitList,
+            Tile dest,
+            String uhDest,
+            UnitState preferredState) {
         Player player = game.getPlayerFromColorOrFaction(color);
         boolean stationWasExhausted =
                 player != null && player.getExhaustedPlanets().contains("aurelionstation");
         boolean stationAbilityWasExhausted =
                 player != null && player.getExhaustedPlanetsAbilities().contains("aurelionstation");
-        List<RemovedUnit> removed = RemoveUnitService.removeUnits(event, tile, game, color, unitList, dmg);
+        List<RemovedUnit> removed = new ArrayList<>();
+        for (ParsedUnit unit : ParseUnitService.getParsedUnits(event, color, tile, unitList)) {
+            removed.addAll(RemoveUnitService.removeUnit(event, tile, game, unit, preferredState));
+        }
         List<RemovedUnit> toAdd =
                 removed.stream().map(r -> r.onUnitHolder(dest, uhDest)).toList();
         AddUnitService.addUnits(event, dest, game, color, toAdd);

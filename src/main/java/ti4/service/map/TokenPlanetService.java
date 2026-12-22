@@ -91,6 +91,12 @@ public final class TokenPlanetService {
                     .with("system", oldTile.getRepresentationForButtons(game, player))
                     .with("system2", destination.getRepresentationForButtons(game, player))
                     .build(game);
+            if (Constants.AVERNUS.equalsIgnoreCase(planetName)
+                    && !oldTile.getPosition().equals(destination.getPosition())) {
+                message += "\n-# "
+                        + Msg.of("common.stellarGenesis.fighterTransportReminder")
+                                .build(game);
+            }
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         }
     }

@@ -13,6 +13,7 @@ import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -57,6 +58,7 @@ import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetTypeModel.PlanetType;
 import ti4.model.UnitModel;
+import ti4.service.breakthrough.LizhoBreakthroughService;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -2396,28 +2398,16 @@ public final class ButtonHelperAbilities {
         oceanBoundCheck(game);
     }
 
-    public static void readyBannerHalls(Game game) {
-        for (Player player : game.getRealPlayers()) {
-            if (player.hasUnlockedBreakthrough("kjalengardbt")) {
-                boolean readied = false;
-                List<String> exhaustedPlanets = new ArrayList<>(player.getExhaustedPlanets());
-                for (String planet : exhaustedPlanets) {
-                    if (planet.contains("bannerhall")) {
-                        readied = true;
-                        player.refreshPlanet(planet);
-                    }
-                }
-                if (readied) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + " your Bannerhall cards have been readied via your breakthrough ability."
-                                    + " This may be a bit earlier than technically correct, but should be alright for most interactions."
-                                    + " If the combat ends in a draw, please exhaust the Bannerhalls."
-                                    + " Remember this should trigger a max of once per action.");
-                }
-            }
+    @ButtonHandler("readyKjalengardBannerhalls")
+    public static void readyBannerHalls(Player player) {
+        if (!player.hasUnlockedBreakthrough("kjalengardbt")) return;
+        List<String> exhaustedPlanets = new ArrayList<>(player.getExhaustedPlanets());
+        for (String planet : exhaustedPlanets) {
+            if (planet.startsWith("bannerhall")) player.refreshPlanet(planet);
         }
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentation() + " readied their Bannerhall cards with _Bannerhalls_.");
     }
 
     public static void oceanBoundCheck(Game game) {
@@ -2425,11 +2415,22 @@ public final class ButtonHelperAbilities {
             if (player.hasUnlockedBreakthrough("kjalengardbt") || player.hasTech("tf-glorioushalls")) {
                 int bannerHalls =
                         3 - ButtonHelperAgents.getGloryTokensLeft(game).size();
-                for (int x = 1; x <= bannerHalls; x++) {
+                List<String> ownedBannerHalls = new ArrayList<>(List.of("bannerhall1", "bannerhall2", "bannerhall3"));
+                ownedBannerHalls.removeIf(hall -> !player.getPlanets().contains(hall));
+                ownedBannerHalls.sort(Comparator.comparing(
+                        hall -> !player.getExhaustedPlanets().contains(hall)));
+                for (int x = ownedBannerHalls.size(); x > bannerHalls; x--) {
+                    String hall = ownedBannerHalls.removeFirst();
+                    player.removePlanet(hall);
+                    MessageHelper.sendMessageToChannel(
+                            player.getCorrectChannel(), player.getRepresentation() + ", you have lost a Bannerhall.");
+                }
+                for (int x = 1; x <= 3 && ownedBannerHalls.size() < bannerHalls; x++) {
                     String oceanName = "bannerhall" + x;
                     if (!player.getPlanets().contains(oceanName)) {
                         player.addPlanet(oceanName);
                         player.exhaustPlanet(oceanName, false);
+                        ownedBannerHalls.add(oceanName);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 player.getRepresentation() + ", you have gained a Bannerhall.");
@@ -2511,6 +2512,7 @@ public final class ButtonHelperAbilities {
                             .build(game));
             return;
         }
+        LizhoBreakthroughService.offerDiscardOnEngage(player, enemyPlayer.get());
         StartCombatService.startGroundCombat(player, enemyPlayer.get(), game, event, unitHolder, tile);
         SarcosaUnitHandler.offerEvasiveCoexistenceReminder(game, player, enemyPlayer.get(), unitHolder);
     }

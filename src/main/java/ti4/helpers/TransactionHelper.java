@@ -1833,6 +1833,7 @@ public class TransactionHelper {
         String thoughts = MentionGuard.withoutAnyMentions(mapping.getAsString());
         Player opposing = game.getPlayerFromColorOrFaction(modalID.split("_")[1]);
         if (opposing == null) return;
+        rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + player.getFaction() + "_receiving" + opposing.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
         String message = clickPrompt(
@@ -1863,6 +1864,7 @@ public class TransactionHelper {
         String thoughts = MentionGuard.withoutAnyMentions(mapping.getAsString());
         Player opposing = game.getPlayerFromColorOrFaction(modalID.split("_")[1]);
         if (opposing == null) return;
+        rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + opposing.getFaction() + "_receiving" + player.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
         String message = clickPrompt(
@@ -1889,6 +1891,7 @@ public class TransactionHelper {
                     event, Msg.of("transaction.extra.expired").build(game));
             return;
         }
+        rescindSentOffer(game, player, player == p2 ? p1 : p2);
         if ("washComms".equalsIgnoreCase(item)) {
             int oldP1Comms = p1.getCommodities();
             int newP1Comms = 0;
@@ -1988,6 +1991,7 @@ public class TransactionHelper {
     public static void sendOffer(Game game, Player player, String buttonID, ButtonInteractionEvent event) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) return;
+        rescindSentOffer(game, player, p2);
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 withPlayer(Msg.of("transaction.send.sent"), player, PlayerForm.REPRESENTATION_NO_PING)
@@ -2031,10 +2035,11 @@ public class TransactionHelper {
             }
         }
 
+        String offerSuffix = "_" + openOffer(game, player, p2, bmdSuffix) + bmdSuffix;
         SupportedLanguage senderLang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
-                "rescindOffer_" + p2.getColor() + bmdSuffix, Msg.of("transaction.send.rescind.button"), senderLang));
+                "rescindOffer_" + p2.getColor() + offerSuffix, Msg.of("transaction.send.rescind.button"), senderLang));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 withPlayer(Msg.of("transaction.send.yours"), player, PlayerForm.REPRESENTATION_NO_PING)
@@ -2048,25 +2053,18 @@ public class TransactionHelper {
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
 
-        int offerNumber = 1;
-        String key = "offerFrom" + player.getFaction() + "To" + p2.getFaction();
-        if (!game.getStoredValue(key).isEmpty()) {
-            offerNumber = Integer.parseInt(game.getStoredValue(key)) + 1;
-        }
-        game.setStoredValue(key, offerNumber + "");
-
         SupportedLanguage receiverLang = Lang.of(p2);
         buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                "acceptOffer_" + player.getColor() + "_" + offerNumber + bmdSuffix,
+                "acceptOffer_" + player.getColor() + offerSuffix,
                 Msg.of("transaction.send.accept.button"),
                 receiverLang));
         buttons.add(Buttons.red(
-                "rejectOffer_" + player.getColor() + bmdSuffix,
+                "rejectOffer_" + player.getColor() + offerSuffix,
                 Msg.of("transaction.send.reject.button"),
                 receiverLang));
         buttons.add(Buttons.red(
-                "resetOffer_" + player.getColor() + bmdSuffix,
+                "resetOffer_" + player.getColor() + offerSuffix,
                 Msg.of("transaction.send.counter.button"),
                 receiverLang));
         String p2OfferMsg = receivedOffer(game, player, p2, pillageNotice, receiverLang);
@@ -3519,37 +3517,91 @@ public class TransactionHelper {
         }
     }
 
+    private static int openOffer(Game game, Player offerer, Player receiver, String bmdSuffix) {
+        int offerNumber = advanceOfferNumber(game, offerer, receiver);
+        game.setStoredValue(pendingOfferKey(offerer, receiver), offerNumber + bmdSuffix);
+        return offerNumber;
+    }
+
+    private static void closeOffer(Game game, Player offerer, Player receiver) {
+        advanceOfferNumber(game, offerer, receiver);
+        game.removeStoredValue(pendingOfferKey(offerer, receiver));
+    }
+
+    private static int advanceOfferNumber(Game game, Player offerer, Player receiver) {
+        String key = offerNumberKey(offerer, receiver);
+        String current = game.getStoredValue(key);
+        int next = current.isEmpty() ? 1 : Integer.parseInt(current) + 1;
+        game.setStoredValue(key, String.valueOf(next));
+        return next;
+    }
+
+    private static void rescindSentOffer(Game game, Player offerer, Player receiver) {
+        if (game.getStoredValue(offerNumberKey(offerer, receiver)).isEmpty()) return;
+        String pendingOffer = game.getStoredValue(pendingOfferKey(offerer, receiver));
+        closeOffer(game, offerer, receiver);
+        if (pendingOffer.isEmpty()) return;
+        restoreBlackMarketStatus(game, pendingOffer);
+        notifyOfferRescinded(offerer, receiver);
+    }
+
+    private static void notifyOfferRescinded(Player offerer, Player receiver) {
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                receiver,
+                withPlayer(Msg.of("transaction.rescind.received"), receiver, PlayerForm.REPRESENTATION)
+                        .with("sender", Arg.raw(offerer.getRepresentation(false, false))));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                offerer,
+                withPlayer(Msg.of("transaction.rescind.sent"), offerer, PlayerForm.REPRESENTATION)
+                        .with("target", Arg.raw(receiver.getRepresentation(false, false))));
+    }
+
+    private static boolean isClosedOffer(Game game, Player offerer, Player receiver, String buttonID) {
+        return hasOfferNumber(buttonID)
+                && !buttonID.split("_")[2].equals(game.getStoredValue(offerNumberKey(offerer, receiver)));
+    }
+
+    private static boolean hasOfferNumber(String buttonID) {
+        String[] parts = buttonID.split("_");
+        return parts.length > 2 && StringUtils.isNumeric(parts[2]);
+    }
+
+    private static String offerNumberKey(Player offerer, Player receiver) {
+        return "offerFrom" + offerer.getFaction() + "To" + receiver.getFaction();
+    }
+
+    private static String pendingOfferKey(Player offerer, Player receiver) {
+        return "pendingOfferFrom" + offerer.getFaction() + "To" + receiver.getFaction();
+    }
+
     @ButtonHandler("rescindOffer_")
     public static void rescindOffer(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        restoreBlackMarketStatus(game, buttonID);
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        if (p2 != null) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    p2,
-                    withPlayer(Msg.of("transaction.rescind.received"), p2, PlayerForm.REPRESENTATION)
-                            .with("sender", Arg.raw(player.getRepresentation(false, false))));
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player,
-                    withPlayer(Msg.of("transaction.rescind.sent"), player, PlayerForm.REPRESENTATION)
-                            .with("target", Arg.raw(p2.getRepresentation(false, false))));
+        if (p2 == null) return;
+        if (!isClosedOffer(game, player, p2, buttonID)) {
+            restoreBlackMarketStatus(game, buttonID);
+            closeOffer(game, player, p2);
+            notifyOfferRescinded(player, p2);
             player.clearTransactionItemsWithPlayer(p2);
             clearEntanglement(game, player, p2);
-            ButtonHelper.deleteMessage(event);
         }
+        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("rejectOffer_")
     public static void rejectOffer(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        restoreBlackMarketStatus(game, buttonID);
         Player p1 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        if (p1 != null) {
+        if (p1 == null) return;
+        if (!isClosedOffer(game, p1, player, buttonID)) {
+            restoreBlackMarketStatus(game, buttonID);
+            closeOffer(game, p1, player);
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p1,
                     withPlayer(Msg.of("transaction.reject.notice"), p1, PlayerForm.REPRESENTATION)
                             .with("target", Arg.raw(player.getRepresentation(false, false))));
             clearEntanglement(game, p1, player);
-            ButtonHelper.deleteMessage(event);
         }
+        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("endTransaction_")
@@ -3561,7 +3613,9 @@ public class TransactionHelper {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
-        p1.clearTransactionItemsWithPlayer(p2);
+        Player opposing = player == p1 ? p2 : p1;
+        rescindSentOffer(game, player, opposing);
+        player.clearTransactionItemsWithPlayer(opposing);
         clearEntanglement(game, p1, p2);
         ButtonHelper.deleteMessage(event);
     }
@@ -3571,15 +3625,10 @@ public class TransactionHelper {
         Player p1 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p1 == null) return;
 
-        if (buttonID.split("_").length > 2) {
-            String offerNum = buttonID.split("_")[2];
-            String key = "offerFrom" + p1.getFaction() + "To" + player.getFaction();
-            String oldOffer = game.getStoredValue(key);
-            if (!offerNum.equalsIgnoreCase(oldOffer)) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
-                return;
-            }
+        if (isClosedOffer(game, p1, player, buttonID)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
+            return;
         }
         if (game.isFowMode()) {
             boolean blackMarket = buttonID.contains(BLACK_MARKET_MARKER) && !game.isTwilightsFallMode();
@@ -3589,6 +3638,7 @@ public class TransactionHelper {
                 return;
             }
         }
+        closeOffer(game, p1, player);
         acceptTransactionOffer(p1, player, game, event);
         ButtonHelper.deleteMessage(event);
     }
@@ -3655,10 +3705,15 @@ public class TransactionHelper {
     @ButtonHandler("transactWith_")
     @ButtonHandler("resetOffer_")
     public static void transactWith(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        restoreBlackMarketStatus(game, buttonID);
         String faction = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 != null) {
+            if (!isClosedOffer(game, p2, player, buttonID)) {
+                restoreBlackMarketStatus(game, buttonID);
+                if (hasOfferNumber(buttonID)) {
+                    closeOffer(game, p2, player);
+                }
+            }
             startTransaction(game, player, p2, event.getMessageChannel(), buttonID.startsWith("transactWith_"));
             ButtonHelper.deleteMessage(event);
         }
@@ -3666,6 +3721,7 @@ public class TransactionHelper {
 
     public static void startTransaction(
             Game game, Player player, Player p2, MessageChannel channel, boolean showTransactables) {
+        rescindSentOffer(game, player, p2);
         player.clearTransactionItemsWithPlayer(p2);
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = getStuffToTransButtonsOld(game, player, p2, lang);

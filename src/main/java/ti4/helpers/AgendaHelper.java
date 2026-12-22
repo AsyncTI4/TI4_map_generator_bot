@@ -310,6 +310,30 @@ public final class AgendaHelper {
         return players;
     }
 
+    static int recordAgendaVote(Game game, Player player, String outcome, int votes) {
+        if (votes <= 0) return votes;
+        String identifier = game.isFowMode() ? player.getColor() : player.getFaction();
+        String existing = game.getCurrentAgendaVotes().getOrDefault(outcome, "");
+        boolean supported = !outcome.isEmpty() && outcome.equalsIgnoreCase(game.getStoredValue("publicSupportOutcome"));
+        if (supported
+                && Arrays.stream(existing.split(";"))
+                        .noneMatch(token -> token.startsWith(identifier + "_")
+                                && NumberUtils.isDigits(token.substring(identifier.length() + 1)))) {
+            votes += 3;
+            player.addSpentThing("publicSupport_3");
+        }
+        String vote = identifier + "_" + votes;
+        game.setCurrentAgendaVote(outcome, existing.isEmpty() ? vote : existing + ";" + vote);
+        if (supported) {
+            String drawn = game.getStoredValue("publicSupportDrawn");
+            if (!Arrays.asList(drawn.split(";")).contains(identifier)) {
+                game.setStoredValue("publicSupportDrawn", drawn.isEmpty() ? identifier : drawn + ";" + identifier);
+                ActionCardHelper.drawActionCards(player, 1);
+            }
+        }
+        return votes;
+    }
+
     @ButtonHandler("resolveAgendaVote_")
     private static void resolvingAnAgendaVote(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         resolvingAnAgendaVote(buttonID, event, game, player, AgendaEvents.VOTE);
@@ -385,15 +409,8 @@ public final class AgendaHelper {
                     ButtonHelper.deleteMessage(event);
                 }
             } else {
-                String identifier;
                 winner = game.getStoredValue("latestOutcomeVotedFor" + player.getFaction());
-                if (game.isFowMode()) {
-                    identifier = player.getColor();
-                } else {
-                    identifier = player.getFaction();
-                }
                 Map<String, String> outcomes = game.getCurrentAgendaVotes();
-                String existingData = outcomes.getOrDefault(winner, "empty");
                 int numV = Integer.parseInt(votes);
                 int numVOrig = Integer.parseInt(Helper.buildSpentThingsMessageForVoting(player, game, true));
                 if (numV > numVOrig) {
@@ -450,12 +467,7 @@ public final class AgendaHelper {
                         }
                     }
                 }
-                if ("empty".equalsIgnoreCase(existingData)) {
-                    existingData = identifier + "_" + votes;
-                } else {
-                    existingData += ";" + identifier + "_" + votes;
-                }
-                game.setCurrentAgendaVote(winner, existingData);
+                votes = String.valueOf(recordAgendaVote(game, player, winner, Integer.parseInt(votes)));
                 if (!game.isHiddenAgendaMode()) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(), Helper.buildSpentThingsMessageForVoting(player, game, false));

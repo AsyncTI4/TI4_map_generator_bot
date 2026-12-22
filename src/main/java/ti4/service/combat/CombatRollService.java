@@ -136,6 +136,8 @@ import ti4.model.TileHelper;
 import ti4.model.TileModel;
 import ti4.model.UnitModel;
 import ti4.service.actioncard.DisableService;
+import ti4.service.breakthrough.GheminaBreakthroughService;
+import ti4.service.breakthrough.KhraskBreakthroughService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
@@ -1582,6 +1584,7 @@ public class CombatRollService {
                             Msg.of("combat.rollNote.infantry").build(game) + " "
                                     + Helper.getPlanetRepresentation(planet, game)));
 
+                    KhraskBreakthroughService.addMendedGroveButton(buttons, game, player, planet, h);
                     buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
                     String msg2 = Msg.of("combat.rollNote.bombard")
                             .with("player", player.getRepresentation())
@@ -1922,6 +1925,9 @@ public class CombatRollService {
         List<UnitType> hacanFsThalnosDestroyTypes = new ArrayList<>();
         int nearMisses = 0;
         boolean isThalnosReroll = "true".equalsIgnoreCase(game.getStoredValue("thalnosPlusOne"));
+        String raidingUnit = rollType == CombatRollType.combatround && !isThalnosReroll
+                ? GheminaBreakthroughService.consumeSelection(game, player, activeSystem, unitHolder)
+                : "";
 
         int totalMisses = 0;
         UnitHolder space = activeSystem.getUnitHolders().get("space");
@@ -2262,6 +2268,37 @@ public class CombatRollService {
                         resultRolls.addAll(DiceHelper.rollDice(Math.max(1, toHit - modifierToHit - cappedModifier), 1));
                     }
                 }
+                int raidingSigmaHits = 0;
+                if (!raidingUnit.isEmpty()
+                        && raidingUnit.equalsIgnoreCase(unitModel.getAsyncId())
+                        && !"RestOfUnits".equals(singleUnit)) {
+                    int extraForSelectedUnit = CombatModHelper.getCombinedModifierForUnit(
+                            unitModel,
+                            1,
+                            availableExtraRolls,
+                            player,
+                            opponent,
+                            game,
+                            playerUnitsList,
+                            rollType,
+                            activeSystem,
+                            perUnitHolder);
+                    extraForSelectedUnit = Math.min(segmentExtraRolls, Math.max(0, extraForSelectedUnit));
+                    GheminaBreakthroughService.DoubleRoll doubleRoll = GheminaBreakthroughService.rollSelectedUnit(
+                            game,
+                            player,
+                            activeSystem,
+                            unitHolder,
+                            unitModel,
+                            resultRolls,
+                            numOfUnit,
+                            numRollsPerUnit,
+                            extraForSelectedUnit,
+                            toHit - modifierToHit);
+                    resultBuilder.append(doubleRoll.message());
+                    raidingSigmaHits = doubleRoll.selectedSigmaHits();
+                    raidingUnit = "";
+                }
                 int mult = 1;
 
                 if (cappedDiceModifiers.isEmpty()) {
@@ -2413,7 +2450,7 @@ public class CombatRollService {
 
                 if ("sigma_jolnar_flagship_1".equalsIgnoreCase(unitModel.getId())
                         || "sigma_jolnar_flagship_2".equalsIgnoreCase(unitModel.getId())) {
-                    int additionalDice = hitRolls;
+                    int additionalDice = Math.max(0, hitRolls - raidingSigmaHits);
                     while (hitRolls < 100 && additionalDice > 0) {
                         List<Die> additionalResultRolls = DiceHelper.rollDice(toHit - modifierToHit, additionalDice);
                         additionalDice = DiceHelper.countSuccesses(additionalResultRolls);
@@ -2432,7 +2469,6 @@ public class CombatRollService {
                 if (rollType == CombatRollType.combatround
                         && gloryHolder != null
                         && ButtonHelperAgents.getGloryTokenTiles(game).contains(activeSystem)) {
-                    ButtonHelperAbilities.readyBannerHalls(game);
                     chanceOfAllHits *= Math.pow(1.0 / (11 - toHit + modifierToHit), numRolls * mult);
                     for (Die die : resultRolls) {
                         if (die.getResult() >= 10) {
@@ -3805,22 +3841,10 @@ public class CombatRollService {
                         unitsOnTile.put(new ImmutablePair<>(twilightCannon, unitHolder), 1);
                     }
                 }
-                boolean spaceStation =
-                        (player.hasUnlockedBreakthrough("gledgebt") || player.hasTech("tf-mantlecracking"))
-                                && planet.getTokenList().contains(Constants.GLEDGE_CORE_PNG);
+                boolean spaceStation = (player.hasTech("tf-mantlecracking"))
+                        && planet.getTokenList().contains(Constants.GLEDGE_CORE_PNG);
                 if ((planet.isSpaceStation(game) || spaceStation)
                         && player.getPlanets().contains(planet.getName())) {
-                    if (player.hasUnlockedBreakthrough("gledgebt")) {
-                        UnitModel planetFakeUnit = new UnitModel();
-                        planetFakeUnit.setSpaceCannonHitsOn(5);
-                        planetFakeUnit.setSpaceCannonDieCount(1);
-                        planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
-                        planetFakeUnit.setAsyncId(planet.getName() + "pds");
-                        planetFakeUnit.setId(planet.getName() + "pds");
-                        planetFakeUnit.setBaseType("pds");
-                        planetFakeUnit.setFaction(player.getFaction());
-                        unitsOnTile.put(new ImmutablePair<>(planetFakeUnit, unitHolder), 1);
-                    }
                     if (player.hasTech("tf-deepinstallations")) {
                         UnitModel planetFakeUnit = new UnitModel();
                         planetFakeUnit.setSpaceCannonHitsOn(5);

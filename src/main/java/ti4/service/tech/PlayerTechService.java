@@ -411,6 +411,14 @@ public class PlayerTechService {
         }
 
         switch (tech) {
+            case "tf-armsbrokerage" -> {
+                DSHelperBreakthroughs.axisTechMoveShips(game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "tf-matriphagy" -> {
+                DSHelperBreakthroughs.cheiranBTExhaust(game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
             case "aojotunnwl" ->
                 JotunnTechHandler.resolveWardstoneLattice(event, game, player, wardstoneLatticeContext);
             case "frmiscxyrixg" -> XyrixTechHandler.offerIntergalacticLibraryLoans(game, player);
@@ -1374,6 +1382,14 @@ public class PlayerTechService {
             payType = "res";
         }
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, payType + "tech");
+        if (isResearch
+                && player.hasUnlockedBreakthrough("kyrobt")
+                && !player.getActionCards().isEmpty()) {
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + "kyroBtDiscard",
+                    "Discard AC to Ignore 1 Prerequisite",
+                    FactionEmojis.kyro));
+        }
         TechnologyModel techM = Mapper.getTechs().get(AliasHandler.resolveTech(tech));
         if (isResearch && !techM.isUnitUpgrade() && player.hasRelic("beans_research_grant") && "res".equals(payType)) {
             buttons.add(Buttons.gray(

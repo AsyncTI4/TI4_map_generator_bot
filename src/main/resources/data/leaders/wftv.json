@@ -270,7 +270,7 @@
         "name": "Rhino the Adventurer",
         "title": "Fortune Seeker",
         "abilityWindow": "ACTION:",
-        "abilityText": "Exhaust this card and choose a ship type with your bounty token on another player’s faction sheet. That player may destroy 1 ship of that type and gain trade goods equal to its cost plus 2; if they do not, move or place another bounty token onto that unit space.",
+        "abilityText": "Exhaust this card and choose a ship type with a bounty token on another player’s faction sheet. That player may destroy 1 ship of that type and gain trade goods equal to its cost plus 2; if they do not, move or place another bounty token onto that unit space.",
         "unlockCondition": "Always Unlocked",
         "source": "wftv"
     },

@@ -63,6 +63,7 @@ import ti4.discord.interactions.commands.tournament.TournamentCommand;
 import ti4.discord.interactions.commands.transaction.TransactionCommand;
 import ti4.discord.interactions.commands.uncategorized.AllInfoCommand;
 import ti4.discord.interactions.commands.uncategorized.CardsInfoCommand;
+import ti4.discord.interactions.commands.uncategorized.RollForFaction;
 import ti4.discord.interactions.commands.uncategorized.ShowDistancesCommand;
 import ti4.discord.interactions.commands.uncategorized.ShowGameCommand;
 import ti4.discord.interactions.commands.units.AddUnitDamage;
@@ -87,6 +88,7 @@ public class SlashCommandManager {
                     new RemoveAllUnits(),
                     new AllInfoCommand(),
                     new CardsInfoCommand(),
+                    new RollForFaction(),
                     new ShowGameCommand(),
                     new ShowDistancesCommand(),
                     new AddCCCommand(),

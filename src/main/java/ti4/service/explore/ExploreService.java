@@ -87,6 +87,7 @@ import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
+import ti4.service.breakthrough.KolleccBreakthroughService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -123,9 +124,30 @@ public class ExploreService {
             Game game,
             int numExplores,
             boolean ownerShipOverride) {
+        explorePlanet(
+                event, tile, planetName, drawColor, player, nraCheck, game, numExplores, ownerShipOverride, false);
+    }
+
+    public void explorePlanet(
+            GenericInteractionCreateEvent event,
+            Tile tile,
+            String planetName,
+            String drawColor,
+            Player player,
+            boolean nraCheck,
+            Game game,
+            int numExplores,
+            boolean ownerShipOverride,
+            boolean museumChoiceMade) {
         if (!player.getPlanetsAllianceMode().contains(planetName) && !ownerShipOverride) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), text(Msg.of("explore.errors.notYourPlanet"), player, game));
+            return;
+        }
+        if (!museumChoiceMade
+                && !drawColor.endsWith("kolleccbt")
+                && KolleccBreakthroughService.offerExploreChoice(
+                        event, game, player, planetName, drawColor, nraCheck, numExplores, ownerShipOverride)) {
             return;
         }
         game.removeStoredValue("revArcanumAgentExploreOptions_" + player.getFaction());
@@ -138,6 +160,10 @@ public class ExploreService {
                 game.getStoredValue(player.getFaction() + "planetsExplored") + planetName + "*");
 
         if (RiftSetModeService.willPlanetGetStellarConverted(planetName, player, game, event)) {
+            return;
+        }
+        if (kolleccbt) {
+            KolleccBreakthroughService.offerDiscard(game, player, planetName, drawColor);
             return;
         }
         if ("bozgarbia".equalsIgnoreCase(planetName)) {
@@ -324,16 +350,6 @@ public class ExploreService {
             }
         }
 
-        if (kolleccbt) {
-            player.setBreakthroughExhausted("kolleccbt", true);
-            MessageHelper.sendMessageToChannel(
-                    (MessageChannel) event.getChannel(),
-                    player.getRepresentation()
-                            + " has exhausted _The Collector's Museum_ to explore from the discard pile of "
-                            + drawColor + " on " + planetName
-                            + ". Not yet implemented fully. Please use `/explore shuffle_back_into_deck` and then `/explore use` to resolve (and then maybe `/explore shuffle_back_into_deck` back into deck again).");
-            return;
-        }
         String cardID = game.drawExplore(drawColor);
         if (cardID == null) {
             MessageHelper.sendMessageToChannel(
@@ -500,6 +516,17 @@ public class ExploreService {
             }
         }
         resolveExplore(event, cardID, tile, planetName, messageText, player, game);
+        finishPlanetExploration(event, game, player, tile, planetName, numExplores);
+    }
+
+    public static void finishPlanetExploration(
+            GenericInteractionCreateEvent event,
+            Game game,
+            Player player,
+            Tile tile,
+            String planetName,
+            int numExplores) {
+        Planet exploredPlanet = planetName == null ? null : game.getUnitHolderFromPlanet(planetName);
         if (player.hasTech("pfa")) { // Pre-Fab Arcologies
             PlanetService.refreshPlanet(player, planetName);
             MessageHelper.sendMessageToChannel(
