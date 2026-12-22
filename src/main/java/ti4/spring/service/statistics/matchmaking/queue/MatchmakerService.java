@@ -53,9 +53,6 @@ public class MatchmakerService {
                     + alreadyGrouped.stream().map(id -> "<@" + id + ">").collect(Collectors.joining(", ")));
         }
 
-        Optional<String> hasAvoidListConflict = PartyValidator.hasAvoidListConflicts(allIds);
-        if (hasAvoidListConflict.isPresent()) return hasAvoidListConflict;
-
         Optional<String> gameLimitProblem = PartyValidator.validateGameLimits(allIds);
         if (gameLimitProblem.isPresent()) return gameLimitProblem;
 
