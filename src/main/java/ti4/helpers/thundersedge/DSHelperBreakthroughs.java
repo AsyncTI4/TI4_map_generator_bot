@@ -185,7 +185,7 @@ public final class DSHelperBreakthroughs {
         var parsedUnit = new ParsedUnit(unitKey);
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
         String msg = Msg.of("homebrew.breakthroughs.removed")
-                .with("actor", damaged ? Msg.of("homebrew.breakthroughs.damage").build(game) : "")
+                .with("damaged", damaged ? "yes" : "no")
                 .with("value", unitKey.unitEmoji())
                 .with("recipient", player.getFactionEmoji())
                 .build(game);

@@ -454,18 +454,15 @@ public class MonumentsService {
         Tile tile = getPlayerMonumentTile(game, player);
         if (tile == null) return "not on the game board";
         Planet planet = getPlayerMonumentPlanet(game, player);
-        String location = planet == null
-                ? Msg.of("homebrew.monuments.in")
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game)
-                : Msg.of("common.monuments.on")
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game);
-        return isMonumentExhausted(game, player, monument.getId())
-                ? Msg.of("homebrew.monuments.exhausted")
-                        .with("location", location)
-                        .build(game)
-                : location;
+        return Msg.of("homebrew.monuments.location")
+                .with("place", planet == null ? "space" : "planet")
+                .with(
+                        "location",
+                        planet == null
+                                ? tile.getRepresentationForButtons(game, player)
+                                : Helper.getPlanetRepresentation(planet.getName(), game))
+                .with("exhausted", isMonumentExhausted(game, player, monument.getId()) ? "yes" : "no")
+                .build(game);
     }
 
     @ButtonHandler("scoreToppleAMonument")

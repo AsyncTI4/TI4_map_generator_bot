@@ -224,13 +224,12 @@ public class CrystellumLeadersHandler {
                 Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("name", unit.localizedName(Lang.of(game)))
+                        .with("place", "space".equals(unitHolderName) ? "space" : "planet")
                         .with(
                                 "planet",
-                                ("space".equals(unitHolderName)
-                                        ? Msg.of("homebrew.choice.inSpaceIn")
-                                        : Msg.of("homebrew.choice.on").build(game)
-                                                + Helper.getPlanetRepresentation(unitHolderName, game)
-                                                + Msg.of("homebrew.choice.in")))
+                                "space".equals(unitHolderName)
+                                        ? ""
+                                        : Helper.getPlanetRepresentation(unitHolderName, game))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         sendCrystellumHeroSystemButtons(event, game, player);

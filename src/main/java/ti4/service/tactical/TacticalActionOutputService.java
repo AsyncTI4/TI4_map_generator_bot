@@ -239,14 +239,10 @@ public class TacticalActionOutputService {
                     if (amt == 0) continue;
 
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();
-                    String unitMoveStr = TacticalMessages.moved(amt, color, stateStr, String.valueOf(key.unitEmoji()))
+                    String planet = uh instanceof Planet p ? p.getRepresentation(game) : null;
+                    String unitMoveStr = TacticalMessages.moved(
+                                    amt, color, stateStr, String.valueOf(key.unitEmoji()), planet)
                             .build(lang);
-
-                    String unitHolderStr = (uh instanceof Planet p)
-                            ? TacticalMessages.fromPlanet(p.getRepresentation(game))
-                                    .build(lang)
-                            : "";
-                    unitMoveStr += unitHolderStr;
 
                     String distanceStr =
                             validateMoveValue(game, player, tile, key, movingUnitsFromTile, distance, riftDistance);
@@ -442,9 +438,10 @@ public class TacticalActionOutputService {
         if (unitModel != null && "qhet_cruiser2".equals(unitModel.getId())) {
             int battlecruiserDistance = CheckDistanceHelper.getDistanceIgnoringOtherShips(
                     game, player, tile.getPosition(), game.getActiveSystem(), true);
-            output.append(" " + Msg.of("tactical.modifier.distance").build(game) + " ")
-                    .append(battlecruiserDistance)
-                    .append(")");
+            output.append(" "
+                    + Msg.of("tactical.modifier.distance")
+                            .with("distance", battlecruiserDistance)
+                            .build(game));
         }
         if (player.getFaction().equals(game.getStoredValue("hearthcallMoveBonus"))) {
             output.append(" " + Msg.of("tactical.modifier.beacon").build(game));

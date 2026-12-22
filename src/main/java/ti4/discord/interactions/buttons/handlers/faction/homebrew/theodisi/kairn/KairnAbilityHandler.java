@@ -150,14 +150,15 @@ public class KairnAbilityHandler {
                 continue;
             }
 
+            boolean attached = "attach".equalsIgnoreCase(explore.getResolution());
             message.append(Msg.of("homebrew.kairnAbility.card")
                     .with("card", explore.getNameRepresentation(Lang.of(game)))
+                    .with("attached", attached ? "yes" : "no")
                     .build(game));
-            if (!"attach".equalsIgnoreCase(explore.getResolution())) {
+            if (!attached) {
                 continue;
             }
 
-            message.append(Msg.of("homebrew.kairnAbility.found").build(game));
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
             ExploreService.resolveExplore(
                     event,

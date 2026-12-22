@@ -1058,11 +1058,9 @@ public final class AgendaHelper {
                         }
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
-                                FoWHelper.actorOrAnon(game, winningR, "Someone")
-                                        + " "
-                                        + Msg.of("agenda.extra.sanctum").build(game)
-                                        + " "
-                                        + Msg.of("agenda.extra.draw").build(game));
+                                Msg.of("agenda.extra.sanctum")
+                                        .with("player", FoWHelper.actorOrAnon(game, winningR, "Someone"))
+                                        .build(game));
                     }
 
                     if (winningR != null
@@ -2505,14 +2503,17 @@ public final class AgendaHelper {
                     .with("count", raw(1))
                     .build(game);
         } else if (cannotVoteExplained) {
-            voteText = Msg.of("agenda.voteCount.stellarAtomics").build(game)
-                    + voteCountSuffix(additionalVotes, additionalVotesText, game);
+            voteText = withAdditionalVotes(
+                            Msg.of("agenda.voteCount.stellarAtomics"), additionalVotes, additionalVotesText)
+                    .build(game);
         } else {
-            voteText = Msg.of("agenda.voteCount.count")
-                            .with("emoji", raw(voteCountEmoji(player)))
-                            .with("count", raw(voteCount))
-                            .build(game)
-                    + voteCountSuffix(additionalVotes, additionalVotesText, game);
+            voteText = withAdditionalVotes(
+                            Msg.of("agenda.voteCount.count")
+                                    .with("emoji", raw(voteCountEmoji(player)))
+                                    .with("count", raw(voteCount)),
+                            additionalVotes,
+                            additionalVotesText)
+                    .build(game);
         }
         if (!cannotVoteExplained && cannotVote(game, player)) {
             return " "
@@ -2534,19 +2535,19 @@ public final class AgendaHelper {
         return String.valueOf(MiscEmojis.influence);
     }
 
-    private static String voteCountSuffix(Map<String, Integer> additionalVotes, String additionalVotesText, Game game) {
-        if (additionalVotesText.isEmpty()) {
-            return "**";
-        }
-        int additionalVoteCount =
-                additionalVotes.values().stream().mapToInt(Integer::intValue).sum();
-        if (additionalVoteCount > 0) {
-            return Msg.of("agenda.voteCount.additional")
-                    .with("count", raw(additionalVoteCount))
-                    .with("sources", raw(additionalVotesText))
-                    .build(game);
-        }
-        return "**  " + additionalVotesText;
+    private static Msg withAdditionalVotes(Msg voteText, Map<String, Integer> additionalVotes, String sources) {
+        return voteText.with("extra", additionalVotesKind(additionalVotes))
+                .with("additional", raw(additionalVoteCount(additionalVotes)))
+                .with("sources", raw(sources));
+    }
+
+    private static String additionalVotesKind(Map<String, Integer> additionalVotes) {
+        if (additionalVotes.isEmpty()) return "none";
+        return additionalVoteCount(additionalVotes) > 0 ? "votes" : "notes";
+    }
+
+    private static int additionalVoteCount(Map<String, Integer> additionalVotes) {
+        return additionalVotes.values().stream().mapToInt(Integer::intValue).sum();
     }
 
     private static boolean cannotVote(Game game, Player player) {

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -218,6 +219,20 @@ public final class RiftUnitsHelper {
 
     public record RiftRoll(Msg text, boolean destroyed) {}
 
+    @RequiredArgsConstructor
+    private enum RiftResult {
+        SURVIVED("survived"),
+        GHOLA_PENDING("gholaPending"),
+        FAILED("failed"),
+        FAILED_NO_DEBRIS("failedNoDebris");
+
+        private final String messageOption;
+
+        private boolean isDestroyed() {
+            return this == FAILED || this == FAILED_NO_DEBRIS;
+        }
+    }
+
     public static String rolledInSystem(Game game, String ident, RiftRoll roll) {
         return Msg.of("common.riftUnits.rolled.inSystem")
                 .with("faction", ident)
@@ -238,30 +253,23 @@ public final class RiftUnitsHelper {
         }
         Die d1 = new Die(threshold);
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID());
-        RiftRoll outcome;
-        if (!d1.isSuccess()
+        boolean rerolled = !d1.isSuccess()
                 && game.playerHasLeaderUnlockedOrAlliance(player, "kaltrimcommander")
-                && d1.getResult() == 1) {
-            Die d2 = new Die(threshold);
-            RiftRoll reroll = rollOutcome(d2, event, game, player, tile, unitKey, damaged, cabal);
-            outcome = new RiftRoll(
-                    Msg.of("common.riftUnits.kaltrimReroll")
-                            .with("die", d2.getGreenDieIfSuccessOrRedDieIfFailure())
-                            .with("outcome", reroll.text()),
-                    reroll.destroyed());
-        } else {
-            outcome = rollOutcome(d1, event, game, player, tile, unitKey, damaged, cabal);
-        }
+                && d1.getResult() == 1;
+        Die finalDie = rerolled ? new Die(threshold) : d1;
+        RiftResult result = rollResult(finalDie, event, game, player, tile, unitKey, damaged, cabal);
         Msg text = Msg.of("common.riftUnits.roll")
                 .with("damaged", damaged ? "yes" : "no")
                 .with("unit", unitKey.unitEmoji())
                 .with("tile", tile.getPosition())
                 .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("outcome", outcome.text());
-        return new RiftRoll(text, outcome.destroyed());
+                .with("rerolled", rerolled ? "yes" : "no")
+                .with("newDie", finalDie.getGreenDieIfSuccessOrRedDieIfFailure())
+                .with("result", result.messageOption);
+        return new RiftRoll(text, result.isDestroyed());
     }
 
-    private static RiftRoll rollOutcome(
+    private static RiftResult rollResult(
             Die die,
             GenericInteractionCreateEvent event,
             Game game,
@@ -271,12 +279,12 @@ public final class RiftUnitsHelper {
             boolean damaged,
             Player cabal) {
         if (die.isSuccess()) {
-            return new RiftRoll(Msg.of("common.riftUnits.survived"), false);
+            return RiftResult.SURVIVED;
         }
         if (ThronesUnitHandler.offerGholaAfterRiftRoll(event, game, player, tile, unitKey, damaged, cabal, die)) {
-            return new RiftRoll(Msg.of("common.riftUnits.gholaPending"), false);
+            return RiftResult.GHOLA_PENDING;
         }
-        return new RiftRoll(failedRiftOutcome(event, game, player, tile, unitKey, damaged, cabal), true);
+        return failRift(event, game, player, tile, unitKey, damaged, cabal);
     }
 
     public static String resolveFailedRiftUnit(
@@ -287,11 +295,14 @@ public final class RiftUnitsHelper {
             UnitKey unitKey,
             boolean damaged,
             Player cabal) {
-        return failedRiftOutcome(event, game, player, tile, unitKey, damaged, cabal)
+        RiftResult result = failRift(event, game, player, tile, unitKey, damaged, cabal);
+        return Msg.of("common.riftUnits.resolved")
+                .with("unit", unitKey.unitEmoji())
+                .with("result", result.messageOption)
                 .build(game);
     }
 
-    private static Msg failedRiftOutcome(
+    private static RiftResult failRift(
             GenericInteractionCreateEvent event,
             Game game,
             Player player,
@@ -308,9 +319,9 @@ public final class RiftUnitsHelper {
             ButtonHelperFactionSpecific.cabalEatsUnit(player, game, cabal, 1, unit, event);
         } else if (RiftSetModeService.isActive(game)) {
             RiftSetModeService.riftSetCabalEatsUnit(player, game, unit, event);
-            return Msg.of("common.riftUnits.failedNoDebris");
+            return RiftResult.FAILED_NO_DEBRIS;
         }
-        return Msg.of("common.riftUnits.failed");
+        return RiftResult.FAILED;
     }
 
     private static String getWormholeUnit(String unit, boolean over5roll, Player player, Game game) {
@@ -348,22 +359,21 @@ public final class RiftUnitsHelper {
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID());
         String unitAfterWormhole = getWormholeUnit(unitKey.asyncID(), d1.isSuccess(), player, game);
         UnitKey unitKey2 = Mapper.getUnitKey(AliasHandler.resolveUnit(unitAfterWormhole), player.getColorID());
-        Msg outcome;
-        if (!unitKey.asyncID().equalsIgnoreCase(unitAfterWormhole)) {
+        boolean changed = !unitKey.asyncID().equalsIgnoreCase(unitAfterWormhole);
+        if (changed) {
             var parsedUnit = new ParsedUnit(unitKey);
-            outcome = Msg.of("common.wormhole.changed").with("newUnit", unitKey2.unitEmoji());
+
             RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
             AddUnitService.addUnits(event, tile, game, player.getColor(), unitAfterWormhole);
-        } else {
-            outcome = Msg.of("common.wormhole.unchanged");
         }
 
-        return Msg.of("common.riftUnits.roll")
+        return Msg.of("common.wormhole.roll")
                 .with("damaged", damaged ? "yes" : "no")
                 .with("unit", unitKey.unitEmoji())
                 .with("tile", tile.getPosition())
                 .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("outcome", outcome);
+                .with("result", changed ? "changed" : "unchanged")
+                .with("newUnit", unitKey2.unitEmoji());
     }
 
     private static List<Button> getButtonsForRiftingUnitsInSystem(Player player, Game game, Tile tile) {

@@ -677,22 +677,23 @@ public final class CryypterHelper {
         String tokenName = "creuss" + type;
         Tile tile = game.getTileByPosition(tilePos);
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        String msg = Msg.of("common.cryypter.movedWormholeTo")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
-                .with("type", type)
-                .with("system", tile.getRepresentationForButtons(game, player))
-                .build(game);
+        String origin = "";
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                msg += Msg.of("common.cryypter.fromSystem")
-                        .with("system", tile_.getRepresentationForButtons(game, player))
-                        .build(game);
+                origin = tile_.getRepresentationForButtons(game, player);
                 break;
             }
         }
-        msg += ".";
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("common.cryypter.movedWormholeTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
+                        .with("type", type)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("moved", origin.isEmpty() ? "no" : "yes")
+                        .with("origin", origin)
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

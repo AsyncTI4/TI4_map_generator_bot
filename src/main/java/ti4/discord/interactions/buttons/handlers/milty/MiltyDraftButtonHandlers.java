@@ -192,7 +192,9 @@ class MiltyDraftButtonHandlers {
                         Mapper.getFaction("keleres" + preset.charAt(0)).getFactionTitle();
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("setup.milty.queue.preset").build(game) + " " + keleresName);
+                        Msg.of("setup.milty.queue.preset")
+                                .with("faction", keleresName)
+                                .build(game));
                 MiltyService.offerKeleresSetupButtons(game.getMiltyDraftManager(), player);
                 ButtonHelper.deleteMessage(event);
             }

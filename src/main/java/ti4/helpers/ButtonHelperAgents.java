@@ -295,16 +295,14 @@ public final class ButtonHelperAgents {
     public static void pharadnAgentKill(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.replace("pharadnAgentKill_", "");
 
-        String message = Msg.of("leader.choseToDestroyAllInfantryOn")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("planet", Helper.getPlanetRepresentation(planet, game))
-                .build(game);
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         int amountToKill = uH.getUnitCount(UnitType.Infantry, player.getColor());
 
         int commoditiesTotal = player.getCommoditiesTotal();
         int comms = Math.min(commoditiesTotal, amountToKill);
-        message += Msg.of("leader.pharadnAgent.commodities")
+        String message = Msg.of("leader.pharadnAgent.destroyedInfantry")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("count", amountToKill)
                 .with("goods", comms)
                 .build(game);

@@ -370,9 +370,8 @@ public class PlayerSetupService {
                         Msg.of("setup.afterDraft.keleres.button"),
                         Lang.of(game));
                 String msg = Msg.of("setup.afterDraft.techWait")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game) + " "
-                        + Msg.of("setup.afterDraft.techClick").build(game);
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), msg, getTech);
             } else {
                 // STARTING TECH OPTIONS
@@ -701,7 +700,8 @@ public class PlayerSetupService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "rapidMobilization_" + player.getFaction(),
-                        Msg.of("setup.afterDraft.rapid.button").build(game) + " " + player.getFaction()));
+                        Msg.of("setup.afterDraft.rapid.button").with("faction", player.getFaction()),
+                        Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("setup.afterDraft.wait").build(game),

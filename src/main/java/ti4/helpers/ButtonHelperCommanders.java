@@ -452,20 +452,8 @@ public class ButtonHelperCommanders {
             String unitStringTo = unitType.value + " " + unitHolderTo;
             AddUnitService.addUnits(context.getEvent(), to, game, player.getColor(), unitStringTo);
 
-            String fromLang = "space".equals(planetName)
-                    ? Msg.of("leader.migration.fromSpace")
-                            .with("system", from.getRepresentationForButtons(game, player))
-                            .build(game)
-                    : Msg.of("leader.migration.fromPlanet")
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game);
-            String toLang = "space".equals(planetNameTo)
-                    ? Msg.of("leader.migration.toSpace")
-                            .with("system", to.getRepresentationForButtons(game, player))
-                            .build(game)
-                    : Msg.of("common.monuments.on")
-                            .with("planet", Helper.getPlanetRepresentation(planetNameTo, game))
-                            .build(game);
+            boolean fromSpace = "space".equals(planetName);
+            boolean toSpace = "space".equals(planetNameTo);
             String message = Msg.of("leader.yourSuccessfullyMigratedAndHasLanded")
                     .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with(
@@ -473,8 +461,18 @@ public class ButtonHelperCommanders {
                             Msg.of("common.unitType.name")
                                     .with("unit", unitType.plainName())
                                     .with("name", unitType.humanReadableName()))
-                    .with("fromLang", fromLang)
-                    .with("toLang", toLang)
+                    .with("from", fromSpace ? "space" : "planet")
+                    .with(
+                            "origin",
+                            fromSpace
+                                    ? from.getRepresentationForButtons(game, player)
+                                    : Helper.getPlanetRepresentation(planetName, game))
+                    .with("to", toSpace ? "space" : "planet")
+                    .with(
+                            "destination",
+                            toSpace
+                                    ? to.getRepresentationForButtons(game, player)
+                                    : Helper.getPlanetRepresentation(planetNameTo, game))
                     .build(game);
 
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

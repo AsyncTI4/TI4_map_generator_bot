@@ -716,10 +716,10 @@ public class CombatRollService {
                 if (boostedCount > 0) {
                     powerWordWishCombatNote
                             .append("> _Power Word: Wish_: ")
-                            .append(boostedCount)
-                            .append(" ")
-                            .append(unit.getName())
-                            .append(" " + Msg.of("combat.rollNote.wish").build(game));
+                            .append(Msg.of("combat.rollNote.wish")
+                                    .with("count", boostedCount)
+                                    .with("unit", unit.getName())
+                                    .build(game));
                     if (entry.getValue() > boostedCount) {
                         adjustedUnits.put(entry.getKey(), entry.getValue() - boostedCount);
                     }
@@ -1569,8 +1569,9 @@ public class CombatRollService {
                     String planet = game.getStoredValue("bombardmentTarget" + player.getFaction());
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "meteorSlings_" + planet,
-                            Msg.of("combat.rollNote.infantry.button").build(game) + " "
-                                    + Helper.getPlanetRepresentation(planet, game)));
+                            Msg.of("combat.rollNote.infantry.button")
+                                    .with("planet", Helper.getPlanetRepresentation(planet, game)),
+                            Lang.of(game)));
 
                     KhraskBreakthroughService.addMendedGroveButton(buttons, game, player, planet, h);
                     buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));

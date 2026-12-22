@@ -363,14 +363,12 @@ public class MyrrLeadersHandler {
                                         + "|" + tile.getPosition() + "|" + holder.getName(),
                                 Msg.of("homebrew.myrrLeaders.placeIn.button")
                                         .with("system", tile.getRepresentationForButtons(game, player))
+                                        .with("place", Constants.SPACE.equals(holder.getName()) ? "space" : "planet")
                                         .with(
                                                 "planet",
-                                                (Constants.SPACE.equals(holder.getName())
-                                                        ? Msg.of("homebrew.choice.space.button")
-                                                        : Msg.of("homebrew.choice.on2.button")
-                                                                        .build(game)
-                                                                + Helper.getPlanetRepresentation(
-                                                                        holder.getName(), game)))
+                                                Constants.SPACE.equals(holder.getName())
+                                                        ? ""
+                                                        : Helper.getPlanetRepresentation(holder.getName(), game))
                                         .build(game),
                                 unitKey.unitEmoji()))));
         return buttons;

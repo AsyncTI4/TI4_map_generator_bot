@@ -86,14 +86,11 @@ class TacticalActionMessages {
         return noPing("tactical.activation.spaceCannonDice", owner).with("count", Arg.count(dice));
     }
 
-    static Msg spaceCannonRange(Player player, String owners, String total) {
+    static Msg spaceCannonRange(Player player, String owners, int totalDice) {
         return noPing("tactical.activation.spaceCannonRange", player)
                 .with("owners", Arg.raw(owners))
-                .with("total", Arg.raw(total));
-    }
-
-    static Msg spaceCannonTotal(int dice) {
-        return Msg.of("tactical.activation.spaceCannonTotal").with("count", Arg.count(dice));
+                .with("showTotal", totalDice > 0 ? "yes" : "no")
+                .with("count", Arg.count(totalDice));
     }
 
     static Msg l1z1xAgent(Player player, String agent) {

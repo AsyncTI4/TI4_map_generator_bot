@@ -196,6 +196,7 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
 - **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
   - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
     `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
+    An optional clause goes inside its message (`{moved, select, yes{ (from {origin})} other{}}`), not in a key of its own.
     `common` is only for text used in several areas; homebrew text goes in `homebrew`. Search the bundles for the English
     text first and reuse its key. Name the flow after the feature or component, never a Java class or a catch-all like
     `game`, and end button labels with `.button`. Put the player inside the sentence (`{player}, please choose ...` with

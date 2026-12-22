@@ -33,13 +33,13 @@ class AgendaRussianTextTest {
     }
 
     @Test
-    void voteTallyKeepsBoldSpanAcrossFragments() {
+    void voteTallyKeepsBoldSpan() {
         String tally = ru(Msg.of("agenda.voteCount.count")
-                        .with("emoji", Arg.raw(":red:"))
-                        .with("count", Arg.raw("7")))
-                + ru(Msg.of("agenda.voteCount.additional")
-                        .with("count", Arg.raw("2"))
-                        .with("sources", Arg.raw("Xxcha")));
+                .with("emoji", Arg.raw(":red:"))
+                .with("count", Arg.raw("7"))
+                .with("extra", "votes")
+                .with("additional", Arg.raw("2"))
+                .with("sources", Arg.raw("Xxcha")));
         assertThat(tally).isEqualTo("голосов: **:red: 7 + 2** дополнительно, источники:   Xxcha");
     }
 

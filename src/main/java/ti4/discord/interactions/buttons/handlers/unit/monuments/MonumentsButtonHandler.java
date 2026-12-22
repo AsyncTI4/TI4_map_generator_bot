@@ -243,7 +243,7 @@ public class MonumentsButtonHandler {
 
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "placeOneNDone_skipbuild_" + unit + "_" + planet.getName(),
-                        Msg.of("ac.monumentsActionCard.onPlanet.button")
+                        Msg.of("homebrew.monuments.onPlanet.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         "pds".equals(unit) ? UnitEmojis.pds : UnitEmojis.spacedock));
@@ -810,13 +810,12 @@ public class MonumentsButtonHandler {
                                 ("ff".equals(parts[2])
                                         ? Msg.of("homebrew.choice.fighter")
                                         : Msg.of("homebrew.choice.infantry")))
+                        .with("place", "space".equals(parts[3]) ? "space" : "planet")
                         .with(
-                                "planet",
-                                ("space".equals(parts[3])
-                                        ? Msg.of("homebrew.choice.in2").build(game)
-                                                + tile.getRepresentationForButtons(game, player)
-                                        : Msg.of("homebrew.choice.on").build(game)
-                                                + Helper.getPlanetRepresentation(parts[3], game)))
+                                "location",
+                                "space".equals(parts[3])
+                                        ? tile.getRepresentationForButtons(game, player)
+                                        : Helper.getPlanetRepresentation(parts[3], game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
         if (remaining > 1) {
@@ -1415,11 +1414,7 @@ public class MonumentsButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.placed1InfantryWithFlaahOrbitals")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with(
-                                "detail",
-                                (containsAnotherPlayersUnits
-                                        ? Msg.of("homebrew.choice.intoCoexistenceOn")
-                                        : Msg.of("homebrew.choice.on")))
+                        .with("coexisting", containsAnotherPlayersUnits ? "yes" : "no")
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }

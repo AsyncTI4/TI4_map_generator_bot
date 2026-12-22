@@ -72,13 +72,12 @@ public class ArcanumUnitHandler {
                                     + ";"
                                     + payType,
                             Msg.of("homebrew.arcanumUnit.damageRuneBoundSentinelIn")
+                                    .with("place", Constants.SPACE.equals(holder.getName()) ? "space" : "planet")
                                     .with(
-                                            "planet",
-                                            (Constants.SPACE.equals(holder.getName())
-                                                    ? Msg.of("homebrew.choice.spaceAreaOf")
-                                                                    .build(game)
-                                                            + tile.getRepresentationForButtons(game, player)
-                                                    : Helper.getPlanetRepresentation(holder.getName(), game)))
+                                            "location",
+                                            Constants.SPACE.equals(holder.getName())
+                                                    ? tile.getRepresentationForButtons(game, player)
+                                                    : Helper.getPlanetRepresentation(holder.getName(), game))
                                     .with("readyMechs", (readyMechs > 1 ? " (" + i + "/" + readyMechs + ")" : ""))
                                     .build(game)));
                 }
