@@ -21,6 +21,10 @@ import ti4.service.transaction.CardSendTracker;
 class NaaluButtonHandler {
 
     private static final String ORACLE_SEND_PREFIX = "naaluOracleSend_";
+    private static final CardSendTracker HERO_TRACKER = new CardSendTracker(
+            "heroCardsNaalu_",
+            Msg.of("faction.heroCards.status"),
+            Msg.of("faction.heroCards.finished").with("faction", "Naalu"));
 
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
@@ -42,7 +46,7 @@ class NaaluButtonHandler {
         }
         var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
                 game, player, Msg.of("faction.naalu.hero.sendNote").build(game), ORACLE_SEND_PREFIX);
-        CardSendTracker.NAALU_HERO.start(game, player, pending);
+        HERO_TRACKER.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -51,7 +55,7 @@ class NaaluButtonHandler {
         String receiverAndNote = buttonID.substring(ORACLE_SEND_PREFIX.length());
         if (!ButtonHelperHeroes.sendChosenPromissoryNote(player, game, receiverAndNote, event)) return;
         String receiverFaction = receiverAndNote.substring(0, receiverAndNote.indexOf('_'));
-        CardSendTracker.NAALU_HERO.sent(game, game.getPlayerFromColorOrFaction(receiverFaction), player);
+        HERO_TRACKER.sent(game, game.getPlayerFromColorOrFaction(receiverFaction), player);
     }
 
     @ButtonHandler("naaluCommander")

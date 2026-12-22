@@ -12,16 +12,6 @@ import ti4.logging.BotLogger;
 
 public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completion) {
 
-    public static final CardSendTracker NAALU_HERO =
-            heroTracker("Naalu", Msg.of("faction.heroCards.finished").with("faction", "Naalu"));
-    public static final CardSendTracker YSSARIL_HERO = heroTracker("Yssaril", Msg.of("faction.heroCards.allOffersIn"));
-    public static final CardSendTracker CONCORD =
-            new CardSendTracker("concordPendingSenders_", Msg.of("homebrew.concord.status"), Msg.EMPTY);
-
-    private static CardSendTracker heroTracker(String faction, Msg completion) {
-        return new CardSendTracker("heroCards" + faction + "_", Msg.of("faction.heroCards.status"), completion);
-    }
-
     String key(Player owner) {
         return keyPrefix + owner.getFaction();
     }

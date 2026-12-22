@@ -22,7 +22,10 @@ import ti4.service.emoji.CardEmojis;
 import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
-class YssarilButtonHandler {
+public class YssarilButtonHandler {
+
+    public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
+            "heroCardsYssaril_", Msg.of("faction.heroCards.status"), Msg.of("faction.heroCards.allOffersIn"));
 
     @ButtonHandler("yssarilHeroInitialOffering_")
     public static void yssarilHeroInitialOffering(
@@ -67,7 +70,7 @@ class YssarilButtonHandler {
                 .with("card", buttonLabel)
                 .build(yssaril);
         MessageHelper.sendMessageToChannelWithButtons(yssaril.getCardsInfoThread(), message, acButtons);
-        CardSendTracker.YSSARIL_HERO.sent(game, yssaril, player);
+        HERO_TRACKER.sent(game, yssaril, player);
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),
