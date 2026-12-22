@@ -1763,9 +1763,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 bonus++;
             }
         }
-        if (ownsUnit("rohdhna_warsun3")) {
-            bonus += ButtonHelper.getNumberOfUnitsOnTheBoard(game, this, "warsun", false);
-        }
         if (hasTech("thkairng")) {
             Set<String> controlledTraits = new HashSet<>();
             for (String planetName : getPlanets()) {
