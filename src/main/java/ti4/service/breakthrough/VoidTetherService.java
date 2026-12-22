@@ -353,12 +353,11 @@ public class VoidTetherService {
             } else {
                 tether.revoke(other.getColor());
             }
-            String allowed = allow ? "yes" : "no";
             Msg between = getVoidTetherBetweenText(game, player, tether.getTile(), tether.getDirection());
             String otherName = game.isFowMode() ? other.getFactionNameOrColor() : other.getRepresentation();
             String holderMessage = Msg.of("faction.voidTether.holderAccess")
                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                    .with("allow", allowed)
+                    .with("allow", Arg.yesNo(allow))
                     .with("other", otherName)
                     .with("tether", tetherRep())
                     .with("between", between)
@@ -369,7 +368,7 @@ public class VoidTetherService {
                             "player",
                             FoWHelper.identityOrColorIfCanSeeStats(
                                     game, player, other, player.getRepresentationNoPing()))
-                    .with("allow", allowed)
+                    .with("allow", Arg.yesNo(allow))
                     .with("tether", tetherRep())
                     .with("between", getVoidTetherBetweenText(game, other, tether.getTile(), tether.getDirection()))
                     .build(game);

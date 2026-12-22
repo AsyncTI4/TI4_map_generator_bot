@@ -1,6 +1,7 @@
 package ti4.service.leader.agent.modules;
 
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentUse;
@@ -20,7 +21,7 @@ public final class KeleresAgent extends SelfOrTargetedAgent {
         boolean self = use.payload() == use.user();
         return Msg.of("leader.keleres.exhausted")
                 .with("agent", use.agentName())
-                .with("self", self ? "yes" : "no")
+                .with("self", Arg.yesNo(self))
                 .with("target", self ? "" : use.payload().getRepresentationNoPing());
     }
 

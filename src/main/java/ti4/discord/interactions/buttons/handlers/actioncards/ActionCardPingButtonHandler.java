@@ -285,7 +285,7 @@ public class ActionCardPingButtonHandler {
                 Buttons.gray(base + ROUTE_NON_PUBLIC + suffix, Msg.of("ac.ping.nonPublic.button"), lang)));
         Msg question = Msg.of("ac.ping.routeQuestion")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("audience", PLAYER.equals(type) ? "player" : "viewers");
+                .with("audience", Arg.choice(PLAYER.equals(type) ? "player" : "viewers"));
         sendPrivately(player, question.build(player), buttons);
     }
 

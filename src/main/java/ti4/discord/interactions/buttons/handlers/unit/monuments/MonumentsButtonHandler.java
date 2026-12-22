@@ -783,6 +783,7 @@ public class MonumentsButtonHandler {
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
+        boolean inSpace = "space".equals(parts[3]);
         if (remaining < 1
                 || remaining > 3
                 || tile == null
@@ -792,11 +793,11 @@ public class MonumentsButtonHandler {
                         .contains(tile)
                 || tile.getPlanetUnitHolders().stream()
                         .noneMatch(planet -> player.getPlanets().contains(planet.getName()))
-                || ("space".equals(parts[3])
+                || (inSpace
                         && tile.getSpaceUnitHolder()
                                 .getUnitKeysForPlayer(player)
                                 .isEmpty())
-                || (!"space".equals(parts[3])
+                || (!inSpace
                         && (!"gf".equals(parts[2])
                                 || !player.getPlanets().contains(parts[3])
                                 || tile.getUnitHolderFromPlanet(parts[3]) == null))) return;
@@ -810,10 +811,10 @@ public class MonumentsButtonHandler {
                                 ("ff".equals(parts[2])
                                         ? Msg.of("homebrew.choice.fighter")
                                         : Msg.of("homebrew.choice.infantry")))
-                        .with("place", Arg.spaceOrPlanet("space".equals(parts[3])))
+                        .with("place", Arg.spaceOrPlanet(inSpace))
                         .with(
                                 "location",
-                                "space".equals(parts[3])
+                                inSpace
                                         ? tile.getRepresentationForButtons(game, player)
                                         : Helper.getPlanetRepresentation(parts[3], game))
                         .build(game));

@@ -402,7 +402,7 @@ public class ButtonHelperExplore {
 
     static String fragmentName(Game game, String fragId, Object emoji, String trait) {
         return Msg.of("explore.purged.one")
-                .with("supermassive", fragId.contains("supermassive") ? "yes" : "no")
+                .with("supermassive", Arg.yesNo(fragId.contains("supermassive")))
                 .with("emoji", emoji)
                 .with("trait", trait)
                 .build(game);

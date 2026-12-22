@@ -18,6 +18,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -114,7 +115,7 @@ public class ReactionCheckService {
         return Msg.of("status.reactions.position")
                 .with("stage", stage)
                 .with("position", position)
-                .with("peeked", peeked ? "yes" : "no")
+                .with("peeked", Arg.yesNo(peeked))
                 .build(game);
     }
 

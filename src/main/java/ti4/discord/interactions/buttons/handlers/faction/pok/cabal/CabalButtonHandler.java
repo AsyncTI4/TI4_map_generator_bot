@@ -220,7 +220,7 @@ class CabalButtonHandler {
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("unit", unitModel.getBaseType())
                                             .with("count", damagedUnits)
-                                            .with("damaged", "yes")
+                                            .with("damaged", Arg.yesNo(true))
                                             .with("emoji", unitModel.getUnitEmoji())
                                             .build(game))
                                     .append(' ');
@@ -249,7 +249,7 @@ class CabalButtonHandler {
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("unit", unitModel.getBaseType())
                                             .with("count", totalUnits - damagedUnits)
-                                            .with("damaged", "no")
+                                            .with("damaged", Arg.yesNo(false))
                                             .with("emoji", unitModel.getUnitEmoji())
                                             .build(game))
                                     .append(' ');
@@ -292,7 +292,7 @@ class CabalButtonHandler {
                                 message.append(Msg.of("faction.cabal.excess")
                                                 .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                                 .with("count", overCapacity)
-                                                .with("capture", tf ? "no" : "yes")
+                                                .with("capture", Arg.yesNo(!tf))
                                                 .with("limit", "fleet")
                                                 .with("unit", "fighter")
                                                 .build(game))
@@ -326,7 +326,7 @@ class CabalButtonHandler {
                             message.append(Msg.of("faction.cabal.excess")
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
-                                            .with("capture", tf ? "no" : "yes")
+                                            .with("capture", Arg.yesNo(!tf))
                                             .with("limit", "capacity")
                                             .with("unit", "fighter")
                                             .build(game))
@@ -344,7 +344,7 @@ class CabalButtonHandler {
                             message.append(Msg.of("faction.cabal.excess")
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
-                                            .with("capture", tf ? "no" : "yes")
+                                            .with("capture", Arg.yesNo(!tf))
                                             .with("limit", "capacity")
                                             .with("unit", "mech")
                                             .build(game))
@@ -362,7 +362,7 @@ class CabalButtonHandler {
                             message.append(Msg.of("faction.cabal.excess")
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
-                                            .with("capture", tf ? "no" : "yes")
+                                            .with("capture", Arg.yesNo(!tf))
                                             .with("limit", "capacity")
                                             .with("unit", "infantry")
                                             .build(game))
@@ -387,9 +387,9 @@ class CabalButtonHandler {
                             message.append(Msg.of("faction.cabal.mixed")
                                             .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                                             .with("count", overCapacity)
-                                            .with("capture", tf ? "no" : "yes")
+                                            .with("capture", Arg.yesNo(!tf))
                                             .with("units", unitListing)
-                                            .with("zero", capacity == 0 ? "yes" : "no")
+                                            .with("zero", Arg.yesNo(capacity == 0))
                                             .build(game))
                                     .append('\n');
                             if (capacity == 0) {
@@ -553,7 +553,9 @@ class CabalButtonHandler {
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
                             .withPlayer(p2, PlayerForm.REPRESENTATION)
-                            .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
+                            .with(
+                                    "limit",
+                                    Arg.choice(resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet"))
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
                     buttons);

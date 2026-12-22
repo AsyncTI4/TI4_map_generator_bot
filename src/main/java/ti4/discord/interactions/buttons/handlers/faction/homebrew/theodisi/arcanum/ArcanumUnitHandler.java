@@ -59,6 +59,7 @@ public class ArcanumUnitHandler {
                 if (readyMechs <= 0) {
                     continue;
                 }
+                boolean inSpace = Constants.SPACE.equals(holder.getName());
                 for (int i = 1; i <= readyMechs; i++) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker()
@@ -73,10 +74,10 @@ public class ArcanumUnitHandler {
                                     + ";"
                                     + payType,
                             Msg.of("homebrew.arcanumUnit.damageRuneBoundSentinelIn")
-                                    .with("place", Arg.spaceOrPlanet(Constants.SPACE.equals(holder.getName())))
+                                    .with("place", Arg.spaceOrPlanet(inSpace))
                                     .with(
                                             "location",
-                                            Constants.SPACE.equals(holder.getName())
+                                            inSpace
                                                     ? tile.getRepresentationForButtons(game, player)
                                                     : Helper.getPlanetRepresentation(holder.getName(), game))
                                     .with("readyMechs", (readyMechs > 1 ? " (" + i + "/" + readyMechs + ")" : ""))

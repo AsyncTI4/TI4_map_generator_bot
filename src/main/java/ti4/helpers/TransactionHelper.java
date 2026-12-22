@@ -1527,13 +1527,13 @@ public class TransactionHelper {
                 if (requesting) {
                     message += Msg.of("transaction.new.promissoryNotes.request")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("visible", seeP1 ? "yes" : "no")
+                            .with("visible", Arg.yesNo(seeP1))
                             .build(lang);
                     boolean hubris = player.hasAbility("hubris");
                     if (hubris) {
                         message += "\n"
                                 + Msg.of("transaction.new.promissoryNotes.hubrisRequest")
-                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
+                                        .with("source", Arg.choice(game.isFrankenGame() ? "ability" : "faction"))
                                         .build(lang);
                     }
                     for (String pnShortHand : seeP1 ? p1.getPromissoryNotesOwned() : List.<String>of()) {
@@ -1569,7 +1569,7 @@ public class TransactionHelper {
                     if (hubris) {
                         message += "\n"
                                 + Msg.of("transaction.new.promissoryNotes.hubrisSend")
-                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
+                                        .with("source", Arg.choice(game.isFrankenGame() ? "ability" : "faction"))
                                         .build(lang);
                     }
                     message += Msg.of("transaction.new.promissoryNotes.offer")
@@ -1610,7 +1610,7 @@ public class TransactionHelper {
                 if (game.isNoSwapMode()) {
                     message += "\n### "
                             + Msg.of("transaction.promissoryNotes.noSwap")
-                                    .with("period", "yes")
+                                    .with("period", Arg.yesNo(true))
                                     .build(lang);
                 }
             }
@@ -1759,8 +1759,8 @@ public class TransactionHelper {
         SupportedLanguage lang = Lang.of(player);
         Msg click = Msg.of("transaction.offer.click")
                 .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
-                .with("direction", offering ? "offer" : "request")
-                .with("more", more ? "yes" : "no");
+                .with("direction", Arg.choice(offering ? "offer" : "request"))
+                .with("more", Arg.yesNo(more));
         return currentOffer(header, player, opposing, game, lang) + click.build(lang);
     }
 
@@ -2124,18 +2124,19 @@ public class TransactionHelper {
         for (Map.Entry<String, List<String>> pillagerToPillaged :
                 pillageNotice.pillagersToPillaged().entrySet()) {
             List<String> pillaged = pillagerToPillaged.getValue();
+            boolean hasSecond = pillaged.size() > 1;
             Msg line = Msg.of("transaction.pillage.line")
                     .with("tg", MiscEmojis.tg.toString())
                     .with("first", Arg.raw(pillaged.getFirst()))
                     .with(
                             "second",
                             Arg.raw(
-                                    pillaged.size() > 1
+                                    hasSecond
                                             ? String.join(
                                                     " " + Msg.of("common.and").build(lang) + " ",
                                                     pillaged.subList(1, pillaged.size()))
                                             : ""))
-                    .with("hasSecond", pillaged.size() > 1 ? "yes" : "no")
+                    .with("hasSecond", Arg.yesNo(hasSecond))
                     .with("pillager", Arg.raw(pillagerToPillaged.getKey()));
             notice.append("\n").append(line.build(lang));
         }
@@ -2291,16 +2292,18 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "Planets" -> {
-                String message =
-                        Msg.of("transaction.old.planet").with("period", "yes").build(lang);
+                String message = Msg.of("transaction.old.planet")
+                        .with("period", Arg.yesNo(true))
+                        .build(lang);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
                         message,
                         ButtonHelperFactionSpecific.getTradePlanetsWithHacanMechButtons(p1, p2, game));
             }
             case "AlliancePlanets" -> {
-                String message =
-                        Msg.of("transaction.old.planet").with("period", "no").build(lang);
+                String message = Msg.of("transaction.old.planet")
+                        .with("period", Arg.yesNo(false))
+                        .build(lang);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
                         message,
@@ -2381,7 +2384,7 @@ public class TransactionHelper {
                             p1.getCardsInfoThread(),
                             "### "
                                     + Msg.of("transaction.promissoryNotes.noSwap")
-                                            .with("period", "no")
+                                            .with("period", Arg.yesNo(false))
                                             .build(lang));
                 }
             }
@@ -2767,7 +2770,7 @@ public class TransactionHelper {
                 }
 
                 Msg msg = sentLine(Msg.of("transaction.sent.secretObjective"), p1, p2)
-                        .with("spoiler", RandomHelper.isOneInX(20) ? "yes" : "no");
+                        .with("spoiler", Arg.yesNo(RandomHelper.isOneInX(20)));
                 MessageHelper.sendMessageToCorrectChannel(p1, msg);
                 if (game.isFowMode()) MessageHelper.sendMessageToCorrectChannel(p2, msg);
             }
@@ -3622,9 +3625,9 @@ public class TransactionHelper {
         Msg accepterMessage = Msg.of("transaction.refuse.accepter")
                 .withPlayer(accepter, PlayerForm.UNFOGGED)
                 .with("offerer", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING))
-                .with("cannotCover", accepterShort.isEmpty() ? "no" : "yes")
+                .with("cannotCover", Arg.yesNo(!accepterShort.isEmpty()))
                 .with("items", Arg.raw(String.join("\n- ", accepterShort)))
-                .with("theirSide", offererShort ? "yes" : "no");
+                .with("theirSide", Arg.yesNo(offererShort));
         MessageHelper.sendMessageToPlayerCardsInfoThread(accepter, accepterMessage);
         if (offererShort) {
             SupportedLanguage offererLang = Lang.of(offerer);

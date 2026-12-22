@@ -131,13 +131,12 @@ public final class TeHelperAbilities {
             for (String unit : system.getValue()) {
                 String[] data = unit.split(" ");
                 UnitType type = Units.findUnitType(data[0]);
+                boolean inSpace = "space".equals(data[1]);
                 sb.append("\n")
                         .append(Msg.of("faction.teAbilities.survival.unitLine")
                                 .with("unit", unitName(type))
-                                .with("where", Arg.spaceOrPlanet("space".equals(data[1])))
-                                .with(
-                                        "planet",
-                                        "space".equals(data[1]) ? "" : Helper.getPlanetRepresentation(data[1], game))
+                                .with("where", Arg.spaceOrPlanet(inSpace))
+                                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(data[1], game))
                                 .build(game));
             }
         }

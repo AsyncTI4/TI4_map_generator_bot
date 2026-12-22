@@ -130,8 +130,8 @@ public class SilverFlameService {
                 Msg.of("explore.relic.silverFlame.rolled")
                         .withPlayer(flamePlayer, PlayerForm.REPRESENTATION)
                         .with("dice", dice)
-                        .with("marbles", allTheMarbles ? "yes" : "no")
-                        .with("buttons", buttons.size() == 1 ? "one" : "other"),
+                        .with("marbles", Arg.yesNo(allTheMarbles))
+                        .with("buttons", Arg.choice(buttons.size() == 1 ? "one" : "other")),
                 buttons);
     }
 
@@ -157,7 +157,7 @@ public class SilverFlameService {
                 event.getMessageChannel(),
                 Msg.of("explore.relic.silverFlame.scored")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("added", added ? "yes" : "no"),
+                        .with("added", Arg.yesNo(added)),
                 Lang.of(player));
         ButtonHelper.deleteAllButtons(event);
         FractureService.enterPlayOrExplain(null, game, player, null);
@@ -213,7 +213,7 @@ public class SilverFlameService {
                 .with("relic", rep())
                 .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("game", Arg.raw(game.getName()))
-                .with("units", allUnitsCount.isEmpty() ? "no" : "yes")
+                .with("units", Arg.yesNo(!allUnitsCount.isEmpty()))
                 .build(player);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), localMessage + purgedUnitLines);
 

@@ -116,7 +116,7 @@ public class NeuraloopService {
                 Msg.of("explore.relic.neuraloop.using")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("gamePing", gamePing)
-                        .with("purged", itself ? "itself" : "other")
+                        .with("purged", Arg.choice(itself ? "itself" : "other"))
                         .with(
                                 "relic",
                                 Arg.raw(itself ? "" : Mapper.getRelic(relic).getName()))

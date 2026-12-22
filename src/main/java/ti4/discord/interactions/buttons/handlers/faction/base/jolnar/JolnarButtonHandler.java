@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -28,7 +29,7 @@ class JolnarButtonHandler {
         boolean statusPhase = game.getPhaseOfGame().toLowerCase().contains("status");
         String message = Msg.of("faction.jolnarHero.chooseTech")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("status", statusPhase ? "yes" : "no")
+                .with("status", Arg.yesNo(statusPhase))
                 .build(player);
         if (statusPhase) {
             ButtonHelper.deleteMessage(event);

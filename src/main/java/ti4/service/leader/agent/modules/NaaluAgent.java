@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -26,7 +27,7 @@ public final class NaaluAgent extends TargetedAgent {
                 actor,
                 Msg.of("leader.naalu.tactical")
                         .with("agent", use.agentNameFor(actor))
-                        .with("fog", game.isFowMode() ? "yes" : "no"),
+                        .with("fog", Arg.yesNo(game.isFowMode())),
                 ButtonHelper.getPossibleRings(actor, game)));
     }
 }

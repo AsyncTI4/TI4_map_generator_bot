@@ -80,13 +80,12 @@ public final class TeHelperTechs {
                     infStr += Msg.of("tech.teTechs.magen.total")
                             .with("count", count)
                             .build(game);
+                boolean inSpace = uh instanceof Space;
                 msg.append("\n")
                         .append(Msg.of("tech.teTechs.magen.added")
                                 .with("infantry", infStr)
-                                .with("where", Arg.spaceOrPlanet(uh instanceof Space))
-                                .with(
-                                        "planet",
-                                        uh instanceof Space ? "" : Helper.getPlanetRepresentation(uh.getName(), game))
+                                .with("where", Arg.spaceOrPlanet(inSpace))
+                                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(uh.getName(), game))
                                 .build(game));
             }
         }
@@ -332,12 +331,12 @@ public final class TeHelperTechs {
         List<Button> buttons = getPlanesplitterStep1Buttons(game, player);
 
         String message = Msg.of("tech.teTechs.planesplitter.chooseInto")
-                .with("add", "no")
+                .with("add", Arg.yesNo(false))
                 .build(game);
         if (event == null) {
             if (game.isTwilightsFallMode()) {
                 message = Msg.of("tech.teTechs.planesplitter.chooseInto")
-                        .with("add", "yes")
+                        .with("add", Arg.yesNo(true))
                         .build(game);
             }
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message, buttons);
@@ -497,7 +496,7 @@ public final class TeHelperTechs {
 
         String msg = Msg.of("tech.teTechs.executiveOrder.revealed")
                 .with("ping", game.getPing())
-                .with("side", top ? "top" : "bottom")
+                .with("side", Arg.choice(top ? "top" : "bottom"))
                 .with("source", sourceName)
                 .build(game);
 
@@ -507,7 +506,7 @@ public final class TeHelperTechs {
                     : player.getRepresentation() + " will vote first.";
         } else {
             msg += Msg.of("tech.teTechs.executiveOrder.speaker")
-                    .with("fog", game.isFowMode() ? "yes" : "no")
+                    .with("fog", Arg.yesNo(game.isFowMode()))
                     .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("source", sourceName)
                     .build(game);

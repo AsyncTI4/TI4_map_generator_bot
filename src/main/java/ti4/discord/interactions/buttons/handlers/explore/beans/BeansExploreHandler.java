@@ -27,6 +27,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -104,7 +105,7 @@ public class BeansExploreHandler {
         String censusMessage = Msg.of("explore.census.gained")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("count", gained)
-                .with("canConvert", convertible > 0 ? "yes" : "no")
+                .with("canConvert", Arg.yesNo(convertible > 0))
                 .with("limit", convertible)
                 .build(game);
         if (convertible > 0) {

@@ -113,7 +113,7 @@ public class AgendaRevealNotesService {
         if (dreadnoughts <= 0 && cruisers <= 0) return "";
         return Msg.of("agenda.revealNotes.armsReduction.ships")
                 .with("dreadnoughts", Math.max(dreadnoughts, 0))
-                .with("both", dreadnoughts > 0 && cruisers > 0 ? "yes" : "no")
+                .with("both", Arg.yesNo(dreadnoughts > 0 && cruisers > 0))
                 .with("cruisers", Math.max(cruisers, 0))
                 .build(game);
     }
@@ -250,7 +250,7 @@ public class AgendaRevealNotesService {
                     return Msg.of("agenda.revealNotes.regulations.fleet")
                             .with("player", Arg.raw(player.getFactionEmoji()))
                             .with("fleet", fleet)
-                            .with("exceeds", over > 0 ? "yes" : "no")
+                            .with("exceeds", Arg.yesNo(over > 0))
                             .with("over", over)
                             .build(game);
                 })
@@ -325,7 +325,7 @@ public class AgendaRevealNotesService {
 
     private static Msg listMsg(String key, List<String> entries) {
         return Msg.of(key)
-                .with("empty", entries.isEmpty() ? "yes" : "no")
+                .with("empty", Arg.yesNo(entries.isEmpty()))
                 .with("list", Arg.raw(String.join(", ", entries)));
     }
 

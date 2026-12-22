@@ -103,8 +103,8 @@ class StrategyCardPlayMessages {
         return Msg.of("scs.followWith.mahactAgent")
                 .with("player", unfogged(player))
                 .with("card", card)
-                .with("cleverClever", yesNo(cleverClever))
-                .with("withYssaril", yesNo(withYssaril));
+                .with("cleverClever", Arg.yesNo(cleverClever))
+                .with("withYssaril", Arg.yesNo(withYssaril));
     }
 
     static Msg followWithAcquiescence(Player player) {
@@ -205,9 +205,5 @@ class StrategyCardPlayMessages {
 
     private static Arg.Value unfogged(Player player) {
         return Arg.player(player, PlayerForm.UNFOGGED);
-    }
-
-    private static String yesNo(boolean value) {
-        return value ? "yes" : "no";
     }
 }

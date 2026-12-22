@@ -637,7 +637,7 @@ public class VeiledHeartService {
                 .withPlayer(recipient, PlayerForm.REPRESENTATION)
                 .with("target", Arg.player(sender, PlayerForm.REPRESENTATION))
                 .with("ability", abilityArg(type, ability, givingVeiled))
-                .with("veiled", givingVeiled ? "yes" : "no")
+                .with("veiled", Arg.yesNo(givingVeiled))
                 .build(sender);
         String msgForSender = Msg.of("common.veiled.coerce.sender")
                 .with("ability", getRepresentation(type, ability))

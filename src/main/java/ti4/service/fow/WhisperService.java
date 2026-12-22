@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MentionGuard;
@@ -103,7 +104,7 @@ public class WhisperService {
     static String confirmation(Game game, String sender, String target, boolean anonymous, String body) {
         String success = Msg.of("fow.whisper.sent")
                 .with("sender", sender)
-                .with("anonymous", anonymous ? "yes" : "no")
+                .with("anonymous", Arg.yesNo(anonymous))
                 .with("target", target)
                 .with("body", body)
                 .build(game);

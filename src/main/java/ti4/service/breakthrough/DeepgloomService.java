@@ -92,7 +92,7 @@ public final class DeepgloomService {
 
         String msg = Msg.of("faction.deepgloom.toggle")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                .with("allow", enable ? "yes" : "no")
+                .with("allow", Arg.yesNo(enable))
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -134,7 +134,7 @@ public final class DeepgloomService {
         String msg = Msg.of("faction.deepgloom.revoked")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
-                .with("affected", affected.isEmpty() ? "none" : "some")
+                .with("affected", Arg.choice(affected.isEmpty() ? "none" : "some"))
                 .with(
                         "players",
                         String.join(
@@ -232,7 +232,7 @@ public final class DeepgloomService {
         game.setStoredValue(key, revoke ? factions.replace(faction + "_", "") : factions + faction + "_");
         String msg = Msg.of("faction.deepgloom.access")
                 .with("player", yssarilName)
-                .with("allow", revoke ? "no" : "yes")
+                .with("allow", Arg.yesNo(!revoke))
                 .with("ability", model.localizedName(Lang.of(game)))
                 .with("target", p2Name)
                 .build(game);

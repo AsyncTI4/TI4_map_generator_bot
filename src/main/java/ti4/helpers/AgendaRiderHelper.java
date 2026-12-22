@@ -376,7 +376,7 @@ public class AgendaRiderHelper {
         Msg voteMessage = (game.isFowMode()
                         ? Msg.of("agenda.rider.planetFog")
                         : Msg.of("agenda.rider.planetOf").with("owner", Arg.raw(factionOrColor)))
-                .with("paged", page > 0 ? "yes" : "no")
+                .with("paged", Arg.yesNo(page > 0))
                 .with("page", String.valueOf(page + 1));
 
         MessageHelper.sendMessageToChannelWithButtons(

@@ -44,6 +44,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -245,7 +246,7 @@ public class AuctionFrankenDraftService {
         MessageHelper.sendEphemeralMessageToEventChannel(
                 event,
                 Msg.of("setup.auctionFrankenDraft.autoPick")
-                        .with("enabled", enabled ? "yes" : "no")
+                        .with("enabled", Arg.yesNo(enabled))
                         .build(player));
     }
 
@@ -933,7 +934,7 @@ public class AuctionFrankenDraftService {
                     .append(submitted ? "✅ " : "❌ ")
                     .append(Msg.of("setup.auctionFrankenDraft.bidStatus.line")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("submitted", submitted ? "yes" : "no")
+                            .with("submitted", Arg.yesNo(submitted))
                             .build(game))
                     .append('\n');
         }
@@ -953,7 +954,7 @@ public class AuctionFrankenDraftService {
                     .append(Msg.of("setup.auctionFrankenDraft.order.line")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("spent", number(game, "price." + faction))
-                            .with("drafted", hasDrafted ? "yes" : "no")
+                            .with("drafted", Arg.yesNo(hasDrafted))
                             .build(game))
                     .append('\n');
         }
@@ -1473,7 +1474,7 @@ public class AuctionFrankenDraftService {
             summary.append(Msg.of("setup.auctionFrankenDraft.remainingAuctions.line")
                             .with("category", categoryLabel(category))
                             .with("remaining", String.valueOf(remaining))
-                            .with("current", category == nominated ? "yes" : "no")
+                            .with("current", Arg.yesNo(category == nominated))
                             .build(game))
                     .append('\n');
         }
@@ -1488,19 +1489,19 @@ public class AuctionFrankenDraftService {
         TI4Emoji emoji = category.emoji(game);
         return Msg.of("setup.auctionFrankenDraft.categoryTitle")
                 .with("category", category.name())
-                .with("tf", game.isTwilightsFallMode() ? "yes" : "no")
+                .with("tf", Arg.yesNo(game.isTwilightsFallMode()))
                 .with("emoji", emoji == null ? "" : " " + emoji);
     }
 
     private String yourDraftedHeader(Player player, boolean continued) {
         return Msg.of("setup.auctionFrankenDraft.yourDrafted.header")
-                .with("continued", continued ? "yes" : "no")
+                .with("continued", Arg.yesNo(continued))
                 .build(player);
     }
 
     private String finalDraftedHeader(Player player, boolean continued) {
         return Msg.of("setup.auctionFrankenDraft.finalDrafted.header")
-                .with("continued", continued ? "yes" : "no")
+                .with("continued", Arg.yesNo(continued))
                 .build(player);
     }
 

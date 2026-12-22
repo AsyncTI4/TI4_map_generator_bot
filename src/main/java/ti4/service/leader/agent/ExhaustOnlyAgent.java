@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.service.emoji.TI4Emoji;
 
@@ -35,7 +36,7 @@ public final class ExhaustOnlyAgent extends AgentModule<ExhaustOnlyAgent.Choice>
         Optional<Player> target = use.payload().target().filter(t -> t != use.user());
         return Msg.of("common.exhausted")
                 .with("agent", use.agentName())
-                .with("targeted", target.isPresent() ? "yes" : "no")
+                .with("targeted", Arg.yesNo(target.isPresent()))
                 .with("target", target.map(Player::getRepresentationNoPing).orElse(""));
     }
 

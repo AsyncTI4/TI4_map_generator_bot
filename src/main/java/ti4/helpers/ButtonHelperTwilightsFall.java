@@ -1098,7 +1098,7 @@ public final class ButtonHelperTwilightsFall {
                             activeP.getCorrectChannel(),
                             Msg.of("tf.splice.complete")
                                     .with("player", nameArg(activeP))
-                                    .with("remaining", "no")
+                                    .with("remaining", Arg.yesNo(false))
                                     .build(game));
                 } else {
                     List<String> cards = getSpliceCards(game);
@@ -1107,7 +1107,7 @@ public final class ButtonHelperTwilightsFall {
                             activeP.getCorrectChannel(),
                             Msg.of("tf.splice.complete")
                                     .with("player", nameArg(activeP))
-                                    .with("remaining", "yes")
+                                    .with("remaining", Arg.yesNo(true))
                                     .build(game),
                             embeds);
                 }
@@ -1470,13 +1470,13 @@ public final class ButtonHelperTwilightsFall {
         List<String> allCards = game.getAbilitySpliceDeck(false);
         Msg searched = Msg.of("tf.radicalAdvancement.searched")
                 .with("player", nameArg(player))
-                .with("found", "no")
+                .with("found", Arg.yesNo(false))
                 .with("card", Arg.raw(""));
         for (String card : allCards) {
             embeds.add(Mapper.getTech(card).getRepresentationEmbed(false, false, Lang.of(game)));
             if (Mapper.getTech(card).getFirstType() == type) {
                 player.addTech(card);
-                searched = searched.with("found", "yes")
+                searched = searched.with("found", Arg.yesNo(true))
                         .with("card", Arg.raw(Mapper.getTech(card).getRepresentation(false)));
                 break;
             }

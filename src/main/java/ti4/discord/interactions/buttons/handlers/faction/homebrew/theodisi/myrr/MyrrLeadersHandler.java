@@ -362,17 +362,17 @@ public class MyrrLeadersHandler {
                         .forEach(holder -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + HERO_PLACE + unitKey.asyncID() + "|" + state.name()
                                         + "|" + tile.getPosition() + "|" + holder.getName(),
-                                Msg.of("homebrew.myrrLeaders.placeIn.button")
-                                        .with("system", tile.getRepresentationForButtons(game, player))
-                                        .with("place", Arg.spaceOrPlanet(Constants.SPACE.equals(holder.getName())))
-                                        .with(
-                                                "planet",
-                                                Constants.SPACE.equals(holder.getName())
-                                                        ? ""
-                                                        : Helper.getPlanetRepresentation(holder.getName(), game))
-                                        .build(game),
+                                heroDestinationLabel(game, player, tile, holder).build(game),
                                 unitKey.unitEmoji()))));
         return buttons;
+    }
+
+    private static Msg heroDestinationLabel(Game game, Player player, Tile tile, UnitHolder holder) {
+        boolean inSpace = Constants.SPACE.equals(holder.getName());
+        return Msg.of("homebrew.myrrLeaders.placeIn.button")
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("place", Arg.spaceOrPlanet(inSpace))
+                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(holder.getName(), game));
     }
 
     private static boolean isHeroDestination(Game game, Player player, Tile tile) {

@@ -364,7 +364,7 @@ public class AddPlanetService {
                         String msg = Msg.of("planet.addPlanet.lostControl")
                                 .withPlayer(player_, PlayerForm.REPRESENTATION)
                                 .with("planet", Mapper.getPlanet(planet).localizedName(Lang.of(game)))
-                                .with("neutral", player_.isNeutral() ? "yes" : "no")
+                                .with("neutral", Arg.yesNo(player_.isNeutral()))
                                 .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                         if (game.isFowMode() && player_.isRealPlayer()) {

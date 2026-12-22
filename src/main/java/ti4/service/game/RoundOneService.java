@@ -16,6 +16,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -76,7 +77,9 @@ public class RoundOneService {
         CulturalExchangeProgramService.exchangeLeaders(game);
         List<Button> buttons = new ArrayList<>();
         Msg label = Msg.of("setup.roundOne.reveal.button")
-                .with("splice", game.getStoredValue("needsInauguralSplice").isEmpty() ? "no" : "yes");
+                .with(
+                        "splice",
+                        Arg.yesNo(!game.getStoredValue("needsInauguralSplice").isEmpty()));
         buttons.add(Buttons.green("startOfGameObjReveal", label, Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(

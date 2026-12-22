@@ -1958,7 +1958,7 @@ public final class Helper {
             Integer amount = buildCost.isEmpty() ? null : Integer.parseInt(buildCost);
             msg.append(Msg.of("common.payment.totalResources")
                     .with("count", res)
-                    .with("buildCost", amount == null ? "none" : "known")
+                    .with("buildCost", Arg.choice(amount == null ? "none" : "known"))
                     .with("cost", amount == null ? 0 : amount)
                     .build(lang));
             if (amount != null && amount > res) {
@@ -1975,7 +1975,7 @@ public final class Helper {
             msg.append(Msg.of("common.payment.totalBoth")
                     .with("count", res)
                     .with("influence", inf)
-                    .with("combined", xxchaHero ? "yes" : "no")
+                    .with("combined", Arg.yesNo(xxchaHero))
                     .build(lang));
             if (xxchaBt && !xxchaHero) {
                 msg.append('\n').append(Msg.of("common.payment.archonsGift").build(lang));

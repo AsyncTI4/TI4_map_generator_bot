@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.FractureService;
@@ -59,7 +60,7 @@ class SpawnRefractureLayout extends GameStateSubcommand {
                 event,
                 Msg.of("homebrew.spawnRefractureLayout.refractureLayoutOther")
                         .with("layout", String.valueOf(layout))
-                        .with("demeter", withDemeter ? "yes" : "no")
+                        .with("demeter", Arg.yesNo(withDemeter))
                         .build(game));
     }
 }

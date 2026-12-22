@@ -63,7 +63,7 @@ public final class QueuedSecretDraws {
         String message = Msg.of("common.queuedSecret.drew")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("strategyCard", IMPERIAL)
-                .with("second", draw.plausibleDeniability() ? "yes" : "no")
+                .with("second", Arg.yesNo(draw.plausibleDeniability()))
                 .with("ability", Arg.model(ModelType.ABILITY, "plausible_deniability"))
                 .build(game);
         MessageHelper.sendMessageToChannel(

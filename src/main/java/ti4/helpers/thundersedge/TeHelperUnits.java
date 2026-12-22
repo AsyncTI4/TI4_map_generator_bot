@@ -83,7 +83,7 @@ public final class TeHelperUnits {
                     .with("planetRep", planetRep)
                     .build(game);
             String flavorMsg = Msg.of("faction.revenantLanding")
-                    .with("origin", tkRevenant ? "space" : "breach")
+                    .with("origin", Arg.choice(tkRevenant ? "space" : "breach"))
                     .with("planetRep", planetRep)
                     .build(game);
 

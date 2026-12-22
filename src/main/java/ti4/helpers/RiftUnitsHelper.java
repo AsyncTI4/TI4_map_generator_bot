@@ -486,7 +486,7 @@ public final class RiftUnitsHelper {
                                 factionChecker + "wormholeUnit_" + tile.getPosition() + "_" + x + unitName + "damaged",
                                 Msg.of("common.wormhole.ship.button")
                                         .with("count", x)
-                                        .with("damaged", "yes")
+                                        .with("damaged", Arg.yesNo(true))
                                         .with("unit", unitModel.getBaseType())
                                         .build(game),
                                 unitModel.getUnitEmoji());
@@ -498,7 +498,7 @@ public final class RiftUnitsHelper {
                                 factionChecker + "wormholeUnit_" + tile.getPosition() + "_" + x + unitName,
                                 Msg.of("common.wormhole.ship.button")
                                         .with("count", x)
-                                        .with("damaged", "no")
+                                        .with("damaged", Arg.yesNo(false))
                                         .with("unit", unitModel.getBaseType())
                                         .build(game),
                                 unitModel.getUnitEmoji());

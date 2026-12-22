@@ -143,7 +143,7 @@ public abstract class AgentModule<P> {
                         ? Arg.raw(Helper.getPlanetRepresentation(planet, game))
                         : Arg.model(ModelType.PLANET, planet);
         return Msg.of("leader.use.button")
-                .with("clever", AgentLifecycle.holdsOnlyAYssarilCopy(owner, agentId) ? "yes" : "no")
+                .with("clever", Arg.yesNo(AgentLifecycle.holdsOnlyAYssarilCopy(owner, agentId)))
                 .with("agent", agent)
                 .with("planet", target)
                 .build(lang);

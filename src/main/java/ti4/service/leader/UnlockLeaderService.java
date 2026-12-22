@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -101,7 +102,7 @@ public class UnlockLeaderService {
                     channel,
                     Msg.of("leader.unlockLeader.xxchaHeroReminder")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("both", game.getPhaseOfGame().contains("status") ? "yes" : "no")
+                            .with("both", Arg.yesNo(game.getPhaseOfGame().contains("status")))
                             .build(game));
         }
 

@@ -220,7 +220,7 @@ public class RelicHelper {
                     game.drawSecretObjective(player.getUserID());
                 }
                 helpMessage.add(Msg.of("explore.relic.obsidian.drawn")
-                        .with("plausibleDeniability", plausibleDeniability ? "yes" : "no")
+                        .with("plausibleDeniability", Arg.yesNo(plausibleDeniability))
                         .build(player));
                 if (player.hasAbility("multitasking")) {
                     LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);

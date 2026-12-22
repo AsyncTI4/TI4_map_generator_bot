@@ -112,7 +112,7 @@ public class GalvanizeService {
 
     public static Msg toggleLabel(boolean add, UnitKey unit, boolean space, String place) {
         return Msg.of("common.galvanize.toggle.button")
-                .with("add", add ? "yes" : "no")
+                .with("add", Arg.yesNo(add))
                 .with("unit", unit.unitName())
                 .with("where", Arg.spaceOrPlanet(space))
                 .with("place", place);
@@ -131,7 +131,7 @@ public class GalvanizeService {
         refreshGalvanizeButtons(event, game, player, tile);
         String msg = Msg.of("common.galvanize.toggled")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("add", add ? "yes" : "no")
+                .with("add", Arg.yesNo(add))
                 .with(
                         "unit",
                         Msg.of("common.unitType.name")

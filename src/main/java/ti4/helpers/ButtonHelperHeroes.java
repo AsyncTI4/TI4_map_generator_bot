@@ -231,21 +231,21 @@ public class ButtonHelperHeroes {
                 boolean onPlanet = !"space".equalsIgnoreCase(unitHolder.getName());
                 Msg label = Msg.of("leader.argent.unit.button")
                         .with("unit", unitName)
-                        .with("onPlanet", onPlanet ? "yes" : "no")
+                        .with("onPlanet", Arg.yesNo(onPlanet))
                         .with("planet", onPlanet ? planetArg(unitHolder.getName(), game) : Arg.raw(""));
                 totalUndamagedUnits -= damagedUnits;
                 if (totalUndamagedUnits > 0) {
                     buttons.add(Buttons.green(
                             "argentHeroStep4_" + pos1 + "_" + origin.getPosition() + "_" + unitHolder.getName() + "_"
                                     + unitName,
-                            label.with("damaged", "no"),
+                            label.with("damaged", Arg.yesNo(false)),
                             Lang.of(game)));
                 }
                 if (damagedUnits > 0) {
                     buttons.add(Buttons.green(
                             "argentHeroStep4_" + pos1 + "_" + origin.getPosition() + "_" + unitHolder.getName() + "_"
                                     + unitName + "damaged",
-                            label.with("damaged", "yes"),
+                            label.with("damaged", Arg.yesNo(true)),
                             Lang.of(game)));
                 }
             }
@@ -1420,7 +1420,7 @@ public class ButtonHelperHeroes {
                     Msg.of("leader.deepwrought.yoursPurged")
                             .with("player", unfoggedArg(p2))
                             .with("tech", tech)
-                            .with("owned", owned ? "yes" : "no"));
+                            .with("owned", Arg.yesNo(owned)));
             p2.purgeTech(techID);
         }
 
@@ -1564,7 +1564,7 @@ public class ButtonHelperHeroes {
                 .withPlayer(sender, PlayerForm.REPRESENTATION_NO_PING)
                 .with("sent", sent)
                 .with("receiver", Arg.raw(receiver))
-                .with("period", period ? "yes" : "no");
+                .with("period", Arg.yesNo(period));
     }
 
     public static void resolveNivynHeroSustainEverything(Game game, Player nivyn) {

@@ -746,7 +746,7 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             representation("combat.thread.l1z1xFlagship", player1)
-                                    .with("dreadnought", dreadCount > 0 ? "yes" : "no")
+                                    .with("dreadnought", Arg.yesNo(dreadCount > 0))
                                     .build(lang));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("l1z1x_flagship", player1, tile)) {
@@ -755,7 +755,7 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             representation("combat.thread.l1z1xFlagship", player2)
-                                    .with("dreadnought", dreadCount > 0 ? "yes" : "no")
+                                    .with("dreadnought", Arg.yesNo(dreadCount > 0))
                                     .build(lang));
                 }
                 if (ButtonHelper.doesPlayerHaveFSHere("qhet_flagship", player2, tile)) {
@@ -1413,18 +1413,18 @@ public class StartCombatService {
                     && !"neutral".equalsIgnoreCase(otherPlayer.getFaction())) {
                 buttons = new ArrayList<>();
                 String factionChecker = player.factionButtonChecker();
-                String primacy = player.hasAbility("primacy") ? "yes" : "no";
+                boolean primacy = player.hasAbility("primacy");
                 buttons.add(Buttons.gray(
                         factionChecker + "mahactStealCC_" + otherPlayer.getColor(),
                         Msg.of("combat.reminder.mahactToken.button")
-                                .with("primacy", primacy)
+                                .with("primacy", Arg.yesNo(primacy))
                                 .with("color", Arg.raw(otherPlayer.getColor())),
                         lang,
                         FactionEmojis.Mahact));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         representation("combat.reminder.mahactToken", player)
-                                .with("primacy", primacy)
+                                .with("primacy", Arg.yesNo(primacy))
                                 .with("color", Arg.raw(otherPlayer.getColor()))
                                 .build(lang),
                         buttons);
@@ -2076,8 +2076,7 @@ public class StartCombatService {
     public static Button spaceCannonForDummyButton(Player dummy, String rollButtonId, SupportedLanguage lang) {
         return Buttons.gray(
                         dummy.dummyPlayerSpoof() + rollButtonId,
-                        Msg.of("combat.spaceCannon.rollForDummy.button")
-                                .with("neutral", dummy.isNeutral() ? "yes" : "no"),
+                        Msg.of("combat.spaceCannon.rollForDummy.button").with("neutral", Arg.yesNo(dummy.isNeutral())),
                         lang)
                 .withEmoji(Emoji.fromFormatted(dummy.fogSafeEmoji()));
     }
@@ -3620,14 +3619,14 @@ public class StartCombatService {
                         dummy.dummyPlayerSpoof() + rollButtonId,
                         Msg.of("combat.buttons.spaceCannonDefenceForDummy.button")
                                 .with("planet", Arg.raw(planet))
-                                .with("neutral", dummy.isNeutral() ? "yes" : "no"),
+                                .with("neutral", Arg.yesNo(dummy.isNeutral())),
                         lang)
                 .withEmoji(Emoji.fromFormatted(dummy.fogSafeEmoji()));
     }
 
     private static Msg useAgentLabel(Player holder, String agent) {
         return Msg.of("combat.buttons.useAgent.button")
-                .with("cleverClever", holder.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no")
+                .with("cleverClever", Arg.yesNo(holder.hasUnexhaustedLeader("yssarilagent")))
                 .with("agent", Arg.raw(agent));
     }
 

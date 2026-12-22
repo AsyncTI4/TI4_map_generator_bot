@@ -6,6 +6,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -30,7 +31,7 @@ class Bounties extends GameStateSubcommand {
                     event,
                     Msg.of("command.bounties.currentBountiesOther")
                             .with("bounties", String.valueOf(currentBounties))
-                            .with("empty", currentBounties.isEmpty() ? "yes" : "no")
+                            .with("empty", Arg.yesNo(currentBounties.isEmpty()))
                             .build(game));
             return;
         }

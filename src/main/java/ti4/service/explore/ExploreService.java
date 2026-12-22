@@ -289,7 +289,7 @@ public class ExploreService {
                         .with("article2", article2)
                         .with("card2", Arg.model(ModelType.EXPLORE, cardID2))
                         .with("planet", raw(planetRepresentation))
-                        .with("auto", sameCard ? "yes" : "no")
+                        .with("auto", Arg.yesNo(sameCard))
                         .build(player);
             } else {
                 reportMessage = Msg.of("explore.usedAGolemStonebornMechAnd")
@@ -1082,7 +1082,7 @@ public class ExploreService {
                         .with(
                                 "planet",
                                 raw(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(mirageID, game)))
-                        .with("hasTile", tile == null ? "no" : "yes")
+                        .with("hasTile", Arg.yesNo(tile != null))
                         .with("tile", raw(tile == null ? "" : tile.getPosition()))
                         .build(player);
                 // MessageHelper.sendMessageToEventChannel(event, message);
@@ -2219,7 +2219,7 @@ public class ExploreService {
     private static String frontierExplored(Player player, Game game, Tile tile, boolean force) {
         return Msg.of("explore.frontier.explored")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                .with("force", force ? "yes" : "no")
+                .with("force", Arg.yesNo(force))
                 .with("frontier", raw(ExploreEmojis.Frontier))
                 .with("tile", raw(tile.getPosition()))
                 .build(player);
@@ -2462,7 +2462,7 @@ public class ExploreService {
                 .with("faction", raw(factionEmoji))
                 .with("article", article)
                 .with("card", raw(card))
-                .with("where", planet == null ? "none" : "planet")
+                .with("where", Arg.choice(planet == null ? "none" : "planet"))
                 .with("planet", raw(planet == null ? "" : planet));
     }
 

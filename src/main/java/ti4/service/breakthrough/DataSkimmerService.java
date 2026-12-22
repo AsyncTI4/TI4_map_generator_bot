@@ -21,6 +21,7 @@ import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -57,7 +58,7 @@ public class DataSkimmerService {
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
         String message = Msg.of("faction.dataSkimmer.interact")
-                .with("warning", ralnel.isPassed() ? "no" : "yes")
+                .with("warning", Arg.yesNo(!ralnel.isPassed()))
                 .with("name", skimmerName(game))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(ralnel.getCorrectChannel(), message, buttons);

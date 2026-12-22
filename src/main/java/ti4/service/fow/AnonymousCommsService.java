@@ -52,6 +52,7 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AliasHandler;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -431,7 +432,7 @@ public class AnonymousCommsService {
                 .map(entry -> hubButton(entry.getKey(), entry.getValue()))
                 .toList();
         String text = Msg.of("fow.conversation.hub")
-                .with("empty", buttons.isEmpty() ? "yes" : "no")
+                .with("empty", Arg.yesNo(buttons.isEmpty()))
                 .build(game);
         Message hub = send(inbox, text, buttons, true);
         if (hub != null) game.setStoredValue(hubKey(owner), hub.getId());
@@ -832,7 +833,7 @@ public class AnonymousCommsService {
                 Msg.of("fow.conversation.open")
                         .with("color", colorName(partner))
                         .with("thread", thread.getAsMention())
-                        .with("closed", canTalk(game, player, partner) ? "no" : "yes")
+                        .with("closed", Arg.yesNo(!canTalk(game, player, partner)))
                         .build(game));
     }
 

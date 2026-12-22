@@ -134,7 +134,7 @@ public class ButtonHelperCommanders {
                     p2,
                     Msg.of("leader.mentak.hit")
                             .with("player", unfoggedArg(p2))
-                            .with("struck", RandomHelper.isOneInX(1000) ? "yes" : "no"),
+                            .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000))),
                     stuffToTransButtons);
             sendToCorrectChannel(player, Msg.of("leader.mentak.sent").with("color", Arg.raw(color)));
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -512,7 +512,7 @@ public class ButtonHelperCommanders {
                 case FOW_OPT_IN -> {
                     Msg mMessage = Msg.of("leader.letnev.mayGain")
                             .with("player", unfoggedArg(player))
-                            .with("pillageRange", "no");
+                            .with("pillageRange", Arg.yesNo(false));
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "gain1tgFromLetnevCommander",
@@ -525,7 +525,7 @@ public class ButtonHelperCommanders {
                 case RANGE_OPT_IN -> {
                     Msg mMessage = Msg.of("leader.letnev.mayGain")
                             .with("player", unfoggedArg(player))
-                            .with("pillageRange", "yes");
+                            .with("pillageRange", Arg.yesNo(true));
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "gain1tgFromLetnevCommander",
@@ -893,7 +893,7 @@ public class ButtonHelperCommanders {
         return Msg.of("leader.muaat.mayGain")
                 .with("player", unfoggedArg(player))
                 .with("reason", reason)
-                .with("pillageRange", pillageRange ? "yes" : "no");
+                .with("pillageRange", Arg.yesNo(pillageRange));
     }
 
     @ButtonHandler("freeSystemsBT_")
@@ -1050,7 +1050,7 @@ public class ButtonHelperCommanders {
                 .with("faction", player.getFactionEmoji())
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("result", d1.getResult())
-                .with("placed", d1.isSuccess() ? "yes" : "no");
+                .with("placed", Arg.yesNo(d1.isSuccess()));
         if (d1.isSuccess()) {
             Tile tile = game.getTileFromPlanet(planet);
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planet);

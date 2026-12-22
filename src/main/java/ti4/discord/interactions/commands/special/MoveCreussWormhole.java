@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -83,7 +84,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .with("origin", origin)
-                        .with("from", origin.isEmpty() ? "no" : "yes")
+                        .with("from", Arg.yesNo(!origin.isEmpty()))
                         .with("token", MiscEmojis.getCreussWormhole(tokenName))
                         .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "ghost");

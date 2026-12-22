@@ -773,7 +773,7 @@ public final class ButtonHelperActionCards {
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("unit", raw(baseType))
                 .with("hitsOn", raw(numHit))
-                .with("valiantGenome", valiantGenome ? "yes" : "no")
+                .with("valiantGenome", Arg.yesNo(valiantGenome))
                 .build(player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         String result = courageousRollingFor(player, game, type);
@@ -1633,7 +1633,7 @@ public final class ButtonHelperActionCards {
         }
         String message = Msg.of("ac.resolve.impersonation.drew")
                 .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                .with("plausibleDeniability", plausibleDeniability ? "yes" : "no")
+                .with("plausibleDeniability", Arg.yesNo(plausibleDeniability))
                 .build(player);
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -1786,7 +1786,7 @@ public final class ButtonHelperActionCards {
         List<Button> stuffToTransButtons = ButtonHelper.getForcedPNSendButtons(game, player, p2);
         String message = Msg.of("ac.resolve.diplomaticPressure.forced")
                 .withPlayer(p2, PlayerForm.UNFOGGED)
-                .with("fog", game.isFowMode() ? "yes" : "no")
+                .with("fog", Arg.yesNo(game.isFowMode()))
                 .with("receiver", raw(player.getFactionEmojiOrColor()))
                 .build(p2);
         MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), message, stuffToTransButtons);
@@ -1894,7 +1894,7 @@ public final class ButtonHelperActionCards {
                 p2.getCardsInfoThread(),
                 Msg.of("ac.resolve.spy.mustSend")
                         .withPlayer(p2, PlayerForm.UNFOGGED)
-                        .with("struck", RandomHelper.isOneInX(1000) ? "yes" : "no")
+                        .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000)))
                         .build(p2),
                 buttons);
         if (p2.isNpc()) {
@@ -2864,7 +2864,7 @@ public final class ButtonHelperActionCards {
                 Msg.of("ac.resolve.unstablePlanet.public")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", raw(planetRep))
-                        .with("exhausted", didExhaust ? "yes" : "no")
+                        .with("exhausted", Arg.yesNo(didExhaust))
                         .with("count", Arg.count(amountToKill))
                         .with("target", raw(p2.getRepresentationUnfogged()))
                         .build(player));
@@ -2987,7 +2987,7 @@ public final class ButtonHelperActionCards {
                 msg = Msg.of("ac.resolve.plague.rolled")
                                 .with("unit", raw(UnitEmojis.infantry))
                                 .with("dice", raw(dice))
-                                .with("nice", nice ? "yes" : "no")
+                                .with("nice", Arg.yesNo(nice))
                                 .build(p2)
                         + CombatMessageHelper.displayHitResults(hits).stripTrailing();
             }
@@ -3652,7 +3652,7 @@ public final class ButtonHelperActionCards {
                         .with("old", raw(oldTg))
                         .with("new", raw(player.getTg()))
                         .with("planet", raw(bestPlanet))
-                        .with("tied", tied ? "yes" : "no")
+                        .with("tied", Arg.yesNo(tied))
                         .build(player));
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, count);

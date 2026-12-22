@@ -436,19 +436,20 @@ public class ButtonHelper {
 
         if (totalAmount == 1) {
             Die dice = new Die(reviveTarget);
-            if (dice.isSuccess()) {
+            boolean revived = dice.isSuccess();
+            if (revived) {
                 player.setStasisInfantry(player.getStasisInfantry() + 1);
             }
             Msg message = Msg.of("combat.infantry.revive.one")
                     .with("unit", Arg.raw(UnitEmojis.infantry.toString()))
                     .with("die", Arg.raw(dice.getGreenDieIfSuccessOrRedDieIfFailure()))
-                    .with("result", Arg.raw(dice.isSuccess() ? "success" : "failure"));
+                    .with("result", Arg.choice(revived ? "success" : "failure"));
             SupportedLanguage lang = Lang.of(player);
             String text = message.build(lang);
-            if (!dice.isSuccess() && RandomHelper.isOneInX(20)) {
+            if (!revived && RandomHelper.isOneInX(20)) {
                 text += Msg.of("combat.infantry.revive.forgotten")
-                        .with("pronoun", Arg.raw(RandomHelper.isOneInX(2) ? "his" : "her"))
-                        .with("feature", Arg.raw(RandomHelper.isOneInX(2) ? "face" : "name"))
+                        .with("pronoun", Arg.choice(RandomHelper.isOneInX(2) ? "his" : "her"))
+                        .with("feature", Arg.choice(RandomHelper.isOneInX(2) ? "face" : "name"))
                         .build(lang);
             }
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), text);
@@ -2677,7 +2678,7 @@ public class ButtonHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("turn.ready.choose").with("planets", Arg.raw(absol ? "no" : "yes")),
+                Msg.of("turn.ready.choose").with("planets", Arg.yesNo(!absol)),
                 lang,
                 buttons);
     }
@@ -3772,7 +3773,7 @@ public class ButtonHelper {
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("actor", ident)
                         .with("system", tileRep)
-                        .with("copy", mahact.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no")
+                        .with("copy", Arg.yesNo(mahact.hasUnexhaustedLeader("yssarilagent")))
                         .build(game);
             }
         }
@@ -3872,7 +3873,7 @@ public class ButtonHelper {
                 Msg.of("turn.tokens.mahactMechRemoved")
                         .with("player", Arg.player(mahact, Arg.PlayerForm.UNFOGGED))
                         .with("color", Arg.raw(target.getColor()))
-                        .with("location", Arg.raw(mahact.hasAbility("primacy") ? "primacy" : "fleetPool")));
+                        .with("location", Arg.choice(mahact.hasAbility("primacy") ? "primacy" : "fleetPool")));
         checkFleetInEveryTile(mahact, game);
         List<Button> conclusionButtons = new ArrayList<>();
         conclusionButtons.add(getEndTurnButton(game, target));
@@ -3893,7 +3894,7 @@ public class ButtonHelper {
                 target,
                 Msg.of("turn.tokens.hitByMahactMech")
                         .withPlayer(target, PlayerForm.UNFOGGED)
-                        .with("struck", Arg.raw(RandomHelper.isOneInX(1000) ? "yes" : "no"))
+                        .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000)))
                         .with("unit", Arg.raw(mechName)),
                 conclusionButtons);
         deleteMessage(event);
@@ -4118,7 +4119,7 @@ public class ButtonHelper {
     private static Msg turnEndedBy(Player target, String source) {
         return Msg.of("turn.tokens.hitByTurnEnder")
                 .with("player", Arg.player(target, Arg.PlayerForm.UNFOGGED))
-                .with("struck", Arg.raw(RandomHelper.isOneInX(1000) ? "yes" : "no"))
+                .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000)))
                 .with("source", Arg.raw(source));
     }
 
@@ -5813,7 +5814,7 @@ public class ButtonHelper {
             endButtons.add(Buttons.red(
                     player.factionButtonChecker() + (use ? "use" : "exhaust") + "Tech_" + tech,
                     Msg.of("turn.endOfTurn.tech.button")
-                            .with("verb", Arg.raw(use ? "use" : "exhaust"))
+                            .with("verb", Arg.choice(use ? "use" : "exhaust"))
                             .with("tech", Arg.raw(model.localizedName(Lang.of(game)))),
                     lang));
         }
@@ -6026,7 +6027,8 @@ public class ButtonHelper {
                     .with("player", nameArg(player))
                     .with("roll", d1.getResult());
             if (d1.getResult() > 4 || redTilesToPullFrom.isEmpty()) {
-                sendToCorrectChannel(player, rolled.with("back", d1.getResult() < 5 ? "blueNoRedLeft" : "blue"));
+                sendToCorrectChannel(
+                        player, rolled.with("back", Arg.choice(d1.getResult() < 5 ? "blueNoRedLeft" : "blue")));
                 List<MiltyDraftTile> unusedBlueTiles = new ArrayList<>(Helper.getUnusedTiles(game).stream()
                         .filter(tile -> tile.getTierList().isBlue())
                         .toList());
@@ -6390,7 +6392,7 @@ public class ButtonHelper {
             ringButtons.add(ringX);
         }
         String cornerStr = Msg.of("tactical.picker.corners.button")
-                .with("fracture", game.getTileByPosition("frac1") != null ? "yes" : "no")
+                .with("fracture", Arg.yesNo(game.getTileByPosition("frac1") != null))
                 .build(game);
         Button corners = Buttons.green(factionChecker + "ring_corners", cornerStr);
         ringButtons.add(corners);
@@ -8086,13 +8088,13 @@ public class ButtonHelper {
         boolean ally = !player.unitBelongsToPlayer(key);
         String planet =
                 uh instanceof Planet p ? Helper.getPlanetRepresentationNoResInf(p.getName(), player.getGame()) : "";
-        return label.with("dummy", forDummy ? "yes" : "no")
+        return label.with("dummy", Arg.yesNo(forDummy))
                 .with("count", String.valueOf(amt))
                 .with("state", Arg.raw(state != UnitState.none ? state.humanDescr() + " " : ""))
                 .with("unit", Arg.raw(key.unitType().humanReadableName()))
                 .with("where", Arg.spaceOrPlanet(!(uh instanceof Planet)))
                 .with("planet", Arg.raw(planet))
-                .with("whose", ally ? "ally" : "own")
+                .with("whose", Arg.choice(ally ? "ally" : "own"))
                 .with("color", Arg.raw(ally ? key.getColor() : ""));
     }
 
@@ -9192,7 +9194,7 @@ public class ButtonHelper {
                     .append("  -> ");
             sb.append(Msg.of("setup.colorContrast.ratio")
                     .with("ratio", Arg.raw("1:" + issue.contrast))
-                    .with("severity", issue.contrast < 2 ? "bad" : "low")
+                    .with("severity", Arg.choice(issue.contrast < 2 ? "bad" : "low"))
                     .build(Lang.of(game)));
             sb.append('\n');
         }
@@ -10055,7 +10057,7 @@ public class ButtonHelper {
                 game.getMainGameChannel(),
                 Msg.of("turn.moveAlong.strategyCard")
                         .with("ping", Arg.raw(MegagameGroupService.pingForSc(game, Integer.parseInt(sc))))
-                        .with("comma", Arg.raw("yes"))
+                        .with("comma", Arg.yesNo(true))
                         .with("card", Arg.raw(Helper.getSCName(Integer.parseInt(sc), game))),
                 game);
         game.setTemporaryPingDisable(true);
@@ -10103,7 +10105,7 @@ public class ButtonHelper {
                 game.getMainGameChannel(),
                 Msg.of("turn.moveAlong.strategyCard")
                         .with("ping", Arg.raw(MegagameGroupService.pingForSc(game, Integer.parseInt(sc))))
-                        .with("comma", Arg.raw("no"))
+                        .with("comma", Arg.yesNo(false))
                         .with("card", Arg.raw(Helper.getSCName(Integer.parseInt(sc), game))),
                 game);
         game.setTemporaryPingDisable(true);
@@ -10250,8 +10252,7 @@ public class ButtonHelper {
         if (game.isHiddenAgendaMode() && messageID.toLowerCase().contains("abstain on")) {
             if (player.hasAbility("zeal")) {
                 sendToCorrectChannel(
-                        player,
-                        Msg.of("agenda.zeal.abstaining").with("joke", RandomHelper.isOneInX(20) ? "yes" : "no"));
+                        player, Msg.of("agenda.zeal.abstaining").with("joke", Arg.yesNo(RandomHelper.isOneInX(20))));
             }
             if ("Yes".equalsIgnoreCase(game.getStoredValue("aftersResolved"))) {
                 if (AgendaHelper.getPlayersWhoNeedToPreVoted(game).isEmpty()) {
@@ -10454,7 +10455,7 @@ public class ButtonHelper {
                 appendSentence(
                         youCanSpend,
                         Msg.of("turn.spendable.winnuAgent")
-                                .with("yssaril", player.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no"),
+                                .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent"))),
                         lang,
                         game);
                 resourcesAvailable += 2;

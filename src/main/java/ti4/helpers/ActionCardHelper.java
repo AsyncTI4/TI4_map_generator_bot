@@ -873,7 +873,7 @@ public class ActionCardHelper {
             Msg message = Msg.of("ac.draw.drew")
                     .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("count", Arg.count(count))
-                    .with("scheming", schemingApplied ? "yes" : "no");
+                    .with("scheming", Arg.yesNo(schemingApplied));
             MessageHelper.sendMessageToCorrectChannel(player, message);
         }
     }
@@ -1014,7 +1014,7 @@ public class ActionCardHelper {
                 ? pingGame + FoWHelper.actorOrAnon(game, player, "someone") + " purged the action card _"
                         + actionCardTitle + "_ using _Dok 'N Pic's Salvage Yard_."
                 : withCard(Msg.of("ac.play.played"), actionCardTitle)
-                        .with("ping", actionCardIsCancelable ? "yes" : "no")
+                        .with("ping", Arg.yesNo(actionCardIsCancelable))
                         .with("gamePing", Arg.raw(game.getPing()))
                         .with("player", Arg.player(player))
                         .build(Lang.of(game));
@@ -2558,7 +2558,7 @@ public class ActionCardHelper {
                             mainGameChannel,
                             Msg.of("ac.play.predictOutcome")
                                     .withPlayer(player, PlayerForm.REPRESENTATION)
-                                    .with("fog", game.isFowMode() ? "yes" : "no")
+                                    .with("fog", Arg.yesNo(game.isFowMode()))
                                     .build(Lang.of(game)),
                             game,
                             player,
@@ -2764,7 +2764,7 @@ public class ActionCardHelper {
                 Msg msg = withCard(
                                 Msg.of("ac.reverseEngineer.offer").withPlayer(player, PlayerForm.UNFOGGED),
                                 singleCardName)
-                        .with("many", actionCards.size() > 1 ? "yes" : "no");
+                        .with("many", Arg.yesNo(actionCards.size() > 1));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(), msg, Lang.of(player), reverseButtons);
             }
@@ -2812,7 +2812,7 @@ public class ActionCardHelper {
                 Msg msg = withCard(
                                 Msg.of("ac.twinning.offer").withPlayer(player, PlayerForm.UNFOGGED),
                                 String.valueOf(lastCardName))
-                        .with("many", twinningButtons.size() > 1 ? "yes" : "no");
+                        .with("many", Arg.yesNo(twinningButtons.size() > 1));
                 twinningButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(), msg, Lang.of(player), twinningButtons);
@@ -2982,7 +2982,7 @@ public class ActionCardHelper {
         StringBuilder sb = new StringBuilder();
         StringBuilder sa = new StringBuilder();
         sa.append(Msg.of("ac.show.shownTo")
-                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .with("fog", Arg.yesNo(game.isFowMode()))
                         .with("viewer", Arg.raw(player2.getUserName()))
                         .build(ownerLanguage))
                 .append('\n');
@@ -3265,7 +3265,7 @@ public class ActionCardHelper {
 
         String msg = Msg.of("ac.fighterConscription.added")
                 .with("count", Arg.count(tilesAffected.size()))
-                .with("any", tilesAffected.isEmpty() ? "no" : "yes")
+                .with("any", Arg.yesNo(!tilesAffected.isEmpty()))
                 .build(Lang.of(player));
         if (!tilesAffected.isEmpty()) {
             ButtonHelper.checkFleetInEveryTile(player, game);
