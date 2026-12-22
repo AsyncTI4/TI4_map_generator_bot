@@ -2,6 +2,8 @@ package ti4.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
@@ -40,6 +42,25 @@ class UnitModelTest extends BaseTi4Test {
             assertTrue(
                     validateAsyncID(unitModel), unitModel.getAlias() + ": invalid asyncID: " + unitModel.getAsyncId());
         }
+    }
+
+    // Direct Hit (and Spark, its Twilight's Fall counterpart) only offers ships flagged canBeDirectHit, so a ship that
+    // can sustain damage needs the flag unless its card grants immunity.
+    @Test
+    void sustainingShipsCanBeDirectHitUnlessTheirCardSaysOtherwise() {
+        List<String> unflaggedShips = Mapper.getUnits().values().stream()
+                .filter(unit -> unit.getIsShip() && unit.getSustainDamage() && !unit.getCanBeDirectHit())
+                .filter(unit -> !mentionsDirectHitOrSpark(unit))
+                .map(UnitModel::getId)
+                .sorted()
+                .toList();
+
+        assertEquals(List.of(), unflaggedShips);
+    }
+
+    private static boolean mentionsDirectHitOrSpark(UnitModel unit) {
+        String ability = unit.getAbility().orElse("").toLowerCase(Locale.ROOT);
+        return ability.contains("direct hit") || ability.contains("spark");
     }
 
     @Test
