@@ -14,6 +14,8 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -54,7 +56,7 @@ class WinnuButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.winnu.invalid")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -65,7 +67,7 @@ class WinnuButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.winnu.spent")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
         }
         PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, isOverrule);
@@ -76,7 +78,7 @@ class WinnuButtonHandler {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("faction.winnu.replenish")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
         }
         if (!isOverrule) {
@@ -100,7 +102,7 @@ class WinnuButtonHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("faction.winnu.done.button"), Lang.of(game)));
         String message = Msg.of("faction.winnu.choose")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("card", Helper.getSCName(sc, game))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -117,8 +119,8 @@ class WinnuButtonHandler {
         follower.removeFollowedSC(sc);
         String scName = Helper.getSCName(sc, game);
         String message = Msg.of("faction.winnu.allow")
-                .with("target", follower.getRepresentationUnfogged())
-                .with("player", player.getFactionEmojiOrColor())
+                .with("target", Arg.player(follower, PlayerForm.UNFOGGED))
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("card", scName)
                 .build(game);
         if (!"leadership".equalsIgnoreCase(scName)) {

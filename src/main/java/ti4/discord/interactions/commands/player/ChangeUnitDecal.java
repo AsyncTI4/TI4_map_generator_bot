@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -59,7 +60,7 @@ class ChangeUnitDecal extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("command.changeUnitDecal.decals")
-                        .with("player", player.getFactionEmojiOrColor())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("newDecalSet", newDecalSet)
                         .build(player.getGame()));
     }

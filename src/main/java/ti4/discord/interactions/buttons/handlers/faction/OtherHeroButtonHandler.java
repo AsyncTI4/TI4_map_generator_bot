@@ -20,6 +20,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -45,7 +46,7 @@ class OtherHeroButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.otherHero.sardakk.continue")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game));
     }
 
@@ -168,7 +169,7 @@ class OtherHeroButtonHandler {
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "orlandohero", "F.S.S. Orlando, the Orlando hero");
         String msg = Msg.of("leader.otherHero.orlando.choose")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("p", p.toString())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -182,7 +183,7 @@ class OtherHeroButtonHandler {
     public static void purgeBastionHero(ButtonInteractionEvent event, Player player, Game game) { // TODO: add service
         PurgeHeroService.purgeHeroPreamble(event, player, game, "bastionhero", "Lyra Keen, the Bastion hero");
         String msg = Msg.of("leader.otherHero.bastion.choose")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

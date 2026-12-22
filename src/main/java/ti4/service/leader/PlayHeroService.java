@@ -237,7 +237,7 @@ public class PlayHeroService {
                     MessageHelper.sendMessageToChannelWithButton(
                             event.getMessageChannel(),
                             Msg.of("leader.zealots.choose")
-                                    .with("player", player.getRepresentation())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("order", order)
                                     .build(game),
                             Buttons.getAFreeTech(Lang.of(game)));

@@ -208,9 +208,10 @@ public class CombatButtonHandler {
             buttons.add(
                     Buttons.green("pay1tgToAnnounceARetreat", Msg.of("common.pay1TradeGood.button"), Lang.of(game)));
             buttons.add(Buttons.red("deleteButtons", Msg.of("combat.retreat.exempt.button"), Lang.of(game)));
-            String raiders = "\n" + player.getRepresentation()
-                    + Msg.of("combat.retreat.raiders").build(game)
-                    + " " + Msg.of("combat.retreat.cost").build(game);
+            String raiders = "\n"
+                    + Msg.of("combat.retreat.raiders")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg + raiders, buttons);
         } else {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -438,8 +439,9 @@ public class CombatButtonHandler {
                 game, player, tile, tile.getSpaceUnitHolder(), event)) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + Msg.of("combat.retreat.lastStand").build(game),
+                    Msg.of("combat.retreat.lastStand")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_spacecombat",
                             Msg.of("common.assignHits.button"),
@@ -464,8 +466,9 @@ public class CombatButtonHandler {
                 game, player, tile, tile == null ? null : tile.getUnitHolderFromPlanet(hits.planetName()), event)) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + Msg.of("combat.retreat.lastStand").build(game),
+                    Msg.of("combat.retreat.lastStand")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_groundcombat",
                             Msg.of("common.assignHits.button"),

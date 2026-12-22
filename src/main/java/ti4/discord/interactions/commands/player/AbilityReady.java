@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -38,7 +39,7 @@ class AbilityReady extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("common.abilityReady.ready")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", Mapper.getAbility(abilityId).getName())
                         .build(player.getGame()));
     }

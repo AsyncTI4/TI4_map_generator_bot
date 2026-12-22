@@ -8,6 +8,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -50,7 +51,7 @@ public class PurgeHeroService {
 
     private static String playingMessage(Game game, Player player, String heroTitle) {
         return Msg.of("leader.purgeHero.playing")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("hero", heroTitle)
                 .build(game);
     }

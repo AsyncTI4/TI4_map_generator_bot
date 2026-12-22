@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -48,7 +50,7 @@ public class TaBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taBreakthrough.youMayPlace1InfantryOn")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 buttons);
@@ -76,7 +78,7 @@ public class TaBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taBreakthrough.placed1InfantryOnWithSafe")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(parts[1], game))
                         .build(game));
     }
@@ -113,7 +115,7 @@ public class TaBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         if (game.isFowMode()) {
@@ -121,8 +123,8 @@ public class TaBreakthroughHandler {
                 MessageHelper.sendMessageToChannel(
                         other.getCorrectChannel(),
                         Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence2")
-                                .with("player", other.getRepresentation())
-                                .with("player2", player.getRepresentationNoPing())
+                                .withPlayer(other, PlayerForm.REPRESENTATION)
+                                .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game));
             }

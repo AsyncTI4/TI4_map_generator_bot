@@ -19,6 +19,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -40,7 +41,7 @@ class MahactHeroButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("leader.mahact.hero.moved")
-                        .with("player", player.getFactionEmojiOrColor())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("from", game.getTileByPosition(pos1).getRepresentationForButtons(game, player))
                         .with("to", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
                         .build(game));
@@ -149,7 +150,7 @@ class MahactHeroButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("leader.mahact.hero.chooseDestination")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", game.getTileByPosition(pos1).getRepresentationForButtons(game, player))
                         .build(game),
                 getBenediction2ndTileOptions(player, game, pos1));

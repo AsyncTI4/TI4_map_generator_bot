@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -21,7 +22,7 @@ class NekroFollowTechButtonHandler {
     @ButtonHandler("nekroTechExhaust")
     public static void nekroTechExhaust(ButtonInteractionEvent event, Player player, Game game) {
         String message = Msg.of("common.choosePlanetsExhaust")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(player);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         List<Button> dwsCommanders = game.getPlayers().values().stream()

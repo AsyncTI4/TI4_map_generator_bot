@@ -31,6 +31,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -89,7 +90,7 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_ACTIVE);
             String msg = Msg.of("faction.abilities.active")
-                    .with("player", player.getRepresentation(false, false))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("target", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -104,7 +105,7 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_INACTIVE);
             String msg = Msg.of("faction.abilities.inactive")
-                    .with("player", player.getRepresentation(false, false))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("target", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -193,7 +194,7 @@ public final class TeHelperAbilities {
             String unitName = uk.unitType().humanReadableName();
             String planetName = Helper.getPlanetRepresentation(planet, game);
             String message = Msg.of("faction.abilities.landed")
-                    .with("player", player.getRepresentation(false, false))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("count", count)
                     .with("unitName", unitName)
                     .with("planetName", planetName)
@@ -319,7 +320,7 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             List<Button> buttons = getSurvivalInstinctSystemButtons(game, player, tile, survivalMap);
             String message = Msg.of("faction.abilities.source")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -330,7 +331,7 @@ public final class TeHelperAbilities {
             List<Button> buttons = getSurvivalInstinctUnitButtonsForSystem(
                     game, player, tile, source, survivalMap.get(matcher.group("source")));
             String message = Msg.of("faction.abilities.units")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -366,7 +367,7 @@ public final class TeHelperAbilities {
             List<Button> buttons =
                     getSurvivalInstinctUnitButtonsForSystem(game, player, destination, source, survivalMap.get(pos));
             String message = Msg.of("faction.abilities.units")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -400,7 +401,7 @@ public final class TeHelperAbilities {
             }
             game.removeStoredValue("survivalInstinctMap");
             String msg = Msg.of("faction.abilities.moved")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("value", unitSummary(game, player, survivalMap))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -508,7 +509,7 @@ public final class TeHelperAbilities {
 
     private static String liberateMessage(Game game, Player player, String effect, String planetName) {
         return Msg.of("faction.teAbilities.liberate")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("effect", effect)
                 .with("planet", planetName)
                 .build(game);
@@ -538,7 +539,7 @@ public final class TeHelperAbilities {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("faction.abilities.stranded")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("target", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     buttons);
@@ -569,7 +570,7 @@ public final class TeHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.teAbilities.strandedRemoved")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("tile", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

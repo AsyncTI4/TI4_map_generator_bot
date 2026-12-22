@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.CommandCounterHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -47,12 +48,12 @@ class RalNelButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.ralnelCommander.using")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("faction.ralnelCommander.chooseSystem")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         if (game.getTileByPosition(pos).isGravityRift()
@@ -67,7 +68,7 @@ class RalNelButtonHandler {
             buttons = new ArrayList<>();
             buttons.add(rift);
             String message2 = Msg.of("common.applicableRiftRetreatingUnitsBeforeChoosing")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message2, buttons);
         }

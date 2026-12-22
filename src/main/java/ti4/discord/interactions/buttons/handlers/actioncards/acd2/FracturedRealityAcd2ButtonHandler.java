@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -82,7 +83,7 @@ class FracturedRealityAcd2ButtonHandler {
                         replacement.localizedName(Lang.of(game))))
                 .toList();
         StringBuilder message = new StringBuilder(Msg.of("ac.fracturedReality.replacement")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("dice", DiceHelper.formatDiceOutput(dice))
                 .with("unit", unit.localizedName(Lang.of(game)))
                 .with("system", tile.getRepresentationForButtons(game, player))

@@ -15,6 +15,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.PlanetEmojis;
@@ -73,7 +74,7 @@ public class XytherisUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.xytherisUnit.replacedAnInfantryOnWith1")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("player2", player.getTg())
                         .build(game));

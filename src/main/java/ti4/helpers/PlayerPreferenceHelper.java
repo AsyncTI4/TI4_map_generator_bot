@@ -13,6 +13,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -62,7 +63,7 @@ public final class PlayerPreferenceHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.prompt").with("player", player.getRepresentation()),
+                Msg.of("cardsinfo.preferences.prompt").withPlayer(player, PlayerForm.REPRESENTATION),
                 game,
                 buttons);
     }
@@ -75,7 +76,7 @@ public final class PlayerPreferenceHelper {
             case "afkTimes" -> offerAFKTimeOptions(player);
             case "tacticalAction" -> {
                 List<Button> buttons = new ArrayList<>();
-                Msg msg = Msg.of("cardsinfo.preferences.distance").with("player", player.getRepresentation());
+                Msg msg = Msg.of("cardsinfo.preferences.distance").withPlayer(player, PlayerForm.REPRESENTATION);
                 buttons.add(Buttons.green(
                         "playerPrefDecision_true_distance",
                         Msg.of("cardsinfo.preferences.distance.button"),
@@ -88,7 +89,7 @@ public final class PlayerPreferenceHelper {
             }
             case "autoNoWhensAfters" -> {
                 List<Button> buttons = new ArrayList<>();
-                Msg msg = Msg.of("cardsinfo.preferences.agenda").with("player", player.getRepresentation());
+                Msg msg = Msg.of("cardsinfo.preferences.agenda").withPlayer(player, PlayerForm.REPRESENTATION);
                 buttons.add(
                         Buttons.green("playerPrefDecision_true_agenda", Msg.of("common.turn.button"), Lang.of(game)));
                 buttons.add(Buttons.green(
@@ -144,7 +145,7 @@ public final class PlayerPreferenceHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.map").with("player", player.getRepresentation()),
+                Msg.of("cardsinfo.preferences.map").withPlayer(player, PlayerForm.REPRESENTATION),
                 player.getGame(),
                 buttons);
     }
@@ -243,12 +244,11 @@ public final class PlayerPreferenceHelper {
                     }
                     continue;
                 }
-                Msg message =
-                        Msg.of("cardsinfo.preferences.autopass").with("player", player.getRepresentationUnfogged());
+                Msg message = Msg.of("cardsinfo.preferences.autopass").withPlayer(player, PlayerForm.UNFOGGED);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, game, buttons);
             }
         } else {
-            Msg message = Msg.of("cardsinfo.preferences.autopass").with("player", player2.getRepresentationUnfogged());
+            Msg message = Msg.of("cardsinfo.preferences.autopass").withPlayer(player2, PlayerForm.UNFOGGED);
             MessageHelper.sendMessageToChannelWithButtons(player2.getCardsInfoThread(), message, game, buttons);
         }
     }
@@ -264,7 +264,7 @@ public final class PlayerPreferenceHelper {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.hours").with("player", player.getRepresentationUnfogged()),
+                Msg.of("cardsinfo.preferences.hours").withPlayer(player, PlayerForm.UNFOGGED),
                 player.getGame(),
                 buttons);
     }
@@ -282,7 +282,7 @@ public final class PlayerPreferenceHelper {
         List<Button> buttons = getDirectHitManagementButtons(game, player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.risk").with("player", player.getRepresentationUnfogged()),
+                Msg.of("cardsinfo.preferences.risk").withPlayer(player, PlayerForm.UNFOGGED),
                 player.getGame(),
                 buttons);
     }

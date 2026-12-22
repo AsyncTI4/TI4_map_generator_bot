@@ -20,6 +20,7 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -90,7 +91,7 @@ public class PickStrategyCardButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         Msg.of("scs.pick.disgrace.presetRemoved")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("card", scpick)
                                 .build(player));
                 game.setStoredValue("Public Disgrace", "");
@@ -104,7 +105,7 @@ public class PickStrategyCardButtonHandler {
                         ActionCardTargets.record(game, "Public Disgrace", p2, player);
                         game.setStoredValue("Public Disgrace", "");
                         String msg = Msg.of("scs.pick.chosen")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("card", game.getSCEmojiWordRepresentation(scpick))
                                 .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -112,7 +113,7 @@ public class PickStrategyCardButtonHandler {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Msg.of("scs.pick.disgrace.hit")
-                                        .with("player", player.getRepresentation())
+                                        .withPlayer(player, PlayerForm.REPRESENTATION)
                                         .with("card", game.getSCEmojiWordRepresentation(scpick))
                                         .build(game));
                         return false;
@@ -124,7 +125,7 @@ public class PickStrategyCardButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("scs.pick.deflection.blocked")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
             return false;
         }
@@ -291,7 +292,7 @@ public class PickStrategyCardButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("scs.pick.gain")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("count", tgCount)
                             .with("card", Helper.getSCName(scPicked, game))
                             .build(game));
@@ -316,7 +317,7 @@ public class PickStrategyCardButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.pick.checks.chooseRecipient")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

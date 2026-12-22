@@ -7,6 +7,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -31,7 +33,7 @@ class DecisiveVictoryAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.decisiveVictoryAcd2.resolvedDecisiveVictoryAndRemovedTheir")
-                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

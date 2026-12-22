@@ -98,7 +98,7 @@ public class RelicHelper {
                     .append('\n');
         }
         String msg = Msg.of("explore.relicDraw.choose")
-                .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), info.toString());

@@ -27,6 +27,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -101,7 +102,7 @@ public class BeansExploreHandler {
         int gained = player.getCommodities() - before;
         int convertible = Math.min(gained, planet.getUnitCount(UnitType.Infantry, player));
         String censusMessage = Msg.of("explore.census.gained")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("count", gained)
                 .with("canConvert", convertible > 0 ? "yes" : "no")
                 .with("limit", convertible)
@@ -176,7 +177,7 @@ public class BeansExploreHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.beansExplore.chooseTheAnomalyTypeForAnomalous")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -199,7 +200,7 @@ public class BeansExploreHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.beansExplore.choseForAnomalousEnergyIn")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("type", type)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -415,7 +416,7 @@ public class BeansExploreHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.beansExplore.spent2TradeGoodsToPlace")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -449,7 +450,7 @@ public class BeansExploreHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.beansExplore.placed2InfantryOnUsingDecommissioned")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -629,7 +630,7 @@ public class BeansExploreHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.beansExplore.placed1InfantryOnUsingPolitical")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(parts[2], game))
                         .build(game));
         if (remaining > 1)
@@ -778,7 +779,7 @@ public class BeansExploreHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.preserve.again")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 List.of(

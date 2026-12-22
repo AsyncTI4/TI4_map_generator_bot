@@ -15,6 +15,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.GameMessageType;
@@ -45,7 +47,7 @@ public class VisionariaSelectService {
                 .with("ping", game.getPing())
                 .with("name", visionariaName(game))
                 .with("fog", game.isFowMode() ? "yes" : "no")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(game);
 
         game.setStoredValue("VisionariaResponded", "|" + player.getFaction());
@@ -74,7 +76,7 @@ public class VisionariaSelectService {
                 MessageHelper.sendMessageToChannel(
                         player_.getCardsInfoThread(),
                         Msg.of("faction.visionariaSelect.notice")
-                                .with("player", player_.getRepresentationUnfogged())
+                                .withPlayer(player_, PlayerForm.UNFOGGED)
                                 .with("name", visionariaName(game))
                                 .build(player_));
             }
@@ -85,7 +87,7 @@ public class VisionariaSelectService {
     private void giveVisionariaPN(ButtonInteractionEvent event, Game game, Player player) {
         Player deepwrought = Helper.getPlayerFromUnlockedBreakthrough(game, "deepwroughtbt");
         String message = Msg.of("faction.visionariaSelect.choosePn")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("name", visionariaName(game))
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -131,7 +133,7 @@ public class VisionariaSelectService {
             Button doneGainingCC = DoneButtonKind.GAINING_CC.red("spitItOut", Lang.of(game));
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             String message = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("tokens", player.getCCRepresentation())
                     .build(player);
             Button resetCC = Buttons.gray(
@@ -144,7 +146,7 @@ public class VisionariaSelectService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("faction.visionariaSelect.spentGoods")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
                 player.setTg(player.getTg() - 3);
             }
@@ -154,8 +156,8 @@ public class VisionariaSelectService {
                 // Send PN to DWS
                 List<Button> sendPNbuttons = ButtonHelper.getForcedPNSendButtons(game, deepwrought, player);
                 String dwsPromMsg = Msg.of("faction.visionariaSelect.sendPn")
-                        .with("player", player.getRepresentation())
-                        .with("target", deepwrought.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("target", Arg.player(deepwrought, PlayerForm.REPRESENTATION_NO_PING))
                         .with("name", visionariaName(game))
                         .build(player);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), dwsPromMsg, sendPNbuttons);
@@ -204,7 +206,7 @@ public class VisionariaSelectService {
 
         } else if (game.getStoredValue("fleetLogAfterVisionaria").equals(activePlayer.getFaction())) {
             String message = Msg.of("faction.visionariaSelect.endOrAct")
-                    .with("player", activePlayer.getRepresentation())
+                    .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
                     .build(game);
             List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(activePlayer, game, true, event);
             MessageHelper.sendMessageToChannelWithButtons(activePlayer.getCorrectChannel(), message, systemButtons);
@@ -224,7 +226,7 @@ public class VisionariaSelectService {
                 deepwrought.addTech(techID);
                 ButtonHelperCommanders.resolveNekroCommanderCheck(deepwrought, techID, game);
                 String dwsMsg = Msg.of("faction.visionariaSelect.copied")
-                        .with("player", deepwrought.getRepresentationUnfogged())
+                        .withPlayer(deepwrought, PlayerForm.UNFOGGED)
                         .with("tech", techM.getRepresentation(false))
                         .with("name", visionariaName(game))
                         .build(deepwrought);
@@ -234,7 +236,7 @@ public class VisionariaSelectService {
             // Send PN to DWS
             List<Button> sendPNbuttons = ButtonHelper.getForcedPNSendButtons(game, deepwrought, player);
             String dwsPromMsg = Msg.of("faction.visionariaSelect.sendPn")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("target", deepwrought.getColorIfCanSeeStats(player))
                     .with("name", visionariaName(game))
                     .build(player);

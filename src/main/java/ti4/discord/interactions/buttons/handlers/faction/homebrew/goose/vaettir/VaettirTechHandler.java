@@ -17,6 +17,7 @@ import ti4.helpers.CombatMessageHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -98,7 +99,7 @@ public class VaettirTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.vaettirTech.removedARootTokenFromAnd")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

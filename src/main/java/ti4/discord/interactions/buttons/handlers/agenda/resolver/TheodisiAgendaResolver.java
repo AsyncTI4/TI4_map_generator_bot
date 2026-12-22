@@ -27,6 +27,7 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -227,7 +228,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 game,
                 strategyCardOwner,
                 Msg.of("agenda.theodisiAgendaResolver.anotherPlayerPlaced1InfantryInto")
-                        .with("player", strategyCardOwner.getRepresentation())
+                        .withPlayer(strategyCardOwner, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
                         .build(game));
     }
@@ -755,7 +756,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 game,
                 owner,
                 Msg.of("agenda.theodisiAgendaResolver.1OfYourInWasDestroyed")
-                        .with("player", owner.getRepresentation())
+                        .withPlayer(owner, PlayerForm.REPRESENTATION)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -1046,7 +1047,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("agenda.theodisiAgendaResolver.placedDueToExplorationCharter")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -1182,7 +1183,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("agenda.theodisiAgendaResolver.placedStartingShipsAndGroundForces")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("faction", faction.getFactionName())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

@@ -26,6 +26,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.CombatModifierModel;
@@ -233,7 +234,7 @@ public class TheodisiLegendaryButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.theodisiLegendary.committed1InfantryToUsingGhastly")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         StartCombatService.groundCombatCheck(game, planet, tile, event);
@@ -278,7 +279,7 @@ public class TheodisiLegendaryButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.theodisiLegendary.placed1PdsOnUsingAncient")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }
@@ -314,7 +315,7 @@ public class TheodisiLegendaryButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.theodisiLegendary.usedRemoteFactoryHasProduction3")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", activeSystem.getRepresentationForButtons(game, player))
                         .build(game));
     }

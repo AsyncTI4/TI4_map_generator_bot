@@ -19,6 +19,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -260,7 +262,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.hopeOfTheCosmosAgent.moved1InfantryFromIntoCoexistence")
-                        .with("player", mover.getRepresentationNoPing())
+                        .withPlayer(mover, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(source.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destination.getName(), game))
                         .with("agentNameShownTo", agentNameShownTo(game, mover))
@@ -269,8 +271,8 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
             MessageHelper.sendMessageToChannel(
                     destinationOwner.getCorrectChannel(),
                     Msg.of("homebrew.hopeOfTheCosmosAgent.moved1InfantryIntoCoexistenceOn")
-                            .with("player", destinationOwner.getRepresentation())
-                            .with("player2", mover.getRepresentationNoPing())
+                            .withPlayer(destinationOwner, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(mover, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(destination.getName(), game))
                             .build(game));
         }

@@ -37,6 +37,7 @@ import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.helpers.adjacency.GridRule;
 import ti4.helpers.adjacency.WormholeRule;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -1035,7 +1036,7 @@ public final class FoWHelper {
             if (getTilePositionsToShow(game, player_).contains(position)) {
                 var language = Lang.of(player_);
                 String playerMessage = Msg.of("fow.system.pinged")
-                        .with("player", player_.getRepresentationUnfogged())
+                        .withPlayer(player_, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(language))
                         .with("message", message)
                         .build(language);

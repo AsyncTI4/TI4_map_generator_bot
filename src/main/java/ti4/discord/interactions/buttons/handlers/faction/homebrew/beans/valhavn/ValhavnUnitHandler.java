@@ -19,6 +19,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.tactical.LandingContext;
@@ -125,7 +126,7 @@ public class ValhavnUnitHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.valhavnUnit.committed1FromToUsingBilr")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with(
                                     "unit",
                                     Msg.of("common.unitType.name")

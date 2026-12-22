@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.DestroyUnitService;
@@ -95,7 +96,7 @@ public class DubiousOccultistBRActionCardHandler {
         MessageHelper.editMessageWithButtons(
                 event,
                 Msg.of("ac.dubiousOccultistBRActionCard.chooseAUnitToDestroyIn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 NewStuffHelper.buttonPagination(
@@ -110,7 +111,7 @@ public class DubiousOccultistBRActionCardHandler {
         String message = tile == null
                 ? player.getRepresentationNoPing() + ", choose a unit to destroy for _Dubious Occultist_."
                 : Msg.of("ac.dubiousOccultistBRActionCard.chooseAUnitToDestroyIn2")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
@@ -170,7 +171,7 @@ public class DubiousOccultistBRActionCardHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.dubiousOccultistBRActionCard.destroyed1AndMovedAnIngress")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")

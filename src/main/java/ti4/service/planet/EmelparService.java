@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -130,7 +131,7 @@ public class EmelparService {
     @ButtonHandler(value = "getEmelparButtons_", save = false)
     private static void getEmelparButtons(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String msg = Msg.of("planet.emelpar.chooseComponent")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(game);
         Player player2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         List<Button> buttons = getReadyComponentButtons(game, player2);
@@ -145,7 +146,7 @@ public class EmelparService {
 
     private static void postSummary(ButtonInteractionEvent event, Player player, String whatReadied) {
         String summary = Msg.of("planet.emelpar.readied")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("item", whatReadied)
                 .with("name", emelpar().getLegendaryNameRepresentation())
                 .build(player);

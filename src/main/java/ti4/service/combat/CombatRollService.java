@@ -195,7 +195,7 @@ public class CombatRollService {
                         game, player, CombatRollType.SpaceCannonOffence);
         if (!stingOfTheHiveButtons.isEmpty()) {
             assignmentMessage += Msg.of("combat.rollNote.mines")
-                    .with("player", player.getRepresentationNoPing())
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, assignmentMessage, buttons);
@@ -1340,7 +1340,7 @@ public class CombatRollService {
                 if (!stingOfTheHiveButtons.isEmpty()) {
                     buttons.addAll(stingOfTheHiveButtons);
                     msg2 += Msg.of("combat.rollNote.mines")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game);
                 }
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg2, buttons);
@@ -1426,10 +1426,10 @@ public class CombatRollService {
             if (!stingOfTheHiveButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + Msg.of("combat.rollNote.hive").build(game) + " "
-                                + opponent.getRepresentationNoPing()
-                                + " " + Msg.of("combat.rollNote.wait").build(game),
+                        Msg.of("combat.rollNote.hive")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .with("opponent", Arg.player(opponent, PlayerForm.REPRESENTATION_NO_PING))
+                                .build(game),
                         stingOfTheHiveButtons);
             }
         }
@@ -1447,8 +1447,9 @@ public class CombatRollService {
         if (rollType != CombatRollType.combatround && h >= 1 && player.hasTech("thxytherisr")) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentation()
-                            + Msg.of("combat.rollNote.nutrients").build(game),
+                    Msg.of("combat.rollNote.nutrients")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game),
                     XytherisTechHandler.getBiomechanicalButton(event, game, player, h));
         }
 
@@ -1518,7 +1519,7 @@ public class CombatRollService {
                                                 game, player, rollType);
                                 if (!stingOfTheHiveButtons.isEmpty()) {
                                     assignmentMessage += Msg.of("combat.rollNote.mines")
-                                            .with("player", player.getRepresentationNoPing())
+                                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                             .build(game);
                                 }
                                 MessageHelper.sendMessageToChannelWithButtons(
@@ -1551,7 +1552,7 @@ public class CombatRollService {
                                                 game, player, rollType);
                                 if (!stingOfTheHiveButtons.isEmpty()) {
                                     assignmentMessage += Msg.of("combat.rollNote.mines")
-                                            .with("player", player.getRepresentationNoPing())
+                                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                             .build(game);
                                 }
                                 MessageHelper.sendMessageToChannelWithButtons(
@@ -1574,7 +1575,7 @@ public class CombatRollService {
                     KhraskBreakthroughService.addMendedGroveButton(buttons, game, player, planet, h);
                     buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
                     String msg2 = Msg.of("combat.rollNote.bombard")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("count", h)
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg2, buttons);
@@ -1593,7 +1594,7 @@ public class CombatRollService {
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
                                     Msg.of("combat.combatRoll.yourPlanetWouldHaveBeenExhausted")
-                                            .with("player", p2.getRepresentation())
+                                            .withPlayer(p2, PlayerForm.REPRESENTATION)
                                             .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                                             .with(
                                                     "player2",
@@ -1607,7 +1608,7 @@ public class CombatRollService {
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
                                 Msg.of("combat.combatRoll.yourPlanetWasExhaustedWhenBombarded")
-                                        .with("player", p2.getRepresentation())
+                                        .withPlayer(p2, PlayerForm.REPRESENTATION)
                                         .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                                         .with(
                                                 "player2",
@@ -2938,7 +2939,7 @@ public class CombatRollService {
                     String kills = "\n"
                             + Msg.of("combat.notes.strikeWingAlpha")
                                     .with("count", Arg.count(argentInfKills))
-                                    .with("opponent", Arg.raw(opponent.getRepresentation(false, true)))
+                                    .with("opponent", Arg.player(opponent, PlayerForm.REPRESENTATION))
                                     .build(lang)
                             + "\n";
                     resultBuilder.append(kills);

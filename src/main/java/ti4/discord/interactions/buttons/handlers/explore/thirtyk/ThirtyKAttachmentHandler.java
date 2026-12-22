@@ -22,6 +22,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKTurnState;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -87,7 +88,7 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.thirtyKAttachment.youMaySpendInfluenceToReady")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("cost", cost)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -167,7 +168,7 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.thirtyKAttachment.infantryArrivedOnWhichHasInhospitable")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
@@ -273,7 +274,7 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKAttachment.bastionSHangarsOpenLaunches")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("count", amount)
                         .build(game));
     }

@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
@@ -35,7 +36,7 @@ public class WhisperService {
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
                     Msg.of("fow.whisper.hint")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
         }
         if (!game.isFowMode()) {

@@ -17,6 +17,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -56,7 +58,7 @@ public class TaUnitHandler {
         }
 
         String message = Msg.of("homebrew.taUnit.anAttachmentWasAddedToYou")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);
 
@@ -102,7 +104,7 @@ public class TaUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taUnit.placedAValuatorTaMechOn")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
 
@@ -223,7 +225,7 @@ public class TaUnitHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.taUnit.chooseAFriendlyPlanetInFor")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     buttons);
@@ -242,7 +244,7 @@ public class TaUnitHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.taUnit.chooseAPlanetControlledByAnother")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     buttons);
@@ -346,8 +348,8 @@ public class TaUnitHandler {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
                     Msg.of("homebrew.taUnit.placedANegativeAttachmentOnWith")
-                            .with("player", planetOwner.getRepresentation())
-                            .with("player2", player.getRepresentationNoPing())
+                            .withPlayer(planetOwner, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }

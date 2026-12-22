@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -131,15 +133,15 @@ public class ThurvialiAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thurvialiAbility.placed1InfantryIntoCoexistenceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
-                            .with("player", target.getRepresentation())
-                            .with("player2", player.getRepresentationNoPing())
+                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
         }

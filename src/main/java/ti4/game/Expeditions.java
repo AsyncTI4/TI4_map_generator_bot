@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -194,7 +195,7 @@ public class Expeditions {
         return Msg.of("common.expeditions.last")
                 .with("fog", game.isFowMode() ? "yes" : "no")
                 .with("ping", game.getPing())
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
     }
 
@@ -214,7 +215,7 @@ public class Expeditions {
         String output;
         boolean success = false;
         String completed = Msg.of("common.expeditions.completed")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("expedition", expeditionType)
                 .build(game);
         switch (expeditionType) {
@@ -242,7 +243,7 @@ public class Expeditions {
                 } else {
                     player.setTg(player.getTg() - 3);
                     output = Msg.of("common.expeditions.goodsDeducted")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("old", oldTg)
                             .with("new", player.getTg())
                             .build(game);
@@ -293,7 +294,7 @@ public class Expeditions {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("common.expeditions.actionCards.discard")
-                                    .with("player", player.getRepresentation())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .build(game),
                             acButtons);
                 } else {

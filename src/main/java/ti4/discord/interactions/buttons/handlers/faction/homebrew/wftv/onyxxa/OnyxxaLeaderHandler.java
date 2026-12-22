@@ -17,6 +17,7 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -127,7 +128,7 @@ public class OnyxxaLeaderHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.onyxxaLeader.removedTheirCommandTokenFromWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         offerHeroPlayerChoice(game, player, null);
@@ -201,7 +202,7 @@ public class OnyxxaLeaderHandler {
                 game,
                 player,
                 Msg.of("homebrew.onyxxaLeader.placedACommandTokenFromS")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "player2",
                                 (game.isFowMode() ? targetName(game, target, player) : target.getRepresentation()))
@@ -209,7 +210,7 @@ public class OnyxxaLeaderHandler {
                         .build(game),
                 target,
                 Msg.of("homebrew.onyxxaLeader.placed1OfYourCommandTokens")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("foWHelper", FoWHelper.actorOrAnon(game, player, "someone"))
                         .with("system", tile.getRepresentationForButtons(game, target))
                         .build(game));

@@ -20,6 +20,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -271,7 +272,7 @@ public class ForwardAssemblyLLButtonHandler {
 
     private static String getMoveMessage(Player player, Tile destination) {
         return Msg.of("ac.forwardAssemblyLL.moveAnyNumberOfTheUnits")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("system", destination.getRepresentationForButtons(Lang.of(player)))
                 .build(player);
     }

@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -48,7 +49,7 @@ public class ValdyrjurBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.valdyrjurBreakthrough.removedTheirCommandTokenFromWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", activeSystem.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteTheOneButton(event);

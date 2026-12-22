@@ -8,6 +8,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -30,7 +31,7 @@ class DacxiveButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("tech.dacxive.placed")
-                                .with("player", player.getFactionEmojiOrColor())
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)
                         + "\n"

@@ -13,6 +13,8 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.TransactionHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.LieInWaitService;
@@ -44,7 +46,7 @@ class SendCommodities extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("command.sendCommodities.prevented")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
             return;
         }
@@ -90,9 +92,9 @@ class SendCommodities extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.sendCommodities.paid")
-                            .with("player", targetPlayer.getRepresentation())
+                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
                             .with("count", sendCommodities)
-                            .with("recipient", player.getRepresentation())
+                            .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(game));
         }
 

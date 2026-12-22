@@ -17,6 +17,7 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -69,7 +70,7 @@ public class NatauBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("system", activeTile.getRepresentationForButtons(game, player))
                             .build(game));
             return;
@@ -84,7 +85,7 @@ public class NatauBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith2")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", activeTile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -130,7 +131,7 @@ public class NatauBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.natauBreakthrough.removed1FromAndPlacedIt")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", sourceTile.getRepresentationForButtons(game, player))
                         .with("system2", activeTile.getRepresentationForButtons(game, player))

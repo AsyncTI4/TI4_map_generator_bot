@@ -3,6 +3,8 @@ package ti4.service.leader.agent.modules;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
@@ -36,8 +38,8 @@ public final class HacanAgent extends PlayerPickerAgent {
                 Message.plain(
                         hacan,
                         Msg.of("leader.hacan.replenishedNote")
-                                .with("player", hacan.getFactionEmojiOrColor())
-                                .with("target", target.getFactionEmojiOrColor())
+                                .withPlayer(hacan, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
                                 .build(hacan)));
     }
 

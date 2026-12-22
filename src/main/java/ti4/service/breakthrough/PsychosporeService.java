@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -54,7 +55,7 @@ public class PsychosporeService {
             // Remove Token
             Tile tile = game.getTileByPosition(pos);
             String msg = Msg.of("faction.psychospore.removed")
-                    .with("player", player.getRepresentationNoPing())
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .with("card", psychosporeRep(game))
                     .build(game);
@@ -75,7 +76,7 @@ public class PsychosporeService {
             }
             bonusInfantry.add(Buttons.gray("deleteButtons", Msg.of("faction.psychospore.skip.button"), Lang.of(game)));
             String postPsychosporeMsg = Msg.of("faction.psychospore.place")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     player.getCorrectChannel(), postPsychosporeMsg, bonusInfantry);

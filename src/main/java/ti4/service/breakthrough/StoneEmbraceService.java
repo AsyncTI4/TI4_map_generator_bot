@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -36,7 +37,7 @@ public class StoneEmbraceService {
         if (!canUseStoneEmbrace(player, primary, scModel)) return;
 
         String msg = Msg.of("scs.stone.offer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("card", scModel.localizedName(Lang.of(player)))
                 .build(player);
         List<Button> buttons = new ArrayList<>();
@@ -70,7 +71,7 @@ public class StoneEmbraceService {
         MessageHelper.sendMessageToChannel(
                 channel,
                 Msg.of("scs.stone.used")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("card", scModel.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

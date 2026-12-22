@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -37,7 +38,7 @@ public class BloomTechHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     bloomPlayer.getCardsInfoThread(),
                     Msg.of("homebrew.bloomTech.committedUnitsToYouMayExhaust")
-                            .with("player", bloomPlayer.getRepresentationNoPing())
+                            .withPlayer(bloomPlayer, PlayerForm.REPRESENTATION_NO_PING)
                             .with("committerName", committerName)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
@@ -90,7 +91,7 @@ public class BloomTechHandler {
         MessageHelper.sendMessageToChannel(
                 bloomPlayer.getCorrectChannel(),
                 Msg.of("homebrew.bloomTech.placed1InfantryIntoCoexistenceOn")
-                        .with("player", bloomPlayer.getRepresentationNoPing())
+                        .withPlayer(bloomPlayer, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }

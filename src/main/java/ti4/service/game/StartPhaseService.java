@@ -69,6 +69,7 @@ import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -252,9 +253,9 @@ public class StartPhaseService {
             numQueued = 0;
         }
         Msg prompt = game.isFowMode()
-                ? Msg.of("status.queue.fog").with("player", player.getRepresentation())
+                ? Msg.of("status.queue.fog").withPlayer(player, PlayerForm.REPRESENTATION)
                 : Msg.of("status.queue.normal")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("number", number);
         StringBuilder msg = new StringBuilder(prompt.with("count", numQueued).build(language));
         if (numQueued > 0) {
@@ -437,7 +438,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player2.getCorrectChannel(),
                             Msg.of("game.zealots.purge")
-                                    .with("player", player2.getRepresentationUnfogged())
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .with("order", order)
                                     .build(game),
                             buttons);
@@ -483,7 +484,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
                             Msg.of("status.phaseEffects.constitutionMany")
-                                    .with("player", player2.getRepresentationUnfogged())
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .with("others", String.join(", ", exhausted.subList(0, exhausted.size() - 1)))
                                     .with("last", exhausted.getLast())
                                     .build(game));
@@ -491,14 +492,14 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
                             Msg.of("status.phaseEffects.constitutionOne")
-                                    .with("player", player2.getRepresentationUnfogged())
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .with("planet", exhausted.getFirst())
                                     .build(game));
                 } else {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
                             Msg.of("status.phaseEffects.constitutionNone")
-                                    .with("player", player2.getRepresentationUnfogged())
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .build(game));
                 }
             }
@@ -513,13 +514,13 @@ public class StartPhaseService {
                 List<Button> buttons = Helper.getPlanetRefreshButtons(player2, game);
                 if (buttons.size() <= 3) {
                     message = Msg.of("status.phaseEffects.ready")
-                            .with("player", player2.getRepresentationUnfogged())
+                            .withPlayer(player2, PlayerForm.UNFOGGED)
                             .build(game);
                     PlanetService.refreshAllPlanets(player2);
                     buttons = new ArrayList<>();
                 } else {
                     message = Msg.of("status.phaseEffects.choose")
-                            .with("player", player2.getRepresentationUnfogged())
+                            .withPlayer(player2, PlayerForm.UNFOGGED)
                             .build(game);
                     buttons.add(Buttons.red(
                             "deleteButtons_spitItOut",
@@ -549,7 +550,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
                             Msg.of("status.phaseEffects.armsMany")
-                                    .with("player", player2.getRepresentationUnfogged())
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .with("others", String.join(", ", exhausted.subList(0, exhausted.size() - 1)))
                                     .with("last", exhausted.getLast())
                                     .build(game));
@@ -557,7 +558,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
                             Msg.of("status.phaseEffects.armsOne")
-                                    .with("player", player2.getRepresentationUnfogged())
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .with("planet", exhausted.getFirst())
                                     .build(game));
                 }
@@ -571,7 +572,7 @@ public class StartPhaseService {
             game.setStoredValue("agendaRevolution", "");
             for (Player player2 : game.getRealPlayers()) {
                 String message = Msg.of("status.phaseEffects.revolution")
-                        .with("player", player2.getRepresentationUnfogged())
+                        .withPlayer(player2, PlayerForm.UNFOGGED)
                         .with("count", player2.getTechs().size())
                         .build(game);
 
@@ -602,7 +603,7 @@ public class StartPhaseService {
                         MessageHelper.sendMessageToChannel(
                                 player2.getCardsInfoThread(),
                                 Msg.of("status.phaseEffects.representativeMany")
-                                        .with("player", player2.getRepresentationUnfogged())
+                                        .withPlayer(player2, PlayerForm.UNFOGGED)
                                         .with("others", String.join(", ", exhausted.subList(0, exhausted.size() - 1)))
                                         .with("last", exhausted.getLast())
                                         .build(game));
@@ -610,14 +611,14 @@ public class StartPhaseService {
                         MessageHelper.sendMessageToChannel(
                                 player2.getCardsInfoThread(),
                                 Msg.of("status.phaseEffects.representativeOne")
-                                        .with("player", player2.getRepresentationUnfogged())
+                                        .withPlayer(player2, PlayerForm.UNFOGGED)
                                         .with("planet", exhausted.getFirst())
                                         .build(game));
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 player2.getCardsInfoThread(),
                                 Msg.of("status.phaseEffects.representativeNone")
-                                        .with("player", player2.getRepresentationUnfogged())
+                                        .withPlayer(player2, PlayerForm.UNFOGGED)
                                         .build(game));
                     }
                 }
@@ -686,7 +687,7 @@ public class StartPhaseService {
             firstSCPicker = firstInPriorityOrder.get();
         }
         String message = Msg.of("status.transition.firstPick")
-                .with("player", firstSCPicker.getRepresentationUnfogged())
+                .withPlayer(firstSCPicker, PlayerForm.UNFOGGED)
                 .build(game);
         game.updateActivePlayer(firstSCPicker);
         game.setPhaseOfGame("strategy");
@@ -727,7 +728,7 @@ public class StartPhaseService {
                     }
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
-                            Msg.of("status.transition.rank").with("player", player2.getRepresentationUnfogged()),
+                            Msg.of("status.transition.rank").withPlayer(player2, PlayerForm.UNFOGGED),
                             game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player2.getCardsInfoThread(),
@@ -761,7 +762,7 @@ public class StartPhaseService {
                     && player2.getPlayableActionCards().contains("summit")) {
                 MessageHelper.sendMessageToChannel(
                         player2.getCardsInfoThread(),
-                        Msg.of("status.transition.summit").with("player", player2.getRepresentationUnfogged()),
+                        Msg.of("status.transition.summit").withPlayer(player2, PlayerForm.UNFOGGED),
                         game);
             }
             if (player2.hasAbility("underhanded_maneuver")
@@ -781,8 +782,9 @@ public class StartPhaseService {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(transact);
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-                    String cyberMessage = player2.getRepresentationUnfogged()
-                            + Msg.of("status.window.scepter").build(game);
+                    String cyberMessage = Msg.of("status.window.scepter")
+                            .withPlayer(player2, PlayerForm.UNFOGGED)
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(player2.getCardsInfoThread(), cyberMessage, buttons);
                     if (!game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
@@ -841,14 +843,16 @@ public class StartPhaseService {
             if (player.getPlayableActionCards().contains("deflection")) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged()
-                                + Msg.of("status.window.deflection").build(game));
+                        Msg.of("status.window.deflection")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .build(game));
             }
             if (player.getPlayableActionCards().contains("revolution")) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged()
-                                + Msg.of("status.window.revolution").build(game));
+                        Msg.of("status.window.revolution")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .build(game));
             }
         }
     }
@@ -870,7 +874,7 @@ public class StartPhaseService {
             if (!preferences.isEmpty()) {
                 preferences = new StringBuilder(preferences.substring(0, preferences.length() - 2));
                 preferences = new StringBuilder(Msg.of("status.window.preferences")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("preferences", preferences.toString())
                         .build(game));
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), preferences.toString());
@@ -891,8 +895,9 @@ public class StartPhaseService {
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.oracle").build(game),
+                    Msg.of("status.window.oracle")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game),
                     buttons);
         }
         playerLeader = player.getLeader("poisonhero").orElse(null);
@@ -908,28 +913,31 @@ public class StartPhaseService {
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.poison").build(game),
+                    Msg.of("status.window.poison")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game),
                     buttons);
         }
 
         if (player.getRelics() != null && player.hasRelic("mawofworlds") && game.isCustodiansScored()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.maw").build(game)
-                            + " " + Msg.of("status.window.timing").build(game));
+                    Msg.of("status.window.maw")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.resolveMaw").build(game),
+                    Msg.of("status.window.resolveMaw")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game),
                     ButtonHelper.getMawButtons(Lang.of(game)));
         }
         if (player.hasTech("bio")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " "
-                            + Msg.of("status.window.bio").build(game));
+                    Msg.of("status.window.bio")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.resolveTransitDiodesStep1(game, player);
         }
         if (game.isCustodiansScored() && player.hasTech("dsrohdy")) {
@@ -951,8 +959,9 @@ public class StartPhaseService {
         if (player.getRelics() != null && player.hasRelic("twilight_mirror") && game.isCustodiansScored()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.mirror").build(game));
+                    Msg.of("status.window.mirror")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             List<Button> playerButtons = new ArrayList<>();
             playerButtons.add(Buttons.green(
                     "resolveTwilightMirror",
@@ -962,8 +971,9 @@ public class StartPhaseService {
             playerButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " "
-                            + Msg.of("status.window.useMirror").build(game),
+                    Msg.of("status.window.useMirror")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game),
                     playerButtons);
         }
         if (player.getRelics() != null && player.hasRelic("emphidia")) {
@@ -978,12 +988,14 @@ public class StartPhaseService {
                         && unitHolder.getTokenList().contains("attachment_tombofemphidia.png")) {
                     MessageHelper.sendMessageToChannel(
                             player.getCardsInfoThread(),
-                            player.getRepresentationUnfogged()
-                                    + Msg.of("status.window.crown").build(game));
+                            Msg.of("status.window.crown")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
+                                    .build(game));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            player.getRepresentationUnfogged()
-                                    + Msg.of("status.window.resolveCrown").build(game),
+                            Msg.of("status.middle.crown.resolve")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
+                                    .build(game),
                             ButtonHelper.getCrownButtons(Lang.of(game)));
                 }
             }
@@ -992,22 +1004,25 @@ public class StartPhaseService {
         if (player.getPlayableActionCards().contains("stability")) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.political").build(game));
+                    Msg.of("status.window.political")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
         }
 
         if (player.getPlayableActionCards().contains("abs") && game.isCustodiansScored()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("status.window.ancient").build(game));
+                    Msg.of("status.window.ancient")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
         }
 
         ObsidianPromissoryHandler.sendStatusPhaseReminder(player);
         for (String pn : player.getPromissoryNotes().keySet()) {
             if (!player.ownsPromissoryNote("sigma_machinations") && "sigma_machinations".equalsIgnoreCase(pn)) {
-                String cyberMessage = player.getRepresentationUnfogged()
-                        + Msg.of("status.window.machinations").build(game);
+                String cyberMessage = Msg.of("status.window.machinations")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), cyberMessage);
             }
         }
@@ -1018,9 +1033,9 @@ public class StartPhaseService {
                 && !MonumentsService.isMonumentOnBoard(game, player, "winnu_monument")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentation()
-                            + Msg.of("status.window.vault").build(game)
-                            + Msg.of("status.window.vaultCost").build(game),
+                    Msg.of("status.window.vault")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game),
                     List.of(
                             Buttons.green(
                                     player.factionButtonChecker() + "winnuMonumentSpendResources",
@@ -1108,8 +1123,9 @@ public class StartPhaseService {
                         Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " "
-                                + Msg.of("status.window.minister").build(game),
+                        Msg.of("status.window.minister")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .build(game),
                         absButtons);
             }
         }
@@ -1396,7 +1412,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
-                                    .with("player", p2.getRepresentationUnfogged())
+                                    .withPlayer(p2, PlayerForm.UNFOGGED)
                                     .with("card", Arg.model(ModelType.TECHNOLOGY, "qdn")),
                             game,
                             buttons);
@@ -1409,7 +1425,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
-                                    .with("player", p2.getRepresentationUnfogged())
+                                    .withPlayer(p2, PlayerForm.UNFOGGED)
                                     .with("card", Arg.model(ModelType.AGENDA, "arbiter")),
                             game,
                             buttons);
@@ -1424,7 +1440,7 @@ public class StartPhaseService {
             StringBuilder hold = new StringBuilder();
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("status.transition.initiative").with("player", nextPlayer.getRepresentationNoPing()),
+                    Msg.of("status.transition.initiative").withPlayer(nextPlayer, PlayerForm.REPRESENTATION_NO_PING),
                     game);
             postSurveyResults(game);
             if (game.isShowBanners()) {
@@ -1444,7 +1460,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.offer")
-                                    .with("player", p2.getRepresentationUnfogged())
+                                    .withPlayer(p2, PlayerForm.UNFOGGED)
                                     .with("card", Arg.model(ModelType.TECHNOLOGY, "qdn")),
                             game,
                             buttons);
@@ -1458,7 +1474,7 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.offer")
-                                    .with("player", p2.getRepresentationUnfogged())
+                                    .withPlayer(p2, PlayerForm.UNFOGGED)
                                     .with("card", Arg.model(ModelType.AGENDA, "arbiter")),
                             game,
                             buttons);
@@ -1475,7 +1491,7 @@ public class StartPhaseService {
                 }
                 MessageHelper.sendMessageToChannel(
                         p2.getCardsInfoThread(),
-                        Msg.of("status.transition.preDecline").with("player", p2.getRepresentationUnfogged()),
+                        Msg.of("status.transition.preDecline").withPlayer(p2, PlayerForm.UNFOGGED),
                         game);
                 for (Integer sc : game.getSCList()) {
                     if (sc <= 0

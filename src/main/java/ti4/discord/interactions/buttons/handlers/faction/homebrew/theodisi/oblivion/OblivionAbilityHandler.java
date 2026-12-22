@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -179,7 +180,7 @@ public class OblivionAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.oblivionAbility.placedAReflectionTokenInThis")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("reflectionCount", reflectionCount)
                         .build(game));
@@ -225,7 +226,7 @@ public class OblivionAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.oblivionAbility.purgedAReflectionTokenInUsing")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ExploreService.expFront(event, tile, game, player, true);

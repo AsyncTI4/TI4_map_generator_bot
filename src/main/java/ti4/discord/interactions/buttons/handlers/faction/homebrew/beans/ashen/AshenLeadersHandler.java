@@ -25,6 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
@@ -102,7 +103,7 @@ public class AshenLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.ashenLeaders.isResolvingAseraTheAshenHero")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", targetTile.getRepresentationForButtons(game, player))
                         .build(game));
         AshenUnitHandler.clearFlagshipBombardmentContexts(game);

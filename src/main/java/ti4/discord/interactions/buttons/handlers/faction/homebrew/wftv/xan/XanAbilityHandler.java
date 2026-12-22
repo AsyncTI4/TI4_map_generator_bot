@@ -19,6 +19,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -31,7 +32,7 @@ public class XanAbilityHandler {
     public static void offerQuantumFabrication(
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile) {
         String msg = Msg.of("homebrew.xanAbility.ifYouPlacedThisSpaceDock")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -102,7 +103,7 @@ public class XanAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.xanAbility.damagedAShipInFor4")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         List<Button> remaining = getTransformationProtocolButtons(player, game);

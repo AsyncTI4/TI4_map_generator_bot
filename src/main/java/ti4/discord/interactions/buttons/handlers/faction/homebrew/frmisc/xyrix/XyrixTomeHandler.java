@@ -20,6 +20,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -189,7 +191,7 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.tome.place")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("card", tome.getNameRepresentation())
                         .build(game),
                 tome.getRepresentationEmbed(Lang.of(game)));
@@ -312,8 +314,8 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.xyrixTome.placedSCommandTokenInWith")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("player2", target.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -569,7 +571,7 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.xyrixTome.exhaustedWithTomeOfIndustrializationPlace")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 buttons);
@@ -735,7 +737,7 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.xyrixTome.placed1PdsOnInsteadOf")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -760,7 +762,7 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.xyrixTome.placed1PdsOnWithTome")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -811,7 +813,7 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.xyrixTome.gainedControlOfAndPlaced1")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

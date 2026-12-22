@@ -3,6 +3,7 @@ package ti4.helpers;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -18,7 +19,7 @@ public final class BreakthroughHelper {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.yinAscendant.none")
-                            .with("player", Arg.raw(player.getRepresentation()))
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
             return;
         }
@@ -29,7 +30,7 @@ public final class BreakthroughHelper {
                 game,
                 player,
                 Msg.of("common.yinAscendant.gained")
-                        .with("player", Arg.raw(player.getRepresentation()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, "yinbt"))
                         .with("leader", Arg.raw(Mapper.getLeader(leaderID).localizedName(Lang.of(game))))
                         .build(game));

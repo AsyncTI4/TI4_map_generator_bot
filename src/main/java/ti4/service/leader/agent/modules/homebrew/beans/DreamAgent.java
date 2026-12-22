@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -174,7 +175,7 @@ public final class DreamAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamAgent.willIgnoreTheMovementEffectsOf")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

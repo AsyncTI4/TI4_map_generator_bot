@@ -14,6 +14,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -46,7 +47,7 @@ public class OnyxxaUnitHandler {
             offerFlagshipButton(
                     player,
                     Msg.of("homebrew.onyxxaUnit.aSpaceCombatIsStartingIn")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
         }

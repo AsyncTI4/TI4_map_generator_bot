@@ -31,6 +31,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -174,7 +175,7 @@ public class ArcanumPrimordialTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.arcanumPrimordialTech.placed3InfantryOnWithPower")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -365,7 +366,7 @@ public class ArcanumPrimordialTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.arcanumPrimordialTech.placed1InfantryOnWithPower")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("placed", (placed + 1))
                         .with(
@@ -487,7 +488,7 @@ public class ArcanumPrimordialTechHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.arcanumPrimordialTech.activatedWithPowerWordPlaneShift")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -931,7 +932,7 @@ public class ArcanumPrimordialTechHandler {
                 DoneButtonKind.PRODUCING.red(player.factionButtonChecker(), source.getPosition()),
                 Buttons.gray(player.factionButtonChecker() + "resetProducedThings", "Reset Build"));
         String message = Msg.of("homebrew.arcanumPrimordialTech.useTheNormalProductionButtonsTo")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("system", destination.getRepresentationForButtons(game, player))
                 .with("getFabricateProductionLimit", getFabricateProductionLimit(game, player, source))
                 .with("system2", source.getRepresentationForButtons(game, player))
@@ -958,7 +959,7 @@ public class ArcanumPrimordialTechHandler {
 
     private static String getFabricateSystemMessage(Game game, Player player, Tile source) {
         return Msg.of("homebrew.arcanumPrimordialTech.chooseASystemInWhichTo")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("system", source.getRepresentationForButtons(game, player))
                 .build(game);
     }

@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.commodities.CommodityConversionService;
@@ -37,14 +38,14 @@ class TradeStationButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("planet.tradeStation.none")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("planet.tradeStation.choose")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("count", player.getCommodities())
                         .build(game),
                 buttons);
@@ -58,7 +59,7 @@ class TradeStationButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("planet.tradeStation.used")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("station", Helper.getPlanetRepresentation(planet, game))
                         .with("count", player.getCommodities())
                         .build(game));

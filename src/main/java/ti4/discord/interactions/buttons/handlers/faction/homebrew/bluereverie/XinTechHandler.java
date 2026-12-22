@@ -24,6 +24,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -129,7 +130,7 @@ public class XinTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.xinTech.useTheBlockadedProductionInTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", source.getRepresentationForButtons(game, player))
                         .with("system2", destination.getRepresentationForButtons(game, player))
                         .with("helper", Helper.getProductionValue(player, game, source, false))

@@ -20,6 +20,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -42,7 +43,7 @@ class TechUseButtonHandler {
         TechnologyModel techModel = Mapper.getTech(tech);
         if (!"st".equalsIgnoreCase(tech)) {
             String useMessage = Msg.of("tech.techUse.used")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("tech", techModel.getRepresentation(false, Lang.of(game)))
                     .build(game);
             if (game.isShowFullComponentTextEmbeds()) {
@@ -112,7 +113,7 @@ class TechUseButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tech.techUse.juggernaut.choose")
-                                .with("player", player.getRepresentationNoPing())
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game),
                         buttons);
                 ButtonHelper.deleteTheOneButton(event);
@@ -155,7 +156,7 @@ class TechUseButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("tech.techUse.juggernaut.replaced")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
@@ -163,7 +164,7 @@ class TechUseButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("tech.techUse.juggernaut.pay")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -199,7 +200,7 @@ class TechUseButtonHandler {
                 Lang.of(game),
                 TechEmojis.UnitUpgradeTech));
         String message = Msg.of("tech.techUse.freeTech.choose")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);

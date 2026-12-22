@@ -27,6 +27,8 @@ import ti4.helpers.SleeperTokenHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -207,7 +209,7 @@ public class MonumentsPoKButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsPoK.placedThePanopticonInTheSpace")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -264,7 +266,7 @@ public class MonumentsPoKButtonHandler {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
                             Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth")
-                                    .with("player", player.getRepresentationNoPing())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                     .with("system", monumentTile.getRepresentationForButtons(game, player))
                                     .build(game),
                             buttons);
@@ -304,7 +306,7 @@ public class MonumentsPoKButtonHandler {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth2")
-                                .with("player", player.getRepresentationNoPing())
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .with("system", monumentTile.getRepresentationForButtons(game, player))
                                 .build(game),
                         buttons);
@@ -351,8 +353,8 @@ public class MonumentsPoKButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsPoK.movedSCommandTokenFromWith")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("player2", tokenOwner.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with(
                                 "detail",
@@ -466,7 +468,7 @@ public class MonumentsPoKButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsPoK.produceYourFlagshipInUsingLodestar")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", lodestarTile.getRepresentationForButtons(game, player))
                         .build(game),
                 productionButtons);
@@ -534,7 +536,7 @@ public class MonumentsPoKButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monumentsPoK.exhaustedScepterOfUlToPlace")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentationNoResInf(planetName, game))
                         .build(game));
 
@@ -610,7 +612,7 @@ public class MonumentsPoKButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.monumentsPoK.placedSheConsumesWorldsOnAnd")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("string", String.join(", ", capturedStructures))
                         .build(game));

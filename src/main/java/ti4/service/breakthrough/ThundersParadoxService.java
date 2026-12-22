@@ -14,6 +14,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -69,7 +71,7 @@ public class ThundersParadoxService {
                     null,
                     player.getBreakthroughModel("nomadbt").getRepresentationEmbed(false, Lang.of(player)));
             String message = Msg.of("faction.thundersParadox.using")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("name", paradoxRep())
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -79,8 +81,8 @@ public class ThundersParadoxService {
             Player nomad = Helper.getPlayerFromUnlockedBreakthrough(game, "nomadbt");
             if (nomad != null) {
                 String msg = Msg.of("faction.thundersParadox.request")
-                        .with("nomad", nomad.getRepresentation())
-                        .with("player", player.getRepresentation(false, false))
+                        .with("nomad", Arg.player(nomad, PlayerForm.REPRESENTATION))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", paradoxRep())
                         .build(nomad);
                 MessageHelper.sendMessageToChannel(nomad.getCorrectChannel(), msg);
@@ -105,14 +107,14 @@ public class ThundersParadoxService {
                 agent = ExploreEmojis.Relic + " " + Mapper.getRelic(leaderID).getName();
             }
             String message = Msg.of("faction.thundersParadox.exhausted")
-                    .with("player", player.getRepresentation(false, false))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("agent", agent)
                     .with("found", agent.isEmpty() ? "no" : "yes")
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 
             String msg2 = Msg.of("faction.thundersParadox.choosePlayer")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             List<Button> buttons = new ArrayList<>();
             String buttonPrefix = player.factionButtonChecker() + "useThundersParadox_step3_";
@@ -141,8 +143,8 @@ public class ThundersParadoxService {
             Player p2 = game.getPlayerFromColorOrFaction(matcher.group("faction"));
             if (p2 != null) {
                 String message = Msg.of("faction.thundersParadox.chooseAgent")
-                        .with("player", player.getRepresentation())
-                        .with("target", p2.getRepresentation(false, false))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game);
 
                 List<Button> buttons = new ArrayList<>();
@@ -201,7 +203,7 @@ public class ThundersParadoxService {
                             + Mapper.getRelic(leaderID).getName();
                 }
                 String message = Msg.of("faction.thundersParadox.readied")
-                        .with("player", p2.getRepresentation())
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
                         .with("agent", agent)
                         .with("name", paradoxRep())
                         .build(game);

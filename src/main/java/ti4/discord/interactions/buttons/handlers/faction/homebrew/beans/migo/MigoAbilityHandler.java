@@ -14,6 +14,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -154,7 +155,7 @@ public class MigoAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.migoAbility.youExhaustedWhilePayingForTechnology")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetId, game))
                         .with("planet2", planet.getInfluence())
                         .build(game),
@@ -309,7 +310,7 @@ public class MigoAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.migoAbility.choose1HarvestCardToGain")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);

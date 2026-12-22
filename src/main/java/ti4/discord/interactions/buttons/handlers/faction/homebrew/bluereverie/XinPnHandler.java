@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -233,7 +234,7 @@ public class XinPnHandler {
         MessageHelper.sendMessageToChannel(
                 xin.getCorrectChannel(),
                 Msg.of("homebrew.xinPn.placed1IntoCoexistenceOnUsing")
-                        .with("player", xin.getRepresentation())
+                        .withPlayer(xin, PlayerForm.REPRESENTATION)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

@@ -20,6 +20,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -70,7 +71,7 @@ public class EidolonMaximumService {
     private void sendFlipButtonsToCardsInfo(Player player, Tile tile, List<UnitHolder> unitHolders) {
         String tileRep = tile.getRepresentationForButtons(player.getGame(), player);
         String msg = Msg.of("faction.eidolon.offer")
-                .with("player", player.getRepresentation(true, false))
+                .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                 .with("tile", tileRep)
                 .with("card", Mapper.getBreakthrough("naazbt").getRepresentation(true, Lang.of(player)))
                 .build(player);

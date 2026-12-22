@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -31,7 +32,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannel(
                 receiver.getCardsInfoThread(),
                 Msg.of("faction.obsidianPromissory.received")
-                        .with("player", receiver.getRepresentationUnfogged())
+                        .withPlayer(receiver, PlayerForm.UNFOGGED)
                         .build(receiver));
     }
 
@@ -44,7 +45,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Msg.of("faction.obsidianPromissory.statusReminder")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player));
     }
 
@@ -52,7 +53,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Msg.of("faction.obsidianPromissory.mahactReminder")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player));
     }
 
@@ -68,7 +69,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Msg.of("faction.obsidianPromissory.passWindow")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player),
                 buttons);
     }
@@ -77,7 +78,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.obsidianPromissory.paying")
-                        .with("player", player.getFactionEmojiOrColor())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
@@ -93,7 +94,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("faction.obsidianPromissory.chooseNeighbor")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 neighborButtons);
     }
@@ -105,7 +106,7 @@ public class ObsidianPromissoryHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.obsidianPromissory.notInHand")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return;
         }

@@ -31,6 +31,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
@@ -412,7 +414,7 @@ public class BeansMonumentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.beansMonument.placed1CapturedInfantryOnWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -474,7 +476,7 @@ public class BeansMonumentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.beansMonument.readiedWithTheGlassway")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
@@ -609,7 +611,7 @@ public class BeansMonumentHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.beansMonument.moved1PdsFromToWith")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                             .with("planet2", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
                             .build(game));
@@ -720,7 +722,7 @@ public class BeansMonumentHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.beansMonument.pleaseExploreWithTheCyst")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     exploreButtons);
@@ -789,13 +791,13 @@ public class BeansMonumentHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, monumentOwner);
         String message = game.isFowMode()
                 ? Msg.of("homebrew.beansMonument.readiedAndPlaced1InfantryInto")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game)
                 : Msg.of("homebrew.beansMonument.readiedAndPlaced1InfantryInto2")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("player2", monumentOwner.getRepresentationNoPing())
+                        .with("player2", Arg.player(monumentOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         FoWHelper.notifyAffectedInFog(game, monumentOwner, monumentOwner.getRepresentation() + ", " + message);
@@ -1122,7 +1124,7 @@ public class BeansMonumentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.beansMonument.movedFromToWithTheExchange")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("getAttachmentName", getAttachmentName(attachment))
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
@@ -1519,7 +1521,7 @@ public class BeansMonumentHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.beansMonument.placedInTheSpaceAreaOf")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("monumentName", monumentName)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

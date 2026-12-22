@@ -48,6 +48,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -353,7 +354,7 @@ public class PlayStrategyCardService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("scs.reminder.kyro")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(lang));
         }
 
@@ -374,7 +375,7 @@ public class PlayStrategyCardService {
         // Cryypter's Additional Look at Top Agenda Buttons
         if (scModel.usesAutomationForSCID("cryypter_3")) {
             String lookAtTopMessage = Msg.of("scs.reminder.agendas")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(lang);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "agendaLookAt[count:2][lookAtBottom:false]",
@@ -452,7 +453,7 @@ public class PlayStrategyCardService {
                     MessageHelper.sendMessageToChannel(
                             player3.getCardsInfoThread(),
                             Msg.of("scs.follow.offer.endorse")
-                                    .with("player", player3.getRepresentationUnfogged())
+                                    .withPlayer(player3, PlayerForm.UNFOGGED)
                                     .with("card", stratCardName)
                                     .build(player3));
                     continue;
@@ -480,7 +481,7 @@ public class PlayStrategyCardService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
                             Msg.of("scs.follow.offer.cognitive")
-                                    .with("player", player3.getRepresentationUnfogged())
+                                    .withPlayer(player3, PlayerForm.UNFOGGED)
                                     .with("card", stratCardName)
                                     .build(player3),
                             empNMahButtons);
@@ -491,7 +492,7 @@ public class PlayStrategyCardService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
                             Msg.of("scs.follow.offer.iterative")
-                                    .with("player", player3.getRepresentationUnfogged())
+                                    .withPlayer(player3, PlayerForm.UNFOGGED)
                                     .with("card", stratCardName)
                                     .build(player3),
                             List.of(alexandria, deleteB));
@@ -559,7 +560,7 @@ public class PlayStrategyCardService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("scs.reminder.counter")
-                                    .with("player", player.getRepresentation())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game))),
                             game,
                             buttons);
@@ -570,8 +571,9 @@ public class PlayStrategyCardService {
         if (scToPlay == 4
                 && "evenfall_sc".equalsIgnoreCase(game.getScSetID())
                 && ButtonHelper.doesPlayerControlRexOrOpponentHS(player, game)) {
-            String warfareDone2 = player.getRepresentationUnfogged()
-                    + Msg.of("scs.follow.evenfall").build(game);
+            String warfareDone2 = Msg.of("scs.follow.evenfall")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), warfareDone2);
             for (Tile tile : game.getTileMap().values()) {
                 if (tile.isHomeSystem(game)) {
@@ -619,14 +621,14 @@ public class PlayStrategyCardService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("scs.reminder.grace")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(lang),
                     graceButtons);
         }
         OnyxxaAbilityHandler.onStrategyCardPlayed(game, player, scToPlay);
         if (player.hasAbility("matters_of_state")) {
             String message2 = Msg.of("scs.reminder.balance")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(lang);
             List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
@@ -634,7 +636,7 @@ public class PlayStrategyCardService {
         if (scModel.usesAutomationForSCID("anarchy8")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("scs.reminder.warfare").with("player", player.getRepresentation()),
+                    Msg.of("scs.reminder.warfare").withPlayer(player, PlayerForm.REPRESENTATION),
                     game);
         }
         if (player.ownsPromissoryNote("acq")
@@ -666,7 +668,7 @@ public class PlayStrategyCardService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("scs.reminder.moon")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(lang),
                     List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.declineDeleteButtons(lang)));
         }

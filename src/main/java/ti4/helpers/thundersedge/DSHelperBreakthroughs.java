@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -53,7 +54,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.axisTech.first")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
     }
@@ -73,7 +74,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.axisTech.second")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -81,7 +82,7 @@ public final class DSHelperBreakthroughs {
 
     public static void cheiranBTExhaust(Game game, Player p1) {
         String message = Msg.of("homebrew.breakthroughs.system")
-                .with("player", p1.getRepresentation())
+                .withPlayer(p1, PlayerForm.REPRESENTATION)
                 .build(game);
         String factionChecker = "FFCC_" + p1.getFaction() + "_";
         List<Button> buttons = new ArrayList<>();
@@ -108,7 +109,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.breakthroughs.move")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         ButtonHelperAgents.moveShipToAdjacentSystemStep2(game, player, event, buttonID + "_hero");
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
@@ -163,7 +164,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("homebrew.breakthroughs.replace")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -292,7 +293,7 @@ public final class DSHelperBreakthroughs {
         BreakthroughModel btModel = Mapper.getBreakthrough(btID);
         p1.getBreakthroughExhausted().put(btID, false);
         String message = Msg.of("common.abilityReady.ready")
-                .with("player", p1.getRepresentation())
+                .withPlayer(p1, PlayerForm.REPRESENTATION)
                 .with("name", btModel.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(p1.getCorrectChannel(), message, btModel.getRepresentationEmbed());
@@ -305,7 +306,7 @@ public final class DSHelperBreakthroughs {
         BreakthroughModel btModel = Mapper.getBreakthrough(btID);
         p1.getBreakthroughExhausted().put(btID, true);
         String message = Msg.of("common.abilityExhaust.exhaust")
-                .with("player", p1.getRepresentation())
+                .withPlayer(p1, PlayerForm.REPRESENTATION)
                 .with("name", btModel.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(p1.getCorrectChannel(), message, btModel.getRepresentationEmbed());
@@ -340,12 +341,12 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.breakthroughs.synchronicity")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.breakthroughs.choose")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
     }
@@ -358,7 +359,7 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Msg.of("homebrew.breakthroughs.offer")
-                            .with("player", p2.getRepresentationUnfogged())
+                            .withPlayer(p2, PlayerForm.UNFOGGED)
                             .with("target", p1.getFactionNameOrColor())
                             .build(game),
                     buttons);
@@ -375,7 +376,7 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannel(
                     p2.getCorrectChannel(),
                     Msg.of("homebrew.breakthroughs.accepted")
-                            .with("player", p2.getRepresentation())
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
                             .with("target", p1.getFactionNameOrColor())
                             .build(game));
             List<Button> buttons2 = new ArrayList<>();
@@ -399,7 +400,7 @@ public final class DSHelperBreakthroughs {
             }
             buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
             String msg = Msg.of("homebrew.breakthroughs.coexist")
-                    .with("player", p2.getRepresentation())
+                    .withPlayer(p2, PlayerForm.REPRESENTATION)
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg, buttons2);
         }
@@ -417,7 +418,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Msg.of("homebrew.breakthroughs.explore")
-                        .with("player", p1.getRepresentation())
+                        .withPlayer(p1, PlayerForm.REPRESENTATION)
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(p1, game);
@@ -430,7 +431,7 @@ public final class DSHelperBreakthroughs {
     @ButtonHandler("resolveMirvedaBT")
     public static void resolveMirvedaBT(Game game, Player player, ButtonInteractionEvent event) {
         String msg = Msg.of("homebrew.breakthroughs.land")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         List<Button> buttons = TeHelperAbilities.miniLandingButtons(game, player);
         if (!buttons.isEmpty()) {
@@ -442,7 +443,7 @@ public final class DSHelperBreakthroughs {
     @ButtonHandler("readyLanefirBt")
     public static void readyLanefirBt(Game game, Player player, ButtonInteractionEvent event) {
         String msg = Msg.of("homebrew.breakthroughs.readyBreakthrough")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         player.setBreakthroughExhausted("lanefirbt", false);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -470,7 +471,7 @@ public final class DSHelperBreakthroughs {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         Msg.of("homebrew.breakthroughs.erasure")
-                                .with("player", p2.getRepresentation())
+                                .withPlayer(p2, PlayerForm.REPRESENTATION)
                                 .build(game),
                         buttons);
             }
@@ -531,7 +532,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
                 Msg.of("homebrew.breakthroughs.secret")
-                        .with("player", p2.getRepresentation())
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
                         .with("target", p1.getFactionNameOrColor())
                         .build(game),
                 buttons);
@@ -551,7 +552,7 @@ public final class DSHelperBreakthroughs {
                 MessageHelper.sendMessageToChannelWithEmbed(
                         p2.getCardsInfoThread(),
                         Msg.of("homebrew.breakthroughs.objective")
-                                .with("player", p2.getRepresentation())
+                                .withPlayer(p2, PlayerForm.REPRESENTATION)
                                 .with("target", p1.getFactionNameOrColor())
                                 .with("name", so.localizedName(Lang.of(game)))
                                 .build(game),
@@ -572,7 +573,7 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(),
                     Msg.of("homebrew.breakthroughs.allowed")
-                            .with("player", p2.getRepresentation())
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
                             .with("target", p1.getFactionNameOrColor())
                             .build(game));
             List<Button> buttons = new ArrayList<>();
@@ -598,7 +599,7 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.breakthroughs.planet")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("target", target.getFactionNameOrColor())
                             .build(game),
                     buttons);

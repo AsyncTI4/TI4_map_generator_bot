@@ -22,6 +22,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
@@ -53,7 +54,7 @@ public class ButtonHelperExplore {
         buttons = Helper.getPlaceUnitButtons(
                 event, player, game, tile, "freelancers", "placeOneNDone_dontskipfreelancers");
         String message = Msg.of("common.explore.freelancers.produce")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game)
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
@@ -282,7 +283,7 @@ public class ButtonHelperExplore {
             Game game, Player player, ButtonInteractionEvent event, List<String> fragmentsToPurge) {
         ThirtyKActionCardHooks.onFragmentsPurged(game, player, fragmentsToPurge);
         StringBuilder message = new StringBuilder(Msg.of("explore.purged")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game));
         if (fragmentsToPurge.size() == 1) {
             String fragId = fragmentsToPurge.getFirst();

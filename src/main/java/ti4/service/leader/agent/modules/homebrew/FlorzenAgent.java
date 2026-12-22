@@ -16,6 +16,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -122,7 +124,7 @@ public final class FlorzenAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.florzenAgent.movedFromToWith")
-                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .with("attachment", attachment.replace(";", "_"))
                         .with("planet", Helper.getPlanetRepresentation(source, game))
                         .with("planet2", Helper.getPlanetRepresentation(destination, game))

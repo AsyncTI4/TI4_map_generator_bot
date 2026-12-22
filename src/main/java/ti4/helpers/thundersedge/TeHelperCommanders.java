@@ -30,6 +30,8 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -55,7 +57,7 @@ public class TeHelperCommanders {
 
         // Notify the DWS commander holder that their discount was used
         String message = Msg.of("leader.teCommanders.aello.used")
-                        .with("owner", dws.getRepresentation(true, true))
+                        .with("owner", Arg.player(dws, PlayerForm.UNFOGGED))
                         .with(
                                 "player",
                                 FoWHelper.identityOrColorIfCanSeeStats(
@@ -69,7 +71,7 @@ public class TeHelperCommanders {
     public static void offerCrimsonCommanderButtons(Player player, Game game, GenericInteractionCreateEvent event) {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "crimsoncommander")) {
             String message = Msg.of("leader.teCommanders.ahkSiever.resolve")
-                            .with("player", player.getRepresentation(true, true))
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game)
                     + "\n" + commoditiesNote(player);
             List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(player, true);
@@ -106,7 +108,7 @@ public class TeHelperCommanders {
 
             List<Button> buttons = getWatchfulOjzUnitButtons(game, player, source, ojzMap.get(pos));
             String message = Msg.of("leader.teCommanders.ojz.chooseShips")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += TeHelperAbilities.unitSummary(game, player, ojzMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -145,7 +147,7 @@ public class TeHelperCommanders {
             }
 
             String message = Msg.of("leader.teCommanders.ojz.chooseDestination")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += TeHelperAbilities.unitSummary(game, player, ojzMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -196,7 +198,7 @@ public class TeHelperCommanders {
             game.removeStoredValue("OjzRetreatMap");
 
             String msg = Msg.of("leader.teCommanders.ojz.retreated")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .build(game);
             msg += TeHelperAbilities.unitSummary(game, player, ojzMap);

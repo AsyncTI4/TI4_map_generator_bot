@@ -12,6 +12,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -39,7 +40,7 @@ class JRStructureButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("explore.jrStructure.tradeGood")
-                            .with("player", player.getFactionEmojiOrColor())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                             .with("change", player.gainTG(1))
                             .build(game));
             ButtonHelperAbilities.pillageCheck(player, game);

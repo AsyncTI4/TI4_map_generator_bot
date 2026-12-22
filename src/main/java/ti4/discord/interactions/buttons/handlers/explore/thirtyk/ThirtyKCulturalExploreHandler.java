@@ -23,6 +23,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -186,7 +187,7 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKCulturalExplore.escortsTheImportConvoyIn1")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -219,7 +220,7 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKCulturalExplore.youMaySpend1CommodityOr")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 buttons);
@@ -244,7 +245,7 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKCulturalExplore.reinvests1AndIsBackAt")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "detail",
                                 (commodity ? Msg.of("homebrew.choice.commodity") : Msg.of("homebrew.choice.tradeGood")))

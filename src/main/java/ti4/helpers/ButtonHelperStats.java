@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.MonumentsService;
@@ -68,7 +69,7 @@ public final class ButtonHelperStats {
             player.setTg(player.getTg() + player.getCommodities());
             player.setCommodities(0);
         }
-        message = message.with("player", player.getRepresentationNoPing());
+        message = message.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
         if (game.isFowMode())
             FoWHelper.pingAllPlayersWithFullStats(
                     game, event, player, withCombatNote(game, message.with("fog", "yes"), tile));
@@ -120,7 +121,7 @@ public final class ButtonHelperStats {
             player.setCommodities(player.getCommodities() + amt);
         }
         Msg gainedMsg = Msg.of("common.stats.gainedComms")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("count", player.getCommodities() - initComm)
                 .with("before", initComm)
                 .with("after", player.getCommoditiesRepresentation());
@@ -153,7 +154,7 @@ public final class ButtonHelperStats {
         player.setCommodities(player.getCommodities() + player.getCommoditiesTotal());
 
         Msg message = Msg.of("common.stats.replenished")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("before", initComm)
                 .with("after", player.getCommodities());
         int finalComm = player.getCommodities();
@@ -211,7 +212,7 @@ public final class ButtonHelperStats {
             GenericInteractionCreateEvent event, Game game, Player player, int amt, boolean skipOutput) {
         if (amt == 0) return;
         Msg message = Msg.of("common.stats.gainedTradeGoods")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("count", amt)
                 .with("change", player.gainTG(amt));
         if (!skipOutput)
@@ -230,7 +231,7 @@ public final class ButtonHelperStats {
         if (player.hasAbility("military_industrial_complex")
                 && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
             String axis = Msg.of("common.stats.axisOrders")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), axis, ButtonHelperAbilities.getBuyableAxisOrders(player, game));
@@ -246,7 +247,7 @@ public final class ButtonHelperStats {
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation()); // redundant
 
         String message = Msg.of("common.stats.gainTokens")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("tokens", player.getCCRepresentation())
                 .with("redistribute", redistribute ? "yes" : "no")
                 .build(game);

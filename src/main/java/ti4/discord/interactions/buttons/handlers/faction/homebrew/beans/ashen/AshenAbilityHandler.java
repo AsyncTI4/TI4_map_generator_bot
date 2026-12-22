@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -60,7 +61,7 @@ public class AshenAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.ashenAbility.removed1CapturedAndPlacedIt")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("emoji", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentationNoResInf(planet.getName(), game))
                         .build(game));

@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -127,7 +129,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.crystellumAgent.chooseHowManyFightersToPlace")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("system", activeSystem.getRepresentationForButtons(game, target))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
                         .build(game),
@@ -199,16 +201,16 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         Msg fighters = Msg.of("homebrew.crystellumAgent.fighters").with("count", amount);
         AddUnitService.addUnits(use.event(), placement.system(), game, target.getColor(), amount + " fighter");
         String message = Msg.of("homebrew.crystellumAgent.exhaustedAllowingToPlaceIn")
-                .with("player", owner.getRepresentation())
+                .withPlayer(owner, PlayerForm.REPRESENTATION)
                 .with("use", use.agentNameFor(target))
-                .with("player2", target.getRepresentation())
+                .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("fighters", fighters)
                 .with("system", placement.system().getRepresentationForButtons(game, target))
                 .build(game);
         if (target != owner) {
             AddUnitService.addUnits(use.event(), owner.getNomboxTile(), game, owner.getColor(), amount + " fighter");
             message += Msg.of("homebrew.crystellumAgent.captured")
-                    .with("player", owner.getRepresentation())
+                    .withPlayer(owner, PlayerForm.REPRESENTATION)
                     .with("fighters", fighters)
                     .build(game);
         }

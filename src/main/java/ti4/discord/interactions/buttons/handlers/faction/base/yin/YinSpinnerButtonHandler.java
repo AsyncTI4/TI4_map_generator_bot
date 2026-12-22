@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -25,7 +26,7 @@ class YinSpinnerButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("faction.yin.spinner.using")
-                                .with("player", player.getRepresentationNoPing())
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game)
                         + "\n"
                         + Msg.of("faction.yin.spinner.counter")

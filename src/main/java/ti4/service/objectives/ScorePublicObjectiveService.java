@@ -90,7 +90,7 @@ public class ScorePublicObjectiveService {
                     p2.setTg(p2.getTg() + 1);
                     // TODO: message names the Tnelis commander (Fillipo Rois); should it be the Syndicate commander?
                     String msg = Msg.of("status.scoringBonus.neighbor")
-                            .with("player", p2.getRepresentationUnfogged())
+                            .withPlayer(p2, PlayerForm.UNFOGGED)
                             .with("before", p2.getTg() - 1)
                             .with("after", p2.getTg())
                             .build(game);
@@ -156,13 +156,14 @@ public class ScorePublicObjectiveService {
         if (player.hasAbility("dark_purpose") && !poName.toLowerCase().contains("custodian")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " "
-                            + Msg.of("status.scoringBonus.dark").build(game));
+                    Msg.of("status.scoringBonus.dark")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = player.getRepresentationUnfogged()
-                    + Msg.of("common.currentCommandTokens").build(game) + " "
-                    + player.getCCRepresentation()
-                    + Msg.of("status.scoringBonus.gain").build(game);
+            String message2 = Msg.of("common.currentCommandTokensGain1Command")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("tokens", player.getCCRepresentation())
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
         if (game.isMuaatManiaMode()) {
@@ -208,8 +209,9 @@ public class ScorePublicObjectiveService {
             if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        p2.getRepresentation() + " "
-                                + Msg.of("status.scoringBonus.draw").build(game));
+                        Msg.of("status.scoringBonus.draw")
+                                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                .build(game));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }

@@ -211,7 +211,7 @@ public class SilverFlameService {
         DisasterWatchHelper.sendMessageInFlameWatch(game, message);
         String localMessage = Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", rep())
-                .with("emoji", Arg.raw(player.fogSafeEmoji()))
+                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("game", Arg.raw(game.getName()))
                 .with("units", allUnitsCount.isEmpty() ? "no" : "yes")
                 .build(player);

@@ -26,6 +26,7 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -79,7 +80,7 @@ public class FogTokenRemovalService {
         MessageHelper.sendMessageToChannelWithButtons(
                 remover.getCorrectChannel(),
                 Msg.of("fow.fogToken.choose")
-                        .with("player", remover.getRepresentationUnfogged())
+                        .withPlayer(remover, PlayerForm.UNFOGGED)
                         .with("owner", ownerLabel(game, kind, target))
                         .with("effect", effectName(kind))
                         .build(remover),
@@ -143,7 +144,7 @@ public class FogTokenRemovalService {
             MessageHelper.sendMessageToChannel(
                     remover.getCorrectChannel(),
                     Msg.of("fow.fogToken.alreadyResolved")
-                            .with("player", remover.getRepresentationUnfogged())
+                            .withPlayer(remover, PlayerForm.UNFOGGED)
                             .build(remover));
             return;
         }
@@ -165,14 +166,14 @@ public class FogTokenRemovalService {
             MessageHelper.sendMessageToChannel(
                     remover.getCorrectChannel(),
                     Msg.of("fow.fogToken.removed")
-                            .with("player", remover.getRepresentationUnfogged())
+                            .withPlayer(remover, PlayerForm.UNFOGGED)
                             .with("where", where)
                             .build(remover));
         }
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
                 Msg.of("fow.fogToken.ownerNotice")
-                        .with("player", owner.getRepresentationUnfogged())
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("tile", tile.getRepresentationForButtons(game, owner))
                         .build(owner));
     }
@@ -196,7 +197,7 @@ public class FogTokenRemovalService {
     private static void fizzle(Game game, Player remover, String kind, String target, String reason) {
         boolean mahact = MAHACT.equals(kind);
         String message = Msg.of("fow.fogToken.fizzle")
-                .with("player", remover.getRepresentationUnfogged())
+                .withPlayer(remover, PlayerForm.UNFOGGED)
                 .with("effect", effectName(kind))
                 .with("reason", reason)
                 .with("mahact", mahact ? "yes" : "no")

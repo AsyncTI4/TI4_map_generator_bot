@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -122,7 +123,7 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
         return AgentOutcome.of(Message.plain(
                 user,
                 Msg.of("leader.l1z1x.replaced")
-                        .with("player", user.getFactionEmojiOrColor())
+                        .withPlayer(user, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("infantry", UnitEmojis.infantry.toString())
                         .with("planet", Helper.getPlanetRepresentation(replace.planet(), game))
                         .with("mech", UnitEmojis.mech.toString())

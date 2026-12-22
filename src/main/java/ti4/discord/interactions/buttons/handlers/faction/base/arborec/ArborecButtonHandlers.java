@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -34,7 +35,7 @@ public class ArborecButtonHandlers {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("faction.arborec.agent.choosePlace")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -47,7 +48,7 @@ public class ArborecButtonHandlers {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("faction.arborec.agent.chooseReplace")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -87,7 +88,7 @@ public class ArborecButtonHandlers {
             }
         }
         String successMessage = Msg.of("faction.replacedShip")
-                .with("player", player.getFactionEmojiOrColor())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("unit", unitEmoji)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);

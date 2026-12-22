@@ -21,6 +21,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
@@ -60,8 +62,8 @@ public class SarcosaUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 endingPlayer.getCorrectChannel(),
                 Msg.of("homebrew.sarcosaUnit.spend2InfluenceToEndCoexistence")
-                        .with("player", endingPlayer.getRepresentationNoPing())
-                        .with("player2", defendingPlayer.getRepresentationNoPing())
+                        .withPlayer(endingPlayer, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(defendingPlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .with("helper", Helper.buildSpentThingsMessage(endingPlayer, game, "inf"))
                         .build(game),

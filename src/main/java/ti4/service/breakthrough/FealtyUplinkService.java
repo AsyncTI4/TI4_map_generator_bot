@@ -17,6 +17,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -76,7 +77,7 @@ public class FealtyUplinkService {
             planet.addUnit(Units.getUnitKey(UnitType.Infantry, player.getColorID()), influence);
             String prettyPlanet = Helper.getPlanetRepresentationNoResInf(planet.getName(), player.getGame());
             String message = Msg.of("faction.fealty.placed")
-                    .with("player", player.getRepresentationNoPing())
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("count", influence)
                     .with("planet", prettyPlanet)
                     .with("card", rep(player.getGame()))

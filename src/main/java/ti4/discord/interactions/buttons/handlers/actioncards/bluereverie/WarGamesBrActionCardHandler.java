@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
@@ -122,7 +123,7 @@ public class WarGamesBrActionCardHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("ac.warGamesBrActionCard.paid2TradeGoodsAndBegins")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         StartCombatService.startSpaceCombat(game, player, game.getNeutral(), tile, event, "-war-games");
@@ -207,7 +208,7 @@ public class WarGamesBrActionCardHandler {
 
     private static String unitPrompt(Game game, Player player, Tile tile, int count, int cost) {
         return Msg.of("ac.warGamesBrActionCard.addUpToMoreNeutralUnits")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("count", (4 - count))
                 .with("cost", (5 - cost))
                 .with("system", tile.getRepresentationForButtons(game, player))

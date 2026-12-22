@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
@@ -89,7 +90,7 @@ public class ExtensionRefitLLButtonHandler {
 
         List<Button> buttons = getAttachmentButtons(game, player, sourcePlanet);
         String message = Msg.of("ac.extensionRefitLL.chooseTheAttachmentToMoveFrom")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                 .build(game);
         String prefix = player.factionButtonChecker() + SELECT_ATTACHMENT;
@@ -159,7 +160,7 @@ public class ExtensionRefitLLButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("ac.extensionRefitLL.movedFromToWithExtensionRefit")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("getAttachmentName", getAttachmentName(attachment))
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
@@ -178,7 +179,7 @@ public class ExtensionRefitLLButtonHandler {
             ButtonInteractionEvent event, Game game, Player player, Planet sourcePlanet) {
         List<Button> buttons = getAttachmentButtons(game, player, sourcePlanet);
         String message = Msg.of("ac.extensionRefitLL.chooseTheAttachmentToMoveFrom")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                 .build(game);
         String prefix = player.factionButtonChecker() + SELECT_ATTACHMENT;

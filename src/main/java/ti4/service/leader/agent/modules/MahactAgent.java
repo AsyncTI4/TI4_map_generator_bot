@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -115,7 +116,7 @@ public final class MahactAgent extends AgentModule<Integer> {
             MessageHelper.sendMessageToChannelWithButtons(
                     channel,
                     Msg.of("leader.mahact.removeToken")
-                            .with("player", mahact.getRepresentationUnfogged())
+                            .withPlayer(mahact, PlayerForm.UNFOGGED)
                             .build(game),
                     buttons);
         }
@@ -149,7 +150,7 @@ public final class MahactAgent extends AgentModule<Integer> {
 
         String colorName = Mapper.getColor(constructionPlayer.getColor()).getDisplayName();
         String message = Msg.of("leader.mahact.construction")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("color", colorName)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("agent", AgentLifecycle.agentNameForHolder(game, player, ID))

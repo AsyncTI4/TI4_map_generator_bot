@@ -28,6 +28,7 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.NucleusSliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -167,7 +168,7 @@ public class StartScenario extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     p.getCardsInfoThread(),
                     Msg.of("game.startScenario.bid")
-                            .with("player", p.getRepresentation())
+                            .withPlayer(p, PlayerForm.REPRESENTATION)
                             .build(game),
                     buttons);
         }
@@ -211,7 +212,7 @@ public class StartScenario extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         winner.getCorrectChannel(),
                         Msg.of("game.startScenario.pay")
-                                .with("player", winner.getRepresentation())
+                                .withPlayer(winner, PlayerForm.REPRESENTATION)
                                 .build(game),
                         ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
                 String object = game.getStoredValue("auctionObject");
@@ -227,7 +228,7 @@ public class StartScenario extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         Msg.of("game.startScenario.won")
-                                .with("player", winner.getRepresentation())
+                                .withPlayer(winner, PlayerForm.REPRESENTATION)
                                 .with("highest", highest)
                                 .build(game));
                 hacan.gainTG(2, true);
@@ -246,7 +247,7 @@ public class StartScenario extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         mentak.getCorrectChannel(),
                         Msg.of("game.startScenario.winner")
-                                .with("player", mentak.getRepresentation())
+                                .withPlayer(mentak, PlayerForm.REPRESENTATION)
                                 .build(game),
                         buttons);
             }
@@ -265,7 +266,7 @@ public class StartScenario extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 winner.getCorrectChannel(),
                 Msg.of("game.startScenario.pay")
-                        .with("player", winner.getRepresentation())
+                        .withPlayer(winner, PlayerForm.REPRESENTATION)
                         .build(game),
                 ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
         String object = game.getStoredValue("auctionObject");

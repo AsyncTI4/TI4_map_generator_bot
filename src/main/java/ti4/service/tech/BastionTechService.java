@@ -22,6 +22,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -225,7 +227,7 @@ public class BastionTechService {
     private static String rolledAgainst(Game game, String message, Player opponent) {
         return message + "\n"
                 + Msg.of("common.mechReroll.rolledAgainst")
-                        .with("opponent", opponent.getRepresentationNoPing())
+                        .with("opponent", Arg.player(opponent, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game)
                 + "\n\n";
     }
@@ -234,7 +236,7 @@ public class BastionTechService {
             ButtonInteractionEvent event, Game game, Player target, String planetN, int hits) {
         SupportedLanguage lang = Lang.of(game);
         String msg = Msg.of("tech.bastion.mayAutoAssign")
-                .with("player", target.getRepresentationUnfogged())
+                .withPlayer(target, PlayerForm.UNFOGGED)
                 .with("count", hits)
                 .build(lang);
         List<Button> buttons = new ArrayList<>();

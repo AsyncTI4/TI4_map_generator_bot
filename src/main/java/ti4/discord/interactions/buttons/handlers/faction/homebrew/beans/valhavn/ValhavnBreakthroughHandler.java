@@ -18,6 +18,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -132,7 +133,7 @@ public class ValhavnBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.valhavnBreakthrough.cancelled1SpaceCannonOffenseHit")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", sourceTile.getRepresentationForButtons(game, player))
                         .with("system2", context.activeTile().getRepresentationForButtons(game, player))

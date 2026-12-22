@@ -7,6 +7,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -54,7 +55,7 @@ public class MonumentsAgendaService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("agenda.monumentsAgenda.gained1VictoryPointFromCathedral")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
             Helper.checkEndGame(game, player);
@@ -82,7 +83,7 @@ public class MonumentsAgendaService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("agenda.monumentsAgenda.lost1VictoryPointFromCathedral")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }

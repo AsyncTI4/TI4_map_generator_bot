@@ -7,6 +7,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -55,7 +57,7 @@ class SetUnitCap extends GameStateSubcommand {
                     Msg.of("game.setUnitCap.one")
                             .with("unit", unit)
                             .with("unitCap", unitCap)
-                            .with("recipient", player.getRepresentation())
+                            .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(getGame()));
         }
     }

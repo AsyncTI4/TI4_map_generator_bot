@@ -22,6 +22,7 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.FactionDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -456,7 +457,9 @@ public class FactionDraftable extends SinglePickDraftable {
                     .with("choice", Msg.of("setup.draft.keleres.any"))
                     .build(draftManager.getGame());
         } else {
-            message = player.getPing() + Msg.of("setup.draft.keleres.choose").build(draftManager.getGame());
+            message = Msg.of("setup.draft.keleres.choose")
+                    .with("player", player.getPing())
+                    .build(draftManager.getGame());
         }
 
         message += "\n\n" + String.join("\n\n", summarizeFlavors);
@@ -509,8 +512,9 @@ public class FactionDraftable extends SinglePickDraftable {
                     .toList();
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " "
-                            + Msg.of("setup.milty.queue.factions").build(player),
+                    Msg.of("setup.milty.queue.factions")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player),
                     embeds);
             Game game = player.getGame();
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
@@ -528,8 +532,9 @@ public class FactionDraftable extends SinglePickDraftable {
                 if (!teEmbeds.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             player.getCardsInfoThread(),
-                            player.getRepresentationUnfogged()
-                                    + Msg.of("setup.milty.queue.breakthroughs").build(game),
+                            Msg.of("setup.milty.queue.breakthroughs")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
+                                    .build(game),
                             teEmbeds);
                 }
             }

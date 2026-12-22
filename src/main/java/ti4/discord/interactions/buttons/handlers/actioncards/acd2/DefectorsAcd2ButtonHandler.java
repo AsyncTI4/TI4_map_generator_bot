@@ -20,6 +20,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -269,7 +271,7 @@ class DefectorsAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.defectorsAcd2.couldNotRemoveFromForDefectors")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("getDefectorsShipName", getDefectorsShipName(targetShip, selectedShipAlias))
                             .with(
                                     "system",
@@ -295,7 +297,7 @@ class DefectorsAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.defectorsAcd2.placedInViaDefectors")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("getDefectorsShipName", getDefectorsShipName(matchingShip, matchingShip.getAsyncId()))
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));
@@ -382,9 +384,9 @@ class DefectorsAcd2ButtonHandler {
         }
 
         StringBuilder message = new StringBuilder(Msg.of("ac.defectors.choose")
-                .with("player", resolvingPlayer.getRepresentationUnfogged())
+                .withPlayer(resolvingPlayer, PlayerForm.UNFOGGED)
                 .with("count", DEFECTORS_MAX_SHIPS)
-                .with("target", target.getRepresentationUnfoggedNoPing())
+                .with("target", Arg.player(target, PlayerForm.UNFOGGED_NO_PING))
                 .with(
                         "system",
                         sourceTile == null ? sourcePos : sourceTile.getRepresentationForButtons(game, resolvingPlayer))

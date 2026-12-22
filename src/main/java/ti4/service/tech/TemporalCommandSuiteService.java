@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -47,7 +48,7 @@ public class TemporalCommandSuiteService {
                     p2.factionButtonChecker() + prefix + agentId + "_" + agentHolder.getFaction(),
                     label(game, agentName)));
             String msg = Msg.of("tech.tcs.offer")
-                    .with("player", p2.getRepresentationNoPing())
+                    .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                     .with("agent", agentName)
                     .with("tech", Arg.model(ModelType.TECHNOLOGY, "tcs"))
                     .with("token", token ? "yes" : "no")

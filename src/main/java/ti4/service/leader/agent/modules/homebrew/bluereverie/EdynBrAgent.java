@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -79,8 +81,8 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
             MessageHelper.sendMessageToChannelWithButtons(
                     agentOwner.getCardsInfoThread(),
                     Msg.of("homebrew.edynBrAgent.committedUnitsToYouMayExhaust")
-                            .with("player", agentOwner.getRepresentation())
-                            .with("player2", landingPlayer.getRepresentationNoPing())
+                            .withPlayer(agentOwner, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(landingPlayer, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                             .build(game),
                     List.of(
@@ -116,7 +118,7 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
         MessageHelper.sendMessageToChannel(
                 landingPlayer.getCorrectChannel(),
                 Msg.of("homebrew.edynBrAgent.enteredCoexistenceOnWith")
-                        .with("player", landingPlayer.getRepresentationNoPing())
+                        .withPlayer(landingPlayer, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
                         .with("use", use.agentNameFor(landingPlayer))
                         .build(landingPlayer));

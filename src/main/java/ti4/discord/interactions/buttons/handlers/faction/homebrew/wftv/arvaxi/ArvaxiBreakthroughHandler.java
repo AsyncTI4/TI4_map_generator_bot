@@ -18,6 +18,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -101,7 +102,7 @@ public class ArvaxiBreakthroughHandler {
                 .map(where -> Msg.of("homebrew.arvaxiEngine.current").with("where", where))
                 .orElse(Msg.EMPTY);
         String msg = Msg.of("homebrew.arvaxiEngine.choose")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("engine", btRep())
                 .with("current", current)
                 .build(game);
@@ -174,7 +175,7 @@ public class ArvaxiBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.arvaxiEngine.noUpgrades")
-                            .with("player", target.getRepresentationNoPing())
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return;
         }
@@ -241,7 +242,7 @@ public class ArvaxiBreakthroughHandler {
         String targetRep = target != null ? target.getRepresentation() : targetName;
         String effectText = "boon".equals(side) ? BOON_TEXT : CURSE_TEXT;
         String msg = Msg.of("homebrew.arvaxiEngine.announce")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("side", sideName(game, side))
                 .with("target", targetRep)
                 .with("tech", techName)

@@ -17,6 +17,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -211,7 +212,7 @@ public class ThirtyKRelicHooks {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
                     Msg.of("homebrew.thirtyKRelicHooks.yourInfantryStepsOutOfChrono")
-                            .with("player", owner.getRepresentationUnfogged())
+                            .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("name", name)
                             .build(game));
             return;
@@ -219,7 +220,7 @@ public class ThirtyKRelicHooks {
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCardsInfoThread(),
                 Msg.of("homebrew.thirtyKRelicHooks.theChronoStasisFieldIsFading")
-                        .with("player", owner.getRepresentationUnfogged())
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("name", name)
                         .build(game),
                 List.of(
@@ -248,7 +249,7 @@ public class ThirtyKRelicHooks {
             MessageHelper.sendMessageToChannelWithButtons(
                     holder.getCardsInfoThread(),
                     Msg.of("homebrew.thirtyKRelicHooks.wasJustExhaustedYouMayExhaust")
-                            .with("player", holder.getRepresentationUnfogged())
+                            .withPlayer(holder, PlayerForm.UNFOGGED)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     List.of(

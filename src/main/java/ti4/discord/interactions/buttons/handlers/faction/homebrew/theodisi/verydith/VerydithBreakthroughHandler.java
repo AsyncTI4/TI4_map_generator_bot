@@ -20,6 +20,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -134,8 +136,8 @@ public class VerydithBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 tokenOwner.getCorrectChannel(),
                 Msg.of("homebrew.verydithBreakthrough.placed1OfYourCommandTokens")
-                        .with("player", tokenOwner.getRepresentation())
-                        .with("player2", player.getRepresentationNoPing())
+                        .withPlayer(tokenOwner, PlayerForm.REPRESENTATION)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, tokenOwner))
                         .build(game));
     }
@@ -193,7 +195,7 @@ public class VerydithBreakthroughHandler {
 
         List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
         String message = Msg.of("homebrew.verydithBreakthrough.readiedDueToUnyieldingAccord")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);
         if (exploreButtons == null || exploreButtons.isEmpty()) {

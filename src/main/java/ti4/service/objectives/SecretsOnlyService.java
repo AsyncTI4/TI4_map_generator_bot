@@ -10,6 +10,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -176,7 +177,7 @@ public class SecretsOnlyService {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("status.secretsOnly.noneLeft")
-                            .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(Lang.of(player)));
             return;
         }
@@ -210,7 +211,7 @@ public class SecretsOnlyService {
                         game,
                         lang,
                         Msg.of("status.secretsOnly.offer.keep")
-                                .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("picks", Arg.count(picks)),
                         Msg.of("status.secretsOnly.offer.shuffled")))
                 .append('\n');

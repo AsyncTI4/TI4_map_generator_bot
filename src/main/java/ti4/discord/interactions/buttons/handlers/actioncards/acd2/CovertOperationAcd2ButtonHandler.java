@@ -16,6 +16,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -119,7 +120,7 @@ class CovertOperationAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.covertOperationAcd2.movedFromToTheSpaceArea")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("emoji", unitEmoji)
                             .with("system", sourceTile.getRepresentationForButtons(game, player))
                             .with("system2", activeTile.getRepresentationForButtons(game, player))

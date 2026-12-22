@@ -28,6 +28,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.UnusedCommanderHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -151,7 +152,7 @@ public class BlueReverieRelicHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.blueReverieRelic.youMayExhaustAendSTorch")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -203,7 +204,7 @@ public class BlueReverieRelicHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.blueReverieRelic.exhaustedAendSTorchAndPlaced")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", ship.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -288,7 +289,7 @@ public class BlueReverieRelicHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.blueReverieRelic.destroyedAndCapturedAllUnitsOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         capturedPlayers.stream()
@@ -297,7 +298,7 @@ public class BlueReverieRelicHandler {
                         game,
                         captured,
                         Msg.of("homebrew.blueReverieRelic.yourUnitsOnWereDestroyedAnd")
-                                .with("player", captured.getRepresentation())
+                                .withPlayer(captured, PlayerForm.REPRESENTATION)
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
         ButtonHelper.deleteMessage(event);

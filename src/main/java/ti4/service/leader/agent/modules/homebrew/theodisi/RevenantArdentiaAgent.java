@@ -15,6 +15,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -55,8 +57,8 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     agentOwner.getCardsInfoThread(),
                     Msg.of("homebrew.revenantArdentiaAgent.placedACommandTokenInYou")
-                            .with("player", agentOwner.getRepresentationNoPing())
-                            .with("player2", tokenOwner.getRepresentationNoPing())
+                            .withPlayer(agentOwner, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
                             .with("system", sourceTile.getRepresentationForButtons(game, agentOwner))
                             .build(game),
                     offerButtons(agentOwner, tokenOwner, sourceTile));
@@ -112,16 +114,16 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.revenantArdentiaAgent.movedSCommandTokenToWith")
-                        .with("player", agentOwner.getRepresentationNoPing())
-                        .with("player2", tokenOwner.getRepresentationNoPing())
+                        .withPlayer(agentOwner, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", destinationTile.getRepresentationForButtons(game, agentOwner))
                         .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     tokenOwner.getCorrectChannel(),
                     Msg.of("homebrew.revenantArdentiaAgent.movedYourCommandTokenTo")
-                            .with("player", tokenOwner.getRepresentation())
-                            .with("player2", agentOwner.getRepresentationNoPing())
+                            .withPlayer(tokenOwner, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(agentOwner, PlayerForm.REPRESENTATION_NO_PING))
                             .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner))
                             .build(game));
         }

@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -161,7 +162,7 @@ public class TaLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.taLeaders.attachedToWith")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("name", Mapper.getAttachmentInfo(attachment).localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(parts[0], game))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
@@ -261,7 +262,7 @@ public class TaLeadersHandler {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.taLeaders.chooseAnAttachmentToAddTo")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
                         .build(game),
@@ -291,7 +292,7 @@ public class TaLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taLeaders.gainedFromExploringDueToZul")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("commoditiesGained", commoditiesGained)
                         .with("emoji", MiscEmojis.comm)
                         .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName))
@@ -306,7 +307,7 @@ public class TaLeadersHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.taLeaders.becauseHasAnAttachmentYouMay")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     buttons);

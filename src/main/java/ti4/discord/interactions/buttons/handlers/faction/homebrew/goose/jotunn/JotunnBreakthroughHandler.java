@@ -16,6 +16,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -121,7 +122,7 @@ public class JotunnBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.jotunnBreakthrough.moved1PdsFromToWith")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
                         .build(game));
@@ -188,7 +189,7 @@ public class JotunnBreakthroughHandler {
 
     private static String destinationMessage(Player player, String sourcePlanetName, Game game) {
         return Msg.of("homebrew.jotunnBreakthrough.chooseWhereToPlaceThePds")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("planet", Helper.getPlanetRepresentation(sourcePlanetName, game))
                 .build(game);
     }

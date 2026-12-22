@@ -17,6 +17,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -226,7 +227,7 @@ public class DreamUnitsHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamUnits.addedANexusTokenTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -261,7 +262,7 @@ public class DreamUnitsHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -467,7 +468,7 @@ public class DreamUnitsHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamUnits.placedTheRecurringOn")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         if (remaining > 1) sendRecurringMechSpendButtons(event, game, player, remaining - 1, planetParts[1]);

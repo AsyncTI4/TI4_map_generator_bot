@@ -27,6 +27,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -247,7 +248,7 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("explore.lostLegciesExplore.placed1Infantry1NeutralMech")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }
@@ -272,7 +273,7 @@ public class LostLegciesExploreHandler {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 Msg.of("explore.lostLegciesExplore.afterYouWinThisGroundCombat")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 Buttons.gray(
@@ -314,7 +315,7 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.lostLegciesExplore.isUsingAMechToResolve")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         } else if ("mech".equals(result)) {
@@ -322,7 +323,7 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.lostLegciesExplore.isUsingAMechToResolve2")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }
@@ -354,7 +355,7 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.lostLegciesExplore.removed1InfantryToResolveImmediate")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         } else if ("mech".equals(result)) {
@@ -362,7 +363,7 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.lostLegciesExplore.removed1InfantryToResolveImmediate2")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }

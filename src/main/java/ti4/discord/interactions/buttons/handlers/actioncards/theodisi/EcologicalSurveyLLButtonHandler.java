@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -98,7 +99,7 @@ public class EcologicalSurveyLLButtonHandler {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
                 Msg.of("ac.ecologicalSurveyLL.choose1ExplorationCardToResolve")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 embeds,
@@ -148,7 +149,7 @@ public class EcologicalSurveyLLButtonHandler {
         }
         Tile tile = game.getTileFromPlanet(planetName);
         String message = Msg.of("ac.ecologicalSurveyLL.choseToResolveOnForEcological")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("name", Mapper.getExplore(selectedCard).localizedName(Lang.of(game)))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);

@@ -21,6 +21,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -266,7 +267,7 @@ public class ThurvialiTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.thurvialiTech.placedIntoCoexistenceOnWithAnd")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .with("mutualismNameShownTo", mutualismNameShownTo(game, player))
@@ -375,7 +376,7 @@ public class ThurvialiTechHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.thurvialiTech.movedToWithRestructuring")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
                         .build(game));

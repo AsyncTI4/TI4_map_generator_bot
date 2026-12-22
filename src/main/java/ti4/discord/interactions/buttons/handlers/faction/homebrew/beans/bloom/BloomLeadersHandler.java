@@ -23,6 +23,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -57,7 +58,7 @@ public class BloomLeadersHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
                     Msg.of("homebrew.bloomLeaders.committedUnitsToWhichContainsYour")
-                            .with("player", owner.getRepresentationNoPing())
+                            .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                             .with("committerName", committerName)
                             .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
                             .build(game),
@@ -140,7 +141,7 @@ public class BloomLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.bloomLeaders.moved1FromToWithVaa")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -217,7 +218,7 @@ public class BloomLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.bloomLeaders.placed1InfantryIntoCoexistenceOn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(targetPlanet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

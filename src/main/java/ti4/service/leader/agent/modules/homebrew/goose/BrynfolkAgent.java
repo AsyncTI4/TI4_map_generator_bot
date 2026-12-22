@@ -14,6 +14,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -180,7 +181,7 @@ public final class BrynfolkAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.brynfolkAgent.moved1FromToWithOlistef")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", player.getUnitFromUnitKey(ship).localizedName(Lang.of(game)))
                         .with("system", activeSystem.getRepresentationForButtons(game, player))
                         .with("system2", destination.getRepresentationForButtons(game, player))

@@ -64,6 +64,7 @@ import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -964,8 +965,9 @@ public class StartTurnService {
                 AutoPingMetadataManager.setupQuickPing(game.getName());
             }
             if (player.hasAbility("matters_of_state")) {
-                String message2 = player.getRepresentationUnfogged() + " "
-                        + Msg.of("turn.options.balance").build(lang);
+                String message2 = Msg.of("scs.reminder.balance")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(lang);
                 List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
             }

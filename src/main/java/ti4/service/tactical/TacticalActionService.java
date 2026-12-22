@@ -43,6 +43,7 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -174,14 +175,14 @@ public class TacticalActionService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tactical.authority.returned")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("owner", borrowedFromName)
                                 .build(game));
                 if (borrowedFrom != null) {
                     MessageHelper.sendMessageToChannel(
                             borrowedFrom.getCorrectChannel(),
                             Msg.of("tactical.authority.placed")
-                                    .with("player", borrowedFrom.getRepresentationUnfogged())
+                                    .withPlayer(borrowedFrom, PlayerForm.UNFOGGED)
                                     .with("system", tile.getRepresentationForButtons(game, borrowedFrom))
                                     .build(game));
                 }
@@ -190,7 +191,7 @@ public class TacticalActionService {
                             game,
                             tile.getPosition(),
                             Msg.of("tactical.authority.fog")
-                                    .with("player", player.getFactionEmojiOrColor())
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                                     .build(game));
                 }
             }
@@ -332,7 +333,7 @@ public class TacticalActionService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tactical.travel.defense")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("result", d1.getResult())
                                 .build(game));
                 if (d1.isSuccess()) {

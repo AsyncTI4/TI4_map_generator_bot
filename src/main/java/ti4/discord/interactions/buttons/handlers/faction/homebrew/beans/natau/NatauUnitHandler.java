@@ -11,6 +11,7 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.tactical.planet.NatauDeployButton;
 import ti4.service.unit.AddUnitService;
@@ -35,7 +36,7 @@ public class NatauUnitHandler {
         ti4.message.MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.natauUnit.committedASchismNatauMechTo")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
     }

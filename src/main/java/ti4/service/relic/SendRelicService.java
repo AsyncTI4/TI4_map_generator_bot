@@ -75,7 +75,7 @@ public class SendRelicService {
         RelicModel relicModel = Mapper.getRelic(relicID);
         Msg sent = Msg.of("explore.relic.send.sent")
                 .withPlayer(player1, PlayerForm.REPRESENTATION)
-                .with("receiver", player2.getRepresentation())
+                .with("receiver", Arg.player(player2, PlayerForm.REPRESENTATION))
                 .with("relic", Arg.raw(relicModel.getSimpleRepresentation()));
         MessageHelper.sendMessageToCorrectChannel(player1, sent);
         if (game.isFowMode()) MessageHelper.sendMessageToCorrectChannel(player2, sent);

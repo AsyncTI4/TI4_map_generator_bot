@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -35,7 +37,7 @@ public class QuantumEntanglerService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.quantum.deck")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return false;
         }
@@ -56,7 +58,7 @@ public class QuantumEntanglerService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.quantum.none")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return false;
         }
@@ -64,7 +66,7 @@ public class QuantumEntanglerService {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("explore.quantum.select")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game),
                 buttons);
         return true;
@@ -89,8 +91,8 @@ public class QuantumEntanglerService {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
                 Msg.of("explore.quantum.drew")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("target", target.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game),
                 getRelicEmbeds(relics, Lang.of(game)),
                 getRelicButtons(player, relics, CHOOSE_FOR_TARGET + FoWHelper.factionOrColorForButtonId(target) + "|"));
@@ -122,14 +124,14 @@ public class QuantumEntanglerService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.quantum.gave")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
-                        .with("target", target.getRepresentationNoPing())
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 target.getCorrectChannel(),
                 Msg.of("explore.quantum.return")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(target)))
                         .with(
                                 "target",
@@ -168,8 +170,8 @@ public class QuantumEntanglerService {
         String purgedRelic = drawn.isEmpty() ? null : normalizeRelicID(drawn.getFirst());
 
         String message = Msg.of("explore.quantum.gained")
-                .with("player", player.getRepresentationNoPing())
-                .with("owner", owner.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("owner", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
                 .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
                 .with("purged", purgedRelic != null ? "yes" : "no")
                 .with(

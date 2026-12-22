@@ -61,6 +61,8 @@ import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.TeHelperAbilities;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -476,12 +478,12 @@ public class DestroyUnitService {
                         MessageHelper.sendMessageToChannel(
                                 killer.getCorrectChannel(),
                                 Msg.of("common.destroyUnit.addedCommoditiesToThePlanetOf")
-                                        .with("player", killer.getRepresentationNoPing())
+                                        .withPlayer(killer, PlayerForm.REPRESENTATION_NO_PING)
                                         .with("winnings", winnings)
                                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                                         .with("newAmount", newAmount)
                                         .with("unit", unit.getTotalRemoved())
-                                        .with("player2", player.getRepresentationNoPing())
+                                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                                         .with("emoji", unit.unitKey().unitType().getUnitTypeEmoji())
                                         .build(game));
                     }
@@ -531,7 +533,7 @@ public class DestroyUnitService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.destroyUnit.selfAssembly")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("count", min)
                             .with("old", player.getTg())
                             .with("new", player.getTg() + min)

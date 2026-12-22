@@ -401,8 +401,8 @@ public class TransactionHelper {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("transaction.accept.transacted")
-                            .with("first", p1.getRepresentation(false, false))
-                            .with("second", p2.getRepresentation(false, false)),
+                            .with("first", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("second", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)),
                     game);
         }
 
@@ -1466,7 +1466,7 @@ public class TransactionHelper {
                 if (!seeOpposing) message += blindLegalityNotice;
                 if (requesting) {
                     message += Msg.of("transaction.new.actionCards.request")
-                            .with("player", player.getRepresentation(false, false))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(lang);
                     int limit = seeP1
                             ? Math.min(BLIND_CARD_BUTTONS, p1.getAcCount() + getMetamorphicActionCardCount(game, p1))
@@ -1481,7 +1481,7 @@ public class TransactionHelper {
                     }
                 } else {
                     message += Msg.of("transaction.new.actionCards.offer")
-                            .with("player", player.getRepresentation(false, false))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("mode", requestOrOffer)
                             .build(lang);
                     for (String acShortHand : p1.getActionCards().keySet()) {
@@ -1526,7 +1526,7 @@ public class TransactionHelper {
             case "PNs" -> {
                 if (requesting) {
                     message += Msg.of("transaction.new.promissoryNotes.request")
-                            .with("player", player.getRepresentation(false, false))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("visible", seeP1 ? "yes" : "no")
                             .build(lang);
                     boolean hubris = player.hasAbility("hubris");
@@ -1618,7 +1618,7 @@ public class TransactionHelper {
                 if (!seeOpposing) message += blindLegalityNotice;
                 if (requesting) {
                     message += Msg.of("transaction.new.secretObjectives.request")
-                            .with("player", player.getRepresentation(false, false))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(lang);
 
                     int limit = secretRequestPickerLimit(p1, seeP1);
@@ -1633,7 +1633,7 @@ public class TransactionHelper {
                     }
                 } else {
                     message += Msg.of("transaction.new.secretObjectives.offer")
-                            .with("player", player.getRepresentation(false, false))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("mode", requestOrOffer)
                             .build(lang);
                     String prefix = "offerToTransact_SOs_" + p1.getColor() + "_" + p2.getColor() + "_";
@@ -1758,7 +1758,7 @@ public class TransactionHelper {
             Msg header, Player player, Player opposing, Player target, boolean offering, boolean more, Game game) {
         SupportedLanguage lang = Lang.of(player);
         Msg click = Msg.of("transaction.offer.click")
-                .with("player", target.getRepresentation(false, false))
+                .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                 .with("direction", offering ? "offer" : "request")
                 .with("more", more ? "yes" : "no");
         return currentOffer(header, player, opposing, game, lang) + click.build(lang);
@@ -2330,8 +2330,9 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
             case "Hydromorphic" -> {
-                String message = p1.getRepresentationUnfogged()
-                        + Msg.of("transaction.extra.sendHydro").build(lang);
+                String message = Msg.of("transaction.extra.sendHydro")
+                        .withPlayer(p1, PlayerForm.UNFOGGED)
+                        .build(lang);
                 for (Map.Entry<String, Integer> card : p1.getHydromorphicCards().entrySet()) {
                     stuffToTransButtons.add(Buttons.green(
                             factionChecker + "send_Hydromorphic_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2960,7 +2961,7 @@ public class TransactionHelper {
                     player,
                     Msg.of("transaction.legality.notNeighbors")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("target", Arg.raw(player2.getRepresentation(false, false))));
+                            .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING)));
         }
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) return;
         if (player.hasAbility("policy_the_people_control")) sendPolicyReminder(game, player);
@@ -2972,7 +2973,7 @@ public class TransactionHelper {
                     player.getCorrectChannel(),
                     Msg.of("transaction.extra.policyOther")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("target", Arg.raw(player2.getRepresentation(false, false)))
+                            .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING))
                             .with("icon", FactionEmojis.olradin.toString()),
                     game);
         }
@@ -3518,7 +3519,7 @@ public class TransactionHelper {
                 receiver,
                 Msg.of("transaction.rescind.received")
                         .withPlayer(receiver, PlayerForm.REPRESENTATION)
-                        .with("sender", Arg.raw(offerer.getRepresentation(false, false))));
+                        .with("sender", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 offerer,
                 Msg.of("transaction.rescind.sent")
@@ -3569,7 +3570,7 @@ public class TransactionHelper {
                     p1,
                     Msg.of("transaction.reject.notice")
                             .withPlayer(p1, PlayerForm.REPRESENTATION)
-                            .with("target", Arg.raw(player.getRepresentation(false, false))));
+                            .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             clearEntanglement(game, p1, player);
         }
         ButtonHelper.deleteMessage(event);
@@ -3709,7 +3710,7 @@ public class TransactionHelper {
         }
         Msg message = Msg.of("transaction.start.chooseWhat")
                 .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                .with("target", Arg.raw(p2.getRepresentation(false, false)));
+                .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING));
         MessageHelper.sendMessageToChannelWithButtons(channel, message, lang, buttons);
         checkTransactionLegality(game, player, p2);
     }

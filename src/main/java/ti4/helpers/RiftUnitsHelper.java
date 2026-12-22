@@ -22,6 +22,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -520,7 +521,7 @@ public final class RiftUnitsHelper {
                 }
             }
             String msg = Msg.of("common.riftUnits.nexusUnflip")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("unflipMallice", Msg.of("common.unflipMallice.button"), Lang.of(game)));
@@ -549,7 +550,7 @@ public final class RiftUnitsHelper {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.riftUnits.impactor")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("system", tile.getRepresentation(Lang.of(game)))
                             .build(game));
             return;
@@ -564,13 +565,13 @@ public final class RiftUnitsHelper {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.riftUnits.noRoll.circlet")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         } else if (player.hasTech("tf-crucible")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.riftUnits.noRoll.crucible")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         } else {
             if (game.playerHasLeaderUnlockedOrAlliance(player, "thronescommander")) {
@@ -582,7 +583,7 @@ public final class RiftUnitsHelper {
             MessageHelper.sendMessageToChannelWithButtons(
                     channel,
                     Msg.of("common.riftUnits.choose")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game),
                     getButtonsForRiftingUnitsInSystem(player, game, tile));
         }
@@ -596,7 +597,7 @@ public final class RiftUnitsHelper {
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
                 Msg.of("common.wormhole.choose")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game),
                 getButtonsForWormholingUnitsInSystem(player, game, tile));
     }

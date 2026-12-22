@@ -1760,7 +1760,7 @@ public final class ButtonHelperModifyUnits {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
                             Msg.of("common.youMayUseAllantToAllow")
-                                    .with("player", player.getRepresentationNoPing())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                     .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                                     .build(game),
                             buttons);
@@ -2717,7 +2717,7 @@ public final class ButtonHelperModifyUnits {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.captured1NewlyProducedInUsing")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("emoji", UnitEmojis.getUnitEmoji(name))
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
@@ -2751,7 +2751,7 @@ public final class ButtonHelperModifyUnits {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("common.captured1OnUsingANightshade")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -3263,7 +3263,7 @@ public final class ButtonHelperModifyUnits {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("combat.dimensionalSplicer.used")
-                            .with("player", Arg.raw(player.getRepresentation(false, false)))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(player));
             buttons = getOpposingUnitsToHit(player, game, tile, false);
             msg = chooseOpposingUnitToHit(player, game);
@@ -3276,7 +3276,7 @@ public final class ButtonHelperModifyUnits {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("combat.exotrireme.dreadnoughtDestroyed")
-                            .with("player", Arg.raw(player.getRepresentation(false, false)))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(player));
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
         } else if (cause.contains("caled")) {
@@ -3307,7 +3307,7 @@ public final class ButtonHelperModifyUnits {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("combat.assaultCannon.used")
-                            .with("player", Arg.raw(player.getRepresentation(false, false)))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(player));
             SpringContext.getBean(CombatReplayService.class)
                     .mirrorAssaultCannonAssigned(

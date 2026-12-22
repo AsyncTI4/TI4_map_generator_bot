@@ -27,6 +27,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -113,7 +114,7 @@ public class TeHelperGeneral {
             MessageHelper.sendMessageToChannel(
                     newOwner.getCorrectChannel(),
                     Msg.of("common.teGeneral.stationAcquired")
-                            .with("player", newOwner.getRepresentation())
+                            .withPlayer(newOwner, PlayerForm.REPRESENTATION)
                             .with("station", station.getRepresentation(game))
                             .build(game));
         }
@@ -143,7 +144,7 @@ public class TeHelperGeneral {
                             "placeThundersEdge_" + t.getPosition(), t.getRepresentationForButtons(game, player)))
                     .forEach(newButtons::add);
             newMessage = Msg.of("common.teGeneral.thundersEdge.chooseSystem")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
 
         } else if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
@@ -153,7 +154,7 @@ public class TeHelperGeneral {
 
             int most = exp.getMostCompleteByAny();
             newMessage = Msg.of("common.teGeneral.thundersEdge.choosePlayer")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .with("count", most)
                     .build(game);
@@ -178,7 +179,7 @@ public class TeHelperGeneral {
                 String message = Msg.of("common.teGeneral.thundersEdge.placed")
                         .with("tile", tile.getRepresentationForButtons(game, player))
                         .with("count", most)
-                        .with("player", p2.getRepresentation())
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 CommanderUnlockCheckService.checkPlayer(

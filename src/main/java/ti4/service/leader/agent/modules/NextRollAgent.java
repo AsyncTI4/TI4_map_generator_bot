@@ -1,6 +1,8 @@
 package ti4.service.leader.agent.modules;
 
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -19,7 +21,7 @@ public abstract class NextRollAgent extends TargetedAgent {
         return AgentOutcome.of(Message.plain(
                 use.user(),
                 Msg.of("leader.receiveNextRoll")
-                        .with("target", target.getFactionEmojiOrColor())
+                        .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .with("agent", use.agentName())
                         .build(use.user())));
     }

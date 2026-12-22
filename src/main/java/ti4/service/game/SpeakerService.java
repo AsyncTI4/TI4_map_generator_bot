@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -41,7 +42,7 @@ public class SpeakerService {
                 game.setSpeakerUserID(player_.getUserID());
                 String message = Msg.of("game.speaker.assigned")
                         .with("emoji", Arg.emoji(MiscEmojis.SpeakerToken))
-                        .with("player", Arg.raw(player_.getRepresentation(false, true)))
+                        .withPlayer(player_, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 if (game.isFowMode() && player != player_) {

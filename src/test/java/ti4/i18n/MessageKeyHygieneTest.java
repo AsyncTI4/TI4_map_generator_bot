@@ -14,6 +14,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.Test;
  */
 class MessageKeyHygieneTest {
 
+    private static final Path MAIN_SOURCES = Path.of("src", "main", "java");
     private static final Path MAIN_RESOURCES = Path.of("src", "main", "resources");
     private static final Path DUPLICATE_ALLOWLIST =
             Path.of("src", "test", "resources", "i18n", "duplicate_text_allowlist.txt");
@@ -29,6 +31,15 @@ class MessageKeyHygieneTest {
     /** A button label and a sentence may need different translations, so text is only compared within one kind. */
     private static final Pattern KIND =
             Pattern.compile("\\.(button|select|placeholder|modalTitle|modalLabel|embedField|embedTitle)$");
+
+    /** Optional clauses that are passed into, or follow, another message. */
+    private static final Set<String> ALLOWED_CONTINUATIONS =
+            Set.of("leader.pharadnAgent.commodities", "tactical.activation.spaceCannonTotal");
+
+    private static final Pattern CONTINUATION = Pattern.compile("^[,.;:!?](?!\\.\\.)");
+    private static final Pattern RAW_PLAYER =
+            Pattern.compile("\\.with\\(\\s*\"player\",\\s*(?:Arg\\.raw\\(\\s*)?\\w+\\."
+                    + "getRepresentation(?:|NoPing|Unfogged|UnfoggedNoPing)\\(\\)");
 
     private static final Pattern CLASS_NAMED_SECTION =
             Pattern.compile("\\.(?:(?:button|te|tk|dS)Helper\\w*|\\w+(?:Handlers?|ButtonHandler|Helper))(?=\\.)");
@@ -62,6 +73,48 @@ class MessageKeyHygieneTest {
         assertThat(badlyNamed(messageEntries().keySet()))
                 .as("Name the section after the feature or component the text is about")
                 .isEmpty();
+    }
+
+    @Test
+    void messagesDoNotStartMidSentence() throws IOException {
+        Map<String, String> entries = messageEntries();
+        entries.keySet().removeAll(ALLOWED_CONTINUATIONS);
+
+        assertThat(continuations(entries))
+                .as("Write the whole sentence in one message, for example '{player}, please ...' with withPlayer")
+                .isEmpty();
+    }
+
+    @Test
+    void playersArePassedAsPlayerArguments() throws IOException {
+        List<String> raw = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(MAIN_SOURCES)) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                if (RAW_PLAYER.matcher(Files.readString(file)).find()) {
+                    raw.add(file.toString());
+                }
+            }
+        }
+
+        assertThat(raw)
+                .as("Use withPlayer(player, PlayerForm.X) or Arg.player(player, PlayerForm.X) instead of the text")
+                .isEmpty();
+    }
+
+    @Test
+    void selfTestReportsContinuationsAndRawPlayers() {
+        assertThat(continuations(Map.of("a.x", ", please choose.", "a.y", "...and more", "a.z", "{player}, hello")))
+                .containsExactly("a.x");
+        assertThat(RAW_PLAYER
+                        .matcher(".with(\"player\", p1.getRepresentationNoPing())")
+                        .find())
+                .isTrue();
+        assertThat(RAW_PLAYER
+                        .matcher(".with(\"player\", Arg.raw(p1.getRepresentation()))")
+                        .find())
+                .isTrue();
+        assertThat(RAW_PLAYER.matcher(".withPlayer(p1, PlayerForm.UNFOGGED)").find())
+                .isFalse();
     }
 
     @Test
@@ -104,6 +157,13 @@ class MessageKeyHygieneTest {
     private static String kindOf(String key) {
         Matcher matcher = KIND.matcher(key);
         return matcher.find() ? matcher.group(1) : "message";
+    }
+
+    private static List<String> continuations(Map<String, String> entries) {
+        return entries.entrySet().stream()
+                .filter(entry -> CONTINUATION.matcher(entry.getValue()).find())
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     private static List<String> badlyNamed(Set<String> keys) {

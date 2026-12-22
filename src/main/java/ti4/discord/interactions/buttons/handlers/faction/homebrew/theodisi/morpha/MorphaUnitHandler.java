@@ -18,6 +18,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -187,7 +188,7 @@ public class MorphaUnitHandler {
         MessageHelper.sendSpendSummaryToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.morphaUnit.usedCytoplasmicTransportsToProduce1")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("buttonHelper", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile))
                         .build(game),
@@ -332,7 +333,7 @@ public class MorphaUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.morphaUnit.usedCytoplasmicTransportsToMove1")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);

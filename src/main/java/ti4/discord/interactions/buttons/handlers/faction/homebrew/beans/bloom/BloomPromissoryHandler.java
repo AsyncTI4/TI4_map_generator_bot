@@ -18,6 +18,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
@@ -180,7 +182,7 @@ public class BloomPromissoryHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 partner.getCorrectChannel(),
                 Msg.of("homebrew.bloomPromissory.anotherPlayerPlaced1InfantryInto")
-                        .with("player", partner.getRepresentationUnfogged())
+                        .withPlayer(partner, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
                         .build(game),
                 PlanetTargetService.targetButtons(
@@ -240,8 +242,8 @@ public class BloomPromissoryHandler {
             MessageHelper.sendMessageToChannel(
                     holder.getCorrectChannel(),
                     Msg.of("homebrew.bloomPromissory.placed1InfantryIntoCoexistenceOn")
-                            .with("player", holder.getRepresentationUnfogged())
-                            .with("player2", partner.getRepresentationNoPing())
+                            .withPlayer(holder, PlayerForm.UNFOGGED)
+                            .with("player2", Arg.player(partner, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(holderPlanet, game))
                             .build(game));
         }

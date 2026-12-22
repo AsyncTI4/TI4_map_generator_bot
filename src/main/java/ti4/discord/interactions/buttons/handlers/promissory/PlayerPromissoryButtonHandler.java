@@ -17,6 +17,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -48,7 +49,7 @@ class PlayerPromissoryButtonHandler {
         if (tech != null) {
             TechnologyModel techModel = Mapper.getTech(tech);
             String message = Msg.of("common.playerPromissory.researchAgreement")
-                    .with("player", Arg.raw(player.getRepresentationNoPing()))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("tech", Arg.raw(techModel.getRepresentation(false, Lang.of(game))))
                     .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "ra"))
                     .build(game);

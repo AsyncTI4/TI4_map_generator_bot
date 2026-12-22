@@ -23,6 +23,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -48,7 +49,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("tf.actionCards.engineer.added")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -92,7 +93,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("tf.actionCards.locust.chooseStart")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -109,7 +110,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("tf.actionCards.locust.hit")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("color", color)
                         .with("infantry", Arg.emoji(UnitEmojis.infantry))
                         .with("tile", tileP)
@@ -162,7 +163,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tf.actionCards.locust.chooseNext")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game),
                     buttons);
         }
@@ -176,7 +177,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("tf.actionCards.reverse.done")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         if (game.getStoredValue("savedParticipants").split("_").length > 2) {
             ButtonHelperTwilightsFall.reverseSpliceOrder(game);
@@ -191,13 +192,13 @@ public final class ButtonHelperTwilightsFallActionCards {
         List<Button> buttons =
                 ButtonHelperTwilightsFall.getSpliceButtons(game, type, cards, player, "manipulateStep1_");
         String msg = Msg.of("tf.actionCards.manipulate.assign")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         if (game.isVeiledHeartMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("tf.actionCards.manipulate.choosing")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg, buttons);
         } else {
@@ -223,7 +224,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannel(
                 game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
                 Msg.of("tf.actionCards.manipulate.chooseRecipient")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
 
@@ -352,7 +353,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.add(Buttons.gray("unravelStep2_" + p2.getFaction(), p2.getFactionNameOrColor(), p2.fogSafeEmoji()));
         }
         String msg = Msg.of("tf.actionCards.unravel.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -371,7 +372,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     Mapper.getRelic(relic).localizedName(Lang.of(game))));
         }
         String msg = Msg.of("tf.actionCards.unravel.chooseRelic")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -384,9 +385,9 @@ public final class ButtonHelperTwilightsFallActionCards {
         p2.removeRelic(relic);
         RelicHelper.resolveRelicLossEffects(game, p2, relic);
         String msg = Msg.of("tf.actionCards.unravel.chosen")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("relic", Mapper.getRelic(relic).getName())
-                .with("owner", p2.getRepresentation())
+                .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION))
                 .build(game);
         if (p2 == player) {
             FractureService.enterPlayOrExplain(event, game, player, null);
@@ -401,7 +402,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tf.actionCards.unravel.scored")
-                            .with("player", p2.getRepresentation())
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
                             .build(game));
             Helper.checkEndGame(game, p2);
         }
@@ -416,7 +417,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.add(Buttons.gray("coerceStep2_" + p2.getFaction(), p2.getFactionNameOrColor(), p2.fogSafeEmoji()));
         }
         String msg = Msg.of("tf.actionCards.coerce.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -436,7 +437,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     tech.localizedName(Lang.of(game))));
         }
         Msg msg = Msg.of("tf.actionCards.coerce.chooseAbility")
-                .with("player", p2.getRepresentationUnfogged())
+                .withPlayer(p2, PlayerForm.UNFOGGED)
                 .with(
                         "target",
                         FoWHelper.identityOrColorIfCanSeeStats(game, player, p2, player.getRepresentationNoPing()))
@@ -469,7 +470,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         player.removeTech(ability1);
         p2.addTech(ability1);
         String msg = Msg.of("tf.actionCards.coerce.lost")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("ability", tech1.getName())
                 .with("target", FoWHelper.identityOrColorIfCanSeeStats(game, p2, player, p2.getFactionNameOrColor()))
                 .build(game);
@@ -485,7 +486,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     Buttons.gray("poisonHeroStep2_" + p2.getFaction(), p2.getFactionNameOrColor(), p2.fogSafeEmoji()));
         }
         String msg = Msg.of("tf.actionCards.poison.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
     }
@@ -506,7 +507,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.addAll(VeiledHeartService.getVeiledStealButtonsForPoisonHero(player, p2));
         }
         String msg = Msg.of("tf.actionCards.poison.chooseAbility")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -527,7 +528,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                 Msg.of("tf.actionCards.poison.giveTwo.button"),
                 Lang.of(game)));
         String msg = Msg.of("tf.actionCards.poison.hit")
-                .with("player", p2.getRepresentation())
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(
                 game.isVeiledHeartMode() ? p2.getCardsInfoThread() : p2.getCorrectChannel(), msg, buttons);
@@ -550,7 +551,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     Buttons.gray("transposeStep2_" + p2.getFaction(), p2.getFactionNameOrColor(), p2.fogSafeEmoji()));
         }
         String msg = Msg.of("tf.actionCards.transpose.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -569,8 +570,8 @@ public final class ButtonHelperTwilightsFallActionCards {
                     "transposeStep3_" + p2.getFaction() + "_" + ability, tech.localizedName(Lang.of(game))));
         }
         Msg msg = Msg.of("tf.actionCards.transpose.chooseGive")
-                .with("player", player.getRepresentation())
-                .with("target", p2.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                 .with("veiled", "no");
         MessageChannel channel = player.getCorrectChannel();
         if (game.isVeiledHeartMode()) {
@@ -610,7 +611,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.addAll(VeiledHeartService.getVeiledTakeButtonsForTranspose(player, p2, ability1));
         }
         String msg = Msg.of("tf.actionCards.transpose.chooseSteal")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -637,13 +638,13 @@ public final class ButtonHelperTwilightsFallActionCards {
         p2.addTech(ability1);
 
         String msg = Msg.of("tf.actionCards.transpose.done")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("given", tech1.getName())
                 .with("taken", tech2.getName())
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.transpose.doneTarget")
-                .with("player", p2.getRepresentationUnfogged())
+                .withPlayer(p2, PlayerForm.UNFOGGED)
                 .with("given", tech2.getName())
                 .with("taken", tech1.getName())
                 .with(
@@ -664,7 +665,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                 MessageHelper.sendMessageToChannel(
                         sender.getCorrectChannel(),
                         Msg.of("tf.actionCards.singularity.transfer")
-                                .with("player", sender.getRepresentation())
+                                .withPlayer(sender, PlayerForm.REPRESENTATION)
                                 .with("target", recipient.getFactionNameOrColor())
                                 .build(sender.getGame()),
                         transferButtons);
@@ -701,12 +702,12 @@ public final class ButtonHelperTwilightsFallActionCards {
         p2.addTech(ability1);
         p2.addSingularityTech(ability1);
         String msg = Msg.of("tf.actionCards.singularity.lost")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("ability", tech1.getName())
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.ability.gainedFrom")
-                .with("player", p2.getRepresentationUnfogged())
+                .withPlayer(p2, PlayerForm.UNFOGGED)
                 .with("ability", tech1.getName())
                 .with("source", player.getFactionNameOrColor())
                 .build(game);
@@ -767,7 +768,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         String gainMsg = player.gainTG(max * 2, true);
         ButtonHelperAgents.resolveArtunoCheck(player, max * 2);
         String msg = Msg.of("tf.actionCards.scarab.gained")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("tg", max * 2)
                 .with("gain", gainMsg)
                 .with("count", max)
@@ -784,7 +785,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     Buttons.gray("lawsHeroStep2_" + p2.getFaction(), p2.getFactionNameOrColor(), p2.fogSafeEmoji()));
         }
         String msg = Msg.of("tf.actionCards.laws.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
     }
@@ -805,7 +806,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.addAll(VeiledHeartService.getVeiledPurgeButtonsForLawsHero(player, p2));
         }
         String msg = Msg.of("tf.actionCards.laws.chooseAbility")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -837,12 +838,12 @@ public final class ButtonHelperTwilightsFallActionCards {
 
         String techRepresentation = tech.getNameRepresentation();
         String msg = Msg.of("tf.actionCards.laws.purged")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("ability", techRepresentation)
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.laws.lost")
-                .with("player", p2.getRepresentation())
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
                 .with("ability", techRepresentation)
                 .with("source", player.getFactionNameOrColor())
                 .build(game);
@@ -859,7 +860,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     Buttons.gray("genophageStep2_" + p2.getFaction(), p2.getFactionNameOrColor(), p2.fogSafeEmoji()));
         }
         String msg = Msg.of("tf.actionCards.genophage.choosePlayer")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -884,7 +885,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.addAll(VeiledHeartService.getVeiledDiscardButtonsForGenophage(player, p2));
         }
         String msg = Msg.of("tf.actionCards.genophage.chooseGenome")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -897,12 +898,12 @@ public final class ButtonHelperTwilightsFallActionCards {
         LeaderModel lead = Mapper.getLeader(agent);
         p2.removeLeader(agent);
         String msg = Msg.of("tf.actionCards.genophage.removed")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("genome", lead.getNameRepresentation())
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.genophage.lost")
-                .with("player", p2.getRepresentation())
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
                 .with("genome", lead.getNameRepresentation())
                 .with("source", player.getFactionNameOrColor())
                 .build(game);
@@ -917,7 +918,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("common.twilightsFallAc.magnificence.chooseSystem")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -928,7 +929,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         List<Button> buttons = new ArrayList<>();
         if (player.getTacticalCC() <= 0) {
             String msg = Msg.of("tf.actionCards.ignis.noTokens")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
             ButtonHelper.deleteMessage(event);
@@ -941,7 +942,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             }
         }
         String msg = Msg.of("tf.actionCards.ignis.chooseSystem")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -955,7 +956,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         List<Button> buttons = ButtonHelperModifyUnits.getOpposingUnitsToHit(player, game, tile, true);
 
         String msg = Msg.of("tf.actionCards.ignis.chooseUnit")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -979,7 +980,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             buttons.add(Buttons.gray("irradiateStep2_" + unit, StringUtils.capitalize(unit)));
         }
         String msg = Msg.of("tf.actionCards.irradiate.chooseType")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -992,7 +993,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         String unitT = buttonID.split("_")[1];
 
         Msg msg = Msg.of("tf.actionCards.irradiate.searched")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("found", "no")
                 .with("card", "")
                 .with("veiled", "no");
@@ -1040,7 +1041,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                                     .with("system", tile2.getRepresentationForButtons(Lang.of(game))),
                             Lang.of(game)));
                     String msg = Msg.of("tf.actionCards.destroy.prompt")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("system", tile2.getRepresentationForButtons(Lang.of(game)))
                             .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
@@ -1053,7 +1054,7 @@ public final class ButtonHelperTwilightsFallActionCards {
     public static void resolveStarFlare(Game game, Player player, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
         String msg = Msg.of("tf.actionCards.starFlare.chooseSupernova")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         // isTwilightKart is Deprecated.
         // remove entire if-statement (and just do the else-body) once isTwilightKart is removed
@@ -1085,7 +1086,7 @@ public final class ButtonHelperTwilightsFallActionCards {
     public static void resolveConverge(Game game, Player player, ButtonInteractionEvent event) {
         game.setStoredValue(player.getFaction() + "graviton", "true");
         String msg = Msg.of("tf.actionCards.converge.done")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
@@ -1101,7 +1102,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                 }
             }
             String msg = Msg.of("tf.actionCards.atomize.done")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -1119,7 +1120,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         Tile tile = game.getTileByPosition(buttonID.split("_")[1]);
         sendDestroyButtonsForSpecificTileAndSurrounding(game, tile);
         String msg = Msg.of("tf.actionCards.starFlare.destroy")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -1185,7 +1186,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("tf.actionCards.starFlareTk.drew")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("list", tileToPullFromUnshuffled.toString())
                         .build(game));
 
@@ -1201,7 +1202,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             novaTile.getSpaceUnitHolder().addToken(frontierFilename);
         }
         String msg = Msg.of("tf.actionCards.starFlareTk.replaced")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("position", tileOg.getPosition())
                 .with("system", novaTile.getRepresentationForButtons(Lang.of(game)))
                 .build(game);
@@ -1211,7 +1212,7 @@ public final class ButtonHelperTwilightsFallActionCards {
 
     private static String splicedIn(Game game, Player player, String kind, String card) {
         return Msg.of("tf.actionCards.manipulate.splicedIn")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("kind", kind)
                 .with("card", card)
                 .build(game);
@@ -1219,7 +1220,7 @@ public final class ButtonHelperTwilightsFallActionCards {
 
     private static String spliceComplete(Game game, Player player, String remaining) {
         return Msg.of("tf.splice.complete")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("remaining", remaining)
                 .build(game);
     }
@@ -1233,7 +1234,7 @@ public final class ButtonHelperTwilightsFallActionCards {
 
     private static String gainedFrom(Game game, Player player, TechnologyModel ability, Player source) {
         return Msg.of("tf.actionCards.ability.gainedFrom")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("ability", ability.getName())
                 .with("source", source.getFactionNameOrColor())
                 .build(game);

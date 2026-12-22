@@ -29,6 +29,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -268,8 +270,8 @@ public class FowCommunicationThreadService {
                 boolean threadLocked = threadName.contains(NO_CHAR);
 
                 Msg notice = Msg.of("fow.comms.access")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("other", otherPlayer.getRepresentationNoPing());
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("other", Arg.player(otherPlayer, PlayerForm.REPRESENTATION_NO_PING));
                 if (!threadLocked && isHiddenAgenda(game)) {
                     // Reminder of Hidden Agenda mode
                     threadChannel
@@ -356,8 +358,8 @@ public class FowCommunicationThreadService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.comms.accepted")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("sender", inviteePlayer.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("sender", Arg.player(inviteePlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .build(player));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -368,8 +370,8 @@ public class FowCommunicationThreadService {
         Player targetPlayer = game.getPlayerFromColorOrFaction(color);
         if (targetPlayer != null) {
             String msg = Msg.of("fow.comms.invited")
-                    .with("target", targetPlayer.getRepresentationUnfogged())
-                    .with("sender", player.getRepresentationNoPing())
+                    .with("target", Arg.player(targetPlayer, PlayerForm.UNFOGGED))
+                    .with("sender", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                     .build(targetPlayer);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
@@ -379,8 +381,8 @@ public class FowCommunicationThreadService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("fow.comms.sent")
-                            .with("player", player.getRepresentationNoPing())
-                            .with("target", targetPlayer.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
                             .build(player));
         } else {
             MessageHelper.sendMessageToChannel(

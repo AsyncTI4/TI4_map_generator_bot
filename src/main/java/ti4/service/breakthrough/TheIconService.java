@@ -22,6 +22,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -77,7 +78,7 @@ public class TheIconService {
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.decline.button"), Lang.of(game)));
 
         String msg = Msg.of("faction.theIcon.offer")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("card", theIcon(game))
                 .build(game);
         MessageHelper.sendMessageToChannel(event.getChannel(), msg, buttons);
@@ -153,7 +154,7 @@ public class TheIconService {
             }
 
             String msg = Msg.of("faction.theIcon.placed")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("tile", dest.getRepresentationForButtons(game, player))
                     .with("card", theIcon(game))
                     .build(game);

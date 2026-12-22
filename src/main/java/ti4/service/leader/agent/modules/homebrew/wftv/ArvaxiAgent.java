@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -53,7 +54,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
             MessageHelper.sendMessageToChannelWithButtons(
                     p.getCardsInfoThread(),
                     Msg.of("homebrew.arvaxi.offer")
-                            .with("player", p.getRepresentationUnfoggedNoPing())
+                            .withPlayer(p, PlayerForm.UNFOGGED_NO_PING)
                             .with("discarder", discarder.getFactionNameOrColor())
                             .with("card", acName)
                             .build(p),
@@ -94,7 +95,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("homebrew.arvaxi.choose")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("card", acName)
                         .build(player),
                 buttons);
@@ -148,7 +149,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCardsInfoThread(),
                 Msg.of("homebrew.arvaxi.received")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("agent", use.agentNameFor(target))
                         .with("card", acName)
                         .build(target),

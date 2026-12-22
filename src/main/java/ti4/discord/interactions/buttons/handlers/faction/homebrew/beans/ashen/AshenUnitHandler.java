@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
@@ -187,7 +188,7 @@ public class AshenUnitHandler {
                 attacker.getColor(),
                 infantryToCommit + " infantry " + planetHolder.getName());
         String pyreMessage = Msg.of("homebrew.ashenUnit.committedToWithThePyre")
-                .with("player", attacker.getRepresentation())
+                .withPlayer(attacker, PlayerForm.REPRESENTATION)
                 .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
                 .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
                 .build(game);
@@ -200,7 +201,7 @@ public class AshenUnitHandler {
             MessageHelper.sendMessageToChannel(
                     defender.getCorrectChannel(),
                     Msg.of("homebrew.ashenUnit.committedTo")
-                            .with("player", attacker.getRepresentationNoPing())
+                            .withPlayer(attacker, PlayerForm.REPRESENTATION_NO_PING)
                             .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
                             .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
                             .build(game));
@@ -370,7 +371,7 @@ public class AshenUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.ashenUnit.placed1BalefireSentinelOnYou")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("pending", pending)
                         .build(game));

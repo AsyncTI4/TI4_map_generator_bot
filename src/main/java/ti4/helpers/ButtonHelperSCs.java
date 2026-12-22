@@ -44,6 +44,8 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -759,7 +761,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.trade")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("change", tradeGoodChange)
                         .build(game));
 
@@ -770,9 +772,9 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannel(
                 tradeOwner.getCorrectChannel(),
                 Msg.of("scs.options.comms")
-                        .with("owner", tradeOwner.getRepresentation())
+                        .with("owner", Arg.player(tradeOwner, PlayerForm.REPRESENTATION))
                         .with("count", commoditiesGained)
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
     }
 
@@ -795,7 +797,7 @@ public final class ButtonHelperSCs {
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "lumi7Build", "place");
         String message = Msg.of("common.muaat.produce")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -912,7 +914,7 @@ public final class ButtonHelperSCs {
             MessageHelper.sendMessageToChannel(
                     owner.getCorrectChannel(),
                     Msg.of("scs.options.owner")
-                            .with("owner", owner.getRepresentationUnfogged())
+                            .with("owner", Arg.player(owner, PlayerForm.UNFOGGED))
                             .with("player", player.getColor())
                             .with("agent", agent)
                             .build(game));
@@ -955,7 +957,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.ready")
-                        .with("player", player.getRepresentation(true, true))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -1033,7 +1035,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.spend")
-                        .with("player", player.getRepresentation(true, true))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -1044,7 +1046,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.secondary")
-                        .with("player", player.getRepresentation(true, true))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -1055,7 +1057,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.build")
-                        .with("player", player.getRepresentation(true, true))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -1067,7 +1069,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.build")
-                        .with("player", player.getRepresentation(true, true))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -1079,7 +1081,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.build")
-                        .with("player", player.getRepresentation(true, true))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -1090,7 +1092,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.remove")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
     }
@@ -1208,7 +1210,7 @@ public final class ButtonHelperSCs {
         String unit = buttonID.replace("construction_", "");
         if ("facility".equalsIgnoreCase(unit)) {
             String message = Msg.of("scs.options.facility")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             if (!player.getSCs().contains(4)
                     && !"te4construction".equals(scModel.getBotSCAutomationID())
@@ -1225,7 +1227,7 @@ public final class ButtonHelperSCs {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("scs.options.cost")
-                                    .with("player", player.getRepresentationUnfogged())
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .build(game));
                     return;
                 }
@@ -1235,12 +1237,12 @@ public final class ButtonHelperSCs {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("scs.options.full")
-                                    .with("player", player.getRepresentationUnfogged())
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .build(game));
                     return;
                 }
                 String message = Msg.of("scs.options.monument")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 if (!player.getSCs().contains(4)
                         && !"te4construction".equals(scModel.getBotSCAutomationID())
@@ -1271,7 +1273,7 @@ public final class ButtonHelperSCs {
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             Msg.of("scs.options.raider")
-                                    .with("player", player.getRepresentationNoPing())
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                     .build(game),
                             buttons);
                     return;
@@ -1287,7 +1289,7 @@ public final class ButtonHelperSCs {
                         return;
                     }
                     String message = Msg.of("scs.options.space")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("name", "Plateau of Leng")
                             .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
@@ -1308,7 +1310,7 @@ public final class ButtonHelperSCs {
                         return;
                     }
                     String message = Msg.of("scs.options.space")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("name", "Ether Anchor")
                             .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
@@ -1329,7 +1331,7 @@ public final class ButtonHelperSCs {
                         return;
                     }
                     String message = Msg.of("scs.options.space")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("name", "Seraph Data Center")
                             .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
@@ -1349,7 +1351,7 @@ public final class ButtonHelperSCs {
                         return;
                     }
                     String message = Msg.of("scs.options.panopticon")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
@@ -1371,7 +1373,7 @@ public final class ButtonHelperSCs {
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             Msg.of("scs.options.cortex")
-                                    .with("player", player.getRepresentationUnfogged())
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .build(game),
                             buttons);
                     return;
@@ -1417,7 +1419,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.placed")
-                        .with("player", player.getRepresentation(true, false))
+                        .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         player.setTg(player.getTg() - 5);
@@ -1450,7 +1452,7 @@ public final class ButtonHelperSCs {
                     "addFacility_" + planet + "_" + facility, Helper.getPlanetRepresentation(planet, game)));
         }
         String message = Msg.of("scs.options.planet")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(game);
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons);
     }
@@ -1596,11 +1598,11 @@ public final class ButtonHelperSCs {
         }
         String message = plan == null
                 ? Msg.of("scs.options.added")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("facility", facilityName)
                         .build(game)
                 : Msg.of("scs.options.addedTo")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("facility", facilityName)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
@@ -1630,7 +1632,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("scs.options.peek")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
     }
@@ -1671,7 +1673,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("scs.options.decision")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
     }
@@ -1783,7 +1785,7 @@ public final class ButtonHelperSCs {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("scs.options.exhausted")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("name", RelicHelper.sillySpelling())
                             .with("card", Helper.getSCName(scNum, game))
                             .build(game));
@@ -1792,14 +1794,14 @@ public final class ButtonHelperSCs {
                 MessageHelper.sendMessageToChannel(
                         channel,
                         Msg.of("scs.options.splice")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("scs.options.exhausted")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("name", "Cognitive Parallax Engine")
                             .with("card", Helper.getSCName(scNum, game))
                             .build(game));
@@ -1858,7 +1860,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("scs.options.pool")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("card", Helper.getSCName(scNum, game))
                         .build(game),
                 buttons);
@@ -1905,7 +1907,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannel(
                 channel,
                 Msg.of("scs.options.paid")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("pool", parts[2])
                         .with("card", Helper.getSCName(scNum, game))
                         .build(game));
@@ -2200,7 +2202,7 @@ public final class ButtonHelperSCs {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         Msg.of("scs.options.contagion")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         buttons2);
 
@@ -2209,7 +2211,7 @@ public final class ButtonHelperSCs {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("scs.options.again")
-                                    .with("player", player.getRepresentationUnfogged())
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .build(game),
                             buttons2);
                 }

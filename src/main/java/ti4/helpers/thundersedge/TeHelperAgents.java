@@ -25,6 +25,7 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -124,7 +125,7 @@ public final class TeHelperAgents {
         if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
             Tile from = game.getTileByPosition(matcher.group("tileA"));
             newMessage = Msg.of("leader.youAreSwappingFromPleaseChoose")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
 
@@ -143,7 +144,7 @@ public final class TeHelperAgents {
             UnitType unitType = Units.findUnitType(matcher.group("unitA"));
 
             newMessage = Msg.of("leader.youAreSwappingAFrom")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")
@@ -160,7 +161,7 @@ public final class TeHelperAgents {
             Tile to = game.getTileByPosition(matcher.group("tileB"));
 
             newMessage = Msg.of("leader.youAreSwappingAFrom2")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")
@@ -199,7 +200,7 @@ public final class TeHelperAgents {
             AddUnitService.addUnits(event, tileA, game, player.getColor(), unitB);
 
             String message = Msg.of("leader.swapped")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += Msg.of("leader.shipLocation")
                     .with(

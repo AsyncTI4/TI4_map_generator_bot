@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -82,7 +83,7 @@ class SeizedResearchAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.seizedResearchAcd2.thereAreNoEligibleSeizedResearch")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with(
                                     "planet",
                                     Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
@@ -93,7 +94,7 @@ class SeizedResearchAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.seizedResearchAcd2.chooseHowToResolveSeizedResearch")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
                         .build(game),
                 buttons);
@@ -140,7 +141,7 @@ class SeizedResearchAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.seizedResearchAcd2.chooseWhichTechnologyToResearchWith")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
                         .build(game),
                 ListTechService.getTechButtons(techs, player, "free"));

@@ -24,6 +24,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -613,7 +615,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.choseAsAdjacentToBeaconOf")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", spaceDockTile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -694,7 +696,7 @@ public class MonumentsButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.monuments.yourShipsInSuffer1Hit")
-                            .with("player", target.getRepresentation())
+                            .withPlayer(target, PlayerForm.REPRESENTATION)
                             .with("system", tile.getRepresentationForButtons(game, target))
                             .build(game));
         }
@@ -802,7 +804,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.produced1WithGHomFirefly")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with(
                                 "detail",
                                 ("ff".equals(parts[2])
@@ -875,7 +877,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.chooseAUnitToProduceIn")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -916,7 +918,7 @@ public class MonumentsButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.monuments.replacedGHomFireflyBeaconWith")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with(
                                     "detail",
                                     ("pds".equals(type)
@@ -980,7 +982,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.exhaustedErwanSFistAndDamaged")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("damaged", damaged)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -1089,8 +1091,8 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.movedSCommandTokenFromTo")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("player2", tokenOwner.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", targetTile.getRepresentationForButtons(game, player))
                         .with("system2", monumentTile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -1412,7 +1414,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.placed1InfantryWithFlaahOrbitals")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "detail",
                                 (containsAnotherPlayersUnits
@@ -1483,7 +1485,7 @@ public class MonumentsButtonHandler {
                     MessageHelper.sendMessageToChannel(
                             target.getCorrectChannel(),
                             Msg.of("homebrew.monuments.revenanceCircuitProduced1HitAgainst")
-                                    .with("player", target.getRepresentation())
+                                    .withPlayer(target, PlayerForm.REPRESENTATION)
                                     .with("system", wormholeTile.getRepresentationForButtons(game, target))
                                     .build(game));
                 }

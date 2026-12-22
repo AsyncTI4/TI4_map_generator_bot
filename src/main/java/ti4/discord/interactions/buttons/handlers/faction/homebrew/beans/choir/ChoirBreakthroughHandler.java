@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -112,7 +113,7 @@ public class ChoirBreakthroughHandler {
         String message = tile == null
                 ? "Please choose a ship for _Cenotaph Circuit_."
                 : Msg.of("homebrew.choirBreakthrough.pleaseChooseAShipInFor")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game);
         String prefix = player.factionButtonChecker() + UNIT + values[0] + "|" + remaining + "|" + values[2] + "|";
@@ -195,7 +196,7 @@ public class ChoirBreakthroughHandler {
             ButtonInteractionEvent event, Game game, Player player, Tile tile, String mode, int remaining) {
         boolean repair = "repair".equals(mode);
         String message = Msg.of("homebrew.choirBreakthrough.pleaseChooseAShipInFor")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
         String prefix = player.factionButtonChecker() + UNIT + mode + "|" + remaining + "|" + tile.getPosition() + "|";

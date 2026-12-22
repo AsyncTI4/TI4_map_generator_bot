@@ -20,6 +20,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -69,7 +70,7 @@ class ThirtyKRelicBoardButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thirtyKRelicBoard.froze1InfantryOfOnOut")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
                                 "player2",
                                 FoWHelper.identityOrColorIfCanSeeStats(
@@ -82,7 +83,7 @@ class ThirtyKRelicBoardButtonHandler {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
                     Msg.of("homebrew.thirtyKRelicBoard.caught1OfYourInfantryOn")
-                            .with("player", owner.getRepresentationUnfogged())
+                            .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("actor", actor)
                             .with("planetRep", planetRep)
                             .build(game));
@@ -160,7 +161,7 @@ class ThirtyKRelicBoardButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
                     Msg.of("homebrew.thirtyKRelicBoard.packed4MoreInfantryOntoWith")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("planetRep", planetRep)
                             .build(game),
                     pay);
@@ -169,7 +170,7 @@ class ThirtyKRelicBoardButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.thirtyKRelicBoard.couldNotFeedTheCrowdsOn")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planetRep", planetRep)
                             .build(game));
         }
@@ -280,7 +281,7 @@ class ThirtyKRelicBoardButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thirtyKRelicBoard.chooseTheInfantryDefiantPropagandaDestroys")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 ThirtyKRelicButtonHandler.withCancel(buttons));
@@ -304,7 +305,7 @@ class ThirtyKRelicBoardButtonHandler {
         ThirtyKRelics.exhaust(game, player, event, ThirtyKRelics.DEFIANT_PROPAGANDA);
         DestroyUnitService.destroyUnits(event, tile, game, owner.getColor(), amount + " inf " + planetName, false);
         String result = Msg.of("homebrew.thirtyKRelicBoard.theLeafletsDidTheirWorkDestroyed")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("amount", amount)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);
@@ -342,7 +343,7 @@ class ThirtyKRelicBoardButtonHandler {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
                     Msg.of("homebrew.thirtyKRelicBoard.enemyLeafletsHaveTurnedYourTroops")
-                            .with("player", owner.getRepresentationUnfogged())
+                            .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("actor", actor)
                             .with("amount", amount)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
@@ -364,7 +365,7 @@ class ThirtyKRelicBoardButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thirtyKRelicBoard.placedInfantryOnDefiantPropaganda")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(parts[1], game))
                         .build(game));

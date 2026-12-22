@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -81,7 +82,7 @@ public class OblivionBreakthroughHandler {
         game.clearPlanetsCache();
 
         message = Msg.of("homebrew.oblivionBreakthrough.replacedWithUsingCosmicManifestations")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("replacedTileRepresentation", replacedTileRepresentation)
                 .with("system", newTile.getRepresentationForButtons(game, player))
                 .build(game);

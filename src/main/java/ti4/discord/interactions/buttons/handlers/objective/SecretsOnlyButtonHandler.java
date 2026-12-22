@@ -7,6 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -43,7 +44,7 @@ class SecretsOnlyButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("status.secretsOnly.keptOne").with("player", Arg.raw(player.getRepresentationNoPing())),
+                Msg.of("status.secretsOnly.keptOne").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                 Lang.of(player));
         Game.checkSOLimit(player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);

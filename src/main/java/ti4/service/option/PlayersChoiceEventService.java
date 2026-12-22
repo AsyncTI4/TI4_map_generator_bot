@@ -22,6 +22,7 @@ import ti4.discord.interactions.commands.special.SetupNeutralPlayer;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -130,7 +131,7 @@ public class PlayersChoiceEventService {
         if (thread == null) return;
         List<String> blocks = new ArrayList<>();
         blocks.add(Msg.of("setup.choice.private")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("count", EVENTS_DRAWN)
                 .build(player.getGame()));
         SupportedLanguage language = Lang.of(player);

@@ -689,9 +689,9 @@ public final class AgendaWhensAftersHelper {
                                             "Edyn Unity Algorithm", game, player.factionButtonChecker());
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation()
-                                                    + Msg.of("agenda.responses.target")
-                                                            .build(game),
+                                            Msg.of("agenda.afters.chooseTarget")
+                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .build(game),
                                             game,
                                             player,
                                             riderButtons);
@@ -701,9 +701,9 @@ public final class AgendaWhensAftersHelper {
                                             "Veylor Kleptocratic Politics", game, player.factionButtonChecker());
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation()
-                                                    + Msg.of("agenda.responses.kleptoTarget")
-                                                            .build(game),
+                                            Msg.of("agenda.responses.kleptoTarget")
+                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .build(game),
                                             game,
                                             player,
                                             riderButtons);

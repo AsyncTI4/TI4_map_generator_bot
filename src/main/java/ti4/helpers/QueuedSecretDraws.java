@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -60,7 +61,7 @@ public final class QueuedSecretDraws {
     private void announceDraw(Draw draw) {
         Player player = draw.player();
         String message = Msg.of("common.queuedSecret.drew")
-                .with("player", Arg.raw(player.getRepresentationNoPing()))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("strategyCard", IMPERIAL)
                 .with("second", draw.plausibleDeniability() ? "yes" : "no")
                 .with("ability", Arg.model(ModelType.ABILITY, "plausible_deniability"))
@@ -68,7 +69,7 @@ public final class QueuedSecretDraws {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Msg.of("common.queuedSecret.yours")
-                        .with("player", Arg.raw(player.getRepresentation()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game));
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -88,7 +89,7 @@ public final class QueuedSecretDraws {
             return;
         }
         String message = Msg.of("common.queuedSecret.blocker")
-                .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("strategyCard", IMPERIAL)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

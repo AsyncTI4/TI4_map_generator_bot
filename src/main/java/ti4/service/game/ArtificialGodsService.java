@@ -20,6 +20,7 @@ import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -244,7 +245,7 @@ public class ArtificialGodsService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("game.artificialGods.placedIn")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("capitalize", capitalize(planet))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

@@ -48,6 +48,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -187,7 +188,7 @@ public final class ButtonHelperAbilities {
                 "autoneticMemoryStep2_" + count, Msg.of("faction.autoneticMemory.button"), Lang.of(player)));
         buttons.add(Buttons.red("autoneticMemoryDecline_" + count, Msg.of("common.decline.button"), Lang.of(player)));
         String msg = Msg.of("faction.memory.offer")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("reduced", count - 1)
                 .with("count", count)
                 .build(player);
@@ -202,14 +203,14 @@ public final class ButtonHelperAbilities {
         ActionCardHelper.drawActionCardsNoAutonetic(player, count - 1);
 
         String msg2 = Msg.of("faction.memory.resolved")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("autoneticMemoryStep3a", Msg.of("faction.pickCardDiscard.button"), Lang.of(game)));
         buttons.add(Buttons.blue("autoneticMemoryStep3b", Msg.of("common.drop1Infantry.button"), Lang.of(game)));
         String msg = Msg.of("faction.memory.choice")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         ButtonHelper.deleteMessage(event);
@@ -477,7 +478,7 @@ public final class ButtonHelperAbilities {
                 player,
                 target.player(),
                 Msg.of("faction.mutineers.replaced")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("target", target.player().getRepresentation())
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
@@ -581,11 +582,11 @@ public final class ButtonHelperAbilities {
         RemoveUnitService.removeUnits(event, tile2, game, player.getColor(), fighters + " fighters");
         AddUnitService.addUnits(event, tile, game, p2.getColor(), fighters + " fighters");
         String msg = Msg.of("faction.usedTheirMercenariesAbilityAndTransferred")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("fighters", Integer.parseInt(fighters))
                 .with("system", tile2.getRepresentationForButtons(game, player))
                 .with("system2", tile.getRepresentationForButtons(game, player))
-                .with("faction", p2.getFactionEmojiOrColor())
+                .with("faction", Arg.player(p2, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .build(game);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -720,7 +721,7 @@ public final class ButtonHelperAbilities {
             availableTraps.add(Buttons.green("setTrapStep4_" + planet + "_" + availableTrap, availableTrap));
         }
         String msg = Msg.of("faction.pleaseChooseTheTrapYouWish")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -1334,7 +1335,7 @@ public final class ButtonHelperAbilities {
         sendToCorrectChannel(
                 player,
                 Msg.of("faction.orbitalDrop.mechDropped")
-                        .with("player", Arg.raw(player.getRepresentation(true, false)))
+                        .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                         .with("planet", planetArg(planet, game))
                         .with("cost", Arg.emoji(MiscEmojis.Resources_3)));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
@@ -2013,7 +2014,7 @@ public final class ButtonHelperAbilities {
                 List<Button> planetButtons = ButtonHelper.getPlanetExplorationButtons(game, planetReal, player);
 
                 String msg = Msg.of("faction.dueToYourExhaustingOfYou")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -2088,7 +2089,7 @@ public final class ButtonHelperAbilities {
     public static void meteorSlings(Player player, String buttonID, Game game, ButtonInteractionEvent event) {
         String planet = buttonID.split("_")[1];
         String msg = Msg.of("faction.canceledOneBombardmentHitToPlace")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 inf " + planet);
@@ -2163,7 +2164,7 @@ public final class ButtonHelperAbilities {
         sendToCorrectChannel(
                 player,
                 Msg.of("faction.simultaneousAction.started")
-                        .with("player", Arg.raw(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("partner", nameArg(game.getActivePlayer())));
         // MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), player.getRepresentation() + " use
         // buttons to move ships", TacticalActionService.getTilesToMoveFrom(player, game, event));
@@ -2187,7 +2188,7 @@ public final class ButtonHelperAbilities {
                     channel = pillager.getPrivateChannel();
                 }
                 String message = Msg.of("faction.opportunityPillageCheckValidPillage")
-                        .with("player", pillager.getRepresentationUnfogged())
+                        .withPlayer(pillager, PlayerForm.UNFOGGED)
                         .with("target", playerIdent)
                         .build(game);
                 buttons.add(Buttons.red(
@@ -2210,8 +2211,8 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.officiallyDeclinedPillageHowVery")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("target", pillaged.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("target", Arg.player(pillaged, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -2225,14 +2226,14 @@ public final class ButtonHelperAbilities {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("faction.notify.on")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         } else {
             game.setStoredValue("willPillageOwnTransactions" + player.getFaction(), "no");
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("faction.notify.off")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -2248,7 +2249,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.crackedTheMantleOfAndGained")
-                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("oldTg", oldTg)
                         .with("player", player.getTg())
@@ -2816,7 +2817,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.usedTheirContagionAbilityToLand")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

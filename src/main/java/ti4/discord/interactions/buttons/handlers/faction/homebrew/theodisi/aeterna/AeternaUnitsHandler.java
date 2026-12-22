@@ -21,6 +21,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -208,8 +210,8 @@ public class AeternaUnitsHandler {
         MessageHelper.sendMessageToChannel(
                 opponent.getCorrectChannel(),
                 Msg.of("homebrew.aeternaUnits.destroyed1OfYourOnWith")
-                        .with("player", opponent.getRepresentation())
-                        .with("player2", player.getRepresentationNoPing())
+                        .withPlayer(opponent, PlayerForm.REPRESENTATION)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
                         .build(game));

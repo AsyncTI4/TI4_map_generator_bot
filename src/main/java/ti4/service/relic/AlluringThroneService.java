@@ -23,6 +23,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
@@ -72,7 +74,7 @@ public class AlluringThroneService {
             AddPlanetService.addPlanet(player, ILLUSTRION, game, event, false);
             player.getExhaustedPlanets().remove(ILLUSTRION);
             String message = Msg.of("explore.alluringThrone.placed")
-                    .with("player", player.getRepresentation())
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -129,7 +131,7 @@ public class AlluringThroneService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("explore.alluringThrone.offer")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("active", activePlayerName(game, activePlayer))
                             .build(game),
                     buttons);
@@ -163,15 +165,15 @@ public class AlluringThroneService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.alluringThrone.used")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("active", activePlayerName(game, activePlayer))
                         .build(game));
         FoWHelper.notifyAffectedInFog(
                 game,
                 activePlayer == player ? null : activePlayer,
                 Msg.of("explore.alluringThrone.ended")
-                        .with("active", activePlayer.getRepresentation())
-                        .with("player", player.getRepresentationNoPing())
+                        .with("active", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
         ButtonHelper.deleteMessage(event);
         EndTurnService.endTurnAndUpdateMap(event, game, activePlayer);
