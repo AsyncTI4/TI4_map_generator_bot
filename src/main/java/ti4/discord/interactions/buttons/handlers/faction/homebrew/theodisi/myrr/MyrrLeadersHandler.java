@@ -27,6 +27,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -297,8 +299,18 @@ public class MyrrLeadersHandler {
                             buttons.add(Buttons.red(
                                     player.factionButtonChecker() + HERO_REMOVE + tile.getPosition() + "|"
                                             + holder.getName() + "|" + unitKey.asyncID() + "|" + state.name(),
-                                    "Remove " + stateText + unitKey.humanReadableName() + " from "
-                                            + tile.getRepresentationForButtons(game, player),
+                                    Msg.of("homebrew.myrrLeaders.removeFrom.button")
+                                            .with("stateText", stateText)
+                                            .with(
+                                                    "unit",
+                                                    Msg.of("common.unitType.name")
+                                                            .with(
+                                                                    "unit",
+                                                                    unitKey.unitType()
+                                                                            .plainName())
+                                                            .with("name", unitKey.humanReadableName()))
+                                            .with("system", tile.getRepresentationForButtons(game, player))
+                                            .build(game),
                                     unitKey.unitEmoji()));
                         }
                     }
@@ -350,12 +362,17 @@ public class MyrrLeadersHandler {
                         .forEach(holder -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + HERO_PLACE + unitKey.asyncID() + "|" + state.name()
                                         + "|" + tile.getPosition() + "|" + holder.getName(),
-                                "Place in " + tile.getRepresentationForButtons(game, player)
-                                        + (Constants.SPACE.equals(holder.getName())
-                                                ? " Space"
-                                                : " on " + Helper.getPlanetRepresentation(holder.getName(), game)),
+                                heroDestinationLabel(game, player, tile, holder).build(game),
                                 unitKey.unitEmoji()))));
         return buttons;
+    }
+
+    private static Msg heroDestinationLabel(Game game, Player player, Tile tile, UnitHolder holder) {
+        boolean inSpace = Constants.SPACE.equals(holder.getName());
+        return Msg.of("homebrew.myrrLeaders.placeIn.button")
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("place", Arg.spaceOrPlanet(inSpace))
+                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(holder.getName(), game));
     }
 
     private static boolean isHeroDestination(Game game, Player player, Tile tile) {

@@ -33,7 +33,7 @@ public class FactionRecordOfTechService {
         String text = getTechResearched(event);
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.factionRecordOfTech.technologyAcquisitionRecord"),
+                Msg.of("stats.factionRecordOfTech.technologyAcquisitionRecord"),
                 Lang.of(event, null),
                 text);
     }
@@ -44,7 +44,7 @@ public class FactionRecordOfTechService {
         if (factionModel == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.factionRecordOfStrategyCardPick.noFactionKnownAs")
+                    Msg.of("stats.factionRecordOfStrategyCardPick.noFactionKnownAs")
                             .with("faction", String.valueOf(faction))
                             .build(Lang.of(event, null)));
             return "UNKNOWN FACTION";

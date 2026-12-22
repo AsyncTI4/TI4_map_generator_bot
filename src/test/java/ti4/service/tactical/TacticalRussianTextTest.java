@@ -31,8 +31,7 @@ class TacticalRussianTextTest extends BaseTi4Test {
                 .isEqualTo(" (расстояние: 11 систем)");
         assertThat(ru(Msg.of("tactical.summary.distance").with("distance", Arg.count(21))))
                 .isEqualTo(" (расстояние: 21 система)");
-        assertThat(ru(Msg.of("tactical.summary.fromPlanet").with("planet", Arg.raw("Jord"))))
-                .isEqualTo(" с планеты «Jord»");
+        assertThat(ru(TacticalMessages.moved(2, "", "", ":mech:", "Jord"))).endsWith("2 :mech: с планеты «Jord»");
     }
 
     @Test

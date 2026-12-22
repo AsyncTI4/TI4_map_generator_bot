@@ -54,7 +54,7 @@ class PlayerGameCountStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.playerGameCountStatistics.playerGameCount"),
+                Msg.of("stats.playerGameCountStatistics.playerGameCount"),
                 Lang.of(event, null),
                 sb.toString());
     }

@@ -20,6 +20,10 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -54,7 +58,9 @@ public class CrystellumLeadersHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + placePrefix + "_fighter_" + tile.getPosition(),
-                    "Produce 1 Fighter in " + tile.getRepresentationForButtons(game, player),
+                    Msg.of("homebrew.crystellumLeaders.produce1FighterIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     FactionEmojis.crystellum));
         }
 
@@ -153,10 +159,10 @@ public class CrystellumLeadersHandler {
         }
 
         ButtonHelper.deleteMessage(event);
-        String placementMessage = player.getRepresentationUnfogged()
-                + ", please choose a unit to place in "
-                + tile.getRepresentationForButtons(game, player)
-                + " with Facet, the Crystellum hero.";
+        String placementMessage = Msg.of("homebrew.crystellumLeaders.pleaseChooseAUnitToPlace")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 placementMessage,
@@ -182,22 +188,23 @@ public class CrystellumLeadersHandler {
                 tile == null ? List.of() : getCrystellumHeroPlacementButtons(game, player, tile, remainingHalfCost);
         String message = tile == null
                 ? ""
-                : player.getRepresentationUnfogged()
-                        + ", please choose a unit to place in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with Facet, the Crystellum hero.";
+                : Msg.of("homebrew.crystellumLeaders.pleaseChooseAUnitToPlace")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game);
         String buttonPrefix = player.factionButtonChecker() + HERO_PLACE + parts[0] + "|";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, event.getMessageChannel(), unitButtons, message, buttonPrefix, buttonID)) {
             return;
         }
+        boolean inSpace = "space".equals(unitHolderName);
         if (tile == null
                 || unit == null
                 || unit.getIsStructure()
                 || unit.getCost() < 0
                 || unitHalfCost > remainingHalfCost
                 || !FoWHelper.playerHasActualShipsInSystem(player, tile)
-                || (!"space".equals(unitHolderName)
+                || (!inSpace
                         && (unit.getIsSpaceOnly()
                                 || tile.getPlanetUnitHolders().stream()
                                         .map(Planet::getName)
@@ -207,21 +214,18 @@ public class CrystellumLeadersHandler {
         }
 
         AddUnitService.addUnits(
-                event,
-                tile,
-                game,
-                player.getColor(),
-                "1 " + unit.getAsyncId() + ("space".equals(unitHolderName) ? "" : " " + unitHolderName));
+                event, tile, game, player.getColor(), "1 " + unit.getAsyncId() + (inSpace ? "" : " " + unitHolderName));
         game.setStoredValue(HERO_BUDGET + player.getFaction(), Integer.toString(remainingHalfCost - unitHalfCost));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " placed 1 " + unit.getName() + " "
-                        + ("space".equals(unitHolderName)
-                                ? "in space in "
-                                : "on " + Helper.getPlanetRepresentation(unitHolderName, game) + " in ")
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with Facet, the Crystellum hero.");
+                Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("place", Arg.spaceOrPlanet(inSpace))
+                        .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(unitHolderName, game))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendCrystellumHeroSystemButtons(event, game, player);
     }
 
@@ -251,7 +255,9 @@ public class CrystellumLeadersHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HERO_SYSTEM + tile.getPosition(),
-                        "Choose " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("homebrew.crystellumLeaders.choose.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 
@@ -305,11 +311,11 @@ public class CrystellumLeadersHandler {
                                     + unit.getAsyncId()
                                     + "|"
                                     + planet.getName(),
-                            "Place " + unit.getName() + " on "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game)
-                                    + " (Cost "
-                                    + unit.getCost()
-                                    + ")",
+                            Msg.of("homebrew.crystellumLeaders.placeOnCost.button")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .with("unit", unit.getCost())
+                                    .build(game),
                             unit.getUnitEmoji()));
                 }
             }

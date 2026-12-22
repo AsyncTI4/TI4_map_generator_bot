@@ -185,19 +185,25 @@
             <DB_PATH>./src/test/resources</DB_PATH>
             <RESOURCE_PATH>./src/main/resources</RESOURCE_PATH>
           </environmentVariables>
-          <!-- Localization tests are off until localization is more complete; run them with -Plocalization-tests -->
+          <!-- Checks of translated text are off until localization is more complete; run them with -Plocalization-tests.
+               The rest of ti4.i18n always runs: it only fails on mistakes in code or English text. -->
           <excludes>
             <exclude>**/*$*</exclude>
-            <exclude>ti4/i18n/**</exclude>
             <exclude>**/Russian*Test.java</exclude>
             <exclude>**/*RussianTextTest.java</exclude>
             <exclude>**/Localized*Test.java</exclude>
+            <exclude>ti4/i18n/PublishedRussianOverlayTest.java</exclude>
+            <exclude>ti4/i18n/TranslationIntegrityTest.java</exclude>
+            <exclude>ti4/i18n/CommandLocalizationTest.java</exclude>
+            <exclude>ti4/i18n/CommonKeysTest.java</exclude>
+            <exclude>ti4/i18n/I18nGoldenSendsTest.java</exclude>
+            <exclude>ti4/i18n/I18nRatchetTest.java</exclude>
+            <exclude>ti4/i18n/PseudoGameSmokeTest.java</exclude>
             <exclude>**/CyrillicSearchTest.java</exclude>
             <exclude>**/StatusPhaseLanguageTest.java</exclude>
             <exclude>**/MessageHelperLanguageTest.java</exclude>
             <exclude>**/RenderLanguageFixtureTest.java</exclude>
             <exclude>**/ImageTextGlyphTest.java</exclude>
-            <exclude>**/TextAsLogicGuardTest.java</exclude>
           </excludes>
         </configuration>
       </plugin>

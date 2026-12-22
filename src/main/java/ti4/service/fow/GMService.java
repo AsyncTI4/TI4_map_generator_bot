@@ -56,13 +56,13 @@ public final class GMService {
 
     private static List<Button> gmButtons(Game game) {
         return Arrays.asList(
-                Buttons.gray("showGameAgain", Msg.of("fow.gm.refreshMap.button"), Lang.of(game)),
+                Buttons.gray("showGameAgain", Msg.of("common.refreshMap.button"), Lang.of(game)),
                 Buttons.blue("offerDeckButtons", Msg.of("fow.gm.decks.button"), Lang.of(game)),
-                Buttons.green("gmShowGameAs_", Msg.of("fow.gM.showGameAs.button"), Lang.of(game)),
-                Buttons.green("gmCheckPlayerHands_", Msg.of("fow.gM.checkPlayerHands.button"), Lang.of(game)),
-                Buttons.green("gmWhoCanSee~MDL", Msg.of("fow.gM.whoCanSeePosition.button"), Lang.of(game)),
+                Buttons.green("gmShowGameAs_", Msg.of("fow.gm.showGameAs.button"), Lang.of(game)),
+                Buttons.green("gmCheckPlayerHands_", Msg.of("fow.gm.checkPlayerHands.button"), Lang.of(game)),
+                Buttons.green("gmWhoCanSee~MDL", Msg.of("fow.gm.whoCanSeePosition.button"), Lang.of(game)),
                 Buttons.editSummaries(Lang.of(game)),
-                Buttons.green("gmLore", Msg.of("fow.gM.manageLore.button"), Lang.of(game)),
+                Buttons.green("gmLore", Msg.of("fow.gm.manageLore.button"), Lang.of(game)),
                 Buttons.gray("gmRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)));
     }
 
@@ -74,12 +74,12 @@ public final class GMService {
                 Buttons.gray("gmCheckPlayerHands_confusing", "Confusing/Confounding", CardEmojis.ActionCard),
                 Buttons.gray(
                         "gmCheckPlayerHands_secret",
-                        Msg.of("fow.gM.unscoredSos.button"),
+                        Msg.of("fow.gm.unscoredSos.button"),
                         Lang.of(game),
                         CardEmojis.SecretObjective),
                 Buttons.gray(
-                        "gmCheckPlayerHands_acs", Msg.of("fow.gM.allAcs.button"), Lang.of(game), CardEmojis.ActionCard),
-                Buttons.gray("gmCheckPlayerHands_pns", Msg.of("fow.gM.allPns.button"), Lang.of(game), CardEmojis.PN),
+                        "gmCheckPlayerHands_acs", Msg.of("fow.gm.allAcs.button"), Lang.of(game), CardEmojis.ActionCard),
+                Buttons.gray("gmCheckPlayerHands_pns", Msg.of("fow.gm.allPns.button"), Lang.of(game), CardEmojis.PN),
                 Buttons.doneDeleteButtons(Lang.of(game)));
     }
 
@@ -292,7 +292,7 @@ public final class GMService {
             }
             factionButtons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("fow.gM.choosePlayerWhoViewGame").build(game), factionButtons);
+                    event.getChannel(), Msg.of("fow.gm.choosePlayerWhoViewGame").build(game), factionButtons);
         }
     }
 
@@ -302,7 +302,7 @@ public final class GMService {
         List<String> reports = HandCheckService.reports(game, option);
         if (reports.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("common.game.lookFor").build(game), handCheckButtons(game));
+                    event.getChannel(), Msg.of("fow.chooseWhatLook").build(game), handCheckButtons(game));
             return;
         }
         reports.forEach(report -> MessageHelper.sendMessageToChannel(event.getChannel(), report));
@@ -326,7 +326,7 @@ public final class GMService {
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("fow.gM.positionInvalid")
+                    Msg.of("fow.gm.positionInvalid")
                             .with("position", String.valueOf(position))
                             .build(game));
             return;
@@ -369,7 +369,7 @@ public final class GMService {
         game.setStoredValue(FowAutoDeclineService.SPREAD_HOURS_KEY, String.valueOf(spread));
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("fow.gM.playersWhoCannotFollowStrategy")
+                Msg.of("fow.gm.playersWhoCannotFollowStrategy")
                         .with("base", String.valueOf(base))
                         .with("spread", String.valueOf(spread))
                         .build(game));
@@ -439,7 +439,7 @@ public final class GMService {
         CreateFoWGameService.createPrivateChannelForPlayer(player.getMember(), game);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("fow.gM.createdPrivateChannel")
+                Msg.of("fow.gm.createdPrivateChannel")
                         .with("player", String.valueOf(player.getUserName()))
                         .with(
                                 "player2",

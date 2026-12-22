@@ -280,7 +280,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             sb.append('\n');
         }
         if (!sb.isEmpty()) {
-            fields.add(new FancyEmbedField(Msg.of("common.embed.abilities").build(language), sb.toString(), false));
+            fields.add(new FancyEmbedField(Msg.of("common.abilities").build(language), sb.toString(), false));
         }
 
         // Faction Tech

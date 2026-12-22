@@ -32,7 +32,7 @@ class SetStatsAnchor extends GameStateSubcommand {
         if (!MapPositionMapper.isTilePositionValid(getGame(), tileID)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setStatsAnchor.tileIdNotValid")
+                    Msg.of("command.setStatsAnchor.tileIdNotValid")
                             .with("tileID", String.valueOf(tileID))
                             .build(getGame()));
             return;
@@ -42,8 +42,6 @@ class SetStatsAnchor extends GameStateSubcommand {
         player.setPlayerStatsAnchorPosition(tileID);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.setStatsAnchor.anchor")
-                        .with("tileID", tileID)
-                        .build(player.getGame()));
+                Msg.of("command.setStatsAnchor.anchor").with("tileID", tileID).build(player.getGame()));
     }
 }

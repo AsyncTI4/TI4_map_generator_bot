@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -23,9 +24,10 @@ public class VyserixAbilityHandler {
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile, UnitHolder unitHolder) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed 1 PDS on "
-                        + Helper.getPlanetRepresentation(unitHolder.getName(), game)
-                        + " due to the Veiled Ember Forge ability. This is optional but was done automatically.");
+                Msg.of("homebrew.vyserixAbility.placed1PdsOnDueTo")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                        .build(game));
         AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + unitHolder.getName());
     }
 

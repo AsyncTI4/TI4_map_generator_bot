@@ -27,7 +27,7 @@ class HonorCount extends GameStateSubcommand {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.honorCount.setHonorCount")
+                Msg.of("homebrew.honorCount.setHonorCount")
                         .with("count", String.valueOf(count))
                         .build(getGame()));
         ButtonHelperFactionSpecific.correctHonorAbilities(player, getGame());

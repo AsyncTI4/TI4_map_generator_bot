@@ -8,6 +8,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.SystemPickerService;
 
@@ -19,22 +20,17 @@ class RingSelectionButtonHandler {
         List<Button> ringButtons = ButtonHelper.getTileInARing(player, game, buttonID);
         SystemPickerService.dropUnknownSystems(ringButtons, player, game);
         String num = buttonID.replace("ring_", "");
-        String message;
+        Msg prompt = Msg.of("fow.fowPlus.chooseSystemWishActivate");
         if (!"corners".equalsIgnoreCase(num)) {
             // TODO: reads only the first digit, so rings 10+ skip the left/right message (SystemPickerService fixes
             // this for fog)
             int ring = Integer.parseInt(num.charAt(0) + "");
             if (ring > 4 && !num.contains("left") && !num.contains("right")) {
-                message =
-                        "That ring is very large. Specify if your tile is on the left or right side of the map (center will be counted in both).";
-            } else {
-                message = "Please choose the system that you wish to activate.";
+                prompt = Msg.of("tactical.activate.chooseHalf");
             }
-        } else {
-            message = "Please choose the system that you wish to activate.";
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, ringButtons);
+        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), prompt.build(game), ringButtons);
         ButtonHelper.deleteMessage(event);
     }
 }

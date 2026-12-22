@@ -102,55 +102,54 @@ public class MessageHelper {
     }
 
     public static void sendMessageToChannel(MessageChannel channel, Msg message, @Nullable Game game) {
-        sendMessageToChannel(channel, buildForGame(message, game));
+        sendMessageToChannel(channel, message.build(game));
     }
 
     public static void sendMessageToChannel(
             MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannel(channel, buildForGame(message, game), buttons);
+        sendMessageToChannel(channel, message.build(game), buttons);
     }
 
     public static void sendMessageToChannelWithButtons(
             MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtons(channel, buildForGame(message, game), buttons);
+        sendMessageToChannelWithButtons(channel, message.build(game), buttons);
     }
 
-    public static void sendMessageToChannel(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game) {
-        sendMessageToChannel(channel, build(message, lang));
+    public static void sendMessageToChannel(MessageChannel channel, Msg message, SupportedLanguage lang) {
+        sendMessageToChannel(channel, message.build(lang));
     }
 
     public static void sendMessageToChannelWithButtons(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtons(channel, build(message, lang), buttons);
+            MessageChannel channel, Msg message, SupportedLanguage lang, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, message.build(lang), buttons);
     }
 
     public static void sendMessageToChannelWithButtonsAndNoUndo(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtonsAndNoUndo(channel, build(message, lang), buttons);
+            MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtonsAndNoUndo(channel, message.build(game), buttons);
     }
 
     public static void sendTurnButtonsToChannel(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendTurnButtonsToChannel(channel, build(message, lang), buttons);
+            MessageChannel channel, Msg message, SupportedLanguage lang, List<Button> buttons) {
+        sendTurnButtonsToChannel(channel, message.build(lang), buttons);
     }
 
     public static void sendMessageToCorrectChannel(Player player, Msg message) {
-        sendMessageToChannel(player.getCorrectChannel(), buildForCorrectChannel(message, player));
+        sendMessageToChannel(player.getCorrectChannel(), message.build(player));
     }
 
     public static void sendMessageToCorrectChannelWithButtons(Player player, Msg message, List<Button> buttons) {
-        sendMessageToChannelWithButtons(player.getCorrectChannel(), buildForCorrectChannel(message, player), buttons);
+        sendMessageToChannelWithButtons(player.getCorrectChannel(), message.build(player), buttons);
     }
 
     public static void sendMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendMessageToEventChannel(event, buildForGame(message, game));
+        sendMessageToEventChannel(event, message.build(game));
     }
 
     public static void sendEphemeralMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendEphemeralMessageToEventChannel(event, build(message, ephemeralLanguage(event, game)));
+        sendEphemeralMessageToEventChannel(event, message.build(ephemeralLanguage(event, game)));
     }
 
     static SupportedLanguage ephemeralLanguage(GenericInteractionCreateEvent event, @Nullable Game game) {
@@ -161,27 +160,15 @@ public class MessageHelper {
     }
 
     public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message) {
-        sendMessageToPlayerCardsInfoThread(player, buildForPlayer(message, player));
+        sendMessageToPlayerCardsInfoThread(player, message.build(player));
+    }
+
+    public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message, List<Button> buttons) {
+        sendMessageToChannelWithButtons(player.getCardsInfoThread(), message.build(player), buttons);
     }
 
     public static boolean sendPrivateMessageToPlayer(Player player, Game game, Msg message) {
-        return sendPrivateMessageToPlayer(player, game, build(message, Lang.of(player)));
-    }
-
-    private static String buildForGame(Msg message, @Nullable Game game) {
-        return build(message, Lang.of(game));
-    }
-
-    private static String buildForPlayer(Msg message, Player player) {
-        return build(message, Lang.of(player));
-    }
-
-    private static String buildForCorrectChannel(Msg message, Player player) {
-        return build(message, Lang.forCorrectChannel(player));
-    }
-
-    private static String build(Msg message, SupportedLanguage lang) {
-        return message.build(lang);
+        return sendPrivateMessageToPlayer(player, game, message.build(player));
     }
 
     public static void sendMessageToEventChannelWithButtons(

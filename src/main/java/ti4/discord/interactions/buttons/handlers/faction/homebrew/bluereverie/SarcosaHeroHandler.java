@@ -15,6 +15,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -67,7 +68,9 @@ public class SarcosaHeroHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + SELECT_SYSTEM + tile.getPosition(),
-                    "Place neutral war sun in " + tile.getRepresentationForButtons(game, player),
+                    Msg.of("homebrew.sarcosaHero.placeNeutralWarSunIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     UnitType.Warsun.getUnitTypeEmoji()));
         }
         if (buttons.isEmpty()) {

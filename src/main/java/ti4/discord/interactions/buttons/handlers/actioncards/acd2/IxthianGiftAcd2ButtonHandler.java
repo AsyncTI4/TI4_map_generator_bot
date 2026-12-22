@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -130,8 +131,10 @@ class IxthianGiftAcd2ButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " committed 1 infantry to "
-                        + Helper.getPlanetRepresentation(planet, game) + " for _Ixthian Gift_.");
+                Msg.of("ac.ixthianGiftAcd2.committed1InfantryToForIxthian")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
 
         if (unitHolder.hasGroundForces(target)) {
             boolean combatStarted = StartCombatService.groundCombatCheck(game, unitHolder, tile, event);
@@ -142,9 +145,10 @@ class IxthianGiftAcd2ButtonHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no ground forces on "
-                            + Helper.getPlanetRepresentation(planet, game)
-                            + ", so no combat occurs for _Ixthian Gift_.");
+                    Msg.of("ac.ixthianGiftAcd2.hasNoGroundForcesOnSo")
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         }
     }
 }

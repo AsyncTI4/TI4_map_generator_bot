@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.service.tactical.TacticalMessages;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -41,7 +40,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.build(msg, SupportedLanguage.EN);
+        return msg.build(SupportedLanguage.EN);
     }
 
     // PlayerForm.FACTION_EMOJI renders fogSafeEmoji(): the faction emoji outside fog, the color chip in fog.
@@ -158,7 +157,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
         assertThat(en(TacticalActionMessages.convertFighterButton(PLANET)))
                 .isEqualTo("Convert 1 Fighter to Infantry on " + PLANET);
         Map<String, String> labels = Map.of(
-                "tactical.landing.engageInCombat.button", "Engage in Combat",
+                "common.engageCombat.button", "Engage in Combat",
                 "tactical.landing.enterCoexistence.button", "Enter Into Coexistence",
                 "tactical.landing.coexistence.button", "Coexistence",
                 "tactical.landing.combat.button", "Combat",

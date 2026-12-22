@@ -46,7 +46,7 @@ class Setup extends GameStateSubcommand {
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setup.factionNotValidMostLikely")
+                    Msg.of("command.setup.factionNotValidMostLikely")
                             .with("faction", String.valueOf(faction))
                             .build(game));
             return;
@@ -59,7 +59,7 @@ class Setup extends GameStateSubcommand {
         if (color != null && !Mapper.isValidColor(color)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setup.colorNotValidOptions")
+                    Msg.of("command.setup.colorNotValidOptions")
                             .with("color", String.valueOf(color))
                             .with("colors", String.valueOf(Mapper.getColors()))
                             .build(game));

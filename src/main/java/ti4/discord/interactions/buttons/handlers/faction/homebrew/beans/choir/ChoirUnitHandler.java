@@ -17,6 +17,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -101,8 +104,10 @@ public class ChoirUnitHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet.getName());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " placed 1 infantry on "
-                            + Helper.getPlanetRepresentation(planet.getName(), game) + " with **Elegy (Requiem)**.");
+                    Msg.of("homebrew.choirUnit.placed1InfantryOnWithElegy")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game));
             return;
         }
         sendElegyTargets(event, game, player, tile, side, planet);
@@ -114,14 +119,19 @@ public class ChoirUnitHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.choirUnit.thereNoEligibleOpposingGround").build(game));
+                    Msg.of("homebrew.choirUnit.thereNoEligibleOpposingGround").build(game));
             return;
         }
-        String action = LAMENT.equals(side) ? "destroy an opposing ground force" : "place 1 infantry";
+        String action = LAMENT.equals(side)
+                ? Msg.of("homebrew.elegy.destroy").build(game)
+                : Msg.of("homebrew.elegy.place").build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose how to " + action + " with **Elegy** on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("homebrew.choirUnit.chooseHowToWithElegyOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("action", action)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
     }
 
@@ -172,8 +182,10 @@ public class ChoirUnitHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet.getName());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " placed 1 infantry on "
-                            + Helper.getPlanetRepresentation(planet.getName(), game) + " with **Elegy (Requiem)**.");
+                    Msg.of("homebrew.choirUnit.placed1InfantryOnWithElegy")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -205,9 +217,12 @@ public class ChoirUnitHandler {
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, planet, true);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 " + unit.getName() + " belonging to "
-                        + target.getRepresentationNoPing() + " on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with **Elegy (Lament)**.");
+                Msg.of("homebrew.choirUnit.destroyed1BelongingToOnWith")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

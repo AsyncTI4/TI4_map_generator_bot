@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -27,13 +28,13 @@ class DerelictStationAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("derelictStationFrontier", Msg.of("ac.effect.frontier.button"), Lang.of(game)));
         buttons.add(Buttons.blue(
-                "derelictStationComms", Msg.of("common.gameplay.gain.button"), Lang.of(game), MiscEmojis.comm));
+                "derelictStationComms", Msg.of("common.gain2Commodities.button"), Lang.of(game), MiscEmojis.comm));
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.station")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -63,7 +64,7 @@ class DerelictStationAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.noFrontier")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
             return;
         }
@@ -71,7 +72,7 @@ class DerelictStationAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.frontier")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }

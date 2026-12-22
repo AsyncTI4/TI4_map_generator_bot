@@ -34,7 +34,7 @@ class CompareActivityTimesTest {
     @Test
     void translatesTheHeadingAndKeepsTheThreadNameInEnglish() {
         MessageChannel destination = channel;
-        Msg title = Msg.of("common.compareActivityTimes.compareActivityTimes");
+        Msg title = Msg.of("stats.compareActivityTimes.compareActivityTimes");
         try (var messages = mockStatic(MessageHelper.class)) {
             for (SupportedLanguage language : List.of(SupportedLanguage.EN, SupportedLanguage.RU)) {
                 messages.when(() -> MessageHelper.sendMessageToThread(destination, title, language, "comparison"))
@@ -88,7 +88,7 @@ class CompareActivityTimesTest {
             generator.verify(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false));
             messages.verify(() -> MessageHelper.sendMessageToThread(
                     channel,
-                    Msg.of("common.compareActivityTimes.compareActivityTimes"),
+                    Msg.of("stats.compareActivityTimes.compareActivityTimes"),
                     SupportedLanguage.EN,
                     "comparison"));
             messages.verifyNoMoreInteractions();

@@ -26,6 +26,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -38,7 +39,6 @@ import ti4.service.combat.CombatRollType;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
-import ti4.service.tactical.TacticalMessages;
 import tools.jackson.core.type.TypeReference;
 
 @UtilityClass
@@ -85,25 +85,28 @@ class BombardmentButtonHandler {
                 && !player.hasTech("dsxinystar")) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    text(withPlayer(Msg.of("combat.bombard.inEntropicScar"), player), player, game));
+                    Msg.of("combat.bombard.inEntropicScar")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(player));
             return;
         }
         if (BombardmentService.getBombardablePlanets(player, game, tile).isEmpty()) {
             Msg key = ButtonHelper.isLawInPlay(game, "conventions")
                     ? Msg.of("combat.bombard.noPlanetsConventions")
                     : Msg.of("combat.bombard.noPlanets");
-            MessageHelper.sendMessageToChannel(event.getChannel(), text(withPlayer(key, player), player, game));
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    key.withPlayer(player, PlayerForm.REPRESENTATION).build(player));
             return;
         }
 
         BombardmentService.autoAssignAllBombardmentToAPlanet(player, game, tile);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                text(
-                        withPlayer(Msg.of("combat.bombard.assigning"), player)
-                                .with("summary", Arg.raw(getBombardmentSummary(player, game))),
-                        player,
-                        game),
+                Msg.of("combat.bombard.assigning")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("summary", Arg.raw(getBombardmentSummary(player, game)))
+                        .build(player),
                 getBombardmentAssignmentButtons(player, game));
     }
 
@@ -113,7 +116,7 @@ class BombardmentButtonHandler {
         if (tile == null) {
             return buttons;
         }
-        SupportedLanguage lang = TacticalMessages.lang(player);
+        SupportedLanguage lang = Lang.of(player);
         Map<Pair<UnitModel, UnitHolder>, Integer> bombardUnits =
                 CombatRollService.getUnitsInBombardment(tile, player, null);
 
@@ -269,32 +272,23 @@ class BombardmentButtonHandler {
             return summary.toString();
         }
         for (String planet : BombardmentService.getBombardablePlanets(player, game, tile)) {
-            summary.append(text(
-                            Msg.of("combat.bombard.summaryPlanet")
-                                    .with("player", Arg.raw(player.fogSafeEmoji()))
-                                    .with("planet", Arg.raw(Helper.getPlanetRepresentationNoResInf(planet, game))),
-                            player,
-                            game))
+            summary.append(Msg.of("combat.bombard.summaryPlanet")
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                            .with("planet", Arg.raw(Helper.getPlanetRepresentationNoResInf(planet, game)))
+                            .build(player))
                     .append('\n');
             for (Player p2 : game.getRealAndEliminatedPlayers()) {
                 if (p2 == player) {
                     continue;
                 }
                 if (FoWHelper.playerHasUnitsOnPlanet(p2, game.getUnitHolderFromPlanet(planet))) {
-                    summary.append(text(
-                                    Msg.of("combat.bombard.summaryDefender")
-                                            .with("owner", Arg.raw(p2.fogSafeEmoji()))
-                                            .with(
-                                                    "units",
-                                                    Arg.raw(
-                                                            ExploreHelper
-                                                                    .getUnitListEmojisOnPlanetForHazardousExplorePurposes(
-                                                                            game,
-                                                                            p2,
-                                                                            planet,
-                                                                            TacticalMessages.lang(player)))),
-                                    player,
-                                    game))
+                    summary.append(Msg.of("combat.bombard.summaryDefender")
+                                    .with("owner", Arg.player(p2, PlayerForm.FACTION_EMOJI))
+                                    .with(
+                                            "units",
+                                            Arg.raw(ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(
+                                                    game, p2, planet, Lang.of(player))))
+                                    .build(player))
                             .append('\n');
                     break;
                 }
@@ -314,13 +308,15 @@ class BombardmentButtonHandler {
                         }
                         case TECH -> {
                             if (assignedUnit.sourceId().contains("plasmascoring")) {
-                                summary.append(text(Msg.of("combat.bombard.summaryPlasmaScoring"), player, game))
+                                summary.append(Msg.of("combat.bombard.summaryPlasmaScoring")
+                                                .build(player))
                                         .append('\n');
                             }
                         }
                         case LEADER -> {
                             if (assignedUnit.sourceId().contains("argentcommander")) {
-                                summary.append(text(Msg.of("combat.bombard.summaryArgentCommander"), player, game))
+                                summary.append(Msg.of("combat.bombard.summaryArgentCommander")
+                                                .build(player))
                                         .append('\n');
                             }
                         }
@@ -329,14 +325,6 @@ class BombardmentButtonHandler {
             }
         }
         return summary.toString();
-    }
-
-    private static Msg withPlayer(Msg key, Player player) {
-        return key.with("player", Arg.player(player, PlayerForm.REPRESENTATION));
-    }
-
-    private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.build(msg, player);
     }
 
     private static List<BombardmentAssignment> getAssignments(Player player, Game game) {

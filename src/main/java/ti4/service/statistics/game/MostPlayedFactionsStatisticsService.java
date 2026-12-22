@@ -52,7 +52,7 @@ class MostPlayedFactionsStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.mostPlayedFactionsStatistics.playsPerFaction"),
+                Msg.of("stats.mostPlayedFactionsStatistics.playsPerFaction"),
                 Lang.of(event, null),
                 sb.toString());
     }

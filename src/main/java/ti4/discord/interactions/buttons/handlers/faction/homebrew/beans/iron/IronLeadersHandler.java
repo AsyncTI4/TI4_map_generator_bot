@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -131,10 +133,11 @@ public class IronLeadersHandler {
                 Helper.getPlaceUnitButtons(event, player, game, tile, "ironAgent", "placeOneNDone_dontskip");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", produce 1 unit in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with " + agentNameShownTo(game, player) + ".",
+                Msg.of("homebrew.ironLeaders.produce1UnitInWith")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("agentNameShownTo", agentNameShownTo(game, player))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -183,10 +186,10 @@ public class IronLeadersHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "ironHero", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", resolve PRODUCTION in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with _Hyper Forge - Mecha Prime_.",
+                Msg.of("homebrew.ironLeaders.resolveProductionInWithHyperForge")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

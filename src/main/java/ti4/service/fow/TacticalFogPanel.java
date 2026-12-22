@@ -12,6 +12,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
+import ti4.i18n.Lang;
 import ti4.message.componentsV2.ComponentPanel;
 
 @UtilityClass
@@ -33,7 +34,7 @@ public class TacticalFogPanel {
 
     static List<MessageTopLevelComponent> panel(Game game) {
         List<Button> buttons = settingsButtons(game, PREFIX, false);
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return List.of(Container.of(TextDisplay.of(text(game))), ActionRow.of(buttons));
     }
 

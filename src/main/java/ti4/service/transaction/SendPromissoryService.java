@@ -69,10 +69,7 @@ public class SendPromissoryService {
         }
         if (!sender.getPromissoryNotes().containsKey(alias)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("transaction.pn.send.error"),
-                    Lang.forCorrectChannel(sender),
-                    game);
+                    event.getMessageChannel(), Msg.of("transaction.pn.send.error"), Lang.of(sender));
             return false;
         }
         if (HubrisAllianceRule.refuses(receiver, alias)) {
@@ -84,10 +81,7 @@ public class SendPromissoryService {
             Player owner = game.getPNOwner(alias);
             if (owner == null || owner == receiver) return true;
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("transaction.pn.send.playAreaOwnerOnly"),
-                    Lang.forCorrectChannel(sender),
-                    game);
+                    event.getMessageChannel(), Msg.of("transaction.pn.send.playAreaOwnerOnly"), Lang.of(sender));
             return false;
         }
         return true;
@@ -138,13 +132,11 @@ public class SendPromissoryService {
             MessageHelper.sendMessageToChannel(
                     sender.getCardsInfoThread(),
                     PromissoryNoteHelper.lostMessage(sender, model.getName()),
-                    Lang.of(sender),
-                    game);
+                    Lang.of(sender));
             MessageHelper.sendMessageToChannel(
                     receiver.getCardsInfoThread(),
                     PromissoryNoteHelper.gainedMessage(receiver, model.getName()),
-                    Lang.of(receiver),
-                    game);
+                    Lang.of(receiver));
         }
     }
 

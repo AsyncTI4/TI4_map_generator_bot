@@ -19,6 +19,7 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -64,7 +65,7 @@ public class TkSpoilResolver implements EdictResolver {
             }
             String gain = tyrant.gainTG(total);
             String msg = Msg.of("agenda.edict.spoil")
-                    .with("player", tyrant.getRepresentationUnfogged())
+                    .withPlayer(tyrant, PlayerForm.UNFOGGED)
                     .with("total", total)
                     .with("gain", gain)
                     .build(game);
@@ -126,7 +127,7 @@ public class TkSpoilResolver implements EdictResolver {
 
             int amt = Math.round(model.getCost());
             String msg = Msg.of("agenda.edict.removed")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("unit", unitName)
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .with(

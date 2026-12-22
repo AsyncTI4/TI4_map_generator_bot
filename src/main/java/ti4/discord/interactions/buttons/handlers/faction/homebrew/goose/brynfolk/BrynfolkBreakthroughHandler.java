@@ -21,6 +21,8 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -117,10 +119,11 @@ public class BrynfolkBreakthroughHandler {
         game.setStoredValue(getRollContextKey(player), "decision|" + tile.getPosition() + "|" + planet + "|" + hits);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + " produced " + hits + " BOMBARDMENT "
-                        + (hits == 1 ? "hit" : "hits")
-                        + " with _Berserker Drop-Pods_. You may cancel all hits to commit up to that many infantry to "
-                        + Helper.getPlanetRepresentation(planet, game) + ".",
+                Msg.of("homebrew.brynfolkBreakthrough.bombardmentHits")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("hits", hits)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game),
                 List.of(
                         Buttons.green(player.factionButtonChecker() + CANCEL_HITS, "Cancel Hits and Commit Infantry"),
                         Buttons.red(player.factionButtonChecker() + DECLINE_CANCEL_HITS, "Assign Hits Normally")));
@@ -144,9 +147,11 @@ public class BrynfolkBreakthroughHandler {
                 if (!buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
-                            target.getRepresentationUnfogged() + ", assign up to " + context.hits() + " BOMBARDMENT "
-                                    + (context.hits() == 1 ? "hit" : "hits") + " on "
-                                    + Helper.getPlanetRepresentation(context.planet(), game) + ".",
+                            Msg.of("homebrew.ashenBreakthrough.assignHits")
+                                    .withPlayer(target, PlayerForm.UNFOGGED)
+                                    .with("context", context.hits())
+                                    .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
+                                    .build(game),
                             buttons);
                 }
             }
@@ -174,9 +179,12 @@ public class BrynfolkBreakthroughHandler {
                 ButtonHelperModifyUnits.getRetreatSystemButtons(player, game, context.position(), false, false);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " canceled " + context.hits() + " BOMBARDMENT "
-                        + (context.hits() == 1 ? "hit" : "hits") + " and committed " + infantry + " infantry to "
-                        + Helper.getPlanetRepresentation(context.planet(), game) + " with _Berserker Drop-Pods_.");
+                Msg.of("homebrew.brynfolkBreakthrough.committedInfantry")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("context", context.hits())
+                        .with("infantry", infantry)
+                        .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
+                        .build(game));
         if (!retreatButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),

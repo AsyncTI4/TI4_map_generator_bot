@@ -10,6 +10,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.tactical.LandingContext;
@@ -37,9 +38,6 @@ public final class CrimsonDeployButton implements PlanetAbilityButton {
     public List<Button> build(LandingContext ctx) {
         String id = "revenantDeploy_" + ctx.planetName;
         return List.of(Buttons.green(
-                id,
-                TacticalMessages.deployMechButton(ctx.planetRep),
-                TacticalMessages.lang(ctx.mainPlayer),
-                FactionEmojis.Crimson));
+                id, TacticalMessages.deployMechButton(ctx.planetRep), Lang.of(ctx.mainPlayer), FactionEmojis.Crimson));
     }
 }

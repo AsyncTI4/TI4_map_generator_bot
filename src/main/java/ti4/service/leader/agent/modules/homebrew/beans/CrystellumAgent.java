@@ -13,7 +13,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -126,10 +128,11 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged()
-                        + ", choose how many fighters to place in "
-                        + activeSystem.getRepresentationForButtons(game, target)
-                        + " with " + agentNameShownTo(game, target) + ".",
+                Msg.of("homebrew.crystellumAgent.chooseHowManyFightersToPlace")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("system", activeSystem.getRepresentationForButtons(game, target))
+                        .with("agentNameShownTo", agentNameShownTo(game, target))
+                        .build(game),
                 placementButtons(agentOwner, target, activeSystem, nonFighterShips));
     }
 
@@ -145,7 +148,9 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                                     target.getFaction(),
                                     activeSystem.getPosition(),
                                     String.valueOf(amount)),
-                    "Place " + StringHelper.pluralize(amount, "Fighter")));
+                    Msg.of("homebrew.crystellumAgent.place.button")
+                            .with("count", amount)
+                            .build(target)));
         }
         buttons.add(Buttons.red(target.factionButtonChecker() + "deleteButtons", "Decline"));
         return buttons;
@@ -193,14 +198,21 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         Placement placement = use.payload();
         Player target = placement.target();
         int amount = placement.amount();
-        String fighters = StringHelper.pluralize(amount, "fighter");
+        Msg fighters = Msg.of("homebrew.crystellumAgent.fighters").with("count", amount);
         AddUnitService.addUnits(use.event(), placement.system(), game, target.getColor(), amount + " fighter");
-        String message = owner.getRepresentation() + " exhausted " + use.agentNameFor(target) + ", allowing "
-                + target.getRepresentation() + " to place " + fighters + " in "
-                + placement.system().getRepresentationForButtons(game, target) + ".";
+        String message = Msg.of("homebrew.crystellumAgent.exhaustedAllowingToPlaceIn")
+                .withPlayer(owner, PlayerForm.REPRESENTATION)
+                .with("use", use.agentNameFor(target))
+                .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
+                .with("fighters", fighters)
+                .with("system", placement.system().getRepresentationForButtons(game, target))
+                .build(game);
         if (target != owner) {
             AddUnitService.addUnits(use.event(), owner.getNomboxTile(), game, owner.getColor(), amount + " fighter");
-            message += " " + owner.getRepresentation() + " captured " + fighters + " from the supply.";
+            message += Msg.of("homebrew.crystellumAgent.captured")
+                    .withPlayer(owner, PlayerForm.REPRESENTATION)
+                    .with("fighters", fighters)
+                    .build(game);
         }
         return AgentOutcome.notifyInFog(game, target, message, owner);
     }

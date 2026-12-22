@@ -20,6 +20,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -184,10 +185,16 @@ public class KaltrimBreakthroughHandler {
                                     + unitHolder.getName()
                                     + "|"
                                     + unitKey.unitType().getValue(),
-                            "Repair "
-                                    + unitKey.humanReadableName()
-                                    + " in "
-                                    + tile.getRepresentationForButtons(game, kaltrim)));
+                            Msg.of("homebrew.kaltrimBreakthrough.repairIn.button")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with(
+                                                            "unit",
+                                                            unitKey.unitType().plainName())
+                                                    .with("name", unitKey.humanReadableName()))
+                                    .with("system", tile.getRepresentationForButtons(game, kaltrim))
+                                    .build(game)));
                 }
             }
         }

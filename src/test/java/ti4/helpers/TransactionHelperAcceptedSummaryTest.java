@@ -2,7 +2,6 @@ package ti4.helpers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -17,6 +16,7 @@ import org.mockito.MockedStatic;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.testUtils.BaseTi4Test;
@@ -105,7 +105,8 @@ class TransactionHelperAcceptedSummaryTest extends BaseTi4Test {
     private List<String> acceptedOffers() {
         ArgumentCaptor<Msg> sent = ArgumentCaptor.forClass(Msg.class);
         messageHelper.verify(
-                () -> MessageHelper.sendMessageToChannel(any(), sent.capture(), any(), eq(game)), atLeast(2));
+                () -> MessageHelper.sendMessageToChannel(any(), sent.capture(), any(SupportedLanguage.class)),
+                atLeast(2));
         return sent.getAllValues().stream()
                 .filter(msg -> "transaction.accept.privateSummary".equals(msg.key()))
                 .map(msg -> msg.args().get("offer").toString())

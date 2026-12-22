@@ -61,14 +61,12 @@ class SetupGameChannels extends GameStateSubcommand {
         OptionMapping channel = event.getOption(Constants.MAIN_GAME_CHANNEL);
         if (channel == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.setupGameChannels.main").build(game));
+                    event.getChannel(), Msg.of("game.setupGameChannels.main").build(game));
             return;
         }
         if (channel.getChannelType() != ChannelType.TEXT) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.setupGameChannels.text").build(game));
+                    event.getChannel(), Msg.of("game.setupGameChannels.text").build(game));
             return;
         }
 
@@ -104,8 +102,7 @@ class SetupGameChannels extends GameStateSubcommand {
         }
         if (player == null || channel == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.setupGameChannels.both").build(game));
+                    event.getChannel(), Msg.of("game.setupGameChannels.both").build(game));
             return;
         }
         User asUser = player.getAsUser();
@@ -113,7 +110,7 @@ class SetupGameChannels extends GameStateSubcommand {
         if (player_ == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.setupGameChannels.invalid")
+                    Msg.of("game.setupGameChannels.invalid")
                             .with("playerConstant", playerConstant)
                             .build(game));
             return;
@@ -130,7 +127,7 @@ class SetupGameChannels extends GameStateSubcommand {
         if (channel.getChannelType() != ChannelType.TEXT) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.setupGameChannels.channel")
+                    Msg.of("game.setupGameChannels.channel")
                             .with("channelConstant", channelConstant)
                             .build(game));
             return;

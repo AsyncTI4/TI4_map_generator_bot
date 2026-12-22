@@ -8,6 +8,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
@@ -28,23 +29,28 @@ public class TradeStrategyCardService {
             num = 9;
         }
         ButtonHelperStats.replenishComms(event, game, player, reacted);
-        String gained = " "
-                + Msg.of("scs.trade.gainSummary")
-                        .with("amount", num)
-                        .with("icon", MiscEmojis.getTGorNomadCoinEmoji(game))
-                        .with("change", player.gainTG(num))
-                        .build(game);
+        String tradeGood = MiscEmojis.getTGorNomadCoinEmoji(game);
+        String change = player.gainTG(num);
         if (event instanceof ButtonInteractionEvent e) {
-            String msg = gained + " "
-                    + Msg.of("scs.trade.replenishedSummary")
+            String msg = " "
+                    + Msg.of("scs.trade.gainAndReplenish")
+                            .with("amount", num)
+                            .with("icon", tradeGood)
+                            .with("change", change)
                             .with("old", oldComm)
                             .with("current", player.getCommodities())
-                            .with("icon", MiscEmojis.comm.toString())
+                            .with("commodity", MiscEmojis.comm.toString())
                             .build(game);
             ReactionService.addReaction(e, game, player, msg);
         } else {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentationNoPing() + gained + ".");
+                    player.getCorrectChannel(),
+                    Msg.of("scs.trade.gainSummary")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("amount", num)
+                            .with("icon", tradeGood)
+                            .with("change", change)
+                            .build(game));
         }
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
         ButtonHelperAgents.resolveArtunoCheck(player, num);

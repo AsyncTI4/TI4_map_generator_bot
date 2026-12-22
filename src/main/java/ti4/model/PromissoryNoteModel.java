@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -200,9 +201,9 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         if (justShowName) return eb.build();
 
         // DESCRIPTION
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
 
         // FOOTER
@@ -253,10 +254,20 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return sb.toString();
     }
 
+    public String localizedText(SupportedLanguage language) {
+        String translated =
+                Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, baseAlias(), "text", null, language);
+        if (translated == null) {
+            return text;
+        }
+        return isDupe() ? translated.replace("<color>", "<" + color + ">") : translated;
+    }
+
     public String getTextFormatted(Game game) {
         boolean useAlternateText = FrankenAlternateTextService.hasAlternateText(game, DraftCategory.PN, alias);
-        String formattedText =
-                useAlternateText ? FrankenAlternateTextService.getAlternateText(DraftCategory.PN, alias) : text;
+        String formattedText = useAlternateText
+                ? FrankenAlternateTextService.getAlternateText(DraftCategory.PN, alias)
+                : localizedText(Lang.of(game));
         formattedText = formattedText.replace("\n", "\n> ");
         StringBuilder replaceText = new StringBuilder();
         Player pnOwner = game.getPNOwner(alias);

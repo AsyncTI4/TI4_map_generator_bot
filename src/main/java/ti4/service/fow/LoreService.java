@@ -1180,29 +1180,29 @@ public final class LoreService {
     }
 
     private static final List<Msg> UNKNOWN_LORE_TARGETS = List.of(
-            Msg.of("common.lore.title.fromDeepUnknown"),
-            Msg.of("common.lore.title.fromSilentBeyond"),
-            Msg.of("common.lore.title.fromHiddenRealms"),
-            Msg.of("common.lore.title.fromShroudedExpanse"),
-            Msg.of("common.lore.title.fromDarkHorizon"),
-            Msg.of("common.lore.title.fromNamelessVoid"),
-            Msg.of("common.lore.title.fromFadingEchoes"),
-            Msg.of("common.lore.title.fromForgottenReach"),
-            Msg.of("common.lore.title.fromDistantSilence"),
-            Msg.of("common.lore.title.fromElsewhere"),
-            Msg.of("common.lore.title.fromAfar"),
-            Msg.of("common.lore.title.fromBeyond"),
-            Msg.of("common.lore.title.fromNowhere"),
-            Msg.of("common.lore.title.ofNamelessOrigins"),
-            Msg.of("common.lore.title.ofShroudedMystery"),
-            Msg.of("common.lore.title.ofUnknownDepths"),
-            Msg.of("common.lore.title.ofSilentVastness"),
-            Msg.of("common.lore.title.ofHiddenSecrets"),
-            Msg.of("common.lore.title.ofDarkEnigmas"),
-            Msg.of("common.lore.title.ofFadingLegends"),
-            Msg.of("common.lore.title.ofForgottenTales"),
-            Msg.of("common.lore.title.ofUnseenRealms"),
-            Msg.of("common.lore.title.ofNoKnownOrigin"));
+            Msg.of("fow.lore.title.fromDeepUnknown"),
+            Msg.of("fow.lore.title.fromSilentBeyond"),
+            Msg.of("fow.lore.title.fromHiddenRealms"),
+            Msg.of("fow.lore.title.fromShroudedExpanse"),
+            Msg.of("fow.lore.title.fromDarkHorizon"),
+            Msg.of("fow.lore.title.fromNamelessVoid"),
+            Msg.of("fow.lore.title.fromFadingEchoes"),
+            Msg.of("fow.lore.title.fromForgottenReach"),
+            Msg.of("fow.lore.title.fromDistantSilence"),
+            Msg.of("fow.lore.title.fromElsewhere"),
+            Msg.of("fow.lore.title.fromAfar"),
+            Msg.of("fow.lore.title.fromBeyond"),
+            Msg.of("fow.lore.title.fromNowhere"),
+            Msg.of("fow.lore.title.ofNamelessOrigins"),
+            Msg.of("fow.lore.title.ofShroudedMystery"),
+            Msg.of("fow.lore.title.ofUnknownDepths"),
+            Msg.of("fow.lore.title.ofSilentVastness"),
+            Msg.of("fow.lore.title.ofHiddenSecrets"),
+            Msg.of("fow.lore.title.ofDarkEnigmas"),
+            Msg.of("fow.lore.title.ofFadingLegends"),
+            Msg.of("fow.lore.title.ofForgottenTales"),
+            Msg.of("fow.lore.title.ofUnseenRealms"),
+            Msg.of("fow.lore.title.ofNoKnownOrigin"));
 
     private static MessageEmbed buildLoreEmbed(Game game, String target, LoreEntry lore, boolean isSystemLore) {
         // Player-facing content always uses the base system/planet — a GM's "#tag" disambiguator is
@@ -1215,10 +1215,10 @@ public final class LoreService {
             // Phases are public knowledge, so the title names the phase even for RECEIVER.ALL —
             // the anonymous random title exists to hide *where* lore was found, which doesn't apply.
             titleTile = switch (base.toLowerCase(java.util.Locale.ROOT)) {
-                case "action" -> Msg.of("common.lore.title.action").build(game);
-                case "strategy" -> Msg.of("common.lore.title.strategy").build(game);
-                case "status" -> Msg.of("common.lore.title.status").build(game);
-                case "agenda" -> Msg.of("common.lore.title.agenda").build(game);
+                case "action" -> Msg.of("fow.lore.title.action").build(game);
+                case "strategy" -> Msg.of("fow.lore.title.strategy").build(game);
+                case "status" -> Msg.of("fow.lore.title.status").build(game);
+                case "agenda" -> Msg.of("fow.lore.title.agenda").build(game);
                 default -> throw new IllegalStateException(base);
             };
         } else if (lore.receiver == RECEIVER.ALL) {
@@ -1243,7 +1243,7 @@ public final class LoreService {
         EmbedBuilder eb = new EmbedBuilder();
         String title = isPhaseTarget(base) || lore.receiver == RECEIVER.ALL
                 ? titleTile
-                : Msg.of("common.lore.title.target").with("target", titleTile).build(game);
+                : Msg.of("fow.lore.title.target").with("target", titleTile).build(game);
         eb.setTitle(org.apache.commons.lang3.StringUtils.abbreviate(title, MessageEmbed.TITLE_MAX_LENGTH));
         eb.setDescription(lore.loreText);
         eb.setFooter(lore.getDisplayFooter());
@@ -1694,7 +1694,7 @@ public final class LoreService {
 
         if (player == null || !resolverUserID.equals(player.getUserID())) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.choice").build(game));
+                    event.getChannel(), Msg.of("fow.choiceIsntYoursMake").build(game));
             return;
         }
 
@@ -1834,7 +1834,7 @@ public final class LoreService {
 
         if (player == null || !resolverUserID.equals(player.getUserID())) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.roll").build(game));
+                    event.getChannel(), Msg.of("fow.rollIsntYoursMake").build(game));
             return;
         }
 

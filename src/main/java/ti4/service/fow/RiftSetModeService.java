@@ -30,6 +30,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -107,15 +108,12 @@ public final class RiftSetModeService {
         return isActive(game) ? game.getPlayerFromColorOrFaction("cabal") : null;
     }
 
-    public static String riftSetCabalEatsUnit(
-            String msg, Player player, Game game, String unit, GenericInteractionCreateEvent event) {
-        if (!isActive(game)) return msg;
+    public static void riftSetCabalEatsUnit(
+            Player player, Game game, String unit, GenericInteractionCreateEvent event) {
+        if (!isActive(game)) return;
 
         Player cabal = getCabalPlayer(game);
         ButtonHelperFactionSpecific.cabalEatsUnit(player, game, cabal, 1, unit, event);
-        msg = msg.replace("Condolences for your loss.", "");
-        msg += "Mysteriously, not even debris was left behind...";
-        return msg;
     }
 
     public static void includeCrucibleAgendaButton(List<Button> buttons, Game game) {
@@ -248,7 +246,7 @@ public final class RiftSetModeService {
     public static void addCapturedUnitsButton(List<Button> buttons, Game game) {
         if (!isActive(game)) return;
         buttons.add(Buttons.gray(
-                "riftsetshowcaptured", Msg.of("common.game.captured.button"), Lang.of(game), SourceEmojis.Eronous));
+                "riftsetshowcaptured", Msg.of("fow.showCapturedUnits.button"), Lang.of(game), SourceEmojis.Eronous));
     }
 
     @ButtonHandler(value = "riftsetshowcaptured", save = false)
@@ -261,7 +259,7 @@ public final class RiftSetModeService {
                 Msg.of("fow.riftSetMode.followingUnitsCurrentlyHeldCaptive")
                         .with("player", String.valueOf(player.getRepresentation(false, false)))
                         .with("capturedUnits", String.valueOf(capturedUnits))
-                        .with("empty", capturedUnits.isEmpty() ? "yes" : "no")
+                        .with("empty", Arg.yesNo(capturedUnits.isEmpty()))
                         .build(game));
     }
 
@@ -290,7 +288,7 @@ public final class RiftSetModeService {
             if (ButtonHelper.checkNumberNonFighterShips(player, tile) > 0) {
                 buttonsWithTilesWithShips.add(Buttons.red(
                         "rollSacrifice_" + tile.getPosition(),
-                        tile.getRepresentationForButtons(),
+                        tile.getRepresentationForButtons(Lang.of(game)),
                         FactionEmojis.Cabal));
             }
         }
@@ -333,19 +331,23 @@ public final class RiftSetModeService {
                         damagedUnits = unitHolder.getUnitDamage().get(key);
                     }
                     for (int x = 1; x < damagedUnits + 1; x++) {
-                        String msg = RiftUnitsHelper.riftUnit(unitAsyncID + "damaged", tile, game, event, player, null);
-                        if (msg.contains("failed")) {
+                        RiftUnitsHelper.RiftRoll roll =
+                                RiftUnitsHelper.riftUnit(unitAsyncID + "damaged", tile, game, event, player, null);
+                        if (roll.destroyed()) {
                             sacrificedUnits++;
                         }
-                        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "A " + ident + msg);
+                        MessageHelper.sendMessageToChannel(
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
                     }
                     totalUnits -= damagedUnits;
                     for (int x = 1; x < totalUnits + 1; x++) {
-                        String msg = RiftUnitsHelper.riftUnit(unitAsyncID, tile, game, event, player, null);
-                        if (msg.contains("failed")) {
+                        RiftUnitsHelper.RiftRoll roll =
+                                RiftUnitsHelper.riftUnit(unitAsyncID, tile, game, event, player, null);
+                        if (roll.destroyed()) {
                             sacrificedUnits++;
                         }
-                        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "A " + ident + msg);
+                        MessageHelper.sendMessageToChannel(
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
                     }
 
                     totalTGsGained += (int) (sacrificedUnits * unitModel.getCost());

@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 
@@ -190,8 +192,10 @@ public class OblivionPromissoryHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed " + tile.getRepresentationForButtons(game, player)
-                        + ", purged the other 2 red-backed tiles, and purged _Shard of Nothingness_.");
+                Msg.of("homebrew.oblivionPromissory.placedPurgedTheOther2Red")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static void sendShardPlacementButtons(

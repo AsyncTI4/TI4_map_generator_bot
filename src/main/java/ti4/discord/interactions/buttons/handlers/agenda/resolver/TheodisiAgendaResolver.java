@@ -27,6 +27,8 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
@@ -162,7 +164,9 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 .filter(planet -> isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MINISTER_RELATIONS_PLACE + planet + "|" + scNum,
-                        "Place infantry on " + Helper.getPlanetRepresentation(planet, game)))
+                        Msg.of("agenda.theodisiAgendaResolver.placeInfantryOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)))
                 .toList();
     }
 
@@ -223,8 +227,10 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         FoWHelper.notifyAffectedInFog(
                 game,
                 strategyCardOwner,
-                strategyCardOwner.getRepresentation() + ", another player placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(target.planetId(), game) + " with _Minister of Relations_.");
+                Msg.of("agenda.theodisiAgendaResolver.anotherPlayerPlaced1InfantryInto")
+                        .withPlayer(strategyCardOwner, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
+                        .build(game));
     }
 
     private static boolean isEligibleMinisterRelationsPlanet(Game game, Player strategyCardOwner, String planet) {
@@ -405,7 +411,9 @@ public class TheodisiAgendaResolver implements AgendaResolver {
             List<Button> buttons = List.of(
                     Buttons.green(
                             player.factionButtonChecker() + PEACE_SUMMIT_PLACE + planet,
-                            "Place 1 infantry on " + Helper.getPlanetRepresentation(planet, game)),
+                            Msg.of("agenda.theodisiAgendaResolver.place1InfantryOn.button")
+                                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                    .build(game)),
                     Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -699,8 +707,15 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                     buttons.add(Buttons.red(
                             chooser.factionButtonChecker() + LEGISLATIVE_ANARCHY_DESTROY + tile.getPosition() + "|"
                                     + holder.getName() + "|" + key.unitType().name() + "|" + key.colorID(),
-                            "Destroy " + owner.getFactionNameOrColor() + " " + key.humanReadableName() + " in "
-                                    + tile.getRepresentationForButtons(game, chooser)));
+                            Msg.of("agenda.theodisiAgendaResolver.destroyIn.button")
+                                    .with("faction", owner.getFactionNameOrColor())
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", key.unitType().plainName())
+                                                    .with("name", key.humanReadableName()))
+                                    .with("system", tile.getRepresentationForButtons(game, chooser))
+                                    .build(game)));
                 }
             }
         }
@@ -740,9 +755,15 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         FoWHelper.notifyAffectedInFog(
                 game,
                 owner,
-                owner.getRepresentation() + ", 1 of your " + key.humanReadableName() + " in "
-                        + tile.getRepresentationForButtons(game, owner)
-                        + " was destroyed due to _Legislative Anarchy_.");
+                Msg.of("agenda.theodisiAgendaResolver.1OfYourInWasDestroyed")
+                        .withPlayer(owner, PlayerForm.REPRESENTATION)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", key.unitType().plainName())
+                                        .with("name", key.humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, owner))
+                        .build(game));
     }
 
     private static void promptReelectionCampaign(Game game, String winner) {
@@ -797,10 +818,14 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         for (String planet : player.getPlanets()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + REELECTION_STRUCTURE + planet + "|pds",
-                    "Place PDS on " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("agenda.theodisiAgendaResolver.placePdsOn.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + REELECTION_STRUCTURE + planet + "|spacedock",
-                    "Place space dock on " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("agenda.theodisiAgendaResolver.placeSpaceDockOn.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         }
         if (buttons.isEmpty()) return;
         game.setStoredValue(REELECTION_STRUCTURE + player.getFaction(), "2");
@@ -1021,8 +1046,10 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + tile.getRepresentationForButtons(game, player)
-                        + " due to _Exploration Charter_.");
+                Msg.of("agenda.theodisiAgendaResolver.placedDueToExplorationCharter")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static void resolvePrivateEquity(Game game, String winner) {
@@ -1099,7 +1126,9 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                         .map(tile -> Buttons.green(
                                 player.factionButtonChecker() + ACCULTURATION_PLACE + faction.getAlias() + "|"
                                         + tile.getPosition(),
-                                "Place units in " + tile.getRepresentationForButtons(game, player)))
+                                Msg.of("agenda.theodisiAgendaResolver.placeUnitsIn.button")
+                                        .with("system", tile.getRepresentationForButtons(game, player))
+                                        .build(game)))
                         .toList();
                 if (units.isBlank() || buttons.isEmpty()) continue;
                 MessageHelper.sendMessageToChannelWithButtons(
@@ -1153,9 +1182,11 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + faction.getFactionName()
-                        + " starting ships and ground forces in " + tile.getRepresentationForButtons(game, player)
-                        + " due to _Acculturation_.");
+                Msg.of("agenda.theodisiAgendaResolver.placedStartingShipsAndGroundForces")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("faction", faction.getFactionName())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

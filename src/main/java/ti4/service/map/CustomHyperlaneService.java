@@ -61,31 +61,24 @@ public class CustomHyperlaneService {
     private static List<Button> navigationButtons(Game game) {
         return Arrays.asList(
                 Buttons.gray("customHyperlaneRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)),
-                Buttons.gray("customHyperlaneMore", Msg.of("common.customHyperlane.more.button"), Lang.of(game)),
+                Buttons.gray("customHyperlaneMore", Msg.of("map.customHyperlane.more.button"), Lang.of(game)),
                 Buttons.doneDeleteButtons(Lang.of(game)));
     }
 
     private static List<Button> moreButtons(Game game) {
         return Arrays.asList(
                 Buttons.gray(
-                        "customHyperlaneImport~MDL",
-                        Msg.of("common.customHyperlane.import.button"),
-                        Lang.of(game),
-                        "⬇️"),
-                Buttons.gray(
-                        "customHyperlaneExport", Msg.of("common.customHyperlane.export.button"), Lang.of(game), "⬆️"),
+                        "customHyperlaneImport~MDL", Msg.of("map.customHyperlane.import.button"), Lang.of(game), "⬇️"),
+                Buttons.gray("customHyperlaneExport", Msg.of("map.customHyperlane.export.button"), Lang.of(game), "⬆️"),
                 Buttons.gray(
                         "customHyperlaneTransform~MDL",
-                        Msg.of("common.customHyperlane.transform.button"),
+                        Msg.of("map.customHyperlane.transform.button"),
                         Lang.of(game),
                         "↔️"),
                 Buttons.gray(
-                        "customHyperlaneStyle",
-                        Msg.of("common.customHyperlane.oneWayStyle.button"),
-                        Lang.of(game),
-                        "🎨"),
-                Buttons.gray("hlBridgeAdd~MDL", Msg.of("common.customHyperlane.addBridge.button"), Lang.of(game), "🌉"),
-                Buttons.gray("hlPortalsPick", Msg.of("common.customHyperlane.portals.button"), Lang.of(game), "🌀"),
+                        "customHyperlaneStyle", Msg.of("map.customHyperlane.oneWayStyle.button"), Lang.of(game), "🎨"),
+                Buttons.gray("hlBridgeAdd~MDL", Msg.of("map.customHyperlane.addBridge.button"), Lang.of(game), "🌉"),
+                Buttons.gray("hlPortalsPick", Msg.of("map.customHyperlane.portals.button"), Lang.of(game), "🌀"),
                 Buttons.doneDeleteButtons(Lang.of(game)));
     }
 
@@ -178,10 +171,10 @@ public class CustomHyperlaneService {
             String id = "customHyperlaneSetStyle_" + style.name();
             buttons.add(style == current ? Buttons.green(id, style.getLabel()) : Buttons.gray(id, style.getLabel()));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Msg.of("common.customHyperlane.howOneWayHyperlanesLook").build(game),
+                Msg.of("map.customHyperlane.howOneWayHyperlanesLook").build(game),
                 buttons);
     }
 
@@ -193,7 +186,7 @@ public class CustomHyperlaneService {
                     HyperlaneStyleService.setGameDefault(game, style);
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            Msg.of("common.customHyperlane.oneWayHyperlanesNowUse")
+                            Msg.of("map.customHyperlane.oneWayHyperlanesNowUse")
                                     .with("style", String.valueOf(style.getLabel()))
                                     .build(game));
                 });
@@ -233,14 +226,14 @@ public class CustomHyperlaneService {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.customHyperlane.noRoundaboutHyperlanesYetPortals")
+                    Msg.of("map.customHyperlane.noRoundaboutHyperlanesYetPortals")
                             .build(game));
             return;
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Msg.of("common.customHyperlane.pickRoundaboutSetPortalsGreen").build(game),
+                Msg.of("map.customHyperlane.pickRoundaboutSetPortalsGreen").build(game),
                 buttons);
     }
 
@@ -523,14 +516,14 @@ public class CustomHyperlaneService {
             customHyperlaneData.remove(position);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.customHyperlane.hyperlaneDataRemovedFrom")
+                    Msg.of("map.customHyperlane.hyperlaneDataRemovedFrom")
                             .with("position", String.valueOf(position))
                             .build(game));
         } else {
             if (!isValidConnectionMatrix(hyperlaneData)) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.customHyperlane.dataInvalid")
+                        Msg.of("map.customHyperlane.dataInvalid")
                                 .with("hyperlaneData", String.valueOf(hyperlaneData))
                                 .build(game));
                 return;
@@ -539,7 +532,7 @@ public class CustomHyperlaneService {
             insertData(game, position, hyperlaneData);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.customHyperlane.hyperlaneDataAdded")
+                    Msg.of("map.customHyperlane.hyperlaneDataAdded")
                             .with("hyperlaneData", String.valueOf(hyperlaneData))
                             .with("position", String.valueOf(position))
                             .with(
@@ -557,7 +550,7 @@ public class CustomHyperlaneService {
         List<String> lanes = describeOneWayLanes(stored);
         return lanes.isEmpty()
                 ? ""
-                : Msg.of("common.customHyperlane.oneWay")
+                : Msg.of("map.customHyperlane.oneWay")
                         .with("lanes", String.join(", ", lanes))
                         .build(game);
     }
@@ -566,7 +559,7 @@ public class CustomHyperlaneService {
         List<String> lanes = describeContradictions(typed);
         return lanes.isEmpty()
                 ? ""
-                : Msg.of("common.customHyperlane.twoWay")
+                : Msg.of("map.customHyperlane.twoWay")
                         .with("lanes", String.join(", ", lanes))
                         .build(game);
     }

@@ -24,14 +24,14 @@ public class GameSurveyService {
 
     static String displayAnswer(Game game, String answer) {
         Msg label = switch (answer) {
-            case "No Whispers" -> Msg.of("status.survey.answer.none");
-            case "Limited Whispers" -> Msg.of("status.survey.answer.limited");
-            case "Unlimited Whispers" -> Msg.of("status.survey.answer.all");
-            case "Purge Supports" -> Msg.of("status.survey.answer.purge");
-            case "Ban Support Swaps" -> Msg.of("status.survey.answer.swaps");
-            case "Keep Default Rules" -> Msg.of("status.survey.answer.standard");
-            case "Unanimous Agreement" -> Msg.of("status.survey.answer.unanimous");
-            case "Majority Agreement" -> Msg.of("status.survey.answer.majority");
+            case "No Whispers" -> Msg.of("status.survey.answer.none.button");
+            case "Limited Whispers" -> Msg.of("status.survey.answer.limited.button");
+            case "Unlimited Whispers" -> Msg.of("status.survey.answer.all.button");
+            case "Purge Supports" -> Msg.of("status.survey.answer.purge.button");
+            case "Ban Support Swaps" -> Msg.of("status.actions.ban.button");
+            case "Keep Default Rules" -> Msg.of("status.survey.answer.standard.button");
+            case "Unanimous Agreement" -> Msg.of("status.survey.answer.unanimous.button");
+            case "Majority Agreement" -> Msg.of("status.survey.answer.majority.button");
             case "3rd Party Arbitration" -> Msg.of("status.survey.answer.moderator");
             case "Might Win Make In Any Position" -> Msg.of("status.survey.answer.any");
             case "May Winmake If Cannot Win" -> Msg.of("status.survey.answer.lost");
@@ -51,29 +51,32 @@ public class GameSurveyService {
 
         switch (questionNum) {
             case "1" -> {
-                buttons.add(Buttons.red("answerSurvey_No Whispers_2", Msg.of("status.survey.answer.none"), language));
+                buttons.add(Buttons.red(
+                        "answerSurvey_No Whispers_2", Msg.of("status.survey.answer.none.button"), language));
                 buttons.add(Buttons.blue(
-                        "answerSurvey_Limited Whispers_2", Msg.of("status.survey.answer.limited"), language));
+                        "answerSurvey_Limited Whispers_2", Msg.of("status.survey.answer.limited.button"), language));
                 buttons.add(Buttons.green(
-                        "answerSurvey_Unlimited Whispers_2", Msg.of("status.survey.answer.all"), language));
+                        "answerSurvey_Unlimited Whispers_2", Msg.of("status.survey.answer.all.button"), language));
                 buttons.add(Buttons.gray(
                         "answerSurvey_No Prefeference_2", Msg.of("status.survey.choice.skip.button"), language));
             }
             case "2" -> {
-                buttons.add(
-                        Buttons.red("answerSurvey_Purge Supports_3", Msg.of("status.survey.answer.purge"), language));
+                buttons.add(Buttons.red(
+                        "answerSurvey_Purge Supports_3", Msg.of("status.survey.answer.purge.button"), language));
                 buttons.add(Buttons.blue(
-                        "answerSurvey_Ban Support Swaps_3", Msg.of("status.survey.answer.swaps"), language));
+                        "answerSurvey_Ban Support Swaps_3", Msg.of("status.actions.ban.button"), language));
                 buttons.add(Buttons.green(
-                        "answerSurvey_Keep Default Rules_3", Msg.of("status.survey.answer.standard"), language));
+                        "answerSurvey_Keep Default Rules_3", Msg.of("status.survey.answer.standard.button"), language));
                 buttons.add(Buttons.gray(
                         "answerSurvey_No Preference_3", Msg.of("status.survey.choice.skip.button"), language));
             }
             case "3" -> {
                 buttons.add(Buttons.red(
-                        "answerSurvey_Unanimous Agreement_4", Msg.of("status.survey.answer.unanimous"), language));
+                        "answerSurvey_Unanimous Agreement_4",
+                        Msg.of("status.survey.answer.unanimous.button"),
+                        language));
                 buttons.add(Buttons.blue(
-                        "answerSurvey_Majority Agreement_4", Msg.of("status.survey.answer.majority"), language));
+                        "answerSurvey_Majority Agreement_4", Msg.of("status.survey.answer.majority.button"), language));
                 buttons.add(Buttons.green(
                         "answerSurvey_3rd Party Arbitration_4",
                         Msg.of("status.survey.choice.moderator.button"),

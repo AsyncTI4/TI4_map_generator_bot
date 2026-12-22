@@ -20,6 +20,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -44,7 +45,9 @@ class OtherHeroButtonHandler {
         ButtonHelperHeroes.killShipsSardakkHero(player, game, event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", all ships have been removed, please continue to invasion.");
+                Msg.of("leader.otherHero.sardakk.continue")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game));
     }
 
     @ButtonHandler("purgeAtokeraHero")
@@ -84,7 +87,7 @@ class OtherHeroButtonHandler {
         if (unitHolder == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetLookup").build(game));
+                    Msg.of("leader.couldNotLocatePlanet").build(game));
             return;
         }
 
@@ -130,7 +133,7 @@ class OtherHeroButtonHandler {
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.otherHero.useButtonsRemoveCommandToken").build(game),
+                    Msg.of("leader.otherHero.useButtonsRemoveCommandToken").build(game),
                     buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);
@@ -165,9 +168,10 @@ class OtherHeroButtonHandler {
             p.append("p");
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "orlandohero", "F.S.S. Orlando, the Orlando hero");
-        String msg = player.getRepresentationNoPing()
-                + ", please choose the unit that recently died, with which you wish to resolve _A" + p
-                + "ollo Protocol_.";
+        String msg = Msg.of("leader.otherHero.orlando.choose")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("p", p.toString())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 msg,
@@ -178,8 +182,9 @@ class OtherHeroButtonHandler {
     @ButtonHandler("purgeBastionHero_")
     public static void purgeBastionHero(ButtonInteractionEvent event, Player player, Game game) { // TODO: add service
         PurgeHeroService.purgeHeroPreamble(event, player, game, "bastionhero", "Lyra Keen, the Bastion hero");
-        String msg = player.getRepresentationNoPing()
-                + ", please choose the galvanized unit that recently died, with which you wish to resolve _Intelligence Unshackled_.";
+        String msg = Msg.of("leader.otherHero.bastion.choose")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 msg,

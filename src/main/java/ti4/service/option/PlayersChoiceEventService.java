@@ -22,6 +22,7 @@ import ti4.discord.interactions.commands.special.SetupNeutralPlayer;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -130,21 +131,21 @@ public class PlayersChoiceEventService {
         if (thread == null) return;
         List<String> blocks = new ArrayList<>();
         blocks.add(Msg.of("setup.choice.private")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("count", EVENTS_DRAWN)
                 .build(player.getGame()));
         SupportedLanguage language = Lang.of(player);
-        POOL.forEach(event ->
-                blocks.add(cardText(event, "### " + CardEmojis.Event + " " + event.displayName(language)) + "\n"));
+        POOL.forEach(event -> blocks.add(
+                cardText(event, language, "### " + CardEmojis.Event + " " + event.displayName(language)) + "\n"));
         List<String> messages = MessageHelper.packBlocksIntoMessages(blocks, Message.MAX_CONTENT_LENGTH);
         sendInOrder(thread, messages, 0, language);
     }
 
-    private static String cardText(PoolEvent event, String title) {
+    private static String cardText(PoolEvent event, SupportedLanguage language, String title) {
         String header = title + "\n";
         GalacticEventModel model = Mapper.getGalacticEvent(event.id());
         if (model == null) return header;
-        return header + model.getText().replace("For:", "**For:**") + "\n";
+        return header + model.localizedText(language).replace("For:", "**For:**") + "\n";
     }
 
     private static void sendInOrder(
@@ -233,7 +234,7 @@ public class PlayersChoiceEventService {
                 .filter(picker -> !picks.containsKey(picker.getUserID()))
                 .count();
         if (waiting == 0) return;
-        String who = game.isFowMode() ? Msg.of("setup.choice.anonymous").build(game) : player.getRepresentationNoPing();
+        String who = game.isFowMode() ? Msg.of("fow.aPlayerCapital").build(game) : player.getRepresentationNoPing();
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("setup.choice.wait")
@@ -265,8 +266,8 @@ public class PlayersChoiceEventService {
         StringBuilder message = new StringBuilder(Msg.of("setup.choice.reveal").build(game));
         SupportedLanguage language = Lang.of(game);
         drawn.forEach(id -> findEvent(id)
-                .ifPresent(event -> message.append(
-                                cardText(event, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
+                .ifPresent(event -> message.append(cardText(
+                                event, language, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
                         .append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
             message.append(Msg.of("setup.choice.manual").build(game));

@@ -47,7 +47,7 @@ public class AverageTurnTimeService {
 
         if (topLimit < 2000) {
             MessageHelper.sendMessageToThread(
-                    event.getChannel(), Msg.of("common.averageTurnTime.averageTurnTime"), Lang.of(event, null), result);
+                    event.getChannel(), Msg.of("stats.averageTurnTime.averageTurnTime"), Lang.of(event, null), result);
         } else {
 
             int times = 3;
@@ -118,7 +118,7 @@ public class AverageTurnTimeService {
 
                 MessageHelper.sendMessageToThread(
                         event.getChannel(),
-                        Msg.of("common.averageTurnTime.gameStatistics").with("i", String.valueOf(i)),
+                        Msg.of("stats.averageTurnTime.gameStatistics").with("i", String.valueOf(i)),
                         Lang.of(event, null),
                         result);
             }

@@ -24,6 +24,9 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
@@ -130,9 +133,10 @@ public class MonumentsTEButtonHandler {
         String payload = tile.getPosition() + "|" + (ping ? "1" : "0") + "|" + (useTactic ? "1" : "0");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", you are about to place a command token in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ". Use a command token from _Pharus Iustitiae_ instead?",
+                Msg.of("homebrew.monumentsTE.youAreAboutToPlaceA")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 List.of(
                         Buttons.gray(
                                 player.factionButtonChecker() + RESOLVE_KELERES_MONUMENT_TOKEN + payload + "|use",
@@ -283,8 +287,10 @@ public class MonumentsTEButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", choose how many infantry to replace on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("homebrew.monumentsTE.chooseHowManyInfantryToReplace")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -321,10 +327,12 @@ public class MonumentsTEButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " replaced " + amount + " "
-                        + puppetedPlayer.getRepresentationNoPing()
-                        + " infantry with their own infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " using _Epiphany Hollow_.");
+                Msg.of("homebrew.monumentsTE.replacedInfantryWithTheirOwnInfantry")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("amount", amount)
+                        .with("player2", Arg.player(puppetedPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -524,9 +532,10 @@ public class MonumentsTEButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButton(
                 owner.getCorrectChannel(),
-                owner.getRepresentationNoPing() + ", _The Pelagion_ was removed from "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + ". Start the Thunderdome when you are ready to resolve the resulting space combats.",
+                Msg.of("homebrew.monumentsTE.thePelagionWasRemovedFromStart")
+                        .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 Buttons.red(
                         owner.factionButtonChecker() + START_PELAGION_THUNDERDOME + tile.getPosition(),
                         "Start Thunderdome"));
@@ -544,11 +553,9 @@ public class MonumentsTEButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "# THE THUNDERDOME IS OPEN!\n"
-                        + "### WARNING: Combat will be incredibly janky! It will ask people not participating to assign hits just because they have ships in the system.\n"
-                        + "-# To be clear, the DWS player selects someone, then that person chooses who they fight. Repeat until only 1 player is left in the space area.\n"
-                        + tile.getRepresentationForButtons(game, player)
-                        + " has become a no-holds-barred battle for survival. Choose a combatant; only one fleet may remain.");
+                Msg.of("homebrew.monumentsTE.theThunderdomeIsOpenNWarning")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendPelagionThunderdomeCombatantButtons(event.getMessageChannel(), game, player, tile);
         ButtonHelper.deleteMessage(event);
     }
@@ -654,9 +661,10 @@ public class MonumentsTEButtonHandler {
             promptButtons.add(Buttons.red(owner.factionButtonChecker() + "deleteButtons", "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
-                    owner.getRepresentationNoPing() + ", a Breach became active in "
-                            + breachTile.getRepresentationForButtons(game, owner)
-                            + ". Please choose another player's ships to suffer 1 hit from _Veils Of Lost Creuss_.",
+                    Msg.of("homebrew.monumentsTE.aBreachBecameActiveInPlease")
+                            .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("system", breachTile.getRepresentationForButtons(game, owner))
+                            .build(game),
                     promptButtons);
         }
     }
@@ -682,8 +690,10 @@ public class MonumentsTEButtonHandler {
         CombatRollService.sendSpaceAssignHitsButtons(event, game, target, tile, 1);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                target.getRepresentationNoPing() + ", your ships in " + tile.getRepresentationForButtons(game, target)
-                        + " suffer 1 hit from _Veils Of Lost Creuss_.");
+                Msg.of("homebrew.monumentsTE.yourShipsInSuffer1Hit")
+                        .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -804,8 +814,11 @@ public class MonumentsTEButtonHandler {
         String unitName = unit == null ? unitKey.unitType().humanReadableName() : unit.getName();
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " moved 1 " + unitName + " to "
-                        + destination.getRepresentationForButtons(game, player) + " using _Sor Tek Linkhub_.");
+                Msg.of("homebrew.monumentsTE.moved1ToUsingSorTek")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("unitName", unitName)
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -889,8 +902,10 @@ public class MonumentsTEButtonHandler {
         player.refreshPlanet(SERAPH_DATA_CENTER);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed _Seraph Data Center_ in the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.monumentsTE.placedSeraphDataCenterInThe")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

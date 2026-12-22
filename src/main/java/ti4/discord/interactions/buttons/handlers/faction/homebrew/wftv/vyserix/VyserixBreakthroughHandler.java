@@ -11,6 +11,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.modules.homebrew.wftv.VyserixAgent;
 import ti4.service.unit.AddUnitService;
@@ -24,7 +26,9 @@ public class VyserixBreakthroughHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "vyserixMoraySystem_" + tile.getPosition(),
-                "Place 1 Fighter in " + tile.getRepresentationForButtons(game, player)));
+                Msg.of("homebrew.vyserixBreakthrough.place1FighterIn.button")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game)));
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         String msg = player.getRepresentation() + " you could potentially cancel "
                 + (hits == 1 ? "the ANTI-FIGHTER BARRAGE hit" : "some ANTI-FIGHTER BARRAGE hits")
@@ -38,9 +42,10 @@ public class VyserixBreakthroughHandler {
         String pos = buttonID.replace("vyserixMoraySystem_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) return;
-        String msg = player.getRepresentation()
-                + " canceled one ANTI-FIGHTER BARRAGE hit to place one fighter in "
-                + tile.getRepresentationForButtons(game, player) + " due to _M.O.R.A.Y. System_.";
+        String msg = Msg.of("homebrew.vyserixBreakthrough.canceledOneAntiFighterBarrageHit")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 ff");
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         if (player.hasUnexhaustedLeader("vyserixagent") && VyserixAgent.hasTargets(game, player, tile)) {

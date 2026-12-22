@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -33,7 +34,7 @@ class ExploreDrawAndDiscard extends GameStateSubcommand {
             String cardID = game.drawExplore(
                     event.getOption(Constants.TRAIT).getAsString().toLowerCase());
             ExploreModel explore = Mapper.getExplore(cardID);
-            sb.append(explore.textRepresentation()).append(System.lineSeparator());
+            sb.append(explore.textRepresentation(Lang.of(game))).append(System.lineSeparator());
         }
         sb.append("Cards have been discarded. Resolve effects and/or purge manually.\n");
         sb.append("To choose a card to keep/use, run this command: `/explore use explore_card_id:{ID}`");

@@ -119,7 +119,7 @@ public class AgentLifecycle {
     public static String agentNameShownTo(
             Game game, Player reader, Player holder, String leaderId, boolean viaYssaril) {
         if (game.isFowMode() && reader != holder) {
-            return AgentUse.FOG_SAFE_AGENT_NAME;
+            return AgentUse.fogSafeAgentName(game);
         }
         return agentName(game, leaderId, viaYssaril);
     }
@@ -158,7 +158,7 @@ public class AgentLifecycle {
         if (payload.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     replyChannel,
-                    Msg.of("common.agentLifecycle.couldNotWorkOutHow")
+                    Msg.of("leader.agentLifecycle.couldNotWorkOutHow")
                             .with("agentName", String.valueOf(agentName))
                             .build(game));
             return false;
@@ -166,7 +166,11 @@ public class AgentLifecycle {
         Optional<String> unusable = module.unusableReason(game, player, payload.get());
         if (unusable.isPresent()) {
             MessageHelper.sendMessageToChannel(
-                    replyChannel, unusable.get() + ", so " + agentName + " was not exhausted.");
+                    replyChannel,
+                    Msg.of("leader.notExhausted")
+                            .with("reason", unusable.get())
+                            .with("agent", agentName)
+                            .build(game));
             return false;
         }
 
@@ -186,10 +190,14 @@ public class AgentLifecycle {
 
     private static <P> void announceExhaustion(
             AgentModule<P> module, AgentUse<P> use, GenericInteractionCreateEvent pressedButton) {
-        String announcement = module.exhaustAnnouncementAfterName(use);
+        Msg announcement = module.exhaustAnnouncement(use);
         Optional<MessageChannel> channel = module.announcementChannel(use);
         if (channel.isPresent()) {
-            MessageHelper.sendMessageToChannel(channel.get(), use.user().getRepresentationNoPing() + announcement);
+            MessageHelper.sendMessageToChannel(
+                    channel.get(),
+                    announcement
+                            .with("player", use.user().getRepresentationNoPing())
+                            .build(use.game()));
             return;
         }
         deliver(
@@ -222,7 +230,7 @@ public class AgentLifecycle {
         for (Message message : outcome.messages()) {
             MessageChannel channel = deliveryChannel(message, pressedButton, presser);
             String text = message.namesRecipient()
-                    ? addresseeName(message.recipient(), channel, pressedButton, presser) + message.text()
+                    ? message.textNaming(addresseeName(message.recipient(), channel, pressedButton, presser))
                     : message.text();
             send(channel, text, message);
             if (sentAnotherPlayerButtonsElsewhere(message, channel, pressedButton, presser)) {

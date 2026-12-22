@@ -30,7 +30,7 @@ public class GameOptionService {
 
     private static void sendLanguageButtons(Game game, MessageChannel channel) {
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.options.language"), Lang.of(game), game, languageButtons(game));
+                channel, Msg.of("setup.options.language"), game, languageButtons(game));
     }
 
     public static List<Button> languageButtons(Game game) {
@@ -64,7 +64,7 @@ public class GameOptionService {
         factionReactButtons.add(Buttons.red("disableAidReacts", Msg.of("setup.options.none.button"), Lang.of(game)));
         factionReactButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.options.reactions"), Lang.of(game), game, factionReactButtons);
+                channel, Msg.of("setup.options.reactions"), game, factionReactButtons);
     }
 
     private static void sendHexBorderOptionButtons(Game game, MessageChannel channel) {
@@ -74,7 +74,7 @@ public class GameOptionService {
         hexBorderButtons.add(Buttons.red("showHexBorders_off", Msg.of("setup.options.off.button"), Lang.of(game)));
         hexBorderButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.options.borders"), Lang.of(game), game, hexBorderButtons);
+                channel, Msg.of("setup.options.borders"), game, hexBorderButtons);
     }
 
     public static Button notesButton(Game game) {
@@ -95,15 +95,13 @@ public class GameOptionService {
         List<Button> buttons = new ArrayList<>();
         buttons.add(notesButton(game));
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.options.notes"), Lang.of(game), game, buttons);
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, Msg.of("setup.options.notes"), game, buttons);
     }
 
     private static void sendRulesLinksButton(Game game, MessageChannel channel) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(rulesButton(game));
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.options.links"), Lang.of(game), game, buttons);
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, Msg.of("setup.options.links"), game, buttons);
     }
 }

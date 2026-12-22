@@ -8,6 +8,19 @@ import ti4.testUtils.BaseTi4Test;
 
 class RussianScoringReportTest extends BaseTi4Test {
     @Test
+    void progressUsesTheTranslatedObjectiveNameAndRules() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.setLanguage("ru");
+        assertThat(ListPlayerInfoService.representScoring(game, "amass_wealth", 0))
+                .contains("Накопите Богатство", "Потратьте 3 влияния, 3 ресурса и 3 товара.")
+                .doesNotContain("Spend 3 influence");
+        game.setLanguage("en");
+        assertThat(ListPlayerInfoService.representScoring(game, "amass_wealth", 0))
+                .contains("Amass Wealth", "Spend 3 influence, 3 resources, and 3 trade goods.");
+    }
+
+    @Test
     void pointTotalsAndHeadingsUseGameLanguage() {
         Game game = new Game();
         game.newGameSetup();

@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -113,7 +114,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (tfMode != null) {
             game.setTwilightsFallMode(tfMode);
             if (game.isTwilightsFallMode()) {
-                String msg = Msg.of("common.action.weirdGameSetup.options").build(game);
+                String msg = Msg.of("common.weirdGameSetup.options").build(game);
                 List<ContainerChildComponent> sections = TEOptionService.getTFHomebrewInfo(game);
                 // This used to always post to the public main channel, leaking TF homebrew setup chatter in
                 // FoW games (this command has no FoW-specific gating, so it's reachable on any game). Same
@@ -190,7 +191,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("setup.weirdGameSetup.addedMonumentsCardsAndStrategy")
-                                .with("franken", game.isFrankenGame() ? "yes" : "no")
+                                .with("franken", Arg.yesNo(game.isFrankenGame()))
                                 .build(game));
             }
         }
@@ -278,7 +279,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
             game.addRelicToGame("thesilverflame");
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.action.weirdGameSetup.returned").build(game));
+                    Msg.of("game.weirdGameSetup.returned").build(game));
         }
     }
 

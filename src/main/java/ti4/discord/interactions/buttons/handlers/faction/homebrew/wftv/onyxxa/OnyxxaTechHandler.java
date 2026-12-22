@@ -23,6 +23,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.GameMessage;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -201,9 +203,15 @@ public class OnyxxaTechHandler {
         player.setStrategicCC(player.getStrategicCC() + 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " destroyed 1 " + unitKey.humanReadableName() + " in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Sacrificial Command_ and returned"
-                        + " the command token to their strategy pool.");
+                Msg.of("homebrew.onyxxaTech.destroyed1InWithSacrificialCommand")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitKey.unitType().plainName())
+                                        .with("name", unitKey.humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -219,8 +227,14 @@ public class OnyxxaTechHandler {
                 if (unitModel == null || !unitModel.getIsShip()) continue;
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + buttonPrefix + position + "_" + unitKey.asyncID(),
-                        "Destroy " + unitKey.humanReadableName() + " in "
-                                + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("homebrew.onyxxaTech.destroyIn.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", unitKey.unitType().plainName())
+                                                .with("name", unitKey.humanReadableName()))
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         if (buttons.isEmpty()) return buttons;
@@ -274,9 +288,16 @@ public class OnyxxaTechHandler {
         if (scMessageId != null) {
             ReactionService.addReaction(player, false, null, null, scMessageId, game);
         }
-        String msg = player.getRepresentationUnfogged() + " destroyed 1 " + unitKey.humanReadableName() + " in "
-                + tile.getRepresentationForButtons(game, player) + " with _Sacrificial Command_ instead of spending"
-                + " a command token from their strategy pool" + result + ".";
+        String msg = Msg.of("homebrew.onyxxaTech.destroyed1InWithSacrificialCommand2")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with(
+                        "unit",
+                        Msg.of("common.unitType.name")
+                                .with("unit", unitKey.unitType().plainName())
+                                .with("name", unitKey.humanReadableName()))
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("result", result)
+                .build(game);
         MessageChannel channel =
                 game.isFowMode() ? player.getCorrectChannel() : ButtonHelper.getSCFollowChannel(game, player, scNum);
         MessageHelper.sendMessageToChannel(channel, msg.replace("..", "."));

@@ -24,10 +24,12 @@ class SoRemoveFromGame extends GameStateSubcommand {
         boolean removed = game.removeSOFromGame(event.getOption(Constants.SO_ID).getAsString());
         if (removed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.secretRemoved").build(game));
+                    event.getChannel(),
+                    Msg.of("game.secretObjectiveRemovedGameDeck").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.secretDeckMissing").build(game));
+                    event.getChannel(),
+                    Msg.of("game.secretObjectiveNotFoundGame").build(game));
         }
     }
 

@@ -28,7 +28,7 @@ public class ShowTechDeckService {
                 .filter(t -> !t.isFactionTech())
                 .map(t -> t.getRepresentationEmbed(false, true))
                 .toList();
-        String message = Msg.of("common.browse.tech")
+        String message = Msg.of("tech.technologyDeck")
                 .with("deck", StringUtils.capitalize(deck))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbeds(event.getMessageChannel(), message, embeds);

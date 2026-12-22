@@ -9,6 +9,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -35,7 +37,7 @@ class ClearDebt extends GameStateSubcommand {
         int debtCountToClear = event.getOption(Constants.DEBT_COUNT).getAsInt();
         if (debtCountToClear <= 0) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.clearDebt.debtCountMustBePositive").build(getGame()));
+                    event, Msg.of("command.clearDebt.debtCountMustBePositive").build(getGame()));
             return;
         }
 
@@ -43,24 +45,25 @@ class ClearDebt extends GameStateSubcommand {
         Player clearingPlayer = getPlayer();
         Player clearedPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (clearedPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         String pool = event.getOption(Constants.DEBT_POOL, Constants.DEBT_DEFAULT_POOL, OptionMapping::getAsString);
 
         if (debtCountToClear > clearingPlayer.getDebtTokenCount(clearedPlayer.getColor(), pool)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.clearDebt.cannotClearMoreDebtTokens").build(game));
+                    event, Msg.of("command.clearDebt.cannotClearMoreDebtTokens").build(game));
             return;
         }
 
         clearingPlayer.clearDebt(clearedPlayer, debtCountToClear, pool);
         MessageHelper.sendMessageToChannel(
                 clearingPlayer.getCorrectChannel(),
-                Msg.of("common.action.clearDebt.clear")
-                        .with("player", clearingPlayer.getRepresentation())
+                Msg.of("command.clearDebt.clear")
+                        .withPlayer(clearingPlayer, PlayerForm.REPRESENTATION)
                         .with("count", debtCountToClear)
-                        .with("recipient", clearedPlayer.getRepresentation())
+                        .with("recipient", Arg.player(clearedPlayer, PlayerForm.REPRESENTATION))
                         .with("pool", pool)
                         .build(game));
     }

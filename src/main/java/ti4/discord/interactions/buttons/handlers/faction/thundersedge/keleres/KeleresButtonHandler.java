@@ -9,6 +9,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PurgeHeroService;
@@ -21,13 +23,16 @@ class KeleresButtonHandler {
     public static void useLawsOrder(ButtonInteractionEvent event, Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmojiOrColor()
-                        + " is paying 1 trade good or 1 commodity to ignore laws for the turn.");
+                Msg.of("faction.keleres.lawsOrder")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.commodity").build(game), buttons);
+                player.getCorrectChannel(),
+                Msg.of("faction.spend1Commodity1Trade").build(game),
+                buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         game.setStoredValue("lawsDisabled", "yes");
     }
@@ -44,8 +49,12 @@ class KeleresButtonHandler {
                 "2 cruiser, 1 flagship");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + ", 2 cruisers and a flagship have been added to "
-                        + game.getTileByPosition(game.getActiveSystem()).getRepresentation() + ".");
+                Msg.of("faction.keleres.hero.added")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with(
+                                "system",
+                                game.getTileByPosition(game.getActiveSystem()).getRepresentation(Lang.of(game)))
+                        .build(game));
         ButtonHelper.checkFleetInEveryTile(player, game);
     }
 }

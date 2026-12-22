@@ -39,7 +39,7 @@ class ChecksAndBalancesButtonHandler {
                         .with("recipient", Arg.player(p2, PlayerForm.UNFOGGED))
                         .with("card", Arg.raw(scName))
                         .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                        .with("fow", game.isFowMode() ? "yes" : "no"));
+                        .with("fow", Arg.yesNo(game.isFowMode())));
 
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
@@ -48,7 +48,7 @@ class ChecksAndBalancesButtonHandler {
                             .with("recipient", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                             .with("card", Arg.raw(scName))
                             .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                            .with("fow", "yes"));
+                            .with("fow", Arg.yesNo(true)));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         List<Button> buttons = PickStrategyCardButtonHandler.getPlayerOptionsForChecksNBalances(player, game, scPicked);
@@ -82,8 +82,7 @@ class ChecksAndBalancesButtonHandler {
             game.updateActivePlayer(privatePlayer);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     privatePlayer,
-                    AgendaTexts.withPlayer(
-                            Msg.of("agenda.checksAndBalances.choose"), privatePlayer, PlayerForm.UNFOGGED),
+                    Msg.of("agenda.checksAndBalances.choose").withPlayer(privatePlayer, PlayerForm.UNFOGGED),
                     Helper.getRemainingSCButtons(game, privatePlayer));
         }
     }

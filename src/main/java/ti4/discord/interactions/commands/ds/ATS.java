@@ -25,7 +25,7 @@ class ATS extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.aTS.setCommoditiesCountAtsArmaments")
+                Msg.of("homebrew.ats.setCommoditiesCountAtsArmaments")
                         .with("count", String.valueOf(count))
                         .build(getGame()));
     }

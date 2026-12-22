@@ -452,9 +452,13 @@ public class FrankenButtonHandler {
 
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(Buttons.green(
-                                    "startFrankenSliceBuild", Msg.of("setup.bag.random.button"), Lang.of(game)));
+                                    "startFrankenSliceBuild",
+                                    Msg.of("common.randomizeSlicesSorta.button"),
+                                    Lang.of(game)));
                             buttons.add(Buttons.green(
-                                    "startFrankenMantisBuild", Msg.of("setup.bag.mantis.button"), Lang.of(game)));
+                                    "startFrankenMantisBuild",
+                                    Msg.of("common.mantisBuildSlices.button"),
+                                    Lang.of(game)));
                             MessageHelper.sendMessageToChannel(game.getActionsChannel(), msg, buttons);
 
                             FrankenDraftBagService.applyDraftBags(event, game);
@@ -484,9 +488,13 @@ public class FrankenButtonHandler {
                                     FrankenDrazDraft.expandFactionPackages(game);
                                 }
                                 Button randomizeButton = Buttons.green(
-                                        "startFrankenSliceBuild", Msg.of("setup.bag.random.button"), Lang.of(game));
+                                        "startFrankenSliceBuild",
+                                        Msg.of("common.randomizeSlicesSorta.button"),
+                                        Lang.of(game));
                                 Button mantisButton = Buttons.green(
-                                        "startFrankenMantisBuild", Msg.of("setup.bag.mantis.button"), Lang.of(game));
+                                        "startFrankenMantisBuild",
+                                        Msg.of("common.mantisBuildSlices.button"),
+                                        Lang.of(game));
                                 MessageHelper.sendMessageToChannel(
                                         game.getActionsChannel(),
                                         Msg.of("setup.bag.map")

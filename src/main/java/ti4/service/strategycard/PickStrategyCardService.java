@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
@@ -53,7 +54,7 @@ public class PickStrategyCardService {
             int playerScCount = currentPlayer.getSCs().size();
             if (nextCorrectPing && playerScCount < maxSCsPerPlayer && currentPlayer.getFaction() != null) {
                 msgExtra += Msg.of("status.transition.firstPick")
-                        .with("player", currentPlayer.getRepresentationUnfogged())
+                        .withPlayer(currentPlayer, PlayerForm.UNFOGGED)
                         .build(game);
                 game.setPhaseOfGame("strategy");
                 privatePlayer = currentPlayer;
@@ -116,7 +117,7 @@ public class PickStrategyCardService {
                 == 1) { // if there is only one strategy card left to pick (4p/8p games), force pick last strategy card
             MessageHelper.sendMessageToChannel(
                     privatePlayer.getCorrectChannel(),
-                    Msg.of("scs.pick.last").with("player", privatePlayer.getRepresentation()),
+                    Msg.of("scs.pick.last").withPlayer(privatePlayer, PlayerForm.REPRESENTATION),
                     game);
             int unpickedStrategyCard = 0;
             for (Integer sc : game.getSCList()) {
@@ -188,7 +189,7 @@ public class PickStrategyCardService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         privatePlayer.getCorrectChannel(),
-                        Msg.of("scs.pick.queued").with("player", privatePlayer.getRepresentation(false, false)),
+                        Msg.of("scs.pick.queued").withPlayer(privatePlayer, PlayerForm.REPRESENTATION_NO_PING),
                         game);
                 return PickStrategyCardButtonHandler.scPick(event, game, player, "scPick_" + unpickedStrategyCard);
             }

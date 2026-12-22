@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -41,12 +43,16 @@ public class XanLeaderHandler {
                 if (planet.getUnitCount(UnitType.Spacedock, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "xanCommanderFrom_sd_" + planet.getName(),
-                            "Move Space Dock from " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                            Msg.of("homebrew.xanLeader.moveSpaceDockFrom.button")
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game)));
                 }
                 if (planet.getUnitCount(UnitType.Pds, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "xanCommanderFrom_pds_" + planet.getName(),
-                            "Move PDS from " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                            Msg.of("homebrew.jotunnBreakthrough.movePdsFrom.button")
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game)));
                 }
             }
         }
@@ -80,7 +86,9 @@ public class XanLeaderHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "xanCommanderMove_" + unitAlias + "_" + fromPlanet + "_"
                             + planet.getName(),
-                    "Place on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                    Msg.of("homebrew.dreamUnits.placeOn.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game)));
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) return;
@@ -114,9 +122,11 @@ public class XanLeaderHandler {
                 removed.stream().map(unit -> unit.onUnitHolder(toHolder)).toList());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " moved a structure from "
-                        + Helper.getPlanetRepresentation(fromPlanet, game) + " to "
-                        + Helper.getPlanetRepresentation(toPlanet, game) + ".");
+                Msg.of("homebrew.xanLeader.movedAStructureFromTo")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(fromPlanet, game))
+                        .with("planet2", Helper.getPlanetRepresentation(toPlanet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

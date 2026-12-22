@@ -58,7 +58,7 @@ class FactionWinPercentStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.gameWinsWithOtherFactions.factionWinPercent"),
+                Msg.of("stats.gameWinsWithOtherFactions.factionWinPercent"),
                 Lang.of(event, null),
                 sb.toString());
     }

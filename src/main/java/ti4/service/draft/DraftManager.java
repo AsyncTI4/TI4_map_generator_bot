@@ -284,7 +284,9 @@ public class DraftManager extends DraftPlayerManager {
         if (blockingSetup != null) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    game.getPing() + Msg.of("setup.draft.end.pending").build(game));
+                    Msg.of("setup.draft.end.pending")
+                            .with("players", game.getPing())
+                            .build(game));
         } else {
             trySetupPlayers(event);
         }

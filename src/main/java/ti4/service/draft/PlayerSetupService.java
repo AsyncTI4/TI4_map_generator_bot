@@ -42,6 +42,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.TitlesHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -117,8 +118,9 @@ public class PlayerSetupService {
         }
 
         if (player.isRealPlayer() && player.getSo() > 0) {
-            String message = player.getRepresentationNoPing()
-                    + " " + Msg.of("setup.afterDraft.secrets").build(game)
+            String message = Msg.of("setup.afterDraft.secrets")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game)
                     + " " + Msg.of("setup.afterDraft.changeColor").build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
             SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
@@ -367,9 +369,9 @@ public class PlayerSetupService {
                         player.factionButtonChecker() + "getKeleresTechOptions",
                         Msg.of("setup.afterDraft.keleres.button"),
                         Lang.of(game));
-                String msg = player.getRepresentationUnfogged()
-                        + " " + Msg.of("setup.afterDraft.techWait").build(game)
-                        + " " + Msg.of("setup.afterDraft.techClick").build(game);
+                String msg = Msg.of("setup.afterDraft.techWait")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), msg, getTech);
             } else {
                 // STARTING TECH OPTIONS
@@ -390,14 +392,12 @@ public class PlayerSetupService {
                     }
 
                     List<Button> buttons = ListTechService.getTechButtons(techs, player, "free");
-                    String msg = player.getRepresentationUnfogged() + " "
-                            + Msg.of("setup.afterDraft.chooseTech").build(game);
+                    String msg = Msg.of("setup.afterDraft.chooseTech")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game);
                     if (techs.isEmpty()) {
                         buttons = List.of(
-                                Buttons.green(
-                                        "acquireAFreeTech",
-                                        Msg.of("scs.technology.getTechnology.button"),
-                                        Lang.of(game)),
+                                Buttons.green("acquireAFreeTech", Msg.of("common.getTechnology.button"), Lang.of(game)),
                                 Buttons.doneDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         if (factionModel.getStartingTechAmount() > 1) {
@@ -432,7 +432,9 @@ public class PlayerSetupService {
             buttons.add(Buttons.PLACE_A_TOMB_TOKEN);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + Msg.of("setup.afterDraft.tomb").build(game),
+                    Msg.of("setup.afterDraft.tomb")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game),
                     buttons);
         }
         if (player.hasAbility("tomebound_tutelage")) {
@@ -542,8 +544,9 @@ public class PlayerSetupService {
             player.addOwnedUnitByID("olradin_mech_positive");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + Msg.of("setup.afterDraft.policies").build(game));
+                    Msg.of("setup.afterDraft.policies")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
@@ -551,16 +554,18 @@ public class PlayerSetupService {
         if (player.hasAbility("oracle_ai")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " " + Msg.of("setup.afterDraft.peek").build(game) + " "
+                    Msg.of("setup.afterDraft.peek")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
+                                    .build(game) + " "
                             + Msg.of("setup.afterDraft.fates").build(game));
         }
         if (player.hasAbility("phoenix_rising")) {
             AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "12 infantry");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " "
-                            + Msg.of("setup.afterDraft.infantry").build(game));
+                    Msg.of("setup.afterDraft.infantry")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
         }
         if (player.hasAbility("mechanized_military")) {
             String unitID = AliasHandler.resolveUnit("mech");
@@ -580,10 +585,9 @@ public class PlayerSetupService {
         if ("scrapyard".equalsIgnoreCase(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + Msg.of("setup.afterDraft.fleet").build(game)
-                            + " " + Msg.of("setup.afterDraft.cost").build(game)
-                            + Msg.of("setup.afterDraft.free").build(game));
+                    Msg.of("setup.afterDraft.fleet")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
             ButtonHelper.offerBuildOrRemove(player, game, player.getHomeSystemTile());
         }
         if (player.hasAbility("call_of_the_haunted")) {
@@ -603,15 +607,17 @@ public class PlayerSetupService {
             player.addRelic("half_moonphase");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " "
-                            + Msg.of("setup.afterDraft.moon").build(game));
+                    Msg.of("setup.afterDraft.moon")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
         }
         if (player.hasAbility("initiation")) {
             LunariumAbilityHandler.setFactionSheetCCs(game, player, 1);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " "
-                            + Msg.of("setup.afterDraft.initiation").build(game));
+                    Msg.of("setup.afterDraft.initiation")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
         }
         if (player.hasAbility("thrones_of_ruin")) {
             MessageHelper.sendMessageToChannel(
@@ -622,8 +628,9 @@ public class PlayerSetupService {
         if (player.hasAbility("matters_of_state")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + Msg.of("setup.afterDraft.balance").build(game),
+                    Msg.of("setup.afterDraft.balance")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game),
                     ButtonHelper.getBalanceButtons(player));
         }
         if (player.hasAbility("harvest")) {
@@ -645,7 +652,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("setup.afterDraft.ready")
-                            .with("player", player.getRepresentationNoPing())
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
@@ -693,7 +700,8 @@ public class PlayerSetupService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "rapidMobilization_" + player.getFaction(),
-                        Msg.of("setup.afterDraft.rapid").build(game) + " " + player.getFaction()));
+                        Msg.of("setup.afterDraft.rapid.button").with("faction", player.getFaction()),
+                        Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("setup.afterDraft.wait").build(game),

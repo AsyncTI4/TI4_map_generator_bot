@@ -32,7 +32,8 @@ class DraftManagerSendCustomOrchestratorCommand extends GameStateSubcommand {
         DraftOrchestrator orchestrator = draftManager.getOrchestrator();
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.orchestrator").build(game));
+                    event.getChannel(),
+                    Msg.of("setup.noOrchestratorDraftManager").build(game));
             return;
         }
         try {

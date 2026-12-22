@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -42,8 +43,10 @@ public class XanUnitHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 ws");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " replaced **Aegis Ascendant** with a war sun in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.xanUnit.replacedAegisAscendantWithAWar")
+                        .with("faction", player.getFactionEmoji())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 }

@@ -92,7 +92,10 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessage;
@@ -246,9 +249,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (!game.getPlanetsInfo().containsKey(planet)) {
                 MessageHelper.sendMessageToChannel(
                         getCorrectChannel(),
-                        getRepresentationNoPing()
-                                + " seems to have planets that don't exist. Try removing them with `/planet remove`. The planet ID is `"
-                                + planet + "`.");
+                        Msg.of("common.player.unknownPlanet")
+                                .with("player", getRepresentationNoPing())
+                                .with("planet", planet)
+                                .build(game));
             } else {
                 if (game.getPlanetsInfo().get(planet).isSpaceStation(game)) {
                     return true;
@@ -1759,9 +1763,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 bonus++;
             }
         }
-        if (ownsUnit("rohdhna_warsun3")) {
-            bonus += ButtonHelper.getNumberOfUnitsOnTheBoard(game, this, "warsun", false);
-        }
         if (hasTech("thkairng")) {
             Set<String> controlledTraits = new HashSet<>();
             for (String planetName : getPlanets()) {
@@ -2592,8 +2593,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
                 MessageHelper.sendMessageToChannel(
                         holder.getCorrectChannel(),
-                        holder.getRepresentation() + ", everyone has reacted to the **" + Helper.getSCName(sc, game)
-                                + "** splice.");
+                        Msg.of("common.twilightsFall.splice.allReacted")
+                                .withPlayer(holder, PlayerForm.REPRESENTATION)
+                                .with("card", Helper.getSCName(sc, game))
+                                .build(game));
                 if (holder.isNpc()) {
                     ButtonHelperTwilightsFall.startSplice(game, holder, "startSplice_" + sc, null);
                 }
@@ -3239,12 +3242,19 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                         .contains("attachment_nanoforge.png")
                 && !getExhaustedPlanetsAbilities().contains(planet)) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("planetAbilityExhaust_" + planet, "Use Nano-Forge Ability"));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            SupportedLanguage lang = Lang.of(game);
+            String nanoForge = Mapper.getRelic("nanoforge").localizedName(lang);
+            buttons.add(Buttons.green(
+                    "planetAbilityExhaust_" + planet,
+                    Msg.of("common.player.nanoForge.button").with("relic", nanoForge),
+                    lang));
+            buttons.add(Buttons.declineDeleteButtons(lang));
             MessageHelper.sendMessageToChannelWithButtons(
                     getCorrectChannel(),
-                    getRepresentation()
-                            + ", you may choose to exhaust the _Nano-Forge_ legendary ability to ready the planet it's attached to.",
+                    Msg.of("common.player.nanoForge.offer")
+                            .with("player", getRepresentation())
+                            .with("relic", nanoForge)
+                            .build(lang),
                     buttons);
         }
         if ("ponthous".equalsIgnoreCase(planet)

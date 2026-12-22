@@ -16,6 +16,10 @@ import ti4.helpers.CombatTempModHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -38,16 +42,17 @@ class PlayerPromissoryButtonHandler {
 
         if (!canPlayFromHand(player, pnID)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event,
-                    "You can't play this promissory note: it has already been played, is no longer in your hand,"
-                            + " or is your own.");
+                    event, Msg.of("transaction.pn.cannotPlay").build(player));
             return;
         }
 
         if (tech != null) {
             TechnologyModel techModel = Mapper.getTech(tech);
-            String message = player.getRepresentationNoPing() + " acquired the technology "
-                    + techModel.getRepresentation(false) + " via _Research Agreement_.";
+            String message = Msg.of("common.playerPromissory.researchAgreement")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("tech", Arg.raw(techModel.getRepresentation(false, Lang.of(game))))
+                    .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "ra"))
+                    .build(game);
             player.addTech(tech);
             NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);
             NetrunnersTechHandler.resolveDataMining(event, game, player, tech);
