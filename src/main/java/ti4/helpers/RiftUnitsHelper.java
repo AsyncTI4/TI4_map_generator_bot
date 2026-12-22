@@ -23,6 +23,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -259,13 +260,13 @@ public final class RiftUnitsHelper {
         Die finalDie = rerolled ? new Die(threshold) : d1;
         RiftResult result = rollResult(finalDie, event, game, player, tile, unitKey, damaged, cabal);
         Msg text = Msg.of("common.riftUnits.roll")
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitKey.unitEmoji())
                 .with("tile", tile.getPosition())
                 .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("rerolled", rerolled ? "yes" : "no")
+                .with("rerolled", Arg.yesNo(rerolled))
                 .with("newDie", finalDie.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("result", result.messageOption);
+                .with("result", Arg.choice(result.messageOption));
         return new RiftRoll(text, result.isDestroyed());
     }
 
@@ -298,7 +299,7 @@ public final class RiftUnitsHelper {
         RiftResult result = failRift(event, game, player, tile, unitKey, damaged, cabal);
         return Msg.of("common.riftUnits.resolved")
                 .with("unit", unitKey.unitEmoji())
-                .with("result", result.messageOption)
+                .with("result", Arg.choice(result.messageOption))
                 .build(game);
     }
 
@@ -368,11 +369,11 @@ public final class RiftUnitsHelper {
         }
 
         return Msg.of("common.wormhole.roll")
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitKey.unitEmoji())
                 .with("tile", tile.getPosition())
                 .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
-                .with("result", changed ? "changed" : "unchanged")
+                .with("result", Arg.choice(changed ? "changed" : "unchanged"))
                 .with("newUnit", unitKey2.unitEmoji());
     }
 
@@ -445,7 +446,7 @@ public final class RiftUnitsHelper {
     static Msg riftButtonLabel(int count, UnitModel unitModel, boolean damaged) {
         return Msg.of("common.riftUnits.rift.button")
                 .with("count", String.valueOf(count))
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitModel.getBaseType());
     }
 

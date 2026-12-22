@@ -8090,7 +8090,7 @@ public class ButtonHelper {
                 .with("count", String.valueOf(amt))
                 .with("state", Arg.raw(state != UnitState.none ? state.humanDescr() + " " : ""))
                 .with("unit", Arg.raw(key.unitType().humanReadableName()))
-                .with("where", uh instanceof Planet ? "planet" : "space")
+                .with("where", Arg.spaceOrPlanet(!(uh instanceof Planet)))
                 .with("planet", Arg.raw(planet))
                 .with("whose", ally ? "ally" : "own")
                 .with("color", Arg.raw(ally ? key.getColor() : ""));
@@ -8601,7 +8601,7 @@ public class ButtonHelper {
         return Msg.of("combat.thalnos.rollUnit.button")
                 .with("unit", Arg.raw(unitModel.getBaseType()))
                 .with("state", Arg.raw(state))
-                .with("where", Arg.raw(planet.isEmpty() ? "space" : "planet"))
+                .with("where", Arg.spaceOrPlanet(planet.isEmpty()))
                 .with("planet", Arg.raw(planet));
     }
 

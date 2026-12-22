@@ -80,7 +80,7 @@ public class TacticalMessages {
                 .with("owner", Arg.raw(owner))
                 .with("state", Arg.raw(state))
                 .with("unit", Arg.raw(unitEmoji))
-                .with("from", planet == null ? "space" : "planet")
+                .with("from", Arg.spaceOrPlanet(planet == null))
                 .with("planet", Arg.raw(planet == null ? "" : planet));
     }
 

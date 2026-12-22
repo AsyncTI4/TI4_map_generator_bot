@@ -288,7 +288,7 @@ public final class ButtonHelperActionCards {
         var parsedUnit = new ParsedUnit(unitKey);
         DestroyUnitService.destroyUnit(event, tile, game, parsedUnit, damaged);
         String msg = Msg.of("ac.resolve.luckyShot.removed")
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", raw(unitKey.unitEmoji()))
                 .with("owner", raw(p2.getFactionEmojiOrColor()))
                 .with("tile", raw(tile.getRepresentationForButtons(game, player)))
@@ -464,7 +464,7 @@ public final class ButtonHelperActionCards {
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
         String msg = Msg.of("ac.resolve.scuttle.removed")
                 .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", raw(unitKey.unitEmoji()))
                 .with("tile", raw(tile.getRepresentation(Lang.of(game))))
                 .build(player);

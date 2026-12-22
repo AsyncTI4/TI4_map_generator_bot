@@ -810,7 +810,7 @@ public class MonumentsButtonHandler {
                                 ("ff".equals(parts[2])
                                         ? Msg.of("homebrew.choice.fighter")
                                         : Msg.of("homebrew.choice.infantry")))
-                        .with("place", "space".equals(parts[3]) ? "space" : "planet")
+                        .with("place", Arg.spaceOrPlanet("space".equals(parts[3])))
                         .with(
                                 "location",
                                 "space".equals(parts[3])
@@ -1414,7 +1414,7 @@ public class MonumentsButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.placed1InfantryWithFlaahOrbitals")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("coexisting", containsAnotherPlayersUnits ? "yes" : "no")
+                        .with("coexisting", Arg.yesNo(containsAnotherPlayersUnits))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
     }

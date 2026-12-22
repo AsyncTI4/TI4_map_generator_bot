@@ -19,6 +19,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.PublicSnakeDraftSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -195,7 +196,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
                 draftManager.getGame().getMainGameChannel(),
                 Msg.of("setup.draft.snake.announcePick")
                         .with("player", player.getPing())
-                        .with("how", how)
+                        .with("how", Arg.choice(how))
                         .with("pick", DraftMessages.choice(draftManager.getGame(), choice))
                         .build(draftManager.getGame()));
 

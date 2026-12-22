@@ -2536,7 +2536,7 @@ public final class AgendaHelper {
     }
 
     private static Msg withAdditionalVotes(Msg voteText, Map<String, Integer> additionalVotes, String sources) {
-        return voteText.with("extra", additionalVotesKind(additionalVotes))
+        return voteText.with("extra", Arg.choice(additionalVotesKind(additionalVotes)))
                 .with("additional", raw(additionalVoteCount(additionalVotes)))
                 .with("sources", raw(sources));
     }

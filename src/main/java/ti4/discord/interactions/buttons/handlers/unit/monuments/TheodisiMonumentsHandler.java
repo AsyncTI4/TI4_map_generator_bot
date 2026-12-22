@@ -1231,7 +1231,7 @@ public class TheodisiMonumentsHandler {
                 Msg.of("homebrew.theodisiMonuments.exhaustedAndUsingAccordSSanctuary")
                         .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .with("hidden", game.isFowMode() ? "yes" : "no")
+                        .with("hidden", Arg.yesNo(game.isFowMode()))
                         .with("player2", Arg.player(activePlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", origin.getRepresentationForButtons(game, owner))
                         .with("system2", destination.getRepresentationForButtons(game, owner))

@@ -461,13 +461,13 @@ public class ButtonHelperCommanders {
                             Msg.of("common.unitType.name")
                                     .with("unit", unitType.plainName())
                                     .with("name", unitType.humanReadableName()))
-                    .with("from", fromSpace ? "space" : "planet")
+                    .with("from", Arg.spaceOrPlanet(fromSpace))
                     .with(
                             "origin",
                             fromSpace
                                     ? from.getRepresentationForButtons(game, player)
                                     : Helper.getPlanetRepresentation(planetName, game))
-                    .with("to", toSpace ? "space" : "planet")
+                    .with("to", Arg.spaceOrPlanet(toSpace))
                     .with(
                             "destination",
                             toSpace

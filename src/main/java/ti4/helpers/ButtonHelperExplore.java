@@ -22,6 +22,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -379,7 +380,7 @@ public class ButtonHelperExplore {
         String message = Msg.of("explore.purged")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("fragments", fragments.toString().trim())
-                .with("many", fragmentsToPurge.size() == 1 ? "no" : "yes")
+                .with("many", Arg.yesNo(fragmentsToPurge.size() != 1))
                 .build(game);
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
         BeansRelicHandler.offerOuroborosFragments(game, player, fragmentsToPurge);

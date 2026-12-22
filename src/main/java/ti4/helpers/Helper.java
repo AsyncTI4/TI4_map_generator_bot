@@ -1793,7 +1793,7 @@ public final class Helper {
                     appendPaymentLine(
                             msg,
                             Msg.of("common.payment.aello")
-                                    .with("source", ownDiscount ? "none" : hidden ? "hidden" : "named")
+                                    .with("source", Arg.choice(ownDiscount ? "none" : hidden ? "hidden" : "named"))
                                     .with(
                                             "player",
                                             ownDiscount || hidden

@@ -1245,7 +1245,7 @@ public final class ButtonHelperTacticalAction {
                             monumentOwner.getCorrectChannel(),
                             Msg.of("tactical.activation.vault")
                                     .with("owner", Arg.player(monumentOwner, PlayerForm.REPRESENTATION))
-                                    .with("own", player == monumentOwner ? "yes" : "no")
+                                    .with("own", Arg.yesNo(player == monumentOwner))
                                     .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .build(game),
                             MonumentsDSButtonHandler.getVaultFlipButtons(monumentOwner));

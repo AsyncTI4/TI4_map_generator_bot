@@ -161,7 +161,7 @@ public final class ButtonHelperAgents {
         var parsedUnit = new ParsedUnit(unitKey);
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
         String msg = Msg.of("leader.arborec.removed")
-                .with("damaged", damaged ? "yes" : "no")
+                .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitKey.unitEmoji())
                 .with("emoji", player.getFactionEmoji())
                 .build(game);

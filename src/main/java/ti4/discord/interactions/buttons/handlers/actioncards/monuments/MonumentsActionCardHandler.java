@@ -19,6 +19,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -112,7 +113,7 @@ public class MonumentsActionCardHandler {
                                                                             key.unitType()
                                                                                     .plainName())
                                                                     .with("name", key.humanReadableName()))
-                                                    .with("place", holder instanceof Planet ? "planet" : "space")
+                                                    .with("place", Arg.spaceOrPlanet(!(holder instanceof Planet)))
                                                     .with("location", location)
                                                     .build(game),
                                             key.unitEmoji()));
@@ -167,7 +168,7 @@ public class MonumentsActionCardHandler {
                                                                         key.unitType()
                                                                                 .plainName())
                                                                 .with("name", key.humanReadableName()))
-                                                .with("place", holder instanceof Planet ? "planet" : "space")
+                                                .with("place", Arg.spaceOrPlanet(!(holder instanceof Planet)))
                                                 .with("location", location)
                                                 .build(game),
                                         key.unitEmoji()));

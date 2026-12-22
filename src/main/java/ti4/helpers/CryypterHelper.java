@@ -28,6 +28,7 @@ import ti4.game.Space;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -691,7 +692,7 @@ public final class CryypterHelper {
                         .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
                         .with("type", type)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("moved", origin.isEmpty() ? "no" : "yes")
+                        .with("moved", Arg.yesNo(!origin.isEmpty()))
                         .with("origin", origin)
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

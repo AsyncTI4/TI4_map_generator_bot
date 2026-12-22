@@ -20,6 +20,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -308,7 +309,7 @@ class ThirtyKRelicBoardButtonHandler {
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("amount", amount)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                .with("placed", "no")
+                .with("placed", Arg.yesNo(false))
                 .with("home", "");
         Tile homeTile = player.getHomeSystemTile();
         List<Planet> homePlanets = homeTile == null
@@ -319,7 +320,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (homePlanets.size() == 1) {
             String home = homePlanets.getFirst().getName();
             AddUnitService.addUnits(event, homeTile, game, player.getColor(), amount + " inf " + home);
-            result = result.with("placed", "yes").with("home", Helper.getPlanetRepresentation(home, game));
+            result = result.with("placed", Arg.yesNo(true)).with("home", Helper.getPlanetRepresentation(home, game));
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), result, game);
         if (homePlanets.size() > 1) {

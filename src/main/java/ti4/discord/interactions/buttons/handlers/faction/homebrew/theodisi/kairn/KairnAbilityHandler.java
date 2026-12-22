@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -153,7 +154,7 @@ public class KairnAbilityHandler {
             boolean attached = "attach".equalsIgnoreCase(explore.getResolution());
             message.append(Msg.of("homebrew.kairnAbility.card")
                     .with("card", explore.getNameRepresentation(Lang.of(game)))
-                    .with("attached", attached ? "yes" : "no")
+                    .with("attached", Arg.yesNo(attached))
                     .build(game));
             if (!attached) {
                 continue;

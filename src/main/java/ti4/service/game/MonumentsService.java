@@ -21,6 +21,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -455,13 +456,13 @@ public class MonumentsService {
         if (tile == null) return "not on the game board";
         Planet planet = getPlayerMonumentPlanet(game, player);
         return Msg.of("homebrew.monuments.location")
-                .with("place", planet == null ? "space" : "planet")
+                .with("place", Arg.spaceOrPlanet(planet == null))
                 .with(
                         "location",
                         planet == null
                                 ? tile.getRepresentationForButtons(game, player)
                                 : Helper.getPlanetRepresentation(planet.getName(), game))
-                .with("exhausted", isMonumentExhausted(game, player, monument.getId()) ? "yes" : "no")
+                .with("exhausted", Arg.yesNo(isMonumentExhausted(game, player, monument.getId())))
                 .build(game);
     }
 

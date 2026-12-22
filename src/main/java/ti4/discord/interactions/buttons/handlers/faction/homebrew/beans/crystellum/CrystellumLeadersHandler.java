@@ -20,6 +20,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -224,7 +225,7 @@ public class CrystellumLeadersHandler {
                 Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("name", unit.localizedName(Lang.of(game)))
-                        .with("place", "space".equals(unitHolderName) ? "space" : "planet")
+                        .with("place", Arg.spaceOrPlanet("space".equals(unitHolderName)))
                         .with(
                                 "planet",
                                 "space".equals(unitHolderName)

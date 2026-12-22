@@ -89,7 +89,7 @@ class TacticalActionMessages {
     static Msg spaceCannonRange(Player player, String owners, int totalDice) {
         return noPing("tactical.activation.spaceCannonRange", player)
                 .with("owners", Arg.raw(owners))
-                .with("showTotal", totalDice > 0 ? "yes" : "no")
+                .with("showTotal", Arg.yesNo(totalDice > 0))
                 .with("count", Arg.count(totalDice));
     }
 

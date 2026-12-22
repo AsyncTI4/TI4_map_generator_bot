@@ -27,6 +27,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -363,7 +364,7 @@ public class MyrrLeadersHandler {
                                         + "|" + tile.getPosition() + "|" + holder.getName(),
                                 Msg.of("homebrew.myrrLeaders.placeIn.button")
                                         .with("system", tile.getRepresentationForButtons(game, player))
-                                        .with("place", Constants.SPACE.equals(holder.getName()) ? "space" : "planet")
+                                        .with("place", Arg.spaceOrPlanet(Constants.SPACE.equals(holder.getName())))
                                         .with(
                                                 "planet",
                                                 Constants.SPACE.equals(holder.getName())

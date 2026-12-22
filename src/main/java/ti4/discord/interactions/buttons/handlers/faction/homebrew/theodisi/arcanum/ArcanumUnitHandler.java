@@ -17,6 +17,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.model.CombatModifierModel;
 import ti4.model.Mapper;
@@ -72,7 +73,7 @@ public class ArcanumUnitHandler {
                                     + ";"
                                     + payType,
                             Msg.of("homebrew.arcanumUnit.damageRuneBoundSentinelIn")
-                                    .with("place", Constants.SPACE.equals(holder.getName()) ? "space" : "planet")
+                                    .with("place", Arg.spaceOrPlanet(Constants.SPACE.equals(holder.getName())))
                                     .with(
                                             "location",
                                             Constants.SPACE.equals(holder.getName())

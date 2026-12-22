@@ -83,7 +83,7 @@ public final class TeHelperTechs {
                 msg.append("\n")
                         .append(Msg.of("tech.teTechs.magen.added")
                                 .with("infantry", infStr)
-                                .with("where", uh instanceof Space ? "space" : "planet")
+                                .with("where", Arg.spaceOrPlanet(uh instanceof Space))
                                 .with(
                                         "planet",
                                         uh instanceof Space ? "" : Helper.getPlanetRepresentation(uh.getName(), game))
@@ -277,7 +277,7 @@ public final class TeHelperTechs {
             }
             boolean onPlanet = !"space".equals(uhName) && uh instanceof Planet;
             Msg location = Msg.of("tech.teTechs.parasite.location")
-                    .with("where", onPlanet ? "planet" : "space")
+                    .with("where", Arg.spaceOrPlanet(!onPlanet))
                     .with(
                             "place",
                             onPlanet
