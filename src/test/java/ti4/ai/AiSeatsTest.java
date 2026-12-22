@@ -77,8 +77,9 @@ class AiSeatsTest extends BaseTi4Test {
         assertThat(AiSeats.isSelfPlay(empty)).isFalse();
     }
 
-    // The two games of an A/B pair share a seed, so they draw the same digits. The game name keeps their seats apart,
-    // and an id that is already taken steps to the next number instead of drawing again: drawing again would move the
+    // Two games with the same seed draw the same digits. The game name keeps their seats apart when the names differ
+    // (the two games of an A/B pair share both on purpose, and are played one after the other), and an id that is
+    // already taken steps to the next number instead of drawing again: drawing again would move the
     // game's random stream, so a game replayed on its own would deal different card ids than it did beside its pair.
     @Test
     void aTakenSeatIdStepsWithoutDrawingAgainAndTheGameNameKeepsPairsApart() {
