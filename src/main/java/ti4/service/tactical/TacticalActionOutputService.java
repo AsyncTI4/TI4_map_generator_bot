@@ -132,8 +132,9 @@ public class TacticalActionOutputService {
 
     private String buildMessageForTacticalAction(Game game, Player player) {
         Tile activeSystem = getActiveSystem(game);
-        StringBuilder sb = new StringBuilder(TacticalMessages.build(
-                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player));
+        StringBuilder sb =
+                new StringBuilder(TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player))
+                        .build(player));
         sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
@@ -145,8 +146,9 @@ public class TacticalActionOutputService {
 
     private String buildCondensedMessageForTacticalAction(Game game, Player player) {
         Tile activeSystem = getActiveSystem(game);
-        StringBuilder sb = new StringBuilder(TacticalMessages.build(
-                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player));
+        StringBuilder sb =
+                new StringBuilder(TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player))
+                        .build(player));
         sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
@@ -188,19 +190,19 @@ public class TacticalActionOutputService {
                 .map(Entry::getKey)
                 .collect(Collectors.toSet());
 
-        SupportedLanguage lang = TacticalMessages.lang(player);
-        StringBuilder summary = new StringBuilder(TacticalMessages.build(
-                TacticalMessages.fromSystem(tile.getRepresentationForButtons(game, player), condensed), lang));
+        SupportedLanguage lang = Lang.of(player);
+        StringBuilder summary =
+                new StringBuilder(TacticalMessages.fromSystem(tile.getRepresentationForButtons(game, player), condensed)
+                        .build(lang));
         if (distance < 95) {
-            summary.append(TacticalMessages.build(TacticalMessages.distance(distance, condensed), lang))
+            summary.append(TacticalMessages.distance(distance, condensed).build(lang))
                     .append('\n');
         } else {
-            summary.append(TacticalMessages.build(Msg.of("tactical.summary.noLegalPath"), lang))
-                    .append('\n');
+            summary.append(Msg.of("tactical.summary.noLegalPath").build(lang)).append('\n');
         }
         if (movingUnitsFromTile.isEmpty()) {
             if (condensed) return null;
-            return summary + TacticalMessages.build(Msg.of("tactical.summary.nothing"), lang);
+            return summary + Msg.of("tactical.summary.nothing").build(lang);
         }
 
         List<String> lines = new ArrayList<>();
@@ -237,11 +239,12 @@ public class TacticalActionOutputService {
                     if (amt == 0) continue;
 
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();
-                    String unitMoveStr = TacticalMessages.build(
-                            TacticalMessages.moved(amt, color, stateStr, String.valueOf(key.unitEmoji())), lang);
+                    String unitMoveStr = TacticalMessages.moved(amt, color, stateStr, String.valueOf(key.unitEmoji()))
+                            .build(lang);
 
                     String unitHolderStr = (uh instanceof Planet p)
-                            ? TacticalMessages.build(TacticalMessages.fromPlanet(p.getRepresentation(game)), lang)
+                            ? TacticalMessages.fromPlanet(p.getRepresentation(game))
+                                    .build(lang)
                             : "";
                     unitMoveStr += unitHolderStr;
 
@@ -286,7 +289,7 @@ public class TacticalActionOutputService {
             units.add(unitStr);
         }
         if (units.isEmpty()) return null;
-        return TacticalMessages.build(TacticalMessages.fromElsewhere(String.join(", ", units)), player);
+        return TacticalMessages.fromElsewhere(String.join(", ", units)).build(player);
     }
 
     private String validateMoveValue(
@@ -333,7 +336,8 @@ public class TacticalActionOutputService {
             } else if (!player.hasTech("gd_br") && !game.isTwilightsFallMode()) {
                 bonus = "missingGravityDrive";
             }
-            output.append(TacticalMessages.build(TacticalMessages.exceedsMove(distance, moveValue, bonus), player));
+            output.append(
+                    TacticalMessages.exceedsMove(distance, moveValue, bonus).build(player));
             String cyclotronTilePosition = game.getStoredValue("dihmohnCyclotron_" + player.getFaction());
             if (!cyclotronTilePosition.isEmpty()) {
                 Tile cyclotronTile = game.getTileByPosition(cyclotronTilePosition);
@@ -361,7 +365,7 @@ public class TacticalActionOutputService {
             if (player.hasUnlockedBreakthrough("winnubt")
                     && game.getTileByPosition(game.getActiveSystem()).hasLegendary()) {
                 maxBonus++;
-                output.append(TacticalMessages.build(Msg.of("tactical.summary.imperator"), player));
+                output.append(Msg.of("tactical.summary.imperator").build(player));
             }
             if (player.getTechs().contains("dsgledb")) {
                 maxBonus++;
@@ -389,8 +393,8 @@ public class TacticalActionOutputService {
                                                                             .build(game));
                 } else {
                     // Don't automatically count rifts, allowing the player to verify the chosen path.
-                    output.append(
-                            TacticalMessages.build(TacticalMessages.gravityRifts(distance - riftDistance), player));
+                    output.append(TacticalMessages.gravityRifts(distance - riftDistance)
+                            .build(player));
                     if (player.hasRelic("circletofthevoid")) {
                         output.append(" " + Msg.of("tactical.modifier.circlet").build(game));
                     }

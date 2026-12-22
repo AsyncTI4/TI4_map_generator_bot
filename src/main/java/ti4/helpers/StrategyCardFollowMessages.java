@@ -14,10 +14,6 @@ import ti4.i18n.SupportedLanguage;
 @UtilityClass
 class StrategyCardFollowMessages {
 
-    static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
-    }
-
     static Msg notFollowing() {
         return Msg.of("scs.follow.notFollowing");
     }

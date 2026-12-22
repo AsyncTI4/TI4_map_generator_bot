@@ -11,23 +11,19 @@ import ti4.i18n.Msg;
 class TacticalActionMessages {
 
     static Msg representation(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.REPRESENTATION);
+        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION);
     }
 
     static Msg unfogged(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.UNFOGGED);
+        return Msg.of(key).withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg noPing(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.REPRESENTATION_NO_PING);
+        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     static Msg factionEmoji(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.FACTION_EMOJI);
-    }
-
-    private static Msg withPlayer(String key, Player player, PlayerForm form) {
-        return Msg.of(key).with("player", Arg.player(player, form));
+        return Msg.of(key).withPlayer(player, PlayerForm.FACTION_EMOJI);
     }
 
     static Msg cabalCommander(String fighterEmoji, String infantryEmoji) {
@@ -172,7 +168,8 @@ class TacticalActionMessages {
     }
 
     static Msg retreatedGround(Player player, int count, String unitType, String planet, String system) {
-        return withPlayer("tactical.retreat.groundUnits", player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+        return Msg.of("tactical.retreat.groundUnits")
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("count", String.valueOf(count))
                 .with("unitType", Arg.raw(unitType))
                 .with("planet", Arg.raw(planet))

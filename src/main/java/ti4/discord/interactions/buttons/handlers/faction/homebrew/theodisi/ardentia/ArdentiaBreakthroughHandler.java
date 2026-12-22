@@ -108,7 +108,7 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetLookup").build(game));
+                    Msg.of("common.game.targetMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

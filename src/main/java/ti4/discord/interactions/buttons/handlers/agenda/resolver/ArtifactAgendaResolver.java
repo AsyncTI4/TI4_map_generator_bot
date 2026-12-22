@@ -33,8 +33,9 @@ public record ArtifactAgendaResolver(String agendaId) implements ForAgainstAgend
         }
         var ixthianButton = Buttons.green(
                 "rollIxthian", Msg.of("agenda.resolve.artifact.roll.button"), Lang.of(game), PlanetEmojis.Mecatol);
-        String msg = AgendaTexts.text(
-                AgendaTexts.withRaw(Msg.of("agenda.resolve.artifact.roll"), "gamePing", game.getPing()), game);
+        String msg = Msg.of("agenda.resolve.artifact.roll")
+                .with("gamePing", game.getPing())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButton(game.getMainGameChannel(), msg, ixthianButton);
     }
 

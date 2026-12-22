@@ -25,8 +25,8 @@ public class ElectSecretAgendaResolver implements AgendaResolver {
         if (second) {
             game.drawSecretObjective(player2.getUserID());
         }
-        Msg message = AgendaTexts.withPlayer(
-                        Msg.of("agenda.resolve.electSecret.drew"), player2, PlayerForm.REPRESENTATION_NO_PING)
+        Msg message = Msg.of("agenda.resolve.electSecret.drew")
+                .withPlayer(player2, PlayerForm.REPRESENTATION_NO_PING)
                 .with("fow", game.isFowMode() ? "yes" : "no")
                 .with("second", second ? "yes" : "no");
         if (player2.hasAbility("multitasking")) {

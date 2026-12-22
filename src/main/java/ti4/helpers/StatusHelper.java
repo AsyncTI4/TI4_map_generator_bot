@@ -79,22 +79,6 @@ public final class StatusHelper {
     private static final String NOT_SCORING_PUBLIC = "status.scoring.notScoringPublic";
     private static final String NOT_SCORING_SECRET = "status.scoring.notScoringSecret";
 
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
-    }
-
-    private static Msg withPlayer(String key, Player player, PlayerForm form) {
-        return Msg.of(key).with("player", Arg.player(player, form));
-    }
-
-    private static void sendToCardsInfo(Game game, Player player, Msg msg) {
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg, Lang.of(player), game);
-    }
-
-    private static void sendToCardsInfo(Game game, Player player, Msg msg, List<Button> buttons) {
-        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, Lang.of(player), game, buttons);
-    }
-
     public static void announceStatusPhase(Game game) {
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), Msg.of("status.allPassed"), game);
         VaettirLeadersHandler.resolveCommander(game);
@@ -135,10 +119,9 @@ public final class StatusHelper {
             SupportedLanguage lang = Lang.of(player);
             if (!buttons.isEmpty() && Helper.canPlayerScorePOs(game, player)) {
                 buttons.add(Buttons.declineDeleteButtons(lang));
-                sendToCardsInfo(
-                        game,
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
                         player,
-                        withPlayer("status.preScore.public.prompt", player, PlayerForm.REPRESENTATION),
+                        Msg.of("status.preScore.public.prompt").withPlayer(player, PlayerForm.REPRESENTATION),
                         buttons);
             }
 
@@ -158,28 +141,26 @@ public final class StatusHelper {
             }
             if (!buttons.isEmpty()) {
                 buttons.add(Buttons.declineDeleteButtons(lang));
-                sendToCardsInfo(
-                        game,
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
                         player,
-                        withPlayer("status.preScore.secret.prompt", player, PlayerForm.REPRESENTATION),
+                        Msg.of("status.preScore.secret.prompt").withPlayer(player, PlayerForm.REPRESENTATION),
                         buttons);
             } else {
                 var userSettings = UserSettingsManager.get(player.getUserID());
                 if (userSettings.getSandbagPref().contains("bot")) {
                     buttons.add(Buttons.gray("sandbagPref_manual", Msg.of("status.sandbag.manual.button"), lang));
                     buttons.add(Buttons.gray("deleteButtons", Msg.of("status.sandbag.keep.button"), lang));
-                    sendToCardsInfo(
-                            game,
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
                             player,
-                            withPlayer("status.sandbag.botDecides", player, PlayerForm.REPRESENTATION_NO_PING),
+                            Msg.of("status.sandbag.botDecides").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                             buttons);
                 } else {
                     buttons.add(Buttons.green("sandbagPref_bot", Msg.of("status.sandbag.bot.button"), lang));
                     buttons.add(Buttons.gray("deleteButtons", Msg.of("status.sandbag.keep.button"), lang));
-                    sendToCardsInfo(
-                            game,
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
                             player,
-                            withPlayer("status.sandbag.manualDecides", player, PlayerForm.REPRESENTATION_NO_PING),
+                            Msg.of("status.sandbag.manualDecides")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                             buttons);
                 }
             }
@@ -189,7 +170,8 @@ public final class StatusHelper {
                     ralnelHeroButtons.add(Buttons.blue(
                             "resolvePreassignment_ralnelHero", Msg.of("turn.start.ralNelHero.preset.button"), lang));
                     ralnelHeroButtons.add(Buttons.deleteButtons(lang));
-                    sendToCardsInfo(game, player, Msg.of("status.preScore.ralNelHero.prompt"), ralnelHeroButtons);
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player, Msg.of("status.preScore.ralNelHero.prompt"), ralnelHeroButtons);
                 }
             }
         }
@@ -269,10 +251,11 @@ public final class StatusHelper {
                 ButtonHelperAgents.resolveArtunoCheck(player, maxNum);
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
-                        withPlayer("status.start.geneticResearch", player, PlayerForm.UNFOGGED)
+                        Msg.of("status.start.geneticResearch")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("tradeGoods", Arg.count(maxNum)));
             }
-            SupportedLanguage channelLang = Lang.forCorrectChannel(player);
+            SupportedLanguage channelLang = Lang.of(player);
             if (player.hasTech("tf-radicaladvancement")) {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
@@ -283,7 +266,7 @@ public final class StatusHelper {
                         player.factionButtonChecker() + "deleteButtons", Msg.of("common.decline.button"), channelLang));
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
-                        withPlayer("status.start.radicalAdvancement.offer", player, PlayerForm.UNFOGGED),
+                        Msg.of("status.start.radicalAdvancement.offer").withPlayer(player, PlayerForm.UNFOGGED),
                         buttons);
             }
             if (player.hasTech("radical")) {
@@ -299,7 +282,7 @@ public final class StatusHelper {
                 }
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
-                        withPlayer("status.start.radicalAdvancement.choose", player, PlayerForm.UNFOGGED),
+                        Msg.of("status.start.radicalAdvancement.choose").withPlayer(player, PlayerForm.UNFOGGED),
                         buttons);
             }
             if (player.getPromissoryNotes().containsKey("dspnuyda")
@@ -337,7 +320,6 @@ public final class StatusHelper {
                     event.getMessageChannel(),
                     Msg.of("status.start.forcedScoringOrder").with("ping", Arg.raw(game.getPing())),
                     gameLang,
-                    game,
                     buttons);
             for (Player player : getPlayersInScoringOrder(game)) {
                 game.setStoredValue(key3, game.getStoredValue(key3) + player.getFaction() + "*");
@@ -388,8 +370,7 @@ public final class StatusHelper {
                     && scorableInts.contains(Integer.parseInt(game.getStoredValue(keyV)))) {
                 poScoring(null, player, game.getStoredValue(keyV), game, player.getCorrectChannel());
             } else {
-                sendToCardsInfo(
-                        game,
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
                         player,
                         publicScoringReminder(
                                 player, scorables, canScorePublicObjectives, scarTechnologyCouldEnableScoring));
@@ -440,10 +421,10 @@ public final class StatusHelper {
                         gameChannel);
             } else {
                 if (count > 0 && player.isRealPlayer() && !player.isNpc()) {
-                    sendToCardsInfo(
-                            game,
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
                             player,
-                            withPlayer("status.scoring.secret.reminder", player, PlayerForm.REPRESENTATION)
+                            Msg.of("status.scoring.secret.reminder")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("count", Arg.count(count))
                                     .with("objectives", Arg.raw(message3a.toString())));
                 } else if (player.getSo() == 0
@@ -460,8 +441,8 @@ public final class StatusHelper {
                         game.setStoredValue(key3, game.getStoredValue(key3).replace(player.getFaction() + "*", ""));
                     }
                 } else if (player.isRealPlayer()) {
-                    sendToCardsInfo(
-                            game, player, withPlayer("status.scoring.secret.none", player, PlayerForm.REPRESENTATION));
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player, Msg.of("status.scoring.secret.none").withPlayer(player, PlayerForm.REPRESENTATION));
                 }
             }
             if (Helper.checkEndGame(game, player)) {
@@ -493,8 +474,9 @@ public final class StatusHelper {
             }
         }
         poButtons.removeIf(Objects::isNull);
-        String messageText =
-                text(Msg.of("status.scoring.prompt").with("ping", Arg.raw(game.getPing())), gameLang, game);
+        String messageText = Msg.of("status.scoring.prompt")
+                .with("ping", Arg.raw(game.getPing()))
+                .build(gameLang);
         if (!game.isFowMode()) {
             game.setStoredValue("newStatusScoringMode", "Yes");
             messageText += "\n\n" + Helper.getNewStatusScoringRepresentation(game);
@@ -532,22 +514,24 @@ public final class StatusHelper {
             boolean canScorePublicObjectives,
             boolean scarTechnologyCouldEnableScoring) {
         if (scarTechnologyCouldEnableScoring) {
-            return withPlayer("status.scoring.public.afterScar", player, PlayerForm.REPRESENTATION);
+            return Msg.of("status.scoring.public.afterScar").withPlayer(player, PlayerForm.REPRESENTATION);
         }
         if (scorables.isEmpty()) {
-            return withPlayer("status.scoring.public.none", player, PlayerForm.REPRESENTATION);
+            return Msg.of("status.scoring.public.none").withPlayer(player, PlayerForm.REPRESENTATION);
         }
         if (!canScorePublicObjectives) {
-            return withPlayer("status.scoring.public.noHomeSystem", player, PlayerForm.REPRESENTATION);
+            return Msg.of("status.scoring.public.noHomeSystem").withPlayer(player, PlayerForm.REPRESENTATION);
         }
-        return withPlayer("status.scoring.public.reminder", player, PlayerForm.REPRESENTATION)
+        return Msg.of("status.scoring.public.reminder")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("count", Arg.count(scorables.size()))
                 .with("objectives", Arg.raw(String.join("\n", scorables)));
     }
 
     private static void announceNotScoring(Game game, Player player, List<Player> batch, String key) {
         if (!batchesStatusNotices(game)) {
-            MessageHelper.sendMessageToCorrectChannel(player, withPlayer(key, player, PlayerForm.REPRESENTATION));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION));
             return;
         }
         batch.add(player);
@@ -573,18 +557,14 @@ public final class StatusHelper {
             List<String> notScoringPublic, List<String> notScoringSecret, SupportedLanguage lang, Game game) {
         List<String> lines = new ArrayList<>();
         if (!notScoringPublic.isEmpty()) {
-            lines.add(text(
-                    Msg.of("status.scoring.notScoringPublic.summary")
-                            .with("players", Arg.raw(String.join(", ", notScoringPublic))),
-                    lang,
-                    game));
+            lines.add(Msg.of("status.scoring.notScoringPublic.summary")
+                    .with("players", Arg.raw(String.join(", ", notScoringPublic)))
+                    .build(lang));
         }
         if (!notScoringSecret.isEmpty()) {
-            lines.add(text(
-                    Msg.of("status.scoring.notScoringSecret.summary")
-                            .with("players", Arg.raw(String.join(", ", notScoringSecret))),
-                    lang,
-                    game));
+            lines.add(Msg.of("status.scoring.notScoringSecret.summary")
+                    .with("players", Arg.raw(String.join(", ", notScoringSecret)))
+                    .build(lang));
         }
         return String.join("\n", lines);
     }
@@ -645,7 +625,7 @@ public final class StatusHelper {
                                     .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING)));
                 }
             }
-            SupportedLanguage channelLang = Lang.forCorrectChannel(player);
+            SupportedLanguage channelLang = Lang.of(player);
             if (player.hasTech("dsauguy") && player.getTg() > 2) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
@@ -663,7 +643,7 @@ public final class StatusHelper {
             if (player.hasTech("tf-sentientdatapool") && player.getTg() > 3) {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
-                        withPlayer("status.middle.sentientDatapool.ability", player, PlayerForm.UNFOGGED),
+                        Msg.of("status.middle.sentientDatapool.ability").withPlayer(player, PlayerForm.UNFOGGED),
                         List.of(
                                 Buttons.green(
                                         "drawSingularNewSpliceCard_ability_sentient",
@@ -697,19 +677,16 @@ public final class StatusHelper {
                             && unitHolder.getTokenList() != null
                             && unitHolder.getTokenList().contains("attachment_tombofemphidia.png")) {
                         if (player.hasRelic("emphidia")) {
-                            sendToCardsInfo(
-                                    game,
+                            MessageHelper.sendMessageToPlayerCardsInfoThread(
                                     player,
-                                    withPlayer("status.middle.crown.notYet", player, PlayerForm.REPRESENTATION));
+                                    Msg.of("status.middle.crown.notYet").withPlayer(player, PlayerForm.REPRESENTATION));
                         } else {
-                            sendToCardsInfo(
-                                    game,
+                            MessageHelper.sendMessageToPlayerCardsInfoThread(
                                     player,
-                                    withPlayer("status.middle.crown.window", player, PlayerForm.REPRESENTATION));
-                            sendToCardsInfo(
-                                    game,
+                                    Msg.of("status.middle.crown.window").withPlayer(player, PlayerForm.REPRESENTATION));
+                            MessageHelper.sendMessageToPlayerCardsInfoThread(
                                     player,
-                                    withPlayer("status.middle.crown.resolve", player, PlayerForm.REPRESENTATION),
+                                    Msg.of("status.middle.crown.resolve").withPlayer(player, PlayerForm.REPRESENTATION),
                                     ButtonHelper.getCrownButtons(Lang.of(game)));
                         }
                     }
@@ -729,10 +706,9 @@ public final class StatusHelper {
             }
 
             Button editSummary = RoundSummaryHelper.editSummaryButton(game, p2, game.getRound());
-            sendToCardsInfo(
-                    game,
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p2,
-                    withPlayer("status.middle.endOfRoundThoughts", p2, PlayerForm.REPRESENTATION),
+                    Msg.of("status.middle.endOfRoundThoughts").withPlayer(p2, PlayerForm.REPRESENTATION),
                     List.of(editSummary));
 
             PlotCardsService.resolveSeetheAtStatusPhase(game, p2);
@@ -762,12 +738,9 @@ public final class StatusHelper {
             List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(
                     p, game, "statusRemoveBreach", hasBreach.and(hasPlayerShips.apply(p)), false);
             if (!buttons.isEmpty()) {
-                buttons.add(Buttons.gray(
-                        "deleteButtons",
-                        Msg.of("status.middle.removeBreaches.done.button"),
-                        Lang.forCorrectChannel(p)));
+                buttons.add(Buttons.gray("deleteButtons", Msg.of("status.middle.removeBreaches.done.button"), p));
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
-                        p, withPlayer("status.middle.removeBreaches", p, PlayerForm.REPRESENTATION), buttons);
+                        p, Msg.of("status.middle.removeBreaches").withPlayer(p, PlayerForm.REPRESENTATION), buttons);
             }
         }
     }
@@ -786,7 +759,8 @@ public final class StatusHelper {
                     TechnologyModel parasiteModel = Mapper.getTech("parasite-firm");
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
-                            withPlayer("status.middle.neuralParasite", player, PlayerForm.UNFOGGED)
+                            Msg.of("status.middle.neuralParasite")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .with("tech", Arg.raw(parasiteModel.getNameRepresentation())),
                             buttons);
                 }
@@ -798,10 +772,9 @@ public final class StatusHelper {
         Player arborec = Helper.getPlayerFromAbility(game, "mitosis");
         if (arborec == null) return;
 
-        sendToCardsInfo(
-                game,
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
                 arborec,
-                withPlayer("status.middle.mitosis", arborec, PlayerForm.UNFOGGED),
+                Msg.of("status.middle.mitosis").withPlayer(arborec, PlayerForm.UNFOGGED),
                 ButtonHelperAbilities.getMitosisOptions(game, arborec));
     }
 
@@ -812,12 +785,14 @@ public final class StatusHelper {
                     List<Button> buttons = ButtonHelper.getPlaceStatusInfButtons(game, player);
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
-                            withPlayer("status.middle.yinClone.revive", player, PlayerForm.REPRESENTATION)
+                            Msg.of("status.middle.yinClone.revive")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("count", Arg.count(player.getStasisInfantry())),
                             buttons);
                 } else {
                     MessageHelper.sendMessageToCorrectChannel(
-                            player, withPlayer("status.middle.yinClone.lost", player, PlayerForm.REPRESENTATION));
+                            player,
+                            Msg.of("status.middle.yinClone.lost").withPlayer(player, PlayerForm.REPRESENTATION));
                     player.setStasisInfantry(0);
                 }
             }
@@ -893,8 +868,7 @@ public final class StatusHelper {
                                 model.getCondensedReqsEmojis(true));
                     })
                     .toList());
-            buttons.add(
-                    Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.forCorrectChannel(player)));
+            buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), player));
 
             int ccs = player.getStrategicCC();
             int techs = buttons.size() - 1;
@@ -902,14 +876,16 @@ public final class StatusHelper {
                 if (game.isTwilightsFallMode() && (techs == 0 || i > techs - 1)) {
                     if (player.hasRelicReady("emelpar") || player.hasRelicReady("absol_emelpar")) {
                         MessageHelper.sendMessageToCorrectChannel(
-                                player, withPlayer("status.middle.entropicScar.emelpar", player, PlayerForm.UNFOGGED));
+                                player,
+                                Msg.of("status.middle.entropicScar.emelpar").withPlayer(player, PlayerForm.UNFOGGED));
                         player.setStrategicCC(player.getStrategicCC() + 2);
                         player.addExhaustedRelic("emelpar");
                         player.addExhaustedRelic("absol_emelpar");
                     } else if (player.getStrategicCC() > 0) {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
-                                withPlayer("status.middle.entropicScar.commandToken", player, PlayerForm.UNFOGGED));
+                                Msg.of("status.middle.entropicScar.commandToken")
+                                        .withPlayer(player, PlayerForm.UNFOGGED));
                         player.setStrategicCC(player.getStrategicCC() + 1);
                         ButtonHelperCommanders.resolveMuaatCommanderCheck(
                                 player, game, null, Msg.of("common.commanders.muaat.reason.entropicScar"));
@@ -922,7 +898,8 @@ public final class StatusHelper {
                 boolean emelparReady = player.hasRelicReady("emelpar") || player.hasRelicReady("absol_emelpar");
                 Msg scarMessage = i > 0
                         ? Msg.of("status.middle.entropicScar.another")
-                        : withPlayer("status.middle.entropicScar.offer", player, PlayerForm.UNFOGGED)
+                        : Msg.of("status.middle.entropicScar.offer")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("tokens", Arg.count(ccs))
                                 .with("relic", Arg.raw(emelparReady ? RelicHelper.sillySpelling() : "none"));
                 MessageHelper.sendMessageToCorrectChannelWithButtons(player, scarMessage, buttons);
@@ -949,7 +926,7 @@ public final class StatusHelper {
                     if (unitHolder.getUnitCount(UnitType.Flagship, colorID) > 0) {
                         unitHolder.addUnit(infKey, 1);
                         MessageHelper.sendMessageToCorrectChannel(
-                                player, withPlayer("status.middle.solFlagship", player, PlayerForm.UNFOGGED));
+                                player, Msg.of("status.middle.solFlagship").withPlayer(player, PlayerForm.UNFOGGED));
                     }
                 }
             }
@@ -1194,14 +1171,14 @@ public final class StatusHelper {
                     }
                     if (game.getStoredValue(key3).contains(player2.getFaction() + "*")
                             || game.getStoredValue(key3b).contains(player2.getFaction() + "*")) {
-                        SupportedLanguage lang = Lang.forCorrectChannel(player);
-                        message = text(
-                                withPlayer("status.scoring.secretQueued", player, PlayerForm.REPRESENTATION),
-                                lang,
-                                game);
+                        SupportedLanguage lang = Lang.of(player);
+                        message = Msg.of("status.scoring.secretQueued")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .build(lang);
                         if (!game.isFowMode()) {
-                            message += text(
-                                    withPlayer("status.scoring.waitingOn", player2, PlayerForm.UNFOGGED), lang, game);
+                            message += Msg.of("status.scoring.waitingOn")
+                                    .withPlayer(player2, PlayerForm.UNFOGGED)
+                                    .build(lang);
                         }
                         if (FoWHelper.isFogQol01(game)) {
                             GMService.logPlayerActivity(
@@ -1237,7 +1214,7 @@ public final class StatusHelper {
         } else {
             if (event != null) {
                 event.getChannel()
-                        .sendMessage(text(Msg.of("status.scoring.noChannel"), Lang.of(event, game), game))
+                        .sendMessage(Msg.of("status.scoring.noChannel").build(Lang.of(event, game)))
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
         }
@@ -1246,12 +1223,12 @@ public final class StatusHelper {
     }
 
     public static String scoringPromptWithSummary(Game game) {
-        return text(Msg.of("status.scoring.promptShort"), Lang.of(game), game) + "\n"
+        return Msg.of("status.scoring.promptShort").build(Lang.of(game)) + "\n"
                 + Helper.getNewStatusScoringRepresentation(game);
     }
 
     private static String parseFailed(String key, String id, GenericInteractionCreateEvent event, Game game) {
-        return text(Msg.of(key).with("id", Arg.raw(id)), Lang.of(event, game), game);
+        return Msg.of(key).with("id", Arg.raw(id)).build(Lang.of(event, game));
     }
 
     public static boolean isStatusScoring(Game game) {

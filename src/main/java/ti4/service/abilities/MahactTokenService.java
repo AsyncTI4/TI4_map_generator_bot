@@ -74,7 +74,7 @@ public class MahactTokenService {
                         .with("reason", reason);
                 List<Button> options = removeFleetTokenOptions(game, player, true, false);
                 MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                        player.getCorrectChannel(), message.build(Lang.forCorrectChannel(player)), options);
+                        player.getCorrectChannel(), message.build(Lang.of(player)), options);
             }
         } else {
             Msg message = Msg.of("common.mahactTokens.fleetPool.removed")
@@ -93,7 +93,7 @@ public class MahactTokenService {
         }
         String prefix = player.factionButtonChecker() + "loseMahactCC_";
         String suffix = keepButtons ? "_keep" : "";
-        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        SupportedLanguage lang = Lang.of(player);
         String owner;
         String emoji;
 

@@ -55,8 +55,7 @@ class SyndicateAcd2ButtonHandler {
         game.setStoredValue(SYNDICATE_PLAYERS_KEY, String.join(",", playerFactions));
 
         List<MessageEmbed> embeds = revealedCards.stream()
-                .map(id -> Mapper.getActionCard(id)
-                        .getRepresentationEmbed(false, true, game, Lang.forCorrectChannel(player)))
+                .map(id -> Mapper.getActionCard(id).getRepresentationEmbed(false, true, game, Lang.of(player)))
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCorrectChannel(),

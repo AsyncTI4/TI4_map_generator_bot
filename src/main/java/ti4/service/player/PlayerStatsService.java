@@ -213,7 +213,7 @@ public class PlayerStatsService {
         player.addSC(scNumber);
         GameEventService.commit(game, GameEventType.SC_PICKED, player, Map.of("scNumber", scNumber));
         SupportedLanguage gameLanguage = Lang.of(game);
-        SupportedLanguage channelLanguage = Lang.forCorrectChannel(player);
+        SupportedLanguage channelLanguage = Lang.of(player);
         if (game.isFowMode()) {
             String messageToSend = Msg.of("scs.pick.chosen")
                     .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))

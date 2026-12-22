@@ -54,6 +54,23 @@ final class BundleChecks {
 
     record Result(List<BundleFile> files, List<String> problems) {
 
+        List<String> translationProblems() {
+            return problems.stream().filter(this::isInTranslation).toList();
+        }
+
+        /** Everything a developer can fix without touching a translated file. */
+        List<String> englishProblems() {
+            return problems.stream()
+                    .filter(problem -> !isInTranslation(problem))
+                    .toList();
+        }
+
+        private boolean isInTranslation(String problem) {
+            return files.stream()
+                    .filter(file -> !file.isBase())
+                    .anyMatch(file -> problem.startsWith(file.basename() + "_" + file.tag() + ".properties"));
+        }
+
         Map<String, BundleFile> baseFiles() {
             Map<String, BundleFile> bases = new LinkedHashMap<>();
             for (BundleFile file : files) {

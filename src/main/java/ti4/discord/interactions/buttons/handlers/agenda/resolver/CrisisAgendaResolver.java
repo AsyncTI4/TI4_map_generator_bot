@@ -5,7 +5,6 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
@@ -50,11 +49,8 @@ public class CrisisAgendaResolver implements AgendaResolver {
         scButtons.add(Buttons.blue("sc_no_follow_" + winner, Msg.of("scs.follow.notFollowing.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
-                AgendaTexts.withRaw(
-                        Msg.of("agenda.resolve.crisis.secondary"),
-                        "card",
-                        Helper.getSCName(Integer.parseInt(winner), game)),
-                Lang.of(game),
+                Msg.of("agenda.resolve.crisis.secondary")
+                        .with("card", Helper.getSCName(Integer.parseInt(winner), game)),
                 game,
                 scButtons);
     }

@@ -301,7 +301,7 @@ ac.played={player}: сыграна карта действия «{card}».
 // before
 Buttons.red("sabotage_ac_" + actionCardTitle + "_" + faction, "Cancel Action Card With Sabotage", MiscEmojis.Sabotage);
 // after: the id carries the model id, never the title; the label is a key
-Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("button.ac.cancelWithSabotage"), Lang.of(game), MiscEmojis.Sabotage);
+Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("ac.sabotage.cancelWithSabotage.button"), game, MiscEmojis.Sabotage);
 ```
 
 Static constants become factory methods: `Buttons.DONE_DELETE_BUTTONS` becomes `Buttons.doneDeleteButtons(lang)`. The old constant is `@Deprecated` until nothing uses it. When `makeButton` truncates, it logs the key and the language.
@@ -644,6 +644,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Test | Enforces | Fails build? |
 |---|---|---|
 | `BundleIntegrityTest` | Every pattern parses as ICU. Every ru key exists in en (no stale or typo keys). Placeholder names match per key. Russian `plural` blocks contain `one`, `few` and `many`. No empty values. **Apostrophes and braces**: a lone `'` next to a letter is flagged, and each pattern rendered with sample args must contain no stray quote characters or lost text. **One area per key**: no key in more than one `MessageSource` base file, and each key's prefix matches its area. `commands*` keys are checked separately | yes |
+| `TranslationIntegrityTest` | The translation half of the bundle checks: every ru key exists in en, placeholder names match, Russian plurals have every form. `BundleIntegrityTest` only prints these | only with `-Plocalization-tests` |
 | `UsedKeysTest` | Scans source for literal keys in `Msg.of`. Each must exist in the en bundle. Unused en keys are reported | yes for missing, report for unused |
 | `MessageSourceUsageTest` | No call in `src/main/java` to `MessageSource.getMessage`, `ApplicationContext.getMessage` or `MessageSourceAccessor`. All bot text goes through `IcuMessageSource.format` | yes |
 | `TextsFallbackParityTest` | The Spring `Texts` bean and the no-context `Texts.getBean()` fallback use the same basenames and settings, and render the same output for sample keys in every language | yes |

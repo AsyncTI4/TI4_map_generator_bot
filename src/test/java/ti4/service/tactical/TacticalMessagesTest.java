@@ -29,7 +29,7 @@ class TacticalMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.build(msg, SupportedLanguage.EN);
+        return msg.build(SupportedLanguage.EN);
     }
 
     @Test

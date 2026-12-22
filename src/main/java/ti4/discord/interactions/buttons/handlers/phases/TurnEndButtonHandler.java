@@ -23,20 +23,14 @@ class TurnEndButtonHandler {
         if (player.hasAbility("the_starlit_path")
                 && game.getStoredValue("pathOf" + player.getFaction()).isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    TurnMessages.setPathBeforeEndingTurn(),
-                    Lang.forCorrectChannel(player),
-                    game);
+                    event.getMessageChannel(), TurnMessages.setPathBeforeEndingTurn(), Lang.of(player));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player, TurnMessages.chooseNextPath(), ButtonHelper.getPathButtons(game, player));
             return;
         }
         if (game.isFowMode() && !player.isActivePlayer()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    TurnMessages.notActivePlayerToEndTurn(),
-                    Lang.forCorrectChannel(player),
-                    game);
+                    event.getMessageChannel(), TurnMessages.notActivePlayerToEndTurn(), Lang.of(player));
             return;
         }
         CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean", "ghost", "obsidian", "firmament");

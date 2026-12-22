@@ -59,15 +59,13 @@ class RelicPurge extends GameStateSubcommand {
                             .with("discarded", discardedArtifact || discardedSalvage ? "yes" : "no")
                             .with("relic", Arg.raw(relicData.getName()))
                             .with("text", Arg.raw(relicData.getText())),
-                    Lang.forCorrectChannel(player),
-                    getGame());
+                    Lang.of(player));
             RelicInfoService.sendRelicInfo(getGame(), player, event);
         } else {
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                     Msg.of("explore.relic.command.purgedUnknown"),
-                    Lang.forCorrectChannel(player),
-                    getGame());
+                    Lang.of(player));
         }
     }
 }

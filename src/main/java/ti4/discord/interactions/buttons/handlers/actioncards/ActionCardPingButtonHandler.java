@@ -66,13 +66,14 @@ public class ActionCardPingButtonHandler {
                 Buttons.gray(base + SYSTEM + suffix, Msg.of("ac.ping.system.button"), lang, SYSTEM_EMOJI),
                 Buttons.gray(base + PLAYER + suffix, Msg.of("ac.ping.player.button"), lang, PLAYER_EMOJI),
                 Buttons.red("deleteButtons", Msg.of("ac.ping.noTarget.button"), lang)));
-        Msg prompt = withPlayer(Msg.of("ac.ping.prompt"), player)
+        Msg prompt = Msg.of("ac.ping.prompt")
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("card", Arg.raw(actionCardTitle))
                 .with("planetEmoji", Arg.raw(PLANET_EMOJI))
                 .with("systemEmoji", Arg.raw(SYSTEM_EMOJI))
                 .with("playerEmoji", Arg.raw(PLAYER_EMOJI))
                 .with("scope", planetScope(player.getGame(), titleForButtonId));
-        sendPrivately(player, text(prompt, player), buttons);
+        sendPrivately(player, prompt.build(player), buttons);
     }
 
     private static String planetScope(Game game, String cardTitle) {
@@ -187,7 +188,12 @@ public class ActionCardPingButtonHandler {
     private static void offerPlanetChoices(Game game, Player player, String token, String cardTitle) {
         List<Button> buttons = PlanetTargetService.targetButtons(
                 game, player, planetSpec(game, player, token, cardTitle), new ArrayList<>());
-        sendPrivately(player, text(withPlayer(Msg.of("ac.ping.choosePlanet"), player), player), buttons);
+        sendPrivately(
+                player,
+                Msg.of("ac.ping.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
+                buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_PLANET)
@@ -216,7 +222,12 @@ public class ActionCardPingButtonHandler {
                     buttonPrefix + "_" + tile.getPosition(), tile.getRepresentationForButtons(game, player)));
         }
         BlindSelectionService.filterForBlindPositionSelection(game, player, buttons, buttonPrefix);
-        sendPrivately(player, text(withPlayer(Msg.of("ac.ping.chooseSystem"), player), player), buttons);
+        sendPrivately(
+                player,
+                Msg.of("ac.ping.chooseSystem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
+                buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_SYSTEM)
@@ -236,10 +247,19 @@ public class ActionCardPingButtonHandler {
             buttons.add(FoWHelper.fogSafeTargetButton(buttonPrefix + "_" + candidate.getFaction(), "gray", candidate));
         }
         if (buttons.isEmpty()) {
-            sendPrivately(player, text(withPlayer(Msg.of("ac.ping.nobodyElse"), player), player));
+            sendPrivately(
+                    player,
+                    Msg.of("ac.ping.nobodyElse")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player));
             return;
         }
-        sendPrivately(player, text(withPlayer(Msg.of("ac.ping.choosePlayer"), player), player), buttons);
+        sendPrivately(
+                player,
+                Msg.of("ac.ping.choosePlayer")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
+                buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_PLAYER)
@@ -263,17 +283,10 @@ public class ActionCardPingButtonHandler {
         List<Button> buttons = new ArrayList<>(List.of(
                 Buttons.blue(base + ROUTE_PUBLIC + suffix, Msg.of("ac.ping.public.button"), lang),
                 Buttons.gray(base + ROUTE_NON_PUBLIC + suffix, Msg.of("ac.ping.nonPublic.button"), lang)));
-        Msg question = withPlayer(Msg.of("ac.ping.routeQuestion"), player)
+        Msg question = Msg.of("ac.ping.routeQuestion")
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("audience", PLAYER.equals(type) ? "player" : "viewers");
-        sendPrivately(player, text(question, player), buttons);
-    }
-
-    private static Msg withPlayer(Msg msg, Player player) {
-        return msg.with("player", Arg.player(player, PlayerForm.UNFOGGED));
-    }
-
-    private static String text(Msg msg, Player player) {
-        return msg.build(player);
+        sendPrivately(player, question.build(player), buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_ROUTE)

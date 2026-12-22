@@ -24,20 +24,14 @@ public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
     public void handleFor(Game game, ButtonInteractionEvent event, int agendaNumericId) {
         Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
         List<Player> winOrLose = AgendaHelper.getPlayersWithMostPoints(game);
-        AgendaTexts.toGame(
-                game,
-                AgendaTexts.withRaw(Msg.of("agenda.resolve.customObjective.added"), "objective", SEED_OF_AN_EMPIRE));
+        AgendaTexts.toGame(game, Msg.of("agenda.resolve.customObjective.added").with("objective", SEED_OF_AN_EMPIRE));
         for (Player playerWL : winOrLose) {
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
             MessageHelper.sendMessageToCorrectChannel(
                     playerWL,
-                    AgendaTexts.withRaw(
-                            AgendaTexts.withPlayer(
-                                    Msg.of("agenda.resolve.customObjective.scored"),
-                                    playerWL,
-                                    PlayerForm.REPRESENTATION),
-                            "objective",
-                            SEED_OF_AN_EMPIRE));
+                    Msg.of("agenda.resolve.customObjective.scored")
+                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
+                            .with("objective", SEED_OF_AN_EMPIRE));
             Helper.checkEndGame(game, playerWL);
             if (playerWL.getTotalVictoryPoints() >= game.getVp()) {
                 break;
@@ -49,20 +43,14 @@ public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
     public void handleAgainst(Game game, ButtonInteractionEvent event, int agendaNumericId) {
         Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
         List<Player> winOrLose = AgendaHelper.getPlayersWithLeastPoints(game);
-        AgendaTexts.toGame(
-                game,
-                AgendaTexts.withRaw(Msg.of("agenda.resolve.customObjective.added"), "objective", SEED_OF_AN_EMPIRE));
+        AgendaTexts.toGame(game, Msg.of("agenda.resolve.customObjective.added").with("objective", SEED_OF_AN_EMPIRE));
         for (Player playerWL : winOrLose) {
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
             MessageHelper.sendMessageToCorrectChannel(
                     playerWL,
-                    AgendaTexts.withRaw(
-                            AgendaTexts.withPlayer(
-                                    Msg.of("agenda.resolve.customObjective.scored"),
-                                    playerWL,
-                                    PlayerForm.REPRESENTATION),
-                            "objective",
-                            SEED_OF_AN_EMPIRE));
+                    Msg.of("agenda.resolve.customObjective.scored")
+                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
+                            .with("objective", SEED_OF_AN_EMPIRE));
             Helper.checkEndGame(game, playerWL);
             if (playerWL.getTotalVictoryPoints() >= game.getVp()) {
                 break;

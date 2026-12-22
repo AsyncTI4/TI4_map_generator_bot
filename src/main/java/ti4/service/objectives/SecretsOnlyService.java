@@ -60,7 +60,7 @@ public class SecretsOnlyService {
     private static String rulesSummary(Game game, SupportedLanguage lang) {
         return String.join(
                         "\n",
-                        text(game, lang, Msg.of("status.secretsOnly.rules.header")),
+                        Msg.of("status.secretsOnly.rules.header").build(lang),
                         bullet(
                                 game,
                                 lang,
@@ -93,13 +93,9 @@ public class SecretsOnlyService {
     private static String sentences(Game game, SupportedLanguage lang, Msg... sentences) {
         List<String> rendered = new ArrayList<>();
         for (Msg sentence : sentences) {
-            rendered.add(text(game, lang, sentence));
+            rendered.add(sentence.build(lang));
         }
         return String.join(" ", rendered);
-    }
-
-    private static String text(Game game, SupportedLanguage lang, Msg msg) {
-        return msg.build(lang);
     }
 
     public static void apply(Game game, boolean active) {
@@ -179,11 +175,9 @@ public class SecretsOnlyService {
         if (offered.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    text(
-                            game,
-                            Lang.of(player),
-                            Msg.of("status.secretsOnly.noneLeft")
-                                    .with("player", Arg.raw(player.getRepresentationUnfogged()))));
+                    Msg.of("status.secretsOnly.noneLeft")
+                            .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                            .build(Lang.of(player)));
             return;
         }
         sendOffer(game, player, tag, offered, picksLeft(player, tag));

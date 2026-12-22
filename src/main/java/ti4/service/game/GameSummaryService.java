@@ -31,10 +31,6 @@ import ti4.service.objectives.CustomObjective;
 @UtilityClass
 public class GameSummaryService {
 
-    public static String text(Game game, Msg message) {
-        return message.build(game);
-    }
-
     private static final Color EMBED_COLOR = new Color(0x4B5D78);
     private static final Set<String> EXPANSION_MODES =
             Set.of("Base Game", "Prophecy of Kings", "Thunder's Edge", "Thunder's Edge Demo", "Twilight's Fall");
@@ -82,76 +78,75 @@ public class GameSummaryService {
 
     public static EmbedBuilder overview(Game game, String variant) {
         EmbedBuilder eb = baseEmbed(displayName(game));
-        eb.setDescription(text(
-                game,
-                Msg.of("common.summary.state")
-                        .with("variant", variant)
-                        .with("state", game.isHasEnded() ? "ended" : "active")));
-        inline(game, eb, text(game, Msg.of("common.summary.owner")), game.getOwnerName());
+        eb.setDescription(Msg.of("common.summary.state")
+                .with("variant", variant)
+                .with("state", game.isHasEnded() ? "ended" : "active")
+                .build(game));
+        inline(game, eb, Msg.of("common.summary.owner").build(game), game.getOwnerName());
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.created")),
+                Msg.of("common.summary.created").build(game),
                 game.getCreationDateTime() > 0
                         ? Helper.getDateRepresentation(game.getCreationDateTime())
                         : game.getCreationDate());
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.ended")),
+                Msg.of("common.summary.ended").build(game),
                 game.isHasEnded()
                         ? Helper.getDateRepresentation(game.getEndedDate())
-                        : text(game, Msg.of("common.summary.no")));
-        inline(game, eb, text(game, Msg.of("common.summary.round")), String.valueOf(game.getRound()));
-        inline(game, eb, text(game, Msg.of("common.summary.phase")), phase(game));
-        inline(game, eb, text(game, Msg.of("common.summary.vpGoal")), String.valueOf(game.getVp()));
+                        : Msg.of("common.summary.no").build(game));
+        inline(game, eb, Msg.of("common.summary.round").build(game), String.valueOf(game.getRound()));
+        inline(game, eb, Msg.of("common.summary.phase").build(game), phase(game));
+        inline(game, eb, Msg.of("common.summary.vpGoal").build(game), String.valueOf(game.getVp()));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.secretObjectives")),
+                Msg.of("common.summary.secretObjectives").build(game),
                 String.valueOf(game.getMaxSOCountPerPlayer()));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.players")),
+                Msg.of("common.summary.players").build(game),
                 String.valueOf(game.getRealAndEliminatedPlayers().size()));
-        inline(game, eb, text(game, Msg.of("common.summary.mapTemplate")), present(game, game.getMapTemplateID()));
+        inline(game, eb, Msg.of("common.summary.mapTemplate").build(game), present(game, game.getMapTemplateID()));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.tiles")),
+                Msg.of("common.summary.tiles").build(game),
                 String.valueOf(game.getTileMap().size()));
-        inline(game, eb, text(game, Msg.of("common.summary.strategyCards")), strategyCardSetName(game));
+        inline(game, eb, Msg.of("common.summary.strategyCards").build(game), strategyCardSetName(game));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.scsPerPlayer")),
+                Msg.of("common.summary.scsPerPlayer").build(game),
                 String.valueOf(game.getStrategyCardsPerPlayer()));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.lastActivity")),
+                Msg.of("common.summary.lastActivity").build(game),
                 Helper.getDateRepresentation(game.getLastModifiedDate()));
         Player speaker = game.getSpeaker();
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.speaker")),
-                speaker == null ? text(game, Msg.of("common.summary.none")) : speaker.getRepresentationNoPing());
+                Msg.of("common.summary.speaker").build(game),
+                speaker == null ? Msg.of("common.summary.none").build(game) : speaker.getRepresentationNoPing());
         if (!game.isHasEnded()) {
             Player active = game.getActivePlayer();
             inline(
                     game,
                     eb,
-                    text(game, Msg.of("common.summary.activePlayer")),
-                    active == null ? text(game, Msg.of("common.summary.none")) : active.getRepresentationNoPing());
+                    Msg.of("common.summary.activePlayer").build(game),
+                    active == null ? Msg.of("common.summary.none").build(game) : active.getRepresentationNoPing());
         }
         if (game.getSpinMode() != null && !"OFF".equalsIgnoreCase(game.getSpinMode())) {
-            inline(game, eb, text(game, Msg.of("common.summary.spinMode")), game.getSpinMode());
+            inline(game, eb, Msg.of("common.summary.spinMode").build(game), game.getSpinMode());
         }
         if (game.hasWinner()) {
             eb.addField(
-                    text(game, Msg.of("common.summary.winners")),
+                    Msg.of("common.summary.winners").build(game),
                     fieldValue(
                             game,
                             game.getWinners().stream()
@@ -169,22 +164,22 @@ public class GameSummaryService {
 
     public static MessageEmbed contentEmbed(Game game) {
         ModeBreakdown modes = ModeBreakdown.of(game);
-        EmbedBuilder eb = baseEmbed(text(game, Msg.of("common.summary.content")));
-        eb.addField(text(game, Msg.of("common.summary.expansions")), joinedModes(game, modes.expansions()), true);
-        eb.addField(text(game, Msg.of("common.summary.homebrew")), joinedModes(game, modes.homebrew()), true);
-        eb.addField(text(game, Msg.of("common.summary.scenarios")), joinedModes(game, modes.scenarios()), true);
-        eb.addField(text(game, Msg.of("common.summary.otherModesEvents")), joinedModes(game, modes.other()), false);
+        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.content").build(game));
+        eb.addField(Msg.of("common.summary.expansions").build(game), joinedModes(game, modes.expansions()), true);
+        eb.addField(Msg.of("common.summary.homebrew").build(game), joinedModes(game, modes.homebrew()), true);
+        eb.addField(Msg.of("common.summary.scenarios").build(game), joinedModes(game, modes.scenarios()), true);
+        eb.addField(Msg.of("common.summary.otherModesEvents").build(game), joinedModes(game, modes.other()), false);
         return eb.build();
     }
 
     public static EmbedBuilder progress(Game game, boolean listObjectiveNames) {
-        EmbedBuilder eb = baseEmbed(text(game, Msg.of("common.summary.progress")));
+        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.progress").build(game));
         Map<Integer, List<String>> revealedByStage = game.getRevealedPublicObjectives().keySet().stream()
                 .collect(Collectors.groupingBy(GameSummaryService::objectiveStage));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.stage1Objectives")),
+                Msg.of("common.summary.stage1Objectives").build(game),
                 CardEmojis.Public1 + " "
                         + objectiveField(
                                 game,
@@ -194,7 +189,7 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.stage2Objectives")),
+                Msg.of("common.summary.stage2Objectives").build(game),
                 CardEmojis.Public2 + " "
                         + objectiveField(
                                 game,
@@ -205,26 +200,27 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.otherObjectives")),
+                Msg.of("common.summary.otherObjectives").build(game),
                 listObjectiveNames && !other.isEmpty()
                         ? other.stream().map(id -> objectiveName(game, id)).collect(Collectors.joining("\n"))
-                        : text(game, Msg.of("common.summary.otherCount").with("count", other.size())));
+                        : Msg.of("common.summary.otherCount")
+                                .with("count", other.size())
+                                .build(game));
         List<String> laws =
                 game.getLaws().keySet().stream().map(id -> agendaName(game, id)).toList();
-        addChunkedField(game, eb, text(game, Msg.of("common.summary.lawsInPlay")), laws);
+        addChunkedField(game, eb, Msg.of("common.summary.lawsInPlay").build(game), laws);
         return eb;
     }
 
     private static String objectiveField(Game game, List<String> revealed, List<String> staged, boolean listNames) {
         if (!listNames || revealed.isEmpty()) {
-            return text(
-                    game,
-                    Msg.of("common.summary.objectiveCounts")
-                            .with("revealed", revealed.size())
-                            .with("staged", staged.size()));
+            return Msg.of("common.summary.objectiveCounts")
+                    .with("revealed", revealed.size())
+                    .with("staged", staged.size())
+                    .build(game);
         }
         return revealed.stream().map(id -> objectiveName(game, id)).collect(Collectors.joining("\n"))
-                + text(game, Msg.of("common.summary.staged").with("count", staged.size()));
+                + Msg.of("common.summary.staged").with("count", staged.size()).build(game);
     }
 
     private static int objectiveStage(String objectiveId) {
@@ -250,15 +246,15 @@ public class GameSummaryService {
     }
 
     public static MessageEmbed decksEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed(text(game, Msg.of("common.summary.decks")));
+        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.decks").build(game));
         boolean setUp = game.getActionCards() != null;
         if (!setUp) {
-            eb.setDescription(text(game, Msg.of("common.summary.noDecks")));
+            eb.setDescription(Msg.of("common.summary.noDecks").build(game));
         }
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.actionCards")),
+                Msg.of("common.summary.actionCards").build(game),
                 deckField(
                         game,
                         CardEmojis.getACEmoji(game),
@@ -269,7 +265,7 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.secretObjectives")),
+                Msg.of("common.summary.secretObjectives").build(game),
                 deckField(
                         game,
                         CardEmojis.SecretObjective,
@@ -280,7 +276,7 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.agendas")),
+                Msg.of("common.summary.agendas").build(game),
                 deckField(
                         game,
                         CardEmojis.Agenda,
@@ -291,7 +287,7 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.stage1")),
+                Msg.of("common.summary.stage1").build(game),
                 deckField(
                         game,
                         CardEmojis.Public1,
@@ -302,7 +298,7 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.stage2")),
+                Msg.of("common.summary.stage2").build(game),
                 deckField(
                         game,
                         CardEmojis.Public2,
@@ -313,7 +309,7 @@ public class GameSummaryService {
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.relics")),
+                Msg.of("common.summary.relics").build(game),
                 deckField(
                         game,
                         CardEmojis.RelicCard,
@@ -321,18 +317,18 @@ public class GameSummaryService {
                         setUp,
                         game::getRelicDeckSize,
                         game::getRelicFullDeckSize));
-        inline(game, eb, text(game, Msg.of("common.summary.explores")), exploreField(game, setUp));
+        inline(game, eb, Msg.of("common.summary.explores").build(game), exploreField(game, setUp));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.technologies")),
+                Msg.of("common.summary.technologies").build(game),
                 TechEmojis.NonUnitTechSkip + " `" + present(game, game.getTechnologyDeckID()) + "`");
         String eventDeck = game.getEventDeckID();
         if (StringUtils.isNotBlank(eventDeck) && !"null".equals(eventDeck)) {
             inline(
                     game,
                     eb,
-                    text(game, Msg.of("common.summary.events")),
+                    Msg.of("common.summary.events").build(game),
                     deckField(
                             game,
                             CardEmojis.Event,
@@ -349,12 +345,11 @@ public class GameSummaryService {
         String id = "`" + present(game, deckId) + "`";
         return emoji + " "
                 + (setUp
-                        ? text(
-                                game,
-                                Msg.of("common.summary.left")
-                                        .with("remaining", left.getAsInt())
-                                        .with("total", total.getAsInt())
-                                        .with("id", id))
+                        ? Msg.of("common.summary.left")
+                                .with("remaining", left.getAsInt())
+                                .with("total", total.getAsInt())
+                                .with("id", id)
+                                .build(game)
                         : id);
     }
 
@@ -366,22 +361,22 @@ public class GameSummaryService {
         return id
                 + exploreLine(
                         CardEmojis.IndustrialCard,
-                        text(game, Msg.of("common.summary.industrial")),
+                        Msg.of("common.summary.industrial").build(game),
                         game.getIndustrialExploreDeckSize(),
                         game.getIndustrialExploreFullDeckSize())
                 + exploreLine(
                         CardEmojis.HazardousCard,
-                        text(game, Msg.of("common.summary.hazardous")),
+                        Msg.of("common.summary.hazardous").build(game),
                         game.getHazardousExploreDeckSize(),
                         game.getHazardousExploreFullDeckSize())
                 + exploreLine(
                         CardEmojis.CulturalCard,
-                        text(game, Msg.of("common.summary.cultural")),
+                        Msg.of("common.summary.cultural").build(game),
                         game.getCulturalExploreDeckSize(),
                         game.getCulturalExploreFullDeckSize())
                 + exploreLine(
                         CardEmojis.FrontierCard,
-                        text(game, Msg.of("common.summary.frontier")),
+                        Msg.of("common.summary.frontier").build(game),
                         game.getFrontierExploreDeckSize(),
                         game.getFrontierExploreFullDeckSize());
     }
@@ -401,36 +396,38 @@ public class GameSummaryService {
                 .append(" · ")
                 .append(player.getUserName())
                 .append(" · ")
-                .append(text(game, Msg.of("common.summary.points").with("points", player.getTotalVictoryPoints())));
+                .append(Msg.of("common.summary.points")
+                        .with("points", player.getTotalVictoryPoints())
+                        .build(game));
         if (player.getGame() != null && player == player.getGame().getSpeaker()) {
-            line.append(" · " + text(game, Msg.of("common.summary.speakerMark")));
+            line.append(" · " + Msg.of("common.summary.speakerMark").build(game));
         }
         if (!player.getSCs().isEmpty()) {
-            line.append(" · " + text(game, Msg.of("common.summary.sc")) + " ")
+            line.append(" · " + Msg.of("common.summary.sc").build(game) + " ")
                     .append(player.getSCs().stream()
                             .sorted()
                             .map(String::valueOf)
                             .collect(Collectors.joining(", ")));
         }
         if (player.isPassed()) {
-            line.append(" · " + text(game, Msg.of("common.summary.passed")));
+            line.append(" · " + Msg.of("common.summary.passed").build(game));
         }
         if (player.isAFK()) {
-            line.append(" · " + text(game, Msg.of("common.summary.away")));
+            line.append(" · " + Msg.of("common.summary.away").build(game));
         }
         if (player.isEliminated()) {
-            line.append(" · " + text(game, Msg.of("common.summary.out")));
+            line.append(" · " + Msg.of("common.summary.out").build(game));
         }
         return line;
     }
 
     public static String mention(Game game, TextChannel channel) {
-        return channel == null ? text(game, Msg.of("common.summary.missing")) : channel.getAsMention();
+        return channel == null ? Msg.of("common.summary.missing").build(game) : channel.getAsMention();
     }
 
     public static void addChunkedField(Game game, EmbedBuilder eb, String name, List<String> lines) {
         if (lines.isEmpty()) {
-            eb.addField(name, text(game, Msg.of("common.summary.none")), false);
+            eb.addField(name, Msg.of("common.summary.none").build(game), false);
             return;
         }
         StringBuilder chunk = new StringBuilder();
@@ -439,7 +436,8 @@ public class GameSummaryService {
             if (!chunk.isEmpty() && chunk.length() + line.length() + 1 > MessageEmbed.VALUE_MAX_LENGTH) {
                 eb.addField(fieldName, chunk.toString(), false);
                 chunk.setLength(0);
-                fieldName = text(game, Msg.of("common.summary.continuation").with("name", name));
+                fieldName =
+                        Msg.of("common.summary.continuation").with("name", name).build(game);
             }
             if (!chunk.isEmpty()) {
                 chunk.append('\n');
@@ -469,44 +467,49 @@ public class GameSummaryService {
 
     public static String joined(Game game, List<String> values) {
         return values.isEmpty()
-                ? text(game, Msg.of("common.summary.none"))
+                ? Msg.of("common.summary.none").build(game)
                 : fieldValue(game, String.join(", ", values));
     }
 
     public static String fieldValue(Game game, String value) {
         return StringUtils.isBlank(value)
-                ? text(game, Msg.of("common.summary.none"))
+                ? Msg.of("common.summary.none").build(game)
                 : StringUtils.abbreviate(value, MessageEmbed.VALUE_MAX_LENGTH);
     }
 
     public static String present(Game game, String value) {
-        return StringUtils.isBlank(value) || "null".equals(value) ? text(game, Msg.of("common.summary.none")) : value;
+        return StringUtils.isBlank(value) || "null".equals(value)
+                ? Msg.of("common.summary.none").build(game)
+                : value;
     }
 
     public static String autoPing(Game game) {
         int hours = game.getAutoPingSpacer();
         return hours == 0
-                ? text(game, Msg.of("common.summary.off"))
-                : text(game, Msg.of("common.summary.frequency").with("hours", hours));
+                ? Msg.of("common.summary.off").build(game)
+                : Msg.of("common.summary.frequency").with("hours", hours).build(game);
     }
 
     public static String yesNo(Game game, boolean value) {
-        return value ? text(game, Msg.of("common.summary.yes")) : text(game, Msg.of("common.summary.no"));
+        return value
+                ? Msg.of("common.summary.yes").build(game)
+                : Msg.of("common.summary.no").build(game);
     }
 
     public static String phase(Game game) {
         String phase = game.getPhaseOfGame();
         if (phase == null) return null;
         return switch (phase) {
-            case "action" -> text(game, Msg.of("common.summary.phase.action"));
-            case "strategy" -> text(game, Msg.of("common.summary.phase.strategy"));
-            case "agenda" -> text(game, Msg.of("common.summary.phase.agenda"));
-            case "status" -> text(game, Msg.of("common.summary.phase.status"));
-            case "setup" -> text(game, Msg.of("common.summary.phase.setup"));
-            case "statusScoring" -> text(game, Msg.of("common.summary.phase.statusScoring"));
-            case "statusHomework" -> text(game, Msg.of("common.summary.phase.statusHomework"));
-            case "agendaVoting" -> text(game, Msg.of("common.summary.phase.agendaVoting"));
-            case "miltydraft" -> text(game, Msg.of("common.summary.phase.miltydraft"));
+            case "action" -> Msg.of("common.summary.phase.action").build(game);
+            case "strategy" -> Msg.of("common.summary.phase.strategy").build(game);
+            case "agenda" -> Msg.of("common.summary.phase.agenda").build(game);
+            case "status" -> Msg.of("common.summary.phase.status").build(game);
+            case "setup" -> Msg.of("common.summary.phase.setup").build(game);
+            case "statusScoring" -> Msg.of("common.summary.phase.statusScoring").build(game);
+            case "statusHomework" ->
+                Msg.of("common.summary.phase.statusHomework").build(game);
+            case "agendaVoting" -> Msg.of("common.summary.phase.agendaVoting").build(game);
+            case "miltydraft" -> Msg.of("common.summary.phase.miltydraft").build(game);
             default -> phase;
         };
     }

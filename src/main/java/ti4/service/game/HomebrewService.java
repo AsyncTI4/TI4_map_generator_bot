@@ -71,7 +71,7 @@ public class HomebrewService {
         homebrewButtons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.homebrew.yes.button"), Lang.of(game)));
         homebrewButtons.add(Buttons.red("deleteButtons", Msg.of("setup.homebrew.no.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.homebrew.ask"), Lang.of(game), game, homebrewButtons);
+                channel, Msg.of("setup.homebrew.ask"), game, homebrewButtons);
     }
 
     @ButtonHandler(value = "getHomebrewButtons", save = false)

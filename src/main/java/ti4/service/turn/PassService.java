@@ -54,10 +54,7 @@ public class PassService {
             GenericInteractionCreateEvent event, Game game, Player player, boolean autoPass) {
         if (game.isFowMode() && !player.isActivePlayer() && !autoPass) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    TurnMessages.notActivePlayerToPass(),
-                    Lang.forCorrectChannel(player),
-                    game);
+                    event.getMessageChannel(), TurnMessages.notActivePlayerToPass(), Lang.of(player));
             return;
         }
         UydaiUnitHandler.offerDeathCommandosPlacement(event, game, player);
@@ -83,7 +80,7 @@ public class PassService {
         ButtonHelperActionCards.checkForPlayingStrategicFocus(game, player);
         if (player.getPlanets().contains("petra")
                 && !player.getExhaustedPlanetsAbilities().contains("petra")) {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "planetAbilityExhaust_petra",
@@ -105,8 +102,7 @@ public class PassService {
             text.add(TurnMessages.ordinianUnused());
         }
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), TurnMessages.build(text, Lang.forCorrectChannel(player)));
+        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), TurnMessages.build(text, Lang.of(player)));
         if (player.hasTech("absol_aida")) {
             MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.aiDevelopmentAlgorithmOffer(player));
             if (!player.hasAbility("propagation")) {

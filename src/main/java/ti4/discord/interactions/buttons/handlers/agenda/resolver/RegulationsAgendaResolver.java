@@ -26,17 +26,14 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
                 var buttons = ButtonHelper.getLoseFleetCCButtons(p);
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         p,
-                        AgendaTexts.withRaw(
-                                AgendaTexts.withPlayer(
-                                        Msg.of("agenda.resolve.loseFleetTokensTo"), p, PlayerForm.REPRESENTATION),
-                                "limit",
-                                "4"),
+                        Msg.of("agenda.resolve.loseFleetTokensTo")
+                                .withPlayer(p, PlayerForm.REPRESENTATION)
+                                .with("limit", "4"),
                         buttons);
             }
         }
 
-        AgendaTexts.toGame(
-                game, AgendaTexts.withRaw(Msg.of("agenda.resolve.regulations.for"), "gamePing", game.getPing()));
+        AgendaTexts.toGame(game, Msg.of("agenda.resolve.regulations.for").with("gamePing", game.getPing()));
     }
 
     @Override
@@ -44,7 +41,6 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
         for (Player playerB : game.getRealPlayers()) {
             playerB.setFleetCC(playerB.getFleetCC() + 1);
         }
-        AgendaTexts.toGame(
-                game, AgendaTexts.withRaw(Msg.of("agenda.resolve.regulations.against"), "gamePing", game.getPing()));
+        AgendaTexts.toGame(game, Msg.of("agenda.resolve.regulations.against").with("gamePing", game.getPing()));
     }
 }

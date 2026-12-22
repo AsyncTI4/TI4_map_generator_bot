@@ -249,7 +249,7 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         assertThat(game.getSCName(1)).isEqualTo("Leadership");
         try (var language = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
             language.when(() -> Lang.of(player)).thenReturn(SupportedLanguage.RU);
-            language.when(() -> Lang.forCorrectChannel(player)).thenReturn(SupportedLanguage.RU);
+            language.when(() -> Lang.of(player)).thenReturn(SupportedLanguage.RU);
             assertThat(Helper.getRemainingSCButtons(game, player)).anySatisfy(button -> {
                 assertThat(button.getCustomId()).isEqualTo("FFCC_sol_scPick_1");
                 assertThat(button.getLabel()).isEqualTo("Лидерство");

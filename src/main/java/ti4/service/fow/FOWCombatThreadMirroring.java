@@ -61,10 +61,11 @@ public class FOWCombatThreadMirroring {
         Msg said = spokenLine("combat.mirror.said", player, messageText);
 
         boolean messageMirrored =
-                mirrorMessage((ThreadChannel) event.getChannel(), player, game, recipient -> build(said, recipient));
+                mirrorMessage((ThreadChannel) event.getChannel(), player, game, recipient -> said.build(recipient));
         if (messageMirrored) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), build(spokenLine("combat.mirror.youSaid", player, messageText), player));
+                    event.getChannel(),
+                    spokenLine("combat.mirror.youSaid", player, messageText).build(player));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         }
     }
@@ -73,10 +74,6 @@ public class FOWCombatThreadMirroring {
         return Msg.of(key)
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                 .with("text", Arg.raw(messageText));
-    }
-
-    private static String build(Msg msg, Player recipient) {
-        return msg.build(Lang.forCorrectChannel(recipient));
     }
 
     public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
@@ -152,7 +149,7 @@ public class FOWCombatThreadMirroring {
                 (ThreadChannel) event.getChannel(),
                 actualPlayer,
                 game,
-                recipient -> combatRollResult(combatPlayer, rollSubject, hits, Lang.forCorrectChannel(recipient)));
+                recipient -> combatRollResult(combatPlayer, rollSubject, hits, Lang.of(recipient)));
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, String message) {
@@ -160,7 +157,7 @@ public class FOWCombatThreadMirroring {
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, Msg message) {
-        return mirrorMessage(event, game, recipient -> build(message, recipient));
+        return mirrorMessage(event, game, recipient -> message.build(recipient));
     }
 
     public static boolean mirrorMessage(

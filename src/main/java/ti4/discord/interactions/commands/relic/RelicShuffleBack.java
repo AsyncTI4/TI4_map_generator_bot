@@ -41,8 +41,7 @@ class RelicShuffleBack extends GameStateSubcommand {
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                     Msg.of("explore.relic.command.discarded")
                             .with("relic", Arg.raw(Mapper.getRelic(relicId).localizedName(Lang.of(getGame())))),
-                    Lang.forCorrectChannel(player),
-                    getGame());
+                    Lang.of(player));
             RelicInfoService.sendRelicInfo(getGame(), player, event);
             return;
         }

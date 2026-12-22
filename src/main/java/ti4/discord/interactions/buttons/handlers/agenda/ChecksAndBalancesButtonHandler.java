@@ -82,8 +82,7 @@ class ChecksAndBalancesButtonHandler {
             game.updateActivePlayer(privatePlayer);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     privatePlayer,
-                    AgendaTexts.withPlayer(
-                            Msg.of("agenda.checksAndBalances.choose"), privatePlayer, PlayerForm.UNFOGGED),
+                    Msg.of("agenda.checksAndBalances.choose").withPlayer(privatePlayer, PlayerForm.UNFOGGED),
                     Helper.getRemainingSCButtons(game, privatePlayer));
         }
     }

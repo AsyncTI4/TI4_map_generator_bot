@@ -224,8 +224,7 @@ class I18nGoldenSendsTest extends BaseTi4Test {
         try (MockedStatic<MessageHelper> helper = mockStatic(MessageHelper.class, CALLS_REAL_METHODS)) {
             localized = sentMessages(
                     channel,
-                    () -> MessageHelper.sendTurnButtonsToChannel(
-                            channel, msg, SupportedLanguage.EN, game, localizedButtons));
+                    () -> MessageHelper.sendTurnButtonsToChannel(channel, msg, SupportedLanguage.EN, localizedButtons));
             helper.verify(() -> MessageHelper.sendTurnButtonsToChannel(channel, legacyText, localizedButtons));
         }
 
@@ -254,22 +253,20 @@ class I18nGoldenSendsTest extends BaseTi4Test {
                     .with("outcome", Arg.raw("For"));
             List<Button> buttons = List.of(Buttons.gray("goldenGray", "Gray"));
 
-            assertThat(sent(
-                            channel,
-                            () -> MessageHelper.sendMessageToChannel(channel, msg, SupportedLanguage.EN, actorGame)))
+            assertThat(sent(channel, () -> MessageHelper.sendMessageToChannel(channel, msg, SupportedLanguage.EN)))
                     .containsExactlyElementsOf(
                             sent(channel, () -> MessageHelper.sendMessageToChannel(channel, legacyText)));
             assertThat(summaries(sentMessages(
                             channel,
                             () -> MessageHelper.sendMessageToChannelWithButtons(
-                                    channel, msg, SupportedLanguage.EN, actorGame, buttons))))
+                                    channel, msg, SupportedLanguage.EN, buttons))))
                     .containsExactlyElementsOf(summaries(sentMessages(
                             channel,
                             () -> MessageHelper.sendMessageToChannelWithButtons(channel, legacyText, buttons))));
             assertThat(summaries(sentMessages(
                             channel,
                             () -> MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                                    channel, msg, SupportedLanguage.EN, actorGame, buttons))))
+                                    channel, msg, (Game) null, buttons))))
                     .containsExactlyElementsOf(summaries(sentMessages(
                             channel,
                             () -> MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
@@ -283,8 +280,7 @@ class I18nGoldenSendsTest extends BaseTi4Test {
                                         .with("actor", Arg.playerOrFog(fogPlayer, Arg.FOG_A_PLAYER_CAPITAL))
                                         .with("rider", Arg.raw("Leadership Rider"))
                                         .with("outcome", Arg.raw("For")),
-                                SupportedLanguage.EN,
-                                fogGame)))
+                                SupportedLanguage.EN)))
                 .containsExactly(
                         "A player invokes an obscure clause and follows the text of a _Leadership Rider_ on \"For\".");
     }

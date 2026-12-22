@@ -5,7 +5,6 @@ import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
-import ti4.service.tactical.TacticalMessages;
 
 public final class ActionCardResolvePrompts {
 
@@ -104,7 +103,7 @@ public final class ActionCardResolvePrompts {
     }
 
     public String text(Msg msg) {
-        return TacticalMessages.build(msg, player);
+        return msg.build(player);
     }
 
     private String declareSentence(Target target) {

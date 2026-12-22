@@ -86,15 +86,7 @@ public final class GledgeBreakthroughService {
                         + (dice.isEmpty()
                                 ? "No dice were rolled.\n"
                                 : CombatMessageHelper.displayUnitRoll(
-                                        bombardment,
-                                        5,
-                                        0,
-                                        1,
-                                        structures,
-                                        0,
-                                        dice,
-                                        hits,
-                                        Lang.forCorrectChannel(player)))
+                                        bombardment, 5, 0, 1, structures, 0, dice, hits, Lang.of(player)))
                         + CombatMessageHelper.displayHitResults(hits));
         if (hits > 0) {
             for (Player target : game.getRealPlayersNNeutral()) {

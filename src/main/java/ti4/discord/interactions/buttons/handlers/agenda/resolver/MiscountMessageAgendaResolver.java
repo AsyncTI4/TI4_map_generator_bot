@@ -16,9 +16,7 @@ public record MiscountMessageAgendaResolver(String agendaId) implements AgendaRe
     public void handle(Game game, ButtonInteractionEvent event, int agendaNumericId, String winner) {
         AgendaTexts.toGame(
                 game,
-                AgendaTexts.withRaw(
-                        Msg.of("agenda.resolve.miscount.repealed"),
-                        "law",
-                        String.valueOf(Mapper.getAgendaTitleNoCap(winner))));
+                Msg.of("agenda.resolve.miscount.repealed")
+                        .with("law", String.valueOf(Mapper.getAgendaTitleNoCap(winner))));
     }
 }

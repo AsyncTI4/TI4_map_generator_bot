@@ -1,26 +1,11 @@
 package ti4.service.tactical;
 
 import lombok.experimental.UtilityClass;
-import ti4.game.Player;
 import ti4.i18n.Arg;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 
 @UtilityClass
 public class TacticalMessages {
-
-    public static SupportedLanguage lang(Player player) {
-        return Lang.forCorrectChannel(player);
-    }
-
-    public static String build(Msg msg, Player player) {
-        return build(msg, lang(player));
-    }
-
-    public static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
-    }
 
     public static Msg reversedAll(String playerEmoji) {
         return Msg.of("tactical.move.reversedAll").with("player", Arg.raw(playerEmoji));

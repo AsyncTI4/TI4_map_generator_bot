@@ -331,7 +331,7 @@ public class TEOptionService {
     public static void offerTEOptionButtons(Game game, MessageChannel channel) {
         List<Button> galacticEventButtons = getGalacticEventButtons(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.events.prompt"), Lang.of(game), game, galacticEventButtons);
+                channel, Msg.of("setup.events.prompt"), game, galacticEventButtons);
 
         // String msg =
         //         "Thunder's Edge contains a new version of mecatol rex, which is legendary (it's ability allows you to

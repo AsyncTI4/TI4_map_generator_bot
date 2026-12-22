@@ -58,14 +58,14 @@ public class DisarmamentAgendaResolver implements AgendaResolver {
                         ButtonHelperAbilities.pillageCheck(player, game);
                     }
                 }
-                Msg destroyed = AgendaTexts.withPlayer(
-                                Msg.of("agenda.resolve.disarmament.destroyed"), player, PlayerForm.REPRESENTATION)
+                Msg destroyed = Msg.of("agenda.resolve.disarmament.destroyed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("units", Arg.raw(units.toString()))
                         .with("planet", Arg.raw(winner))
                         .with("count", Arg.count(count))
                         .with("fow", game.isFowMode() ? "yes" : "no");
                 if (game.isFowMode()) {
-                    MessageHelper.sendMessageToChannel(player.getPrivateChannel(), destroyed, Lang.of(player), game);
+                    MessageHelper.sendMessageToChannel(player.getPrivateChannel(), destroyed, Lang.of(player));
                     AgendaTexts.toGame(game, Msg.of("agenda.resolve.disarmament.fogPublic"));
                 } else {
                     AgendaTexts.toGame(game, destroyed);
