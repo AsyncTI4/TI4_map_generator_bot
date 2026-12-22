@@ -924,7 +924,7 @@ public class PlayHeroService {
                         continue;
                     }
                     pending.add(p2);
-                    List<Button> buttons = new ArrayList<>(getYssarilHeroActionCardButtons(player, p2));
+                    List<Button> buttons = getYssarilHeroActionCardButtons(player, p2);
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCardsInfoThread(),
                             Msg.of("leader.playHero.yssaril.chooseOffer")

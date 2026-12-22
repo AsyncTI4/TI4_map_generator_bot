@@ -24,7 +24,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.buttons.handlers.faction.base.naalu.NaaluButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.ids.AgentStepIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -1492,41 +1491,33 @@ public class ButtonHelperHeroes {
                 .toList();
     }
 
-    @ButtonHandler("naaluOracleSend_")
-    public static void sendOracleNote(Player player, Game game, String buttonID, ButtonInteractionEvent event) {
-        resolveNaaluHeroSend(player, game, buttonID, event);
-    }
-
     @ButtonHandler("naaluHeroSend")
     public static void resolveNaaluHeroSend(Player p1, Game game, String buttonID, ButtonInteractionEvent event) {
-        boolean oracle = buttonID.startsWith("naaluOracleSend_");
-        buttonID = buttonID.substring(buttonID.indexOf('_') + 1);
-        String factionToTrans = buttonID.substring(0, buttonID.indexOf('_'));
-        String amountToTrans = buttonID.substring(buttonID.indexOf('_') + 1);
+        sendChosenPromissoryNote(p1, game, buttonID.replace("naaluHeroSend_", ""), event);
+    }
+
+    public static boolean sendChosenPromissoryNote(
+            Player p1, Game game, String receiverAndNote, ButtonInteractionEvent event) {
+        int separator = receiverAndNote.indexOf('_');
+        String factionToTrans = receiverAndNote.substring(0, separator);
+        int pnIndex = Integer.parseInt(receiverAndNote.substring(separator + 1));
         Player p2 = game.getPlayerFromColorOrFaction(factionToTrans);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(),
                     Msg.of("common.couldNotResolveSecondPlayer").build(game));
-            return;
+            return false;
         }
-        String id = null;
-        int pnIndex;
-        pnIndex = Integer.parseInt(amountToTrans);
-        for (Map.Entry<String, Integer> pn : p1.getPromissoryNotes().entrySet()) {
-            if (pn.getValue().equals(pnIndex)) {
-                id = pn.getKey();
-            }
-        }
+        String id = HandCards.findCardId(p1.getPromissoryNotes(), pnIndex);
         if (id == null) {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(),
                     Msg.of("leader.couldNotResolvePromissoryNote").build(game));
-            return;
+            return false;
         }
         if (HubrisAllianceRule.refuses(p2, id)) {
             MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), HubrisAllianceRule.refusal(p1, p2));
-            return;
+            return false;
         }
         p1.removePromissoryNote(id);
         p2.setPromissoryNote(id);
@@ -1554,9 +1545,9 @@ public class ButtonHelperHeroes {
         if (game.isFowMode()) {
             sendToCorrectChannel(p1, naaluHeroSent(p1, sent, p2.getColorIfCanSeeStats(p1), false));
         }
-        if (oracle) NaaluButtonHandler.HERO_TRACKER.sent(game, p2, p1);
         ButtonHelper.deleteMessage(event);
         Helper.checkEndGame(game, p2);
+        return true;
     }
 
     private static Msg naaluHeroSent(Player sender, String sent, String receiver, boolean period) {

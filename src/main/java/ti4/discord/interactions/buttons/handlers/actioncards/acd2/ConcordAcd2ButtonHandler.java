@@ -14,6 +14,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.FoWHelper;
+import ti4.helpers.HandCards;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -68,7 +69,7 @@ class ConcordAcd2ButtonHandler {
         String payload = buttonID.replace(SEND_PN_PREFIX, "");
         int separator = payload.indexOf('_');
         Player concordPlayer = game.getPlayerFromColorOrFaction(payload.substring(0, Math.max(separator, 0)));
-        String naaluSendId = "naaluHeroSend_" + payload.substring(separator + 1);
+        String receiverAndNote = payload.substring(separator + 1);
         if (concordPlayer == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
@@ -76,9 +77,8 @@ class ConcordAcd2ButtonHandler {
             return;
         }
 
-        int promissoryNotesBefore = player.getPromissoryNotes().size();
-        ButtonHelperHeroes.resolveNaaluHeroSend(player, game, naaluSendId, event);
-        if (player.getPromissoryNotes().size() < promissoryNotesBefore && TRACKER.sent(game, concordPlayer, player)) {
+        boolean noteSent = ButtonHelperHeroes.sendChosenPromissoryNote(player, game, receiverAndNote, event);
+        if (noteSent && TRACKER.sent(game, concordPlayer, player)) {
             sendAllGiveButtons(game, concordPlayer);
         }
     }
@@ -190,8 +190,8 @@ class ConcordAcd2ButtonHandler {
         switch (cardType) {
             case ACTION_CARD -> giveActionCard(game, player, receiver, identifier, event);
             case PROMISSORY_NOTE ->
-                ButtonHelperHeroes.resolveNaaluHeroSend(
-                        player, game, "naaluHeroSend_" + receiver.getFaction() + "_" + identifier, event);
+                ButtonHelperHeroes.sendChosenPromissoryNote(
+                        player, game, receiver.getFaction() + "_" + identifier, event);
             case SECRET_OBJECTIVE -> giveSecretObjective(game, player, receiver, identifier, event);
             default -> {
                 MessageHelper.sendMessageToChannel(
@@ -203,7 +203,7 @@ class ConcordAcd2ButtonHandler {
 
     private static void giveActionCard(
             Game game, Player giver, Player receiver, int identifier, ButtonInteractionEvent event) {
-        String actionCardId = findCardId(giver.getActionCards(), identifier);
+        String actionCardId = HandCards.findCardId(giver.getActionCards(), identifier);
         if (actionCardId == null) {
             reportCardUnavailable(giver);
             return;
@@ -224,7 +224,7 @@ class ConcordAcd2ButtonHandler {
 
     private static void giveSecretObjective(
             Game game, Player giver, Player receiver, int identifier, ButtonInteractionEvent event) {
-        String secretId = findCardId(giver.getSecretsUnscored(), identifier);
+        String secretId = HandCards.findCardId(giver.getSecretsUnscored(), identifier);
         if (secretId == null) {
             reportCardUnavailable(giver);
             return;
@@ -260,14 +260,5 @@ class ConcordAcd2ButtonHandler {
 
     private static void reportCardUnavailable(Player giver) {
         MessageHelper.sendMessageToChannel(giver.getCardsInfoThread(), Msg.of("ac.effect.gone"), giver.getGame());
-    }
-
-    private static String findCardId(Map<String, Integer> cards, int identifier) {
-        for (Map.Entry<String, Integer> card : cards.entrySet()) {
-            if (card.getValue() == identifier) {
-                return card.getKey();
-            }
-        }
-        return null;
     }
 }

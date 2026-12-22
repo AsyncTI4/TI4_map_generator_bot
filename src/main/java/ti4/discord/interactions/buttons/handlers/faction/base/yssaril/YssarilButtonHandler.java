@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.HandCards;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -24,9 +25,7 @@ import ti4.service.transaction.CardSendTracker;
 public class YssarilButtonHandler {
 
     public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
-            "heroCardsYssaril_",
-            Msg.of("faction.heroCards.status"),
-            Msg.of("faction.heroCards.finished").with("faction", "Yssaril"));
+            "heroCardsYssaril_", Msg.of("faction.heroCards.status"), Msg.of("faction.heroCards.allOffersIn"));
 
     @ButtonHandler("yssarilHeroInitialOffering_")
     public static void yssarilHeroInitialOffering(
@@ -41,12 +40,7 @@ public class YssarilButtonHandler {
             return;
         }
 
-        String acStringID = null;
-        for (String acStrId : player.getActionCards().keySet()) {
-            if ((player.getActionCards().get(acStrId) + "").equalsIgnoreCase(acID)) {
-                acStringID = acStrId;
-            }
-        }
+        String acStringID = HandCards.findCardId(player.getActionCards(), Integer.parseInt(acID));
         if (acStringID == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),

@@ -577,10 +577,6 @@ public class ButtonHelper {
         return stuffToTransButtons;
     }
 
-    public static void sendForcedPNSendButtonsToOtherPlayers(Game game, Player receiver, String instructions) {
-        sendForcedPNSendButtonsToOtherPlayers(game, receiver, instructions, "naaluHeroSend_");
-    }
-
     public static List<Player> sendForcedPNSendButtonsToOtherPlayers(
             Game game, Player receiver, String instructions, String buttonPrefix) {
         List<Player> playersAwaitingChoice = new ArrayList<>();
