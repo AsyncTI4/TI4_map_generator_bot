@@ -2462,7 +2462,7 @@ public class ExploreService {
                 .with("faction", raw(factionEmoji))
                 .with("article", article)
                 .with("card", raw(card))
-                .with("where", Arg.choice(planet == null ? "none" : "planet"))
+                .with("where", planet == null ? "none" : "planet")
                 .with("planet", raw(planet == null ? "" : planet));
     }
 

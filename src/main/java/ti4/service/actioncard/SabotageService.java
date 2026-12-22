@@ -141,7 +141,7 @@ public class SabotageService {
     public static String noSaboReason(Game game, Player player, SupportedLanguage lang) {
         if (allSabotagesAreDiscarded(game, player)) {
             return Msg.of("ac.sabotage.allDiscarded")
-                    .with("cancel", Arg.choice(game.isTwilightsFallMode() ? "shatter" : "sabotage"))
+                    .with("cancel", game.isTwilightsFallMode() ? "shatter" : "sabotage")
                     .build(lang);
         }
 

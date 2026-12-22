@@ -107,15 +107,11 @@ public final class Arg {
         return new Raw(preEscaped);
     }
 
-    public static Value choice(String option) {
-        return new Raw(option);
-    }
-
     public static Value yesNo(boolean yes) {
-        return choice(yes ? "yes" : "no");
+        return new Raw(yes ? "yes" : "no");
     }
 
     public static Value spaceOrPlanet(boolean space) {
-        return choice(space ? "space" : "planet");
+        return new Raw(space ? "space" : "planet");
     }
 }

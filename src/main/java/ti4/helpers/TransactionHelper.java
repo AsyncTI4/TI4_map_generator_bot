@@ -1533,7 +1533,7 @@ public class TransactionHelper {
                     if (hubris) {
                         message += "\n"
                                 + Msg.of("transaction.new.promissoryNotes.hubrisRequest")
-                                        .with("source", Arg.choice(game.isFrankenGame() ? "ability" : "faction"))
+                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
                                         .build(lang);
                     }
                     for (String pnShortHand : seeP1 ? p1.getPromissoryNotesOwned() : List.<String>of()) {
@@ -1569,7 +1569,7 @@ public class TransactionHelper {
                     if (hubris) {
                         message += "\n"
                                 + Msg.of("transaction.new.promissoryNotes.hubrisSend")
-                                        .with("source", Arg.choice(game.isFrankenGame() ? "ability" : "faction"))
+                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
                                         .build(lang);
                     }
                     message += Msg.of("transaction.new.promissoryNotes.offer")
@@ -1759,7 +1759,7 @@ public class TransactionHelper {
         SupportedLanguage lang = Lang.of(player);
         Msg click = Msg.of("transaction.offer.click")
                 .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
-                .with("direction", Arg.choice(offering ? "offer" : "request"))
+                .with("direction", offering ? "offer" : "request")
                 .with("more", Arg.yesNo(more));
         return currentOffer(header, player, opposing, game, lang) + click.build(lang);
     }

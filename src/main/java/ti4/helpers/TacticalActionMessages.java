@@ -98,8 +98,7 @@ class TacticalActionMessages {
     }
 
     static Msg flipBreachButton(boolean breachIsActive) {
-        return Msg.of("tactical.activation.flipBreach.button")
-                .with("state", Arg.choice(breachIsActive ? "inactive" : "active"));
+        return Msg.of("tactical.activation.flipBreach.button").with("state", breachIsActive ? "inactive" : "active");
     }
 
     static Msg activeSystemFleet(String summary) {

@@ -2917,7 +2917,7 @@ public final class ButtonHelperAbilities {
         boolean nameOpponent = opponent != null && !game.isFowMode();
         return Msg.of("faction.indoctrination.replaced")
                 .with("player", game.isFowMode() ? emojiArg(player) : Arg.raw(player.getRepresentationNoPing()))
-                .with("opponent", Arg.choice(nameOpponent ? "named" : "unnamed"))
+                .with("opponent", nameOpponent ? "named" : "unnamed")
                 .with("opponentName", Arg.raw(nameOpponent ? opponent.getRepresentationNoPing() : ""))
                 .with("unit", unit)
                 .with("planet", planetArg(planet, game));

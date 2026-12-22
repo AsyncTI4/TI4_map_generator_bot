@@ -425,7 +425,7 @@ public class TeHelperActionCards {
         String message = planetText(
                 Msg.of("ac.resolve.te.crashLanding.crashed")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("unit", Arg.choice("infantry".equals(unit) ? "infantry" : "mech")),
+                        .with("unit", "infantry".equals(unit) ? "infantry" : "mech"),
                 planet,
                 player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

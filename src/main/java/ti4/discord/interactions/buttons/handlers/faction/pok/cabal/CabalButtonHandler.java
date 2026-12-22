@@ -553,9 +553,7 @@ class CabalButtonHandler {
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
                             .withPlayer(p2, PlayerForm.REPRESENTATION)
-                            .with(
-                                    "limit",
-                                    Arg.choice(resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet"))
+                            .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
                     buttons);

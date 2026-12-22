@@ -496,7 +496,7 @@ public final class TeHelperTechs {
 
         String msg = Msg.of("tech.teTechs.executiveOrder.revealed")
                 .with("ping", game.getPing())
-                .with("side", Arg.choice(top ? "top" : "bottom"))
+                .with("side", top ? "top" : "bottom")
                 .with("source", sourceName)
                 .build(game);
 

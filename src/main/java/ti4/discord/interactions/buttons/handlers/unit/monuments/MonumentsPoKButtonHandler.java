@@ -356,7 +356,7 @@ public class MonumentsPoKButtonHandler {
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("pool", Arg.choice(game.isFrankenGame() ? "debt" : "fleet"))
+                        .with("pool", game.isFrankenGame() ? "debt" : "fleet")
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }

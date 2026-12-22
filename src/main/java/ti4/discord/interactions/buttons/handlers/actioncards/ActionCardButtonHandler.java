@@ -148,7 +148,7 @@ class ActionCardButtonHandler {
                 if (game.isTwilightsFallMode()) {
                     canceled = canceled.with("exhaust", "twilight");
                 } else {
-                    canceled = canceled.with("exhaust", Arg.yesNo(true));
+                    canceled = canceled.with("exhaust", "yes");
                     player.exhaustTech(AliasHandler.resolveTech("Instinct Training"));
                 }
                 if (player.getStrategicCC() > 0) {

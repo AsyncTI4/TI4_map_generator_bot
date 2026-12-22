@@ -1793,7 +1793,7 @@ public final class Helper {
                     appendPaymentLine(
                             msg,
                             Msg.of("common.payment.aello")
-                                    .with("source", Arg.choice(ownDiscount ? "none" : hidden ? "hidden" : "named"))
+                                    .with("source", ownDiscount ? "none" : hidden ? "hidden" : "named")
                                     .with(
                                             "player",
                                             ownDiscount || hidden
@@ -1958,7 +1958,7 @@ public final class Helper {
             Integer amount = buildCost.isEmpty() ? null : Integer.parseInt(buildCost);
             msg.append(Msg.of("common.payment.totalResources")
                     .with("count", res)
-                    .with("buildCost", Arg.choice(amount == null ? "none" : "known"))
+                    .with("buildCost", amount == null ? "none" : "known")
                     .with("cost", amount == null ? 0 : amount)
                     .build(lang));
             if (amount != null && amount > res) {
