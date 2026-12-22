@@ -95,7 +95,7 @@ class RelicPurgeFragments extends GameStateSubcommand {
             message = Msg.of("explore.relic.fragments.purgedOne")
                     .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
                     .with("trait", trait == null ? "other" : trait)
-                    .with("supermassive", fragid.contains("supermassive") ? "yes" : "no")
+                    .with("supermassive", Arg.yesNo(fragid.contains("supermassive")))
                     .with("emoji", Arg.raw(trait == null ? "" : String.valueOf(fragmentEmoji(trait))))
                     .with("id", Arg.raw(fragid));
         } else {

@@ -650,14 +650,14 @@ public class CreateGameService {
                     .with("server", guild.getName())
                     .with("url", Helper.getGuildInviteURL(guild, missingMembers.size() + 15))
                     .with("players", mentions);
-            MessageHelper.sendMessageToChannel(channel, invite, language, null);
+            MessageHelper.sendMessageToChannel(channel, invite, language);
             Msg msg2 = Msg.of("setup.invite.help");
             String findGameButtonId = gameName == null ? "pingGame" : "pingGame_" + gameName;
             Button findGameButton = Buttons.green(findGameButtonId, Msg.of("setup.invite.locate.button"), language);
             Button resendInvite =
                     Buttons.blue("resendInvite_" + guild.getId(), Msg.of("setup.invite.resend.button"), language);
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, msg2, language, null, List.of(findGameButton, resendInvite));
+                    channel, msg2, language, List.of(findGameButton, resendInvite));
         }
         return missingMembers;
     }

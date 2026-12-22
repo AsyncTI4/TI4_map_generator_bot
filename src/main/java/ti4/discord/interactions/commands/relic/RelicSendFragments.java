@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RelicSendFragments extends GameStateSubcommand {
@@ -34,7 +35,8 @@ class RelicSendFragments extends GameStateSubcommand {
         Player sender = getPlayer();
         Player receiver = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (receiver == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         String trait = event.getOption(Constants.TRAIT, null, OptionMapping::getAsString);

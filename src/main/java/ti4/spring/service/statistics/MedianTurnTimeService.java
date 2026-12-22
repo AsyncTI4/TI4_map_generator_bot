@@ -57,7 +57,7 @@ public class MedianTurnTimeService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.medianTurnTime.medianAverageTurnTimes"),
+                Msg.of("stats.medianTurnTime.medianAverageTurnTimes"),
                 Lang.of(event, null),
                 result);
     }

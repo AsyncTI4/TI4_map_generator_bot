@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -35,7 +36,7 @@ class ArmsDealAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.neighbor")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -51,7 +52,7 @@ class ArmsDealAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
                 Msg.of("ac.effect.cruiser")
-                        .with("player", p2.getRepresentation())
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
         buttons = new ArrayList<>(
@@ -60,7 +61,7 @@ class ArmsDealAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
                 Msg.of("ac.effect.destroyer")
-                        .with("player", p2.getRepresentation())
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

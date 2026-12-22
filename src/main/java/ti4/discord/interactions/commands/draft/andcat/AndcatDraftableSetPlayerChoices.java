@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -171,7 +172,7 @@ class AndcatDraftableSetPlayerChoices extends GameStateSubcommand {
                         .with("homeSystemFaction", String.valueOf(homeSystemFaction))
                         .with("startingFleetFaction", String.valueOf(startingFleetFaction))
                         .with("priorityNumberFaction", String.valueOf(priorityNumberFaction))
-                        .with("locked", lockChoices ? "yes" : "no")
+                        .with("locked", Arg.yesNo(lockChoices))
                         .build(getGame()));
 
         // If the draft is showing as finished, try to setup players now

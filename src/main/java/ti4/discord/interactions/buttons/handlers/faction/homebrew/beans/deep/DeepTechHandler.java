@@ -23,6 +23,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -40,7 +41,9 @@ public class DeepTechHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "produceAbyssalGenesis_" + tile.getPosition(),
-                    "Produce in " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("homebrew.deepTech.produceIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
@@ -89,7 +92,9 @@ public class DeepTechHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "itLooksBackSystem_" + tile.getPosition(),
-                    "Produce in " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("homebrew.deepTech.produceIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(

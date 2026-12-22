@@ -43,11 +43,11 @@ public class CreateGameLaunchPostService {
                 RecruitmentHub.RUSSIAN.contains(channel) ? RecruitmentHub.RUSSIAN.language() : Lang.forChannel(channel);
         List<ActionRow> rows = new ArrayList<>();
         rows.add(ActionRow.of(
-                Buttons.green("joinGameList", Msg.of("setup.createGameButton.joinGame.button"), language),
-                Buttons.red("leaveGameList", Msg.of("setup.createGameButton.leaveGame.button"), language),
-                Buttons.gray("editPlayers~MDL", Msg.of("setup.createGameButton.addPlayers.button"), language),
-                Buttons.gray("removePlayers~MDL", Msg.of("setup.createGameButton.removePlayers.button"), language),
-                Buttons.gray("addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), language)));
+                Buttons.green("joinGameList", Msg.of("setup.createGame.joinGame.button"), language),
+                Buttons.red("leaveGameList", Msg.of("setup.createGame.leaveGame.button"), language),
+                Buttons.gray("editPlayers~MDL", Msg.of("setup.createGame.addPlayers.button"), language),
+                Buttons.gray("removePlayers~MDL", Msg.of("setup.createGame.removePlayers.button"), language),
+                Buttons.gray("addSillyName~MDL", Msg.of("setup.createGame.setGameName.button"), language)));
         String parentName = channel.getParentChannel().getName();
         if (RecruitmentHub.RUSSIAN.isForum(channel)
                 || !RecruitmentHub.RUSSIAN.contains(channel)
@@ -63,8 +63,7 @@ public class CreateGameLaunchPostService {
                             Msg.of("setup.createGameLaunchPost.leaveMatchmaking.button"),
                             language)));
         }
-        rows.add(
-                ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), language)));
+        rows.add(ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGame.launchGame.button"), language)));
 
         if (RecruitmentHub.RUSSIAN.isForum(channel)) rows.add(ActionRow.of(MatchmakingButtonHandler.russianPanel()));
         String message = (RecruitmentHub.RUSSIAN.contains(channel)

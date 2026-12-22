@@ -30,13 +30,13 @@ class SCUnplay extends GameStateSubcommand {
         Set<Integer> playersSCs = player.getSCs();
         if (playersSCs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.strategyMissing").build(player.getGame()));
+                    event, Msg.of("command.noStrategyCardSelected").build(player.getGame()));
             return;
         }
 
         if (playersSCs.size() != 1 && event.getOption(Constants.STRATEGY_CARD) == null) { // Only one SC selected
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.strategySpecify").build(player.getGame()));
+                    event, Msg.of("command.playerMoreThanOneStrategy").build(player.getGame()));
             return;
         }
 
@@ -57,7 +57,7 @@ class SCUnplay extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.sCUnplay.strategyCardHasBeenFlipped")
+                Msg.of("command.scUnplay.strategyCardHasBeenFlipped")
                         .with("cardEmojis", String.valueOf(CardEmojis.getSCFrontFromInteger(scToUnplay)))
                         .build(game));
     }

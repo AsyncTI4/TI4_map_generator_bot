@@ -32,7 +32,7 @@ class BaseAgentButtonsAndDecodingTest extends BaseTi4Test {
         assertOwnedAgentButton(WinnuAgent.button(holder), holder, "exhaustAgent_winnuagent");
         assertOwnedAgentButton(MentakAgent.button(holder, fixture.target), holder, "exhaustAgent_mentakagent_pi_hacan");
         assertOwnedAgentButton(
-                SardakkAgent.button(holder, "101", "lodor", "Lodor"), holder, "exhaustAgent_sardakkagent_101_lodor");
+                SardakkAgent.button(holder, "101", "lodor"), holder, "exhaustAgent_sardakkagent_101_lodor");
     }
 
     @Test
@@ -40,7 +40,7 @@ class BaseAgentButtonsAndDecodingTest extends BaseTi4Test {
         AgentModuleFixture fixture = new AgentModuleFixture("yssaril");
         fixture.target.addLeader("sardakkagent");
 
-        assertThat(SardakkAgent.button(fixture.user, "101", "lodor", "Lodor").getLabel())
-                .isEqualTo("Use Clever Clever N'orr Agent on Lodor");
+        assertThat(SardakkAgent.button(fixture.user, "101", "lodor").getLabel())
+                .isEqualTo("Use Clever Clever N'orr Agent on Lodor (3/1)");
     }
 }

@@ -24,7 +24,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.SabotageService;
@@ -39,7 +38,8 @@ class ActionCardButtonHandler {
 
     @ButtonHandler("no_sabotage")
     public static void noSabotage(ButtonInteractionEvent event, Game game, Player player) {
-        String message = game.isFowMode() ? text(Msg.of("ac.sabotage.noSabotageReaction"), Lang.of(game), game) : null;
+        String message =
+                game.isFowMode() ? Msg.of("ac.sabotage.noSabotageReaction").build(Lang.of(game)) : null;
         ReactionService.addReaction(event, game, player, message);
     }
 
@@ -54,14 +54,6 @@ class ActionCardButtonHandler {
                         .with("strategyCard", Arg.raw(Helper.getSCName(scNum, game)))
                         .with("count", Arg.count(newTradeGoodCount)),
                 game);
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
     }
 
     private static void recordCanceled(Game game, Player canceler, Player target, String cardName, String method) {
@@ -98,7 +90,8 @@ class ActionCardButtonHandler {
         if (player.equals(targetPlayer)) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    withPlayer(Msg.of("ac.sabotage.cannotCancelOwn"), player, PlayerForm.REPRESENTATION)
+                    Msg.of("ac.sabotage.cannotCancelOwn")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("card", Arg.raw(acName)));
             return;
         }
@@ -114,7 +107,8 @@ class ActionCardButtonHandler {
                 && SabotageService.wasWindowCanceled(game, event.getMessageId())) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    withPlayer(Msg.of("ac.sabotage.alreadyCanceled"), player, PlayerForm.REPRESENTATION)
+                    Msg.of("ac.sabotage.alreadyCanceled")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("card", Arg.raw(acName)));
             return;
         }
@@ -125,7 +119,7 @@ class ActionCardButtonHandler {
         Msg canceled = Msg.of("ac.sabotage.canceled")
                 .with("gamePing", Arg.raw(gamePing))
                 .with("card", Arg.raw(acName))
-                .with("targetKnown", targetPlayer == null ? "no" : "yes")
+                .with("targetKnown", Arg.yesNo(targetPlayer != null))
                 .with("target", Arg.raw(target))
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
                 .with("exhaust", "none")
@@ -137,8 +131,7 @@ class ActionCardButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("ac.sabotage.removeWatcher"),
-                    Lang.forCorrectChannel(player),
-                    game,
+                    Lang.of(player),
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "mech", true));
             ButtonHelper.deleteMessage(event);
         } else if ("tf".equalsIgnoreCase(type)) {
@@ -146,8 +139,7 @@ class ActionCardButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("ac.sabotage.removeFighters"),
-                    Lang.forCorrectChannel(player),
-                    game,
+                    Lang.of(player),
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "ff", true));
 
         } else if ("xxcha".equalsIgnoreCase(type)) {
@@ -169,7 +161,7 @@ class ActionCardButtonHandler {
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
                         player,
                         Msg.of("ac.sabotage.noInstinctTraining")
-                                .with("twilight", game.isTwilightsFallMode() ? "yes" : "no"));
+                                .with("twilight", Arg.yesNo(game.isTwilightsFallMode())));
             }
         } else if ("ac".equalsIgnoreCase(type)) {
             canceled = canceled.with("method", "sabotage");
@@ -201,7 +193,7 @@ class ActionCardButtonHandler {
             } else {
                 sendReact = false;
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
-                        player, withPlayer(Msg.of("ac.sabotage.noneInHand"), player, PlayerForm.REPRESENTATION));
+                        player, Msg.of("ac.sabotage.noneInHand").withPlayer(player, PlayerForm.REPRESENTATION));
             }
         } else if ("netrunners".equalsIgnoreCase(type)) {
             if (targetPlayer == null

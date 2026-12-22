@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -33,7 +34,7 @@ public class CulturalExchangeProgramService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.choice.exchange")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with(
                                     "faction",
                                     Mapper.getLocalizedText()

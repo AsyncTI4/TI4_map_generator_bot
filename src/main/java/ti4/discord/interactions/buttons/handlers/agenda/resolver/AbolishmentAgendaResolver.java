@@ -16,10 +16,7 @@ public class AbolishmentAgendaResolver implements AgendaResolver {
     public void handle(Game game, ButtonInteractionEvent event, int agendaNumericId, String winner) {
         AgendaTexts.toGame(
                 game,
-                AgendaTexts.withRaw(
-                        Msg.of("agenda.resolve.abolishment"),
-                        "law",
-                        String.valueOf(Mapper.getAgendaTitleNoCap(winner))));
+                Msg.of("agenda.resolve.abolishment").with("law", String.valueOf(Mapper.getAgendaTitleNoCap(winner))));
         game.removeLaw(winner);
     }
 }

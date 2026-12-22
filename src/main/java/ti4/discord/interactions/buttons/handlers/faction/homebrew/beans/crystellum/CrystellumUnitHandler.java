@@ -21,6 +21,9 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.UnitEmojis;
@@ -59,10 +62,11 @@ public class CrystellumUnitHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                player.getRepresentationUnfogged()
-                        + ", you may return up to " + capacity
-                        + " captured fighters with the Fractal (the Crystellum flagship) to place 1 ship in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("homebrew.crystellumUnit.youMayReturnUpToCaptured")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("capacity", capacity)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + USE_FRACTAL_REBUILD + tile.getPosition(),
@@ -96,7 +100,9 @@ public class CrystellumUnitHandler {
                 .map(Planet::getName)
                 .map(planetName -> Buttons.green(
                         player.factionButtonChecker() + PLACE_REFRACTUM_DEPLOY + tile.getPosition() + "|" + planetName,
-                        "Place On " + Helper.getPlanetRepresentation(planetName, game),
+                        Msg.of("homebrew.crystellumUnit.placeOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game),
                         UnitEmojis.mech))
                 .toList();
         if (buttons.isEmpty()) return;
@@ -125,9 +131,10 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " returned 2 captured fighters and placed 1 mech on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " with a Refractum (Crystellum mech)'s DEPLOY ability.");
+                Msg.of("homebrew.crystellumUnit.returned2CapturedFightersAndPlaced")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
     }
 
     @ButtonHandler(USE_FRACTAL_REBUILD)
@@ -249,11 +256,13 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " returned " + returned + " captured fighter"
-                        + (returned == 1 ? "" : "s")
-                        + " and placed " + ship.getUnitEmoji() + " " + ship.getName() + " in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with the Fractal (the Crystellum flagship).");
+                Msg.of("homebrew.crystellumUnit.returnFighters")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("returned", returned)
+                        .with("emoji", ship.getUnitEmoji())
+                        .with("name", ship.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static Button addShardSwarmStartTurnButton(Player player) {
@@ -306,10 +315,10 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", place 1 fighter in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with the Shard Swarm (the Crystellum fighter).",
+                Msg.of("homebrew.crystellumUnit.place1FighterInWithThe")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + PLACE_SHARD_SWARM + position + "_1",
@@ -344,8 +353,10 @@ public class CrystellumUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 1 fighter in " + tile.getRepresentationForButtons(game, player)
-                        + "with the Shard Swarm (the Crystellum fighter).");
+                Msg.of("homebrew.crystellumUnit.placed1FighterInWithThe")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static List<Button> getShardSwarmSystemButtons(Game game, Player player) {
@@ -355,7 +366,9 @@ public class CrystellumUnitHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SHARD_SWARM_SYSTEM + tile.getPosition(),
-                        "Choose " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("homebrew.crystellumLeaders.choose.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 

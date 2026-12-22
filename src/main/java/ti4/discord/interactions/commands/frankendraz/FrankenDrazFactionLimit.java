@@ -31,7 +31,7 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         int limit = event.getOption(LIMIT).getAsInt();
         if (limit < 1) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.limit").build(game));
+                    event, Msg.of("homebrew.factionLimitMustLeast1").build(game));
             return;
         }
 

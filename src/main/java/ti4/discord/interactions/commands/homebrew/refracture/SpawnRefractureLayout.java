@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.FractureService;
@@ -28,7 +29,7 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         Game game = getGame();
         if (!game.isRefractureMode()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.refracture").build(game));
+                    event, Msg.of("homebrew.refractureNotEnabledGame").build(game));
             return;
         }
         if (!FractureService.canFractureEnterPlay(game)) {
@@ -40,7 +41,7 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         if (!RefractureLayoutRegistry.isConfigured(layout)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.spawnRefractureLayout.refractureLayoutNotConfigured")
+                    Msg.of("homebrew.spawnRefractureLayout.refractureLayoutNotConfigured")
                             .with("layout", String.valueOf(layout))
                             .build(game));
             return;
@@ -57,9 +58,9 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         FractureService.spawnIngressTokens(event, game, player, null);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.spawnRefractureLayout.refractureLayoutOther")
+                Msg.of("homebrew.spawnRefractureLayout.refractureLayoutOther")
                         .with("layout", String.valueOf(layout))
-                        .with("demeter", withDemeter ? "yes" : "no")
+                        .with("demeter", Arg.yesNo(withDemeter))
                         .build(game));
     }
 }

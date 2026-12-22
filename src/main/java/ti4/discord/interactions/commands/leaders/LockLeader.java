@@ -30,13 +30,13 @@ class LockLeader extends GameStateSubcommand {
         Leader playerLeader = player.unsafeGetLeader(leaderID);
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.leaderMissing").build(player.getGame()));
+                    event, Msg.of("leader.leaderNotFound").build(player.getGame()));
             return;
         }
         playerLeader.setLocked(true);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.lockLeader.leaderLocked")
+                Msg.of("leader.lockLeader.leaderLocked")
                         .with("playerLeader", String.valueOf(playerLeader.getId()))
                         .build(getGame()));
     }

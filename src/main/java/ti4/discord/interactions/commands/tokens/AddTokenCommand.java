@@ -20,6 +20,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
@@ -40,7 +41,7 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
                 event.getOption(Constants.TOKEN, "", OptionMapping::getAsString).toLowerCase();
         if (tokenName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.tokenMissing").build(game));
+                    event.getChannel(), Msg.of("map.tokenNotSpecified").build(game));
             return;
         }
         tokenName = StringUtils.substringBefore(tokenName, " ");
@@ -48,7 +49,7 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
         if (!Mapper.isValidToken(tokenName)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.addTokenCommand.tokenNotFound")
+                    Msg.of("map.addTokenCommand.tokenNotFound")
                             .with("tokenName", String.valueOf(tokenName))
                             .build(game));
             return;
@@ -73,14 +74,14 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
             if ("token_theodisi_mine.png".equals(tokenFileName)) {
                 if (!XytherisAbilityHandler.addMine(game, tile)) {
                     MessageHelper.sendMessageToChannel(
-                            channel, Msg.of("common.game.mines").build(game));
+                            channel, Msg.of("map.noMineTokensRemain").build(game));
                 }
                 return;
             }
             if ("token_theodisi_oblivionreflection.png".equals(tokenFileName)) {
                 if (!OblivionAbilityHandler.addReflection(game, tile)) {
                     MessageHelper.sendMessageToChannel(
-                            channel, Msg.of("common.game.reflection").build(game));
+                            channel, Msg.of("map.noReflectionTokensRemain").build(game));
                 }
                 return;
             }
@@ -165,6 +166,9 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
                 }
             } else {
                 tile.addToken(tokenID, planet);
+            }
+            if (tokenID.startsWith("token_ds_glory")) {
+                ButtonHelperAbilities.oceanBoundCheck(game);
             }
             for (String tp : Constants.TOKEN_PLANETS) {
                 if (tokenID.equals(Mapper.getTokenID(tp))) {

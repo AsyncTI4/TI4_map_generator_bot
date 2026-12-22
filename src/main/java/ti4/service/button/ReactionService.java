@@ -22,7 +22,6 @@ import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -231,15 +230,13 @@ public class ReactionService {
     }
 
     public static void handleAllPlayersReactingNoAfters(Message message, Game game) {
-        message.reply(text(game, Lang.of(game), Msg.of("agenda.afters.allNoAfters")))
-                .queueAfter(100, TimeUnit.MILLISECONDS);
+        message.reply(Msg.of("agenda.afters.allNoAfters").build(Lang.of(game))).queueAfter(100, TimeUnit.MILLISECONDS);
         AgendaHelper.startTheVoting(game);
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
     public static void handleAllPlayersReactingNoWhens(Message message, Game game) {
-        message.reply(text(game, Lang.of(game), Msg.of("agenda.whens.allNoWhens")))
-                .queueAfter(100, TimeUnit.MILLISECONDS);
+        message.reply(Msg.of("agenda.whens.allNoWhens").build(Lang.of(game))).queueAfter(100, TimeUnit.MILLISECONDS);
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
@@ -250,7 +247,7 @@ public class ReactionService {
     }
 
     public static void handleAllPlayersReactingToStrategyCard(Message message, Game game) {
-        String response = text(game, Lang.of(game), Msg.of("scs.allReacted"));
+        String response = Msg.of("common.allReacted").build(Lang.of(game));
         DiscordChannelUtility.retrieveThreadChannelById(message.getGuild(), message.getId())
                 .queue(
                         thread -> thread.sendMessage(response)
@@ -262,7 +259,7 @@ public class ReactionService {
 
     private static void handleAllPlayersReactingNoSabotage(Message message, Game game, GameMessage gameMessage) {
         String card = sabotageWindowCardName(gameMessage, message.getContentRaw());
-        String msg2 = text(game, Lang.of(game), noSabotageMessage(card, null));
+        String msg2 = noSabotageMessage(card, null).build(Lang.of(game));
         if (gameMessage != null) {
             String factionToPing = gameMessage.factionsThatReacted().getFirst();
             Player playerToPing = game.getPlayerFromColorOrFaction(factionToPing);
@@ -272,9 +269,9 @@ public class ReactionService {
                 if (game.isFowMode()) {
                     MessageHelper.sendMessageToChannel(
                             playerToPing.getPrivateChannel(),
-                            text(game, Lang.of(playerToPing), noSabotageMessage(card, representation)));
+                            noSabotageMessage(card, representation).build(Lang.of(playerToPing)));
                 } else {
-                    msg2 = text(game, Lang.of(game), noSabotageMessage(card, representation));
+                    msg2 = noSabotageMessage(card, representation).build(Lang.of(game));
                 }
             }
         }
@@ -300,11 +297,7 @@ public class ReactionService {
     }
 
     private static String you(Game game, Player player) {
-        return text(game, Lang.of(player), Msg.of("common.reaction.you"));
-    }
-
-    private static String text(Game game, SupportedLanguage lang, Msg msg) {
-        return msg.build(lang);
+        return Msg.of("common.reaction.you").build(Lang.of(player));
     }
 
     private static boolean checkForSpecificPlayerReact(Player player, GameMessage gameMessage) {

@@ -30,9 +30,11 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.BreakthroughHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -91,15 +93,14 @@ public final class BreakthroughCommandHelper {
         BreakthroughModel bt = player.getBreakthroughModel(btID);
         if (bt == null) {
             BreakthroughModel model = Mapper.getBreakthrough(btID);
-            String message =
-                    Msg.of("common.action.breakthroughCommandHelper.none").build(player.getGame());
+            String message = Msg.of("faction.playerDoesNotBreakthrough").build(player.getGame());
             if (model == null) {
-                message = Msg.of("common.action.breakthroughCommandHelper.invalid")
+                message = Msg.of("faction.breakthroughCommand.invalid")
                         .with("btID", btID)
                         .build(player.getGame());
             } else if (!player.getBreakthroughIDs().isEmpty()) {
-                message = Msg.of("common.action.breakthroughCommandHelper.missing")
-                        .with("player", player.getRepresentationNoPing())
+                message = Msg.of("faction.breakthroughCommand.missing")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", model.localizedName(Lang.of(player.getGame())))
                         .build(player.getGame());
             }
@@ -111,11 +112,10 @@ public final class BreakthroughCommandHelper {
 
     private static void withEachBreakthrough(Player player, List<String> btIDs, Consumer<BreakthroughModel> action) {
         if (btIDs.isEmpty()) {
-            String message =
-                    Msg.of("common.action.breakthroughCommandHelper.none").build(player.getGame());
+            String message = Msg.of("faction.playerDoesNotBreakthrough").build(player.getGame());
             if (!player.getBreakthroughIDs().isEmpty())
-                message = Msg.of("common.action.breakthroughCommandHelper.absent")
-                        .with("player", player.getRepresentationNoPing())
+                message = Msg.of("faction.breakthroughCommand.absent")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         } else {
@@ -132,7 +132,7 @@ public final class BreakthroughCommandHelper {
         if (models.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.breakthrough").build(player.getGame()));
+                    Msg.of("faction.playerDoesNotBreakthrough").build(player.getGame()));
         } else {
             action.accept(models);
         }
@@ -162,9 +162,9 @@ public final class BreakthroughCommandHelper {
     public static void exhaustBreakthroughs(Player player, List<String> btIDs) {
         withEachBreakthrough(player, btIDs, bt -> {
             player.getBreakthroughExhausted().put(bt.getAlias(), true);
-            SupportedLanguage language = Lang.forCorrectChannel(player);
-            String message = Msg.of("common.action.breakthroughCommandHelper.exhaust")
-                    .with("player", player.getRepresentation())
+            SupportedLanguage language = Lang.of(player);
+            String message = Msg.of("faction.breakthroughCommand.exhaust")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("name", bt.localizedName(language))
                     .build(player.getGame());
             MessageHelper.sendMessageToChannelWithEmbed(
@@ -182,9 +182,9 @@ public final class BreakthroughCommandHelper {
     public static void readyBreakthroughs(Player player, List<String> btIDs) {
         withEachBreakthrough(player, btIDs, bt -> {
             player.getBreakthroughExhausted().put(bt.getAlias(), false);
-            SupportedLanguage language = Lang.forCorrectChannel(player);
-            String message = Msg.of("common.action.breakthroughCommandHelper.ready")
-                    .with("player", player.getRepresentation())
+            SupportedLanguage language = Lang.of(player);
+            String message = Msg.of("faction.breakthroughCommand.ready")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("name", bt.localizedName(language))
                     .build(player.getGame());
             MessageHelper.sendMessageToChannelWithEmbed(
@@ -217,19 +217,21 @@ public final class BreakthroughCommandHelper {
 
             player.setBreakthroughUnlocked(btID, true);
             player.setBreakthroughExhausted(btID, false);
-            SupportedLanguage language = Lang.forCorrectChannel(player);
-            String message = Msg.of("common.action.breakthroughCommandHelper.unlock")
-                    .with("player", player.getRepresentation())
+            SupportedLanguage language = Lang.of(player);
+            String message = Msg.of("faction.breakthroughCommand.unlock")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("name", bt.localizedName(language))
                     .build(game);
             if ("naazbt".equalsIgnoreCase(bt.getID())) {
-                message +=
-                        "\n-# You may choose a style of Eidolon Maximum with the `/user set_preferred_settings voltron_style:` command.";
+                message += Msg.of("faction.eidolon.style").build(game);
             }
             List<MessageEmbed> embeds = Collections.singletonList(bt.getRepresentationEmbed(false, language));
             MessageHelper.sendMessageToChannelWithEmbeds(player.getCorrectChannel(), message, embeds);
             if ("yinbt".equalsIgnoreCase(bt.getID())) {
                 BreakthroughHelper.resolveYinBreakthroughAbility(player.getGame(), player);
+            }
+            if ("kjalengardbt".equalsIgnoreCase(bt.getID())) {
+                ButtonHelperAbilities.oceanBoundCheck(game);
             }
             if ("kairnbt".equalsIgnoreCase(bt.getID())) {
                 KairnBreakthroughHandler.refreshRelics(game, player);
@@ -240,7 +242,7 @@ public final class BreakthroughCommandHelper {
                 if (grove != null) grove.updateGroveStats(player);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.breakthroughCommand.addedGrovePlanetCardPlay")
+                        Msg.of("faction.breakthroughCommand.addedGrovePlanetCardPlay")
                                 .build(game));
             }
             if ("celdauribt".equalsIgnoreCase(bt.getID())) {
@@ -258,16 +260,16 @@ public final class BreakthroughCommandHelper {
                 }
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.action.breakthroughCommandHelper.nebula")
-                                .with("player", player.getRepresentation())
+                        Msg.of("faction.breakthroughCommand.nebula")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
             }
             if ("cabalbt".equalsIgnoreCase(bt.getID())) {
                 if (btIDs.size() == 1) {
                     // If there are other BTs to potentially roll, don't automatically spawn
                     if (FractureService.enterPlayOrExplain(null, game, player, bt.getID())) {
-                        String msg = Msg.of("common.action.breakthroughCommandHelper.fracture")
-                                .with("player", player.getRepresentation(false, false))
+                        String msg = Msg.of("faction.breakthroughCommand.fracture")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                     }
@@ -281,8 +283,8 @@ public final class BreakthroughCommandHelper {
                 if (FractureService.enterPlayOrExplain(null, game, player, bt.getID())) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Msg.of("common.action.breakthroughCommandHelper.stones")
-                                    .with("player", player.getRepresentation(false, false))
+                            Msg.of("faction.breakthroughCommand.stones")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                     .build(game));
                 }
             }
@@ -319,27 +321,28 @@ public final class BreakthroughCommandHelper {
     }
 
     private static String rollFractureMessage(Game game) {
-        String hits = DiceEmojis.d10blue_1 + " or a " + DiceEmojis.d10blue_0;
-        if (game.isCosmicConvergenceMode()) {
-            return "_Cosmic Convergence_: use the button to roll 2 dice. If either is a " + hits
-                    + ", The Fracture expands.";
-        }
-        return "It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
-                + "\n If you roll a " + hits + ", The Fracture will appear.";
+        Msg message = Msg.of(
+                        game.isCosmicConvergenceMode()
+                                ? "faction.fracture.roll.cosmicConvergence"
+                                : "faction.fracture.roll.prompt")
+                .with("one", DiceEmojis.d10blue_1.toString())
+                .with("zero", DiceEmojis.d10blue_0.toString());
+        return message.build(game);
     }
 
     private static void serveRollFractureButtons(Player player, String btID) {
         String id = player.factionButtonChecker() + "rollFracture_" + btID;
-        Button rollFracture = Buttons.green(id, "Roll For The Fracture", MiscEmojis.RollDice);
+        SupportedLanguage lang = Lang.of(player.getGame());
+        Button rollFracture = Buttons.green(id, Msg.of("faction.fracture.roll.button"), lang, MiscEmojis.RollDice);
         String message = rollFractureMessage(player.getGame());
+        String spawnLabel = Msg.of("faction.fracture.spawn.button").build(lang);
         if ("cabalbt".equals(btID)) {
-            rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.Cabal.asEmoji());
-            message = Msg.of("common.action.breakthroughCommandHelper.roll").build(player.getGame());
+            rollFracture = rollFracture.withLabel(spawnLabel).withEmoji(FactionEmojis.Cabal.asEmoji());
+            message = Msg.of("faction.breakthroughCommand.roll").build(player.getGame());
         }
         if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(btID)) {
-            rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.onyxxa.asEmoji());
-            message =
-                    Msg.of("common.action.breakthroughCommandHelper.rollStones").build(player.getGame());
+            rollFracture = rollFracture.withLabel(spawnLabel).withEmoji(FactionEmojis.onyxxa.asEmoji());
+            message = Msg.of("faction.breakthroughCommand.rollStones").build(player.getGame());
         }
         MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), message, rollFracture);
         FractureService.markRollPending(player.getGame(), player);
@@ -351,8 +354,8 @@ public final class BreakthroughCommandHelper {
             if (!player.isBreakthroughUnlocked(btID)) return;
 
             player.setBreakthroughUnlocked(btID, false);
-            String message = Msg.of("common.action.breakthroughCommandHelper.lock")
-                    .with("player", player.getRepresentation())
+            String message = Msg.of("faction.breakthroughCommand.lock")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("name", bt.localizedName(Lang.of(player.getGame())))
                     .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -370,8 +373,8 @@ public final class BreakthroughCommandHelper {
             if (activatable.contains(btID)) {
                 if (!player.isBreakthroughActive(btID)) {
                     player.setBreakthroughActive(btID, true);
-                    String message = Msg.of("common.action.breakthroughCommandHelper.activate")
-                            .with("player", player.getRepresentation())
+                    String message = Msg.of("faction.breakthroughCommand.activate")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("name", bt.localizedName(Lang.of(player.getGame())))
                             .build(player.getGame());
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -382,8 +385,8 @@ public final class BreakthroughCommandHelper {
                     }
                 } else {
                     player.setBreakthroughActive(btID, false);
-                    String message = Msg.of("common.action.breakthroughCommandHelper.deactivate")
-                            .with("player", player.getRepresentation())
+                    String message = Msg.of("faction.breakthroughCommand.deactivate")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("name", bt.localizedName(Lang.of(player.getGame())))
                             .build(player.getGame());
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -402,13 +405,13 @@ public final class BreakthroughCommandHelper {
                         List<Button> buttons = getNekroBtFixButtons(game, player);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.breakthroughCommand.useTheseButtonsFixBreakthrough")
+                                Msg.of("faction.breakthroughCommand.useTheseButtonsFixBreakthrough")
                                         .build(game),
                                 buttons);
                     }
                     default -> {
-                        String msg = Msg.of("common.action.breakthroughCommandHelper.failed")
-                                .with("player", player.getRepresentation())
+                        String msg = Msg.of("faction.breakthroughCommand.failed")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("name", bt.localizedName(Lang.of(player.getGame())))
                                 .build(player.getGame());
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -428,7 +431,7 @@ public final class BreakthroughCommandHelper {
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(buttons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), Msg.of("common.game.tokenRemoved").build(game));
+                event.getChannel(), Msg.of("faction.successfullyRemovedToken").build(game));
     }
 
     @ButtonHandler("addNekroToken_")
@@ -441,7 +444,7 @@ public final class BreakthroughCommandHelper {
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(buttons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), Msg.of("common.game.tokenAdded").build(game));
+                event.getChannel(), Msg.of("faction.successfullyAddedToken").build(game));
     }
 
     private static List<Button> getNekroBtFixButtons(Game game, Player player) {
@@ -452,16 +455,19 @@ public final class BreakthroughCommandHelper {
             if (factionsWithToken.contains(p2.getFaction())) {
                 buttons.add(Buttons.red(
                         "removeNekroToken_" + p2.getFaction(),
-                        "Remove " + p2.getFactionNameOrColor() + " Token",
+                        Msg.of("faction.nekroBreakthrough.removeToken.button")
+                                .with("faction", p2.getFactionNameOrColor()),
+                        Lang.of(game),
                         p2.getFactionEmojiOrColor()));
             } else {
                 buttons.add(Buttons.green(
                         "addNekroToken_" + p2.getFaction(),
-                        "Add " + p2.getFactionNameOrColor() + " Token",
+                        Msg.of("faction.nekroBreakthrough.addToken.button").with("faction", p2.getFactionNameOrColor()),
+                        Lang.of(game),
                         p2.getFactionEmojiOrColor()));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -474,8 +480,8 @@ public final class BreakthroughCommandHelper {
             String btID = bt.getID();
             if (player.isBreakthroughActive(btID)) {
                 player.setBreakthroughActive(btID, false);
-                String message = Msg.of("common.action.breakthroughCommandHelper.disabled")
-                        .with("player", player.getRepresentation())
+                String message = Msg.of("faction.breakthroughCommand.disabled")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("name", bt.localizedName(Lang.of(player.getGame())))
                         .build(player.getGame());
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -496,18 +502,18 @@ public final class BreakthroughCommandHelper {
         if (newTgs < 0) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.breakthroughCommand.cannotNegativeTradeGoodsBreakthrough")
+                    Msg.of("faction.breakthroughCommand.cannotNegativeTradeGoodsBreakthrough")
                             .build(player.getGame()));
         } else if (!player.isBreakthroughUnlocked(btID)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.breakthroughCommand.doNotBreakthroughUnlockedSo")
+                    Msg.of("faction.breakthroughCommand.doNotBreakthroughUnlockedSo")
                             .build(player.getGame()));
         } else {
             int initial = player.getBreakthroughTGs(btID);
             player.getBreakthroughTGs().put(btID, newTgs);
-            String msg = Msg.of("common.action.breakthroughCommandHelper.goods")
-                    .with("player", player.getRepresentation())
+            String msg = Msg.of("faction.breakthroughCommand.goods")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("newTgs", newTgs)
                     .with("initial", initial)
                     .with("newTgs3", newTgs)

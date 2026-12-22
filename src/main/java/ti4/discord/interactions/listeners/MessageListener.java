@@ -31,6 +31,8 @@ import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.async.RoundSummaryHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -451,19 +453,24 @@ class MessageListener extends ListenerAdapter {
         return null;
     }
 
+    static Msg scheduledWhisperNotice(Player sender) {
+        return Msg.of("fow.whisper.scheduled").with("sender", Arg.player(sender, PlayerForm.FACTION_EMOJI));
+    }
+
+    static Msg scheduledSelfWhisperNotice(Player sender) {
+        return Msg.of("fow.whisper.scheduledSelf").with("sender", Arg.player(sender, PlayerForm.FACTION_EMOJI));
+    }
+
     private static void whisperToFutureColorOrFaction(
             MessageReceivedEvent event, Game game, String messageContent, Player sender, Player receiver) {
         String futureMsgKey = "futureMessageFor_" + receiver.getFaction() + "_" + sender.getFaction();
         game.setStoredValue(futureMsgKey, game.getStoredValue(futureMsgKey) + "\n\n" + messageContent);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Msg.of("fow.whisper.scheduled")
-                        .with("sender", sender.getFactionEmoji())
-                        .build(game));
+                event.getChannel(), scheduledWhisperNotice(sender).build(game));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 sender,
                 Msg.of("fow.whisper.future")
-                        .with("target", receiver.getRepresentationNoPing())
+                        .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING))
                         .with("body", messageContent)
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -478,10 +485,7 @@ class MessageListener extends ListenerAdapter {
         }
         game.setStoredValue("futureMessageFor" + player.getFaction(), previousThoughts + messageContent);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Msg.of("fow.whisper.scheduledSelf")
-                        .with("sender", player.getFactionEmoji())
-                        .build(game));
+                event.getChannel(), scheduledSelfWhisperNotice(player).build(game));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
                 Msg.of("fow.whisper.futureSelf").with("body", messageContent).build(game));

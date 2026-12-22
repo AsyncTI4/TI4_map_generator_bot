@@ -35,7 +35,7 @@ class ScsRussianTextTest {
         assertThat(ru(Msg.of("scs.play.header.fog")
                         .with("cardEmojiWord", Arg.raw("Leadership"))
                         .with("kind", "overruled")))
-                .isEqualTo("Leadership: применена с помощью «Overrule».");
+                .isEqualTo("Leadership: применена с помощью карты «Верховенство».");
     }
 
     @Test
@@ -51,15 +51,16 @@ class ScsRussianTextTest {
     void mahactAgentNamesYssarilAndCleverCleverOnlyWhenTheyApply() {
         assertThat(ru(mahact("no", "no")))
                 .isEqualTo("@Sol, вы можете применить второстепенную способность **«Politics»** с помощью агента"
-                        + " фракции «Mahact» — «Jae Mir Kan».");
+                        + " фракции «Генные Чародеи Мэхакт» — «Джей Мир Кан».");
         assertThat(ru(mahact("yes", "yes")))
-                .endsWith("агента фракции «Mahact/Yssaril» — «Jae Mir Kan» (через «Clever Clever»).");
+                .endsWith(
+                        "агента фракции «Генные Чародеи Мэхакт/Племена Иссарилов» — «Джей Мир Кан» (через «Умный, умный Шшру»).");
     }
 
     @Test
     void buttonsUseSentenceCaseWithoutAFinalPeriod() {
         assertThat(ru(Msg.of("scs.follow.notFollowing.button"))).isEqualTo("Не применять");
-        assertThat(ru(Msg.of("scs.preDecline.dontFollow.button").with("card", Arg.raw("Warfare"))))
+        assertThat(ru(Msg.of("common.dontFollow.button").with("card", Arg.raw("Warfare"))))
                 .isEqualTo("Не применять «Warfare»");
     }
 

@@ -17,6 +17,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -118,9 +121,11 @@ class ArbitrationAcd2ButtonHandler {
 
         placeInfantryIntoCoexistence(game, event, tile, infantryPlayer, planetName);
 
-        String message = player.getRepresentation() + " used _Arbitration_ to place 1 "
-                + infantryPlayer.getRepresentationNoPing() + " infantry into coexistence on "
-                + Helper.getPlanetRepresentation(planetName, game) + ".";
+        String message = Msg.of("ac.arbitrationAcd2.usedArbitrationToPlace1Infantry")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("player2", Arg.player(infantryPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         announceToPlayerAndAffected(player, message, infantryPlayer, game.getPlanetOwner(planetName));
     }
 

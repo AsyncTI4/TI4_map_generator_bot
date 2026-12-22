@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -67,8 +69,11 @@ public final class BloomAgent extends TargetedAgent {
         target.refreshPlanet(planetName);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with " + agentNameShownTo(game, target) + ".");
+                Msg.of("homebrew.bloomAgent.readiedWith")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("agentNameShownTo", agentNameShownTo(game, target))
+                        .build(game));
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);
         }
@@ -105,8 +110,10 @@ public final class BloomAgent extends TargetedAgent {
         BloomAbilityHandler.syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
-                owner.getRepresentationUnfogged() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with Oo'ka, the Bloom Agent.");
+                Msg.of("homebrew.bloomAgent.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

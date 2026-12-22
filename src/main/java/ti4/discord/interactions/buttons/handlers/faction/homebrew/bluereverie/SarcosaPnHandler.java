@@ -65,7 +65,11 @@ public class SarcosaPnHandler {
         Player opponent = game.getPlayerFromColorOrFaction(values[0]);
         int remaining = parseInt(values[1]);
         String resource = values[2];
-        if (opponent == null || remaining < 1 || !takeResource(player, opponent, resource)) {
+        if (opponent == null || remaining < 1) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        if (!takeResource(player, opponent, resource)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -75,9 +79,11 @@ public class SarcosaPnHandler {
                 game,
                 player,
                 player.getRepresentationNoPing() + " took 1 " + resourceName(resource) + " from "
-                        + opponent.getRepresentationNoPing() + " using _Plunderers_.",
+                        + (game.isFowMode() ? "another player" : opponent.getRepresentationNoPing())
+                        + " using _Plunderers_.",
                 opponent,
-                opponent.getRepresentation() + ", " + player.getRepresentationNoPing() + " took 1 "
+                opponent.getRepresentation() + ", "
+                        + (game.isFowMode() ? "another player" : player.getRepresentationNoPing()) + " took 1 "
                         + resourceName(resource) + " from you.");
         if (remaining == 1) {
             finishPlunder(game);
@@ -116,7 +122,8 @@ public class SarcosaPnHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + ", choose up to " + remaining + " resources to take from "
-                        + opponent.getRepresentationNoPing() + " using _Plunderers_.",
+                        + (game.isFowMode() ? "another player" : opponent.getRepresentationNoPing())
+                        + " using _Plunderers_.",
                 buttons);
     }
 

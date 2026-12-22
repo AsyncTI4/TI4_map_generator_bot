@@ -32,7 +32,7 @@ class AskRulesQuestion extends Subcommand {
         if (channels.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.askRulesQuestion.couldNotFindChannel")
+                    Msg.of("command.askRulesQuestion.couldNotFindChannel")
                             .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
                             .build(Lang.of(event, null)));
             return;
@@ -49,14 +49,14 @@ class AskRulesQuestion extends Subcommand {
                 .queue(
                         sentMessage -> MessageHelper.sendMessageToEventChannel(
                                 event,
-                                Msg.of("common.askRulesQuestion.questionHasBeenSentChannel")
+                                Msg.of("command.askRulesQuestion.questionHasBeenSentChannel")
                                         .with("rulesChannel", String.valueOf(rulesChannel.getJumpUrl()))
                                         .build(Lang.of(event, null))),
                         throwable -> {
                             BotLogger.catchRestError(throwable);
                             MessageHelper.sendMessageToEventChannel(
                                     event,
-                                    Msg.of("common.askRulesQuestion.failedSendQuestionChannel")
+                                    Msg.of("command.askRulesQuestion.failedSendQuestionChannel")
                                             .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
                                             .with("error", String.valueOf(throwable.getMessage()))
                                             .build(Lang.of(event, null)));

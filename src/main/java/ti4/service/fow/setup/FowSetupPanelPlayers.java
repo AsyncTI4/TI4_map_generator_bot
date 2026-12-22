@@ -188,7 +188,7 @@ final class FowSetupPanelPlayers {
                     null)));
         }
         rows.add(ActionRow.of(
-                Buttons.gray(MANUAL_ORDER, Msg.of("fow.roster.reset.button"), Lang.of(game)),
+                Buttons.gray(MANUAL_ORDER, Msg.of("common.hacanFlagship.startOver.button"), Lang.of(game)),
                 FowSetupPanel.backButton(game)));
         return PanelView.subView(List.of(TextDisplay.of(text.toString())), rows, false);
     }
@@ -347,7 +347,9 @@ final class FowSetupPanelPlayers {
         String color = event.getValues().getFirst();
         game.setupNeutralPlayer(color);
         FowSetupPanel.show(
-                event, game, Msg.of("fow.roster.chosen").with("color", color).build(game));
+                event,
+                game,
+                Msg.of("common.neutralPlayerSet").with("color", color).build(game));
     }
 
     @ButtonHandler(NEUTRAL_PAGE_PREFIX)
@@ -363,6 +365,8 @@ final class FowSetupPanelPlayers {
         String color = SetupNeutralPlayer.pickNeutralColor(game);
         game.setupNeutralPlayer(color);
         FowSetupPanel.show(
-                event, game, Msg.of("fow.roster.chosen").with("color", color).build(game));
+                event,
+                game,
+                Msg.of("common.neutralPlayerSet").with("color", color).build(game));
     }
 }

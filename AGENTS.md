@@ -196,12 +196,25 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
 - **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
   - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
     `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
+    An optional clause goes inside its message (`{moved, select, yes{ (from {origin})} other{}}`), not in a key of its own.
+    Pick the branch with `Arg.yesNo(moved)`, `Arg.spaceOrPlanet(inSpace)` or a plain code (`"queue"`): codes that players never see
+    and that stay the same in every language.
+    `common` is only for text used in several areas; homebrew text goes in `homebrew`. Search the bundles for the English
+    text first and reuse its key. Name the flow after the feature or component, never a Java class or a catch-all like
+    `game`, and end button labels with `.button`. Put the player inside the sentence (`{player}, please choose ...` with
+    `withPlayer`, or `Arg.player(p2, PlayerForm.X)` for other names) instead of joining text onto `getRepresentation()`.
+    `MessageKeyHygieneTest` fails the build on duplicates, such names, half sentences and raw player text.
   - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent.
+    Do not add private `text` / `build` / `withPlayer` wrappers: use `msg.build(...)`, `msg.withPlayer(player, form)`
+    for a `{player}` argument, `Buttons.green(id, msg, game)` (or a `Player`), and
+    `MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons)`.
     Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
     `{count, number, ::group-off}`.
   - In patterns write a literal apostrophe as `''` and quote literal braces (`'{'`); a leading space needs `\u0020`.
   - Never edit `*_ru` or any other non-English bundle: missing keys fall back to English. The maintainer supplies
     translations.
+  - `BundleIntegrityTest`, `UsedKeysTest` and `DiscordLimitsI18nTest` fail the build on a broken pattern, a missing key
+    or an over-long label. Checks of translated text run only with `-Plocalization-tests`.
   - Never put display text in a `custom_id` or select value. Channel and thread names stay English, built from
     English model names. Never localize `Constants` or slash option names.
   - Pass `Game`/`Player` explicitly, also inside `.queue()` callbacks and cron jobs; there is no ThreadLocal locale.

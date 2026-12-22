@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ObjectiveHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -31,8 +32,8 @@ public class TfForetellResolver implements EdictResolver {
             String label = Msg.of("agenda.edict.stage2").with("position", loc).build(game);
             buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
-                Msg.of("agenda.edict.finish").build(game)));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
+                .withLabel(Msg.of("common.donePeeking").build(game)));
         return buttons;
     }
 

@@ -7,6 +7,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.RemoveUnitService;
 
@@ -26,10 +28,15 @@ class XxchaAgentButtonHandler {
         ButtonHelper.resolveInfantryRemoval(p2, 1, game.getTileFromPlanet(planet));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", you removed 1 infantry from " + planetRep);
+                Msg.of("leader.xxcha.agent.removed")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", planetRep)
+                        .build(player));
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
-                p2.getRepresentationUnfogged() + ", 1 infantry of yours on " + planetRep
-                        + " was removed via the Ggrocuto Rinn, the Xxcha agent.");
+                Msg.of("leader.xxcha.agent.removedYours")
+                        .withPlayer(p2, PlayerForm.UNFOGGED)
+                        .with("planet", planetRep)
+                        .build(p2));
     }
 }

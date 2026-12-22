@@ -95,6 +95,8 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -2511,8 +2513,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                     if (p.getSecretsUnscored().containsKey("dp")) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                p.getRepresentationUnfogged()
-                                        + ", a reminder that you have _Dictate Policy_, and a 3rd law just got put into play.");
+                                Msg.of("common.reminderDictatePolicy3rdLaw")
+                                        .withPlayer(p, PlayerForm.UNFOGGED)
+                                        .build(p));
                     }
                 }
             }
@@ -3415,11 +3418,12 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (player.getSecretsCountedTowardLimit() > player.getMaxSOCount()
                 && !player.getSecretsUnscored().isEmpty()) {
             String msg = Msg.of("common.deck.limit")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("limit", player.getMaxSOCount())
                     .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            String secretScoreMsg = Msg.of("common.deck.discardSecret").build(player.getGame());
+            String secretScoreMsg =
+                    Msg.of("common.clickBelowDiscardSecretObjective").build(player.getGame());
             List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
             if (!soButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), secretScoreMsg, soButtons);
@@ -3970,7 +3974,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("common.deck.omega")
-                                .with("command", "/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES)
+                                .with(
+                                        "command",
+                                        Arg.command("/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES))
                                 .build(this));
             } else {
                 setUpPeekableObjectives(stage1Count, 1);
@@ -4626,6 +4632,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         planets.put("triad", new Planet("triad", new Point(0, 0)));
         planets.put("grove", new Planet("grove", new Point(0, 0)));
         planets.put("aurelionstation", new Planet("aurelionstation", new Point(0, 0)));
+        planets.put("terrafactorystation1", new Planet("terrafactorystation1", new Point(0, 0)));
+        planets.put("terrafactorystation2", new Planet("terrafactorystation2", new Point(0, 0)));
         planets.put("innersanctum", new Planet("innersanctum", new Point(0, 0)));
         planets.put("fabricatestation", new Planet("fabricatestation", new Point(0, 0)));
         planets.put("seraphdatacenter", new Planet("seraphdatacenter", new Point(0, 0)));

@@ -53,7 +53,6 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
@@ -62,6 +61,8 @@ import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.TeHelperAbilities;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -360,11 +361,13 @@ public class DestroyUnitService {
                     String msg = player.getRepresentation()
                             + " it appears you have been defeated. Instruct your killer (if any) to use the attached buttons to buyout any of your planets that they want (and claim the boon) before pressing the button to finish your elimination";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green("claimMMBoon", Msg.of("common.game.boon.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("claimMMBoon", Msg.of("common.claimBoon.button"), Lang.of(game)));
                     for (String planet : player.getPlanets()) {
                         buttons.add(Buttons.blue(
                                 "buyoutPlanet_" + planet + "_" + player.getFaction(),
-                                "Buy " + Helper.getPlanetRepresentation(planet, game)));
+                                Msg.of("common.destroyUnit.buy.button")
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .build(game)));
                     }
                     buttons.add(Buttons.red("finishMMElimination_" + player.getFaction(), "Finish Elimination"));
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
@@ -455,7 +458,7 @@ public class DestroyUnitService {
                     buttons.add(Buttons.gray(
                             "totalWarCommGain_" + winnings + "_" + p2.getFaction(), p2.getFactionNameOrColor()));
                 }
-                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.nobody.button"), Lang.of(game)));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.noOne.button"), Lang.of(game)));
                 String msg =
                         player.getRepresentation() + ", please tell the bot who killed your " + unit.getTotalRemoved()
                                 + " " + unit.unitKey().unitType().getUnitTypeEmoji() + ".";
@@ -468,20 +471,21 @@ public class DestroyUnitService {
                     if (planet.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.game.commodityPlanet").build(game));
+                                Msg.of("common.couldNotFindPlanetPlace").build(game));
 
                     } else {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);
                         MessageHelper.sendMessageToChannel(
                                 killer.getCorrectChannel(),
-                                killer.getRepresentationNoPing() + " added " + winnings
-                                        + " commodities to the planet of "
-                                        + Helper.getPlanetRepresentation(planet, game)
-                                        + " (which has " + newAmount + " commodities on it now) by destroying "
-                                        + unit.getTotalRemoved() + " of "
-                                        + player.getRepresentationNoPing() + "'s "
-                                        + unit.unitKey().unitType().getUnitTypeEmoji()
-                                        + "\nIf this was a mistake, adjust the commodities with `/ds set_planet_comms`.");
+                                Msg.of("common.destroyUnit.addedCommoditiesToThePlanetOf")
+                                        .withPlayer(killer, PlayerForm.REPRESENTATION_NO_PING)
+                                        .with("winnings", winnings)
+                                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                        .with("newAmount", newAmount)
+                                        .with("unit", unit.getTotalRemoved())
+                                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                                        .with("emoji", unit.unitKey().unitType().getUnitTypeEmoji())
+                                        .build(game));
                     }
                 }
             }
@@ -528,12 +532,12 @@ public class DestroyUnitService {
         if (player.hasTech("sar")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " you gained " + StringHelper.pluralize(min, "trade good") + " (" + player.getTg()
-                            + "->" + (player.getTg() + min)
-                            + ") from _Self-Assembly Routines_ because of " + min + " of your mechs dying."
-                            + " This is a mandatory gain" + (min > 1 ? ", and happens 1 trade good at a time" : "")
-                            + ".");
+                    Msg.of("common.destroyUnit.selfAssembly")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("count", min)
+                            .with("old", player.getTg())
+                            .with("new", player.getTg() + min)
+                            .build(game));
             for (int x = 0; x < min; x++) {
                 player.setTg(player.getTg() + 1);
                 ButtonHelperAbilities.pillageCheck(player, game);

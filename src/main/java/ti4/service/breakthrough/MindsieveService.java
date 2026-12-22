@@ -14,7 +14,12 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -31,8 +36,8 @@ import ti4.service.transaction.SendPromissoryService;
 public class MindsieveService {
     private final String id = "naalubt";
 
-    public String mindsieve() {
-        return Mapper.getBreakthrough(id).getNameRepresentation();
+    private Arg.Value mindsieve(SupportedLanguage lang) {
+        return Arg.raw(Mapper.getBreakthrough(id).getNameRepresentation(lang));
     }
 
     public boolean canUseMindsieve(Player naalu, Player primary, StrategyCardModel scModel) {
@@ -62,33 +67,38 @@ public class MindsieveService {
         StrategyCardModel scModel = game.getStrategyCardModelByInitiative(sc).orElse(null);
         if (!canUseMindsieve(naalu, primary, scModel)) return;
 
-        StringBuilder msg = new StringBuilder(naalu.getRepresentation())
-                .append(" since you have ")
-                .append(mindsieve())
-                .append(" you may send a promissory note to ")
-                .append(primary.getColorIfCanSeeStats(naalu))
-                .append(" instead of spending a command token to follow **")
-                .append(scModel.getName())
-                .append("**. If you wish to do so, please choose which promissory note to send.");
+        SupportedLanguage lang = Lang.of(game);
+        StringBuilder msg = new StringBuilder(Msg.of("faction.mindsieve.offer")
+                .withPlayer(naalu, PlayerForm.REPRESENTATION)
+                .with("mindsieve", mindsieve(lang))
+                .with("target", Arg.raw(primary.getColorIfCanSeeStats(naalu)))
+                .with("strategyCard", Arg.raw(scModel.localizedName(lang)))
+                .build(lang));
 
         List<Button> buttons = new ArrayList<>();
         for (String pn : naalu.getPromissoryNotes().keySet()) {
             PromissoryNoteModel model = Mapper.getPromissoryNote(pn);
             if (naalu.getPromissoryNotesInPlayArea().contains(pn) || !ownerInGroup(naalu, pn)) continue;
             if (hidesAllianceFrom(game, primary, model)) {
-                String fmt = "\n-# Since they %s, you cannot send them your _Alliance_ promissory note.";
-                String reason = game.isFrankenGame() ? "have the **Hubris** ability" : "are playing Mahact";
-                msg.append(String.format(fmt, reason));
+                msg.append(Msg.of("faction.mindsieve.hubris")
+                        .with("franken", Arg.yesNo(game.isFrankenGame()))
+                        .with("ability", Arg.model(ModelType.ABILITY, "hubris"))
+                        .with("note", Arg.raw(model.localizedName(lang)))
+                        .build(lang));
                 continue;
             }
             Player owner = game.getPNOwner(pn);
             buttons.add(Buttons.green(
                     "mindsieveFollow_" + sc + "_" + pn,
-                    "Send " + model.getName(),
+                    Msg.of("faction.mindsieve.send.button").with("note", Arg.raw(model.localizedName(lang))),
+                    lang,
                     PromissoryNoteHelper.ownerEmoji(game, owner, pn)));
         }
-        buttons.add(
-                Buttons.DONE_DELETE_BUTTONS.withLabel("Decline Mindsieve").withEmoji(FactionEmojis.Naalu.asEmoji()));
+        buttons.add(Buttons.gray(
+                "deleteButtons",
+                Msg.of("faction.mindsieve.decline.button").with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, id)),
+                lang,
+                FactionEmojis.Naalu));
         MessageHelper.sendMessageToChannelWithButtons(naalu.getCardsInfoThread(), msg.toString(), buttons);
     }
 
@@ -108,7 +118,7 @@ public class MindsieveService {
                     if (primary == null || scModel == null) {
                         MessageHelper.sendMessageToChannel(
                                 event.getMessageChannel(),
-                                Msg.of("common.mindsieve.noPlayerCurrentlyHoldsStrategy")
+                                Msg.of("faction.mindsieve.noPlayerCurrentlyHoldsStrategy")
                                         .build(game));
                         ButtonHelper.deleteMessage(event);
                         return;
@@ -128,26 +138,29 @@ public class MindsieveService {
                             .ifPresent(scMessage ->
                                     ReactionService.addReaction(naalu, false, null, null, scMessage.messageId(), game));
 
-                    if (game.isFowMode()) {
-                        String privateMsg = naalu.getRepresentationUnfogged() + " sent a promissory note to "
-                                + primary.getColorIfCanSeeStats(naalu) + " via " + mindsieve()
-                                + " to perform the secondary ability of **" + scModel.getName()
-                                + "** without spending a command token.";
-                        MessageHelper.sendMessageToChannel(naalu.getCorrectChannel(), privateMsg);
-                    } else {
-                        MessageChannel scChannel = ButtonHelper.getSCFollowChannel(game, naalu, sc);
-                        String publicMsg = naalu.getRepresentationUnfogged() + " sent a promissory note to "
-                                + primary.getRepresentationUnfogged() + " via " + mindsieve()
-                                + " to perform the secondary ability of **" + scModel.getName()
-                                + "** without spending a command token.";
-                        MessageHelper.sendMessageToChannel(scChannel, publicMsg);
-                    }
+                    MessageChannel resultChannel = game.isFowMode()
+                            ? naalu.getCorrectChannel()
+                            : ButtonHelper.getSCFollowChannel(game, naalu, sc);
+                    String target = game.isFowMode()
+                            ? primary.getColorIfCanSeeStats(naalu)
+                            : primary.getRepresentationUnfogged();
+                    SupportedLanguage lang = Lang.of(game);
+                    MessageHelper.sendMessageToChannel(
+                            resultChannel,
+                            Msg.of("faction.mindsieve.sent")
+                                    .withPlayer(naalu, PlayerForm.UNFOGGED)
+                                    .with("target", Arg.raw(target))
+                                    .with("mindsieve", mindsieve(lang))
+                                    .with("strategyCard", Arg.raw(scModel.localizedName(lang)))
+                                    .build(lang));
                     ButtonHelper.deleteMessage(event);
                 },
                 e -> {
-                    String message = "Failed to send promissory note using _Mindsieve_. ";
-                    message += "Are you sure you still have that promissory note in your hand?";
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+                    MessageHelper.sendMessageToChannel(
+                            event.getMessageChannel(),
+                            Msg.of("faction.mindsieve.failed")
+                                    .with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, id))
+                                    .build(game));
                 });
     }
 }

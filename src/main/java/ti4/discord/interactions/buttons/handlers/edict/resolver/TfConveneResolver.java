@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTwilightsFall;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -35,7 +36,7 @@ public class TfConveneResolver implements EdictResolver {
             buttons.add(Buttons.green(
                     "conveneStep1_" + tech,
                     Msg.of("agenda.edict.assign.button")
-                            .with("ability", Mapper.getTech(tech).getName()),
+                            .with("ability", Mapper.getTech(tech).localizedName(Lang.of(game))),
                     Lang.of(game)));
             embeds.add(Mapper.getTech(tech).getRepresentationEmbed(false, false, Lang.of(game)));
         }
@@ -44,7 +45,7 @@ public class TfConveneResolver implements EdictResolver {
 
         Player speaker = game.getSpeaker();
         String addl = Msg.of("agenda.edict.assign")
-                .with("player", player.getRepresentation())
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(speaker.getCorrectChannel(), playerPing(speaker, addl), buttons);
     }
@@ -58,7 +59,7 @@ public class TfConveneResolver implements EdictResolver {
             game.removeStoredValue("conveneStarter");
             game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + tyrant.getFaction());
             String msg = Msg.of("agenda.edict.obtained")
-                    .with("player", tyrant.getRepresentation())
+                    .withPlayer(tyrant, PlayerForm.REPRESENTATION)
                     .with("ability", Mapper.getTech(cardID).getName())
                     .build(game);
             if (game.isVeiledHeartMode()) {
@@ -89,7 +90,7 @@ public class TfConveneResolver implements EdictResolver {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("agenda.edict.recipient")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("ability", Mapper.getTech(cardID).getName())
                             .build(game),
                     buttons);
@@ -98,10 +99,10 @@ public class TfConveneResolver implements EdictResolver {
         Player tyrant = EdictResolveButtonHandler.getEdictResolver(game);
         String msg = game.isFowMode()
                 ? Msg.of("agenda.edict.below")
-                        .with("player", tyrant.getRepresentationUnfogged())
+                        .withPlayer(tyrant, PlayerForm.UNFOGGED)
                         .build(game)
                 : Msg.of("agenda.edict.above")
-                        .with("player", tyrant.getRepresentationUnfogged())
+                        .withPlayer(tyrant, PlayerForm.UNFOGGED)
                         .build(game);
         if (game.isFowMode()) {
             if (player.isSpeaker()) {
@@ -128,7 +129,7 @@ public class TfConveneResolver implements EdictResolver {
         game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + p2.getFaction());
 
         String msg = Msg.of("agenda.edict.obtained")
-                .with("player", p2.getRepresentation())
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
                 .with("ability", Mapper.getTech(cardID).getName())
                 .build(game);
         if (game.isVeiledHeartMode()) {

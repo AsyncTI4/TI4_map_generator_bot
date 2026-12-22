@@ -32,7 +32,7 @@ public class PreviewMapTemplate extends Subcommand {
         if (!Mapper.isValidMapTemplate(mapTemplate)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.previewMapTemplate.invalidMapTemplate")
+                    Msg.of("map.previewMapTemplate.invalidMapTemplate")
                             .with("mapTemplate", String.valueOf(mapTemplate))
                             .build(game));
         }

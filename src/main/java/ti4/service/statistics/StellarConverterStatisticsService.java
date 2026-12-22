@@ -29,7 +29,7 @@ public class StellarConverterStatisticsService {
         String text = getStellarConverts();
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.stellarConverterStatistics.stellarConverterRecord"),
+                Msg.of("stats.stellarConverterStatistics.stellarConverterRecord"),
                 Lang.of(event, null),
                 text);
     }

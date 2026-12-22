@@ -68,7 +68,8 @@ public class MutagenService {
         }
         if (volatileMutagenics && !player.hasRelic("volatile_mutagenics")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.mutagenics").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("explore.doNotVolatileMutagenics").build(game));
             return;
         }
 

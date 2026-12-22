@@ -10,7 +10,7 @@ import ti4.testUtils.BaseTi4Test;
 class RussianActivationTest extends BaseTi4Test {
     @Test
     void showsTheNumberOfCommoditiesBeingConverted() {
-        Msg convert = Msg.of("common.gameplay.convert.button");
+        Msg convert = Msg.of("common.convertCommodityIntoTradeGood.button");
         assertThat(Texts.getBean().build(convert.with("count", 1), SupportedLanguage.RU))
                 .isEqualTo("Обменять 1 ед. продукции на товар");
         assertThat(Texts.getBean().build(convert.with("count", 2), SupportedLanguage.RU))

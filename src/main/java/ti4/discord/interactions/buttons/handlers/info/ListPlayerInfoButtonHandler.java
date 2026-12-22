@@ -49,7 +49,7 @@ class ListPlayerInfoButtonHandler {
         buttons.add(Buttons.green(
                 "offerInfoButtonStep2_objective", Msg.of("cardsinfo.categories.objectives.button"), Lang.of(game)));
         buttons.add(Buttons.green(
-                "offerInfoButtonStep2_abilities", Msg.of("cardsinfo.categories.abilities.button"), Lang.of(game)));
+                "offerInfoButtonStep2_abilities", Msg.of("cardsinfo.refresh.ability.button"), Lang.of(game)));
         buttons.add(Buttons.green(
                 "offerInfoButtonStep2_stats", Msg.of("cardsinfo.categories.stats.button"), Lang.of(game)));
         buttons.add(Buttons.green(
@@ -59,13 +59,11 @@ class ListPlayerInfoButtonHandler {
         buttons.add(
                 Buttons.green("offerInfoButtonStep2_hero", Msg.of("cardsinfo.categories.hero.button"), Lang.of(game)));
         buttons.add(Buttons.green(
-                "offerInfoButtonStep2_breakthrough",
-                Msg.of("cardsinfo.categories.breakthrough.button"),
-                Lang.of(game)));
-        buttons.add(Buttons.green(
-                "offerInfoButtonStep2_relic", Msg.of("cardsinfo.categories.relic.button"), Lang.of(game)));
-        buttons.add(Buttons.green(
-                "offerInfoButtonStep2_planet", Msg.of("cardsinfo.categories.planet.button"), Lang.of(game)));
+                "offerInfoButtonStep2_breakthrough", Msg.of("cardsinfo.refresh.breakthrough.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_relic", Msg.of("cardsinfo.refresh.relic.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("offerInfoButtonStep2_planet", Msg.of("cardsinfo.refresh.planet.button"), Lang.of(game)));
         buttons.add(Buttons.green(
                 "offerInfoButtonStep2_units", Msg.of("cardsinfo.categories.units.button"), Lang.of(game)));
         buttons.add(
@@ -73,10 +71,10 @@ class ListPlayerInfoButtonHandler {
         buttons.add(
                 Buttons.green("offerInfoButtonStep2_tech", Msg.of("cardsinfo.categories.tech.button"), Lang.of(game)));
         buttons.add(Buttons.green(
-                "offerInfoButtonStep2_ftech", Msg.of("cardsinfo.categories.factionTech.button"), Lang.of(game)));
+                "offerInfoButtonStep2_ftech", Msg.of("common.factionTechnologies.button"), Lang.of(game)));
         if (game.isMonumentsMode()) {
             buttons.add(Buttons.green(
-                    "offerInfoButtonStep2_monument", Msg.of("cardsinfo.categories.monument.button"), Lang.of(game)));
+                    "offerInfoButtonStep2_monument", Msg.of("cardsinfo.refresh.monument.button"), Lang.of(game)));
         }
         return buttons;
     }
@@ -206,7 +204,7 @@ class ListPlayerInfoButtonHandler {
         for (Player p2 : game.getRealPlayers()) {
             if ("all".equals(faction) || faction.equalsIgnoreCase(p2.getFaction())) {
                 FactionComponentsService.sendFactionComponents(
-                        player.getCardsInfoThread(), p2.getFaction(), game.isMonumentsMode());
+                        player.getCardsInfoThread(), p2.getFaction(), game.isMonumentsMode(), Lang.of(player));
             }
         }
     }

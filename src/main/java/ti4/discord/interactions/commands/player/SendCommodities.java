@@ -13,6 +13,8 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.TransactionHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.LieInWaitService;
@@ -43,8 +45,8 @@ class SendCommodities extends GameStateSubcommand {
         if (player.hasAbility("military_industrial_complex")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.action.sendCommodities.prevented")
-                            .with("player", player.getRepresentationUnfogged())
+                    Msg.of("command.sendCommodities.prevented")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
             return;
         }
@@ -57,7 +59,8 @@ class SendCommodities extends GameStateSubcommand {
 
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         if (!player.isPlayerMemberOfAlliance(targetPlayer)) {
@@ -72,10 +75,9 @@ class SendCommodities extends GameStateSubcommand {
 
         String p1 = player.getRepresentation();
         String p2 = targetPlayer.getRepresentation();
-        String commString = Msg.of("common.action.commodities")
-                .with("count", sendCommodities)
-                .build(game);
-        String message = Msg.of("common.action.sendCommodities.sent")
+        String commString =
+                Msg.of("command.commodity").with("count", sendCommodities).build(game);
+        String message = Msg.of("command.sendCommodities.sent")
                 .with("p1", p1)
                 .with("commString", commString)
                 .with("p2", p2)
@@ -89,10 +91,10 @@ class SendCommodities extends GameStateSubcommand {
             targetPlayer.clearDebt(player, sendCommodities);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.action.sendCommodities.paid")
-                            .with("player", targetPlayer.getRepresentation())
+                    Msg.of("command.sendCommodities.paid")
+                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
                             .with("count", sendCommodities)
-                            .with("recipient", player.getRepresentation())
+                            .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(game));
         }
 

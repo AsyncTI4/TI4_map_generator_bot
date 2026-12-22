@@ -29,12 +29,13 @@ class LocalizedObjectiveTest extends BaseTi4Test {
     }
 
     @Test
-    void objectiveViewsUseTheSheetNamesAndKeepRulesAndIds() {
+    void objectiveViewsUseTheSheetNamesAndRulesAndKeepIds() {
         var publicObjective = Mapper.getPublicObjective("corner");
         var russian = publicObjective.getRepresentationEmbed(true, SupportedLanguage.RU);
         var english = publicObjective.getRepresentationEmbed(true);
         assertThat(russian.getTitle()).contains("Монополизируйте Рынок");
-        assertThat(russian.getDescription()).isEqualTo(english.getDescription());
+        assertThat(russian.getDescription()).isEqualTo(publicObjective.localizedText(SupportedLanguage.RU));
+        assertThat(russian.getDescription()).isNotEqualTo(english.getDescription());
         assertThat(russian.getFooter().getText())
                 .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
 
@@ -42,6 +43,7 @@ class LocalizedObjectiveTest extends BaseTi4Test {
         assertThat(secret.getRepresentationEmbed(SupportedLanguage.RU).getTitle())
                 .contains("Разработайте Новые Стратегии");
         assertThat(SecretObjectiveInfoService.getSecretObjectiveRepresentation("ans", SupportedLanguage.RU))
-                .contains("Разработайте Новые Стратегии", secret.getText());
+                .contains("Разработайте Новые Стратегии", secret.localizedText(SupportedLanguage.RU))
+                .doesNotContain(secret.getText());
     }
 }

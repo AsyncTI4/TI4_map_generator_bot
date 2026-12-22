@@ -21,6 +21,13 @@ class CombatRussianTextTest {
     }
 
     @Test
+    void combatButtonsUseThePublishedRussianAbilityNames() {
+        assertThat(ru(Msg.of("combat.startOfCombat.ambush.button"))).isEqualTo("Засада");
+        assertThat(ru(Msg.of("combat.buttons.devotion.button"))).isEqualTo("Фанатизм");
+        assertThat(ru(Msg.of("combat.buttons.foresight.button"))).isEqualTo("Предвидение");
+    }
+
+    @Test
     void sufferedHitsAddressThePlayer() {
         assertThat(ru(Msg.of("combat.hits.suffered")
                         .with("player", Arg.raw("@Ann"))

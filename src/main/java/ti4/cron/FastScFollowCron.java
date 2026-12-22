@@ -30,6 +30,7 @@ import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.button.ReactionService;
 import ti4.service.fow.FowAutoDeclineService;
+import ti4.service.strategycard.ImperialDrawQueue;
 import ti4.service.strategycard.StrategyCardMessageService;
 import ti4.service.turn.StartTurnService;
 import ti4.spring.service.deploy.ActiveLeaseService;
@@ -130,7 +131,7 @@ public class FastScFollowCron {
                     game.setStoredValue("scPlayPingCount" + sc + player.getFaction(), "2");
                     changed = true;
                     afterSave.accept(() -> {
-                        String message = notFollowing.build(Lang.forCorrectChannel(player));
+                        String message = notFollowing.build(Lang.of(player));
                         ButtonHelper.sendMessageToRightStratThread(
                                 player, game, message, ButtonHelper.getStratName(sc));
                         ReactionService.addReaction(player, true, "not following.", "", scMessage.messageId(), game);
@@ -184,7 +185,8 @@ public class FastScFollowCron {
         String key3 = "potentialBlockers";
         if (game.getStoredValue(key3).contains(player.getFaction() + "*")) {
             game.setStoredValue(key3, game.getStoredValue(key3).replace(player.getFaction() + "*", ""));
-            afterSave.accept(Helper.resolveQueue(game)::announce);
         }
+        ImperialDrawQueue.recordResponse(game, player);
+        afterSave.accept(Helper.resolveQueue(game)::announce);
     }
 }

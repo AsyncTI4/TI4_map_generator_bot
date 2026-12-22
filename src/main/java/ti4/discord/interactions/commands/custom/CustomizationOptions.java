@@ -14,6 +14,7 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.SpinService;
+import ti4.service.strategycard.ImperialDrawQueue;
 
 class CustomizationOptions extends GameStateSubcommand {
 
@@ -219,7 +220,7 @@ class CustomizationOptions extends GameStateSubcommand {
         if (oneWayAdjacency != null) {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("common.game.fogAdjacent").build(game));
+                        event.getChannel(), Msg.of("game.fogGamesAlwaysOneWay").build(game));
             } else {
                 game.setOneWayAdjacency(oneWayAdjacency);
             }
@@ -238,6 +239,7 @@ class CustomizationOptions extends GameStateSubcommand {
                 game.setStoredValue(key, "");
                 game.setStoredValue(key2, "");
                 game.setStoredValue(key3, "");
+                ImperialDrawQueue.clearAwaitedResponses(game);
             }
         }
 

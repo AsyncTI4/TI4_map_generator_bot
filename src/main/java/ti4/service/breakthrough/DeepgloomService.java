@@ -9,7 +9,10 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
@@ -29,14 +32,19 @@ public final class DeepgloomService {
                     int remaining = player.getDebtTokenCount(yss.getColor(), debtPool);
 
                     // Message to Player
-                    String msg = "Removed 1 of " + yss.getRepresentationNoPing();
-                    msg += "'s debt from the " + debtPool + " debt pool. ";
-                    msg += remaining + " uses remain.";
+                    String msg = Msg.of("faction.deepgloom.spent")
+                            .withPlayer(yss, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("ability", Arg.model(ModelType.ABILITY, ability))
+                            .with("remaining", remaining)
+                            .build(player);
                     MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
 
                     // Message to Yssaril
-                    String msg2 = player.getRepresentationNoPing() + " has spent 1 debt to use";
-                    msg2 += " your _" + ability + "_ ability. " + remaining + " uses remain.";
+                    String msg2 = Msg.of("faction.deepgloom.used")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("ability", Arg.model(ModelType.ABILITY, ability))
+                            .with("remaining", remaining)
+                            .build(yss);
                     MessageHelper.sendMessageToChannel(yss.getCardsInfoThread(), msg2);
                     return;
                 }
@@ -49,41 +57,44 @@ public final class DeepgloomService {
         Button enableDisableDebt = player.hasStoredValue("enableDeepgloomDebt")
                 ? Buttons.red(
                         "yssarilbtToggleDebt",
-                        Msg.of("common.game.debtDisable.button"),
+                        Msg.of("faction.disableDebt.button"),
                         Lang.of(game),
                         FactionEmojis.Yssaril)
                 : Buttons.green(
                         "yssarilbtToggleDebt",
-                        Msg.of("common.game.debtEnable.button"),
+                        Msg.of("faction.enableDebt.button"),
                         Lang.of(game),
                         FactionEmojis.Yssaril);
         Button controlIndividually = Buttons.gray(
-                "yssarilbtIndividualControl", Msg.of("common.deepgloom.controlUsagePerPlayer.button"), Lang.of(game));
-        Button revokeAll = Buttons.gray("yssarilbtRevokeAll", Msg.of("common.game.revoke.button"), Lang.of(game));
+                "yssarilbtIndividualControl", Msg.of("faction.deepgloom.controlUsagePerPlayer.button"), Lang.of(game));
+        Button revokeAll =
+                Buttons.gray("yssarilbtRevokeAll", Msg.of("faction.revokeAllAccessDebtTokens.button"), Lang.of(game));
 
         List<Button> buttons = List.of(enableDisableDebt, controlIndividually, revokeAll);
-        String debtMsg = player.getRepresentationNoPing() + ", you have the option to use special debt tokens";
-        debtMsg += " to give other players limited access to either Stall Tactics or Scheming.";
-        debtMsg += " Or, you can give individual players *unlimited* access until revoked. You also have the";
-        debtMsg += " ability to instantly revoke everyone's access to both Scheming and Stall Tactics immediately.";
-
+        String debtMsg = Msg.of("faction.deepgloom.offer")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("stall", Arg.model(ModelType.ABILITY, "stall_tactics"))
+                .with("scheming", Arg.model(ModelType.ABILITY, "scheming"))
+                .build(player);
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), debtMsg, buttons);
     }
 
     @ButtonHandler("yssarilbtToggleDebt")
     private static void yssarilbtToggleDebt(ButtonInteractionEvent event, Game game, Player player) {
-        String type = " allowed ";
-        if (!player.hasStoredValue("enableDeepgloomDebt")) {
+        boolean enable = !player.hasStoredValue("enableDeepgloomDebt");
+        if (enable) {
             player.setStoredValue("enableDeepgloomDebt", "y");
             game.setDebtPoolIcon("Scheming", CardEmojis.ActionCard.emojiString());
             game.setDebtPoolIcon("Stall Tactics", CardEmojis.ActionCard.emojiString());
         } else {
             player.removeStoredValue("enableDeepgloomDebt");
-            type = " revoked ";
         }
 
-        String msg =
-                player.getRepresentationNoPing() + " has" + type + "access to Deepgloom Executable via debt tokens.";
+        String msg = Msg.of("faction.deepgloom.toggle")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("allow", Arg.yesNo(enable))
+                .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
         ButtonHelper.deleteMessage(event);
@@ -92,13 +103,17 @@ public final class DeepgloomService {
     @ButtonHandler("yssarilbtIndividualControl")
     private static void yssarilbtIndividual(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> schemingButtons = getButtonsForAllowRevoke(game, player, "scheming");
-        String schemingMsg = player.getRepresentationNoPing() + ", please use these buttons to allow ";
-        schemingMsg += "other players to use **Scheming**, or to revoke this allowance.";
+        String schemingMsg = Msg.of("faction.deepgloom.individual")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("ability", Arg.model(ModelType.ABILITY, "scheming"))
+                .build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), schemingMsg, schemingButtons);
 
         List<Button> stallButtons = getButtonsForAllowRevoke(game, player, "stall_tactics");
-        String stallTactMsg = player.getRepresentationNoPing() + ", please use these buttons to allow ";
-        stallTactMsg += "other players to use **Stall Tactics**, or to revoke this allowance.";
+        String stallTactMsg = Msg.of("faction.deepgloom.individual")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("ability", Arg.model(ModelType.ABILITY, "stall_tactics"))
+                .build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), stallTactMsg, stallButtons);
 
         ButtonHelper.deleteMessage(event);
@@ -116,11 +131,15 @@ public final class DeepgloomService {
         game.removeStoredValue("schemingFactions");
         player.removeStoredValue("enableDeepgloomDebt");
 
-        String msg = player.getRepresentationNoPing() + " has revoked all access to Deepgloom Executable";
-        if (!affected.isEmpty()) {
-            msg += ", affecting the following players:\n> ";
-            msg += String.join(" ", affected.stream().map(Player::fogSafeEmoji).toList());
-        }
+        String msg = Msg.of("faction.deepgloom.revoked")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
+                .with("affected", affected.isEmpty() ? "none" : "some")
+                .with(
+                        "players",
+                        String.join(
+                                " ", affected.stream().map(Player::fogSafeEmoji).toList()))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }
@@ -153,6 +172,12 @@ public final class DeepgloomService {
         return factions.contains(player.getFaction());
     }
 
+    private static Msg accessLabel(String key, AbilityModel ability, String playerName) {
+        return Msg.of(key)
+                .with("ability", Arg.model(ModelType.ABILITY, ability.getAlias()))
+                .with("player", Arg.raw(playerName));
+    }
+
     private static List<Button> getButtonsForAllowRevoke(Game game, Player yssaril, String ability) {
         AbilityModel model = switch (ability) {
             case "scheming" -> Mapper.getAbility("scheming");
@@ -168,12 +193,20 @@ public final class DeepgloomService {
             String id = "yssarilbtStep2_" + abilityPart + "_" + p2.getFaction();
             String name = p2.getFogSafeDisplayName();
             if (playerAllowedToUseAbilityUnlimited(p2, ability)) {
-                buttons.add(Buttons.red(id, "Revoke " + model.getName() + " For " + name, p2.fogSafeEmoji()));
+                buttons.add(Buttons.red(
+                        id,
+                        accessLabel("faction.deepgloom.revoke.button", model, name),
+                        Lang.of(game),
+                        p2.fogSafeEmoji()));
             } else {
-                buttons.add(Buttons.green(id, "Allow " + model.getName() + " For " + name, p2.fogSafeEmoji()));
+                buttons.add(Buttons.green(
+                        id,
+                        accessLabel("faction.deepgloom.allow.button", model, name),
+                        Lang.of(game),
+                        p2.fogSafeEmoji()));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -195,16 +228,15 @@ public final class DeepgloomService {
         String key = type + "Factions";
         String factions = game.getStoredValue(key);
 
-        if (playerAllowedToUseAbilityUnlimited(p2, type)) {
-            game.setStoredValue(key, factions.replace(faction + "_", ""));
-            String msg = yssarilName + " revoked **" + model.getName() + "** for " + p2Name + ".";
-            MessageHelper.sendMessageToChannel(yssaril.getCorrectChannel(), msg);
-        } else {
-            game.setStoredValue(key, factions + faction + "_");
-            String msg = yssarilName + " allowed **" + model.getName() + "** for " + p2Name + ".";
-            MessageHelper.sendMessageToChannel(yssaril.getCorrectChannel(), msg);
-        }
-
+        boolean revoke = playerAllowedToUseAbilityUnlimited(p2, type);
+        game.setStoredValue(key, revoke ? factions.replace(faction + "_", "") : factions + faction + "_");
+        String msg = Msg.of("faction.deepgloom.access")
+                .with("player", yssarilName)
+                .with("allow", Arg.yesNo(!revoke))
+                .with("ability", model.localizedName(Lang.of(game)))
+                .with("target", p2Name)
+                .build(game);
+        MessageHelper.sendMessageToChannel(yssaril.getCorrectChannel(), msg);
         List<Button> buttons = getButtonsForAllowRevoke(game, yssaril, type);
         MessageHelper.editMessageButtons(event, buttons);
     }

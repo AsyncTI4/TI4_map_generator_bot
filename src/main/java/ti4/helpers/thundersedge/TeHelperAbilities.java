@@ -31,6 +31,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -54,7 +56,7 @@ public final class TeHelperAbilities {
         String regex = "liberate_" + RegexHelper.unitHolderRegex(game, "planet");
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String planet = matcher.group("planet");
-            String msg = player.getRepresentation() + " used **Liberate** to ";
+            String msg;
 
             Tile tile = game.getTileFromPlanet(planet);
             Planet p = tile != null ? tile.getUnitHolderFromPlanet(planet) : null;
@@ -64,18 +66,17 @@ public final class TeHelperAbilities {
             if (p != null) {
                 if (p.getUnitCount(UnitType.Infantry, player.getColor()) >= p.getResources()) {
                     player.refreshPlanet(planet);
-                    msg += "ready " + planetName + ".";
+                    msg = liberateMessage(game, player, "ready", planetName);
                 } else {
                     p.addUnit(Mapper.getUnitKey("gf", player.getColor()), 1);
-                    msg += "add 1 infantry to " + planetName + ".";
+                    msg = liberateMessage(game, player, "infantry", planetName);
                 }
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 ButtonHelper.deleteMessage(event);
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.teHelperAbilities.couldNotFindPlanetYell")
-                                .build(game));
+                        Msg.of("faction.couldNotFindPlanetYell").build(game));
             }
         });
     }
@@ -89,8 +90,8 @@ public final class TeHelperAbilities {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_ACTIVE);
-            String msg = Msg.of("common.action.teHelperAbilities.active")
-                    .with("player", player.getRepresentation(false, false))
+            String msg = Msg.of("faction.abilities.active")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("target", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -104,8 +105,8 @@ public final class TeHelperAbilities {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_INACTIVE);
-            String msg = Msg.of("common.action.teHelperAbilities.inactive")
-                    .with("player", player.getRepresentation(false, false))
+            String msg = Msg.of("faction.abilities.inactive")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("target", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -118,18 +119,25 @@ public final class TeHelperAbilities {
     /* ---------------------------------------------------------------------------|--------------------------------------------------------------------------- */
     // Helpers for all of RalNel's broken movement abilities
     public static String unitSummary(Game game, Player player, Map<String, List<String>> moveMap) {
-        if (moveMap.isEmpty()) return "\n> No units are being moved yet.";
+        if (moveMap.isEmpty())
+            return "\n" + Msg.of("faction.teAbilities.survival.noneMoving").build(game);
         StringBuilder sb = new StringBuilder();
         for (Entry<String, List<String>> system : moveMap.entrySet()) {
             Tile systemFrom = game.getTileByPosition(system.getKey());
-            sb.append("\n> Moving units from ")
-                    .append(systemFrom.getRepresentationForButtons())
-                    .append(":");
+            sb.append("\n")
+                    .append(Msg.of("faction.teAbilities.survival.movingFrom")
+                            .with("tile", systemFrom.getRepresentationForButtons(Lang.of(game)))
+                            .build(game));
             for (String unit : system.getValue()) {
                 String[] data = unit.split(" ");
                 UnitType type = Units.findUnitType(data[0]);
-                String uhName = "space".equals(data[1]) ? "" : " from " + Helper.getPlanetRepresentation(data[1], game);
-                sb.append("\n> - ").append(type.humanReadableName()).append(uhName);
+                boolean inSpace = "space".equals(data[1]);
+                sb.append("\n")
+                        .append(Msg.of("faction.teAbilities.survival.unitLine")
+                                .with("unit", unitName(type))
+                                .with("where", Arg.spaceOrPlanet(inSpace))
+                                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(data[1], game))
+                                .build(game));
             }
         }
         return sb.toString();
@@ -185,8 +193,8 @@ public final class TeHelperAbilities {
 
             String unitName = uk.unitType().humanReadableName();
             String planetName = Helper.getPlanetRepresentation(planet, game);
-            String message = Msg.of("common.action.teHelperAbilities.landed")
-                    .with("player", player.getRepresentation(false, false))
+            String message = Msg.of("faction.abilities.landed")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("count", count)
                     .with("unitName", unitName)
                     .with("planetName", planetName)
@@ -202,7 +210,7 @@ public final class TeHelperAbilities {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teHelperAbilities.errorParsingButtonid")
+                    Msg.of("faction.errorParsingButtonid")
                             .with("buttonID", String.valueOf(buttonID))
                             .build(game));
         }
@@ -234,16 +242,20 @@ public final class TeHelperAbilities {
                     for (int x = 1; x <= Math.min(2, pds); x++) {
                         String id = player.factionButtonChecker() + "miniLanding_" + activeSystem.getPosition() + "_"
                                 + x + "pd_" + planet.getName();
-                        String label =
-                                "Land " + x + " PDS On " + Helper.getPlanetRepresentation(planet.getName(), game);
-                        buttons.add(Buttons.red(id, label, UnitEmojis.pds));
+                        buttons.add(Buttons.red(
+                                id,
+                                landingLabel(game, x, false, unitName(UnitType.Pds), planet),
+                                Lang.of(game),
+                                UnitEmojis.pds));
                     }
                     for (int x = 1; x <= Math.min(2, dmgPds); x++) {
                         String id = player.factionButtonChecker() + "miniLanding_" + activeSystem.getPosition() + "_"
                                 + x + "pd_" + planet.getName();
-                        String label = "Land " + x + " Damaged PDS On "
-                                + Helper.getPlanetRepresentation(planet.getName(), game);
-                        buttons.add(Buttons.red(id, label, UnitEmojis.pds));
+                        buttons.add(Buttons.red(
+                                id,
+                                landingLabel(game, x, true, unitName(UnitType.Pds), planet),
+                                Lang.of(game),
+                                UnitEmojis.pds));
                     }
                     if (player.hasUnit("tk-keshnu")
                             && !player.hasAbility("miniaturization")
@@ -251,16 +263,20 @@ public final class TeHelperAbilities {
                     for (int x = 1; x <= Math.min(1, docks); x++) {
                         String id = player.factionButtonChecker() + "miniLanding_" + activeSystem.getPosition() + "_"
                                 + x + "sd_" + planet.getName();
-                        String label = "Land " + x + " Space Dock On "
-                                + Helper.getPlanetRepresentation(planet.getName(), game);
-                        buttons.add(Buttons.red(id, label, UnitEmojis.spacedock));
+                        buttons.add(Buttons.red(
+                                id,
+                                landingLabel(game, x, false, unitName(UnitType.Spacedock), planet),
+                                Lang.of(game),
+                                UnitEmojis.spacedock));
                     }
                     for (int x = 1; x <= Math.min(1, dmgDocks); x++) {
                         String id = player.factionButtonChecker() + "miniLanding_" + activeSystem.getPosition() + "_"
                                 + x + "sd_" + planet.getName();
-                        String label = "Land " + x + " Damaged Space Dock On "
-                                + Helper.getPlanetRepresentation(planet.getName(), game);
-                        buttons.add(Buttons.red(id, label, UnitEmojis.spacedock));
+                        buttons.add(Buttons.red(
+                                id,
+                                landingLabel(game, x, true, unitName(UnitType.Spacedock), planet),
+                                Lang.of(game),
+                                UnitEmojis.spacedock));
                     }
                     if (!player.hasAbility("radiant_grafting_flight")) {
                         continue;
@@ -277,15 +293,18 @@ public final class TeHelperAbilities {
                         for (int x = 1; x <= Math.min(2, count); x++) {
                             String id = player.factionButtonChecker() + "miniLanding_" + activeSystem.getPosition()
                                     + "_" + x + unitKey.unitType().getValue() + "_" + planet.getName();
-                            String label = "Land " + x + " " + unitModel.getName() + " On "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game);
+                            String label = Msg.of("faction.landOn")
+                                    .with("x", x)
+                                    .with("name", unitModel.localizedName(Lang.of(game)))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game);
                             buttons.add(Buttons.red(id, label, unitModel.getUnitEmoji()));
                         }
                     }
                 }
             }
         }
-        if (!buttons.isEmpty()) buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        if (!buttons.isEmpty()) buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
@@ -300,8 +319,8 @@ public final class TeHelperAbilities {
         if ((matcher = Pattern.compile(regex1).matcher(buttonID)).matches()) {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             List<Button> buttons = getSurvivalInstinctSystemButtons(game, player, tile, survivalMap);
-            String message = Msg.of("common.action.teHelperAbilities.source")
-                    .with("player", player.getRepresentation())
+            String message = Msg.of("faction.abilities.source")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -311,8 +330,8 @@ public final class TeHelperAbilities {
             Tile source = game.getTileByPosition(matcher.group("source"));
             List<Button> buttons = getSurvivalInstinctUnitButtonsForSystem(
                     game, player, tile, source, survivalMap.get(matcher.group("source")));
-            String message = Msg.of("common.action.teHelperAbilities.units")
-                    .with("player", player.getRepresentation())
+            String message = Msg.of("faction.abilities.units")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -347,8 +366,8 @@ public final class TeHelperAbilities {
 
             List<Button> buttons =
                     getSurvivalInstinctUnitButtonsForSystem(game, player, destination, source, survivalMap.get(pos));
-            String message = Msg.of("common.action.teHelperAbilities.units")
-                    .with("player", player.getRepresentation())
+            String message = Msg.of("faction.abilities.units")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -381,8 +400,8 @@ public final class TeHelperAbilities {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitStrTo);
             }
             game.removeStoredValue("survivalInstinctMap");
-            String msg = Msg.of("common.action.teHelperAbilities.moved")
-                    .with("player", player.getRepresentation())
+            String msg = Msg.of("faction.abilities.moved")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("value", unitSummary(game, player, survivalMap))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -408,7 +427,10 @@ public final class TeHelperAbilities {
                 }
             }
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "finishSurvival_" + tile.getPosition(), "Done Moving"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "finishSurvival_" + tile.getPosition(),
+                Msg.of("faction.teAbilities.survival.doneMoving.button"),
+                Lang.of(game)));
         return buttons;
     }
 
@@ -417,7 +439,7 @@ public final class TeHelperAbilities {
         // Get buttons to move units from this system
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder uh : source.getUnitHolders().values()) {
-            String uhName = "space".equals(uh.getName()) ? "Space" : Helper.getPlanetRepresentation(uh.getName(), game);
+            Msg uhName = place(game, uh.getName());
             for (UnitKey uk : uh.getUnits().keySet()) {
                 if (!player.unitBelongsToPlayer(uk)) continue;
 
@@ -435,8 +457,10 @@ public final class TeHelperAbilities {
                 // otherwise, add the button
                 String id = player.factionButtonChecker() + "moveSurvival_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                String label = uk.unitType().humanReadableName() + " from " + uhName;
-                buttons.add(Buttons.green(id, label, uk.unitEmoji()));
+                Msg label = Msg.of("faction.teAbilities.survival.move.button")
+                        .with("unit", unitName(uk.unitType()))
+                        .with("place", uhName);
+                buttons.add(Buttons.green(id, label, Lang.of(game), uk.unitEmoji()));
             }
         }
         // Get buttons to UNDO moving units from this system
@@ -445,19 +469,50 @@ public final class TeHelperAbilities {
             for (String unit : uniqueUnits) {
                 String[] data = unit.split(" ");
                 UnitType type = Units.findUnitType(data[0]);
-                String uhName = "space".equals(data[1]) ? "Space" : Helper.getPlanetRepresentation(data[1], game);
+                Msg uhName = place(game, data[1]);
                 if (type != null) {
                     String id = player.factionButtonChecker() + "undoSurvival_" + destination.getPosition() + "_"
                             + source.getPosition() + "_" + type + "_" + data[1];
-                    String label = "Return " + type.humanReadableName() + " to " + uhName;
-                    buttons.add(Buttons.red(id, label, type.getUnitTypeEmoji()));
+                    Msg label = Msg.of("common.teAbilities.survival.return.button")
+                            .with("unit", unitName(type))
+                            .with("place", uhName);
+                    buttons.add(Buttons.red(id, label, Lang.of(game), type.getUnitTypeEmoji()));
                 }
             }
         }
         // Choose another system button
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "startSurvival_" + destination.getPosition(), "Done With This System"));
+                player.factionButtonChecker() + "startSurvival_" + destination.getPosition(),
+                Msg.of("faction.teAbilities.survival.doneSystem.button"),
+                Lang.of(game)));
         return buttons;
+    }
+
+    static Msg unitName(UnitType type) {
+        return Msg.of("common.unitType.name").with("unit", type.plainName()).with("name", type.humanReadableName());
+    }
+
+    static Msg place(Game game, String unitHolderName) {
+        boolean space = "space".equals(unitHolderName);
+        return Msg.of("faction.teAbilities.place")
+                .with("where", Arg.spaceOrPlanet(space))
+                .with("planet", space ? "" : Helper.getPlanetRepresentation(unitHolderName, game));
+    }
+
+    private static Msg landingLabel(Game game, int count, boolean damaged, Object unit, Planet planet) {
+        return Msg.of("faction.teAbilities.miniLanding.button")
+                .with("count", count)
+                .with("damaged", Arg.yesNo(damaged))
+                .with("unit", unit)
+                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game));
+    }
+
+    private static String liberateMessage(Game game, Player player, String effect, String planetName) {
+        return Msg.of("faction.teAbilities.liberate")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("effect", effect)
+                .with("planet", planetName)
+                .build(game);
     }
 
     private static final List<UnitType> MINIATURIZED_STRUCTURE_TYPES = List.of(UnitType.Pds, UnitType.Spacedock);
@@ -478,12 +533,13 @@ public final class TeHelperAbilities {
             List<Button> buttons = List.of(
                     Buttons.red(
                             player.factionButtonChecker() + "removeStrandedStructures_" + tile.getPosition(),
-                            "Remove Structures in Space"),
-                    Buttons.gray("deleteButtons", Msg.of("common.game.keep.button"), Lang.of(game)));
+                            Msg.of("faction.teAbilities.removeStructures.button")
+                                    .build(player)),
+                    Buttons.gray("deleteButtons", Msg.of("faction.keepThem.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.action.teHelperAbilities.stranded")
-                            .with("player", player.getRepresentationUnfogged())
+                    Msg.of("faction.abilities.stranded")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("target", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     buttons);
@@ -513,7 +569,9 @@ public final class TeHelperAbilities {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " removed their structures from the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("faction.teAbilities.strandedRemoved")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("tile", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 }

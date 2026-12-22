@@ -59,12 +59,6 @@ public class MatchmakerService {
                     .build(pool.language()));
         }
 
-        Optional<String> hasAvoidListConflict = PartyValidator.hasAvoidListConflicts(allIds);
-        if (hasAvoidListConflict.isPresent())
-            return pool == MatchmakingPool.RU
-                    ? Optional.of(Msg.of("setup.queue.conflict").build(pool.language()))
-                    : hasAvoidListConflict;
-
         Optional<String> gameLimitProblem = PartyValidator.validateGameLimits(allIds);
         if (gameLimitProblem.isPresent())
             return pool == MatchmakingPool.RU

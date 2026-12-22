@@ -39,7 +39,7 @@ class ExhaustLeader extends GameStateSubcommand {
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.exhaustLeader.leaderNotFound")
+                    Msg.of("leader.exhaustLeader.leaderNotFound")
                             .with("leaderID", String.valueOf(leaderID))
                             .build(game));
             return;
@@ -48,7 +48,7 @@ class ExhaustLeader extends GameStateSubcommand {
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.exhaustLeader.leaderLocked")
+                    Msg.of("leader.exhaustLeader.leaderLocked")
                             .with("playerLeader", String.valueOf(playerLeader.getId()))
                             .build(game));
             return;
@@ -57,7 +57,7 @@ class ExhaustLeader extends GameStateSubcommand {
         if (playerLeader.isExhausted()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.exhaustLeader.leaderExhaustedAlready")
+                    Msg.of("leader.exhaustLeader.leaderExhaustedAlready")
                             .with("playerLeader", String.valueOf(playerLeader.getId()))
                             .build(game));
             return;
@@ -67,7 +67,7 @@ class ExhaustLeader extends GameStateSubcommand {
         if ("hyperagent".equalsIgnoreCase(leaderID)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.exhaustLeader.hyperAgentCannotBeExhausted").build(game));
+                    Msg.of("leader.exhaustLeader.hyperAgentCannotBeExhausted").build(game));
             return;
         }
         if (leaderID.contains("researchagent")) {

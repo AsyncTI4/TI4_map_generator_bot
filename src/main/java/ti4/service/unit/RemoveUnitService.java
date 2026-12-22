@@ -26,6 +26,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -190,7 +191,7 @@ public class RemoveUnitService {
                 && MonumentsTEButtonHandler.isPelagionMonument(game, unitOwner, tile);
 
         if (unitHoldersToRemoveFrom.isEmpty()) {
-            handleEmptyUnitHolders(event, tile, parsedUnit);
+            handleEmptyUnitHolders(event, game, tile, parsedUnit);
             return Collections.emptyList();
         }
 
@@ -214,8 +215,10 @@ public class RemoveUnitService {
         if (toRemoveCount > 0 && event != null) {
             MessageHelper.replyToMessage(
                     event,
-                    "Did not find enough " + parsedUnit.unitKey().getColor() + " units to remove, " + toRemoveCount
-                            + " missing.");
+                    Msg.of("common.didNotFindEnoughUnits")
+                            .with("color", parsedUnit.unitKey().getColor())
+                            .with("count", toRemoveCount)
+                            .build(game));
         }
 
         for (RemovedUnit removedUnit : allUnitsRemoved) {
@@ -293,14 +296,16 @@ public class RemoveUnitService {
         return holder.getUnitCount(unitKey);
     }
 
-    private static void handleEmptyUnitHolders(GenericInteractionCreateEvent event, Tile tile, ParsedUnit parsedUnit) {
+    private static void handleEmptyUnitHolders(
+            GenericInteractionCreateEvent event, Game game, Tile tile, ParsedUnit parsedUnit) {
         if (event instanceof ButtonInteractionEvent) {
             BotLogger.warning(
                     new LogOrigin(event),
                     event.getId() + " found a null UnitHolder with the following info: " + tile.getRepresentation()
                             + " " + parsedUnit.location());
         } else if (event != null) {
-            MessageHelper.replyToMessage(event, "Unable to determine where the units are being removed from.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhereUnitsBeing").build(game));
         }
     }
 }

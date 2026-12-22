@@ -62,7 +62,7 @@ public class MuaatHeroService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.muaatHero.adjudicatorBaAlMuaatHero").build(game));
+                        Msg.of("leader.muaatHero.adjudicatorBaAlMuaatHero").build(game));
             }
         }
     }

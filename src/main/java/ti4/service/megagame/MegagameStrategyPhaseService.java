@@ -23,7 +23,7 @@ public class MegagameStrategyPhaseService {
         MegagameGroupService.rotate(game);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Msg.of("common.megagameStrategyPhase.strategyCardGroupsShiftedOne")
+                Msg.of("setup.megagameStrategyPhase.strategyCardGroupsShiftedOne")
                         .with("megagameGroupService", String.valueOf(MegagameGroupService.summary(game)))
                         .build(game));
         sendGroupsImage(game, game.getMainGameChannel());

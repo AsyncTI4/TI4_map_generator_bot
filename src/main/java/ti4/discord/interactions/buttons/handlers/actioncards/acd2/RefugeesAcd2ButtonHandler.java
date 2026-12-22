@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -92,8 +93,10 @@ class RefugeesAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet, game) + " via _Refugees_.");
+                Msg.of("ac.refugeesAcd2.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
         if (infantryRemaining > 1) {
@@ -107,7 +110,7 @@ class RefugeesAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.outside")
-                            .with("player", target.getRepresentationUnfogged())
+                            .withPlayer(target, PlayerForm.UNFOGGED)
                             .build(game));
             return;
         }

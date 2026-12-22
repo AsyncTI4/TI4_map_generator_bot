@@ -436,7 +436,7 @@ public class MiltyRandomSetupService {
         if (sumMins > specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.miltyRandomSetup.factionSourceMinimumsSumWhich")
+                    Msg.of("setup.miltyRandomSetup.factionSourceMinimumsSumWhich")
                             .with("sumMins", String.valueOf(sumMins))
                             .with("specs", String.valueOf(specs.numFactions))
                             .build(Lang.of(event, null)));
@@ -445,7 +445,7 @@ public class MiltyRandomSetupService {
         if (sumMaxes < specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.miltyRandomSetup.factionSourceMaximumsSumWhich")
+                    Msg.of("setup.miltyRandomSetup.factionSourceMaximumsSumWhich")
                             .with("sumMaxes", String.valueOf(sumMaxes))
                             .with("specs", String.valueOf(specs.numFactions))
                             .build(Lang.of(event, null)));

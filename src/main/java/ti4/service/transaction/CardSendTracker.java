@@ -1,7 +1,8 @@
-package ti4.service.leader;
+package ti4.service.transaction;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.game.Game;
@@ -9,51 +10,33 @@ import ti4.game.Player;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 
-public enum HeroCardTracker {
-    NAALU("Naalu"),
-    YSSARIL("Yssaril");
-
-    private final String faction;
-
-    HeroCardTracker(String faction) {
-        this.faction = faction;
-    }
+public record CardSendTracker(String keyPrefix, Msg statusTemplate, Msg completion) {
 
     String key(Player owner) {
-        return "heroCards" + faction + "_" + owner.getFaction();
+        return keyPrefix + owner.getFaction();
     }
 
     public void start(Game game, Player owner, List<Player> senders) {
-        List<String> pending = senders.stream().map(Player::getFaction).toList();
+        List<String> pending =
+                senders.stream().map(Player::getFaction).distinct().toList();
         Progress progress = new Progress("", pending, List.of());
-        String id = "";
+        store(game, owner, progress.withMessageId(postStatus(game, owner, progress)));
+    }
+
+    private String postStatus(Game game, Player owner, Progress progress) {
         try {
-            id = owner.getCorrectChannel()
+            return owner.getCorrectChannel()
                     .sendMessage(status(game, progress))
                     .setAllowedMentions(List.of())
                     .complete()
                     .getId();
         } catch (RuntimeException e) {
             BotLogger.catchRestError(e);
-        }
-        if (pending.isEmpty()) {
-            game.removeStoredValue(key(owner));
-        } else {
-            game.setStoredValue(key(owner), new Progress(id, pending, List.of()).encode());
+            return "";
         }
     }
 
-    public void sent(Game game, Player owner, Player sender) {
-        String value = game.getStoredValue(key(owner));
-        if (value.isEmpty()) return;
-        Progress progress = Progress.parse(value);
-        if (!progress.record(sender.getFaction())) return;
-        if (!progress.messageId().isEmpty()) {
-            owner.getCorrectChannel()
-                    .editMessageById(progress.messageId(), status(game, progress))
-                    .setAllowedMentions(List.of())
-                    .queue(Consumers.nop(), BotLogger::catchRestError);
-        }
+    private void store(Game game, Player owner, Progress progress) {
         if (progress.pending().isEmpty()) {
             game.removeStoredValue(key(owner));
         } else {
@@ -61,21 +44,39 @@ public enum HeroCardTracker {
         }
     }
 
+    public boolean sent(Game game, Player owner, Player sender) {
+        String value = game.getStoredValue(key(owner));
+        if (value.isEmpty()) return false;
+        Progress progress = Progress.parse(value);
+        if (!progress.record(sender.getFaction())) return false;
+        store(game, owner, progress);
+        if (!progress.messageId().isEmpty()) {
+            try {
+                owner.getCorrectChannel()
+                        .editMessageById(progress.messageId(), status(game, progress))
+                        .setAllowedMentions(List.of())
+                        .queue(Consumers.nop(), BotLogger::catchRestError);
+            } catch (RuntimeException e) {
+                BotLogger.catchRestError(e);
+            }
+        }
+        return progress.pending().isEmpty();
+    }
+
     String status(Game game, Progress progress) {
-        String status = Msg.of("common.heroCards.status")
+        String status = statusTemplate
                 .with("sent", names(game, progress.sent()))
                 .with("pending", names(game, progress.pending()))
                 .build(game);
-        if (!progress.pending().isEmpty()) return status;
-        return status + "\n"
-                + Msg.of("common.heroCards.finished").with("faction", faction).build(game);
+        if (completion.isEmpty() || !progress.pending().isEmpty()) return status;
+        return status + "\n" + completion.build(game);
     }
 
     private static String names(Game game, List<String> factions) {
         if (factions.isEmpty()) return "—";
         return factions.stream()
                 .map(game::getPlayerFromColorOrFaction)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .map(player -> game.isFowMode()
                         ? player.getFactionEmojiOrColor()
                         : player.getRepresentation(false, false, true))
@@ -86,6 +87,10 @@ public enum HeroCardTracker {
         Progress {
             pending = new ArrayList<>(pending);
             sent = new ArrayList<>(sent);
+        }
+
+        Progress withMessageId(String id) {
+            return new Progress(id, pending, sent);
         }
 
         boolean record(String sender) {
@@ -100,6 +105,7 @@ public enum HeroCardTracker {
 
         static Progress parse(String value) {
             String[] parts = value.split("\\|", -1);
+            if (parts.length == 1) return new Progress("", factions(value), List.of());
             return new Progress(parts[0], factions(parts[1]), factions(parts[2]));
         }
 

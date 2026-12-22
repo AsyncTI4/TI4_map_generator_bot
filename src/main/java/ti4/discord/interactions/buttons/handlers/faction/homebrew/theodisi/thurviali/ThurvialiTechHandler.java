@@ -21,6 +21,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -123,7 +125,8 @@ public class ThurvialiTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure").build(game));
+                    Msg.of("homebrew.thurvialiTech.noPlayerHasAvailableStructure")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -202,7 +205,9 @@ public class ThurvialiTechHandler {
                     player.factionButtonChecker() + PLACE_MUTUALISM_STRUCTURE
                             + FoWHelper.factionOrColorForButtonId(owner) + "|" + unit.getAsyncId() + "|"
                             + planet.getName(),
-                    "Place on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                    Msg.of("homebrew.dreamUnits.placeOn.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game)));
         }
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
@@ -261,9 +266,12 @@ public class ThurvialiTechHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + unit.getName() + " into coexistence on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " with " + mutualismNameShownTo(game, player) + " and gains 1 command token.",
+                Msg.of("homebrew.thurvialiTech.placedIntoCoexistenceOnWithAnd")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .with("mutualismNameShownTo", mutualismNameShownTo(game, player))
+                        .build(game),
                 ButtonHelper.getGainCCButtons(player));
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, owner);
@@ -367,8 +375,11 @@ public class ThurvialiTechHandler {
                         .substring(currentSelection.length()));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " moved " + unit.getName() + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanet.getName(), game) + " with _Restructuring_.");
+                Msg.of("homebrew.thurvialiTech.movedToWithRestructuring")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (getRestructuringSelections(game, player).isEmpty()) {
             finishRestructuring(game, player, event);
@@ -388,7 +399,7 @@ public class ThurvialiTechHandler {
             game.removeStoredValue(RESTRUCTURING_SELECTED + player.getFaction());
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("common.game.turnChoice").build(game),
+                    Msg.of("homebrew.chooseWhetherEndTurnTake").build(game),
                     StartTurnService.getStartOfTurnButtons(player, game, true, event));
             return;
         }
@@ -438,10 +449,14 @@ public class ThurvialiTechHandler {
                             }
                             buttons.add(Buttons.green(
                                     player.factionButtonChecker() + SELECT_RESTRUCTURING_STRUCTURE + selection,
-                                    "Remove " + unit.getName() + " from "
-                                            + (holder instanceof Planet planet
-                                                    ? Helper.getPlanetRepresentation(planet.getName(), game)
-                                                    : tile.getRepresentationForButtons(game, player)),
+                                    Msg.of("homebrew.thurvialiTech.removeFrom.button")
+                                            .with("name", unit.localizedName(Lang.of(game)))
+                                            .with(
+                                                    "planet",
+                                                    (holder instanceof Planet planet
+                                                            ? Helper.getPlanetRepresentation(planet.getName(), game)
+                                                            : tile.getRepresentationForButtons(game, player)))
+                                            .build(game),
                                     unitKey.unitEmoji()));
                         }
                     }
@@ -501,7 +516,10 @@ public class ThurvialiTechHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_RESTRUCTURING_STRUCTURE + selections.getFirst() + "|"
                             + planetName,
-                    "Place " + unit.getName() + " on " + Helper.getPlanetRepresentation(planetName, game),
+                    Msg.of("homebrew.thurvialiTech.placeOn.button")
+                            .with("name", unit.localizedName(Lang.of(game)))
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     unit.getUnitEmoji()));
         }
         if (buttons.isEmpty()) {

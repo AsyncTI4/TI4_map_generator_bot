@@ -11,6 +11,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.AddUnitService;
@@ -43,9 +45,10 @@ public class BrynfolkUnitHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " returned 1 control token from Blot and placed a Dreyki Tithe-Eater on "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("homebrew.brynfolkUnit.returned1ControlTokenFromBlot")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

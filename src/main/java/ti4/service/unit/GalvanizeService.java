@@ -18,6 +18,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -53,12 +55,8 @@ public class GalvanizeService {
         String pos = tile.getPosition() + "_";
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             String uhName = unitHolder.getName();
-            String uhRepresentation;
-            if ("space".equalsIgnoreCase(uhName)) {
-                uhRepresentation = " In Space " + tile.getPosition();
-            } else {
-                uhRepresentation = " On " + Helper.getPlanetRepresentation(uhName, game);
-            }
+            boolean space = "space".equalsIgnoreCase(uhName);
+            String place = space ? tile.getPosition() : Helper.getPlanetRepresentation(uhName, game);
             for (UnitKey unit : unitHolder.getUnitsByState().keySet()) {
                 int total = unitHolder.getUnitCount(unit);
                 if (!player.unitBelongsToPlayer(unit) || total <= 0) {
@@ -71,12 +69,14 @@ public class GalvanizeService {
                 if (ungalvanized > 0)
                     buttons.add(Buttons.green(
                             factionChecker + "galvanize_" + unitIdPart,
-                            "Galvanize 1 " + unit.unitName() + uhRepresentation,
+                            toggleLabel(true, unit, space, place),
+                            Lang.of(game),
                             unit.unitEmoji()));
                 if (galvanized > 0)
                     buttons.add(Buttons.red(
                             factionChecker + "ungalvanize_" + unitIdPart,
-                            "Ungalvanize 1 " + unit.unitName() + uhRepresentation,
+                            toggleLabel(false, unit, space, place),
+                            Lang.of(game),
                             unit.unitEmoji()));
             }
         }
@@ -110,6 +110,14 @@ public class GalvanizeService {
         });
     }
 
+    public static Msg toggleLabel(boolean add, UnitKey unit, boolean space, String place) {
+        return Msg.of("common.galvanize.toggle.button")
+                .with("add", Arg.yesNo(add))
+                .with("unit", unit.unitName())
+                .with("where", Arg.spaceOrPlanet(space))
+                .with("place", place);
+    }
+
     private static void resolveGalvanize(
             ButtonInteractionEvent event,
             Game game,
@@ -118,15 +126,21 @@ public class GalvanizeService {
             UnitHolder uh,
             UnitKey unit,
             boolean add) {
-        String uhName = uh.getRepresentation(game), grammar = " in ";
-        if (uh instanceof Planet) grammar = " on ";
         if (add) uh.addGalvanizedUnit(unit, 1);
         if (!add) uh.removeGalvanizedUnit(unit, 1);
         refreshGalvanizeButtons(event, game, player, tile);
-        String descr = unit.unitType().humanReadableName() + grammar + uhName;
-        String addRemove = add ? " galvanized " : " removed galvanize from ";
-        String msg = player.getRepresentation() + addRemove + descr + " in tile "
-                + tile.getRepresentationForButtons(game, player);
+        String msg = Msg.of("common.galvanize.toggled")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("add", Arg.yesNo(add))
+                .with(
+                        "unit",
+                        Msg.of("common.unitType.name")
+                                .with("unit", unit.unitType().plainName())
+                                .with("name", unit.unitType().humanReadableName()))
+                .with("where", Arg.spaceOrPlanet(!(uh instanceof Planet)))
+                .with("holder", uh.getRepresentation(game))
+                .with("tile", tile.getRepresentationForButtons(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
     }
 

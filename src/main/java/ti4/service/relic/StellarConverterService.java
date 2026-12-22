@@ -11,7 +11,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.RandomHelper;
-import ti4.helpers.RelicExploreTexts;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -53,11 +52,9 @@ public class StellarConverterService {
                 p = p2;
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
-                        RelicExploreTexts.withRaw(
-                                RelicExploreTexts.withPlayer(
-                                        Msg.of("explore.relic.stellarConverter.regret"), p2, PlayerForm.UNFOGGED),
-                                "planet",
-                                Mapper.getPlanet(planetName).getName()));
+                        Msg.of("explore.relic.stellarConverter.regret")
+                                .withPlayer(p2, PlayerForm.UNFOGGED)
+                                .with("planet", Mapper.getPlanet(planetName).localizedName(Lang.of(game))));
                 DestroyUnitService.destroyAllUnits(event, tile, game, unitHolder, false);
             }
         }
@@ -70,10 +67,8 @@ public class StellarConverterService {
         message2.append(" has been _Stellar Converter_'d");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                RelicExploreTexts.withRaw(
-                                Msg.of("explore.relic.stellarConverter.converted"),
-                                "planet",
-                                Mapper.getPlanet(planetName).getName())
+                Msg.of("explore.relic.stellarConverter.converted")
+                        .with("planet", Mapper.getPlanet(planetName).localizedName(Lang.of(game)))
                         .build(Lang.of(event, game)));
 
         message2.append(" by ");

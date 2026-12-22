@@ -30,13 +30,15 @@ class ChangeToBaseGame extends GameStateSubcommand {
             codex = codexOption.getAsString();
             if ("y".equalsIgnoreCase(codex)) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("common.game.codexRemoved").build(game));
+                        event.getChannel(),
+                        Msg.of("game.removedCodexActionCards").build(game));
             }
         }
         game.setBaseGameMode(true);
         Helper.removePoKComponents(game, codex);
         SetDeckService.setDeck(event, game, "agenda_deck", Mapper.getDecks().get("agendas_base_game"));
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), Msg.of("common.game.pok").build(game));
+                event.getChannel(),
+                Msg.of("game.removedProphecyKingsComponents").build(game));
     }
 }

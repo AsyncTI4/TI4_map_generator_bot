@@ -29,7 +29,7 @@ class HydromorphicDiscard extends GameStateSubcommand {
         String cardId = player.removeHydromorphicCard(identifier);
         if (cardId == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.hydroMissing").build(game));
+                    event, Msg.of("homebrew.noHydromorphicCardIdFound").build(game));
             return;
         }
         game.returnHydromorphicCard(cardId);

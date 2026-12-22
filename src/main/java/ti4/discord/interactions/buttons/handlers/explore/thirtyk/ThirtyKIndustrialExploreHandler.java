@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
@@ -45,8 +46,10 @@ public class ThirtyKIndustrialExploreHandler {
         buttons.add(Buttons.blue(player.factionButtonChecker() + REPURPOSE_TG, "Gain 1 Trade Good"));
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                player.getRepresentation() + ", you may spend 5 resources to place a space dock on "
-                        + Helper.getPlanetRepresentation(planetID, game) + "; if you don't, gain 1 trade good.",
+                Msg.of("explore.thirtyKIndustrialExplore.youMaySpend5ResourcesTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game),
                 buttons);
     }
 
@@ -62,9 +65,10 @@ public class ThirtyKIndustrialExploreHandler {
                 game,
                 player,
                 "res",
-                "The old facilities roar back to life: " + player.getRepresentationNoPing() + " places a space dock on "
-                        + Helper.getPlanetRepresentation(planetID, game)
-                        + " (_Repurposed Facilities_). Please spend 5 resources.");
+                Msg.of("explore.thirtyKIndustrialExplore.theOldFacilitiesRoarBackTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game));
     }
 
     @ButtonHandler(REPURPOSE_TG)
@@ -92,8 +96,10 @@ public class ThirtyKIndustrialExploreHandler {
         }
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                player.getRepresentation() + ", you may replace 1 infantry on "
-                        + Helper.getPlanetRepresentation(planetID, game) + " with 1 mech.",
+                Msg.of("explore.thirtyKIndustrialExplore.youMayReplace1InfantryOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + MILITARY_DOCUMENTS_MECH + planetID,
@@ -121,9 +127,10 @@ public class ThirtyKIndustrialExploreHandler {
             GenericInteractionCreateEvent event, Game game, Player player, String planetID) {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                player.getRepresentation()
-                        + ", gain 2 commodities, or spend 1 influence to reveal and resolve the next industrial"
-                        + " exploration card on " + Helper.getPlanetRepresentation(planetID, game) + ".",
+                Msg.of("explore.thirtyKIndustrialExplore.gain2CommoditiesOrSpend1")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game),
                 List.of(
                         Buttons.green(player.factionButtonChecker() + FORESIGHT_COMMODITIES, "Gain 2 Commodities"),
                         Buttons.blue(
@@ -184,12 +191,14 @@ public class ThirtyKIndustrialExploreHandler {
         String next = game.drawExplore(INDUSTRIAL);
         if (next == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.industrial").build(game));
+                    event, Msg.of("homebrew.industrialExplorationDeckEmpty").build(game));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);
-        String message = player.getRepresentationNoPing() + " revealed the next industrial exploration card for "
-                + Helper.getPlanetRepresentation(planetID, game) + ":";
+        String message = Msg.of("explore.thirtyKIndustrialExplore.revealedTheNextIndustrialExplorationCard")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
         ExploreService.resolveExplore(event, next, tile, planetID, message, player, game);
     }
 

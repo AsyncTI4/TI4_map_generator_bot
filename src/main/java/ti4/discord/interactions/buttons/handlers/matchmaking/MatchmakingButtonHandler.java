@@ -151,8 +151,8 @@ public class MatchmakingButtonHandler {
     }
 
     private static void offerCancelSearchPrompt(ButtonInteractionEvent event) {
-        Button yes = Buttons.red(CANCEL_SEARCH_CONFIRM_BUTTON_ID, queueText(event, "setup.queue.yes"));
-        Button no = Buttons.gray(CANCEL_SEARCH_DECLINE_BUTTON_ID, queueText(event, "setup.queue.no"));
+        Button yes = Buttons.red(CANCEL_SEARCH_CONFIRM_BUTTON_ID, queueText(event, "game.summary.yes"));
+        Button no = Buttons.gray(CANCEL_SEARCH_DECLINE_BUTTON_ID, queueText(event, "game.summary.no"));
         event.reply(queueText(event, "setup.queue.cancel"))
                 .setEphemeral(true)
                 .addComponents(ActionRow.of(yes, no))
@@ -312,7 +312,7 @@ public class MatchmakingButtonHandler {
                 DEFAULT_PACE_OPTIONS,
                 REQUIRE_SELECTION);
         Modal.Builder modal = Modal.create(modalId, title)
-                .addComponents(Label.of(queueText(event, "setup.queue.expansions"), expansions))
+                .addComponents(Label.of(queueText(event, "game.summary.expansions"), expansions))
                 .addComponents(Label.of(queueText(event, "setup.queue.count"), playerCounts))
                 .addComponents(Label.of(queueText(event, "setup.queue.goal"), victoryPoints))
                 .addComponents(Label.of(queueText(event, "setup.queue.pace"), paces));

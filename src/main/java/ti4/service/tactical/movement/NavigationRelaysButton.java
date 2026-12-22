@@ -17,7 +17,7 @@ public final class NavigationRelaysButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "exhaustTech_dsuydab",
-                Msg.of("tactical.navigationRelaysButton.exhaustNavigationRelays.button"),
+                Msg.of("tactical.navigationRelays.exhaustNavigationRelays.button"),
                 Lang.of(ctx.game),
                 FactionEmojis.uydai));
     }

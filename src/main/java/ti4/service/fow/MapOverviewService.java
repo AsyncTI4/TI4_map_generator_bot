@@ -17,6 +17,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.message.MessageHelper;
@@ -70,7 +71,8 @@ public class MapOverviewService {
         if (viewOf(game, event) == View.NONE) {
             return Optional.empty();
         }
-        return Optional.of(Buttons.green(OVERVIEW_BUTTON_ID, "Overview"));
+        return Optional.of(Buttons.green(
+                OVERVIEW_BUTTON_ID, Msg.of("fow.map.overview.button").build(game)));
     }
 
     public static Optional<Button> gmOverviewButton(
@@ -124,7 +126,8 @@ public class MapOverviewService {
     public static void showOverview(ButtonInteractionEvent event, Game game) {
         View view = viewOf(game, event);
         if (view == View.NONE) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "The overview isn't available here.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("fow.map.unavailable").build(game));
             return;
         }
         Player prefsOwner = view == View.GM ? game.getPlayer(event.getUser().getId()) : viewer(game, event);

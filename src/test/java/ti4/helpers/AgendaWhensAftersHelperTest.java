@@ -16,7 +16,6 @@ import org.mockito.Mockito;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.testUtils.BaseTi4Test;
 
@@ -64,11 +63,9 @@ class AgendaWhensAftersHelperTest extends BaseTi4Test {
                     Mockito.mock(ButtonInteractionEvent.class), game, holder);
 
             messages.verify(
-                    () -> MessageHelper.sendMessageToChannel(
-                            ArgumentMatchers.<MessageChannel>any(),
-                            ArgumentMatchers.<Msg>argThat(msg -> "agenda.whens.nudge".equals(msg.key())),
-                            ArgumentMatchers.<SupportedLanguage>any(),
-                            ArgumentMatchers.<Game>any()),
+                    () -> MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            ArgumentMatchers.<Player>any(),
+                            ArgumentMatchers.<Msg>argThat(msg -> "agenda.whens.nudge".equals(msg.key()))),
                     atLeastOnce());
             messages.verify(
                     () -> MessageHelper.sendMessageToChannelWithButtons(

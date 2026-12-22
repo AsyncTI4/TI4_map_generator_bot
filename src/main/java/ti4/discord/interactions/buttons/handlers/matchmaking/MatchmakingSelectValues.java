@@ -47,7 +47,7 @@ public class MatchmakingSelectValues {
                 .with(
                         "restrictions",
                         criteria.restrictions().isEmpty()
-                                ? Msg.of("setup.queue.none").build(SupportedLanguage.RU)
+                                ? Msg.of("common.playerStats.none").build(SupportedLanguage.RU)
                                 : labels(criteria.restrictions()))
                 .build(SupportedLanguage.RU);
     }

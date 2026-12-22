@@ -38,7 +38,7 @@ class AddToSplice extends GameStateSubcommand {
         if (!currentSpliceType.isEmpty() && !currentSpliceType.equalsIgnoreCase(spliceType)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.addToSplice.currentSpliceSpliceSoCard")
+                    Msg.of("tf.addToSplice.currentSpliceSpliceSoCard")
                             .with("currentSpliceType", String.valueOf(currentSpliceType))
                             .with("spliceType", String.valueOf(spliceType))
                             .with("spliceType3", String.valueOf(spliceType))
@@ -82,12 +82,11 @@ class AddToSplice extends GameStateSubcommand {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.addToSplice.spliceParticipantOrderHasBeen")
-                                .build(game));
+                        Msg.of("tf.addToSplice.spliceParticipantOrderHasBeen").build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.addToSplice.spliceHasFollowingOrderParticipants")
+                        Msg.of("tf.addToSplice.spliceHasFollowingOrderParticipants")
                                 .with(
                                         "buttonHelperTwilightsFall",
                                         String.valueOf(ButtonHelperTwilightsFall.getSpliceOrderString(participants)))

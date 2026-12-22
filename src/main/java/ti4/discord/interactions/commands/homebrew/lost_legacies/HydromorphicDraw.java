@@ -34,7 +34,7 @@ class HydromorphicDraw extends GameStateSubcommand {
         }
         if (drawn == 0) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.hydroEmpty").build(game));
+                    event, Msg.of("common.noHydromorphicCardsRemainDeck").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
