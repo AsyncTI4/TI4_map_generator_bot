@@ -93,7 +93,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
         PlanetModel model = Mapper.getPlanet(planet);
         MessageChannel channel = player.getCorrectChannel();
 
-        SupportedLanguage language = Lang.forCorrectChannel(player);
+        SupportedLanguage language = Lang.of(player);
         String exhaustMsg = Msg.of("common.planetAbility.used")
                 .with("emoji", player.getFactionEmoji())
                 .with("planet", model.localizedName(language))

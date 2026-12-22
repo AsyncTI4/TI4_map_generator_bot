@@ -26,6 +26,6 @@ class ReactionButtonHandler {
 
     static String readyForNextPhaseText(Game game, Player player) {
         Msg msg = Msg.of("status.end.readyFor.reaction").with("phase", StartPhaseService.statusEndNextPhase(game));
-        return msg.build(Lang.forCorrectChannel(player));
+        return msg.build(Lang.of(player));
     }
 }

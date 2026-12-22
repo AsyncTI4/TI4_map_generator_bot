@@ -147,7 +147,7 @@ public class ScorePublicObjectiveService {
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                 .with("emoji", Arg.raw(emojiName))
                 .with("objective", Arg.raw(poName))
-                .build(Lang.forCorrectChannel(player));
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannel(channel, message);
         if (game.isFowMode()) {
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, message);
@@ -169,7 +169,7 @@ public class ScorePublicObjectiveService {
             ButtonHelper.offerMMBoon(player, game);
         }
         if (player.hasTech("tf-yinascendant") && !poName.toLowerCase().contains("custodian")) {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToCorrectChannel(
                     player,
                     Msg.of("status.score.yinAscendant").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
@@ -224,7 +224,7 @@ public class ScorePublicObjectiveService {
                 || poName.toLowerCase().contains("amass wealth")
                 || poName.toLowerCase().contains("manipulate galactic law")
                 || poName.toLowerCase().contains("hold vast reserves")) {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             String exhaustPrompt = Msg.of("status.score.exhaustPlanets")
                     .with("player", Arg.player(player, PlayerForm.UNFOGGED))
                     .build(lang);
@@ -286,7 +286,8 @@ public class ScorePublicObjectiveService {
                     player.setStrategicCC(currentStrat - requiredSpend);
                     MessageHelper.sendMessageToCorrectChannel(
                             player,
-                            withPlayer("status.score.galvanize.fromStrategy", player)
+                            Msg.of("status.score.galvanize.fromStrategy")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("before", Arg.raw(String.valueOf(currentStrat)))
                                     .with("after", Arg.raw(String.valueOf(player.getStrategicCC()))));
                 } else {
@@ -306,13 +307,15 @@ public class ScorePublicObjectiveService {
                     if (currentStrat == 0) {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
-                                withPlayer("status.score.galvanize.fromTactic", player)
+                                Msg.of("status.score.galvanize.fromTactic")
+                                        .withPlayer(player, PlayerForm.REPRESENTATION)
                                         .with("before", Arg.raw(currentCC))
                                         .with("after", Arg.raw(player.getCCRepresentation())));
                     } else {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
-                                withPlayer("status.score.galvanize.fromBoth", player)
+                                Msg.of("status.score.galvanize.fromBoth")
+                                        .withPlayer(player, PlayerForm.REPRESENTATION)
                                         .with("tactic", Arg.raw(String.valueOf(subtract)))
                                         .with("strategy", Arg.raw(String.valueOf(currentStrat)))
                                         .with("before", Arg.raw(currentCC))
@@ -322,7 +325,9 @@ public class ScorePublicObjectiveService {
             } else {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
-                        withPlayer("status.score.commandTokensShort", player).with("amount", Arg.raw("6")));
+                        Msg.of("status.score.commandTokensShort")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .with("amount", Arg.raw("6")));
             }
         }
     }
@@ -337,7 +342,8 @@ public class ScorePublicObjectiveService {
         if (currentStrat + currentTact < requiredSpend) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
-                    withPlayer("status.score.commandTokensShort", player)
+                    Msg.of("status.score.commandTokensShort")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("amount", Arg.raw(String.valueOf(requiredSpend))));
             return;
         }
@@ -359,20 +365,17 @@ public class ScorePublicObjectiveService {
 
         MessageHelper.sendMessageToCorrectChannel(
                 player,
-                withPlayer("status.score.leadFromTheFront.spent", player)
+                Msg.of("status.score.leadFromTheFront.spent")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("strategy", Arg.count(spentFromStrat))
                         .with("tactic", Arg.count(spentFromTactics))
                         .with("emelpar", Arg.raw(hasReadiedEmelpar ? "yes" : "no")));
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.REDISTRIBUTE_CCs);
-            buttons.add(Buttons.declineDeleteButtonsGray(Lang.forCorrectChannel(player)));
+            buttons.add(Buttons.declineDeleteButtonsGray(Lang.of(player)));
             MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("status.score.redistribute"), buttons);
         }
-    }
-
-    private static Msg withPlayer(String key, Player player) {
-        return Msg.of(key).with("player", Arg.player(player, PlayerForm.REPRESENTATION));
     }
 
     private static void deductTradeGoods(Player player, int amount) {
@@ -385,7 +388,8 @@ public class ScorePublicObjectiveService {
         player.setTg(oldtg - amount);
         MessageHelper.sendMessageToCorrectChannel(
                 player,
-                withPlayer("status.score.tradeGoodsDeducted", player)
+                Msg.of("status.score.tradeGoodsDeducted")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("amount", Arg.raw(String.valueOf(amount)))
                         .with("before", Arg.raw(String.valueOf(oldtg)))
                         .with("after", Arg.raw(String.valueOf(player.getTg()))));

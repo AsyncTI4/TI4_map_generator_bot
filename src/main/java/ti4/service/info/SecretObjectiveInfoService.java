@@ -98,8 +98,7 @@ public class SecretObjectiveInfoService {
         }
 
         ThreadChannel cardsInfoThreadChannel = player.getCardsInfoThread();
-        MessageHelper.sendMessageToChannelWithButtons(
-                cardsInfoThreadChannel, secretMsg, Lang.of(player), game, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(cardsInfoThreadChannel, secretMsg, Lang.of(player), buttons);
     }
 
     public static String getSecretObjectiveCardInfo(Game game, Player player) {

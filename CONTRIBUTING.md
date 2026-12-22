@@ -256,7 +256,8 @@ The bot is being prepared for translation. Until a flow is migrated, keep writin
 - Patterns use ICU MessageFormat: write a literal apostrophe as `''` (`Dok ''N Pic''s`), quote literal braces as `'{'`, and write a leading space as `\u0020`.
 - Only edit the English base file. Do not edit `*_ru` or other language files; missing keys fall back to English.
 - Never put display text into a button `custom_id` or select value, and keep channel and thread names English.
-- `BundleIntegrityTest` and `UsedKeysTest` check the bundles and every literal key.
+- Pass the `Msg` straight to a button or send when you can: `Buttons.green(id, Msg.of("common.done.button"), game)`, `MessageHelper.sendMessageToChannel(channel, msg, game)`, `MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons)`. `msg.withPlayer(player, PlayerForm.REPRESENTATION)` fills a `{player}` argument.
+- `BundleIntegrityTest`, `UsedKeysTest` and `DiscordLimitsI18nTest` check the bundles, every literal key and label lengths, and run in every build. Checks of the translated text itself are off by default; run them with `mvn test -Plocalization-tests`. If you change or remove an English key, `BundleIntegrityTest` prints the translations to update but does not fail.
 
 # Adding Homebrew Content
 

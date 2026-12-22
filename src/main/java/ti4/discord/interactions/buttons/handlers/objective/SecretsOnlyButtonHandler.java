@@ -23,7 +23,7 @@ class SecretsOnlyButtonHandler {
                 .split("_", 2);
         if (tagAndSecret.length != 2 || !SecretsOnlyService.keep(game, player, tagAndSecret[0], tagAndSecret[1])) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("status.secretsOnly.offerGone"), Lang.of(player), game);
+                    player.getCardsInfoThread(), Msg.of("status.secretsOnly.offerGone"), Lang.of(player));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -44,8 +44,7 @@ class SecretsOnlyButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("status.secretsOnly.keptOne").with("player", Arg.raw(player.getRepresentationNoPing())),
-                Lang.forCorrectChannel(player),
-                game);
+                Lang.of(player));
         Game.checkSOLimit(player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (SecretsOnlyService.STARTING_OFFER_TAG.equals(tagAndSecret[0]) && !game.isFowMode()) {

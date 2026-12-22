@@ -52,7 +52,6 @@ public class DiscardSecretService {
                     player.getCardsInfoThread(),
                     Msg.of("status.secret.discard.undo").with("objective", objective),
                     lang,
-                    game,
                     buttons);
         }
 

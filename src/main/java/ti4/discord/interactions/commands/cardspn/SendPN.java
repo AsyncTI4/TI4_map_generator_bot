@@ -152,7 +152,7 @@ class SendPN extends GameStateSubcommand {
                 .with("pnEmoji", Arg.emoji(CardEmojis.PN))
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer), game);
+            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer));
             MessageHelper.sendMessageToCorrectChannel(player, Msg.of("transaction.command.sent"));
         } else {
             MessageHelper.sendMessageToCorrectChannel(player, message);

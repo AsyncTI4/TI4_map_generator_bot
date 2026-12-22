@@ -68,21 +68,20 @@ class Info extends GameStateSubcommand {
         boolean hidesMap = !FoWHelper.canSeeWholeMap(game, event);
 
         StringBuilder sb = new StringBuilder();
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.title")))
-                .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.name")) + " ")
+        sb.append(Msg.of("common.classicInfo.title").build(game)).append('\n');
+        sb.append(Msg.of("common.classicInfo.name").build(game) + " ")
                 .append(game.getName())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.owner")) + " ")
+        sb.append(Msg.of("common.classicInfo.owner").build(game) + " ")
                 .append(game.getOwnerName())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.created")) + " ")
+        sb.append(Msg.of("common.classicInfo.created").build(game) + " ")
                 .append(game.getCreationDate())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.modified")) + " ")
+        sb.append(Msg.of("common.classicInfo.modified").build(game) + " ")
                 .append(Helper.getDateRepresentation(game.getLastModifiedDate()))
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.ended")))
+        sb.append(Msg.of("common.classicInfo.ended").build(game))
                 .append(
                         Lang.of(game).isEnglish()
                                 ? String.valueOf(game.isHasEnded())
@@ -90,11 +89,11 @@ class Info extends GameStateSubcommand {
                 .append('`')
                 .append('\n');
         if (game.isHasEnded())
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.endDate")) + " ")
+            sb.append(Msg.of("common.classicInfo.endDate").build(game) + " ")
                     .append(Helper.getDateRepresentation(game.getEndedDate()))
                     .append('\n');
         List<Player> winners = game.getWinners();
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.completed")))
+        sb.append(Msg.of("common.classicInfo.completed").build(game))
                 .append(
                         Lang.of(game).isEnglish()
                                 ? String.valueOf(!winners.isEmpty())
@@ -102,7 +101,7 @@ class Info extends GameStateSubcommand {
                 .append('`')
                 .append('\n');
         if (game.hasWinner()) {
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.winners")) + " ");
+            sb.append(Msg.of("common.classicInfo.winners").build(game) + " ");
             for (int i = 0; i < winners.size(); i++) {
                 if (i > 0) sb.append(", ");
                 sb.append(winners.get(i).getRepresentationNoPing());
@@ -110,84 +109,81 @@ class Info extends GameStateSubcommand {
             sb.append('\n');
         }
 
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.setup")) + " ")
-                .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.points")) + " ")
+        sb.append(Msg.of("common.classicInfo.setup").build(game) + " ").append('\n');
+        sb.append(Msg.of("common.classicInfo.points").build(game) + " ")
                 .append(game.getVp())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.secret")) + " ")
+        sb.append(Msg.of("common.classicInfo.secret").build(game) + " ")
                 .append(game.getMaxSOCountPerPlayer())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.privateGame")) + " ")
+        sb.append(Msg.of("common.classicInfo.privateGame").build(game) + " ")
                 .append(
                         Lang.of(game).isEnglish()
                                 ? String.valueOf(privateGame)
                                 : GameSummaryService.yesNo(game, privateGame))
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.modes")) + " ")
+        sb.append(Msg.of("common.classicInfo.modes").build(game) + " ")
                 .append(game.getGameModesText(mode -> GameModeService.modeName(game, mode)))
                 .append('\n');
         if (game.isCompetitiveTIGLGame()) {
             // Game Rank
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.rank")));
+            sb.append(Msg.of("common.classicInfo.rank").build(game));
             TIGLRank rank = game.getMinimumTIGLRankAtGameStart();
             if (rank == null) {
-                sb.append(" " + GameSummaryService.text(game, Msg.of("common.classicInfo.unknown")));
+                sb.append(" " + Msg.of("common.classicInfo.unknown").build(game));
             } else {
                 sb.append(game.getMinimumTIGLRankAtGameStart().getName()).append("**");
             }
             sb.append('\n');
 
             // Player Rank
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.ranks")) + "\n");
+            sb.append(Msg.of("common.classicInfo.ranks").build(game) + "\n");
             for (Player player : game.getPlayers().values()) {
                 rank = player.getPlayerTIGLRankAtGameStart();
                 sb.append("> ").append(player.getRepresentationNoPing());
                 if (rank == null) {
-                    sb.append(" " + GameSummaryService.text(game, Msg.of("common.classicInfo.unknown")));
+                    sb.append(" " + Msg.of("common.classicInfo.unknown").build(game));
                 } else {
                     sb.append(" **").append(rank.getName()).append("**");
                 }
                 sb.append('\n');
             }
         }
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.template")))
+        sb.append(Msg.of("common.classicInfo.template").build(game))
                 .append(game.getMapTemplateID())
                 .append('`')
                 .append('\n');
         if (!hidesMap) {
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.map")))
+            sb.append(Msg.of("common.classicInfo.map").build(game))
                     .append(game.getMapString())
                     .append('`')
                     .append('\n');
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.hex")) + " ")
+            sb.append(Msg.of("common.classicInfo.hex").build(game) + " ")
                     .append(game.getHexSummary())
                     .append('`')
                     .append('\n');
         } else {
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.hidden")))
-                    .append('\n');
+            sb.append(Msg.of("common.classicInfo.hidden").build(game)).append('\n');
         }
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.show")))
+        sb.append(Msg.of("common.classicInfo.show").build(game))
                 .append(
                         Lang.of(game).isEnglish()
                                 ? String.valueOf(game.isShowMapSetup())
                                 : GameSummaryService.yesNo(game, game.isShowMapSetup()))
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.strategy")))
+        sb.append(Msg.of("common.classicInfo.strategy").build(game))
                 .append(game.getScSetID())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.cards")))
+        sb.append(Msg.of("common.classicInfo.cards").build(game))
                 .append(game.getStrategyCardSet().getScIDs())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.decks")) + " ")
-                .append('\n');
+        sb.append(Msg.of("common.classicInfo.decks").build(game) + " ").append('\n');
         sb.append("- ")
                 .append(CardEmojis.getACEmoji(game))
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.action")))
+                .append(Msg.of("common.classicInfo.action").build(game))
                 .append(game.getAcDeckID())
                 .append("` ")
                 .append(game.getActionCardDeckSize())
@@ -196,7 +192,7 @@ class Info extends GameStateSubcommand {
                 .append('\n');
         sb.append("- ")
                 .append(CardEmojis.SecretObjective)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.secretDeck")))
+                .append(Msg.of("common.classicInfo.secretDeck").build(game))
                 .append(game.getSoDeckID())
                 .append("` ")
                 .append(game.getSecretObjectiveDeckSize())
@@ -205,7 +201,7 @@ class Info extends GameStateSubcommand {
                 .append('\n');
         sb.append("- ")
                 .append(CardEmojis.Public1)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.first")))
+                .append(Msg.of("common.classicInfo.first").build(game))
                 .append(game.getStage1PublicDeckID())
                 .append("` ")
                 .append(game.getPublicObjectives1DeckSize())
@@ -217,7 +213,7 @@ class Info extends GameStateSubcommand {
                         .build(game));
         sb.append("- ")
                 .append(CardEmojis.Public2)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.second")))
+                .append(Msg.of("common.classicInfo.second").build(game))
                 .append(game.getStage2PublicDeckID())
                 .append("` ")
                 .append(game.getPublicObjectives2DeckSize())
@@ -229,7 +225,7 @@ class Info extends GameStateSubcommand {
                         .build(game));
         sb.append("- ")
                 .append(CardEmojis.Agenda)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.agenda")))
+                .append(Msg.of("common.classicInfo.agenda").build(game))
                 .append(game.getAgendaDeckID())
                 .append("` ")
                 .append(game.getAgendaDeckSize())
@@ -240,7 +236,7 @@ class Info extends GameStateSubcommand {
                 && !"null".equals(game.getEventDeckID())
                 && !game.getEventDeckID().isEmpty()) {
             sb.append("- ")
-                    .append(GameSummaryService.text(game, Msg.of("common.classicInfo.eventsDeck")))
+                    .append(Msg.of("common.classicInfo.eventsDeck").build(game))
                     .append(game.getEventDeckID())
                     .append("` ")
                     .append(game.getEventDeckSize())
@@ -250,69 +246,68 @@ class Info extends GameStateSubcommand {
         }
         sb.append("- ")
                 .append(TechEmojis.NonUnitTechSkip)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.tech")))
+                .append(Msg.of("common.classicInfo.tech").build(game))
                 .append(game.getTechnologyDeckID())
                 .append('`')
                 .append('\n');
         sb.append("- ")
                 .append(CardEmojis.RelicCard)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.relic")))
+                .append(Msg.of("common.classicInfo.relic").build(game))
                 .append(game.getRelicDeckID())
                 .append("` ")
                 .append(game.getRelicDeckSize())
                 .append('/')
                 .append(game.getRelicFullDeckSize())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.explore")))
+        sb.append(Msg.of("common.classicInfo.explore").build(game))
                 .append(game.getExplorationDeckID())
                 .append('`')
                 .append('\n');
         sb.append(" - ")
                 .append(CardEmojis.IndustrialCard)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.industrial")) + " ")
+                .append(Msg.of("common.classicInfo.industrial").build(game) + " ")
                 .append(game.getIndustrialExploreDeckSize())
                 .append('/')
                 .append(game.getIndustrialExploreFullDeckSize())
                 .append('\n');
         sb.append(" - ")
                 .append(CardEmojis.HazardousCard)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.hazardous")) + " ")
+                .append(Msg.of("common.classicInfo.hazardous").build(game) + " ")
                 .append(game.getHazardousExploreDeckSize())
                 .append('/')
                 .append(game.getHazardousExploreFullDeckSize())
                 .append('\n');
         sb.append(" - ")
                 .append(CardEmojis.CulturalCard)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.cultural")) + " ")
+                .append(Msg.of("common.classicInfo.cultural").build(game) + " ")
                 .append(game.getCulturalExploreDeckSize())
                 .append('/')
                 .append(game.getCulturalExploreFullDeckSize())
                 .append('\n');
         sb.append(" - ")
                 .append(CardEmojis.FrontierCard)
-                .append(GameSummaryService.text(game, Msg.of("common.classicInfo.frontier")) + " ")
+                .append(Msg.of("common.classicInfo.frontier").build(game) + " ")
                 .append(game.getFrontierExploreDeckSize())
                 .append('/')
                 .append(game.getFrontierExploreFullDeckSize())
                 .append('\n');
 
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.settings")) + " ")
-                .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.beta")) + " ")
+        sb.append(Msg.of("common.classicInfo.settings").build(game) + " ").append('\n');
+        sb.append(Msg.of("common.classicInfo.beta").build(game) + " ")
                 .append(
                         Lang.of(game).isEnglish()
                                 ? String.valueOf(game.isTestBetaFeaturesMode())
                                 : GameSummaryService.yesNo(game, game.isTestBetaFeaturesMode()))
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.autoPing")) + " ")
+        sb.append(Msg.of("common.classicInfo.autoPing").build(game) + " ")
                 .append(game.getAutoPingSpacer())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.playerPing")) + "\n");
+        sb.append(Msg.of("common.classicInfo.playerPing").build(game) + "\n");
         for (Player player : game.getRealPlayers()) {
             String interval =
                     String.valueOf(UserSettingsManager.get(player.getUserID()).getPersonalPingInterval());
             if ("0".equals(interval)) {
-                interval = GameSummaryService.text(game, Msg.of("common.classicInfo.off"));
+                interval = Msg.of("common.classicInfo.off").build(game);
             }
             sb.append("> ")
                     .append(player.getFactionEmojiOrColor())
@@ -320,48 +315,47 @@ class Info extends GameStateSubcommand {
                     .append(interval)
                     .append("`\n");
         }
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.size")) + " ")
+        sb.append(Msg.of("common.classicInfo.size").build(game) + " ")
                 .append(game.getTextSize())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.full")) + " ")
+        sb.append(Msg.of("common.classicInfo.full").build(game) + " ")
                 .append(
                         Lang.of(game).isEnglish()
                                 ? String.valueOf(game.isShowFullComponentTextEmbeds())
                                 : GameSummaryService.yesNo(game, game.isShowFullComponentTextEmbeds()))
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.verbosity")) + " ")
+        sb.append(Msg.of("common.classicInfo.verbosity").build(game) + " ")
                 .append(game.getOutputVerbosity())
                 .append('\n');
         TextChannel tableTalkChannel = game.getTableTalkChannel();
         if (tableTalkChannel != null)
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.table")) + " ")
+            sb.append(Msg.of("common.classicInfo.table").build(game) + " ")
                     .append(tableTalkChannel.getAsMention())
                     .append('\n');
         if (game.getActionsChannel() != null)
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.actions")) + " ")
+            sb.append(Msg.of("common.classicInfo.actions").build(game) + " ")
                     .append(game.getActionsChannel().getAsMention())
                     .append('\n');
         if (game.getBotMapUpdatesThread() != null)
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.mapThread")) + " ")
+            sb.append(Msg.of("common.classicInfo.mapThread").build(game) + " ")
                     .append(game.getBotMapUpdatesThread().getAsMention())
                     .append('\n');
         if (game.getLaunchPostThread() != null)
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.launch")) + " ")
+            sb.append(Msg.of("common.classicInfo.launch").build(game) + " ")
                     .append(game.getLaunchPostThread().getAsMention())
                     .append('\n');
         if (game.getSpinMode() != null && !"OFF".equalsIgnoreCase(game.getSpinMode()))
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.spin")) + " ")
+            sb.append(Msg.of("common.classicInfo.spin").build(game) + " ")
                     .append(game.getSpinMode())
                     .append('\n');
         if (game.isFowMode()) {
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.fog")) + " ")
+            sb.append(Msg.of("common.classicInfo.fog").build(game) + " ")
                     .append(FogGameSummaryService.enabledOptionsLine(game))
                     .append('\n');
         }
 
         if (!privateGame && !hidesMap) {
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.players")) + " ")
-                    .append('\n');
+            sb.append(Msg.of("common.classicInfo.players").build(game) + " ").append('\n');
             int index = 1;
             for (Player player : game.getRealPlayers()) {
                 sb.append("> `")
@@ -371,83 +365,81 @@ class Info extends GameStateSubcommand {
                         .append(player.getUserName())
                         .append(ColorEmojis.getColorEmojiWithName(player.getColor()));
                 if (player.getRoleForCommunity() != null)
-                    sb.append(" " + GameSummaryService.text(game, Msg.of("common.classicInfo.role")) + " ")
+                    sb.append(" " + Msg.of("common.classicInfo.role").build(game) + " ")
                             .append(player.getRoleForCommunity().getName());
                 sb.append('\n');
                 index++;
             }
 
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.others")) + " ")
-                    .append('\n');
+            sb.append(Msg.of("common.classicInfo.others").build(game) + " ").append('\n');
             for (Player player : game.getNotRealPlayers()) {
                 sb.append("> `").append(index).append(".` ").append(player.getUserName());
                 sb.append('\n');
                 index++;
             }
         } else {
-            sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.hiddenPlayers")))
-                    .append('\n');
+            sb.append(Msg.of("common.classicInfo.hiddenPlayers").build(game)).append('\n');
         }
 
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.stats")) + " ")
-                .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.phase")) + " ")
+        sb.append(Msg.of("common.classicInfo.stats").build(game) + " ").append('\n');
+        sb.append(Msg.of("common.classicInfo.phase").build(game) + " ")
                 .append(GameSummaryService.phase(game))
                 .append('\n');
-        String activeP =
-                Lang.of(game).isEnglish() ? "null" : GameSummaryService.text(game, Msg.of("common.summary.none"));
+        String activeP = Lang.of(game).isEnglish()
+                ? "null"
+                : Msg.of("common.summary.none").build(game);
         if (game.getActivePlayer() != null) {
             activeP = game.getActivePlayer().getRepresentationNoPing();
         }
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.active")) + " ")
+        sb.append(Msg.of("common.classicInfo.active").build(game) + " ")
                 .append(activeP)
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.count")) + " ")
+        sb.append(Msg.of("common.classicInfo.count").build(game) + " ")
                 .append(game.getRealAndEliminatedPlayers().size())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.perPlayer")) + " ")
+        sb.append(Msg.of("common.classicInfo.perPlayer").build(game) + " ")
                 .append(game.getStrategyCardsPerPlayer())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.top")))
+        sb.append(Msg.of("common.classicInfo.top").build(game))
                 .append(MapPositionMapper.getTopMostTileOffsetInGame(game))
                 .append("`\n");
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.bottom")))
+        sb.append(Msg.of("common.classicInfo.bottom").build(game))
                 .append(MapPositionMapper.getBottomMostTileOffsetInGame(game))
                 .append("`\n");
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.left")))
+        sb.append(Msg.of("common.classicInfo.left").build(game))
                 .append(MapPositionMapper.getLeftMostTileOffsetInGame(game))
                 .append("`\n");
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.right")))
+        sb.append(Msg.of("common.classicInfo.right").build(game))
                 .append(MapPositionMapper.getRightMostTileOffsetInGame(game))
                 .append("`\n");
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.images")) + " ")
+        sb.append(Msg.of("common.classicInfo.images").build(game) + " ")
                 .append(game.getMapImageGenerationCount())
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.goods")))
+        sb.append(Msg.of("common.classicInfo.goods").build(game))
                 .append(game.getScTradeGoods())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.objectives")))
+        sb.append(Msg.of("common.classicInfo.objectives").build(game))
                 .append(game.getRevealedPublicObjectives())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.laws")))
+        sb.append(Msg.of("common.classicInfo.laws").build(game))
                 .append(game.getLaws())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.lawsInfo")))
+        sb.append(Msg.of("common.classicInfo.lawsInfo").build(game))
                 .append(game.getLawsInfo())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.events")))
+        sb.append(Msg.of("common.classicInfo.events").build(game))
                 .append(game.getEventsInEffect())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.migrations")))
+        sb.append(Msg.of("common.classicInfo.migrations").build(game))
                 .append(game.getRunMigrations())
                 .append('`')
                 .append('\n');
-        sb.append(GameSummaryService.text(game, Msg.of("common.classicInfo.presses")))
+        sb.append(Msg.of("common.classicInfo.presses").build(game))
                 .append(game.getButtonPressCount())
                 .append('`')
                 .append('\n');

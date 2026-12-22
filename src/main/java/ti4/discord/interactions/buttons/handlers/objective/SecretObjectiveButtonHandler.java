@@ -98,7 +98,6 @@ class SecretObjectiveButtonHandler {
                             Msg.of("status.secret.survey.prompt")
                                     .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
                             lang,
-                            game,
                             buttons);
                 }
             }
@@ -138,10 +137,9 @@ class SecretObjectiveButtonHandler {
         List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
         if (!soButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("status.secret.discard.prompt"), lang, game, soButtons);
+                    event.getChannel(), Msg.of("status.secret.discard.prompt"), lang, soButtons);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("status.secret.discard.noButtons"), lang, game);
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("status.secret.discard.noButtons"), lang);
         }
     }
 
@@ -188,7 +186,7 @@ class SecretObjectiveButtonHandler {
     public static void deal2SOToAllAnyway(ButtonInteractionEvent event, Game game, String buttonID) {
         if (findUnsetKeleres(game) != null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("status.deal.keleresBlocked"), Lang.of(event, game), game);
+                    event.getMessageChannel(), Msg.of("status.deal.keleresBlocked"), Lang.of(event, game));
             return;
         }
         String dealButtonMessageId = buttonID.replace("forceDealSecretsToAll_", "");

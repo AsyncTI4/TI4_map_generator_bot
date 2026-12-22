@@ -1,7 +1,6 @@
 package ti4.helpers;
 
 import static org.apache.commons.lang3.StringUtils.*;
-import static ti4.helpers.ButtonHelperTexts.build;
 import static ti4.helpers.ButtonHelperTexts.emojiArg;
 import static ti4.helpers.ButtonHelperTexts.emojiOrColorArg;
 import static ti4.helpers.ButtonHelperTexts.nameArg;
@@ -1002,7 +1001,7 @@ public final class ButtonHelperAbilities {
                     player.factionButtonChecker() + "deleteButtons",
                     Msg.of("common.faction.deleteButtons.button"),
                     Lang.of(game)));
-            MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, Lang.of(game), game, buttons);
+            MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, game, buttons);
         } else {
             int pillageCount = player.getPillageCounter() + 1;
             player.setPillageCounter(pillageCount);
@@ -1027,27 +1026,27 @@ public final class ButtonHelperAbilities {
                         .with("after", pillaged.getTg() - 1);
                 pillaged.setTg(pillaged.getTg() - 1);
             }
-            String pillagedMessage = build(pillagedMsg.with("player", unfoggedArg(pillaged)), Lang.of(game));
+            String pillagedMessage =
+                    pillagedMsg.with("player", unfoggedArg(pillaged)).build(Lang.of(game));
 
             var userSettings = UserSettingsManager.get(player.getUserID());
             boolean pirateTalk = userSettings.isPrefersPillageMsg() && !game.isTwilightsFallMode();
-            String pillagerMessage = build(
-                    Msg.of(
-                                    pirateTalk
-                                            ? "common.faction.pillageResolve.gainedPirate"
-                                            : "common.faction.pillageResolve.gained")
-                            .with("player", unfoggedArg(player))
-                            .with("before", player.getTg())
-                            .with("after", player.getTg() + 1),
-                    Lang.of(game));
+            String pillagerMessage = Msg.of(
+                            pirateTalk
+                                    ? "common.faction.pillageResolve.gainedPirate"
+                                    : "common.faction.pillageResolve.gained")
+                    .with("player", unfoggedArg(player))
+                    .with("before", player.getTg())
+                    .with("after", player.getTg() + 1)
+                    .build(Lang.of(game));
             if (pirateTalk) {
                 Msg shipsLooted = Msg.of("common.faction.pillageResolve.shipsLooted")
                         .with("count", pillageCount)
                         .with("fame", pirateFame(pillageCount));
                 Msg timesPillaged = Msg.of("common.faction.pillageResolve.timesPillaged")
                         .with("count", pillaged.getPillageCounter());
-                pillagerMessage += " " + build(shipsLooted, Lang.of(game));
-                pillagedMessage += " " + build(timesPillaged, Lang.of(game));
+                pillagerMessage += " " + shipsLooted.build(Lang.of(game));
+                pillagedMessage += " " + timesPillaged.build(Lang.of(game));
             }
             player.setTg(player.getTg() + 1);
             if (game.isFowMode()) {
@@ -1101,7 +1100,7 @@ public final class ButtonHelperAbilities {
     }
 
     private static Button redDoneButton(Player player) {
-        return Buttons.red("deleteButtons", Msg.of("common.done.button"), Lang.forCorrectChannel(player));
+        return Buttons.red("deleteButtons", Msg.of("common.done.button"), player);
     }
 
     public static List<Button> getMitosisOptions(Game game, Player player) {
@@ -2629,7 +2628,7 @@ public final class ButtonHelperAbilities {
                 Lang.of(game),
                 UnitEmojis.fighter));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), Msg.of("common.faction.starForge.chooseUnits"), Lang.of(game), game, buttons);
+                event.getChannel(), Msg.of("common.faction.starForge.chooseUnits"), game, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -2657,7 +2656,8 @@ public final class ButtonHelperAbilities {
             produced =
                     Msg.of("common.faction.starForge.fightersProduced").with("fighter", Arg.emoji(UnitEmojis.fighter));
         }
-        String successMessage = build(produced.with("system", systemArg(tile, game, player)), Lang.of(game));
+        String successMessage =
+                produced.with("system", systemArg(tile, game, player)).build(Lang.of(game));
         if ((player.ownsUnit("muaat_mech")
                         || player.ownsUnit("sigma_muaat_mech")
                         || player.ownsUnit("absol_muaat_mech"))
@@ -2885,7 +2885,6 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("common.faction.indoctrination.resolve").with("player", unfoggedArg(player)),
-                Lang.of(game),
                 game,
                 options);
     }
@@ -2926,7 +2925,6 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("common.faction.indoctrination.pay").with("player", unfoggedArg(player)),
-                Lang.of(game),
                 game,
                 options);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -2970,7 +2968,7 @@ public final class ButtonHelperAbilities {
     }
 
     private static String renderLines(Game game, Msg... lines) {
-        return Stream.of(lines).map(line -> build(line, Lang.of(game))).collect(Collectors.joining("\n"));
+        return Stream.of(lines).map(line -> line.build(Lang.of(game))).collect(Collectors.joining("\n"));
     }
 
     @ButtonHandler("distant_suns_")

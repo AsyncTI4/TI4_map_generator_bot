@@ -7,17 +7,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.i18n.Arg;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 
 @UtilityClass
 class ButtonHelperTexts {
-
-    static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
-    }
 
     static void sendToCorrectChannel(Player player, Msg msg) {
         MessageHelper.sendMessageToCorrectChannel(player, msg);
@@ -25,15 +19,6 @@ class ButtonHelperTexts {
 
     static void sendToCorrectChannel(Player player, Msg msg, List<Button> buttons) {
         MessageHelper.sendMessageToCorrectChannelWithButtons(player, msg, buttons);
-    }
-
-    static void sendToCardsInfo(Player player, Msg msg) {
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg, Lang.of(player), player.getGame());
-    }
-
-    static void sendToCardsInfo(Player player, Msg msg, List<Button> buttons) {
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
     }
 
     static Arg.Value planetArg(String planet, Game game) {

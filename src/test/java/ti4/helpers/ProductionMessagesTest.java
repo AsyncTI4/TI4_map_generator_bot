@@ -15,7 +15,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.service.emoji.UnitEmojis;
-import ti4.service.tactical.TacticalMessages;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -41,7 +40,7 @@ class ProductionMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.build(msg, SupportedLanguage.EN);
+        return msg.build(SupportedLanguage.EN);
     }
 
     private Msg withPlayer(String key, PlayerForm form) {

@@ -1,10 +1,5 @@
 package ti4.discord.interactions.buttons.handlers.explore;
 
-import static ti4.helpers.RelicExploreTexts.lang;
-import static ti4.helpers.RelicExploreTexts.text;
-import static ti4.helpers.RelicExploreTexts.withPlayer;
-import static ti4.helpers.RelicExploreTexts.withRaw;
-
 import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
@@ -80,17 +75,17 @@ class ExploreButtonHandler {
                 event,
                 game,
                 player,
-                withRaw(Msg.of("explore.localFab.spent.reaction"), "planet", planetName)
+                Msg.of("explore.localFab.spent.reaction")
+                        .with("planet", planetName)
                         .with("spent", spent)
                         .build(game));
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
-                    withRaw(
-                                    withPlayer(Msg.of("explore.localFab.spent"), player, PlayerForm.FACTION_EMOJI),
-                                    "planet",
-                                    planetName)
+                    Msg.of("explore.localFab.spent")
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                            .with("planet", planetName)
                             .with("spent", spent));
         }
         CommanderUnlockCheckService.checkPlayer(player, "naaz");
@@ -108,13 +103,10 @@ class ExploreButtonHandler {
             return;
         }
 
-        String message = text(
-                withRaw(
-                        withPlayer(
-                                Msg.of("explore.volatileFuelSource.mech"), player, PlayerForm.REPRESENTATION_NO_PING),
-                        "tokens",
-                        player.getCCRepresentation()),
-                player);
+        String message = Msg.of("explore.volatileFuelSource.mech")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("tokens", player.getCCRepresentation())
+                .build(player);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
@@ -124,7 +116,7 @@ class ExploreButtonHandler {
             if (!game.isFowMode() && event.getChannel() != game.getActionsChannel()) {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
-                        withPlayer(Msg.of("explore.volatileFuelSource.hasMech"), player, PlayerForm.FACTION_EMOJI));
+                        Msg.of("explore.volatileFuelSource.hasMech").withPlayer(player, PlayerForm.FACTION_EMOJI));
             }
         }
     }
@@ -145,12 +137,11 @@ class ExploreButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                withPlayer(Msg.of("explore.volatileFuelSource.infantry"), player, PlayerForm.REPRESENTATION),
-                lang(player),
-                game);
-        String message = text(
-                withRaw(Msg.of("explore.volatileFuelSource.gainToken"), "tokens", player.getCCRepresentation()),
-                player);
+                Msg.of("explore.volatileFuelSource.infantry").withPlayer(player, PlayerForm.REPRESENTATION),
+                Lang.of(player));
+        String message = Msg.of("explore.volatileFuelSource.gainToken")
+                .with("tokens", player.getCCRepresentation())
+                .build(player);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
@@ -161,10 +152,8 @@ class ExploreButtonHandler {
             if (!game.isFowMode() && event.getChannel() != game.getActionsChannel()) {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
-                        withPlayer(
-                                Msg.of("explore.volatileFuelSource.infantryRemoved"),
-                                player,
-                                PlayerForm.FACTION_EMOJI));
+                        Msg.of("explore.volatileFuelSource.infantryRemoved")
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI));
             }
         }
     }
@@ -180,12 +169,10 @@ class ExploreButtonHandler {
         PlanetService.refreshPlanet(player, planetID);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                withRaw(
-                        withPlayer(Msg.of("explore.expedition.mech"), player, PlayerForm.REPRESENTATION_NO_PING),
-                        "planet",
-                        Helper.getPlanetRepresentation(planetID, game)),
-                lang(player),
-                game);
+                Msg.of("explore.expedition.mech")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game)),
+                Lang.of(player));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -205,12 +192,10 @@ class ExploreButtonHandler {
         PlanetService.refreshPlanet(player, planetID);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                withRaw(
-                        withPlayer(Msg.of("explore.expedition.infantry"), player, PlayerForm.REPRESENTATION),
-                        "planet",
-                        Helper.getPlanetRepresentation(planetID, game)),
-                lang(player),
-                game);
+                Msg.of("explore.expedition.infantry")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game)),
+                Lang.of(player));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -262,12 +247,10 @@ class ExploreButtonHandler {
             return;
         }
 
-        String message = text(
-                withRaw(
-                        withPlayer(Msg.of("explore.coreMine.mech"), player, PlayerForm.REPRESENTATION_NO_PING),
-                        "change",
-                        player.gainTG(1, true)),
-                player);
+        String message = Msg.of("explore.coreMine.mech")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("change", player.gainTG(1, true))
+                .build(player);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
         ButtonHelper.deleteMessage(event);
@@ -290,12 +273,10 @@ class ExploreButtonHandler {
         RemoveUnitService.removeUnit(event, tile, game, player, planet, UnitType.Infantry, 1);
         ButtonHelper.resolveInfantryRemoval(player, 1, tile);
 
-        String message = text(
-                withRaw(
-                        withPlayer(Msg.of("explore.coreMine.infantry"), player, PlayerForm.REPRESENTATION),
-                        "change",
-                        player.gainTG(1, true)),
-                player);
+        String message = Msg.of("explore.coreMine.infantry")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("change", player.gainTG(1, true))
+                .build(player);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
         ButtonHelper.deleteMessage(event);
@@ -423,18 +404,17 @@ class ExploreButtonHandler {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    text(
-                            withPlayer(
-                                    Msg.of("explore.functioningBase.nothingToSpend"), player, PlayerForm.FACTION_EMOJI),
-                            player));
+                    Msg.of("explore.functioningBase.nothingToSpend")
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                            .build(player));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                text(
-                        withPlayer(Msg.of("explore.functioningBase.spent"), player, PlayerForm.FACTION_EMOJI)
-                                .with("spent", spent),
-                        player));
+                Msg.of("explore.functioningBase.spent")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                        .with("spent", spent)
+                        .build(player));
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteMessage(event);
     }
@@ -461,19 +441,20 @@ class ExploreButtonHandler {
             String traitNameWithEmoji = ExploreEmojis.getTraitEmoji(type) + type;
             if (deck.isEmpty() && discard.isEmpty()) {
                 MessageHelper.sendMessageToCorrectChannel(
-                        player, withRaw(Msg.of("explore.lookAtTop.empty"), "trait", traitNameWithEmoji));
+                        player, Msg.of("explore.lookAtTop.empty").with("trait", traitNameWithEmoji));
                 continue;
             }
 
             ExploreModel exp = Mapper.getExplore(deck.getFirst());
-            String header = withRaw(Msg.of("explore.lookAtTop.header"), "trait", traitNameWithEmoji)
+            String header = Msg.of("explore.lookAtTop.header")
+                    .with("trait", traitNameWithEmoji)
                     .build(player);
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player, header + "\n" + exp.textRepresentation(Lang.of(player)));
         }
 
         MessageHelper.sendMessageToCorrectChannel(
-                player, withPlayer(Msg.of("explore.lookAtTop.allSent"), player, PlayerForm.FACTION_EMOJI));
+                player, Msg.of("explore.lookAtTop.allSent").withPlayer(player, PlayerForm.FACTION_EMOJI));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -538,9 +519,8 @@ class ExploreButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                withPlayer(Msg.of("explore.planet.chooseButtons"), player, PlayerForm.REPRESENTATION),
-                lang(player),
-                game,
+                Msg.of("explore.planet.chooseButtons").withPlayer(player, PlayerForm.REPRESENTATION),
+                Lang.of(player),
                 buttons);
     }
 
@@ -557,23 +537,17 @@ class ExploreButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToChannel(
-                    mainGameChannel, withPlayer(Msg.of("explore.declined"), player, PlayerForm.FACTION_EMOJI), game);
+                    mainGameChannel, Msg.of("explore.declined").withPlayer(player, PlayerForm.FACTION_EMOJI), game);
         }
     }
 
     private static void sendNoMech(ButtonInteractionEvent event, String planetID, Player player) {
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                withRaw(Msg.of("explore.handler.noMech"), "planet", planetID),
-                lang(player),
-                player.getGame());
+                event.getChannel(), Msg.of("explore.handler.noMech").with("planet", planetID), Lang.of(player));
     }
 
     private static void sendNoInfantry(ButtonInteractionEvent event, String planetID, Player player) {
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                withRaw(Msg.of("explore.handler.noInfantry"), "planet", planetID),
-                lang(player),
-                player.getGame());
+                event.getChannel(), Msg.of("explore.handler.noInfantry").with("planet", planetID), Lang.of(player));
     }
 }

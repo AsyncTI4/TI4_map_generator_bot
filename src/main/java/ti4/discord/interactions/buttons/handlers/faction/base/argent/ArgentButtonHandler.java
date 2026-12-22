@@ -20,7 +20,7 @@ class ArgentButtonHandler {
     public static void placeCC(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
         String position = buttonID.split("_")[1];
         Tile tile = game.getTileByPosition(position);
-        var language = Lang.forCorrectChannel(player);
+        var language = Lang.of(player);
         String message = Msg.of("tactical.wingTransfer.placed")
                 .with("player", Arg.player(player, Arg.PlayerForm.UNFOGGED))
                 .with("system", tile.getRepresentationForButtons(language))

@@ -48,8 +48,7 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("finishComponentAction_")
     public static void finishComponentAction(ButtonInteractionEvent event, Player player, Game game) {
-        List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(
-                player, game, true, event, TurnMessages.promptLanguage(event.getMessageChannel(), player));
+        List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event, Lang.of(player));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), event.getMessage().getContentRaw());
         TurnMessages.sendEndTurnPrompt(
@@ -68,11 +67,11 @@ class GamePhaseButtonHandler {
         List<Button> buttons = ButtonHelper.getEndOfTurnAbilities(player, game);
         ButtonHelper.deleteMessage(event);
         if (!buttons.isEmpty()) {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             buttons.addFirst(
                     Buttons.red(player.factionButtonChecker() + "turnEnd", TurnMessages.endTurnButton(0), lang));
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                    event.getMessageChannel(), TurnMessages.endOfTurnAbilitiesPrompt(), lang, game, buttons);
+                    event.getMessageChannel(), TurnMessages.endOfTurnAbilitiesPrompt(), game, buttons);
         } else {
             TurnEndButtonHandler.turnEnd(event, game, player);
         }
@@ -80,11 +79,11 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("passingAbilities")
     private static void passingAbilities(ButtonInteractionEvent event, Player player, Game game) {
-        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = ButtonHelper.getPassingAbilities(player, game);
         buttons.addFirst(Buttons.red(player.factionButtonChecker() + "passForRound", TurnMessages.passButton(0), lang));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                event.getMessageChannel(), TurnMessages.passingAbilitiesPrompt(), lang, game, buttons);
+                event.getMessageChannel(), TurnMessages.passingAbilitiesPrompt(), game, buttons);
     }
 
     @ButtonHandler("run_status_cleanup")

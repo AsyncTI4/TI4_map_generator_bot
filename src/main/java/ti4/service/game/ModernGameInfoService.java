@@ -3,7 +3,6 @@ package ti4.service.game;
 import static ti4.service.game.GameSummaryService.addChunkedField;
 import static ti4.service.game.GameSummaryService.baseEmbed;
 import static ti4.service.game.GameSummaryService.inline;
-import static ti4.service.game.GameSummaryService.text;
 import static ti4.service.game.GameSummaryService.yesNo;
 
 import java.util.ArrayList;
@@ -42,35 +41,37 @@ public class ModernGameInfoService {
 
     private static MessageEmbed overviewEmbed(Game game, boolean privateGame, boolean showPlayersAndMap) {
         EmbedBuilder eb = GameSummaryService.overview(game, variant(game));
-        inline(game, eb, text(game, Msg.of("common.summary.privateGame")), yesNo(game, privateGame));
+        inline(game, eb, Msg.of("common.summary.privateGame").build(game), yesNo(game, privateGame));
         if (game.isCompetitiveTIGLGame()) {
             TIGLRank rank = game.getMinimumTIGLRankAtGameStart();
             inline(
                     game,
                     eb,
-                    text(game, Msg.of("common.summary.tiglRank")),
-                    rank == null ? text(game, Msg.of("common.summary.unknown")) : rank.getName());
+                    Msg.of("common.summary.tiglRank").build(game),
+                    rank == null ? Msg.of("common.summary.unknown").build(game) : rank.getName());
         }
         eb.addField(
-                text(game, Msg.of("common.summary.map")),
+                Msg.of("common.summary.map").build(game),
                 showPlayersAndMap
-                        ? text(game, Msg.of("common.summary.mapCommand"))
-                        : text(game, Msg.of("common.summary.hiddenMap")),
+                        ? Msg.of("common.summary.mapCommand").build(game)
+                        : Msg.of("common.summary.hiddenMap").build(game),
                 false);
         if (game.isFowMode()) {
-            eb.setFooter(text(game, Msg.of("common.summary.fogView")));
+            eb.setFooter(Msg.of("common.summary.fogView").build(game));
         }
         return eb.build();
     }
 
     private static String variant(Game game) {
         if (game.isFowMode()) {
-            return text(game, Msg.of("common.summary.fogOfWar"));
+            return Msg.of("common.summary.fogOfWar").build(game);
         }
         if (game.isLightFogMode()) {
-            return text(game, Msg.of("common.summary.lightFog"));
+            return Msg.of("common.summary.lightFog").build(game);
         }
-        return game.isFrankenGame() ? "Franken" : text(game, Msg.of("common.summary.normal"));
+        return game.isFrankenGame()
+                ? "Franken"
+                : Msg.of("common.summary.normal").build(game);
     }
 
     private static MessageEmbed progressEmbed(Game game) {
@@ -79,11 +80,11 @@ public class ModernGameInfoService {
                 .map(ModernGameInfoService::eventName)
                 .toList();
         if (!events.isEmpty()) {
-            addChunkedField(game, eb, text(game, Msg.of("common.summary.eventsInEffect")), events);
+            addChunkedField(game, eb, Msg.of("common.summary.eventsInEffect").build(game), events);
         }
         String tradeGoods = scTradeGoods(game, game.getScTradeGoods());
         if (!tradeGoods.isEmpty()) {
-            eb.addField(text(game, Msg.of("common.summary.tradeGoodsOnStrategyCards")), tradeGoods, false);
+            eb.addField(Msg.of("common.summary.tradeGoodsOnStrategyCards").build(game), tradeGoods, false);
         }
         return eb.build();
     }
@@ -101,24 +102,24 @@ public class ModernGameInfoService {
         return tradeGoods.entrySet().stream()
                 .filter(entry -> entry.getValue() != null && entry.getValue() > 0)
                 .sorted(Map.Entry.comparingByKey())
-                .map(entry -> text(
-                        game,
-                        Msg.of("common.summary.tradeGoods")
-                                .with("card", entry.getKey())
-                                .with("goods", entry.getValue())))
+                .map(entry -> Msg.of("common.summary.tradeGoods")
+                        .with("card", entry.getKey())
+                        .with("goods", entry.getValue())
+                        .build(game))
                 .collect(Collectors.joining(" · "));
     }
 
     private static MessageEmbed playersEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed(text(game, Msg.of("common.summary.players")));
+        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.players").build(game));
         List<String> lines = game.getRealAndEliminatedPlayers().stream()
                 .map(player -> playerLine(game, player))
                 .toList();
-        addChunkedField(game, eb, text(game, Msg.of("common.summary.players")), lines);
+        addChunkedField(game, eb, Msg.of("common.summary.players").build(game), lines);
         List<String> others =
                 game.getNotRealPlayers().stream().map(Player::getUserName).toList();
         if (!others.isEmpty()) {
-            addChunkedField(game, eb, text(game, Msg.of("common.summary.otherSeatsSpectators")), others);
+            addChunkedField(
+                    game, eb, Msg.of("common.summary.otherSeatsSpectators").build(game), others);
         }
         return eb.build();
     }
@@ -129,49 +130,54 @@ public class ModernGameInfoService {
         line.append(" · ")
                 .append(
                         ping == 0
-                                ? text(game, Msg.of("common.summary.noPing"))
-                                : text(game, Msg.of("common.summary.ping").with("hours", ping)));
+                                ? Msg.of("common.summary.noPing").build(game)
+                                : Msg.of("common.summary.ping")
+                                        .with("hours", ping)
+                                        .build(game));
         Role communityRole = player.getRoleForCommunity();
         if (communityRole != null) {
-            line.append(" · ").append(text(game, Msg.of("common.summary.role").with("role", communityRole.getName())));
+            line.append(" · ")
+                    .append(Msg.of("common.summary.role")
+                            .with("role", communityRole.getName())
+                            .build(game));
         }
         if (game.isCompetitiveTIGLGame()) {
             TIGLRank rank = player.getPlayerTIGLRankAtGameStart();
             line.append(" · TIGL ")
-                    .append(rank == null ? text(game, Msg.of("common.summary.unknownRank")) : rank.getName());
+                    .append(rank == null ? Msg.of("common.summary.unknownRank").build(game) : rank.getName());
         }
         return line.toString();
     }
 
     private static MessageEmbed settingsEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed(text(game, Msg.of("common.summary.settingsChannels")));
-        inline(game, eb, text(game, Msg.of("common.summary.autoPing")), GameSummaryService.autoPing(game));
-        inline(game, eb, text(game, Msg.of("common.summary.betaFeatures")), yesNo(game, game.isTestBetaFeaturesMode()));
-        inline(game, eb, text(game, Msg.of("common.summary.textSize")), game.getTextSize());
+        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.settingsChannels").build(game));
+        inline(game, eb, Msg.of("common.summary.autoPing").build(game), GameSummaryService.autoPing(game));
+        inline(game, eb, Msg.of("common.summary.betaFeatures").build(game), yesNo(game, game.isTestBetaFeaturesMode()));
+        inline(game, eb, Msg.of("common.summary.textSize").build(game), game.getTextSize());
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.fullTextOutput")),
+                Msg.of("common.summary.fullTextOutput").build(game),
                 yesNo(game, game.isShowFullComponentTextEmbeds()));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.outputVerbosity")),
+                Msg.of("common.summary.outputVerbosity").build(game),
                 GameSummaryService.present(game, game.getOutputVerbosity()));
-        inline(game, eb, text(game, Msg.of("common.summary.showMapSetup")), yesNo(game, game.isShowMapSetup()));
-        addChannel(game, eb, text(game, Msg.of("common.summary.tableTalk")), game.getTableTalkChannel());
-        addChannel(game, eb, text(game, Msg.of("common.summary.actions")), game.getActionsChannel());
-        addChannel(game, eb, text(game, Msg.of("common.summary.mapThread")), game.getBotMapUpdatesThread());
-        addChannel(game, eb, text(game, Msg.of("common.summary.launchPost")), game.getLaunchPostThread());
+        inline(game, eb, Msg.of("common.summary.showMapSetup").build(game), yesNo(game, game.isShowMapSetup()));
+        addChannel(game, eb, Msg.of("common.summary.tableTalk").build(game), game.getTableTalkChannel());
+        addChannel(game, eb, Msg.of("common.summary.actions").build(game), game.getActionsChannel());
+        addChannel(game, eb, Msg.of("common.summary.mapThread").build(game), game.getBotMapUpdatesThread());
+        addChannel(game, eb, Msg.of("common.summary.launchPost").build(game), game.getLaunchPostThread());
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.mapImagesGenerated")),
+                Msg.of("common.summary.mapImagesGenerated").build(game),
                 String.valueOf(game.getMapImageGenerationCount()));
         inline(
                 game,
                 eb,
-                text(game, Msg.of("common.summary.buttonsPressed")),
+                Msg.of("common.summary.buttonsPressed").build(game),
                 String.valueOf(game.getButtonPressCount()));
         return eb.build();
     }

@@ -161,7 +161,7 @@ public class AgendaRiderHelper {
         game.setCurrentAgendaVote(choice, existingData);
         ThirtyKActionCardHooks.onRiderPlaced(game, player, choice, rider);
 
-        MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage, Lang.forCorrectChannel(player), game);
+        MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage, Lang.of(player));
         String summary = AgendaSummaryHelper.getSummaryOfVotes(game, true);
         // In fog the summary names the outcome, so pushing it to the main channel would broadcast a planet
         // that most players have no business knowing about. Voters get the summary in their own channel as
@@ -380,7 +380,7 @@ public class AgendaRiderHelper {
                 .with("page", String.valueOf(page + 1));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), voteMessage, Lang.forCorrectChannel(player), game, outcomeActionRow);
+                event.getChannel(), voteMessage, Lang.of(player), outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -442,7 +442,7 @@ public class AgendaRiderHelper {
                 }
             }
         }
-        SupportedLanguage lang = player != null ? Lang.forCorrectChannel(player) : Lang.of(game);
+        SupportedLanguage lang = player != null ? Lang.of(player) : Lang.of(game);
         Msg forLabel = Msg.of("agenda.rider.for.button");
         Msg againstLabel = Msg.of("agenda.rider.against.button");
         if (rider == null) {

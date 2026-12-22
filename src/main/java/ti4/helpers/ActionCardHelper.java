@@ -179,7 +179,6 @@ public class ActionCardHelper {
                     player.getCardsInfoThread(),
                     Msg.of("ac.hand.playPrompt"),
                     Lang.of(player),
-                    game,
                     getPlayActionCardButtons(game, player));
         }
 
@@ -605,7 +604,7 @@ public class ActionCardHelper {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
                             handCardButton(value, acName),
-                            Lang.forCorrectChannel(player),
+                            player,
                             MiscEmojis.LegendaryPlanet));
                 }
             }
@@ -636,7 +635,7 @@ public class ActionCardHelper {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
                             handCardButton(value, acName),
-                            Lang.forCorrectChannel(player),
+                            player,
                             CardEmojis.getACEmoji(player)));
                 }
             }
@@ -659,7 +658,7 @@ public class ActionCardHelper {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
                             handCardButton(value, ac_name),
-                            Lang.forCorrectChannel(player),
+                            player,
                             MiscEmojis.LegendaryPlanet));
                 }
             }
@@ -689,7 +688,7 @@ public class ActionCardHelper {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
                             handCardButton(value, acName),
-                            Lang.forCorrectChannel(player),
+                            player,
                             CardEmojis.getACEmoji(player)));
                 }
             }
@@ -700,23 +699,20 @@ public class ActionCardHelper {
 
     public static void sendACDiscardButtons(Player player) {
         List<Button> buttons = getDiscardActionCardButtons(player, false);
-        Msg msg = withPlayer(Msg.of("ac.discard.discardOne"), player, PlayerForm.UNFOGGED);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
+        Msg msg = Msg.of("ac.discard.discardOne").withPlayer(player, PlayerForm.UNFOGGED);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, Lang.of(player), buttons);
     }
 
     private static void sendSchemingDiscardButtons(Player player) {
         List<Button> buttons = getDiscardActionCardButtons(player, false);
-        Msg msg = withPlayer(Msg.of("ac.discard.scheming"), player, PlayerForm.UNFOGGED);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
+        Msg msg = Msg.of("ac.discard.scheming").withPlayer(player, PlayerForm.UNFOGGED);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, Lang.of(player), buttons);
     }
 
     public static void sendDiscardAndDrawActionCardButtons(Player player) {
         List<Button> buttons = getDiscardActionCardButtonsWithSuffix(player, "redraw");
-        Msg msg = withPlayer(Msg.of("ac.discard.discardAndRedraw"), player, PlayerForm.UNFOGGED);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
+        Msg msg = Msg.of("ac.discard.discardAndRedraw").withPlayer(player, PlayerForm.UNFOGGED);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, Lang.of(player), buttons);
     }
 
     public static List<Button> getDiscardActionCardButtons(Player player, boolean doingAction) {
@@ -779,14 +775,14 @@ public class ActionCardHelper {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("ac.errors.noSuchIdRetryWithId").with("id", String.valueOf(acNumericalID)),
-                    Lang.forCorrectChannel(player),
-                    game);
+                    Lang.of(player));
             return;
         }
-        Msg message = withPlayer(Msg.of("ac.discard.discarded"), player, PlayerForm.REPRESENTATION_NO_PING)
+        Msg message = Msg.of("ac.discard.discarded")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("card", Arg.raw(Mapper.getActionCard(acID).getName()))
                 .with("representation", Arg.raw(Mapper.getActionCard(acID).getRepresentation(game)));
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message, Lang.forCorrectChannel(player), game);
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message, Lang.of(player));
         sendActionCardInfo(game, player);
     }
 
@@ -795,11 +791,10 @@ public class ActionCardHelper {
             return;
         }
         int discardedCount = 0;
-        StringBuilder message = new StringBuilder(text(
-                        withPlayer(Msg.of("ac.discard.discardedRandom"), player, PlayerForm.REPRESENTATION_NO_PING)
-                                .with("count", Arg.count(count)),
-                        Lang.forCorrectChannel(player),
-                        game))
+        StringBuilder message = new StringBuilder(Msg.of("ac.discard.discardedRandom")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("count", Arg.count(count))
+                        .build(Lang.of(player)))
                 .append('\n');
         while (count > 0 && !player.getActionCards().isEmpty()) {
             Map<String, Integer> actionCards_ = player.getActionCards();
@@ -811,8 +806,7 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("ac.errors.noSuchCardWithId").with("id", Arg.raw(acID)),
-                        Lang.forCorrectChannel(player),
-                        game);
+                        Lang.of(player));
                 return;
             }
             message.append(Mapper.getActionCard(acID).getRepresentation(game));
@@ -875,7 +869,8 @@ public class ActionCardHelper {
         BloomAbilityHandler.offerNeurotropicActive(game, player);
 
         if (!silent) {
-            Msg message = withPlayer(Msg.of("ac.draw.drew"), player, PlayerForm.REPRESENTATION)
+            Msg message = Msg.of("ac.draw.drew")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
                     .with("count", Arg.count(count))
                     .with("scheming", schemingApplied ? "yes" : "no");
             MessageHelper.sendMessageToCorrectChannel(player, message);
@@ -926,7 +921,7 @@ public class ActionCardHelper {
             if (activePlayer != null
                     && activePlayer != player
                     && (activePlayer.hasTech("tp") || activePlayer.hasTech("tf-crafty"))) {
-                return text(Msg.of("ac.errors.passedTransparasteel"), Lang.forCorrectChannel(player), game);
+                return Msg.of("ac.errors.passedTransparasteel").build(Lang.of(player));
             }
         }
 
@@ -934,33 +929,31 @@ public class ActionCardHelper {
                 && game.getPhaseOfGame().toLowerCase().contains("agenda")
                 && game.isHiddenAgendaMode()
                 && game.getStoredValue("executiveOrder").isEmpty()) {
-            return text(Msg.of("ac.errors.hiddenAgendaTransactions"), Lang.forCorrectChannel(player), game);
+            return Msg.of("ac.errors.hiddenAgendaTransactions").build(Lang.of(player));
         }
 
         if (isDeadlyPlotOutsideAgendaPhase(game, acID)) {
-            return text(Msg.of("ac.errors.deadlyPlotOutsideAgendaPhase"), Lang.forCorrectChannel(player), game);
+            return Msg.of("ac.errors.deadlyPlotOutsideAgendaPhase").build(Lang.of(player));
         }
 
         if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) != player && !game.isTwilightsFallMode()) {
-            return text(Msg.of("ac.errors.notActivePlayer"), Lang.forCorrectChannel(player), game);
+            return Msg.of("ac.errors.notActivePlayer").build(Lang.of(player));
         }
         if (CorruptionTimingService.isBlocked(game, player, acID)) {
             return CorruptionTimingService.blockedMessage(player);
         }
         if (ButtonHelper.isPlayerOverLimit(game, player)) {
-            return text(
-                    withPlayer(Msg.of("ac.errors.overLimit"), player, PlayerForm.UNFOGGED),
-                    Lang.forCorrectChannel(player),
-                    game);
+            return Msg.of("ac.errors.overLimit")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(Lang.of(player));
         }
         if (game.isStellarAtomicsMode()
                 && "agenda".equalsIgnoreCase(actionCard.getPhase())
                 && game.isRevealed(CustomObjective.STELLAR_ATOMICS)) {
             if (!game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())) {
-                return text(
-                        withPlayer(Msg.of("ac.errors.stellarAtomicsTokenRemoved"), player, PlayerForm.UNFOGGED),
-                        Lang.forCorrectChannel(player),
-                        game);
+                return Msg.of("ac.errors.stellarAtomicsTokenRemoved")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(Lang.of(player));
             }
         }
         // // Async leniency: reveal-window agenda cards may still be played anywhere before outcome resolution.
@@ -1019,13 +1012,11 @@ public class ActionCardHelper {
         String message = fromGarbozia
                 ? pingGame + FoWHelper.actorOrAnon(game, player, "someone") + " purged the action card _"
                         + actionCardTitle + "_ using _Dok 'N Pic's Salvage Yard_."
-                : text(
-                        withCard(Msg.of("ac.play.played"), actionCardTitle)
-                                .with("ping", actionCardIsCancelable ? "yes" : "no")
-                                .with("gamePing", Arg.raw(game.getPing()))
-                                .with("player", Arg.player(player)),
-                        Lang.of(game),
-                        game);
+                : withCard(Msg.of("ac.play.played"), actionCardTitle)
+                        .with("ping", actionCardIsCancelable ? "yes" : "no")
+                        .with("gamePing", Arg.raw(game.getPing()))
+                        .with("player", Arg.player(player))
+                        .build(Lang.of(game));
         if (hasUnyieldingWill && isActionCardCancelable(actionCard) && !twinned) {
             message += " This card cannot be canceled due to _Unyielding Will_.";
         }
@@ -1064,10 +1055,9 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         empy.getCardsInfoThread(),
                         withCard(
-                                withPlayer(Msg.of("ac.sabotage.watcherOffer"), empy, PlayerForm.UNFOGGED),
+                                Msg.of("ac.sabotage.watcherOffer").withPlayer(empy, PlayerForm.UNFOGGED),
                                 actionCardTitle),
                         Lang.of(empy),
-                        game,
                         empyButtons);
             }
             Player tfTriune = Helper.getPlayerFromUnit(game, "tf-triune");
@@ -1084,10 +1074,9 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         tfTriune.getCardsInfoThread(),
                         withCard(
-                                withPlayer(Msg.of("ac.sabotage.triuneOffer"), tfTriune, PlayerForm.UNFOGGED),
+                                Msg.of("ac.sabotage.triuneOffer").withPlayer(tfTriune, PlayerForm.UNFOGGED),
                                 actionCardTitle),
                         Lang.of(tfTriune),
-                        game,
                         tfButtons);
             }
             String instinctTrainingID = "it";
@@ -1105,11 +1094,10 @@ public class ActionCardHelper {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player2.getCardsInfoThread(),
                             withCard(
-                                    withPlayer(
-                                            Msg.of("ac.sabotage.instinctTrainingOffer"), player2, PlayerForm.UNFOGGED),
+                                    Msg.of("ac.sabotage.instinctTrainingOffer")
+                                            .withPlayer(player2, PlayerForm.UNFOGGED),
                                     actionCardTitle),
                             Lang.of(player2),
-                            game,
                             xxchaButtons);
                 }
             }
@@ -1140,16 +1128,14 @@ public class ActionCardHelper {
                 Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.game.firstCard.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        text(
-                                withPlayer(
-                                        Msg.of("ac.sabotage.wildWildGalaxyPickUp"), player, PlayerForm.REPRESENTATION),
-                                Lang.forCorrectChannel(player),
-                                game),
+                        Msg.of("ac.sabotage.wildWildGalaxyPickUp")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .build(Lang.of(player)),
                         List.of(codex1));
             }
         } else {
             String buttonLabel =
-                    text(withCard(Msg.of("ac.resolve.button"), actionCardTitle), Lang.forCorrectChannel(player), game);
+                    withCard(Msg.of("ac.resolve.button"), actionCardTitle).build(Lang.of(player));
             String automationID = actionCard.getAutomationID();
 
             if (!actionCardIsCancelable) {
@@ -1188,20 +1174,22 @@ public class ActionCardHelper {
                             if (!instinctTraining && p.hasTechReady("it")) {
                                 noSabosMessage
                                         .append("\n> ")
-                                        .append(text(
-                                                Msg.of("ac.sabotage.mayHaveInstinctTraining"), Lang.of(game), game));
+                                        .append(Msg.of("ac.sabotage.mayHaveInstinctTraining")
+                                                .build(Lang.of(game)));
                                 instinctTraining = true;
                             }
                             if (!watcher && p.hasUnit("empyrean_mech")) {
                                 noSabosMessage
                                         .append("\n> ")
-                                        .append(text(Msg.of("ac.sabotage.mayHaveWatcher"), Lang.of(game), game));
+                                        .append(Msg.of("ac.sabotage.mayHaveWatcher")
+                                                .build(Lang.of(game)));
                                 watcher = true;
                             }
                             if (!triune && p.hasUnit("tf-triune")) {
                                 noSabosMessage
                                         .append("\n> ")
-                                        .append(text(Msg.of("ac.sabotage.mayHaveTriunes"), Lang.of(game), game));
+                                        .append(Msg.of("ac.sabotage.mayHaveTriunes")
+                                                .build(Lang.of(game)));
                                 triune = true;
                             }
                         }
@@ -2567,11 +2555,10 @@ public class ActionCardHelper {
                     List<Button> riderButtons = AgendaRiderHelper.getAgendaButtons(riderName, game, factionChecker);
                     MessageHelper.sendMessageToChannelWithFactionReact(
                             mainGameChannel,
-                            text(
-                                    withPlayer(Msg.of("ac.play.predictOutcome"), player, PlayerForm.REPRESENTATION)
-                                            .with("fog", game.isFowMode() ? "yes" : "no"),
-                                    Lang.of(game),
-                                    game),
+                            Msg.of("ac.play.predictOutcome")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .with("fog", game.isFowMode() ? "yes" : "no")
+                                    .build(Lang.of(game)),
                             game,
                             player,
                             riderButtons);
@@ -2589,7 +2576,7 @@ public class ActionCardHelper {
                     List<Button> hackButtons = List.of(resetHack);
                     MessageHelper.sendMessageToChannelWithFactionReact(
                             mainGameChannel,
-                            text(Msg.of("ac.play.hackElection.votesLast"), Lang.of(game), game),
+                            Msg.of("ac.play.hackElection.votesLast").build(Lang.of(game)),
                             game,
                             player,
                             hackButtons);
@@ -2626,15 +2613,14 @@ public class ActionCardHelper {
                         channel2, player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
                 if (player.getLeaderIDs().contains("kelerescommander")
                         && !player.hasLeaderUnlocked("kelerescommander")) {
-                    String message2 = text(
-                            withPlayer(Msg.of("ac.play.keleresCommanderOffer"), player, PlayerForm.UNFOGGED),
-                            Lang.forCorrectChannel(player),
-                            game);
+                    String message2 = Msg.of("ac.play.keleresCommanderOffer")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(Lang.of(player));
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green(
                             "pay1tgforKeleres",
                             Msg.of("ac.play.keleresCommander.button"),
-                            Lang.forCorrectChannel(player),
+                            player,
                             LeaderEmojis.KeleresCommander));
                     buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(channel2, message2, buttons2);
@@ -2654,11 +2640,10 @@ public class ActionCardHelper {
 
         // Fog of war ping
         if (game.isFowMode()) {
-            String fowMessage = text(
-                    withCard(withPlayer(Msg.of("ac.play.fogPing"), player, PlayerForm.REPRESENTATION), actionCardTitle)
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))),
-                    Lang.of(game),
-                    game);
+            String fowMessage = withCard(
+                            Msg.of("ac.play.fogPing").withPlayer(player, PlayerForm.REPRESENTATION), actionCardTitle)
+                    .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game))))
+                    .build(Lang.of(game));
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, fowMessage);
             MessageHelper.sendPrivateMessageToPlayer(
                     player,
@@ -2720,16 +2705,15 @@ public class ActionCardHelper {
                         Msg.of("ac.play.numberedStrategyCard.button")
                                 .with("number", Arg.raw(String.valueOf(sc)))
                                 .with("name", Arg.raw(Helper.getSCName(sc, game))),
-                        Lang.forCorrectChannel(player));
+                        player);
             }
             scButtons.add(button);
         }
-        scButtons.add(Buttons.red(
-                "deleteButtons", Msg.of("ac.manipulateInvestments.done.button"), Lang.forCorrectChannel(player)));
+        scButtons.add(Buttons.red("deleteButtons", Msg.of("ac.manipulateInvestments.done.button"), player));
 
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player,
-                withPlayer(Msg.of("ac.manipulateInvestments.prompt"), player, PlayerForm.REPRESENTATION),
+                Msg.of("ac.manipulateInvestments.prompt").withPlayer(player, PlayerForm.REPRESENTATION),
                 scButtons);
     }
 
@@ -2777,11 +2761,11 @@ public class ActionCardHelper {
             if (!reverseButtons.isEmpty()) {
                 reverseButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 Msg msg = withCard(
-                                withPlayer(Msg.of("ac.reverseEngineer.offer"), player, PlayerForm.UNFOGGED),
+                                Msg.of("ac.reverseEngineer.offer").withPlayer(player, PlayerForm.UNFOGGED),
                                 singleCardName)
                         .with("many", actionCards.size() > 1 ? "yes" : "no");
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(), msg, Lang.of(player), game, reverseButtons);
+                        player.getCardsInfoThread(), msg, Lang.of(player), reverseButtons);
             }
             if (!notInDiscard.isEmpty()) {
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
@@ -2825,12 +2809,12 @@ public class ActionCardHelper {
 
             if (!twinningButtons.isEmpty()) {
                 Msg msg = withCard(
-                                withPlayer(Msg.of("ac.twinning.offer"), player, PlayerForm.UNFOGGED),
+                                Msg.of("ac.twinning.offer").withPlayer(player, PlayerForm.UNFOGGED),
                                 String.valueOf(lastCardName))
                         .with("many", twinningButtons.size() > 1 ? "yes" : "no");
                 twinningButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(), msg, Lang.of(player), game, twinningButtons);
+                        player.getCardsInfoThread(), msg, Lang.of(player), twinningButtons);
             }
         }
     }
@@ -2877,7 +2861,7 @@ public class ActionCardHelper {
                         actionCardName = actionCardName.toLowerCase();
                         if (actionCardName.contains(value) || ac.getKey().equalsIgnoreCase(value)) {
                             if (foundSimilarName && !cardName.equals(actionCardName)) {
-                                return text(Msg.of("ac.errors.ambiguousName"), Lang.forCorrectChannel(player), game);
+                                return Msg.of("ac.errors.ambiguousName").build(Lang.of(player));
                             }
                             acID = ac.getKey();
                             acIndex = ac.getValue();
@@ -2889,7 +2873,7 @@ public class ActionCardHelper {
             }
         }
         if (acID == null) {
-            return text(Msg.of("ac.errors.noSuchIdRetry"), Lang.forCorrectChannel(player), game);
+            return Msg.of("ac.errors.noSuchIdRetry").build(Lang.of(player));
         }
         return resolveActionCard(event, game, player, acID, acIndex, channel);
     }
@@ -2926,7 +2910,7 @@ public class ActionCardHelper {
         ButtonHelper.checkACLimit(game, p2);
         if (acID == null || handIndex == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.errors.notInHand"), Lang.forCorrectChannel(player), game);
+                    event.getMessageChannel(), Msg.of("ac.errors.notInHand"), Lang.of(player));
             return;
         }
 
@@ -2944,10 +2928,11 @@ public class ActionCardHelper {
         List<String> actionCards = new ArrayList<>(actionCardsMap.keySet());
         if (actionCards.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.errors.noCardsInHand"), Lang.forCorrectChannel(player), game);
+                    event.getMessageChannel(), Msg.of("ac.errors.noCardsInHand"), Lang.of(player));
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player2,
-                    withPlayer(Msg.of("ac.steal.giverHadNone"), player2, PlayerForm.REPRESENTATION)
+                    Msg.of("ac.steal.giverHadNone")
+                            .withPlayer(player2, PlayerForm.REPRESENTATION)
                             .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR)));
             return;
         }
@@ -2972,12 +2957,12 @@ public class ActionCardHelper {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
                 withCard(
-                        withPlayer(Msg.of("ac.steal.lost"), player, PlayerForm.REPRESENTATION),
+                        Msg.of("ac.steal.lost").withPlayer(player, PlayerForm.REPRESENTATION),
                         Mapper.getActionCard(acID).getName()));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player2,
                 withCard(
-                        withPlayer(Msg.of("ac.steal.gained"), player2, PlayerForm.REPRESENTATION),
+                        Msg.of("ac.steal.gained").withPlayer(player2, PlayerForm.REPRESENTATION),
                         Mapper.getActionCard(acID).getName()));
     }
 
@@ -2995,19 +2980,15 @@ public class ActionCardHelper {
         SupportedLanguage viewerLanguage = Lang.of(player2);
         StringBuilder sb = new StringBuilder();
         StringBuilder sa = new StringBuilder();
-        sa.append(text(
-                        Msg.of("ac.show.shownTo")
-                                .with("fog", game.isFowMode() ? "yes" : "no")
-                                .with("viewer", Arg.raw(player2.getUserName())),
-                        ownerLanguage,
-                        game))
+        sa.append(Msg.of("ac.show.shownTo")
+                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .with("viewer", Arg.raw(player2.getUserName()))
+                        .build(ownerLanguage))
                 .append('\n');
-        sb.append(text(
-                        Msg.of("ac.show.shownToYou")
-                                .with("game", Arg.raw(game.getName()))
-                                .with("owner", Arg.raw(game.isFowMode() ? player.getColor() : player.getUserName())),
-                        viewerLanguage,
-                        game))
+        sb.append(Msg.of("ac.show.shownToYou")
+                        .with("game", Arg.raw(game.getName()))
+                        .with("owner", Arg.raw(game.isFowMode() ? player.getColor() : player.getUserName()))
+                        .build(viewerLanguage))
                 .append('\n');
         List<String> actionCards = new ArrayList<>(player.getActionCards().keySet());
         Collections.shuffle(actionCards, RandomHelper.current());
@@ -3053,10 +3034,9 @@ public class ActionCardHelper {
                 game,
                 player,
                 "pickFromDiscard_",
-                text(
-                        withPlayer(Msg.of("ac.discardPile.retrievePrompt"), player, PlayerForm.UNFOGGED),
-                        Lang.of(player),
-                        game));
+                Msg.of("ac.discardPile.retrievePrompt")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(Lang.of(player)));
     }
 
     private static void pickACardFromDiscardStep1(Game game, Player player, String buttonPrefix, String message) {
@@ -3093,21 +3073,19 @@ public class ActionCardHelper {
         ButtonHelper.deleteMessage(event);
         String acID = buttonID.replace("pickFromDiscard_", "");
         if (!isDiscardActionCardPickable(game, hidesUnplayedDiscards(game, player), acID)) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.forCorrectChannel(player), game);
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.of(player));
             return;
         }
         boolean picked = game.pickActionCard(
                 player.getUserID(), game.getDiscardActionCards().get(acID));
         if (!picked) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.forCorrectChannel(player), game);
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.of(player));
             return;
         }
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 withCard(
-                        withPlayer(Msg.of("ac.discardPile.retrieved"), player, PlayerForm.UNFOGGED),
+                        Msg.of("ac.discardPile.retrieved").withPlayer(player, PlayerForm.UNFOGGED),
                         Mapper.getActionCard(acID).getName()));
 
         sendActionCardInfo(game, player, event);
@@ -3131,20 +3109,20 @@ public class ActionCardHelper {
 
         if (acId == null || !isDiscardVisible(game, player, acId)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.forCorrectChannel(player), game);
+                    event.getMessageChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.of(player));
             return;
         }
         boolean picked = game.pickActionCard(player.getUserID(), acIndex);
         if (!picked) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.forCorrectChannel(player), game);
+                    event.getMessageChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.of(player));
             return;
         }
         Msg pickedMessage = Msg.of("ac.discardPile.picked")
                 .with("game", Arg.raw(game.getName()))
                 .with("user", Arg.raw(player.getUserName()))
                 .with("representation", Arg.raw(Mapper.getActionCard(acId).getRepresentation(game)));
-        String pickedText = text(pickedMessage, Lang.forCorrectChannel(player), game) + "\n";
+        String pickedText = pickedMessage.build(Lang.of(player)) + "\n";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), pickedText);
 
         sendActionCardInfo(game, player);
@@ -3200,28 +3178,25 @@ public class ActionCardHelper {
                 }
             }
         }
-        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        SupportedLanguage lang = Lang.of(player);
         String message;
         if (count == 0) {
-            message = text(
-                    withPlayer(Msg.of("ac.riseOfAMessiah.noPlanets"), player, PlayerForm.REPRESENTATION_NO_PING),
-                    lang,
-                    game);
+            message = Msg.of("ac.riseOfAMessiah.noPlanets")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .build(lang);
         } else {
             if (count > 5) {
                 planetList
                         .append("\n> ")
-                        .append(text(
-                                Msg.of("ac.riseOfAMessiah.total").with("count", Arg.raw(String.valueOf(count))),
-                                lang,
-                                game));
+                        .append(Msg.of("ac.riseOfAMessiah.total")
+                                .with("count", Arg.raw(String.valueOf(count)))
+                                .build(lang));
             }
-            message = text(
-                    withPlayer(Msg.of("ac.riseOfAMessiah.added"), player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("infantry", Arg.raw(String.valueOf(UnitEmojis.infantry)))
-                            .with("planets", Arg.raw(planetList.toString())),
-                    lang,
-                    game);
+            message = Msg.of("ac.riseOfAMessiah.added")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("infantry", Arg.raw(String.valueOf(UnitEmojis.infantry)))
+                    .with("planets", Arg.raw(planetList.toString()))
+                    .build(lang);
         }
         CommanderUnlockCheckService.checkPlayer(player, "obsidian", "arborec");
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -3287,12 +3262,10 @@ public class ActionCardHelper {
             }
         }
 
-        String msg = text(
-                Msg.of("ac.fighterConscription.added")
-                        .with("count", Arg.count(tilesAffected.size()))
-                        .with("any", tilesAffected.isEmpty() ? "no" : "yes"),
-                Lang.forCorrectChannel(player),
-                game);
+        String msg = Msg.of("ac.fighterConscription.added")
+                .with("count", Arg.count(tilesAffected.size()))
+                .with("any", tilesAffected.isEmpty() ? "no" : "yes")
+                .build(Lang.of(player));
         if (!tilesAffected.isEmpty()) {
             ButtonHelper.checkFleetInEveryTile(player, game);
         }
@@ -3314,16 +3287,8 @@ public class ActionCardHelper {
         return withCard(Msg.of("ac.hand.card.button"), cardName).with("value", Arg.raw(String.valueOf(value)));
     }
 
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
     private static Msg withCard(Msg msg, String cardName) {
         return msg.with("card", Arg.raw(cardName));
-    }
-
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
     }
 
     static boolean playerHasWarMachine(Player player) {

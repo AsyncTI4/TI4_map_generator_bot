@@ -35,7 +35,7 @@ public class MnemosyneLegendaryButtonHandler {
         List<Button> buttons = List.of(
                 Buttons.green(
                         player.factionButtonChecker() + "planetAbilityExhaust_" + MNEMOSYNE, "Use Innovative Flux"),
-                Buttons.declineDeleteButtons(Lang.forCorrectChannel(player)));
+                Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", you may exhaust _Innovative Flux_ (Mnemosyne) to purge 1 technology"
@@ -53,7 +53,7 @@ public class MnemosyneLegendaryButtonHandler {
                     tech.getName() + " (" + prerequisites(tech) + ")",
                     tech.getCondensedReqsEmojis(true)));
         }
-        buttons.add(Buttons.doneDeleteButtons(Lang.forCorrectChannel(player)));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose 1 technology to purge. The number in brackets is how many"
@@ -86,7 +86,7 @@ public class MnemosyneLegendaryButtonHandler {
             return;
         }
         List<Button> buttons = new ArrayList<>(ListTechService.getTechButtons(options, player, "free"));
-        buttons.add(Buttons.doneDeleteButtons(Lang.forCorrectChannel(player)));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", choose 1 technology with " + prerequisites + " prerequisites to gain.",

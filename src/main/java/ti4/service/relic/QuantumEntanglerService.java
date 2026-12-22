@@ -130,15 +130,15 @@ public class QuantumEntanglerService {
                 target.getCorrectChannel(),
                 Msg.of("explore.quantum.return")
                         .with("player", player.getRepresentationNoPing())
-                        .with("relic", Mapper.getRelic(relic).localizedName(Lang.forCorrectChannel(target)))
+                        .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(target)))
                         .with(
                                 "target",
                                 game.isFowMode()
                                         ? target.getRepresentationUnfogged()
                                         : target.getRepresentationNoPing())
                         .with("fog", game.isFowMode() ? "yes" : "no")
-                        .build(Lang.forCorrectChannel(target)),
-                getRelicEmbeds(drawn, Lang.forCorrectChannel(target)),
+                        .build(Lang.of(target)),
+                getRelicEmbeds(drawn, Lang.of(target)),
                 getRelicButtons(target, drawn, CHOOSE_FOR_OWNER + FoWHelper.factionOrColorForButtonId(player) + "|"));
         ButtonHelper.deleteMessage(event);
     }

@@ -7,9 +7,9 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Helper;
-import ti4.helpers.RelicExploreTexts;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -54,23 +54,15 @@ public final class BookOfLatviniaService {
 
         MessageHelper.sendMessageToCorrectChannel(
                 prevSpeaker,
-                RelicExploreTexts.withRaw(
-                        RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.bookOfLatvinia.speakerTaken"),
-                                prevSpeaker,
-                                PlayerForm.REPRESENTATION),
-                        "emoji",
-                        String.valueOf(MiscEmojis.SpeakerToken)));
+                Msg.of("explore.relic.bookOfLatvinia.speakerTaken")
+                        .withPlayer(prevSpeaker, PlayerForm.REPRESENTATION)
+                        .with("emoji", String.valueOf(MiscEmojis.SpeakerToken)));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
-                    RelicExploreTexts.withRaw(
-                            RelicExploreTexts.withPlayer(
-                                    Msg.of("explore.relic.bookOfLatvinia.speakerGained"),
-                                    player,
-                                    PlayerForm.REPRESENTATION),
-                            "emoji",
-                            String.valueOf(MiscEmojis.SpeakerToken)));
+                    Msg.of("explore.relic.bookOfLatvinia.speakerGained")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("emoji", String.valueOf(MiscEmojis.SpeakerToken)));
         }
     }
 
@@ -79,13 +71,9 @@ public final class BookOfLatviniaService {
         MegagameGroupService.setGroupSpeaker(game, group, player);
         MessageHelper.sendMessageToCorrectChannel(
                 player,
-                RelicExploreTexts.withRaw(
-                                RelicExploreTexts.withPlayer(
-                                        Msg.of("explore.relic.bookOfLatvinia.groupSpeakerTaken"),
-                                        player,
-                                        PlayerForm.REPRESENTATION),
-                                "group",
-                                MegagameGroupService.label(group))
+                Msg.of("explore.relic.bookOfLatvinia.groupSpeakerTaken")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("group", MegagameGroupService.label(group))
                         .with("from", prevSpeaker == null ? "no" : "yes")
                         .with("previous", Arg.raw(prevSpeaker == null ? "" : prevSpeaker.getRepresentation()))
                         .with("emoji", Arg.raw(String.valueOf(MiscEmojis.SpeakerToken))));
@@ -102,11 +90,10 @@ public final class BookOfLatviniaService {
         game.scorePublicObjective(player.getUserID(), id);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.bookOfLatvinia.scored"), player, PlayerForm.REPRESENTATION)
+                Msg.of("explore.relic.bookOfLatvinia.scored")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("added", added ? "yes" : "no"),
-                RelicExploreTexts.lang(player),
-                game);
+                Lang.of(player));
         Helper.checkEndGame(game, player);
     }
 }

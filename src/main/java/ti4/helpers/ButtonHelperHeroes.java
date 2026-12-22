@@ -1,11 +1,9 @@
 package ti4.helpers;
 
 import static org.apache.commons.lang3.StringUtils.*;
-import static ti4.helpers.ButtonHelperTexts.build;
 import static ti4.helpers.ButtonHelperTexts.emojiArg;
 import static ti4.helpers.ButtonHelperTexts.nameArg;
 import static ti4.helpers.ButtonHelperTexts.planetArg;
-import static ti4.helpers.ButtonHelperTexts.sendToCardsInfo;
 import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
 import static ti4.helpers.ButtonHelperTexts.systemArg;
 import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
@@ -81,7 +79,7 @@ public class ButtonHelperHeroes {
             buttons.add(Buttons.green(
                     "argentHeroStep2_" + tile.getPosition(), tile.getRepresentationForButtons(game, player)));
         }
-        buttons.add(Buttons.doneRedDeleteButtons(Lang.forCorrectChannel(player)));
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
         sendToCorrectChannel(
                 player, Msg.of("common.heroes.argent.chooseDestination").with("player", nameArg(player)), buttons);
     }
@@ -306,7 +304,7 @@ public class ButtonHelperHeroes {
                         .with("origin", systemArg(origin, game, player))
                         .with("destination", systemArg(destination, game, player)),
                 game);
-        String msg = build(argentChooseUnits(game, player, destination), Lang.forCorrectChannel(player));
+        String msg = argentChooseUnits(game, player, destination).build(Lang.of(player));
         event.getMessage()
                 .editMessage(msg)
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(buttons))
@@ -1242,7 +1240,7 @@ public class ButtonHelperHeroes {
                         DestroyUnitService.destroyUnits(event, tile, game, p2.getColor(), amountFF + " ff", false);
                     }
                     if (amountFF + amountInf > 0 && p2.isRealPlayer()) {
-                        sendToCardsInfo(
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(
                                 p2, Msg.of("common.heroes.saar.yourUnitsHit").with("player", nameArg(p2)));
                     }
                 }
@@ -1341,16 +1339,15 @@ public class ButtonHelperHeroes {
                     event.getChannel(), Msg.of("common.heroes.mentak.missing").with("player", emojiArg(player)), game);
             return;
         }
-        String message = build(
-                Msg.of("common.heroes.played")
-                        .with("player", nameArg(player))
-                        .with("leader", Arg.raw(Helper.getLeaderFullRepresentation(playerLeader))),
-                Lang.of(game));
+        String message = Msg.of("common.heroes.played")
+                .with("player", nameArg(player))
+                .with("leader", Arg.raw(Helper.getLeaderFullRepresentation(playerLeader)))
+                .build(Lang.of(game));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    message + " " + build(Msg.of("common.heroes.mentak.purged"), Lang.of(game)));
+                    message + " " + Msg.of("common.heroes.mentak.purged").build(Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -1875,7 +1872,7 @@ public class ButtonHelperHeroes {
                         Buttons.gray(factionChecker + "jnHeroSwapOut_" + tech, techM.localizedName(Lang.of(player))));
             }
         }
-        buttons.add(Buttons.doneRedDeleteButtons(Lang.forCorrectChannel(player)));
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
         return buttons;
     }
 

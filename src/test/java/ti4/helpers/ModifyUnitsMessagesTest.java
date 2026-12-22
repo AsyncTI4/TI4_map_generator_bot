@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.service.tactical.TacticalMessages;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -41,7 +40,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.build(msg, SupportedLanguage.EN);
+        return msg.build(SupportedLanguage.EN);
     }
 
     // PlayerForm.FACTION_EMOJI renders fogSafeEmoji(): the faction emoji outside fog, the color chip in fog.

@@ -133,12 +133,12 @@ public class PlayStrategyCardService {
                 game.getStrategyCardModelByInitiative(scToPlay).orElse(null);
         boolean scGroups = MegagameGroupService.isActive(game);
         SupportedLanguage lang = Lang.of(game);
-        SupportedLanguage turnLang = Lang.forCorrectChannel(player);
+        SupportedLanguage turnLang = Lang.of(player);
         String turnCardName = scModel == null ? stratCardName : scModel.localizedName(turnLang);
         Texts texts = Texts.getBean();
         if (game.getPlayedSCs().contains(scToPlay) && !winnuHero) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(turnCardName), turnLang, game);
+                    event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(turnCardName), turnLang);
             return;
         }
 
@@ -158,7 +158,6 @@ public class PlayStrategyCardService {
                             event.getMessageChannel(),
                             StrategyCardPlayMessages.coupEndTurnPrompt(turnCardName),
                             turnLang,
-                            game,
                             systemButtons);
                     game.setStoredValue("Coup", "");
                     MessageHelper.sendMessageToCorrectChannel(
@@ -360,7 +359,7 @@ public class PlayStrategyCardService {
 
         // Politics Agenda Draw Buttons
         if (scModel.usesAutomationForSCID("pok3politics") || scModel.usesAutomationForSCID("cryypter_3")) {
-            SupportedLanguage playerChannelLang = Lang.forCorrectChannel(player);
+            SupportedLanguage playerChannelLang = Lang.of(player);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "drawAgenda_2",
                     Msg.of("scs.politics.drawAgendas.button"),
@@ -421,10 +420,7 @@ public class PlayStrategyCardService {
 
         if (scModel.usesAutomationForSCID("tf6")) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    StrategyCardPlayMessages.twilightsFallWarfareNote(game.getPing()),
-                    lang,
-                    game);
+                    game.getMainGameChannel(), StrategyCardPlayMessages.twilightsFallWarfareNote(game.getPing()), lang);
         }
 
         PlotCardsService.resolveEnervate(event, game, player, scModel, scToPlay);
@@ -477,7 +473,6 @@ public class PlayStrategyCardService {
                             player3.getCardsInfoThread(),
                             StrategyCardPlayMessages.followWithEmelpar(player3, stratCardName, sillySpelling),
                             followerLang,
-                            game,
                             empNMahButtons);
                 }
                 if (player3.hasTechReady("thardentiag")) {
@@ -519,7 +514,6 @@ public class PlayStrategyCardService {
                                     player3.hasUnexhaustedLeader("yssarilagent"),
                                     player.hasUnexhaustedLeader("yssarilagent")),
                             followerLang,
-                            game,
                             empNMahButtons);
                 }
             }
@@ -611,7 +605,6 @@ public class PlayStrategyCardService {
                 event.getMessageChannel(),
                 StrategyCardPlayMessages.endTurnOrAnotherAction(),
                 turnLang,
-                game,
                 conclusionButtons);
         if (!game.isHomebrewSCMode()
                 && player.hasAbility("grace")
@@ -663,7 +656,6 @@ public class PlayStrategyCardService {
                                     player2.getCardsInfoThread(),
                                     StrategyCardPlayMessages.followWithAcquiescence(player2),
                                     holderLang,
-                                    game,
                                     buttons);
                         }
                     }
@@ -946,18 +938,18 @@ public class PlayStrategyCardService {
             }
 
             MessageHelper.sendMessageToChannelWithButtons(
-                    m5, StrategyCardPlayMessages.buttonsWorkInThread(), lang, game, scButtons);
+                    m5, StrategyCardPlayMessages.buttonsWorkInThread(), lang, scButtons);
             MessageHelper.sendSCFollowMessageToChannel(m5, getSCFollowSummary(game, scToPlay, false), game, scToPlay);
 
             if (scModel.usesAutomationForSCID("pok5trade")) {
                 if (player.hasAbility("guild_ships")) {
-                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeGuildShips(), lang, game);
+                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeGuildShips(), lang);
                 } else if (player.getPromissoryNotesInPlayArea().contains("convoys")
                         || player.getPromissoryNotesInPlayArea().contains("sigma_trade_convoys")
                         || player.getPromissoryNotesInPlayArea().contains("viability_trade_convoys")) {
-                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeConvoys(), lang, game);
+                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeConvoys(), lang);
                 } else if (game.isAgeOfCommerceMode()) {
-                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeAgeOfCommerce(), lang, game);
+                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeAgeOfCommerce(), lang);
                 } else {
                     StringBuilder neighborsMsg =
                             new StringBuilder(texts.build(StrategyCardPlayMessages.tradeNeighborsHeader(), lang));
@@ -981,17 +973,15 @@ public class PlayStrategyCardService {
                         }
                     }
                     if (allNeighbours) {
-                        MessageHelper.sendMessageToChannel(
-                                m5, StrategyCardPlayMessages.tradeNeighborsWithAll(), lang, game);
+                        MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeNeighborsWithAll(), lang);
                     } else if (!anyNeighbours) {
-                        MessageHelper.sendMessageToChannel(
-                                m5, StrategyCardPlayMessages.tradeNeighborsWithNone(), lang, game);
+                        MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeNeighborsWithNone(), lang);
                     } else {
                         MessageHelper.sendMessageToChannel(m5, neighborsMsg + "\n" + notNeighborsMsg);
                     }
                     if (player.hasSpaceStation() && !allNeighbours) {
                         MessageHelper.sendMessageToChannel(
-                                m5, StrategyCardPlayMessages.tradeSpaceStation(spaceStation.toString()), lang, game);
+                                m5, StrategyCardPlayMessages.tradeSpaceStation(spaceStation.toString()), lang);
                     }
                 }
             }
@@ -1041,7 +1031,6 @@ public class PlayStrategyCardService {
                 player.getPrivateChannel(),
                 StrategyCardPlayMessages.privateFollowOffer(player, scModel.localizedName(lang)),
                 lang,
-                player.getGame(),
                 List.of(button, Buttons.doneDeleteButtons(lang)));
     }
 

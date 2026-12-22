@@ -62,11 +62,11 @@ public class IxthianArtifactService {
         if (game.getSpeakerUserID().equals(player.getUserID()) || "rollIxthianIgnoreSpeaker".equals(buttonID)) {
             rollIxthian(game, !game.isFowMode());
         } else {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             Button ixthianButton = Buttons.green(
                     "rollIxthianIgnoreSpeaker", Msg.of("agenda.ixthian.roll.button"), lang, PlanetEmojis.Mecatol);
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("agenda.ixthian.rollAnyway"), lang, game, List.of(ixthianButton));
+                    event.getChannel(), Msg.of("agenda.ixthian.rollAnyway"), lang, List.of(ixthianButton));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -137,7 +137,7 @@ public class IxthianArtifactService {
             Player heartPlayer = HeartOfIxthService.getHeartOfIxthPlayer(game, true);
             String buttonID = heartPlayer.factionButtonChecker() + "resolveIxthian_" + result.getResult();
             buttonID += publish ? "_publish" : "";
-            SupportedLanguage lang = Lang.forCorrectChannel(heartPlayer);
+            SupportedLanguage lang = Lang.of(heartPlayer);
             Button good = Buttons.green(
                     buttonID, Msg.of("agenda.ixthian.getTechnology.button"), lang, TechEmojis.PropulsionTech);
             Button bad = Buttons.red(buttonID, Msg.of("agenda.ixthian.explode.button"), lang, MiscEmojis.DoubleBoom);
@@ -157,8 +157,7 @@ public class IxthianArtifactService {
                 MessageHelper.sendMessageToChannel(
                         partyChan,
                         Msg.of("agenda.ixthian.decidingWatchParty").with("game", Arg.raw(game.getName())),
-                        SupportedLanguage.EN,
-                        game);
+                        SupportedLanguage.EN);
             }
         }
     }
@@ -188,7 +187,7 @@ public class IxthianArtifactService {
                 } else {
                     MessageHelper.sendMessageToChannelWithButton(
                             p.getCorrectChannel(),
-                            Msg.of("agenda.ixthian.getTechnologies").build(Lang.forCorrectChannel(p)),
+                            Msg.of("agenda.ixthian.getTechnologies").build(Lang.of(p)),
                             Buttons.GET_A_TECH);
                 }
             }

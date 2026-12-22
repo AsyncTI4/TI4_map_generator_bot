@@ -36,7 +36,8 @@ public class WarrantAgendaResolver implements AgendaResolver {
         AgendaTexts.toChannel(
                 event.getChannel(),
                 game,
-                AgendaTexts.withPlayer(Msg.of("agenda.resolve.warrant.drew"), player2, PlayerForm.REPRESENTATION)
+                Msg.of("agenda.resolve.warrant.drew")
+                        .withPlayer(player2, PlayerForm.REPRESENTATION)
                         .with("fow", game.isFowMode() ? "yes" : "no"));
     }
 }

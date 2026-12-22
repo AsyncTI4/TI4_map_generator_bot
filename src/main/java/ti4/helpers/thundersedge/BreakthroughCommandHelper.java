@@ -163,7 +163,7 @@ public final class BreakthroughCommandHelper {
     public static void exhaustBreakthroughs(Player player, List<String> btIDs) {
         withEachBreakthrough(player, btIDs, bt -> {
             player.getBreakthroughExhausted().put(bt.getAlias(), true);
-            SupportedLanguage language = Lang.forCorrectChannel(player);
+            SupportedLanguage language = Lang.of(player);
             String message = Msg.of("common.action.breakthroughCommandHelper.exhaust")
                     .with("player", player.getRepresentation())
                     .with("name", bt.localizedName(language))
@@ -183,7 +183,7 @@ public final class BreakthroughCommandHelper {
     public static void readyBreakthroughs(Player player, List<String> btIDs) {
         withEachBreakthrough(player, btIDs, bt -> {
             player.getBreakthroughExhausted().put(bt.getAlias(), false);
-            SupportedLanguage language = Lang.forCorrectChannel(player);
+            SupportedLanguage language = Lang.of(player);
             String message = Msg.of("common.action.breakthroughCommandHelper.ready")
                     .with("player", player.getRepresentation())
                     .with("name", bt.localizedName(language))
@@ -218,7 +218,7 @@ public final class BreakthroughCommandHelper {
 
             player.setBreakthroughUnlocked(btID, true);
             player.setBreakthroughExhausted(btID, false);
-            SupportedLanguage language = Lang.forCorrectChannel(player);
+            SupportedLanguage language = Lang.of(player);
             String message = Msg.of("common.action.breakthroughCommandHelper.unlock")
                     .with("player", player.getRepresentation())
                     .with("name", bt.localizedName(language))

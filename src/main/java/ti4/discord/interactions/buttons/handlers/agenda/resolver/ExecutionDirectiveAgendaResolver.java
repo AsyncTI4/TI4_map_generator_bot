@@ -1,7 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
@@ -20,7 +19,7 @@ public class ExecutionDirectiveAgendaResolver implements AgendaResolver {
     public void handle(Game game, ButtonInteractionEvent event, int agendaNumericId, String winner) {
         Player player2 = game.getPlayerFromColorOrFaction(winner);
         if (player2 == null) return;
-        String message = AgendaTexts.text(Msg.of("agenda.resolve.execution.discarded"), game);
+        String message = Msg.of("agenda.resolve.execution.discarded").build(game);
         ActionCardHelper.discardRandomAC(event, game, player2, player2.getAcCount());
         game.setStoredValue("PublicExecution", player2.getFaction());
         if (game.getSpeakerUserID().equalsIgnoreCase(player2.getUserID())) {
@@ -45,9 +44,8 @@ public class ExecutionDirectiveAgendaResolver implements AgendaResolver {
     }
 
     private static String speakerPassed(Game game, Player newSpeaker) {
-        return AgendaTexts.text(
-                AgendaTexts.withPlayer(
-                        Msg.of("agenda.resolve.execution.speakerPassed"), newSpeaker, PlayerForm.REPRESENTATION),
-                game);
+        return Msg.of("agenda.resolve.execution.speakerPassed")
+                .withPlayer(newSpeaker, PlayerForm.REPRESENTATION)
+                .build(game);
     }
 }

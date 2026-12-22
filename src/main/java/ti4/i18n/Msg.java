@@ -29,6 +29,10 @@ public record Msg(String key, Map<String, Object> args) {
         return new Msg(key, copy);
     }
 
+    public Msg withPlayer(Player player, Arg.PlayerForm form) {
+        return with("player", Arg.player(player, form));
+    }
+
     public boolean isEmpty() {
         return key.isEmpty();
     }

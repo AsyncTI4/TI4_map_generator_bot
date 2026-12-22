@@ -39,10 +39,8 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                 if (tile == null) {
                     AgendaTexts.toGame(
                             game,
-                            AgendaTexts.withRaw(
-                                    Msg.of("agenda.resolve.redistribution.notOnBoard"),
-                                    "planet",
-                                    planetName(game, winner)));
+                            Msg.of("agenda.resolve.redistribution.notOnBoard")
+                                    .with("planet", planetName(game, winner)));
                     return;
                 }
                 Planet uH = ButtonHelper.getUnitHolderFromPlanetName(winner, game);
@@ -54,9 +52,7 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                     // resources/influence and a [DMZ] marker, which is attachment state the main channel may
                     // not be entitled to in fog.
                     AgendaTexts.toGame(
-                            game,
-                            AgendaTexts.withRaw(
-                                    Msg.of("agenda.resolve.redistribution.dmz"), "planet", planetName(game, winner)));
+                            game, Msg.of("agenda.resolve.redistribution.dmz").with("planet", planetName(game, winner)));
                     return;
                 }
                 if (AgendaHelper.getPlayersWithLeastPoints(game).size() == 1) {
@@ -64,11 +60,9 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                     if (tile != null) {
                         AddUnitService.addUnits(event, tile, game, p2.getColor(), "1 inf " + winner);
                     }
-                    Msg resolveStr = AgendaTexts.withRaw(
-                            AgendaTexts.withPlayer(
-                                    Msg.of("agenda.resolve.redistribution.fewest"), p2, PlayerForm.REPRESENTATION),
-                            "planet",
-                            planetName(game, winner));
+                    Msg resolveStr = Msg.of("agenda.resolve.redistribution.fewest")
+                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                            .with("planet", planetName(game, winner));
                     if (game.isFowMode()) {
                         // Follow DisarmamentAgendaResolver: detail to the players involved, a generic line in
                         // public. Naming the recipient publicly is what the fog-aware button branch below is
@@ -94,11 +88,9 @@ public class RedistributionAgendaResolver implements AgendaResolver {
 
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
-                        AgendaTexts.withRaw(
-                                AgendaTexts.withPlayer(
-                                        Msg.of("agenda.resolve.redistribution.choose"), player, PlayerForm.UNFOGGED),
-                                "planet",
-                                Helper.getPlanetRepresentation(winner, game)),
+                        Msg.of("agenda.resolve.redistribution.choose")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .with("planet", Helper.getPlanetRepresentation(winner, game)),
                         buttons);
                 if (game.isFowMode()) {
                     AgendaTexts.toGame(game, Msg.of("agenda.resolve.redistribution.fogPublic"));

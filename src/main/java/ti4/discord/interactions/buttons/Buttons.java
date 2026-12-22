@@ -9,8 +9,10 @@ import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -367,6 +369,102 @@ public final class Buttons {
 
     public static Button red(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
         return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Game game) {
+        return blue(buttonID, label, Lang.of(game));
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return blue(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return blue(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Player player) {
+        return blue(buttonID, label, Lang.of(player));
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return blue(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return blue(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Game game) {
+        return gray(buttonID, label, Lang.of(game));
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return gray(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return gray(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Player player) {
+        return gray(buttonID, label, Lang.of(player));
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return gray(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return gray(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Game game) {
+        return green(buttonID, label, Lang.of(game));
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return green(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return green(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Player player) {
+        return green(buttonID, label, Lang.of(player));
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return green(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return green(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Game game) {
+        return red(buttonID, label, Lang.of(game));
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return red(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return red(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Player player) {
+        return red(buttonID, label, Lang.of(player));
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return red(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return red(buttonID, label, Lang.of(player), emoji);
     }
 
     public static Button doneDeleteButtons(SupportedLanguage lang) {

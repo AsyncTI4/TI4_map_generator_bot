@@ -128,12 +128,11 @@ public final class AgendaHelper {
                         || p2.getDebtTokenCount(player.getColor()) < 1) {
                     continue;
                 }
-                String msg = text(
-                        withPlayer(Msg.of("agenda.debt.reminder"), player, PlayerForm.REPRESENTATION)
-                                .with("creditor", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)),
-                        player,
-                        game);
-                SupportedLanguage lang = lang(player);
+                String msg = Msg.of("agenda.debt.reminder")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("creditor", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(player);
+                SupportedLanguage lang = Lang.of(player);
                 List<Button> buttons = new ArrayList<>();
                 if (player.getCommodities() >= 1) {
                     buttons.add(Buttons.green(
@@ -186,24 +185,24 @@ public final class AgendaHelper {
         int amount = tgOrDebt.endsWith("3") ? 3 : 1;
         tgOrDebt = tgOrDebt.replace("3", "");
         p2.clearDebt(player, amount);
-        String msg = text(
-                Msg.of("agenda.debt.cleared")
-                        .with("amount", raw(amount))
-                        .with("debtor", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("creditor", Arg.player(p2, PlayerForm.REPRESENTATION))
-                        .with("remaining", raw(p2.getDebtTokenCount(player.getColor()))),
-                player,
-                game);
+        String msg = Msg.of("agenda.debt.cleared")
+                .with("amount", raw(amount))
+                .with("debtor", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("creditor", Arg.player(p2, PlayerForm.REPRESENTATION))
+                .with("remaining", raw(p2.getDebtTokenCount(player.getColor())))
+                .build(player);
         if ("tg".equalsIgnoreCase(tgOrDebt)) {
             player.setTg(player.getTg() - amount);
             p2.setTg(p2.getTg() + amount);
-            msg = text(debtPaymentSent("agenda.debt.sentTradeGoods", player, p2, amount), player, game) + "\n" + msg;
+            msg = debtPaymentSent("agenda.debt.sentTradeGoods", player, p2, amount)
+                            .build(player) + "\n" + msg;
             ButtonHelperAbilities.pillageCheck(p2, game);
             ButtonHelperAbilities.pillageCheck(player, game);
         } else if ("comm".equalsIgnoreCase(tgOrDebt)) {
             player.setCommodities(player.getCommodities() - amount);
             p2.setTg(p2.getTg() + amount);
-            msg = text(debtPaymentSent("agenda.debt.sentCommodities", player, p2, amount), player, game) + "\n" + msg;
+            msg = debtPaymentSent("agenda.debt.sentCommodities", player, p2, amount)
+                            .build(player) + "\n" + msg;
             ButtonHelperAbilities.pillageCheck(p2, game);
             ButtonHelperAbilities.pillageCheck(player, game);
         }
@@ -242,12 +241,10 @@ public final class AgendaHelper {
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String outcome = buttonID.substring(buttonID.indexOf('_') + 1);
         String formattedOutcome = getAgendaOutcomeName(game, outcome, true);
-        String voteMessage = text(
-                Msg.of("agenda.vote.choseOutcome")
-                        .with("outcome", raw(formattedOutcome))
-                        .with("bold", game.getCurrentAgendaInfo().contains("Elect Strategy Card") ? "yes" : "no"),
-                player,
-                game);
+        String voteMessage = Msg.of("agenda.vote.choseOutcome")
+                .with("outcome", raw(formattedOutcome))
+                .with("bold", game.getCurrentAgendaInfo().contains("Elect Strategy Card") ? "yes" : "no")
+                .build(player);
         game.setLatestOutcomeVotedFor(outcome);
         game.setStoredValue("latestOutcomeVotedFor" + player.getFaction(), outcome);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -261,10 +258,9 @@ public final class AgendaHelper {
         for (Player player : game.getRealPlayers()) {
             game.setStoredValue("Genetic Recombination " + player.getFaction(), "");
             if (player.hasTechReady("gr")) {
-                String msg = text(
-                        withPlayer(Msg.of("agenda.geneticRecombination.preassign"), player, PlayerForm.REPRESENTATION),
-                        player,
-                        game);
+                String msg = Msg.of("agenda.geneticRecombination.preassign")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player);
                 List<Button> buttons2 = new ArrayList<>();
                 for (Player p2 : game.getRealPlayers()) {
                     if (p2 == player) {
@@ -353,26 +349,23 @@ public final class AgendaHelper {
         if (playerIsPrevoting || agendaWaitingPhase) {
             if ("0".equalsIgnoreCase(votes)) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(), text(Msg.of("agenda.preVote.zero"), player, game));
+                        player.getCardsInfoThread(),
+                        Msg.of("agenda.preVote.zero").build(player));
                 return;
             }
             ButtonHelper.deleteMessage(event);
             game.setStoredValue("preVoting" + player.getFaction(), votes);
             List<Button> buttonsPV = new ArrayList<>();
-            buttonsPV.add(Buttons.red("erasePreVote", Msg.of("agenda.preVote.erase.button"), lang(player)));
+            buttonsPV.add(Buttons.red("erasePreVote", Msg.of("agenda.preVote.erase.button"), Lang.of(player)));
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCardsInfoThread(), text(Msg.of("agenda.preVote.stored"), player, game), buttonsPV);
+                    player.getCardsInfoThread(), Msg.of("agenda.preVote.stored").build(player), buttonsPV);
             if (game.isOmegaPhaseMode() || game.isHiddenAgendaMode()) {
                 if (player.hasAbility("zeal")) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            text(
-                                    Msg.of("agenda.preVote.zeal")
-                                            .with(
-                                                    "votes",
-                                                    raw(Helper.buildSpentThingsMessageForVoting(player, game, false))),
-                                    player,
-                                    game));
+                            Msg.of("agenda.preVote.zeal")
+                                    .with("votes", raw(Helper.buildSpentThingsMessageForVoting(player, game, false)))
+                                    .build(player));
                 }
                 if ("Yes".equalsIgnoreCase(game.getStoredValue("aftersResolved"))) {
                     if (getPlayersWhoNeedToPreVoted(game).isEmpty()) {
@@ -380,14 +373,12 @@ public final class AgendaHelper {
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                text(
-                                        Msg.of("agenda.preVote.waiting")
-                                                .with(
-                                                        "count",
-                                                        Arg.count(getPlayersWhoNeedToPreVoted(game)
-                                                                .size())),
-                                        player,
-                                        game));
+                                Msg.of("agenda.preVote.waiting")
+                                        .with(
+                                                "count",
+                                                Arg.count(getPlayersWhoNeedToPreVoted(game)
+                                                        .size()))
+                                        .build(player));
                     }
                 }
             }
@@ -402,10 +393,9 @@ public final class AgendaHelper {
                     player.resetSpentThings();
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            text(
-                                    withPlayer(Msg.of("agenda.vote.abstained"), player, PlayerForm.REPRESENTATION),
-                                    player,
-                                    game));
+                            Msg.of("agenda.vote.abstained")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .build(player));
                     ButtonHelper.deleteMessage(event);
                 }
             } else {
@@ -478,7 +468,7 @@ public final class AgendaHelper {
 
             if (!game.isFowMode()) {
                 Button eraseAndReVote = Buttons.eraseMyVote(Lang.of(game));
-                String revoteMsg = text(Msg.of("agenda.vote.revote"), player, game);
+                String revoteMsg = Msg.of("agenda.vote.revote").build(player);
                 MessageHelper.sendMessageToChannelWithButton(player.getCardsInfoThread(), revoteMsg, eraseAndReVote);
             }
             Player nextInLine = getNextInLine(player, getVotingOrder(game), game);
@@ -491,10 +481,9 @@ public final class AgendaHelper {
             while ((voteInfo[0] < 1 && !nextInLine.getColor().equalsIgnoreCase(player.getColor()))
                     || game.getStoredValue("Abstain On Agenda").contains(nextInLine.getFaction())
                     || willPrevote) {
-                String skippedMessage = text(
-                        withPlayer(Msg.of("agenda.vote.skipped.cannotVote"), nextInLine, PlayerForm.UNFOGGED_NO_PING),
-                        nextInLine,
-                        game);
+                String skippedMessage = Msg.of("agenda.vote.skipped.cannotVote")
+                        .withPlayer(nextInLine, PlayerForm.UNFOGGED_NO_PING)
+                        .build(nextInLine);
                 String skipSource = skippedVoterSource(game, nextInLine);
                 boolean presetAbstention =
                         game.getStoredValue("Abstain On Agenda").contains(nextInLine.getFaction());
@@ -504,10 +493,9 @@ public final class AgendaHelper {
                 if (presetAbstention && !abstentionHeld) {
                     skipSource = AgendaEvents.PRESET_ABSTENTION;
                     CryypterHelper.checkForMentakEnvoy(nextInLine, game);
-                    skippedMessage = text(
-                            withPlayer(Msg.of("agenda.vote.skipped.presetAbstention"), nextInLine, PlayerForm.UNFOGGED),
-                            nextInLine,
-                            game);
+                    skippedMessage = Msg.of("agenda.vote.skipped.presetAbstention")
+                            .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                            .build(nextInLine);
                     game.setStoredValue(
                             "Abstain On Agenda",
                             game.getStoredValue("Abstain On Agenda").replace(nextInLine.getFaction(), ""));
@@ -517,10 +505,9 @@ public final class AgendaHelper {
                         willPrevote && ButtonHelperFactionSpecific.checkForGeneticRecombination(nextInLine, game);
                 if (prevoteHeld) skipSource = AgendaEvents.GENETIC_RECOMBINATION;
                 if (willPrevote && !prevoteHeld) {
-                    skippedMessage = text(
-                            withPlayer(Msg.of("agenda.vote.skipped.preVote"), nextInLine, PlayerForm.UNFOGGED),
-                            nextInLine,
-                            game);
+                    skippedMessage = Msg.of("agenda.vote.skipped.preVote")
+                            .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                            .build(nextInLine);
                     votes = game.getStoredValue("preVoting" + nextInLine.getFaction());
                     game.setStoredValue("preVoting" + nextInLine.getFaction(), "");
                     for (String thing : nextInLine.getSpentThingsThisWindow()) {
@@ -560,11 +547,12 @@ public final class AgendaHelper {
             }
 
             if (!nextInLine.getColor().equalsIgnoreCase(player.getColor())) {
-                String upToVote = text(
-                        withPlayer(Msg.of("agenda.vote.upToVote"), nextInLine, PlayerForm.UNFOGGED), nextInLine, game);
+                String upToVote = Msg.of("agenda.vote.upToVote")
+                        .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                        .build(nextInLine);
                 String pFaction = nextInLine.getFlexibleDisplayName();
                 String factionChecker = "FFCC_" + nextInLine.getFaction() + "_";
-                SupportedLanguage nextLang = lang(nextInLine);
+                SupportedLanguage nextLang = Lang.of(nextInLine);
                 Button Vote = Buttons.blue(factionChecker + "vote", chooseToVoteButton(pFaction), nextLang);
                 boolean futureSight = nextInLine.hasAbility("future_sight")
                         && game.getStoredValue("executiveOrder").isEmpty();
@@ -587,7 +575,7 @@ public final class AgendaHelper {
                                 "\n " + upToVote + ownVoteTotalLine(game, nextInLine),
                                 buttons);
                         player.getCorrectChannel()
-                                .sendMessage(text(Msg.of("agenda.vote.notifiedNext"), player, game))
+                                .sendMessage(Msg.of("agenda.vote.notifiedNext").build(player))
                                 .queue(Consumers.nop(), BotLogger::catchRestError);
                     }
                 } else {
@@ -624,10 +612,9 @@ public final class AgendaHelper {
                         channel = speaker.getCorrectChannel();
                         MessageHelper.sendMessageToChannelWithButtons(
                                 channel,
-                                text(
-                                        withPlayer(Msg.of("agenda.vote.tied"), speaker, PlayerForm.UNFOGGED),
-                                        speaker,
-                                        game),
+                                Msg.of("agenda.vote.tied")
+                                        .withPlayer(speaker, PlayerForm.UNFOGGED)
+                                        .build(speaker),
                                 tiedWinners);
                         game.updateActivePlayer(speaker);
                     }
@@ -640,10 +627,9 @@ public final class AgendaHelper {
             // outcome in fog, published before resolution.
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    text(
-                            Msg.of("agenda.vote.tieBroken")
-                                    .with("outcome", raw(getAgendaOutcomeName(game, winner, true))),
-                            game));
+                    Msg.of("agenda.vote.tieBroken")
+                            .with("outcome", raw(getAgendaOutcomeName(game, winner, true)))
+                            .build(game));
             FogSecretHooks.onSpeakerBrokeTie(game);
         }
         if (resolveTime) {
@@ -678,15 +664,14 @@ public final class AgendaHelper {
         if (game.getCurrentAgendaInfo().contains("Elect Strategy Card")) {
             formattedWinner = "**" + formattedWinner + "**";
         }
-        message.append(text(
-                        Msg.of("agenda.resolve.currentWinner")
-                                .with("ping", raw(game.getPing()))
-                                .with("outcome", raw(formattedWinner)),
-                        game))
+        message.append(Msg.of("agenda.resolve.currentWinner")
+                        .with("ping", raw(game.getPing()))
+                        .with("outcome", raw(formattedWinner))
+                        .build(game))
                 .append("\n");
         if (!game.isAcd2()) {
             handleShenanigans(game, winner);
-            message.append(text(Msg.of("agenda.resolve.confirmAfterShenanigans"), game));
+            message.append(Msg.of("agenda.resolve.confirmAfterShenanigans").build(game));
         }
         Player filibusterPlayer = game.getRealPlayers().stream()
                 .filter(player ->
@@ -711,7 +696,8 @@ public final class AgendaHelper {
                                             + Msg.of("agenda.extra.veiled").build(game));
         }
         if (filibusterPlayer != null && veiledNetworkingPlayer != null) {
-            message.append('\n').append(text(Msg.of("agenda.resolve.speakerOrderReminder"), game));
+            message.append('\n')
+                    .append(Msg.of("agenda.resolve.speakerOrderReminder").build(game));
         }
         List<Button> resolutions = getAgendaResolutionButtons(game, winner, true, true);
         MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), message.toString(), resolutions);
@@ -764,20 +750,20 @@ public final class AgendaHelper {
         boolean deadlyPlotPlayable = isDeadlyPlotPlayable(game);
         if ((!game.isACInDiscard("Bribery") || deadlyPlotPlayable) && (!losers.isEmpty() || game.isAbsolMode())) {
             SupportedLanguage lang = Lang.of(game);
-            StringBuilder message = new StringBuilder(text(Msg.of("agenda.shenanigans.hold"), game)).append("\n");
+            StringBuilder message =
+                    new StringBuilder(Msg.of("agenda.shenanigans.hold").build(game)).append("\n");
             Button noDeadly =
                     Buttons.blue("generic_button_id_1", Msg.of("agenda.shenanigans.noDeadlyPlot.button"), lang);
             Button noBribery = Buttons.blue("generic_button_id_2", Msg.of("agenda.shenanigans.noBribery.button"), lang);
             List<Button> deadlyActionRow = deadlyPlotPlayable ? List.of(noBribery, noDeadly) : List.of(noBribery);
             if (!deadlyPlotPlayable) {
-                message.append(text(Msg.of("agenda.shenanigans.confirmBribery"), game));
+                message.append(Msg.of("agenda.shenanigans.confirmBribery").build(game));
             } else if (!game.isFowMode()) {
                 if (!game.isACInDiscard("Deadly Plot")) {
-                    message.append(text(
-                                    Msg.of("agenda.shenanigans.deadlyPlotPlayers")
-                                            .with("count", raw(losers.size()))
-                                            .with("acEmoji", raw(CardEmojis.ActionCard)),
-                                    game))
+                    message.append(Msg.of("agenda.shenanigans.deadlyPlotPlayers")
+                                    .with("count", raw(losers.size()))
+                                    .with("acEmoji", raw(CardEmojis.ActionCard))
+                                    .build(game))
                             .append("\n");
                 }
                 for (Player loser : losers) {
@@ -785,15 +771,17 @@ public final class AgendaHelper {
                             .append(loser.getRepresentationUnfogged())
                             .append('\n');
                 }
-                message.append(text(Msg.of("agenda.shenanigans.confirmBriberyOrDeadlyPlot"), game));
+                message.append(
+                        Msg.of("agenda.shenanigans.confirmBriberyOrDeadlyPlot").build(game));
             } else {
-                message.append(text(
-                                Msg.of("agenda.shenanigans.deadlyPlotPlayersFog")
-                                        .with("count", Arg.count(losers.size())),
-                                game))
+                message.append(Msg.of("agenda.shenanigans.deadlyPlotPlayersFog")
+                                .with("count", Arg.count(losers.size()))
+                                .build(game))
                         .append("\n");
                 MessageHelper.privatelyPingPlayerList(
-                        losers, game, text(Msg.of("agenda.shenanigans.confirmDeadlyPlot"), game));
+                        losers,
+                        game,
+                        Msg.of("agenda.shenanigans.confirmDeadlyPlot").build(game));
             }
             MessageHelper.sendMessageToChannelWithPersistentReacts(
                     game.getMainGameChannel(),
@@ -803,12 +791,11 @@ public final class AgendaHelper {
                     GameMessageType.AGENDA_DEADLY_PLOT);
             shenanigans = true;
         } else {
-            String message = text(
-                    Msg.of(
+            String message = Msg.of(
                             (game.isACInDiscard("Bribery") && game.isACInDiscard("Deadly Plot"))
                                     ? "agenda.shenanigans.briberyAndDeadlyPlotDiscarded"
-                                    : "agenda.shenanigans.noBriberyOrDeadlyPlot"),
-                    game);
+                                    : "agenda.shenanigans.noBriberyOrDeadlyPlot")
+                    .build(game);
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
         }
 
@@ -816,7 +803,8 @@ public final class AgendaHelper {
         if (game.getCurrentAgendaInfo().contains("Elect Player")) {
             if (!game.isACInDiscard("Confounding") || !game.isACInDiscard("Confusing")) {
                 SupportedLanguage lang = Lang.of(game);
-                String message = text(Msg.of("agenda.shenanigans.confirmNoLegalTexts"), game);
+                String message =
+                        Msg.of("agenda.shenanigans.confirmNoLegalTexts").build(game);
                 Button noConfounding = Buttons.blue(
                         "generic_button_id_3", Msg.of("agenda.shenanigans.refuseConfounding.button"), lang);
                 Button noConfusing =
@@ -830,14 +818,15 @@ public final class AgendaHelper {
                         GameMessageType.AGENDA_CONFOUNDING_CONFUSING_LEGAL_TEXT);
                 shenanigans = true;
             } else {
-                String message = text(Msg.of("agenda.shenanigans.legalTextsDiscarded"), game) + "\n"
-                        + text(Msg.of("agenda.shenanigans.none"), game);
+                String message =
+                        Msg.of("agenda.shenanigans.legalTextsDiscarded").build(game) + "\n"
+                                + Msg.of("agenda.shenanigans.none").build(game);
                 MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
             }
         }
 
         if (!shenanigans) {
-            String message = text(Msg.of("agenda.shenanigans.none"), game);
+            String message = Msg.of("agenda.shenanigans.none").build(game);
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
         }
     }
@@ -887,13 +876,9 @@ public final class AgendaHelper {
                             || game.getStoredValue("Abstain On Agenda").contains(nextInLine.getFaction())
                             || willPrevote)
                     && counter < game.getRealPlayers().size()) {
-                String skippedMessage = text(
-                        withPlayer(
-                                Msg.of("agenda.vote.skipped.botThinksCannotVote"),
-                                nextInLine,
-                                PlayerForm.UNFOGGED_NO_PING),
-                        nextInLine,
-                        game);
+                String skippedMessage = Msg.of("agenda.vote.skipped.botThinksCannotVote")
+                        .withPlayer(nextInLine, PlayerForm.UNFOGGED_NO_PING)
+                        .build(nextInLine);
                 String skipSource = skippedVoterSource(game, nextInLine);
                 boolean presetAbstention =
                         game.getStoredValue("Abstain On Agenda").contains(nextInLine.getFaction());
@@ -902,10 +887,9 @@ public final class AgendaHelper {
                 if (abstentionHeld) skipSource = AgendaEvents.GENETIC_RECOMBINATION;
                 if (presetAbstention && !abstentionHeld) {
                     skipSource = AgendaEvents.PRESET_ABSTENTION;
-                    skippedMessage = text(
-                            withPlayer(Msg.of("agenda.vote.skipped.presetAbstention"), nextInLine, PlayerForm.UNFOGGED),
-                            nextInLine,
-                            game);
+                    skippedMessage = Msg.of("agenda.vote.skipped.presetAbstention")
+                            .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                            .build(nextInLine);
                     game.setStoredValue(
                             "Abstain On Agenda",
                             game.getStoredValue("Abstain On Agenda").replace(nextInLine.getFaction(), ""));
@@ -915,10 +899,9 @@ public final class AgendaHelper {
                         willPrevote && ButtonHelperFactionSpecific.checkForGeneticRecombination(nextInLine, game);
                 if (prevoteHeld) skipSource = AgendaEvents.GENETIC_RECOMBINATION;
                 if (willPrevote && !prevoteHeld) {
-                    skippedMessage = text(
-                            withPlayer(Msg.of("agenda.vote.skipped.preVote"), nextInLine, PlayerForm.UNFOGGED),
-                            nextInLine,
-                            game);
+                    skippedMessage = Msg.of("agenda.vote.skipped.preVote")
+                            .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                            .build(nextInLine);
                     String votes = game.getStoredValue("preVoting" + nextInLine.getFaction());
                     game.setStoredValue("preVoting" + nextInLine.getFaction(), "");
                     for (String thing : nextInLine.getSpentThingsThisWindow()) {
@@ -946,13 +929,12 @@ public final class AgendaHelper {
             }
 
             String message = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n"
-                    + text(
-                            withPlayer(Msg.of("agenda.vote.upToVote"), nextInLine, PlayerForm.UNFOGGED),
-                            nextInLine,
-                            game);
+                    + Msg.of("agenda.vote.upToVote")
+                            .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                            .build(nextInLine);
             String pFaction = StringUtils.capitalize(nextInLine.getFaction());
             String factionChecker = "FFCC_" + nextInLine.getFaction() + "_";
-            SupportedLanguage nextLang = lang(nextInLine);
+            SupportedLanguage nextLang = Lang.of(nextInLine);
             Button vote = Buttons.blue(factionChecker + "vote", chooseToVoteButton(pFaction), nextLang);
             boolean futureSight = nextInLine.hasAbility("future_sight")
                     && game.getStoredValue("executiveOrder").isEmpty();
@@ -974,7 +956,7 @@ public final class AgendaHelper {
                     MessageHelper.sendMessageToChannelWithButtons(
                             nextInLine.getPrivateChannel(), message + ownVoteTotalLine(game, nextInLine), buttons);
                     game.getMainGameChannel()
-                            .sendMessage(text(Msg.of("agenda.vote.votingStarted"), game))
+                            .sendMessage(Msg.of("agenda.vote.votingStarted").build(game))
                             .queue(Consumers.nop(), BotLogger::catchRestError);
                 }
             } else {
@@ -984,7 +966,7 @@ public final class AgendaHelper {
             CryypterHelper.checkForMentakEnvoy(nextInLine, game);
         } else {
             game.getMainGameChannel()
-                    .sendMessage(text(Msg.of("agenda.vote.noVotingInfo"), game))
+                    .sendMessage(Msg.of("agenda.vote.noVotingInfo").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
     }
@@ -1003,33 +985,26 @@ public final class AgendaHelper {
                 if (keleres != null && specificVote.contains("Keleres Xxcha Hero")) {
                     int size = getLosingVoters(outcome, game).size()
                             + getAbstainingVoters(winner, game).size();
-                    String message = text(
-                                    withPlayer(
-                                                    Msg.of("agenda.rider.keleresXxchaHero"),
-                                                    keleres,
-                                                    PlayerForm.REPRESENTATION)
-                                            .with("count", raw(size)),
-                                    keleres,
-                                    game)
+                    String message = Msg.of("agenda.rider.keleresXxchaHero")
+                                    .withPlayer(keleres, PlayerForm.REPRESENTATION)
+                                    .with("count", raw(size))
+                                    .build(keleres)
                             + " ";
                     MessageHelper.sendMessageToChannel(keleres.getCorrectChannel(), message);
                     if (size > 0) {
                         keleres.setTg(keleres.getTg() + size);
-                        String msg2 = text(
-                                Msg.of("agenda.rider.gainedTradeGoods")
-                                        .with("count", Arg.count(size))
-                                        .with("before", raw(keleres.getTg() - size))
-                                        .with("after", raw(keleres.getTg())),
-                                keleres,
-                                game);
+                        String msg2 = Msg.of("agenda.rider.gainedTradeGoods")
+                                .with("count", Arg.count(size))
+                                .with("before", raw(keleres.getTg() - size))
+                                .with("after", raw(keleres.getTg()))
+                                .build(keleres);
                         ButtonHelperAgents.resolveArtunoCheck(keleres, size);
                         MessageHelper.sendMessageToChannel(keleres.getCorrectChannel(), msg2);
                         List<Button> buttons = ButtonHelper.getGainCCButtons(keleres);
-                        String msg3 = text(
-                                withPlayer(Msg.of("agenda.rider.gainCommandTokens"), keleres, PlayerForm.UNFOGGED)
-                                        .with("tokens", raw(keleres.getCCRepresentation())),
-                                keleres,
-                                game);
+                        String msg3 = Msg.of("agenda.rider.gainCommandTokens")
+                                .withPlayer(keleres, PlayerForm.UNFOGGED)
+                                .with("tokens", raw(keleres.getCCRepresentation()))
+                                .build(keleres);
                         game.setStoredValue("originalCCsFor" + keleres.getFaction(), keleres.getCCRepresentation());
                         MessageHelper.sendMessageToChannelWithButtons(keleres.getCorrectChannel(), msg3, buttons);
                         for (int x = 0; x < size; x++) {
@@ -1127,20 +1102,16 @@ public final class AgendaHelper {
                                         nekroBs.add(Buttons.blue(
                                                 vfzID,
                                                 Msg.of("agenda.rider.galacticThreat.copyFlagship.button"),
-                                                lang(winningR),
+                                                Lang.of(winningR),
                                                 techGiver.getFactionEmoji()));
                                     }
                                 }
                             }
                             MessageHelper.sendMessageToChannelWithButtons(
                                     channel,
-                                    text(
-                                            withPlayer(
-                                                    Msg.of("agenda.rider.galacticThreat.resolve"),
-                                                    winningR,
-                                                    PlayerForm.UNFOGGED),
-                                            winningR,
-                                            game),
+                                    Msg.of("agenda.rider.galacticThreat.resolve")
+                                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                            .build(winningR),
                                     nekroBs);
                         }
 
@@ -1148,13 +1119,9 @@ public final class AgendaHelper {
 
                             MessageHelper.sendMessageToChannelWithButtons(
                                     channel,
-                                    text(
-                                            withPlayer(
-                                                    Msg.of("agenda.rider.technology.resolve"),
-                                                    winningR,
-                                                    PlayerForm.UNFOGGED),
-                                            winningR,
-                                            game),
+                                    Msg.of("agenda.rider.technology.resolve")
+                                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                            .build(winningR),
                                     List.of(Buttons.getATech(Lang.of(game))));
                         }
                         if (specificVote.contains("Schematics Rider")) {
@@ -1166,97 +1133,75 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Leadership Rider")) {
                             List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                            String message = text(
-                                    withPlayer(
-                                                    Msg.of("agenda.rider.currentCommandTokens"),
-                                                    winningR,
-                                                    PlayerForm.UNFOGGED)
-                                            .with("tokens", raw(winningR.getCCRepresentation())),
-                                    winningR,
-                                    game);
+                            String message = Msg.of("agenda.rider.currentCommandTokens")
+                                    .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                    .with("tokens", raw(winningR.getCCRepresentation()))
+                                    .build(winningR);
                             game.setStoredValue(
                                     "originalCCsFor" + winningR.getFaction(), winningR.getCCRepresentation());
                             MessageHelper.sendMessageToChannel(
                                     channel,
-                                    text(
-                                            withPlayer(
-                                                    Msg.of("agenda.rider.leadership.resolve"),
-                                                    winningR,
-                                                    PlayerForm.UNFOGGED),
-                                            winningR,
-                                            game));
+                                    Msg.of("agenda.rider.leadership.resolve")
+                                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                            .build(winningR));
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
                         if (specificVote.contains("Technology Rider") && winningR.hasAbility("propagation")) {
                             List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                            String message = text(
-                                    withPlayer(
-                                                    Msg.of("agenda.rider.technology.propagation"),
-                                                    winningR,
-                                                    PlayerForm.REPRESENTATION)
-                                            .with("tokens", raw(winningR.getCCRepresentation())),
-                                    winningR,
-                                    game);
+                            String message = Msg.of("agenda.rider.technology.propagation")
+                                    .withPlayer(winningR, PlayerForm.REPRESENTATION)
+                                    .with("tokens", raw(winningR.getCCRepresentation()))
+                                    .build(winningR);
                             game.setStoredValue(
                                     "originalCCsFor" + winningR.getFaction(), winningR.getCCRepresentation());
                             MessageHelper.sendMessageToChannel(
                                     channel,
-                                    text(
-                                            withPlayer(
-                                                    Msg.of("agenda.rider.technology.propagationResolve"),
-                                                    winningR,
-                                                    PlayerForm.UNFOGGED),
-                                            winningR,
-                                            game));
+                                    Msg.of("agenda.rider.technology.propagationResolve")
+                                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                            .build(winningR));
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
                         if (specificVote.contains("Keleres Rider")) {
-                            String keleresMessage = text(
-                                    withPlayer(Msg.of("agenda.rider.keleres.won"), winningR, PlayerForm.UNFOGGED)
-                                            .with("scheming", winningR.hasAbility("scheming") ? "yes" : "no")
-                                            .with("tg", raw(winningR.gainTG(2))),
-                                    winningR,
-                                    game);
+                            String keleresMessage = Msg.of("agenda.rider.keleres.won")
+                                    .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                    .with("scheming", winningR.hasAbility("scheming") ? "yes" : "no")
+                                    .with("tg", raw(winningR.gainTG(2)))
+                                    .build(winningR);
                             MessageHelper.sendMessageToChannel(channel, keleresMessage);
                             ActionCardHelper.drawActionCardsSilent(winningR, 1);
                             ButtonHelperAbilities.pillageCheck(winningR, game);
                             ButtonHelperAgents.resolveArtunoCheck(winningR, 2);
                         }
                         if (specificVote.contains("Politics Rider")) {
-                            String message = text(
-                                    withPlayer(Msg.of("agenda.rider.politics.won"), winningR, PlayerForm.UNFOGGED)
-                                            .with("scheming", winningR.hasAbility("scheming") ? "yes" : "no")
-                                            .with("speakerToken", raw(MiscEmojis.SpeakerToken)),
-                                    winningR,
-                                    game);
+                            String message = Msg.of("agenda.rider.politics.won")
+                                    .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                    .with("scheming", winningR.hasAbility("scheming") ? "yes" : "no")
+                                    .with("speakerToken", raw(MiscEmojis.SpeakerToken))
+                                    .build(winningR);
                             game.setSpeakerUserID(winningR.getUserID());
                             game.setStoredValue("oldSpeakerExecutiveOrder", game.getSpeakerUserID());
                             MessageHelper.sendMessageToChannel(channel, message);
                             ActionCardHelper.drawActionCardsSilent(winningR, 3);
                         }
                         if (specificVote.contains("Diplomacy Rider")) {
-                            String message = text(
-                                    withPlayer(Msg.of("agenda.rider.diplomacy.resolve"), winningR, PlayerForm.UNFOGGED),
-                                    winningR,
-                                    game);
+                            String message = Msg.of("agenda.rider.diplomacy.resolve")
+                                    .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                    .build(winningR);
                             List<Button> buttons = Helper.getPlanetSystemDiploButtons(winningR, game, true, null);
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
                         if (specificVote.contains("Construction Rider")) {
-                            String message = text(
-                                    withPlayer(
-                                            Msg.of("agenda.rider.construction.resolve"), winningR, PlayerForm.UNFOGGED),
-                                    winningR,
-                                    game);
+                            String message = Msg.of("agenda.rider.construction.resolve")
+                                    .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                    .build(winningR);
                             List<Button> buttons = ConstructionPlacementIds.forConstructionPrompt(
                                     Helper.getPlanetPlaceUnitButtons(winningR, game, "sd", "place"));
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
                         if (specificVote.contains("Warfare Rider")) {
-                            String message = text(
-                                    withPlayer(Msg.of("agenda.rider.warfare.resolve"), winningR, PlayerForm.UNFOGGED),
-                                    winningR,
-                                    game);
+                            String message = Msg.of("agenda.rider.warfare.resolve")
+                                    .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                    .build(winningR);
                             List<Button> buttons = Helper.getTileWithShipsPlaceUnitButtons(
                                     winningR, game, "dreadnought", "placeOneNDone_skipbuild");
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
@@ -1326,11 +1271,10 @@ public final class AgendaHelper {
                         if (specificVote.contains("Trade Rider")) {
                             MessageHelper.sendMessageToChannel(
                                     channel,
-                                    text(
-                                            withPlayer(Msg.of("agenda.rider.trade.won"), winningR, PlayerForm.UNFOGGED)
-                                                    .with("tg", raw(winningR.gainTG(5))),
-                                            winningR,
-                                            game));
+                                    Msg.of("agenda.rider.trade.won")
+                                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                            .with("tg", raw(winningR.gainTG(5)))
+                                            .build(winningR));
                             ButtonHelperAbilities.pillageCheck(winningR, game);
                             ButtonHelperAgents.resolveArtunoCheck(winningR, 5);
                         }
@@ -1437,23 +1381,17 @@ public final class AgendaHelper {
                             ButtonHelperFactionSpecific.resolveEdynAgendaStuffStep1(winningR, game, tiles);
                         }
                         if (specificVote.contains(CustomObjective.IMPERIAL_RIDER.legacyName())) {
-                            String msg = text(
-                                            withPlayer(
-                                                    Msg.of("agenda.rider.imperial.won"), winningR, PlayerForm.UNFOGGED),
-                                            winningR,
-                                            game)
+                            String msg = Msg.of("agenda.rider.imperial.won")
+                                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                                            .build(winningR)
                                     + "\n";
                             int poIndex;
                             poIndex = game.addCustomPO(CustomObjective.IMPERIAL_RIDER, 1);
-                            msg += text(Msg.of("agenda.rider.imperial.added"), winningR, game) + "\n";
+                            msg += Msg.of("agenda.rider.imperial.added").build(winningR) + "\n";
                             game.scorePublicObjective(winningR.getUserID(), poIndex);
-                            msg += text(
-                                            withPlayer(
-                                                    Msg.of("agenda.rider.imperial.scored"),
-                                                    winningR,
-                                                    PlayerForm.REPRESENTATION),
-                                            winningR,
-                                            game)
+                            msg += Msg.of("agenda.rider.imperial.scored")
+                                            .withPlayer(winningR, PlayerForm.REPRESENTATION)
+                                            .build(winningR)
                                     + "\n";
                             MessageHelper.sendMessageToChannel(channel, msg);
                             Helper.checkEndGame(game, winningR);
@@ -1686,10 +1624,9 @@ public final class AgendaHelper {
     private static String ownVoteTotalLine(Game game, Player player) {
         if (!FoWHelper.isFogQol01(game)) return "";
         return "\n"
-                + text(
-                        Msg.of("agenda.vote.votesAvailable").with("votes", raw(getVoteTotal(player, game)[0])),
-                        player,
-                        game);
+                + Msg.of("agenda.vote.votesAvailable")
+                        .with("votes", raw(getVoteTotal(player, game)[0]))
+                        .build(player);
     }
 
     public static int[] getVoteTotal(Player player, Game game) {
@@ -1852,23 +1789,21 @@ public final class AgendaHelper {
                     && player.getPromissoryNotesOwned().contains(player.getColor() + "_ps")) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        text(
-                                withPlayer(Msg.of("agenda.politicalSecret.notHeld"), player, PlayerForm.REPRESENTATION),
-                                player,
-                                game));
+                        Msg.of("agenda.politicalSecret.notHeld")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .build(player));
             }
             if (game.getCurrentAgendaInfo().contains("Player")
                     && IsPlayerElectedService.isPlayerElected(game, player, "committee")) {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
-                        "presetCommitteeFormation", Msg.of("agenda.committee.preset.button"), lang(player)));
+                        "presetCommitteeFormation", Msg.of("agenda.committee.preset.button"), Lang.of(player)));
                 buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        text(
-                                withPlayer(Msg.of("agenda.committee.offer"), player, PlayerForm.REPRESENTATION),
-                                player,
-                                game),
+                        Msg.of("agenda.committee.offer")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .build(player),
                         buttons);
             }
         }
@@ -1878,10 +1813,12 @@ public final class AgendaHelper {
     public static void presetCommitteeFormation(ButtonInteractionEvent event, Player player, Game game) {
         ButtonHelper.deleteMessage(event);
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("removeCommitteeFormation", Msg.of("agenda.committee.remove.button"), lang(player)));
+        buttons.add(Buttons.red("removeCommitteeFormation", Msg.of("agenda.committee.remove.button"), Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                text(withPlayer(Msg.of("agenda.committee.preset"), player, PlayerForm.REPRESENTATION), player, game),
+                Msg.of("agenda.committee.preset")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player),
                 buttons);
         game.setStoredValue("CommFormPreset", player.getFaction());
     }
@@ -1890,10 +1827,13 @@ public final class AgendaHelper {
     public static void removeCommitteeFormation(ButtonInteractionEvent event, Player player, Game game) {
         ButtonHelper.deleteMessage(event);
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("presetCommitteeFormation", Msg.of("agenda.committee.preset.button"), lang(player)));
+        buttons.add(
+                Buttons.green("presetCommitteeFormation", Msg.of("agenda.committee.preset.button"), Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                text(withPlayer(Msg.of("agenda.committee.removed"), player, PlayerForm.REPRESENTATION), player, game),
+                Msg.of("agenda.committee.removed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player),
                 buttons);
         game.removeStoredValue("CommFormPreset");
     }
@@ -2104,7 +2044,7 @@ public final class AgendaHelper {
             GenericInteractionCreateEvent event, Player player, Game game) {
         player.resetSpentThings();
         List<Button> planetButtons = new ArrayList<>();
-        SupportedLanguage lang = lang(player);
+        SupportedLanguage lang = Lang.of(player);
         List<String> planets = new ArrayList<>(player.getReadiedPlanets());
         int totalPlanetVotes = 0;
         for (String planet : planets) {
@@ -2278,15 +2218,15 @@ public final class AgendaHelper {
         AgendaModel agendaModel = Mapper.getAgenda(agendaID);
         if (agendaModel == null) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), text(Msg.of("agenda.refresh.notFound"), game));
+                    game.getMainGameChannel(), Msg.of("agenda.refresh.notFound").build(game));
             return;
         }
         MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed(Lang.of(game));
 
-        String revealMessage = text(Msg.of("agenda.refresh.refreshed"), game);
+        String revealMessage = Msg.of("agenda.refresh.refreshed").build(game);
         MessageHelper.sendMessageToChannelWithEmbed(game.getMainGameChannel(), revealMessage, agendaEmbed);
         List<Button> proceedButtons = new ArrayList<>();
-        String msg = text(Msg.of("agenda.reveal.variousButtons"), game);
+        String msg = Msg.of("agenda.reveal.variousButtons").build(game);
 
         if (!game.isFowMode()) {
             listVoteCount(game, game.getMainGameChannel());
@@ -2315,15 +2255,14 @@ public final class AgendaHelper {
         boolean prevoting =
                 !game.getStoredValue("preVoting" + player.getFaction()).isEmpty();
         String msg = Helper.buildSpentThingsMessageForVoting(player, game, false) + "\n\n"
-                + text(
-                        withPlayer(Msg.of("agenda.vote.finalizing"), player, PlayerForm.REPRESENTATION)
-                                .with("prevoting", prevoting ? "yes" : "no")
-                                .with("votes", raw(votes))
-                                .with("single", "1".equals(votes) ? "yes" : "no"),
-                        player,
-                        game);
+                + Msg.of("agenda.vote.finalizing")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("prevoting", prevoting ? "yes" : "no")
+                        .with("votes", raw(votes))
+                        .with("single", "1".equals(votes) ? "yes" : "no")
+                        .build(player);
         if (player.getPromissoryNotesInPlayArea().contains("blood_pact")) {
-            msg += " " + text(Msg.of("agenda.vote.bloodPactAdded"), player, game);
+            msg += " " + Msg.of("agenda.vote.bloodPactAdded").build(player);
         }
         if (prevoting) {
             game.setStoredValue("preVoting" + player.getFaction(), votes);
@@ -2334,11 +2273,11 @@ public final class AgendaHelper {
                 Msg.of("agenda.vote.confirm.button")
                         .with("votes", raw(votes))
                         .with("single", "1".equals(votes) ? "yes" : "no"),
-                lang(player)));
+                Lang.of(player)));
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "distinguished_" + votes,
                 Msg.of("agenda.vote.modify.button"),
-                lang(player)));
+                Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }
 
@@ -2500,21 +2439,22 @@ public final class AgendaHelper {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         boolean success = game.removeLaw(game.getLaws().get("minister_war"));
         if (success) {
-            String msg = text(Msg.of("agenda.ministerOfWar.discarded"), player, game);
+            String msg = Msg.of("agenda.ministerOfWar.discarded").build(player);
             MessageHelper.sendMessageToChannel(event.getChannel(), msg);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        "## " + game.getPing() + " " + text(Msg.of("agenda.ministerOfWar.discarded"), game));
+                        "## " + game.getPing() + " "
+                                + Msg.of("agenda.ministerOfWar.discarded").build(game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), text(Msg.of("agenda.errors.lawNotFound"), player, game));
+                    event.getChannel(), Msg.of("agenda.errors.lawNotFound").build(player));
         }
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "ministerOfWar");
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
-                channel, text(Msg.of("agenda.ministerOfWar.chooseSystem"), player, game), buttons);
+                channel, Msg.of("agenda.ministerOfWar.chooseSystem").build(player), buttons);
     }
 
     private static String getPlayerVoteText(Game game, Player player) {
@@ -2523,10 +2463,10 @@ public final class AgendaHelper {
         String additionalVotesText = getAdditionalVotesFromOtherSourcesText(additionalVotes, game);
 
         if (game.isFowMode()) {
-            return " " + text(Msg.of("agenda.voteCount.fog"), game);
+            return " " + Msg.of("agenda.voteCount.fog").build(game);
         } else if (player.hasAbility("galactic_threat")
                 && !game.playerHasLeaderUnlockedOrAlliance(player, "xxchacommander")) {
-            return " " + text(Msg.of("agenda.voteCount.galacticThreat"), game);
+            return " " + Msg.of("agenda.voteCount.galacticThreat").build(game);
         }
         boolean cannotVoteExplained = game.isStellarAtomicsMode()
                 && !game.playerHasLeaderUnlockedOrAlliance(player, "xxchacommander")
@@ -2535,23 +2475,29 @@ public final class AgendaHelper {
                                 && !game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())));
         String voteText;
         if (game.getLaws().containsKey("absol_government")) {
-            voteText = text(Msg.of("agenda.voteCount.representativeGovernment").with("count", raw(voteCount)), game);
+            voteText = Msg.of("agenda.voteCount.representativeGovernment")
+                    .with("count", raw(voteCount))
+                    .build(game);
         } else if (game.getLaws().containsKey("rep_govt")
                 && game.getStoredValue("executiveOrder").isEmpty()) {
-            voteText = text(Msg.of("agenda.voteCount.representativeGovernment").with("count", raw(1)), game);
+            voteText = Msg.of("agenda.voteCount.representativeGovernment")
+                    .with("count", raw(1))
+                    .build(game);
         } else if (cannotVoteExplained) {
-            voteText = text(Msg.of("agenda.voteCount.stellarAtomics"), game)
+            voteText = Msg.of("agenda.voteCount.stellarAtomics").build(game)
                     + voteCountSuffix(additionalVotes, additionalVotesText, game);
         } else {
-            voteText = text(
-                            Msg.of("agenda.voteCount.count")
-                                    .with("emoji", raw(voteCountEmoji(player)))
-                                    .with("count", raw(voteCount)),
-                            game)
+            voteText = Msg.of("agenda.voteCount.count")
+                            .with("emoji", raw(voteCountEmoji(player)))
+                            .with("count", raw(voteCount))
+                            .build(game)
                     + voteCountSuffix(additionalVotes, additionalVotesText, game);
         }
         if (!cannotVoteExplained && cannotVote(game, player)) {
-            return " " + text(Msg.of("agenda.voteCount.cannotVote").with("text", raw(voteText.trim())), game);
+            return " "
+                    + Msg.of("agenda.voteCount.cannotVote")
+                            .with("text", raw(voteText.trim()))
+                            .build(game);
         }
         return " " + voteText;
     }
@@ -2574,11 +2520,10 @@ public final class AgendaHelper {
         int additionalVoteCount =
                 additionalVotes.values().stream().mapToInt(Integer::intValue).sum();
         if (additionalVoteCount > 0) {
-            return text(
-                    Msg.of("agenda.voteCount.additional")
-                            .with("count", raw(additionalVoteCount))
-                            .with("sources", raw(additionalVotesText)),
-                    game);
+            return Msg.of("agenda.voteCount.additional")
+                    .with("count", raw(additionalVoteCount))
+                    .with("sources", raw(additionalVotesText))
+                    .build(game);
         }
         return "**  " + additionalVotesText;
     }
@@ -2698,11 +2643,10 @@ public final class AgendaHelper {
         StringBuilder sb = new StringBuilder();
         for (Entry<String, Integer> entry : additionalVotes.entrySet()) {
             if (entry.getValue() > 0) {
-                sb.append(text(
-                        Msg.of("agenda.voteCount.source")
-                                .with("votes", raw(entry.getValue()))
-                                .with("source", raw(entry.getKey())),
-                        game));
+                sb.append(Msg.of("agenda.voteCount.source")
+                        .with("votes", raw(entry.getValue()))
+                        .with("source", raw(entry.getKey()))
+                        .build(game));
             } else {
                 sb.append("(").append(entry.getKey()).append(")");
             }
@@ -2756,18 +2700,24 @@ public final class AgendaHelper {
         // Xxcha Alliance
         if (player.hasLeaderUnlocked("xxchacommander")) {
             additionalVotesAndSources.put(
-                    text(Msg.of("agenda.voteCount.xxchaCommander").with("emoji", raw(FactionEmojis.Xxcha)), game), 0);
+                    Msg.of("agenda.voteCount.xxchaCommander")
+                            .with("emoji", raw(FactionEmojis.Xxcha))
+                            .build(game),
+                    0);
         } else if (game.playerHasLeaderUnlockedOrAlliance(player, "xxchacommander")) {
             additionalVotesAndSources.put(
-                    text(Msg.of("agenda.voteCount.xxchaAlliance").with("emoji", raw(FactionEmojis.Xxcha)), game), 0);
+                    Msg.of("agenda.voteCount.xxchaAlliance")
+                            .with("emoji", raw(FactionEmojis.Xxcha))
+                            .build(game),
+                    0);
         }
 
         // Hacan Alliance
         if (game.playerHasLeaderUnlockedOrAlliance(player, "hacancommander")) {
             additionalVotesAndSources.put(
-                    text(
-                            Msg.of("agenda.voteCount.allianceNotCalculated").with("emoji", raw(FactionEmojis.Hacan)),
-                            game),
+                    Msg.of("agenda.voteCount.allianceNotCalculated")
+                            .with("emoji", raw(FactionEmojis.Hacan))
+                            .build(game),
                     0);
         }
         // Kyro Alliance
@@ -2825,31 +2775,31 @@ public final class AgendaHelper {
 
     @ButtonHandler("distinguishedReverse_")
     public static void distinguishedReverse(ButtonInteractionEvent event, String buttonID, Player player, Game game) {
-        String voteMessage = text(Msg.of("agenda.vote.chooseTotal"), player, game);
+        String voteMessage = Msg.of("agenda.vote.chooseTotal").build(player);
         String vote = buttonID.substring(buttonID.indexOf('_') + 1);
         int votes = Integer.parseInt(vote);
-        List<Button> voteActionRow = getVoteButtonsVersion2(votes - 5, votes, lang(player));
+        List<Button> voteActionRow = getVoteButtonsVersion2(votes - 5, votes, Lang.of(player));
         voteActionRow.add(Buttons.gray(
-                "distinguishedReverse_" + (votes - 5), Msg.of("agenda.vote.decreaseVotes.button"), lang(player)));
+                "distinguishedReverse_" + (votes - 5), Msg.of("agenda.vote.decreaseVotes.button"), Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, voteActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("distinguished_")
     public static void distinguished(ButtonInteractionEvent event, String buttonID, Player player, Game game) {
-        String voteMessage = text(Msg.of("agenda.vote.chooseTotal"), player, game);
+        String voteMessage = Msg.of("agenda.vote.chooseTotal").build(player);
         String vote = buttonID.substring(buttonID.indexOf('_') + 1);
         int votes = Integer.parseInt(vote);
-        List<Button> voteActionRow = getVoteButtonsVersion2(votes, votes + 5, lang(player));
+        List<Button> voteActionRow = getVoteButtonsVersion2(votes, votes + 5, Lang.of(player));
         voteActionRow.add(Buttons.gray(
-                "distinguishedReverse_" + votes, Msg.of("agenda.vote.decreaseVotes.button"), lang(player)));
+                "distinguishedReverse_" + votes, Msg.of("agenda.vote.decreaseVotes.button"), Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, voteActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("resolveWithNoEffect")
     public static void resolveWithNoEffect(ButtonInteractionEvent event, Game game) {
-        String voteMessage = text(Msg.of("agenda.resolve.noEffect"), game);
+        String voteMessage = Msg.of("agenda.resolve.noEffect").build(game);
         String agendaCount = game.getStoredValue("agendaCount");
         int aCount;
         if (agendaCount.isEmpty()) {
@@ -2912,12 +2862,10 @@ public final class AgendaHelper {
             player.addSpentThing("representative_1");
             String outcome = buttonID.substring(buttonID.indexOf('_') + 1);
             String formattedOutcome = getAgendaOutcomeName(game, outcome, true);
-            String voteMessage = text(
-                    Msg.of("agenda.vote.choseOutcomeOnly")
-                            .with("outcome", raw(formattedOutcome))
-                            .with("bold", game.getCurrentAgendaInfo().contains("Elect Strategy Card") ? "yes" : "no"),
-                    player,
-                    game);
+            String voteMessage = Msg.of("agenda.vote.choseOutcomeOnly")
+                    .with("outcome", raw(formattedOutcome))
+                    .with("bold", game.getCurrentAgendaInfo().contains("Elect Strategy Card") ? "yes" : "no")
+                    .build(player);
             game.setStoredValue("latestOutcomeVotedFor" + player.getFaction(), outcome);
             game.setLatestOutcomeVotedFor(outcome);
             MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage);
@@ -2932,7 +2880,7 @@ public final class AgendaHelper {
         String result = buttonID.substring(buttonID.indexOf('_') + 1);
         if (result.contains("manual")) {
             if (game.getCurrentAgendaInfo().split("_").length < 2) {
-                event.reply(text(Msg.of("agenda.resolve.windowClosed"), player, game))
+                event.reply(Msg.of("agenda.resolve.windowClosed").build(player))
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
                 return;
@@ -2942,34 +2890,31 @@ public final class AgendaHelper {
                 if (game.isACInDiscard("Confounding") && game.isACInDiscard("Confusing")) {
                     MessageHelper.sendMessageToChannel(
                             game.getActionsChannel(),
-                            text(
-                                    withPlayer(
-                                            Msg.of("agenda.committee.discardedLegalTextsGone"),
-                                            player,
-                                            PlayerForm.FACTION_EMOJI_OR_COLOR),
-                                    game));
+                            Msg.of("agenda.committee.discardedLegalTextsGone")
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                    .build(game));
                 } else {
                     MessageHelper.sendMessageToChannel(
                             game.getActionsChannel(),
-                            text(
-                                    withPlayer(
-                                            Msg.of("agenda.committee.discardedLegalTextsPlayable"),
-                                            player,
-                                            PlayerForm.FACTION_EMOJI_OR_COLOR),
-                                    game));
+                            Msg.of("agenda.committee.discardedLegalTextsPlayable")
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                    .build(game));
                     game.removeLaw(game.getLaws().get("committee"));
                     SupportedLanguage lang = Lang.of(game);
-                    String message = text(Msg.of("agenda.shenanigans.confirmNoLegalTexts"), game);
+                    String message =
+                            Msg.of("agenda.shenanigans.confirmNoLegalTexts").build(game);
                     Button noLegalText = Buttons.blue(
                             "generic_button_id_3", Msg.of("agenda.shenanigans.refuseLegalTexts.button"), lang);
                     String inDiscard = "";
                     if (game.isACInDiscard("Confounding")) {
-                        message = text(Msg.of("agenda.shenanigans.confirmNoConfusing"), game);
+                        message =
+                                Msg.of("agenda.shenanigans.confirmNoConfusing").build(game);
                         noLegalText = Buttons.blue(
                                 "generic_button_id_3", Msg.of("agenda.shenanigans.refuseConfusing.button"), lang);
                         inDiscard = "Confounding";
                     } else if (game.isACInDiscard("Confusing")) {
-                        message = text(Msg.of("agenda.shenanigans.confirmNoConfounding"), game);
+                        message = Msg.of("agenda.shenanigans.confirmNoConfounding")
+                                .build(game);
                         noLegalText = Buttons.blue(
                                 "generic_button_id_3", Msg.of("agenda.shenanigans.refuseConfounding.button"), lang);
                         inDiscard = "Confusing";
@@ -2984,14 +2929,13 @@ public final class AgendaHelper {
                     if (!inDiscard.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
-                                text(
-                                        Msg.of("agenda.shenanigans.legalTextInDiscard")
-                                                .with("card", inDiscard),
-                                        game));
+                                Msg.of("agenda.shenanigans.legalTextInDiscard")
+                                        .with("card", inDiscard)
+                                        .build(game));
                     }
                 }
             }
-            String resMessage3 = text(Msg.of("agenda.resolve.chooseWinner"), game);
+            String resMessage3 = Msg.of("agenda.resolve.chooseWinner").build(game);
             List<Button> deadlyActionRow3 = AgendaRiderHelper.getAgendaButtons(null, game, "agendaResolution");
             deadlyActionRow3.add(
                     Buttons.red("resolveWithNoEffect", Msg.of("agenda.resolve.noResult.button"), Lang.of(game)));
@@ -3013,7 +2957,8 @@ public final class AgendaHelper {
     public static void drawAgenda(int count, boolean fromBottom, Game game, @NotNull Player player, boolean discard) {
         if (game == null) return;
         SupportedLanguage language = Lang.of(player);
-        String sb = withPlayer(Msg.of("agenda.draw.drawn"), player, PlayerForm.UNFOGGED)
+        String sb = Msg.of("agenda.draw.drawn")
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("count", Arg.count(count))
                 .build(language);
 
@@ -3030,13 +2975,14 @@ public final class AgendaHelper {
             }
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(
-                player, text(Msg.of("agenda.draw.topOrderNote"), player, game));
+                player, Msg.of("agenda.draw.topOrderNote").build(player));
     }
 
     private static void drawSpecificAgenda(String agendaID, Game game, @NotNull Player player) {
         if (game == null) return;
         SupportedLanguage language = Lang.of(player);
-        String sb = withPlayer(Msg.of("agenda.draw.drawn"), player, PlayerForm.UNFOGGED)
+        String sb = Msg.of("agenda.draw.drawn")
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("count", Arg.count(1))
                 .build(language);
 
@@ -3089,7 +3035,7 @@ public final class AgendaHelper {
                 && (System.currentTimeMillis() - Long.parseLong(game.getStoredValue("lastAgendaReactTime")))
                         < 10 * 60 * 10) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), text(Msg.of("agenda.reveal.tooRecent"), game));
+                    event.getMessageChannel(), Msg.of("agenda.reveal.tooRecent").build(game));
             return;
         }
 
@@ -3162,11 +3108,10 @@ public final class AgendaHelper {
         if (isElectLawWithoutLaws(game, agendaID, agendaTarget)) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    text(
-                            Msg.of("agenda.reveal.electLawNoLaws")
-                                    .with("ping", raw(game.getPing()))
-                                    .with("agenda", raw(agendaName)),
-                            game));
+                    Msg.of("agenda.reveal.electLawNoLaws")
+                            .with("ping", raw(game.getPing()))
+                            .with("agenda", raw(agendaName))
+                            .build(game));
             AgendaEvents.discardedOnReveal(game, agendaID, aCount, revealFromBottom, action, AgendaEvents.NO_LAWS);
             aCount -= 1;
             game.setStoredValue("agendaCount", aCount + "");
@@ -3176,11 +3121,10 @@ public final class AgendaHelper {
         if (isElectSecretWithoutScoredSecrets(game, agendaTarget)) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    text(
-                            Msg.of("agenda.reveal.electSecretNoneScored")
-                                    .with("ping", raw(game.getPing()))
-                                    .with("agenda", raw(agendaName)),
-                            game));
+                    Msg.of("agenda.reveal.electSecretNoneScored")
+                            .with("ping", raw(game.getPing()))
+                            .with("agenda", raw(agendaName))
+                            .build(game));
             AgendaEvents.discardedOnReveal(
                     game, agendaID, aCount, revealFromBottom, action, AgendaEvents.NO_SCORED_SECRETS);
             aCount -= 1;
@@ -3216,11 +3160,10 @@ public final class AgendaHelper {
                     game.revealAgenda(revealFromBottom);
                     MessageHelper.sendMessageToChannel(
                             channel,
-                            text(
-                                    Msg.of("agenda.reveal.covertElectLawNoLaws")
-                                            .with("ping", raw(game.getPing()))
-                                            .with("agenda", raw(agendaName2)),
-                                    game));
+                            Msg.of("agenda.reveal.covertElectLawNoLaws")
+                                    .with("ping", raw(game.getPing()))
+                                    .with("agenda", raw(agendaName2))
+                                    .build(game));
                     AgendaEvents.discardedOnReveal(
                             game, agendaID, aCount, revealFromBottom, action, AgendaEvents.HIDDEN_NO_LAWS);
                     aCount -= 1;
@@ -3231,11 +3174,10 @@ public final class AgendaHelper {
                 if (isElectSecretWithoutScoredSecrets(game, agendaTarget)) {
                     MessageHelper.sendMessageToChannel(
                             channel,
-                            text(
-                                    Msg.of("agenda.reveal.covertElectSecretNoneScored")
-                                            .with("ping", raw(game.getPing()))
-                                            .with("agenda", raw(agendaName2)),
-                                    game));
+                            Msg.of("agenda.reveal.covertElectSecretNoneScored")
+                                    .with("ping", raw(game.getPing()))
+                                    .with("agenda", raw(agendaName2))
+                                    .build(game));
                     notEmergency = false;
                     game.revealAgenda(revealFromBottom);
                     AgendaEvents.discardedOnReveal(
@@ -3254,10 +3196,9 @@ public final class AgendaHelper {
                         speaker = game.getPlayers().get(game.getSpeakerUserID());
                     }
                     if (speaker != null) {
-                        String sb = text(
-                                withPlayer(Msg.of("agenda.reveal.covertHidden"), speaker, PlayerForm.UNFOGGED),
-                                speaker,
-                                game);
+                        String sb = Msg.of("agenda.reveal.covertHidden")
+                                .withPlayer(speaker, PlayerForm.UNFOGGED)
+                                .build(speaker);
                         List<MessageEmbed> embeds =
                                 List.of(Mapper.getAgenda(id2).getRepresentationEmbed(Lang.of(speaker)));
                         MessageHelper.sendMessageEmbedsToCardsInfoThread(speaker, sb, embeds);
@@ -3291,7 +3232,9 @@ public final class AgendaHelper {
             BannerGenerator.drawAgendaBanner(aCount, game);
         }
         MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed(Lang.of(game));
-        String revealMessage = text(Msg.of("agenda.reveal.revealed").with("ping", raw(game.getPing())), game);
+        String revealMessage = Msg.of("agenda.reveal.revealed")
+                .with("ping", raw(game.getPing()))
+                .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(channel, revealMessage, agendaEmbed);
         String revealNotes = AgendaRevealNotesService.buildNotes(game, agendaID);
         if (!revealNotes.isEmpty()) MessageHelper.sendMessageToChannel(channel, revealNotes);
@@ -3319,7 +3262,7 @@ public final class AgendaHelper {
         } else {
             listVoteCount(game, channel);
             SupportedLanguage lang = Lang.of(game);
-            msg = text(Msg.of("agenda.reveal.helpButtons"), game);
+            msg = Msg.of("agenda.reveal.helpButtons").build(game);
             proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
             proceedButtons.add(Buttons.transaction(lang));
             if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
@@ -3341,11 +3284,10 @@ public final class AgendaHelper {
             agendaTarget = CryypterHelper.handleCovert(agendaTarget);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    text(
-                            Msg.of("agenda.reveal.covertTarget")
-                                    .with("ping", raw(game.getPing()))
-                                    .with("target", raw(agendaTarget)),
-                            game));
+                    Msg.of("agenda.reveal.covertTarget")
+                            .with("ping", raw(game.getPing()))
+                            .with("target", raw(agendaTarget))
+                            .build(game));
         }
 
         if (!action && aCount == 1) {
@@ -3355,14 +3297,11 @@ public final class AgendaHelper {
             String key = "round" + game.getRound() + "AgendaPlacement";
             if (!game.getStoredValue(key).isEmpty() && !game.isFowMode()) {
                 String message;
-                message = text(
-                        Msg.of("agenda.reveal.politicsOrder")
-                                .with("holder", raw(game.getStoredValue(politicsHolder)))
-                                .with(
-                                        "known",
-                                        game.getStoredValue(politicsHolder).isEmpty() ? "no" : "yes")
-                                .with("order", raw(game.getStoredValue(key).replace("_", ", "))),
-                        game);
+                message = Msg.of("agenda.reveal.politicsOrder")
+                        .with("holder", raw(game.getStoredValue(politicsHolder)))
+                        .with("known", game.getStoredValue(politicsHolder).isEmpty() ? "no" : "yes")
+                        .with("order", raw(game.getStoredValue(key).replace("_", ", ")))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(channel, message);
             }
             if ("evenfall_sc".equalsIgnoreCase(game.getScSetID())) {
@@ -3411,8 +3350,9 @@ public final class AgendaHelper {
                     Msg.of("agenda.extra.start").with("number", aCount).with("name", agendaName));
         }
         if (game.getCurrentAgendaInfo().contains("Secret")) {
-            StringBuilder summary =
-                    new StringBuilder(text(Msg.of("agenda.reveal.scoredSecretsHeader"), game)).append("\n");
+            StringBuilder summary = new StringBuilder(
+                            Msg.of("agenda.reveal.scoredSecretsHeader").build(game))
+                    .append("\n");
             for (Player p2 : game.getRealPlayers()) {
                 for (String soID : p2.getSecretsScored().keySet()) {
                     SecretObjectiveModel so = Mapper.getSecretObjective(soID);
@@ -3433,7 +3373,8 @@ public final class AgendaHelper {
         if (!cov
                 && game.getCurrentAgendaInfo().startsWith("Law")
                 && game.getLaws().size() == 2) {
-            MessageHelper.sendMessageToChannel(channel, text(Msg.of("agenda.reveal.thirdLawReminder"), game));
+            MessageHelper.sendMessageToChannel(
+                    channel, Msg.of("agenda.reveal.thirdLawReminder").build(game));
         }
         RevenantLeadersHandler.offerRevVeylorCommanderPlanets(game);
         if (game.getLaws().size() > 2 && game.getStoredValue("executiveOrder").isEmpty()) {
@@ -3441,10 +3382,9 @@ public final class AgendaHelper {
                 if (p.getSecretsUnscored().containsKey("dp")) {
                     MessageHelper.sendMessageToChannel(
                             p.getCardsInfoThread(),
-                            text(
-                                    withPlayer(Msg.of("agenda.reveal.dictatePolicyReminder"), p, PlayerForm.UNFOGGED),
-                                    p,
-                                    game));
+                            Msg.of("agenda.reveal.dictatePolicyReminder")
+                                    .withPlayer(p, PlayerForm.UNFOGGED)
+                                    .build(p));
                 }
             }
         }
@@ -3476,9 +3416,12 @@ public final class AgendaHelper {
         boolean hideTotalVotes =
                 game.getFowOption(FOWOption.HIDE_TOTAL_VOTES) || isRepresentativeGovernmentInEffect(game);
         boolean hideVoteOrder = game.getFowOption(FOWOption.HIDE_VOTE_ORDER);
-        StringBuilder sb = new StringBuilder(text(Msg.of("agenda.voteCount.header"), game));
+        StringBuilder sb = new StringBuilder(Msg.of("agenda.voteCount.header").build(game));
         if (!hideTotalVotes)
-            sb.append("\n").append(text(Msg.of("agenda.voteCount.total").with("votes", raw(votes)), game));
+            sb.append("\n")
+                    .append(Msg.of("agenda.voteCount.total")
+                            .with("votes", raw(votes))
+                            .build(game));
         int itemNo = 1;
         // ensure correct numbering if message is broken into multiple chunks - haven't tested the threshold
         String format = orderList.size() > 12 ? "\n`%d.` " : "\n%d. ";
@@ -3551,10 +3494,11 @@ public final class AgendaHelper {
         }
         if (!success) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), text(Msg.of("agenda.errors.agendaNotFound"), game));
+                    game.getActionsChannel(),
+                    Msg.of("agenda.errors.agendaNotFound").build(game));
             return;
         }
-        announceAgendaPlacement(game, text(Msg.of("agenda.placement.top"), game));
+        announceAgendaPlacement(game, Msg.of("agenda.placement.top").build(game));
     }
 
     // The strat-thread fallback posts to the actions channel when no Politics thread exists (e.g. agenda-phase
@@ -3575,10 +3519,11 @@ public final class AgendaHelper {
         }
         if (!success) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), text(Msg.of("agenda.errors.agendaNotFound"), game));
+                    game.getActionsChannel(),
+                    Msg.of("agenda.errors.agendaNotFound").build(game));
             return;
         }
-        announceAgendaPlacement(game, text(Msg.of("agenda.placement.bottom"), game));
+        announceAgendaPlacement(game, Msg.of("agenda.placement.bottom").build(game));
     }
 
     public static void putBottom(String agendaID, Game game) {
@@ -3588,7 +3533,8 @@ public final class AgendaHelper {
         }
         if (!success) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), text(Msg.of("agenda.errors.agendaNotFound"), game));
+                    game.getActionsChannel(),
+                    Msg.of("agenda.errors.agendaNotFound").build(game));
         }
     }
 
@@ -3647,19 +3593,17 @@ public final class AgendaHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
-                text(Msg.of("agenda.wormholeResearch.shipsRemoved"), game) + " \n"
-                        + text(Msg.of("agenda.wormholeResearch.getTechnology"), game),
+                Msg.of("agenda.wormholeResearch.shipsRemoved").build(game) + " \n"
+                        + Msg.of("agenda.wormholeResearch.getTechnology").build(game),
                 List.of(Buttons.getATech(Lang.of(game))));
         Player nekro = Helper.getPlayerFromAbility(game, "propagation");
         if (game.isFowMode()) {
             for (Player p2 : players) {
                 MessageHelper.sendMessageToChannel(
                         p2.getPrivateChannel(),
-                        text(
-                                Msg.of("agenda.wormholeResearch.mayResearch")
-                                        .with("players", raw(p2.getRepresentation())),
-                                p2,
-                                game));
+                        Msg.of("agenda.wormholeResearch.mayResearch")
+                                .with("players", raw(p2.getRepresentation()))
+                                .build(p2));
             }
         } else {
             StringBuilder researchers = new StringBuilder();
@@ -3668,16 +3612,17 @@ public final class AgendaHelper {
             }
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    text(Msg.of("agenda.wormholeResearch.mayResearch").with("players", raw(researchers)), game));
+                    Msg.of("agenda.wormholeResearch.mayResearch")
+                            .with("players", raw(researchers))
+                            .build(game));
         }
         if (nekro != null && players.contains(nekro)) {
             Player player = nekro;
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = text(
-                    withPlayer(Msg.of("agenda.rider.technology.propagation"), player, PlayerForm.REPRESENTATION)
-                            .with("tokens", raw(player.getCCRepresentation())),
-                    player,
-                    game);
+            String message2 = Msg.of("agenda.rider.technology.propagation")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .with("tokens", raw(player.getCCRepresentation()))
+                    .build(player);
             MessageHelper.sendMessageToChannelWithButtons(nekro.getCorrectChannel(), message2, buttons);
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         }
@@ -3698,17 +3643,13 @@ public final class AgendaHelper {
                         int cTG = player.getTg();
                         int fTG = cTG + numTG;
                         player.setTg(fTG);
-                        message.append(text(
-                                        Msg.of("agenda.plowshares.converted")
-                                                .with("player", raw(ident))
-                                                .with("count", raw(numTG))
-                                                .with(
-                                                        "planet",
-                                                        raw(Helper.getPlanetRepresentation(unitHolder.getName(), game)))
-                                                .with("before", raw(cTG))
-                                                .with("after", raw(fTG)),
-                                        player,
-                                        game))
+                        message.append(Msg.of("agenda.plowshares.converted")
+                                        .with("player", raw(ident))
+                                        .with("count", raw(numTG))
+                                        .with("planet", raw(Helper.getPlanetRepresentation(unitHolder.getName(), game)))
+                                        .with("before", raw(cTG))
+                                        .with("after", raw(fTG))
+                                        .build(player))
                                 .append(" \n");
                         DestroyUnitService.destroyUnit(event, tile, game, infKey, numTG, unitHolder, false);
                     }
@@ -3731,18 +3672,20 @@ public final class AgendaHelper {
         for (int x = 0; x < count; x++) {
             StringBuilder sb = new StringBuilder();
             if (x == 0) {
-                sb.append(text(Msg.of("agenda.look.topHeader"), player, game));
+                sb.append(Msg.of("agenda.look.topHeader").build(player));
             } else {
-                sb.append(text(Msg.of("agenda.look.locationHeader").with("location", raw(x + 1)), player, game));
+                sb.append(Msg.of("agenda.look.locationHeader")
+                        .with("location", raw(x + 1))
+                        .build(player));
             }
             String agendaID = game.lookAtTopAgenda(x + covert);
             MessageEmbed embed = null;
             if (game.getSentAgendas().get(agendaID) != null) {
                 if (game.getCurrentAgendaInfo().contains("_CL_")
                         && game.getPhaseOfGame().startsWith("agenda")) {
-                    sb.append(text(Msg.of("agenda.look.covertInSpeakersHand"), player, game));
+                    sb.append(Msg.of("agenda.look.covertInSpeakersHand").build(player));
                     sb.append(" ")
-                            .append(text(Msg.of("agenda.look.showingNext"), player, game))
+                            .append(Msg.of("agenda.look.showingNext").build(player))
                             .append("\n");
                     agendaID = game.lookAtTopAgenda(x + 1);
                     covert = 1;
@@ -3753,12 +3696,12 @@ public final class AgendaHelper {
                         embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(language);
                     }
                 } else {
-                    sb.append(text(Msg.of("agenda.look.inSomebodysHand"), player, game));
+                    sb.append(Msg.of("agenda.look.inSomebodysHand").build(player));
                 }
             } else if (agendaID != null) {
                 embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(language);
             } else {
-                sb.append(text(Msg.of("agenda.look.notFound"), player, game));
+                sb.append(Msg.of("agenda.look.notFound").build(player));
             }
             if (embed != null) {
                 MessageHelper.sendMessageToChannelWithEmbed(player.getCardsInfoThread(), sb.toString(), embed);
@@ -3789,10 +3732,9 @@ public final class AgendaHelper {
         Button reassign = reassignAgendaButton(agenda, player);
         MessageHelper.sendMessageToChannelWithButton(
                 event.getChannel(),
-                text(
-                        Msg.of("agenda.placement.putOnTop").with("agenda", raw(agenda.localizedName(lang(player)))),
-                        player,
-                        game),
+                Msg.of("agenda.placement.putOnTop")
+                        .with("agenda", raw(agenda.localizedName(Lang.of(player))))
+                        .build(player),
                 reassign);
         ButtonHelper.deleteMessage(event);
     }
@@ -3827,10 +3769,9 @@ public final class AgendaHelper {
         Button reassign = reassignAgendaButton(agenda, player);
         MessageHelper.sendMessageToChannelWithButton(
                 event.getChannel(),
-                text(
-                        Msg.of("agenda.placement.putOnBottom").with("agenda", raw(agenda.localizedName(lang(player)))),
-                        player,
-                        game),
+                Msg.of("agenda.placement.putOnBottom")
+                        .with("agenda", raw(agenda.localizedName(Lang.of(player))))
+                        .build(player),
                 reassign);
         String key = "round" + game.getRound() + "AgendaPlacement";
         if (game.getStoredValue(key).isEmpty()) {
@@ -3849,8 +3790,8 @@ public final class AgendaHelper {
     private static Button reassignAgendaButton(AgendaModel agenda, Player player) {
         return Buttons.gray(
                 "retrieveAgenda_" + agenda.getAlias(),
-                Msg.of("agenda.placement.reassign.button").with("agenda", raw(agenda.localizedName(lang(player)))),
-                lang(player));
+                Msg.of("agenda.placement.reassign.button").with("agenda", raw(agenda.localizedName(Lang.of(player)))),
+                Lang.of(player));
     }
 
     private static void recordPoliticsPlayer(Game game, Player player) {
@@ -3864,13 +3805,11 @@ public final class AgendaHelper {
     public static void proceedToVoting(ButtonInteractionEvent event, Game game, Player player) {
         String msg;
         if (player != null) {
-            msg = text(
-                            withPlayer(Msg.of("agenda.vote.skippedToVotingBy"), player, PlayerForm.REPRESENTATION),
-                            player,
-                            game)
-                    + " ";
+            msg = Msg.of("agenda.vote.skippedToVotingBy")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(player) + " ";
         } else {
-            msg = text(Msg.of("agenda.vote.skippedToVoting"), game) + " ";
+            msg = Msg.of("agenda.vote.skippedToVoting").build(game) + " ";
         }
         MessageHelper.sendMessageToChannel(event.getChannel(), msg);
         try {
@@ -3902,7 +3841,9 @@ public final class AgendaHelper {
             String agendaName = agendaDetails.getName();
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    text(Msg.of("agenda.reveal.hiddenAgendaWas").with("agenda", raw(agendaName)), game));
+                    Msg.of("agenda.reveal.hiddenAgendaWas")
+                            .with("agenda", raw(agendaName))
+                            .build(game));
         }
         flipAgenda(event, game);
     }
@@ -3953,7 +3894,8 @@ public final class AgendaHelper {
     public static void hackElection(ButtonInteractionEvent event, Game game) {
         game.setHasHackElectionBeenPlayed(false);
         game.removeStoredValue("hackElectionFaction");
-        MessageHelper.sendMessageToChannel(event.getChannel(), text(Msg.of("agenda.hackElection.reset"), game));
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(), Msg.of("agenda.hackElection.reset").build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -3964,9 +3906,9 @@ public final class AgendaHelper {
         Button concludeRefreshing = Buttons.red(
                 player.factionButtonChecker() + "votes_" + votes,
                 Msg.of("agenda.vote.doneReadying.button"),
-                lang(player));
+                Lang.of(player));
         voteActionRow.add(concludeRefreshing);
-        String voteMessage2 = text(Msg.of("agenda.vote.readyPlanets"), player, game);
+        String voteMessage2 = Msg.of("agenda.vote.readyPlanets").build(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), voteMessage2, voteActionRow);
         ButtonHelper.deleteMessage(event);
     }
@@ -3977,12 +3919,11 @@ public final class AgendaHelper {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                text(
-                        Msg.of("agenda.vote.forcefullyAbstained")
-                                .with("fog", game.isFowMode() ? "yes" : "no")
-                                .with("target", raw(game.isFowMode() ? "" : p2.getRepresentation()))
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
-                        game));
+                Msg.of("agenda.vote.forcefullyAbstained")
+                        .with("fog", game.isFowMode() ? "yes" : "no")
+                        .with("target", raw(game.isFowMode() ? "" : p2.getRepresentation()))
+                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
         resolvingAnAgendaVote("resolveAgendaVote_0", event, game, p2, AgendaEvents.FORCED_ABSTENTION);
     }
 
@@ -3990,7 +3931,8 @@ public final class AgendaHelper {
     public static void eraseMyVote(Player player, Game game) {
         if ("agendaWaiting".equalsIgnoreCase(game.getPhaseOfGame())) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), text(Msg.of("agenda.vote.cannotEraseYet"), player, game));
+                    player.getCorrectChannel(),
+                    Msg.of("agenda.vote.cannotEraseYet").build(player));
             return;
         }
         String pfaction = player.getFaction();
@@ -4000,10 +3942,11 @@ public final class AgendaHelper {
         Helper.refreshPlanetsOnTheRevote(player, game);
         eraseVotesOfFaction(game, pfaction);
         game.setStoredValue("preVoting" + player.getFaction(), "");
-        String eraseMsg = text(withPlayer(Msg.of("agenda.vote.erased"), player, PlayerForm.FACTION_EMOJI), player, game)
-                + "\n\n" + AgendaSummaryHelper.getSummaryOfVotes(game, true);
+        String eraseMsg = Msg.of("agenda.vote.erased")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                        .build(player) + "\n\n" + AgendaSummaryHelper.getSummaryOfVotes(game, true);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), eraseMsg);
-        SupportedLanguage lang = lang(player);
+        SupportedLanguage lang = Lang.of(player);
         Button vote = Buttons.blue(
                 player.factionButtonChecker() + "vote", chooseToVoteButton(player.getFlexibleDisplayName()), lang);
         Button abstain = Buttons.red(
@@ -4013,7 +3956,7 @@ public final class AgendaHelper {
         Button forcedAbstain =
                 Buttons.gray("forceAbstainForPlayer_" + player.getFaction(), forceAbstainButton(true), lang);
 
-        String buttonMsg = text(Msg.of("agenda.vote.voteAgain"), player, game);
+        String buttonMsg = Msg.of("agenda.vote.voteAgain").build(player);
         List<Button> buttons = Arrays.asList(vote, abstain, forcedAbstain);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), buttonMsg, buttons);
     }
@@ -4024,51 +3967,29 @@ public final class AgendaHelper {
         if (tile.isScar(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    text(
-                            withPlayer(Msg.of("agenda.entropicScar.spaceDock"), player, PlayerForm.UNFOGGED),
-                            player,
-                            game));
+                    Msg.of("agenda.entropicScar.spaceDock")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player));
         }
         if (IsPlayerElectedService.isPlayerElected(game, player, "minister_industry") && !tile.isScar(game)) {
-            String msg = text(
-                    withPlayer(Msg.of("agenda.ministerOfIndustry.build"), player, PlayerForm.UNFOGGED)
-                            .with("tile", raw(tile.getRepresentationForButtons(game, player)))
-                            .with("production", raw(Helper.getProductionValue(player, game, tile, false))),
-                    player,
-                    game);
+            String msg = Msg.of("agenda.ministerOfIndustry.build")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("tile", raw(tile.getRepresentationForButtons(game, player)))
+                    .with("production", raw(Helper.getProductionValue(player, game, tile, false)))
+                    .build(player);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     msg,
                     Helper.getPlaceUnitButtons(event, player, game, tile, "ministerBuild", "place"));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    text(
-                            withPlayer(
-                                    Msg.of("agenda.ministerOfIndustry.opportunity"),
-                                    player,
-                                    PlayerForm.REPRESENTATION_NO_PING),
-                            player,
-                            game));
+                    Msg.of("agenda.ministerOfIndustry.opportunity")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(player));
         }
         if (player.hasAbility("quantum_fabrication") && !tile.isScar(game)) {
             XanAbilityHandler.offerQuantumFabrication(player, game, event, tile);
         }
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static SupportedLanguage lang(Player player) {
-        return Lang.forCorrectChannel(player);
-    }
-
-    private static String text(Msg msg, Player player, Game game) {
-        return msg.build(lang(player));
-    }
-
-    private static String text(Msg msg, Game game) {
-        return msg.build(game);
     }
 
     private static Arg.Value raw(Object value) {
