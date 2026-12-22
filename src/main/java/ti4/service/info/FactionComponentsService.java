@@ -41,6 +41,11 @@ public class FactionComponentsService {
             EnumSet.of(DraftCategory.UNIT, DraftCategory.MECH, DraftCategory.FLAGSHIP);
 
     public static void sendFactionComponents(MessageChannel channel, String factionAlias, boolean showMonument) {
+        sendFactionComponents(channel, factionAlias, showMonument, false);
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel, String factionAlias, boolean showMonument, boolean threadIfSplit) {
         String header = "## " + new FactionDraftItem(factionAlias).getTitle(null) + " Components";
         List<List<ContainerChildComponent>> cards = cards(factionAlias, showMonument);
         if (cards.isEmpty()) {
@@ -52,7 +57,11 @@ public class FactionComponentsService {
         MessageV2Builder builder = new MessageV2Builder(channel);
         builder.append(header);
         cards.forEach(card -> appendCard(builder, accents, card));
-        builder.send();
+        if (threadIfSplit) {
+            builder.sendToThreadIfSplit(factionAlias + " faction components");
+        } else {
+            builder.send();
+        }
     }
 
     static List<List<ContainerChildComponent>> cards(String factionAlias, boolean showMonument) {

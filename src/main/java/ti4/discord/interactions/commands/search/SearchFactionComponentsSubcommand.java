@@ -32,6 +32,6 @@ class SearchFactionComponentsSubcommand extends Subcommand {
             return;
         }
         boolean showMonument = event.getOption(Constants.SHOW_MONUMENT, false, OptionMapping::getAsBoolean);
-        FactionComponentsService.sendFactionComponents(event.getMessageChannel(), faction, showMonument);
+        FactionComponentsService.sendFactionComponents(event.getMessageChannel(), faction, showMonument, true);
     }
 }
