@@ -87,8 +87,11 @@ class ScorchedEarthAcd2ButtonHandler {
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, planet, true);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 " + describeUnit(game, unitKey) + " on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Scorched Earth_.");
+                Msg.of("ac.scorchedEarthAcd2.destroyed1OnWithScorchedEarth")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("describeUnit", describeUnit(game, unitKey))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
 
         int destroyed = destroyedSoFar + 1;
         if (destroyed >= MAX_UNITS_DESTROYED || !hasOtherPlayersUnits(player, planet)) {
@@ -129,9 +132,12 @@ class ScorchedEarthAcd2ButtonHandler {
         int remaining = MAX_UNITS_DESTROYED - destroyedSoFar;
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a unit on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " to destroy with _Scorched Earth_ ("
-                        + remaining + " of " + MAX_UNITS_DESTROYED + " remaining).",
+                Msg.of("ac.scorchedEarthAcd2.chooseAUnitOnToDestroy")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("remaining", remaining)
+                        .with("mAX", MAX_UNITS_DESTROYED)
+                        .build(game),
                 buttons);
     }
 
@@ -148,8 +154,9 @@ class ScorchedEarthAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Helper.getPlanetRepresentation(planetName, game) + " contains no units, so its planet card has been"
-                        + " returned to the planet card deck by _Scorched Earth_.");
+                Msg.of("ac.scorchedEarthAcd2.containsNoUnitsSoItsPlanet")
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     private static boolean hasOtherPlayersUnits(Player player, Planet planet) {

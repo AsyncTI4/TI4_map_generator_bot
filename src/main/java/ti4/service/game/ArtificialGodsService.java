@@ -20,6 +20,8 @@ import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -174,7 +176,9 @@ public class ArtificialGodsService {
                 var model = Mapper.getExplore(fragment);
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + "artificialGodsPurge_" + fragment,
-                        "Purge " + (model == null ? fragment : model.getName())));
+                        Msg.of("common.actionMenu.purge.button")
+                                .with("name", model == null ? fragment : model.localizedName(Lang.of(game)))
+                                .build(game)));
             }
         } else if ("apollo".equals(planet) && index == 2) {
             buttons.addAll(ActionCardHelper.getDiscardActionCardButtons(player, false));
@@ -239,8 +243,11 @@ public class ArtificialGodsService {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + capitalize(planet) + " in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.artificialGods.placedIn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("capitalize", capitalize(planet))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         Map<String, Long> counts = IntStream.range(0, 3)
                 .mapToObj(i -> game.getStoredValue(CLAIM + planet + i))
                 .filter(s -> !s.isBlank())

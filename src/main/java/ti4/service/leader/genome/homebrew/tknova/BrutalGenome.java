@@ -10,6 +10,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentOutcome;
@@ -60,7 +61,9 @@ public final class BrutalGenome extends Genome<Tile> {
             if (producer.getPlanetsAllianceMode().contains(planet.getName())) {
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + "placeOneNDone_skipbuild_mech_" + planet.getName(),
-                        "Place Mech on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("common.blueReverieTech.placeMechOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         UnitEmojis.mech));
             }
         }

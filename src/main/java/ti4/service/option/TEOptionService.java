@@ -339,7 +339,7 @@ public class TEOptionService {
         // game, press this button and it will be added to the map when secrets are dealt.";
         // List<Button> buttons = new ArrayList<>();
         // buttons.add(Buttons.green("addLegendaryMecatol", "Use Legendary Mecatol Rex"));
-        // buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        // buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         // MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, msg, buttons);
 
         // msg =
@@ -348,7 +348,7 @@ public class TEOptionService {
         // (and other TE tiles), press this button.";
         // buttons = new ArrayList<>();
         // buttons.add(Buttons.green("addEntropicScar", "Use Entropic Scar & Other Tiles"));
-        // buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        // buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         // MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, msg, buttons);
 
         // msg =

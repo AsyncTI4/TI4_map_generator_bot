@@ -3,6 +3,7 @@ package ti4.helpers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.game.Game;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -15,6 +16,19 @@ import ti4.testUtils.BaseTi4Test;
  * a rendered player.
  */
 class ActionCardResolveTextTest extends BaseTi4Test {
+
+    @Test
+    void repealLawKeepsTheLawIdWhenTheTitleChangesLanguage() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.getLaws().put("shared_research", 37);
+        var english = ButtonHelperActionCards.getRepealLawButtons(game).getFirst();
+        assertThat(english.getLabel()).isEqualTo("SHARED RESEARCH");
+        game.setLanguage("ru");
+        var russian = ButtonHelperActionCards.getRepealLawButtons(game).getFirst();
+        assertThat(russian.getLabel()).isEqualTo("СОВМЕСТНЫЕ ИССЛЕДОВАНИЯ");
+        assertThat(russian.getCustomId()).isEqualTo("repealLaw_37").isEqualTo(english.getCustomId());
+    }
 
     @Test
     void damagedSelectsMatch() {

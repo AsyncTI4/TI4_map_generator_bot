@@ -21,6 +21,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -205,9 +207,12 @@ public class AeternaUnitsHandler {
         if (!game.isFowMode()) return;
         MessageHelper.sendMessageToChannel(
                 opponent.getCorrectChannel(),
-                opponent.getRepresentation() + ", " + player.getRepresentationNoPing() + " destroyed 1 of your "
-                        + unit.getName() + " on " + Helper.getPlanetRepresentation(holder.getName(), game)
-                        + " with a unit ability.");
+                Msg.of("common.aeternaUnits.destroyed1OfYourOnWith")
+                        .with("player", opponent.getRepresentation())
+                        .with("player2", player.getRepresentationNoPing())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
+                        .build(game));
     }
 
     private static void sendMausoleumGroundForceButtons(
@@ -417,7 +422,10 @@ public class AeternaUnitsHandler {
     }
 
     private static String getGraveyardLocation(Game game, Player player, Tile dockTile, UnitHolder dockHolder) {
-        return dockHolder.getRepresentation(game) + " in " + dockTile.getRepresentationForButtons(game, player);
+        return Msg.of("common.aeternaUnits.in")
+                .with("player", dockHolder.getRepresentation(game))
+                .with("system", dockTile.getRepresentationForButtons(game, player))
+                .build(game);
     }
 
     public static void addCryptControlTokenForDestroyedFighters(Game game, List<RemovedUnit> units) {

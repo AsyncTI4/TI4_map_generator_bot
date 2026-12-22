@@ -26,6 +26,7 @@ import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -173,8 +174,8 @@ public class ScorePublicObjectiveService {
                     player,
                     Msg.of("status.score.yinAscendant").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.DRAW_1_ABILITY);
-            buttons.add(Buttons.DRAW_1_UNIT_UPGRADE);
+            buttons.add(Buttons.drawOneAbility(Lang.of(game)));
+            buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
             buttons.add(Buttons.green(
                     "drawSingularNewSpliceCard_genome", Msg.of("status.score.yinAscendant.genome.button"), lang));
             buttons.add(Buttons.doneRedDeleteButtons(lang));
@@ -261,7 +262,7 @@ public class ScorePublicObjectiveService {
         if (poName.contains("Centralize Galactic Trade")) {
             deductTradeGoods(player, 10);
         }
-        if (poName.contains("Lead From the Front")) {
+        if ("lead".equals(id)) {
             handleLeadFromTheFront(event, game, player);
         }
         if (poName.contains("Galvanize the People")) {
@@ -275,7 +276,12 @@ public class ScorePublicObjectiveService {
                 if (currentStrat >= requiredSpend) {
                     for (int x = 0; x < requiredSpend; x++) {
                         ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                                player, game, event, "scored " + CardEmojis.Public2 + " _Galvanize the People_.");
+                                player,
+                                game,
+                                event,
+                                Msg.of("common.commanders.muaat.reason.scored")
+                                        .with("emoji", Arg.emoji(CardEmojis.Public2))
+                                        .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize")));
                     }
                     player.setStrategicCC(currentStrat - requiredSpend);
                     MessageHelper.sendMessageToCorrectChannel(
@@ -288,7 +294,12 @@ public class ScorePublicObjectiveService {
                     int subtract = requiredSpend - currentStrat;
                     for (int x = 0; x < currentStrat; x++) {
                         ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                                player, game, event, "scored " + CardEmojis.Public2 + " _Galvanize the People_.");
+                                player,
+                                game,
+                                event,
+                                Msg.of("common.commanders.muaat.reason.scored")
+                                        .with("emoji", Arg.emoji(CardEmojis.Public2))
+                                        .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize")));
                     }
                     player.setStrategicCC(0);
                     player.setTacticalCC(currentTact - subtract);
@@ -334,7 +345,12 @@ public class ScorePublicObjectiveService {
         int spentFromStrat = Math.min(currentStrat, requiredSpend);
         for (int x = 0; x < spentFromStrat; x++) {
             ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player, game, event, "scored " + CardEmojis.Public1 + " _Lead from the Front_.");
+                    player,
+                    game,
+                    event,
+                    Msg.of("common.commanders.muaat.reason.scored")
+                            .with("emoji", Arg.emoji(CardEmojis.Public1))
+                            .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead")));
         }
         player.setStrategicCC(currentStrat - spentFromStrat);
 

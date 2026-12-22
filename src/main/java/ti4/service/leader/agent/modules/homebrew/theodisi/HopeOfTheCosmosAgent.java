@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -258,18 +259,20 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                mover.getRepresentationNoPing()
-                        + " moved 1 infantry from "
-                        + Helper.getPlanetRepresentation(source.getName(), game)
-                        + " into coexistence on "
-                        + Helper.getPlanetRepresentation(destination.getName(), game)
-                        + " with " + agentNameShownTo(game, mover) + ".");
+                Msg.of("common.hopeOfTheCosmosAgent.moved1InfantryFromIntoCoexistence")
+                        .with("player", mover.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(source.getName(), game))
+                        .with("planet2", Helper.getPlanetRepresentation(destination.getName(), game))
+                        .with("agentNameShownTo", agentNameShownTo(game, mover))
+                        .build(game));
         if (game.isFowMode() && destinationOwner != mover) {
             MessageHelper.sendMessageToChannel(
                     destinationOwner.getCorrectChannel(),
-                    destinationOwner.getRepresentation() + ", " + mover.getRepresentationNoPing()
-                            + " moved 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(destination.getName(), game) + ".");
+                    Msg.of("common.hopeOfTheCosmosAgent.moved1InfantryIntoCoexistenceOn")
+                            .with("player", destinationOwner.getRepresentation())
+                            .with("player2", mover.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(destination.getName(), game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -322,7 +325,9 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + FoWHelper.factionOrColorForButtonId(destinationOwner)
                             + SEPARATOR
                             + planetName,
-                    "Move Infantry from " + Helper.getPlanetRepresentation(planetName, game),
+                    Msg.of("common.hopeOfTheCosmosAgent.moveInfantryFrom")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     agentEmoji(game)));
         }
         return buttons;
@@ -351,7 +356,9 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + source.getName()
                             + SEPARATOR
                             + planetName,
-                    "Move to " + Helper.getPlanetRepresentation(planetName, game),
+                    Msg.of("ac.orbitalEvacuationLL.moveTo")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     agentEmoji(game)));
         }
         return buttons;

@@ -9,6 +9,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.leader.agent.AgentOutcome;
@@ -26,9 +27,10 @@ public final class DeepwroughtAgent extends TargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + ", to allow "
-                + use.payload().getRepresentationNoPing() + " to ignore 1 prerequisite.";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return Msg.of("common.agent.deepwrought.exhausted")
+                .with("agent", use.agentName())
+                .with("target", use.payload().getRepresentationNoPing());
     }
 
     @Override
@@ -37,14 +39,13 @@ public final class DeepwroughtAgent extends TargetedAgent {
         return AgentOutcome.offer(
                         Message.addressedTo(
                                 use.user(),
-                                ", after " + use.payload().getRepresentationNoPing()
-                                        + " ignores a prerequisite, please choose the planet of theirs that you will coexist on.",
+                                Msg.of("common.agent.deepwrought.coexist")
+                                        .with("target", use.payload().getRepresentationNoPing()),
                                 coexistButtons(use.game(), use.user(), researcher)),
-                        Message.addressedTo(use.user(), ", there is no non-home planet of theirs to coexist on."))
+                        Message.addressedTo(use.user(), Msg.of("common.agent.deepwrought.noPlanet")))
                 .and(Message.addressedTo(
                         researcher,
-                        ", you may ignore 1 prerequisite on the technology you are researching, due to "
-                                + use.agentNameFor(researcher) + "."));
+                        Msg.of("common.agent.deepwrought.ignore").with("agent", use.agentNameFor(researcher))));
     }
 
     private static List<Button> coexistButtons(Game game, Player deepwrought, Player researcher) {

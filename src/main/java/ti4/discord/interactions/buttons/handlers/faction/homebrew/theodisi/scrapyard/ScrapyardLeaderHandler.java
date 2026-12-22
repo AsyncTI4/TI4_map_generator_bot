@@ -21,6 +21,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.NamedCombatModifierModel;
@@ -313,7 +314,9 @@ public class ScrapyardLeaderHandler {
                 .filter(tile -> !FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + PLACE_HERO_WARSUN + tile.getPosition(),
-                        "Place War Sun in " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.scrapyardLeader.placeWarSunIn")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         String message =
                 player.getRepresentation() + ", choose a system containing your space dock and no other player's units "

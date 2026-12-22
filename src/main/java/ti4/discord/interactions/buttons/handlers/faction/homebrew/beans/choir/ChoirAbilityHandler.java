@@ -15,6 +15,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -276,11 +278,19 @@ public class ChoirAbilityHandler {
                         .reduce((a, b) -> a + "," + b)
                         .orElse(""));
         UnitModel unit = player.getUnitFromUnitKey(unitKey);
-        String unitName = unit == null ? unitKey.humanReadableName() : unit.getName();
+        String unitName = unit == null
+                ? Msg.of("common.unitType.name")
+                        .with("unit", unitKey.unitType().plainName())
+                        .with("name", unitKey.humanReadableName())
+                        .build(game)
+                : unit.localizedName(Lang.of(game));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " left 1 " + unitName + " damaged in "
-                        + tile.getRepresentationForButtons(game, player) + " due to **Death's Refrain**.");
+                Msg.of("common.choirAbility.left1DamagedInDueTo")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("unitName", unitName)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         if (selected.size() >= 2) {
             clearDeathsRefrainState(game, player);
             ButtonHelper.deleteMessage(event);
@@ -363,10 +373,18 @@ public class ChoirAbilityHandler {
                 continue;
             }
             UnitModel unit = player.getUnitFromUnitKey(unitKey);
-            String unitName = unit == null ? unitKey.humanReadableName() : unit.getName();
+            String unitName = unit == null
+                    ? Msg.of("common.unitType.name")
+                            .with("unit", unitKey.unitType().plainName())
+                            .with("name", unitKey.humanReadableName())
+                            .build(game)
+                    : unit.localizedName(Lang.of(game));
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PICK + game.getRound() + "|" + index,
-                    "Leave " + unitName + " Damaged in " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("common.choirAbility.leaveDamagedIn")
+                            .with("unitName", unitName)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         return buttons;
     }

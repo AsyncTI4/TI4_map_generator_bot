@@ -17,6 +17,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -54,10 +55,10 @@ public class TaUnitHandler {
             return;
         }
 
-        String message = player.getRepresentationUnfogged()
-                + ", an attachment was added to "
-                + Helper.getPlanetRepresentation(planetName, game)
-                + ". You may spend 1 resource to place a mech on that planet.";
+        String message = Msg.of("common.taUnit.anAttachmentWasAddedToYou")
+                .with("player", player.getRepresentationUnfogged())
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
 
         List<Button> buttons = List.of(
                 Buttons.green(
@@ -100,9 +101,10 @@ public class TaUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed a Valuator (Ta mech) on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " using its DEPLOY ability.");
+                Msg.of("common.taUnit.placedAValuatorTaMechOn")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
 
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
@@ -214,14 +216,16 @@ public class TaUnitHandler {
             for (String planetName : friendlyPlanets) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + SELECT_POSITIVE_PREFIX + tile.getPosition() + "|" + planetName,
-                        "Positive: " + Helper.getPlanetRepresentation(planetName, game)));
+                        Msg.of("common.taUnit.positive")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", choose a friendly planet in "
-                            + tile.getRepresentationForButtons(game, player)
-                            + " for the Worldshaper (the Ta flagship)'s positive attachment.",
+                    Msg.of("common.taUnit.chooseAFriendlyPlanetInFor")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     buttons);
         }
 
@@ -231,14 +235,16 @@ public class TaUnitHandler {
             for (String planetName : enemyPlanets) {
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + SELECT_NEGATIVE_PREFIX + tile.getPosition() + "|" + planetName,
-                        "Negative: " + Helper.getPlanetRepresentation(planetName, game)));
+                        Msg.of("common.taUnit.negative")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", choose a planet controlled by another player in "
-                            + tile.getRepresentationForButtons(game, player)
-                            + " for the Worldshaper (the Ta flagship)'s negative attachment.",
+                    Msg.of("common.taUnit.chooseAPlanetControlledByAnother")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     buttons);
         }
     }
@@ -297,8 +303,9 @@ public class TaUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Helper.getPlanetRepresentation(planetName, game)
-                        + " gets the Worldshaper (the Ta flagship)'s positive attachment.");
+                Msg.of("common.taUnit.getsTheWorldshaperTheTaFlagship")
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     @ButtonHandler(SELECT_NEGATIVE_PREFIX)
@@ -331,15 +338,18 @@ public class TaUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Helper.getPlanetRepresentation(planetName, game)
-                        + " gets the Worldshaper (the Ta flagship)'s negative attachment.");
+                Msg.of("common.taUnit.getsTheWorldshaperTheTaFlagship2")
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         Player planetOwner = game.getPlayerThatControlsPlanet(planetName);
         if (game.isFowMode() && planetOwner != null && planetOwner != player) {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
-                    planetOwner.getRepresentation() + ", " + player.getRepresentationNoPing()
-                            + " placed a negative attachment on " + Helper.getPlanetRepresentation(planetName, game)
-                            + " with a flagship.");
+                    Msg.of("common.taUnit.placedANegativeAttachmentOnWith")
+                            .with("player", planetOwner.getRepresentation())
+                            .with("player2", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
     }
 }

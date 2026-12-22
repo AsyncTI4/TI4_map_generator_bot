@@ -7,6 +7,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -25,12 +27,15 @@ public final class ArborecAgent extends TargetedAgent {
         Player replacer = use.payload();
         List<Button> systems = systemsWithShips(use.game(), replacer);
         if (systems.isEmpty()) {
-            return AgentOutcome.of(use.noteToUser(replacer, " has no ships, so there is no system to use it in."));
+            return AgentOutcome.of(use.noteToUser(replacer, Msg.of("common.agent.arborec.noShips")));
         }
         List<Button> buttons = new ArrayList<>(systems);
-        buttons.add(Buttons.red(replacer.factionButtonChecker() + "deleteButtons", "Decline"));
+        buttons.add(Buttons.red(
+                replacer.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.decline.button"),
+                Lang.of(use.game())));
         return AgentOutcome.of(Message.addressedTo(
-                replacer, ", please choose which system to use " + use.agentNameFor(replacer) + " in.", buttons));
+                replacer, Msg.of("common.agent.chooseSystem").with("agent", use.agentNameFor(replacer)), buttons));
     }
 
     private static List<Button> systemsWithShips(Game game, Player replacer) {

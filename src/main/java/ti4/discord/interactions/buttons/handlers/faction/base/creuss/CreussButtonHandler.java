@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.TileBoundData;
 
@@ -40,9 +41,11 @@ class CreussButtonHandler {
         game.rebuildTilePositionAutoCompleteList();
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " Chose to swap "
-                        + tile2.getRepresentationForButtons(game, player) + " with "
-                        + tile.getRepresentationForButtons(game, player));
+                Msg.of("common.faction.creuss.hero.swapped")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("from", tile2.getRepresentationForButtons(game, player))
+                        .with("to", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -66,8 +69,10 @@ class CreussButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", please chose the system you wish to swap places with "
-                        + tile1.getRepresentationForButtons(game, player) + ".",
+                Msg.of("common.faction.creuss.hero.chooseSwap")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("system", tile1.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

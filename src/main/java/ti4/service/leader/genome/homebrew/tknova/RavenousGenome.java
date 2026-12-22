@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -102,7 +103,9 @@ public final class RavenousGenome extends Genome<Tile> {
             if (producer.getPlanetsAllianceMode().contains(planet.getName())) {
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + PLACE + "gf_" + planet.getName(),
-                        "Place 2 Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("ac.enlistmentLL.place2InfantryOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         UnitEmojis.infantry));
             }
         }

@@ -92,7 +92,10 @@ public class ZephyrionLeaderHandler {
                 buttons.add(Buttons.red(
                         target.factionButtonChecker() + "zephAgentKill_" + hunterId + "_" + ship.toLowerCase() + "_"
                                 + tile.getPosition(),
-                        "Destroy " + ship + " in " + tile.getRepresentationForButtons(game, target)));
+                        Msg.of("common.zephyrionLeader.destroyIn")
+                                .with("ship", ship)
+                                .with("system", tile.getRepresentationForButtons(game, target))
+                                .build(game)));
             }
         }
         if (buttons.isEmpty()) {
@@ -139,9 +142,16 @@ public class ZephyrionLeaderHandler {
                 game,
                 hunter,
                 player,
-                player.getRepresentationNoPing() + " destroyed 1 " + unitType.humanReadableName() + " in "
-                        + tile.getRepresentationForButtons(game, player) + " and gained " + tradeGoods
-                        + " trade goods.");
+                Msg.of("common.zephyrionLeader.destroyed1InAndGainedTrade")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitType.plainName())
+                                        .with("name", unitType.humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("tradeGoods", tradeGoods)
+                        .build(game));
     }
 
     @ButtonHandler("zephAgentDecline_")
@@ -280,7 +290,10 @@ public class ZephyrionLeaderHandler {
                 destroyButtons.add(Buttons.red(
                         p2.factionButtonChecker() + "zephShipDestroy_" + faction + "_" + unitTypeString + "_"
                                 + tile.getPosition(),
-                        StringUtils.capitalize(unitTypeString) + " in " + tile.getRepresentationForButtons(game, p2)));
+                        Msg.of("common.zephyrionLeader.in")
+                                .with("stringUtils", StringUtils.capitalize(unitTypeString))
+                                .with("system", tile.getRepresentationForButtons(game, p2))
+                                .build(game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     targetChannel(game, p2),

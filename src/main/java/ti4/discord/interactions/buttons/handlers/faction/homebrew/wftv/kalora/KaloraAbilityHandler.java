@@ -235,8 +235,10 @@ public class KaloraAbilityHandler {
         if (game.isFowMode() && activeTile != null) {
             MessageHelper.sendMessageToChannel(
                     opponent.getCorrectChannel(),
-                    opponent.getRepresentation() + ", 1 of your command tokens was placed in "
-                            + activeTile.getRepresentationForButtons(game, opponent) + ".");
+                    Msg.of("common.kaloraAbility.1OfYourCommandTokensWas")
+                            .with("player", opponent.getRepresentation())
+                            .with("system", activeTile.getRepresentationForButtons(game, opponent))
+                            .build(game));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

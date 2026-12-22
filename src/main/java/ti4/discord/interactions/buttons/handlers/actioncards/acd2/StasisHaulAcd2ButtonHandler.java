@@ -13,6 +13,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
@@ -38,8 +40,15 @@ class StasisHaulAcd2ButtonHandler {
                 if (tile.getSpaceUnitHolder().getUnitCount(type, player) > 0 && capacity(player, type) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "stasisHaulShip_" + tile.getPosition() + "_" + type.name(),
-                            type.humanReadableName() + " (capacity " + capacity(player, type) + ") in "
-                                    + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("ac.stasisHaulAcd2.capacityIn")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", type.plainName())
+                                                    .with("name", type.humanReadableName()))
+                                    .with("capacity", capacity(player, type))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }
@@ -51,7 +60,7 @@ class StasisHaulAcd2ButtonHandler {
                             + ", you have no ships with a capacity value for _Stasis Haul_.");
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
@@ -73,16 +82,24 @@ class StasisHaulAcd2ButtonHandler {
         } catch (IllegalArgumentException e) {
             return;
         }
-        String where = tile == null ? "the active system" : tile.getRepresentationForButtons(game, player);
+        String where = tile == null
+                ? Msg.of("common.system.active").build(game)
+                : tile.getRepresentationForButtons(game, player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "stasisHaulComm", "Gain 1 Commodity (per system)", MiscEmojis.comm));
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + "'s " + type.humanReadableName() + " in " + where
-                        + " has **+2 capacity** during this tactical action (_Stasis Haul_). Click below to gain 1"
-                        + " commodity for each different system it moves into or through.",
+                Msg.of("ac.stasisHaulAcd2.sInHas2CapacityDuring")
+                        .with("player", player.getRepresentation())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("where", where)
+                        .build(game),
                 buttons);
     }
 

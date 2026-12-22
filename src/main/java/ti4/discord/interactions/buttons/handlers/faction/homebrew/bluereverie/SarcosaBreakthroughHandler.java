@@ -19,6 +19,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -85,8 +86,10 @@ public class SarcosaBreakthroughHandler {
 
         MessageHelper.editMessageWithButtons(
                 event,
-                player.getRepresentationNoPing() + ", choose the neutral structure to place on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".",
+                Msg.of("common.sarcosaBreakthrough.chooseTheNeutralStructureToPlace")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
     }
 
@@ -137,10 +140,15 @@ public class SarcosaBreakthroughHandler {
         player.setBreakthroughExhausted("sarcosabt", true);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed a neutral "
-                        + (unitType == UnitType.Pds ? "PDS" : "space dock")
-                        + " into coexistence on " + Helper.getPlanetRepresentation(planetName, game)
-                        + " using _Gravehold_.");
+                Msg.of("common.sarcosaBreakthrough.placedANeutralIntoCoexistenceOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "detail",
+                                (unitType == UnitType.Pds
+                                        ? Msg.of("common.choice.pds")
+                                        : Msg.of("common.choice.spaceDock")))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -79,7 +79,9 @@ public class DreamUnitsHandler {
         for (Tile tileWithUnits : getLiturgyDestinations(game, player, activeTile)) {
             placementButtons.add(Buttons.green(
                     "dream_add_nexus" + tileWithUnits.getPosition(),
-                    "Place Nexus in " + tileWithUnits.getRepresentationForButtons(game, player)));
+                    Msg.of("common.dreamUnits.placeNexusIn")
+                            .with("system", tileWithUnits.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         List<Button> menuButtons =
                 List.of(Buttons.gray(LITURGY_MENU_BUTTON_ID, "Back"), Buttons.DECLINE_DELETE_BUTTONS);
@@ -117,7 +119,9 @@ public class DreamUnitsHandler {
                     .anyMatch(toTile -> !toTile.getPosition().equals(fromTile.getPosition()))) {
                 buttons.add(Buttons.blue(
                         "dream_offer_move_nexus_from_" + fromTile.getPosition(),
-                        "Move Nexus From " + fromTile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.dreamBreakthrough.moveNexusFrom")
+                                .with("system", fromTile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         if (buttons.isEmpty()) {
@@ -145,7 +149,9 @@ public class DreamUnitsHandler {
                 .filter(toTile -> !toTile.getPosition().equals(fromTile.getPosition()))
                 .map(toTile -> Buttons.blue(
                         "dream_move_nexus" + fromTile.getPosition() + "_to_" + toTile.getPosition(),
-                        "Move Nexus to " + toTile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.dreamUnits.moveNexusTo")
+                                .with("system", toTile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         List<Button> menuButtons =
                 List.of(Buttons.gray(LITURGY_MENU_BUTTON_ID, "Back"), Buttons.DECLINE_DELETE_BUTTONS);
@@ -182,7 +188,9 @@ public class DreamUnitsHandler {
                 .filter(toTile -> !toTile.getPosition().equals(fromTile.getPosition()))
                 .map(toTile -> Buttons.blue(
                         "dream_move_nexus" + fromTile.getPosition() + "_to_" + toTile.getPosition(),
-                        "Move Nexus to " + toTile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.dreamUnits.moveNexusTo")
+                                .with("system", toTile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         List<Button> menuButtons =
                 List.of(Buttons.gray(LITURGY_MENU_BUTTON_ID, "Back"), Buttons.DECLINE_DELETE_BUTTONS);
@@ -217,8 +225,10 @@ public class DreamUnitsHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", added a nexus token to "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.dreamUnits.addedANexusTokenTo")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     @ButtonHandler("dream_move_nexus")
@@ -250,8 +260,10 @@ public class DreamUnitsHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", moved a nexus token to "
-                        + toTile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.dreamBreakthrough.movedANexusTokenTo")
+                        .with("player", player.getRepresentation())
+                        .with("system", toTile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static Tile getActiveLiturgyTile(Game game, Player player) {
@@ -453,8 +465,10 @@ public class DreamUnitsHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", placed _The Recurring_ on "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("common.dreamUnits.placedTheRecurringOn")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         if (remaining > 1) sendRecurringMechSpendButtons(event, game, player, remaining - 1, planetParts[1]);
     }
 
@@ -469,7 +483,9 @@ public class DreamUnitsHandler {
                 }
                 buttons.add(Buttons.green(
                         "dream_recurring_mech_" + remaining + "_to_" + planet.getName() + "_from_" + sourcePlanet,
-                        "Place on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("common.dreamUnits.placeOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
         }
         return buttons;

@@ -33,6 +33,10 @@ class DiscordLimitsI18nTest {
     // 12-character
     // samples instead; a longer planet name is still cut by Buttons.of at runtime, as it always was.
     private static final Map<String, Integer> SHORT_SAMPLE_KEYS = Map.ofEntries(
+            Map.entry("common.agent.use.button", 22),
+            Map.entry("common.axis.return.button", 27),
+            Map.entry("common.deepgloom.revoke.button", 22),
+            Map.entry("common.deepgloom.allow.button", 22),
             Map.entry("tactical.landing.land.button", 12),
             Map.entry("tactical.landing.unland.button", 12),
             Map.entry("tactical.remove.fromSpace.button", 12),
@@ -72,6 +76,22 @@ class DiscordLimitsI18nTest {
             Map.entry("tactical.ouranos.replacePds.button", 12),
             Map.entry("tactical.groundForceMove.button", 12),
             Map.entry("common.commanders.sardakk.move.button", 12),
+            Map.entry("common.twilightsFallAc.locust.space.button", 30),
+            Map.entry("common.componentAction.tcs.button", 20),
+            Map.entry("common.agents.arborec.remove.button", 30),
+            Map.entry("setup.auctionFrankenDraft.nominate.button", 30),
+            Map.entry("common.riftUnits.rift.button", 30),
+            Map.entry("common.voidTether.access.button", 30),
+            Map.entry("common.voidTether.remove.button", 30),
+            Map.entry("common.voidTether.place.button", 30),
+            Map.entry("common.techUse.juggernaut.dock.button", 30),
+            Map.entry("common.teAbilities.survival.move.button", 30),
+            Map.entry("common.teAbilities.survival.return.button", 30),
+            Map.entry("common.teAbilities.miniLanding.button", 20),
+            Map.entry("common.teCommanders.ojz.move.button", 30),
+            Map.entry("common.galvanize.toggle.button", 25),
+            Map.entry("common.cabal.removeUnit.button", 30),
+            Map.entry("common.fracture.ingress.add.button", 30),
             Map.entry("common.faction.vortex.capture.button", 30),
             Map.entry("common.faction.swapStrategyCards.swap.button", 30),
             Map.entry("common.faction.creussIff.position.modalLabel", 12));

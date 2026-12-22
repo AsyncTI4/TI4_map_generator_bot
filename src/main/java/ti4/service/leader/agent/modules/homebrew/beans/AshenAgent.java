@@ -15,6 +15,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -166,7 +168,10 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                                         FoWHelper.factionOrColorForButtonId(holder),
                                         selectedUnit.getAsyncId(),
                                         tile.getPosition()),
-                        "Place " + selectedUnit.getName() + " in " + tile.getRepresentationForButtons(game, target)))
+                        Msg.of("common.ashenAgent.placeIn")
+                                .with("name", selectedUnit.localizedName(Lang.of(game)))
+                                .with("system", tile.getRepresentationForButtons(game, target))
+                                .build(game)))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
@@ -242,9 +247,13 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                 game,
                 target.getColor(),
                 "1 " + placement.unit().getAsyncId());
-        String message = holder.getRepresentation() + " exhausted " + use.agentNameFor(target) + " to place "
-                + target.getRepresentation() + "'s " + placement.unit().getName() + " in "
-                + placement.destination().getRepresentationForButtons(game, target) + ".";
+        String message = Msg.of("common.ashenAgent.exhaustedToPlaceSIn")
+                .with("player", holder.getRepresentation())
+                .with("use", use.agentNameFor(target))
+                .with("player2", target.getRepresentation())
+                .with("name", placement.unit().localizedName(Lang.of(game)))
+                .with("system", placement.destination().getRepresentationForButtons(game, target))
+                .build(game);
         return AgentOutcome.notifyInFog(game, target, message, holder);
     }
 

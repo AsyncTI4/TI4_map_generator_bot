@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -42,8 +43,12 @@ public class ReplaceRankButtonHandler {
                 channel,
                 message,
                 List.of(
-                        Buttons.red(buttonId, "Yes - lower the game to " + incomingRank.getShortName()),
-                        Buttons.CANCEL));
+                        Buttons.red(
+                                buttonId,
+                                Msg.of("common.action.replaceRankButtonHandler.lower.button")
+                                        .with("rank", incomingRank.getShortName())
+                                        .build(game)),
+                        Buttons.cancel(Lang.of(game))));
     }
 
     public static void warnRankUnverified(MessageChannel channel, Game game, User replacementUser) {

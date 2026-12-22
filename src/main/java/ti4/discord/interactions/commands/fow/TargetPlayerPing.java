@@ -10,6 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
 
@@ -32,12 +33,13 @@ class TargetPlayerPing extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         if (!game.isFowMode()) {
-            MessageHelper.replyToMessage(event, "This command is only for Fog of War games.");
+            MessageHelper.replyToMessage(event, Msg.of("fow.ping.fogOnly").build(game));
             return;
         }
         Player target = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (target == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.command.unknownTarget").build(getGame()));
             return;
         }
         boolean isPublic = event.getOption(Constants.PUBLIC).getAsBoolean();
@@ -45,7 +47,7 @@ class TargetPlayerPing extends GameStateSubcommand {
 
         if (!ActionCardPingButtonHandler.pingPlayerTarget(
                 game, getPlayer(), target.getFaction(), isPublic, cardTitle)) {
-            MessageHelper.replyToMessage(event, PlanetTargetService.fizzleMessage());
+            MessageHelper.replyToMessage(event, PlanetTargetService.fizzleMessage(game));
         }
     }
 }

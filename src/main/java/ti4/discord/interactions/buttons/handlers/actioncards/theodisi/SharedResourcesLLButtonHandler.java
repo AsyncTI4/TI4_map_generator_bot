@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -58,9 +59,10 @@ public class SharedResourcesLLButtonHandler {
                     event, "You control no other planet to use for _Shared Resources_.");
             return;
         }
-        String donorMessage = player.getRepresentationNoPing()
-                + ", choose the planet whose resource value " + Helper.getPlanetRepresentation(source, game)
-                + " will use for _Shared Resources_.";
+        String donorMessage = Msg.of("ac.sharedResourcesLL.chooseThePlanetWhoseResourceValue")
+                .with("player", player.getRepresentationNoPing())
+                .with("planet", Helper.getPlanetRepresentation(source, game))
+                .build(game);
         MessageHelper.editMessageWithButtons(
                 event,
                 donorMessage,
@@ -76,9 +78,10 @@ public class SharedResourcesLLButtonHandler {
         }
         String source = payload[0];
         List<Button> buttons = getDonorButtons(game, player, source);
-        String message = player.getRepresentationNoPing()
-                + ", choose the planet whose resource value " + Helper.getPlanetRepresentation(source, game)
-                + " will use for _Shared Resources_.";
+        String message = Msg.of("ac.sharedResourcesLL.chooseThePlanetWhoseResourceValue")
+                .with("player", player.getRepresentationNoPing())
+                .with("planet", Helper.getPlanetRepresentation(source, game))
+                .build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 event.getMessageChannel(),
@@ -101,10 +104,12 @@ public class SharedResourcesLLButtonHandler {
         game.setStoredValue(STATE + player.getFaction(), source + "|" + donor);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " is treating " + Helper.getPlanetRepresentation(source, game)
-                        + " as having " + donorPlanet.getResources() + " resource"
-                        + (donorPlanet.getResources() == 1 ? "" : "s") + " from "
-                        + Helper.getPlanetRepresentation(donor, game) + " for _Shared Resources_.");
+                Msg.of("ac.sharedResourcesLL.copyResources")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(source, game))
+                        .with("donorPlanet", donorPlanet.getResources())
+                        .with("planet2", Helper.getPlanetRepresentation(donor, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -123,7 +128,9 @@ public class SharedResourcesLLButtonHandler {
         for (String planet : getExhaustedSpentPlanets(game, player)) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + SOURCE + planet,
-                    "Use " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("ac.sharedResourcesLL.use")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         }
         return buttons;
     }
@@ -134,7 +141,9 @@ public class SharedResourcesLLButtonHandler {
             if (!planet.equals(source) && game.getPlanetsInfo().containsKey(planet)) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + DONOR + source + "|" + planet,
-                        "Use " + Helper.getPlanetRepresentation(planet, game)));
+                        Msg.of("ac.sharedResourcesLL.use")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)));
             }
         }
         return buttons;

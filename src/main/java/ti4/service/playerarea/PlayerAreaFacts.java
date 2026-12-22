@@ -19,6 +19,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.Mapper;
@@ -36,23 +38,27 @@ public record PlayerAreaFacts(
         boolean hidesSecrets) {
 
     public enum Category {
-        TECH("Tech"),
-        PLANETS("Planets"),
-        LEADERS("Leaders"),
-        CARDS("Relics & PNs"),
-        SECRETS("Secrets"),
-        UNITS("Units"),
-        ABILITIES("Abilities"),
-        EXTRAS("Extras");
+        TECH(Msg.of("fow.area.tech.button")),
+        PLANETS(Msg.of("fow.area.planets.button")),
+        LEADERS(Msg.of("fow.area.leaders.button")),
+        CARDS(Msg.of("fow.area.cards.button")),
+        SECRETS(Msg.of("fow.area.secrets.button")),
+        UNITS(Msg.of("fow.area.units.button")),
+        ABILITIES(Msg.of("fow.area.abilities.button")),
+        EXTRAS(Msg.of("fow.area.extras.button"));
 
-        private final String label;
+        private final Msg label;
 
-        Category(String label) {
+        Category(Msg label) {
             this.label = label;
         }
 
         public String label() {
-            return label;
+            return label(SupportedLanguage.EN);
+        }
+
+        public String label(SupportedLanguage lang) {
+            return label.build(lang);
         }
     }
 

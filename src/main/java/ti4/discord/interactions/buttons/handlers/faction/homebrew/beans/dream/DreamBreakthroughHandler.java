@@ -47,7 +47,9 @@ public class DreamBreakthroughHandler {
             if (!getDreamBtNexusDestinations(game, player, tile).isEmpty()) {
                 buttons.add(Buttons.blue(
                         "dream_bt_move_nexus_from_" + tile.getPosition(),
-                        "Move Nexus From " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.dreamBreakthrough.moveNexusFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         if (buttons.isEmpty()) {
@@ -80,7 +82,9 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        "Move to " + toTile.getRepresentationForButtons(game, player)))
+                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                                .with("system", toTile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         String pagePrefix = "dream_bt_move_nexus_destination_" + fromPosition + "_";
         if (NewStuffHelper.checkAndHandlePaginationChange(
@@ -119,7 +123,9 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        "Move to " + toTile.getRepresentationForButtons(game, player)))
+                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                                .with("system", toTile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         NewStuffHelper.checkAndHandlePaginationChange(
                 event,
@@ -161,8 +167,10 @@ public class DreamBreakthroughHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", moved a nexus token to "
-                        + toTile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.dreamBreakthrough.movedANexusTokenTo")
+                        .with("player", player.getRepresentation())
+                        .with("system", toTile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void offerDreamBtRemoveCommandTokenButton(Game game, Player player, Tile tile, String msg) {
@@ -195,8 +203,10 @@ public class DreamBreakthroughHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                player.getRepresentation() + ", removed their command token from "
-                        + tile.getRepresentationForButtons(game, player) + " with _Dream-Space Convergence_.");
+                Msg.of("common.dreamBreakthrough.removedTheirCommandTokenFromWith")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static List<Tile> getDreamBtNexusDestinations(Game game, Player player, Tile fromTile) {

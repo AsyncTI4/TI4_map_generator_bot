@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.unit.MoveUnitService;
@@ -39,12 +40,14 @@ public class KaloraBreakthroughHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "kaloraCommitInfantry_" + bombardPlanet,
-                "Commit 1 Infantry to " + Helper.getPlanetRepresentation(bombardPlanet, game)));
+                Msg.of("common.kaloraBreakthrough.commit1InfantryTo")
+                        .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
+                        .build(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-        String msg = player.getRepresentation()
-                + ", if you just destroyed the last of the controlling player's ground forces on "
-                + Helper.getPlanetRepresentation(bombardPlanet, game)
-                + ", you may commit 1 infantry from the space area onto that planet using **Bypass Operations**.";
+        String msg = Msg.of("common.kaloraBreakthrough.ifYouJustDestroyedTheLast")
+                .with("player", player.getRepresentation())
+                .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }
 
@@ -57,8 +60,10 @@ public class KaloraBreakthroughHandler {
         MoveUnitService.moveUnits(event, tile, game, player.getColor(), "inf", tile, planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " committed 1 infantry from the space area onto "
-                        + Helper.getPlanetRepresentation(planet, game) + " using **Bypass Operations**.");
+                Msg.of("common.kaloraBreakthrough.committed1InfantryFromTheSpace")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -209,10 +210,10 @@ public class AncientMapsLLButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " placed "
-                        + placedTile.getRepresentationForButtons(game, player)
-                        + " with _Ancient Maps_.");
+                Msg.of("ac.ancientMapsLL.placedWithAncientMaps")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", placedTile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

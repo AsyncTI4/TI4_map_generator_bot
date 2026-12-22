@@ -299,9 +299,11 @@ public class StartCombatService {
                     game, game.getActionsChannel(), player, player2, threadName, tile, event, "space", "space", true);
             game.setStoredValue(
                     "currentActionSummary" + player.getFaction(),
-                    game.getStoredValue("currentActionSummary" + player.getFaction()) + " Had a space combat in "
-                            + tile.getRepresentationForButtons() + " against " + player2.getFactionNameOrColor()
-                            + ".");
+                    Msg.of("combat.startCombat.hadASpaceCombatInAgainst")
+                            .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                            .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                            .with("faction2", player2.getFactionNameOrColor())
+                            .build(game));
             GameEventDraft.stage(
                     game, new GameSubEvent.Combat("space", tile.getPosition(), null, player2.getFaction()));
             return;
@@ -352,9 +354,11 @@ public class StartCombatService {
         String threadName = combatThreadName(game, player, player2, tile, null);
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
-                game.getStoredValue("currentActionSummary" + player.getFaction()) + " Had a ground combat on "
-                        + Helper.getPlanetRepresentation(unitHolder.getName(), game) + " against "
-                        + player2.getFactionNameOrColor() + ".");
+                Msg.of("combat.startCombat.hadAGroundCombatOnAgainst")
+                        .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                        .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                        .with("faction2", player2.getFactionNameOrColor())
+                        .build(game));
         GameEventDraft.stage(
                 game,
                 new GameSubEvent.Combat("ground", tile.getPosition(), unitHolder.getName(), player2.getFaction()));
@@ -924,7 +928,13 @@ public class StartCombatService {
                         if (uH.getUnitCount(UnitType.Pds, player) > 0
                                 || uH.getUnitCount(UnitType.Spacedock, player) > 0) {
                             MessageHelper.sendMessageToChannel(
-                                    threadChannel, groundDefenseReminder(player, "Magen Defense Grid", lang, game));
+                                    threadChannel,
+                                    groundDefenseReminder(
+                                            player,
+                                            Mapper.getTech(player.hasTech("md") ? "md" : "md_c1")
+                                                    .localizedName(lang),
+                                            lang,
+                                            game));
                         }
                     }
                 }
@@ -1050,7 +1060,7 @@ public class StartCombatService {
             String message = text(
                     Msg.of("combat.rebellionCommander")
                             .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                            .with("system", Arg.raw(tile.getRepresentationForButtons()))
+                            .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game))))
                             .with("commodities", Arg.raw(player.getCommoditiesRepresentation())),
                     Lang.of(player),
                     game);
@@ -1260,7 +1270,7 @@ public class StartCombatService {
             ValdyrjurAbilityHandler.offerComposeAnEdda(game, player, tile);
             if (ButtonHelper.doesPlayerHaveFSHere("cymiae_flagship", player, tile)) {
                 buttons.add(Buttons.green("resolveSpyStep1", Msg.of("combat.extra.cymiae.button"), Lang.of(game)));
-                buttons.add(Buttons.DELETE_BUTTONS);
+                buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         msg
@@ -1349,7 +1359,7 @@ public class StartCombatService {
                                         Msg.of("combat.extra.reinforce.button"),
                                         Lang.of(game),
                                         FactionEmojis.vanguard),
-                                Buttons.DECLINE_DELETE_BUTTONS));
+                                Buttons.declineDeleteButtons(Lang.of(game))));
             }
             if (!"space".equalsIgnoreCase(type) && player.hasAbility("enhanced_fundamentals") && player.getTg() >= 2) {
                 VanguardAbilitiesHandler.sendFundamentalsButton(player);
@@ -1546,7 +1556,9 @@ public class StartCombatService {
                 buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
                         factionChecker + "qhetHero_" + tile.getPosition(),
-                        "Unlock " + tile.getRepresentationForButtons(),
+                        Msg.of("combat.qhet.unlock.button")
+                                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                                .build(game),
                         FactionEmojis.qhet));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
@@ -2071,11 +2083,12 @@ public class StartCombatService {
                         && FoWHelper.getTilePositionsToShow(game, owner).contains(tile.getPosition())) {
                     MessageHelper.sendMessageToChannelWithButton(
                             owner.getCorrectChannel(),
-                            "A combat is taking place in " + tile.getRepresentationForButtons(game, owner)
-                                    + ". You may ready your Bannerhalls when a player wins.",
+                            Msg.of("combat.bannerhalls.reminder")
+                                    .with("system", tile.getRepresentationForButtons(game, owner))
+                                    .build(game),
                             Buttons.gray(
                                     owner.factionButtonChecker() + "readyKjalengardBannerhalls",
-                                    "Ready Bannerhalls (On Win)",
+                                    Msg.of("combat.bannerhalls.ready.button").build(game),
                                     FactionEmojis.kjalengard));
                 }
             }
@@ -2105,7 +2118,7 @@ public class StartCombatService {
             if (owner.hasUnlockedBreakthrough("kjalengardbt") && (!game.isFowMode() || owner == p1)) {
                 buttons.add(Buttons.gray(
                         owner.factionButtonChecker() + "readyKjalengardBannerhalls",
-                        "Ready Bannerhalls (On Win)",
+                        Msg.of("combat.bannerhalls.ready.button").build(game),
                         FactionEmojis.kjalengard));
             }
         }
@@ -2347,7 +2360,8 @@ public class StartCombatService {
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasRelicReady("heartofixth")) {
                 buttons.add(Buttons.blue(
                         factionChecker + "exhaustRelic_heartofixth",
-                        "Exhaust Heart of Ixth",
+                        Msg.of("explore.relic.heartOfIxth.exhaust.button"),
+                        lang,
                         agentHolder.getFactionEmoji()));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("gheminaagent")) {
@@ -2363,14 +2377,22 @@ public class StartCombatService {
                     && isGroundCombat) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_solagent",
-                        useAgentLabel(agentHolder, "Sol Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Sol Agent"
+                                        : Mapper.getLeader("solagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Sol));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("bastionagent")) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_bastionagent",
-                        useAgentLabel(agentHolder, "Bastion Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Bastion Agent"
+                                        : Mapper.getLeader("bastionagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Bastion));
             }
@@ -2417,7 +2439,11 @@ public class StartCombatService {
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("obsidianagent")) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_obsidianagent",
-                        useAgentLabel(agentHolder, "Obsidian Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Obsidian Agent"
+                                        : Mapper.getLeader("obsidianagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Obsidian));
             }
@@ -2437,7 +2463,11 @@ public class StartCombatService {
                     && "space".equalsIgnoreCase(groundOrSpace)) {
                 buttons.add(Buttons.gray(
                         factionChecker + "getAgentSelection_letnevagent",
-                        useAgentLabel(agentHolder, "Letnev Agent"),
+                        useAgentLabel(
+                                agentHolder,
+                                lang.isEnglish()
+                                        ? "Letnev Agent"
+                                        : Mapper.getLeader("letnevagent").localizedName(lang)),
                         lang,
                         FactionEmojis.Letnev));
             }

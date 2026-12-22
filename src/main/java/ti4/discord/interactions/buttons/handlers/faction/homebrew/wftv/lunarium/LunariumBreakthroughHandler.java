@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -68,8 +69,10 @@ public class LunariumBreakthroughHandler {
         player.refreshPlanet(planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " readied " + Helper.getPlanetRepresentation(planet, game)
-                        + " using _Dark Side Exploitation_.");
+                Msg.of("common.lunariumBreakthrough.readiedUsingDarkSideExploitation")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

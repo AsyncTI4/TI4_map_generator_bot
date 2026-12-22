@@ -675,8 +675,8 @@ public class PlayerTechService {
                             .build(game);
                     buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
                 }
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
-                        Msg.of("common.techAction.done").build(game)));
+                buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
+                        .withLabel(Msg.of("common.techAction.done").build(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("common.techAction.resolve")
@@ -699,7 +699,7 @@ public class PlayerTechService {
             case "baarvag" -> { // Mageon
                 deleteIfButtonEvent(event);
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
+                buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         Msg.of("common.techAction.drop")
@@ -1141,7 +1141,7 @@ public class PlayerTechService {
                                             player.factionButtonChecker() + "beansUseSupercomputer",
                                             Msg.of("common.techAction.supercomputer")
                                                     .build(game)),
-                                    Buttons.DECLINE_DELETE_BUTTONS));
+                                    Buttons.declineDeleteButtons(Lang.of(game))));
                 }
                 TheodisiMonumentsHandler.offerWarzoneLaboratory(game, player, techM);
                 UnitModel upgradedUnit = Mapper.getUnitModelByTechUpgrade(techID);
@@ -1512,7 +1512,7 @@ public class PlayerTechService {
             buttons.add(Buttons.gray(
                     "yinCommanderStep1_", Msg.of("common.game.yinCommander.button"), Lang.of(game), FactionEmojis.Yin));
         }
-        buttons.add(DoneButtonKind.EXHAUSTING.red("technology"));
+        buttons.add(DoneButtonKind.EXHAUSTING.red("technology", Lang.of(game)));
         if (!player.hasAbility("propagation")) {
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
         }

@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -178,7 +179,10 @@ public class PonthousBreakthroughHandler {
                                     + unitId
                                     + "|"
                                     + holder.getName(),
-                            "Produce " + hits + " hits on " + Helper.getPlanetRepresentation(holder.getName(), game)));
+                            Msg.of("common.ponthousBreakthrough.produceHitsOn")
+                                    .with("hits", hits)
+                                    .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
+                                    .build(game)));
                 }
                 ButtonHelper.deleteMessage(event);
                 MessageHelper.sendMessageToChannelWithButtons(

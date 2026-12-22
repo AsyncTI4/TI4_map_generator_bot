@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -51,31 +52,41 @@ public final class ButtonHelperStats {
 
     private static void convertComms(
             ButtonInteractionEvent event, Game game, Player player, int amt, boolean deleteMsg, Tile tile) {
-        String message, ident = player.getRepresentationNoPing();
+        Msg message;
         if (player.getCommodities() >= amt) {
             player.setCommodities(player.getCommodities() - amt);
             player.setTg(player.getTg() + amt);
-            message = "onverted " + amt + " commodit" + (amt == 1 ? "y" : "ies") + " to "
-                    + StringHelper.pluralize(amt, "trade good") + ".";
+            message = Msg.of("common.stats.converted").with("count", amt);
         } else if (player.getCommodities() == 1) {
-            message = "onverted their last remaining commodity (less than " + amt + ") into 1 trade good.";
+            message = Msg.of("common.stats.convertedLast").with("count", amt);
             player.setTg(player.getTg() + player.getCommodities());
             player.setCommodities(0);
         } else {
-            message = "onverted their " + player.getCommodities() + " remaining commodities (less than " + amt
-                    + ") into " + player.getCommodities() + " trade goods.";
+            message = Msg.of("common.stats.convertedRemaining")
+                    .with("remaining", player.getCommodities())
+                    .with("count", amt);
             player.setTg(player.getTg() + player.getCommodities());
             player.setCommodities(0);
         }
-        if (tile != null) {
-            message += " This is due to a combat that occurred in " + tile.getPosition() + ".";
-        }
-        if (game.isFowMode()) FoWHelper.pingAllPlayersWithFullStats(game, event, player, "C" + message);
+        message = message.with("player", player.getRepresentationNoPing());
+        if (game.isFowMode())
+            FoWHelper.pingAllPlayersWithFullStats(
+                    game, event, player, withCombatNote(game, message.with("fog", "yes"), tile));
 
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), ident + " c" + message);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(), withCombatNote(game, message.with("fog", "no"), tile));
 
         if (deleteMsg) ButtonHelper.deleteMessage(event);
+    }
+
+    private static String withCombatNote(Game game, Msg message, Tile tile) {
+        String text = message.build(game);
+        if (tile == null) return text;
+        return text + " "
+                + Msg.of("common.stats.dueToCombat")
+                        .with("tile", tile.getPosition())
+                        .build(game);
     }
 
     public static void gainComms(
@@ -101,27 +112,32 @@ public final class ButtonHelperStats {
             boolean deleteMsg,
             boolean skipOutput,
             Tile tile) {
-        String message = player.getRepresentationNoPing();
-        String fogMessage;
         int initComm = player.getCommodities();
-        if (player.getCommodities() + amt > player.getCommoditiesTotal() && !game.isAgeOfCommerceMode()) {
+        boolean limited = player.getCommodities() + amt > player.getCommoditiesTotal() && !game.isAgeOfCommerceMode();
+        if (limited) {
             player.setCommodities(player.getCommoditiesTotal());
-            int gained = player.getCommodities() - initComm;
-            message += " gained " + gained + " commodit" + (gained == 1 ? "y" : "ies") + " (" + initComm + "->"
-                    + player.getCommoditiesRepresentation() + ").\n-# They would have gained " + amt
-                    + " but were limited by their faction's commodity value.";
-            fogMessage = "Gained " + gained + " commodit" + (gained == 1 ? "y" : "ies") + " (" + initComm + "->"
-                    + player.getCommoditiesRepresentation() + ").";
         } else {
             player.setCommodities(player.getCommodities() + amt);
-            message += " gained " + amt + " commodit" + (amt == 1 ? "y" : "ies") + " (" + initComm + "->"
-                    + player.getCommoditiesRepresentation() + ").";
-            fogMessage = "Gained " + amt + " commodit" + (amt == 1 ? "y" : "ies") + " (" + initComm + "->"
-                    + player.getCommoditiesRepresentation() + ").";
+        }
+        Msg gainedMsg = Msg.of("common.stats.gainedComms")
+                .with("player", player.getRepresentationNoPing())
+                .with("count", player.getCommodities() - initComm)
+                .with("before", initComm)
+                .with("after", player.getCommoditiesRepresentation());
+        String fogMessage = gainedMsg.with("fog", "yes").build(game);
+        String message = gainedMsg.with("fog", "no").build(game);
+        if (limited) {
+            message += "\n"
+                    + Msg.of("common.stats.gainedCommsLimited")
+                            .with("count", amt)
+                            .build(game);
         }
         int finalComm = player.getCommodities();
         if (tile != null) {
-            message += " This is due to a combat that occurred in " + tile.getPosition() + ".";
+            message += " "
+                    + Msg.of("common.stats.dueToCombat")
+                            .with("tile", tile.getPosition())
+                            .build(game);
         }
 
         if (!skipOutput) MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -133,15 +149,21 @@ public final class ButtonHelperStats {
 
     public static void replenishComms(
             GenericInteractionCreateEvent event, Game game, Player player, boolean skipOutput) {
-        String message, ident = player.getRepresentationNoPing();
         int initComm = player.getCommodities();
         player.setCommodities(player.getCommodities() + player.getCommoditiesTotal());
 
-        message = "Replenished commodities (" + initComm + "->" + player.getCommodities() + ")";
+        Msg message = Msg.of("common.stats.replenished")
+                .with("player", player.getRepresentationNoPing())
+                .with("before", initComm)
+                .with("after", player.getCommodities());
         int finalComm = player.getCommodities();
 
-        if (!skipOutput) MessageHelper.sendMessageToChannel(player.getCorrectChannel(), ident + " " + message);
-        if (game.isFowMode()) FoWHelper.pingAllPlayersWithFullStats(game, event, player, message);
+        if (!skipOutput)
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), message.with("fog", "no").build(game));
+        if (game.isFowMode())
+            FoWHelper.pingAllPlayersWithFullStats(
+                    game, event, player, message.with("fog", "yes").build(game));
 
         afterGainCommsChecks(game, player, finalComm - initComm);
         ButtonHelper.resolveMinisterOfCommerceCheck(game, player, event);
@@ -188,10 +210,16 @@ public final class ButtonHelperStats {
     public static void gainTGs(
             GenericInteractionCreateEvent event, Game game, Player player, int amt, boolean skipOutput) {
         if (amt == 0) return;
-        String message = "has gained " + amt + " trade goods " + player.gainTG(amt);
+        Msg message = Msg.of("common.stats.gainedTradeGoods")
+                .with("player", player.getRepresentation())
+                .with("count", amt)
+                .with("change", player.gainTG(amt));
         if (!skipOutput)
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), player.getRepresentation() + " " + message);
-        if (game.isFowMode()) FoWHelper.pingAllPlayersWithFullStats(game, event, player, message);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), message.with("fog", "no").build(game));
+        if (game.isFowMode())
+            FoWHelper.pingAllPlayersWithFullStats(
+                    game, event, player, message.with("fog", "yes").build(game));
 
         // After gain tg checks
         ButtonHelperAbilities.pillageCheck(player, game);
@@ -201,7 +229,9 @@ public final class ButtonHelperStats {
     public static void afterGainCommsChecks(Game game, Player player, int realGain) {
         if (player.hasAbility("military_industrial_complex")
                 && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
-            String axis = player.getRepresentationUnfogged() + " you have the opportunity to buy _Axis Orders_.";
+            String axis = Msg.of("common.stats.axisOrders")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), axis, ButtonHelperAbilities.getBuyableAxisOrders(player, game));
         }
@@ -215,9 +245,11 @@ public final class ButtonHelperStats {
         if (!redistribute) buttons = ButtonHelper.getGainCCButtons(player);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation()); // redundant
 
-        String message =
-                player.getRepresentation() + ", your current command tokens are " + player.getCCRepresentation() + ". ";
-        message += "Use the buttons to gain" + (redistribute ? " and redistribute" : "") + " command tokens.";
+        String message = Msg.of("common.stats.gainTokens")
+                .with("player", player.getRepresentation())
+                .with("tokens", player.getCCRepresentation())
+                .with("redistribute", redistribute ? "yes" : "no")
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 }

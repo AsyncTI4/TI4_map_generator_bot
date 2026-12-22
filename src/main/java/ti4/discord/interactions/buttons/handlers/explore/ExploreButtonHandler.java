@@ -29,6 +29,7 @@ import ti4.helpers.ExploreHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -52,34 +53,36 @@ class ExploreButtonHandler {
     public static void resolveLocalFabricators(
             String buttonID, Game game, Player player, ButtonInteractionEvent event) {
         String planetName = buttonID.split("_")[1];
-        String commOrTg;
         String spent;
         if (player.getCommodities() > 0) {
             player.setCommodities(player.getCommodities() - 1);
-            commOrTg = "commodity";
             spent = "commodity";
             if (player.getPromissoryNotesInPlayArea().contains("dark_pact")) {
-                commOrTg += " (though you may wish to manually spend a trade good instead because of _Dark Pact_)";
                 spent = "darkPact";
             }
         } else if (player.getTg() > 0) {
             player.setTg(player.getTg() - 1);
-            commOrTg = "trade good";
             spent = "tradeGood";
         } else {
             ReactionService.addReaction(
                     event,
                     game,
                     player,
-                    "Didn't have any commodities or trade goods to spend, so no mech has been placed.");
+                    Msg.of("explore.localFab.nothingToSpend").build(game));
             return;
         }
         Tile tile = TileHelper.getTile(event, planetName, game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planetName);
         planetName = Mapper.getPlanet(planetName) == null
-                ? "`error?`"
-                : Mapper.getPlanet(planetName).getName();
-        ReactionService.addReaction(event, game, player, "Spent a " + commOrTg + " for a mech on " + planetName + ".");
+                ? Msg.of("explore.command.unknownPlanet").build(game)
+                : Mapper.getPlanet(planetName).localizedName(Lang.of(game));
+        ReactionService.addReaction(
+                event,
+                game,
+                player,
+                withRaw(Msg.of("explore.localFab.spent.reaction"), "planet", planetName)
+                        .with("spent", spent)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToCorrectChannel(
@@ -237,7 +240,9 @@ class ExploreButtonHandler {
 
         String id = player.getFactionCheckerPrefix() + "removeCCFromBoard_depot_" + tile.getPosition() + "_"
                 + player.getFaction();
-        String label = "Remove Token From " + tile.getRepresentationForButtons(game, player);
+        String label = Msg.of("explore.explore.removeTokenFrom")
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(id, label));
         buttons.add(Buttons.REDISTRIBUTE_CCs);
@@ -313,8 +318,11 @@ class ExploreButtonHandler {
 
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
-        String message = player.getRepresentationNoPing() + " is using a mech to resolve _War Forge Ruins_.";
-        message += " Placing " + placedUnit + " on " + Helper.getPlanetRepresentation(planetID, game) + ".";
+        String message = Msg.of("explore.warForgeRuins.mech")
+                .with("player", player.getRepresentationNoPing())
+                .with("unit", placedUnit)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
         ButtonHelper.deleteMessage(event);
     }
@@ -337,8 +345,11 @@ class ExploreButtonHandler {
 
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
-        String message = player.getRepresentation() + " is removing an infantry to resolve _War Forge Ruins_.";
-        message += " Placing " + placedUnit + " on " + Helper.getPlanetRepresentation(planetID, game) + ".";
+        String message = Msg.of("explore.warForgeRuins.infantry")
+                .with("player", player.getRepresentation())
+                .with("unit", placedUnit)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
         ButtonHelper.deleteMessage(event);
     }
@@ -457,7 +468,8 @@ class ExploreButtonHandler {
             ExploreModel exp = Mapper.getExplore(deck.getFirst());
             String header = withRaw(Msg.of("explore.lookAtTop.header"), "trait", traitNameWithEmoji)
                     .build(player);
-            MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + exp.textRepresentation());
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, header + "\n" + exp.textRepresentation(Lang.of(player)));
         }
 
         MessageHelper.sendMessageToCorrectChannel(
@@ -540,7 +552,8 @@ class ExploreButtonHandler {
 
     @ButtonHandler("decline_explore")
     static void declineExplore(ButtonInteractionEvent event, Player player, Game game, MessageChannel mainGameChannel) {
-        ReactionService.addReaction(event, game, player, "declined exploration card.");
+        ReactionService.addReaction(
+                event, game, player, Msg.of("explore.declined.reaction").build(game));
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToChannel(

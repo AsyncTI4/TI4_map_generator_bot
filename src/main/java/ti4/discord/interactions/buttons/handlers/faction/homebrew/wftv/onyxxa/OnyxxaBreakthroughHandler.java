@@ -21,6 +21,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.MoveUnitService;
 
@@ -117,10 +118,10 @@ public class OnyxxaBreakthroughHandler {
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", you may replace any number of your infantry with mechs on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " (_Styx and Stones_). Click the button once per infantry.",
+                Msg.of("common.onyxxaBreakthrough.youMayReplaceAnyNumberOf")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
     }
 
@@ -135,8 +136,10 @@ public class OnyxxaBreakthroughHandler {
         MoveUnitService.replaceUnit(event, game, player, tile, unitHolder, UnitType.Infantry, UnitType.Mech);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation(false, false) + " replaced 1 infantry with 1 mech on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " (_Styx and Stones_).");
+                Msg.of("common.onyxxaBreakthrough.replaced1InfantryWith1Mech")
+                        .with("player", player.getRepresentation(false, false))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
 
         int remaining = unitHolder.getUnitCount(UnitType.Infantry, player.getColorID());
         if (remaining == 0) {

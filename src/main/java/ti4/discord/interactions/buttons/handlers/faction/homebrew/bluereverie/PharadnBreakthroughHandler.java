@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -40,9 +41,10 @@ public class PharadnBreakthroughHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " produced 1 infantry on " + Helper.getPlanetRepresentation(planet.getID(), game)
-                        + " using _Hidden Vaults_. 1 infantry has already been removed from your captured units.");
+                Msg.of("common.pharadnBreakthrough.produced1InfantryOnUsingHidden")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getID(), game))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }
@@ -77,7 +79,9 @@ public class PharadnBreakthroughHandler {
 
         Button destroyUnits = Buttons.red(
                 player.factionButtonChecker() + "getDamageButtons_" + position + "_remove",
-                "Destroy Units in " + tile.getRepresentationForButtons(game, player));
+                Msg.of("common.pharadnBreakthrough.destroyUnitsIn")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         Button selectAnotherSystem = Buttons.gray(
                 player.factionButtonChecker() + "hiddenVaultsSelectAnotherSystem", "Select Another System");
         MessageHelper.sendMessageToChannelWithButtons(

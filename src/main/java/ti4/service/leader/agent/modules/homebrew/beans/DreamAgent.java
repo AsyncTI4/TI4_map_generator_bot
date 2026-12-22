@@ -172,8 +172,10 @@ public final class DreamAgent extends AgentModule<Player> {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", will ignore the movement effects of "
-                        + tile.getRepresentationForButtons(game, player) + " during this tactical action.");
+                Msg.of("common.dreamAgent.willIgnoreTheMovementEffectsOf")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     @ButtonHandler(DECLINE)

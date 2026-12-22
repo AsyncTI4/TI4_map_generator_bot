@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.HallowedService;
 
@@ -60,8 +61,10 @@ public class ValdyrjurLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", resolve PRODUCTION in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Velkomin Heim_.",
+                Msg.of("common.valdyrjurLeaders.resolveProductionInWithVelkominHeim")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "valdyrjurHero", "place"));
         ButtonHelper.deleteMessage(event);
     }

@@ -77,10 +77,14 @@ public class StrategyCardModel implements ModelInterface, EmbeddableModel {
 
         // PRIMARY
         Texts texts = Texts.getBean();
-        eb.addField(texts.format("data_vocab.strategy.primary", null, language), getPrimaryTextFormatted(), false);
+        eb.addField(
+                texts.format("data_vocab.strategy.primary", null, language), getPrimaryTextFormatted(language), false);
 
         // SECONDARY
-        eb.addField(texts.format("data_vocab.strategy.secondary", null, language), getSecondaryTextFormatted(), false);
+        eb.addField(
+                texts.format("data_vocab.strategy.secondary", null, language),
+                getSecondaryTextFormatted(language),
+                false);
 
         // FLAVOUR
         if (getFlavourText().isPresent()) {
@@ -102,19 +106,24 @@ public class StrategyCardModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    private List<String> localizedTexts(String field, List<String> english, SupportedLanguage language) {
+        String translated = Mapper.getLocalizedText().field(ModelType.STRATEGY_CARD, id, field, null, language);
+        return translated == null ? english : List.of(translated.split("\n"));
+    }
+
     @JsonIgnore
-    private String getPrimaryTextFormatted() {
+    private String getPrimaryTextFormatted(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
-        for (String s : primaryTexts) {
+        for (String s : localizedTexts("primary", primaryTexts, language)) {
             sb.append("- ").append(s).append('\n');
         }
         return sb.toString();
     }
 
     @JsonIgnore
-    private String getSecondaryTextFormatted() {
+    private String getSecondaryTextFormatted(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
-        for (String s : secondaryTexts) {
+        for (String s : localizedTexts("secondary", secondaryTexts, language)) {
             sb.append("- ").append(s).append('\n');
         }
         return sb.toString();

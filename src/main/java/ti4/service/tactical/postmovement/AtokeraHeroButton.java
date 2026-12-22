@@ -100,8 +100,10 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
                 removedShips.stream().map(unit -> unit.onUnitHolder(space)).toList());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " returned their Atokera hero ships to the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("tactical.atokeraHeroButton.returnedTheirAtokeraHeroShipsTo")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static boolean isNonFighterShip(Player player, UnitKey unitKey) {

@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.AddUnitService;
@@ -69,8 +70,10 @@ public class VaettirUnitHandler {
         VaettirAbilityHandler.syncOldGrowthRootCards(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " replaced a Root token on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with a Grovewarden.");
+                Msg.of("common.vaettirUnit.replacedARootTokenOnWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

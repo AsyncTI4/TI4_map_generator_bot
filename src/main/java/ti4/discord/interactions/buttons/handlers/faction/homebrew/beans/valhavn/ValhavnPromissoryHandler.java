@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.service.unit.AddUnitService;
@@ -40,10 +41,10 @@ public class ValhavnPromissoryHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationNoPing()
-                        + ", you may use _Einherjar_ to commit 2 infantry from your reinforcements to "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + ".",
+                Msg.of("common.valhavnPromissory.youMayUseEinherjarToCommit")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
     }
 
@@ -61,8 +62,10 @@ public class ValhavnPromissoryHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " committed 2 infantry to "
-                        + Helper.getPlanetRepresentation(planetName, game) + " using _Einherjar_.");
+                Msg.of("common.valhavnPromissory.committed2InfantryToUsingEinherjar")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

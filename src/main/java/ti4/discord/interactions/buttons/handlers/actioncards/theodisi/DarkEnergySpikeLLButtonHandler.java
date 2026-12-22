@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.explore.ExploreService;
 
@@ -56,8 +57,10 @@ class DarkEnergySpikeLLButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " used _Dark Energy Spike_ to explore the frontier deck in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("ac.darkEnergySpikeLL.usedDarkEnergySpikeToExplore")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         ExploreService.expFront(event, tile, game, player, true);
     }

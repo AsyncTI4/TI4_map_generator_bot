@@ -250,7 +250,7 @@ public class ShowActionCardsService {
         Map<String, List<String>> cardsByName = new LinkedHashMap<>();
         unplayedACs.forEach(ac -> {
             if (Mapper.getActionCard(ac) != null) {
-                String name = Mapper.getActionCard(ac).getName();
+                String name = Mapper.getActionCard(ac).localizedName(Lang.of(game));
                 cardsByName.computeIfAbsent(name, key -> new ArrayList<>()).addFirst(ac);
             } else {
                 MessageHelper.sendMessageToChannel(

@@ -30,9 +30,10 @@ public class XanAbilityHandler {
 
     public static void offerQuantumFabrication(
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile) {
-        String msg = player.getRepresentationUnfogged()
-                + ", if you placed this space dock via **Construction**, you may use its PRODUCTION ability immediately in "
-                + tile.getRepresentationForButtons(game, player) + " via **Quantum Fabrication**.";
+        String msg = Msg.of("common.xanAbility.ifYouPlacedThisSpaceDock")
+                .with("player", player.getRepresentationUnfogged())
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 msg,
@@ -70,7 +71,10 @@ public class XanAbilityHandler {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "transformationProtocolDamage_"
                                 + key.unitType().name() + "_" + tile.getPosition(),
-                        "Damage " + model.getName() + " in " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.xanAbility.damageIn")
+                                .with("name", model.localizedName(Lang.of(game)))
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         return buttons;
@@ -94,9 +98,10 @@ public class XanAbilityHandler {
         player.increaseSpentThingCount("xanships", 4);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " damaged a ship in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " for 4 votes via _Transformation Protocol_.");
+                Msg.of("common.xanAbility.damagedAShipInFor4")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         List<Button> remaining = getTransformationProtocolButtons(player, game);
         if (remaining.isEmpty()) {
             ButtonHelper.deleteMessage(event);

@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.service.emoji.UnitEmojis;
@@ -31,7 +33,9 @@ public class ArborecButtonHandlers {
                 player, game, event, game.getTileByPosition(pos), unit);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                player.getRepresentationUnfogged() + ", please choose which unit you wish to place down.",
+                Msg.of("common.faction.arborec.agent.choosePlace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -42,7 +46,9 @@ public class ArborecButtonHandlers {
         List<Button> buttons = ButtonHelperAgents.getUnitsToArboAgent(player, game.getTileByPosition(pos));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                player.getRepresentationUnfogged() + ", please choose which unit you'd like to replace.",
+                Msg.of("common.faction.arborec.agent.chooseReplace")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -53,34 +59,38 @@ public class ArborecButtonHandlers {
         String unit = unitNPlace.split("_")[0];
         String pos = unitNPlace.split("_")[1];
         Tile tile = game.getTileByPosition(pos);
-        String successMessage = player.getFactionEmojiOrColor() + " Replaced a ship with 1 ";
+        String unitEmoji = "";
         switch (unit) {
             case "destroyer" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "destroyer");
-                successMessage += UnitEmojis.destroyer;
+                unitEmoji += UnitEmojis.destroyer;
             }
             case "cruiser" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "cruiser");
-                successMessage += UnitEmojis.cruiser;
+                unitEmoji += UnitEmojis.cruiser;
             }
             case "carrier" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "carrier");
-                successMessage += UnitEmojis.carrier;
+                unitEmoji += UnitEmojis.carrier;
             }
             case "dreadnought" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "dreadnought");
-                successMessage += UnitEmojis.dreadnought;
+                unitEmoji += UnitEmojis.dreadnought;
             }
             case "fighter" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "fighter");
-                successMessage += UnitEmojis.fighter;
+                unitEmoji += UnitEmojis.fighter;
             }
             case "warsun" -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "warsun");
-                successMessage += UnitEmojis.warsun;
+                unitEmoji += UnitEmojis.warsun;
             }
         }
-        successMessage += " in tile " + tile.getRepresentationForButtons(game, player);
+        String successMessage = Msg.of("common.arborecButtonHandlers.replacedShip")
+                .with("player", player.getFactionEmojiOrColor())
+                .with("unit", unitEmoji)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
 
         MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
         ButtonHelper.deleteMessage(event);
@@ -112,7 +122,7 @@ public class ArborecButtonHandlers {
                 poses.add(tile.getPosition());
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         return buttons;
     }
 

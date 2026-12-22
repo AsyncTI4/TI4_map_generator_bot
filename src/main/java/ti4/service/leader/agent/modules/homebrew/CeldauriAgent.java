@@ -66,7 +66,9 @@ public final class CeldauriAgent extends TargetedAgent {
         List<Button> buttons = planets.stream()
                 .map(planet -> Buttons.green(
                         ownedStepId(target, PLACE_STEP + planet, use.viaYssaril()),
-                        "Place 1 Space Dock on " + Helper.getPlanetRepresentation(planet, game)))
+                        Msg.of("common.blueReverieTech.place1SpaceDockOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)))
                 .toList();
         return AgentOutcome.of(Message.addressedTo(
                 target,
@@ -133,16 +135,23 @@ public final class CeldauriAgent extends TargetedAgent {
         String payment;
         if (player.getCommodities() >= COST) {
             player.setCommodities(player.getCommodities() - COST);
-            payment = "2 commodities";
+            payment = Msg.of("common.celdauri.commodities").build(game);
         } else {
-            payment = "2 trade goods " + player.gainTG(-COST);
+            payment = Msg.of("common.celdauri.goods")
+                    .with("change", player.gainTG(-COST))
+                    .build(game);
         }
         CommanderUnlockCheckService.checkPlayer(player, "titans", "saar", "rohdhna", "cheiran", "celdauri");
         if (tile != null && tile.isFracture()) {
             CommanderUnlockCheckService.checkPlayer(player, "obsidian");
         }
         AgendaHelper.ministerOfIndustryCheck(player, game, tile, event);
-        return player.getFactionEmojiOrColor() + " placed 1 " + UnitEmojis.spacedock + " on "
-                + Helper.getPlanetRepresentation(planet, game) + " with " + agentName + ", paying " + payment + ".";
+        return Msg.of("common.celdauriAgent.placed1OnWithPaying")
+                .with("faction", player.getFactionEmojiOrColor())
+                .with("emoji", UnitEmojis.spacedock)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .with("agentName", agentName)
+                .with("payment", payment)
+                .build(game);
     }
 }

@@ -117,9 +117,16 @@ public class OrbitalEvacuationLLButtonHandler {
         game.removeStoredValue(STATE + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 "
-                        + type.humanReadableName() + " from " + Helper.getPlanetRepresentation(state[1], game) + " to "
-                        + Helper.getPlanetRepresentation(destination, game) + " with _Orbital Evacuation_.");
+                Msg.of("ac.orbitalEvacuationLL.moved1FromToWithOrbital")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("planet", Helper.getPlanetRepresentation(state[1], game))
+                        .with("planet2", Helper.getPlanetRepresentation(destination, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         sendSourceButtons(game, player, event.getMessageChannel());
     }
@@ -151,8 +158,14 @@ public class OrbitalEvacuationLLButtonHandler {
                 if (planet.getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + SOURCE + type.name() + "|" + planet.getName(),
-                            "Move 1 " + type.humanReadableName() + " from "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game)));
+                            Msg.of("ac.orbitalEvacuationLL.move1From")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", type.plainName())
+                                                    .with("name", type.humanReadableName()))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game)));
                 }
             }
         }
@@ -165,7 +178,9 @@ public class OrbitalEvacuationLLButtonHandler {
             if (!planet.equals(source) && game.getTileFromPlanet(planet) != null) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DESTINATION + planet,
-                        "Move to " + Helper.getPlanetRepresentation(planet, game)));
+                        Msg.of("ac.orbitalEvacuationLL.moveTo")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)));
             }
         }
         return buttons;

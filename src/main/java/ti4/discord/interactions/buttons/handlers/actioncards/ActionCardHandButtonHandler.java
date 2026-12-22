@@ -312,7 +312,7 @@ class ActionCardHandButtonHandler {
         }
         if (channel == null) {
             event.getChannel()
-                    .sendMessage("Could not find channel to play card. Please ping Bothelper.")
+                    .sendMessage(Msg.of("ac.play.channelMissing").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -326,7 +326,7 @@ class ActionCardHandButtonHandler {
             BotLogger.error(new LogOrigin(event, player), "Could not parse AC ID: " + acID, e);
             event.getChannel()
                     .asThreadChannel()
-                    .sendMessage("Could not parse action card ID: `" + acID + "`. Please play manually.")
+                    .sendMessage(Msg.of("ac.play.parseId").with("id", acID).build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
         ButtonHelper.deleteMessage(event);

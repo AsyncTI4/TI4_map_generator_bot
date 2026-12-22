@@ -18,6 +18,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -152,7 +153,9 @@ public class MorphaUnitHandler {
         List<Button> buttons = getShipTiles(game, player).stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicProduceIn_" + tile.getPosition(),
-                        "Produce in " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.deepTech.produceIn")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         MessageHelper.editMessageWithButtons(
                 event,
@@ -183,10 +186,11 @@ public class MorphaUnitHandler {
         game.setStoredValue(CYTOPLASMIC_STATE + player.getFaction(), "used");
         MessageHelper.sendSpendSummaryToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + " used _Cytoplasmic Transports_ to produce 1 carrier in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ". You must pay its cost.\n> "
-                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile),
+                Msg.of("common.morphaUnit.usedCytoplasmicTransportsToProduce1")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("buttonHelper", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -200,7 +204,9 @@ public class MorphaUnitHandler {
         List<Button> buttons = getCarrierTiles(game, player).stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicMoveFrom_" + tile.getPosition(),
-                        "Move from " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("common.dreamLeaders.moveFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         MessageHelper.editMessageWithButtons(
                 event, player.getRepresentation() + ", choose the system containing the carrier to move.", buttons);
@@ -221,7 +227,9 @@ public class MorphaUnitHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicMoveTo_" + source.getPosition() + "|"
                                 + tile.getPosition(),
-                        "Move to " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.editMessageWithButtons(
@@ -323,8 +331,10 @@ public class MorphaUnitHandler {
         game.removeStoredValue(CYTOPLASMIC_CARGO + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " used _Cytoplasmic Transports_ to move 1 carrier to "
-                        + destination.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.morphaUnit.usedCytoplasmicTransportsToMove1")
+                        .with("player", player.getRepresentation())
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

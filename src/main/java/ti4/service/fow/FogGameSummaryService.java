@@ -57,8 +57,9 @@ public class FogGameSummaryService {
     }
 
     private static String fogVariant(Game game, SupportedLanguage language) {
-        String variant = baseFogVariant(game).build(language);
-        return game.isFrankenGame() ? "Franken " + variant : variant;
+        Msg variant = baseFogVariant(game);
+        return (game.isFrankenGame() ? Msg.of("fow.summary.frankenVariant").with("variant", variant) : variant)
+                .build(language);
     }
 
     public static List<FOWOption> enabledOptions(Game game) {

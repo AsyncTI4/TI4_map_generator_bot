@@ -30,6 +30,8 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -52,20 +54,24 @@ public class TeHelperCommanders {
         event.getMessage().editMessage(editedMsg).queue(Consumers.nop(), BotLogger::catchRestError);
 
         // Notify the DWS commander holder that their discount was used
-        String message = dws.getRepresentation(true, true) + " ";
-        message += FoWHelper.identityOrColorIfCanSeeStats(game, player, dws, player.getRepresentation(true, false));
-        message += " has used Aello to get a discount on researching.";
-        message += " Use these buttons to gain or convert 1 commodity.";
-        message += "\n-# You have (" + dws.getCommoditiesRepresentation() + ") commodities.";
+        String message = Msg.of("common.teCommanders.aello.used")
+                        .with("owner", dws.getRepresentation(true, true))
+                        .with(
+                                "player",
+                                FoWHelper.identityOrColorIfCanSeeStats(
+                                        game, player, dws, player.getRepresentation(true, false)))
+                        .build(dws)
+                + "\n" + commoditiesNote(dws);
         List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(dws, true);
         MessageHelper.sendMessageToChannelWithButtons(dws.getCorrectChannel(), message, buttons);
     }
 
     public static void offerCrimsonCommanderButtons(Player player, Game game, GenericInteractionCreateEvent event) {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "crimsoncommander")) {
-            String message = player.getRepresentation(true, true)
-                    + ", resolve Ahk Siever using these buttons (this is not available until the end of combat).";
-            message += "\n-# You have (" + player.getCommoditiesRepresentation() + ") commodities.";
+            String message = Msg.of("common.teCommanders.ahkSiever.resolve")
+                            .with("player", player.getRepresentation(true, true))
+                            .build(game)
+                    + "\n" + commoditiesNote(player);
             List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(player, true);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         }
@@ -99,8 +105,9 @@ public class TeHelperCommanders {
             game.setStoredValue("OjzRetreatMap", TeHelperAbilities.storeMovementMap(ojzMap));
 
             List<Button> buttons = getWatchfulOjzUnitButtons(game, player, source, ojzMap.get(pos));
-            String message = player.getRepresentation()
-                    + ", choose up to 2 ships to retreat as well as anything they may transport using Watchful Ojz, the Ral Nel commander.";
+            String message = Msg.of("common.teCommanders.ojz.chooseShips")
+                    .with("player", player.getRepresentation())
+                    .build(game);
             message += TeHelperAbilities.unitSummary(game, player, ojzMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         } else {
@@ -132,11 +139,14 @@ public class TeHelperCommanders {
             for (Tile t : tiles) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "ojzRetreatS3_" + t.getPosition(),
-                        "Retreat To " + t.getRepresentationForButtons(game, player)));
+                        Msg.of("common.teCommanders.ojz.retreatTo.button")
+                                .with("tile", t.getRepresentationForButtons(game, player)),
+                        Lang.of(game)));
             }
 
-            String message = player.getRepresentation()
-                    + ", please choose a destination system to send your retreating units to.";
+            String message = Msg.of("common.teCommanders.ojz.chooseDestination")
+                    .with("player", player.getRepresentation())
+                    .build(game);
             message += TeHelperAbilities.unitSummary(game, player, ojzMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         } else {
@@ -185,9 +195,10 @@ public class TeHelperCommanders {
             if (!player.hasUnit("ralnel_flagship")) movedFlagship = false;
             game.removeStoredValue("OjzRetreatMap");
 
-            String msg = player.getRepresentation() + " retreated the following units to "
-                    + tile.getRepresentationForButtons(game, player);
-            msg += " using Watchful Ojz, the Ral Nel commander:";
+            String msg = Msg.of("common.teCommanders.ojz.retreated")
+                    .with("player", player.getRepresentation())
+                    .with("tile", tile.getRepresentationForButtons(game, player))
+                    .build(game);
             msg += TeHelperAbilities.unitSummary(game, player, ojzMap);
 
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -205,7 +216,7 @@ public class TeHelperCommanders {
         // Get buttons to move units from this system
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder uh : source.getUnitHolders().values()) {
-            String uhName = "space".equals(uh.getName()) ? "Space" : Helper.getPlanetRepresentation(uh.getName(), game);
+            Msg uhName = TeHelperAbilities.place(game, uh.getName());
             for (UnitKey uk : uh.getUnitsByState().keySet()) {
                 // franken compat
                 if (List.of(UnitType.Pds, UnitType.Spacedock, UnitType.Monument).contains(uk.unitType())
@@ -221,8 +232,10 @@ public class TeHelperCommanders {
                 // otherwise, add the button
                 String id = player.factionButtonChecker() + "moveOjzRetreatS1_" + source.getPosition() + "_"
                         + uk.asyncID() + "_" + uh.getName();
-                String label = uk.unitType().humanReadableName() + " From " + uhName;
-                buttons.add(Buttons.green(id, label, uk.unitEmoji()));
+                Msg label = Msg.of("common.teCommanders.ojz.move.button")
+                        .with("unit", TeHelperAbilities.unitName(uk.unitType()))
+                        .with("place", uhName);
+                buttons.add(Buttons.green(id, label, Lang.of(game), uk.unitEmoji()));
             }
         }
 
@@ -232,19 +245,29 @@ public class TeHelperCommanders {
             for (String unit : uniqueUnits) {
                 String[] data = unit.split(" ");
                 UnitType type = Units.findUnitType(data[0]);
-                String uhName = "space".equals(data[1]) ? "Space" : Helper.getPlanetRepresentation(data[1], game);
+                Msg uhName = TeHelperAbilities.place(game, data[1]);
                 if (type != null) {
                     String id = player.factionButtonChecker() + "undoOjzRetreatS1_" + source.getPosition() + "_" + type
                             + "_" + data[1];
-                    String label = "Return " + type.humanReadableName() + " to " + uhName;
-                    buttons.add(Buttons.red(id, label, type.getUnitTypeEmoji()));
+                    Msg label = Msg.of("common.teAbilities.survival.return.button")
+                            .with("unit", TeHelperAbilities.unitName(type))
+                            .with("place", uhName);
+                    buttons.add(Buttons.red(id, label, Lang.of(game), type.getUnitTypeEmoji()));
                 }
             }
         }
 
         // Choose another system button
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "ojzRetreatS2_" + source.getPosition(), "Pick A Destination"));
+                player.factionButtonChecker() + "ojzRetreatS2_" + source.getPosition(),
+                Msg.of("common.teCommanders.ojz.pickDestination.button"),
+                Lang.of(game)));
         return buttons;
+    }
+
+    private static String commoditiesNote(Player player) {
+        return Msg.of("common.teCommanders.commoditiesNote")
+                .with("commodities", player.getCommoditiesRepresentation())
+                .build(player);
     }
 }

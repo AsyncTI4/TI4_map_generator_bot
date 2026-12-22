@@ -118,10 +118,12 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         if (tile == null) {
             return;
         }
-        String messageText = player.getRepresentation() + " explored the planet "
-                + ExploreEmojis.getTraitEmoji(drawColor)
-                + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + " in tile "
-                + tile.getPosition() + ":";
+        String messageText = Msg.of("common.lanefirAgent.exploredThePlanetInTile")
+                .with("player", player.getRepresentation())
+                .with("emoji", ExploreEmojis.getTraitEmoji(drawColor))
+                .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                .with("position", tile.getPosition())
+                .build(game);
         ExploreService.resolveExplore(event, parts[1], tile, planetName, messageText, player, game);
         applyPlanetExploreFollowUps(game, player, planetName, event.getMessageChannel());
     }
@@ -170,10 +172,12 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
             return AgentOutcome.none();
         }
         String planetName = exploration.planet();
-        String messageText = player.getRepresentation() + " explored "
-                + ExploreEmojis.getTraitEmoji(exploration.trait()) + "Planet "
-                + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + " *(tile "
-                + exploration.tile().getPosition() + ")*:";
+        String messageText = Msg.of("common.lanefirAgent.exploredPlanetTile")
+                .with("player", player.getRepresentation())
+                .with("emoji", ExploreEmojis.getTraitEmoji(exploration.trait()))
+                .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                .with("position", exploration.tile().getPosition())
+                .build(game);
         ExploreService.resolveExplore(event, cardID, exploration.tile(), planetName, messageText, player, game);
         applyPlanetExploreFollowUps(game, player, planetName, channel);
         return AgentOutcome.none();

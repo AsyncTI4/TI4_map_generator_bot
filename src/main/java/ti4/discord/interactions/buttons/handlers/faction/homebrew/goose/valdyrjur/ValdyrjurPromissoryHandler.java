@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.transaction.SendPromissoryService;
@@ -55,8 +56,10 @@ public class ValdyrjurPromissoryHandler {
         planet.addToken(SAGA);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " attached the Saga token to "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Valkyrie's Favor_.");
+                Msg.of("common.valdyrjurPromissory.attachedTheSagaTokenToWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

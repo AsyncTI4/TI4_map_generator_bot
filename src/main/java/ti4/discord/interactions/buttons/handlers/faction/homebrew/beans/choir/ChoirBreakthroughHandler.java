@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -110,8 +111,10 @@ public class ChoirBreakthroughHandler {
         List<Button> buttons = tile == null ? List.of() : getUnitButtons(player, tile, repair, remaining);
         String message = tile == null
                 ? "Please choose a ship for _Cenotaph Circuit_."
-                : player.getRepresentationNoPing() + ", please choose a ship in "
-                        + tile.getRepresentationForButtons(game, player) + " for _Cenotaph Circuit_.";
+                : Msg.of("common.choirBreakthrough.pleaseChooseAShipInFor")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game);
         String prefix = player.factionButtonChecker() + UNIT + values[0] + "|" + remaining + "|" + values[2] + "|";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, event.getMessageChannel(), buttons, message, prefix, buttonID)) {
@@ -191,8 +194,10 @@ public class ChoirBreakthroughHandler {
     private static void sendUnitButtons(
             ButtonInteractionEvent event, Game game, Player player, Tile tile, String mode, int remaining) {
         boolean repair = "repair".equals(mode);
-        String message = player.getRepresentationNoPing() + ", please choose a ship in "
-                + tile.getRepresentationForButtons(game, player) + " for _Cenotaph Circuit_.";
+        String message = Msg.of("common.choirBreakthrough.pleaseChooseAShipInFor")
+                .with("player", player.getRepresentationNoPing())
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         String prefix = player.factionButtonChecker() + UNIT + mode + "|" + remaining + "|" + tile.getPosition() + "|";
         List<Button> buttons = getUnitButtons(player, tile, repair, remaining);
         MessageHelper.sendMessageToChannelWithButtons(

@@ -106,9 +106,10 @@ public class RevenantTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", choose up to 2 units to produce in "
-                        + tile.getRepresentationForButtons(game, player) + " due to _Lazarus Pods_.",
+                Msg.of("common.revenantTech.chooseUpTo2UnitsTo")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "lazarusPods", "place"));
     }
 

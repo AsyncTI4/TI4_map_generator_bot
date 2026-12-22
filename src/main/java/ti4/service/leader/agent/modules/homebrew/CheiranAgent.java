@@ -80,9 +80,11 @@ public final class CheiranAgent extends TargetedAgent {
         RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), origin, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " removed 1 command token from "
-                        + origin.getRepresentationForButtons(game, player) + " using "
-                        + AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()) + ".");
+                Msg.of("common.cheiranAgent.removed1CommandTokenFromUsing")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("system", origin.getRepresentationForButtons(game, player))
+                        .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
+                        .build(game));
         List<Tile> destinations = destinations(game, player, origin);
         if (destinations.size() == 1) {
             placeToken(event, game, player, destinations.getFirst(), step);
@@ -139,9 +141,11 @@ public final class CheiranAgent extends TargetedAgent {
         CommandCounterHelper.addCC(event, player, destination, true);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " placed 1 command token in "
-                        + destination.getRepresentationForButtons(game, player) + " using "
-                        + AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()) + ".");
+                Msg.of("common.cheiranAgent.placed1CommandTokenInUsing")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -209,12 +209,11 @@ public class LostLegaciesRelicHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " used _Horn of the Abyss_ and placed 1 "
-                        + payload[1]
-                        + " in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ".");
+                Msg.of("common.lostLegaciesRelic.usedHornOfTheAbyssAnd")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("payload", payload[1])
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }
@@ -310,9 +309,12 @@ public class LostLegaciesRelicHandler {
         if (!shipList.isEmpty() && tile != null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " exhausted _Horn of the Abyss_ and placed " + shipList + " in "
-                            + tile.getRepresentationForButtons(game, player) + " (combined cost "
-                            + formatHornCost(totalCost) + ").");
+                    Msg.of("common.lostLegaciesRelic.exhaustedHornOfTheAbyssAnd")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("shipList", shipList)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .with("formatHornCost", formatHornCost(totalCost))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
@@ -690,8 +692,10 @@ public class LostLegaciesRelicHandler {
         player.addSpentThing("naturesboon_" + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " exhausted _Nature's Boon_ for "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("common.lostLegaciesRelic.exhaustedNatureSBoonFor")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         event.getChannel()
                 .retrieveMessageById(paymentMessageId)
                 .queue(
@@ -950,8 +954,10 @@ public class LostLegaciesRelicHandler {
                     && !tile.getSpaceUnitHolder().getUnitKeysForPlayer(player).isEmpty()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DIPLOMATIC_PLACE + amount + "|fighter|" + tile.getPosition(),
-                        "Place " + amount + " Fighter" + (amount == 1 ? "" : "s") + " In "
-                                + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.lostLegaciesRelic.placeFighters")
+                                .with("amount", amount)
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         for (String planetName : player.getPlanets()) {

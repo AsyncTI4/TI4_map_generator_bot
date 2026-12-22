@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.DestroyUnitService;
 
@@ -93,8 +94,10 @@ public class DubiousOccultistBRActionCardHandler {
         List<Button> unitButtons = getUnitButtons(player, tile);
         MessageHelper.editMessageWithButtons(
                 event,
-                player.getRepresentationNoPing() + ", choose a unit to destroy in "
-                        + tile.getRepresentationForButtons(game, player) + " for _Dubious Occultist_:",
+                Msg.of("ac.dubiousOccultistBRActionCard.chooseAUnitToDestroyIn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 NewStuffHelper.buttonPagination(
                         unitButtons, player.factionButtonChecker() + SELECT_UNIT + position + "|", 0));
     }
@@ -106,8 +109,10 @@ public class DubiousOccultistBRActionCardHandler {
         List<Button> buttons = tile == null ? List.of() : getUnitButtons(player, tile);
         String message = tile == null
                 ? player.getRepresentationNoPing() + ", choose a unit to destroy for _Dubious Occultist_."
-                : player.getRepresentationNoPing() + ", choose a unit to destroy in "
-                        + tile.getRepresentationForButtons(game, player) + " for _Dubious Occultist_.";
+                : Msg.of("ac.dubiousOccultistBRActionCard.chooseAUnitToDestroyIn2")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 event.getMessageChannel(),
@@ -164,10 +169,17 @@ public class DubiousOccultistBRActionCardHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 "
-                        + selection.unitKey().humanReadableName()
-                        + " and moved an ingress token into "
-                        + selection.tile().getRepresentationForButtons(game, player) + " for _Dubious Occultist_.");
+                Msg.of("ac.dubiousOccultistBRActionCard.destroyed1AndMovedAnIngress")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with(
+                                                "unit",
+                                                selection.unitKey().unitType().plainName())
+                                        .with("name", selection.unitKey().humanReadableName()))
+                        .with("system", selection.tile().getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static List<Button> getSystemButtons(Game game, Player player) {

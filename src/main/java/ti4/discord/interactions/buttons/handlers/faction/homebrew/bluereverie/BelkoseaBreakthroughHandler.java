@@ -19,6 +19,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.DestroyUnitService;
@@ -95,18 +96,19 @@ public class BelkoseaBreakthroughHandler {
                 if (affectedPlayer == player || !affectedPlayer.isRealPlayer()) continue;
                 MessageHelper.sendMessageToChannel(
                         affectedPlayer.getCorrectChannel(),
-                        affectedPlayer.getRepresentation() + ", all units on "
-                                + Helper.getPlanetRepresentation(planet, game)
-                                + " were destroyed and the planet was exhausted.");
+                        Msg.of("common.belkoseaBreakthrough.allUnitsOnWereDestroyedAnd")
+                                .with("player", affectedPlayer.getRepresentation())
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game));
             }
         }
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " purged 1 command token from their strategy pool and resolved _Trinity Stockpile_ on "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + ".");
+                Msg.of("common.belkoseaBreakthrough.purged1CommandTokenFromTheir")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -128,7 +130,9 @@ public class BelkoseaBreakthroughHandler {
         for (String planet : getEligiblePlanetNames(game, player)) {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + SELECT_TARGET + planet,
-                    "Destroy units on " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("common.belkoseaBreakthrough.destroyUnitsOn")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         }
         return buttons;
     }

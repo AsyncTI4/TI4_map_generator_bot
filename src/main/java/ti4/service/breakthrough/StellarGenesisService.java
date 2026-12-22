@@ -42,7 +42,7 @@ public class StellarGenesisService {
         Predicate<Tile> nonHomeAndAdj = nonHome.and(adjToPlanetTiles::contains);
         List<Button> avernusLocations =
                 ButtonHelper.getTilesWithPredicateForAction(player, game, "placeAvernus", nonHomeAndAdj, false);
-        String message = "Please choose which system you wish to place Avernus in.";
+        String message = Msg.of("common.stellarGenesis.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, avernusLocations);
     }
 
@@ -58,8 +58,10 @@ public class StellarGenesisService {
 
             AddPlanetService.addPlanet(player, Constants.AVERNUS, game, event, false);
             player.getExhaustedPlanets().remove(Constants.AVERNUS);
-            String message = player.getRepresentation() + " placed Avernus in "
-                    + tile.getRepresentationForButtons(game, player) + ".";
+            String message = Msg.of("common.stellarGenesis.placed")
+                    .with("player", player.getRepresentation())
+                    .with("tile", tile.getRepresentationForButtons(game, player))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);
         }
@@ -75,8 +77,9 @@ public class StellarGenesisService {
             if (tile.isHomeSystem(game)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + " the Muaat breakthrough text says that Avernus cannot be moved into a home system, so Avernus has not been moved.");
+                        Msg.of("common.stellarGenesis.home")
+                                .with("player", player.getRepresentation())
+                                .build(game));
                 return;
             }
             TokenPlanetService.moveTokenPlanet(game, player, tile, Constants.AVERNUS);

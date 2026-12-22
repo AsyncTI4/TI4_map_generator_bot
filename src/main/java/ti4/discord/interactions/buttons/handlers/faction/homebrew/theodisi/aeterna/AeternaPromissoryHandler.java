@@ -18,6 +18,7 @@ import ti4.helpers.DiceHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -135,7 +136,9 @@ public class AeternaPromissoryHandler {
         for (Tile tile : ButtonHelper.getTilesWithShipsInTheSystem(player, game)) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_STASIS_FIGHTER + tile.getPosition(),
-                    "Place fighter in " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("common.aeternaPromissory.placeFighterIn")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
 
         if (buttons.isEmpty()) {

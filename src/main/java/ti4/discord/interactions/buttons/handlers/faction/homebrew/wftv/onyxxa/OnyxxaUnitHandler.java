@@ -45,8 +45,10 @@ public class OnyxxaUnitHandler {
             if (!isFlagshipInOrAdjacentSystem(game, player, tile)) continue;
             offerFlagshipButton(
                     player,
-                    player.getRepresentationUnfogged() + ", a space combat is starting in "
-                            + tile.getRepresentationForButtons(game, player));
+                    Msg.of("common.onyxxaUnit.aSpaceCombatIsStartingIn")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
         }
     }
 

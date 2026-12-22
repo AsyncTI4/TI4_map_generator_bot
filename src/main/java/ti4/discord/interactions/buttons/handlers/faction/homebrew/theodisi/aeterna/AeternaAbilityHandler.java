@@ -261,8 +261,15 @@ public class AeternaAbilityHandler {
         game.setStoredValue(getHalfMoonPlacementKey(player), placement.position() + "|" + placedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " placed 1 neutral " + unitKey.humanReadableName() + " in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Half Moon_.");
+                Msg.of("common.aeternaAbility.placed1NeutralInWithHalf")
+                        .with("player", player.getRepresentation())
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitKey.unitType().plainName())
+                                        .with("name", unitKey.humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendHalfMoonUnitButtons(event, game, player, tile, placedUnits);
         ButtonHelper.deleteMessage(event);
     }

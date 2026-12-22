@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.emoji.MiscEmojis;
@@ -66,9 +67,11 @@ public final class MigoAgent extends TargetedAgent {
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + " exhausted " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with " + (game.isFowMode() ? "an agent" : "N'ghaath")
-                        + ". Research a technology matching its specialty, then gain 1 command token or 2 trade goods.",
+                Msg.of("common.migoAgent.exhaustedWithResearchATechnologyMatching")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("detail", (game.isFowMode() ? Msg.of("common.choice.anAgent") : "N'ghaath"))
+                        .build(game),
                 buttons);
 
         Player owner = game.getPlayerFromLeader("migoagent");

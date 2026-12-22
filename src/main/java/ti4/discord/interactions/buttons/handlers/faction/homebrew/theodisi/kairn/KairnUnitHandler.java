@@ -70,8 +70,10 @@ public class KairnUnitHandler {
         for (String trait : traits) {
             multiType.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    "Explore " + Helper.getPlanetRepresentation(planetName, game) + " As "
-                            + StringUtils.capitalize(trait),
+                    Msg.of("common.kairnAbility.exploreAs")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .with("stringUtils", StringUtils.capitalize(trait))
+                            .build(game),
                     ExploreEmojis.getTraitEmoji(trait)));
         }
 

@@ -22,6 +22,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.ExploreModel;
@@ -51,7 +52,9 @@ public class ButtonHelperExplore {
         }
         buttons = Helper.getPlaceUnitButtons(
                 event, player, game, tile, "freelancers", "placeOneNDone_dontskipfreelancers");
-        String message = player.getRepresentation() + " Use the buttons to produce 1 unit. "
+        String message = Msg.of("common.explore.freelancers.produce")
+                        .with("player", player.getRepresentation())
+                        .build(game)
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
@@ -278,7 +281,9 @@ public class ButtonHelperExplore {
     public static void resolvePurgedFragments(
             Game game, Player player, ButtonInteractionEvent event, List<String> fragmentsToPurge) {
         ThirtyKActionCardHooks.onFragmentsPurged(game, player, fragmentsToPurge);
-        StringBuilder message = new StringBuilder(player.getRepresentation() + " purged ");
+        StringBuilder message = new StringBuilder(Msg.of("common.explore.purged")
+                .with("player", player.getRepresentation())
+                .build(game));
         if (fragmentsToPurge.size() == 1) {
             String fragId = fragmentsToPurge.getFirst();
             player.removeFragment(fragId);
@@ -296,10 +301,7 @@ public class ButtonHelperExplore {
                         "supermassivecultural",
                         "stonebornculturalfragment",
                         "stonebornculturalfragment2" ->
-                    message.append(" a ")
-                            .append(fragId.contains("supermassive") ? "supermassive " : "")
-                            .append(ExploreEmojis.CFrag)
-                            .append("cultural");
+                    message.append(fragmentName(game, fragId, ExploreEmojis.CFrag, "cultural"));
                 case "hrf1",
                         "hrf2",
                         "hrf3",
@@ -310,10 +312,7 @@ public class ButtonHelperExplore {
                         "supermassivehazardous",
                         "stonebornhazardousfragment",
                         "stonebornhazardousfragment2" ->
-                    message.append(" a ")
-                            .append(fragId.contains("supermassive") ? "supermassive " : "")
-                            .append(ExploreEmojis.HFrag)
-                            .append("hazardous");
+                    message.append(fragmentName(game, fragId, ExploreEmojis.HFrag, "hazardous"));
                 case "irf1",
                         "irf2",
                         "irf3",
@@ -322,23 +321,17 @@ public class ButtonHelperExplore {
                         "supermassiveindustrial",
                         "stonebornindustrialfragment",
                         "stonebornindustrialfragment2" ->
-                    message.append(" an ")
-                            .append(fragId.contains("supermassive") ? "supermassive " : "")
-                            .append(ExploreEmojis.IFrag)
-                            .append("industrial");
+                    message.append(fragmentName(game, fragId, ExploreEmojis.IFrag, "industrial"));
                 case "urf1",
                         "urf2",
                         "urf3",
                         "supermassiveunknown",
                         "stonebornunknownfragment",
                         "stonebornunknownfragment2" ->
-                    message.append(" an ")
-                            .append(fragId.contains("supermassive") ? "supermassive " : "")
-                            .append(ExploreEmojis.UFrag)
-                            .append("unknown");
+                    message.append(fragmentName(game, fragId, ExploreEmojis.UFrag, "unknown"));
                 default -> message.append(' ').append(fragId);
             }
-            message.append(" relic fragment.");
+            message.append(Msg.of("common.explore.purged.oneEnd").build(game));
         } else {
             for (String fragId : fragmentsToPurge) {
                 player.removeFragment(fragId);
@@ -383,7 +376,7 @@ public class ButtonHelperExplore {
                     default -> message.append(' ').append(fragId);
                 }
             }
-            message.append(" relic fragments.");
+            message.append(Msg.of("common.explore.purged.manyEnd").build(game));
         }
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
         BeansRelicHandler.offerOuroborosFragments(game, player, fragmentsToPurge);
@@ -401,6 +394,14 @@ public class ButtonHelperExplore {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), player.getRepresentation() + " put 1 commodity on _ATS Armaments_.");
         }
+    }
+
+    static String fragmentName(Game game, String fragId, Object emoji, String trait) {
+        return Msg.of("common.explore.purged.one")
+                .with("supermassive", fragId.contains("supermassive") ? "yes" : "no")
+                .with("emoji", emoji)
+                .with("trait", trait)
+                .build(game);
     }
 
     public static void offerSupermassiveFragmentGainIfApplicable(

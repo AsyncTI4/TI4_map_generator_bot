@@ -387,7 +387,7 @@ public class HydromorphicHelper {
                     .forEach(entry -> buttons.add(Buttons.blue(
                             DISCARD_PREFIX + entry.getValue(),
                             "(" + entry.getValue() + ") "
-                                    + Mapper.getActionCard(entry.getKey()).getName())));
+                                    + Mapper.getActionCard(entry.getKey()).localizedName(Lang.of(player)))));
         }
         if (pendingCard.discardedActionCards() >= card.getActionCardDiscardMin()) {
             buttons.add(Buttons.green(CONFIRM_PREFIX, "Resolve " + card.getName()));

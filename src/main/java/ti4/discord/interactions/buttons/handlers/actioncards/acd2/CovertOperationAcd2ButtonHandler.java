@@ -118,10 +118,12 @@ class CovertOperationAcd2ButtonHandler {
             AddUnitService.addUnits(event, activeTile, game, player.getColor(), "1 " + unitName, removed);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " moved " + unitEmoji + " from "
-                            + sourceTile.getRepresentationForButtons(game, player) + " to the space area of "
-                            + activeTile.getRepresentationForButtons(game, player)
-                            + " via _Covert Operation_.");
+                    Msg.of("ac.covertOperationAcd2.movedFromToTheSpaceArea")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("emoji", unitEmoji)
+                            .with("system", sourceTile.getRepresentationForButtons(game, player))
+                            .with("system2", activeTile.getRepresentationForButtons(game, player))
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),

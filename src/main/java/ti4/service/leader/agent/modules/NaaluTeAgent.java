@@ -11,6 +11,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.RemoveCommandCounterService;
@@ -43,15 +45,19 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 ownedButtonId(naalu, ID, system.getPosition(), tokenOwner.getFaction()),
-                "Remove A Token From " + systemRepresentation,
+                Msg.of("common.agent.naaluTe.remove.button").with("system", systemRepresentation),
+                Lang.of(game),
                 LeaderEmojis.NaaluAgent));
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
-        String message = " You may use " + Mapper.getLeader(ID).getNameRepresentation() + " to remove a "
-                + tokenOwner.getColor() + " command token from " + systemRepresentation + ".";
         String addressee = tokenOwner == naalu ? naalu.getRepresentation() : naalu.getRepresentationNoPing();
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                naalu.getCardsInfoThread(), addressee + message, buttons);
+        String message = Msg.of("common.agent.naaluTe.offer")
+                .with("player", addressee)
+                .with("agent", Mapper.getLeader(ID).getNameRepresentation())
+                .with("color", tokenOwner.getColor())
+                .with("system", systemRepresentation)
+                .build(game);
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(naalu.getCardsInfoThread(), message, buttons);
     }
 
     // TODO: drop this once games started before the agent-module migration (2026-10-27) have finished.
@@ -71,9 +77,10 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Removal> use) {
-        return " has exhausted " + use.agentName() + " to remove the just-placed command token from "
-                + use.payload().system().getRepresentationForButtons() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Removal> use) {
+        return Msg.of("common.agent.naaluTe.exhausted")
+                .with("agent", use.agentName())
+                .with("system", use.payload().system().getRepresentationForButtons(Lang.of(use.game())));
     }
 
     @Override

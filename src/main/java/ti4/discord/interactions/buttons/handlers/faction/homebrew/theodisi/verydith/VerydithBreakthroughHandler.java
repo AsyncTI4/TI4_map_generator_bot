@@ -20,6 +20,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -132,9 +133,11 @@ public class VerydithBreakthroughHandler {
         if (!game.isFowMode() || tokenOwner == player) return;
         MessageHelper.sendMessageToChannel(
                 tokenOwner.getCorrectChannel(),
-                tokenOwner.getRepresentation() + ", " + player.getRepresentationNoPing()
-                        + " placed 1 of your command tokens in " + tile.getRepresentationForButtons(game, tokenOwner)
-                        + ".");
+                Msg.of("common.verydithBreakthrough.placed1OfYourCommandTokens")
+                        .with("player", tokenOwner.getRepresentation())
+                        .with("player2", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, tokenOwner))
+                        .build(game));
     }
 
     public static void offerUnyieldingAccord(GenericInteractionCreateEvent event, Player player, Tile tile) {
@@ -162,7 +165,9 @@ public class VerydithBreakthroughHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "verydithBt_" + planet.getName(),
-                    "Ready and Explore " + Helper.getPlanetRepresentation(planet.getName(), player.getGame())));
+                    Msg.of("common.verydithBreakthrough.readyAndExplore")
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), player.getGame()))
+                            .build(player)));
         }
 
         if (!buttons.isEmpty()) {
@@ -187,13 +192,19 @@ public class VerydithBreakthroughHandler {
         player.refreshPlanet(planetName);
 
         List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
-        String message = player.getRepresentation() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                + " due to _Unyielding Accord_.";
+        String message = Msg.of("common.verydithBreakthrough.readiedDueToUnyieldingAccord")
+                .with("player", player.getRepresentation())
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         if (exploreButtons == null || exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getMessageChannel(), message + " You may now explore it.", exploreButtons);
+                    event.getMessageChannel(),
+                    Msg.of("common.verydithBreakthrough.youMayNowExploreIt")
+                            .with("message", message)
+                            .build(game),
+                    exploreButtons);
         }
 
         ButtonHelper.deleteMessage(event);

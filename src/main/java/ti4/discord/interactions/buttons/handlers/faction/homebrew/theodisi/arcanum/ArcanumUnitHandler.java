@@ -17,6 +17,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.model.CombatModifierModel;
 import ti4.model.Mapper;
 import ti4.model.NamedCombatModifierModel;
@@ -70,11 +71,16 @@ public class ArcanumUnitHandler {
                                     + i
                                     + ";"
                                     + payType,
-                            "Damage Rune-Bound Sentinel in "
-                                    + (Constants.SPACE.equals(holder.getName())
-                                            ? "space area of " + tile.getRepresentationForButtons(game, player)
-                                            : Helper.getPlanetRepresentation(holder.getName(), game))
-                                    + (readyMechs > 1 ? " (" + i + "/" + readyMechs + ")" : "")));
+                            Msg.of("common.arcanumUnit.damageRuneBoundSentinelIn")
+                                    .with(
+                                            "planet",
+                                            (Constants.SPACE.equals(holder.getName())
+                                                    ? Msg.of("common.choice.spaceAreaOf")
+                                                                    .build(game)
+                                                            + tile.getRepresentationForButtons(game, player)
+                                                    : Helper.getPlanetRepresentation(holder.getName(), game)))
+                                    .with("readyMechs", (readyMechs > 1 ? " (" + i + "/" + readyMechs + ")" : ""))
+                                    .build(game)));
                 }
             }
         }

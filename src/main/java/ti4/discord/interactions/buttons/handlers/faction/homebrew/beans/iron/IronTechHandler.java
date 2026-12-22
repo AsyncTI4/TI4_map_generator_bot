@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -67,8 +68,10 @@ public class IronTechHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a ship to replace in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("common.ironTech.chooseAShipToReplaceIn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

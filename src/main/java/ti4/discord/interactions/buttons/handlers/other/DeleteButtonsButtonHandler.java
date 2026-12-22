@@ -57,6 +57,7 @@ import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -124,7 +125,11 @@ class DeleteButtonsButtonHandler {
                 if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
                     if (malevolency && !player.getMahactCC().isEmpty()) {
                         malevolency = false;
-                        MahactTokenService.removeFleetCC(game, player, "due to _Malevolency_");
+                        MahactTokenService.removeFleetCC(
+                                game,
+                                player,
+                                Msg.of("common.mahactTokens.reason.malevolency")
+                                        .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "malevolency")));
                     }
                     if (player.hasAbility("versatile")
                             || player.hasTech("hm")
@@ -222,8 +227,10 @@ class DeleteButtonsButtonHandler {
                 tile = game.getTileByPosition(pos);
                 game.setStoredValue(
                         "currentActionSummary" + player.getFaction(),
-                        game.getStoredValue("currentActionSummary" + player.getFaction()) + " Produced units in "
-                                + tile.getRepresentationForButtons() + ".");
+                        Msg.of("common.deleteButtons.producedUnitsIn")
+                                .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                                .build(game));
                 if (MyrrBreakthroughHandler.usedUnitProduction(buttonID)) {
                     game.setStoredValue(
                             MyrrBreakthroughHandler.PRODUCTION_USED_KEY + player.getFaction(), buttonID + "|" + pos);
@@ -478,7 +485,7 @@ class DeleteButtonsButtonHandler {
                             + " but does not contain a legendary planet or another player's units. Please use the button to resolve.";
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green("startRallyToTheCause", "Rally To The Cause"));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                 }
                 if (player.hasTech("tf-rallythehorde")) {
@@ -530,9 +537,10 @@ class DeleteButtonsButtonHandler {
                 if (!game.getStoredValue("lumi7System").isEmpty()) {
                     Tile tile = game.getTileByPosition(game.getStoredValue("lumi7System"));
                     CommandCounterHelper.addCC(event, player, tile);
-                    String message =
-                            player.getFactionEmojiOrColor() + " placed 1 command token from reinforcements in the "
-                                    + tile.getRepresentation() + " system.";
+                    String message = Msg.of("tactical.commandToken.reinforcement")
+                            .with("player", player.getFactionEmojiOrColor())
+                            .with("system", tile.getRepresentation(Lang.of(game)))
+                            .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 }
             }

@@ -29,7 +29,9 @@ class OpportunistsAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " added 1 neutral cruiser and 2 neutral destroyers to "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("ac.opportunistsAcd2.added1NeutralCruiserAnd2")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 }

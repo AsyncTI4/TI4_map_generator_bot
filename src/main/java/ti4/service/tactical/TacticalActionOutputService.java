@@ -47,6 +47,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -339,7 +340,7 @@ public class TacticalActionOutputService {
                 if (cyclotronTile != null) {
                     output.append(" "
                             + Msg.of("tactical.modifier.cyclotron")
-                                    .with("system", cyclotronTile.getRepresentation())
+                                    .with("system", cyclotronTile.getRepresentation(Lang.of(game)))
                                     .build(game));
                 }
             }

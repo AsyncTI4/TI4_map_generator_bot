@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -44,7 +46,10 @@ public class SvartalfheimLegendaryButtonHandler {
             if (unit == null || tile == null || !unit.getIsShip() || unit.getUnitType() == UnitType.Fighter) continue;
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PRODUCE_EXTRA_SHIP + unitAlias + "|" + tile.getPosition(),
-                    "Produce 1 " + unit.getName() + " in " + tile.getRepresentationForButtons(game, player),
+                    Msg.of("common.svartalfheimLegendary.produce1In")
+                            .with("name", unit.localizedName(Lang.of(game)))
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     unit.getUnitEmoji()));
         }
         if (buttons.isEmpty()) return;
@@ -76,8 +81,11 @@ public class SvartalfheimLegendaryButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + payload[0] + " " + Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " exhausted _Andvari's Artificing_ to produce 1 " + unit.getName()
-                        + " in " + tile.getRepresentationForButtons(game, player) + " at no cost.");
+                Msg.of("common.svartalfheimLegendary.exhaustedAndvariSArtificingToProduce")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -92,8 +92,10 @@ class RefugeesAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet, game) + " via _Refugees_.");
+                Msg.of("ac.refugeesAcd2.placed1InfantryIntoCoexistenceOn")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
         if (infantryRemaining > 1) {

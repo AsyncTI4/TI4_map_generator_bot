@@ -95,6 +95,7 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -2511,8 +2512,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                     if (p.getSecretsUnscored().containsKey("dp")) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                p.getRepresentationUnfogged()
-                                        + ", a reminder that you have _Dictate Policy_, and a 3rd law just got put into play.");
+                                Msg.of("common.game.dictatePolicyReminder")
+                                        .with("player", p.getRepresentationUnfogged())
+                                        .build(p));
                     }
                 }
             }
@@ -3970,7 +3972,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("common.deck.omega")
-                                .with("command", "/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES)
+                                .with(
+                                        "command",
+                                        Arg.command("/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES))
                                 .build(this));
             } else {
                 setUpPeekableObjectives(stage1Count, 1);

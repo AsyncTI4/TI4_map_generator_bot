@@ -15,6 +15,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -101,9 +103,11 @@ public class MyrrPromissoryHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + " attached _" + pnModel.getName() + "_ to "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("common.myrrPromissory.attachedTo")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("name", pnModel.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     private static List<Button> getFactoryLeaseButtons(

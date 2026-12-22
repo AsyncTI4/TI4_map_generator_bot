@@ -1066,7 +1066,7 @@ public class CombatRollService {
                     Msg.of("combat.hits.thalnos.button"),
                     rollLang,
                     ExploreEmojis.Relic);
-            Button decline = Buttons.DECLINE_DELETE_BUTTONS_GRAY;
+            Button decline = Buttons.declineDeleteButtonsGray(Lang.of(game));
             String thalnosMessage = text(Msg.of("combat.hits.thalnos"), rollLang);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(), thalnosMessage, List.of(thalnosButton, decline));
@@ -1585,8 +1585,7 @@ public class CombatRollService {
                                     + Helper.getPlanetRepresentation(planet, game)));
 
                     KhraskBreakthroughService.addMendedGroveButton(buttons, game, player, planet, h);
-
-                    buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+                    buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
                     String msg2 = Msg.of("combat.rollNote.bombard")
                             .with("player", player.getRepresentation())
                             .with("count", h)
@@ -1606,21 +1605,29 @@ public class CombatRollService {
                                 && !planet.getTechSpecialities().isEmpty()) {
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
-                                    p2.getRepresentation() + ", your planet "
-                                            + Helper.getPlanetRepresentation(bombardPlanet, game)
-                                            + " would have been exhausted when "
-                                            + (game.isFowMode() ? "another player" : player.getRepresentationNoPing())
-                                            + " bombarded it with _X-89 Bacterial Weapon ΩΩ_, but you have _Ythic Symbiosis_ "
-                                            + "and as such, other players cannot exhaust your planets that have technology specialties!");
+                                    Msg.of("combat.combatRoll.yourPlanetWouldHaveBeenExhausted")
+                                            .with("player", p2.getRepresentation())
+                                            .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
+                                            .with(
+                                                    "player2",
+                                                    (game.isFowMode()
+                                                            ? Msg.of("common.choice.anotherPlayer")
+                                                            : player.getRepresentationNoPing()))
+                                            .build(game));
                             continue;
                         }
                         PlanetExhaust.doAction(p2, bombardPlanet, game);
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
-                                p2.getRepresentation() + ", your planet "
-                                        + Helper.getPlanetRepresentation(bombardPlanet, game) + " was exhausted when "
-                                        + (game.isFowMode() ? "another player" : player.getRepresentationNoPing())
-                                        + " bombarded it with _X-89 Bacterial Weapon ΩΩ_.");
+                                Msg.of("combat.combatRoll.yourPlanetWasExhaustedWhenBombarded")
+                                        .with("player", p2.getRepresentation())
+                                        .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
+                                        .with(
+                                                "player2",
+                                                (game.isFowMode()
+                                                        ? Msg.of("common.choice.anotherPlayer")
+                                                        : player.getRepresentationNoPing()))
+                                        .build(game));
                         break;
                     }
                 }
@@ -1694,7 +1701,7 @@ public class CombatRollService {
                 : "autoAssignSpaceHits_" + tile.getPosition() + "_0";
         List<Button> buttons = List.of(
                 Buttons.green(buttonPrefix + repairId, Msg.of("combat.hits.duraniumRepair.button"), lang),
-                Buttons.DECLINE_DELETE_BUTTONS_GRAY);
+                Buttons.declineDeleteButtonsGray(Lang.of(opponent)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 text(withPlayer("combat.hits.duraniumRepair", opponent, PlayerForm.UNFOGGED), lang),
@@ -2572,7 +2579,9 @@ public class CombatRollService {
                 totalHits += hitRolls;
 
                 String holderLabel = divergingModels.contains(unitModel.getId()) && perUnitHolder instanceof Planet p
-                        ? "on **" + Helper.getPlanetRepresentationNoResInf(p.getName(), game) + "**"
+                        ? Msg.of("combat.combatRoll.on")
+                                .with("planet", Helper.getPlanetRepresentationNoResInf(p.getName(), game))
+                                .build(game)
                         : "";
                 List<Integer> modifiersByDie = List.of();
                 if (!cappedDiceModifiers.isEmpty()) {
@@ -3629,6 +3638,13 @@ public class CombatRollService {
         return output;
     }
 
+    static String planetSpaceCannonName(String planetId, Player player) {
+        SupportedLanguage language = Lang.of(player);
+        return Msg.of("combat.unit.planetSpaceCannon")
+                .with("planet", Arg.raw(Helper.getPlanetRepresentationPlusEmoji(planetId, language)))
+                .build(language);
+    }
+
     private static Map<UnitModel, Integer> getUnitsInSpaceCannonDefence(
             Planet planet, Player player, GenericInteractionCreateEvent event) {
         Game game = player.getGame();
@@ -3681,7 +3697,7 @@ public class CombatRollService {
             UnitModel planetFakeUnit = new UnitModel();
             planetFakeUnit.setSpaceCannonHitsOn(planet.getSpaceCannonHitsOn());
             planetFakeUnit.setSpaceCannonDieCount(planet.getSpaceCannonDieCount());
-            planetFakeUnit.setName(Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+            planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
             planetFakeUnit.setAsyncId(planet.getName() + "pds");
             planetFakeUnit.setId(planet.getName() + "pds");
             planetFakeUnit.setBaseType("pds");
@@ -3811,8 +3827,7 @@ public class CombatRollService {
                     UnitModel planetFakeUnit = new UnitModel();
                     planetFakeUnit.setSpaceCannonHitsOn(planet.getSpaceCannonHitsOn());
                     planetFakeUnit.setSpaceCannonDieCount(planet.getSpaceCannonDieCount());
-                    planetFakeUnit.setName(
-                            Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+                    planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
                     planetFakeUnit.setAsyncId(planet.getName() + "pds");
                     planetFakeUnit.setId(planet.getName() + "pds");
                     planetFakeUnit.setBaseType("pds");
@@ -3834,8 +3849,7 @@ public class CombatRollService {
                         UnitModel planetFakeUnit = new UnitModel();
                         planetFakeUnit.setSpaceCannonHitsOn(5);
                         planetFakeUnit.setSpaceCannonDieCount(2);
-                        planetFakeUnit.setName(
-                                Helper.getPlanetRepresentationPlusEmoji(planetModel.getId()) + " space cannon");
+                        planetFakeUnit.setName(planetSpaceCannonName(planetModel.getId(), player));
                         planetFakeUnit.setAsyncId(planet.getName() + "pds");
                         planetFakeUnit.setId(planet.getName() + "pds");
                         planetFakeUnit.setBaseType("pds");

@@ -86,9 +86,10 @@ class ThirtyKRelicButtonHandler {
     }
 
     private static String rediscoveryCardMessage(Game game, Player player, String planet) {
-        return player.getRepresentationUnfogged()
-                + ", choose the exploration card from the discard pile to resolve on "
-                + Helper.getPlanetRepresentation(planet, game) + ".";
+        return Msg.of("common.thirtyKRelic.chooseTheExplorationCardFromThe")
+                .with("player", player.getRepresentationUnfogged())
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
     }
 
     private static String rediscoveryCardNav(Player player, String planet) {

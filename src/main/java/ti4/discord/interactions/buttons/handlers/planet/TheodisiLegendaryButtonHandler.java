@@ -26,6 +26,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.CombatModifierModel;
 import ti4.model.Mapper;
@@ -231,8 +232,10 @@ public class TheodisiLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " committed 1 infantry to "
-                        + Helper.getPlanetRepresentation(planetName, game) + " using _Ghastly Projections_.");
+                Msg.of("common.theodisiLegendary.committed1InfantryToUsingGhastly")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         StartCombatService.groundCombatCheck(game, planet, tile, event);
     }
 
@@ -274,8 +277,10 @@ public class TheodisiLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 PDS on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " using _Ancient Infrastructure_.");
+                Msg.of("common.theodisiLegendary.placed1PdsOnUsingAncient")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     public static void offerVespixPlanetSelection(Game game, Player player) {
@@ -308,9 +313,10 @@ public class TheodisiLegendaryButtonHandler {
         game.setStoredValue(REMOTE_FACTORY + player.getFaction(), activeSystem.getPosition());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " used _Remote Factory_. "
-                        + activeSystem.getRepresentationForButtons(game, player)
-                        + " has PRODUCTION 3 for this tactical action.");
+                Msg.of("common.theodisiLegendary.usedRemoteFactoryHasProduction3")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", activeSystem.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void offerPelorHit(

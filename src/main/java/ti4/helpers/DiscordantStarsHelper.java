@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -443,13 +444,17 @@ public final class DiscordantStarsHelper {
         player.setTrapCard(trap);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " put a trap on the planet "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("common.discordantStars.putATrapOnThePlanet")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " set the trap "
-                        + ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap) + " on the planet "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("common.discordantStars.setTheTrapOnThePlanet")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("buttonHelperAbilities", ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "lizho");
     }
 
@@ -463,8 +468,10 @@ public final class DiscordantStarsHelper {
         if (!player.getTrapCardsPlanets().containsValue(planetName) && planetName != null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " could not find a trap for the planet "
-                            + Helper.getPlanetRepresentation(planetName, game));
+                    Msg.of("common.discordantStars.couldNotFindATrapFor")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
             return;
         }
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();
@@ -556,17 +563,14 @@ public final class DiscordantStarsHelper {
             if (hasAdjacentGloryToken) {
                 AddUnitService.addUnits(
                         event, planetTile, game, player.getColor(), mechsOnPlanet + " infantry " + planetId);
-                sb.append(player.getRepresentationNoPing())
-                        .append(" added ")
-                        .append(mechsOnPlanet)
-                        .append(UnitEmojis.infantry)
-                        .append(" to ")
-                        .append(planet.getPlanetModel().getName())
-                        .append(" due to ")
-                        .append(mechsOnPlanet)
-                        .append(" Skald ")
-                        .append(UnitEmojis.mech)
-                        .append(" being adjacent to a **Glory** token.\n");
+                sb.append(Msg.of("common.skald.placed")
+                                .with("player", player.getRepresentationNoPing())
+                                .with("count", mechsOnPlanet)
+                                .with("infantry", UnitEmojis.infantry)
+                                .with("planet", planet.getPlanetModel().localizedName(Lang.of(game)))
+                                .with("mech", UnitEmojis.mech)
+                                .build(game))
+                        .append('\n');
             }
         }
 

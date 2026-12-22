@@ -11,6 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -35,9 +36,11 @@ public class BloomTechHandler {
             String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     bloomPlayer.getCardsInfoThread(),
-                    bloomPlayer.getRepresentationNoPing() + ", " + committerName + " committed units to "
-                            + Helper.getPlanetRepresentation(planetName, game)
-                            + ". You may exhaust _Hyphal Migration_ to place 1 infantry into coexistence there.",
+                    Msg.of("common.bloomTech.committedUnitsToYouMayExhaust")
+                            .with("player", bloomPlayer.getRepresentationNoPing())
+                            .with("committerName", committerName)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     List.of(
                             Buttons.green(
                                     bloomPlayer.factionButtonChecker() + "exhaustTech_" + HYPHAL_MIGRATION_TECH
@@ -86,9 +89,10 @@ public class BloomTechHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, bloomPlayer);
         MessageHelper.sendMessageToChannel(
                 bloomPlayer.getCorrectChannel(),
-                bloomPlayer.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _Hyphal Migration_ after another player committed units there.");
+                Msg.of("common.bloomTech.placed1InfantryIntoCoexistenceOn")
+                        .with("player", bloomPlayer.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     private static boolean isHyphalMigrationTarget(

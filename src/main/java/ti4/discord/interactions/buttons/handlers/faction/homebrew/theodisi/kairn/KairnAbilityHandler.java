@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -127,12 +128,11 @@ public class KairnAbilityHandler {
                 player.getRepresentation() + ", please remove 1 command token from any pool.",
                 ButtonHelper.getLoseCCButtons(player));
         List<String> revealedCards = new ArrayList<>();
-        StringBuilder message = new StringBuilder(player.getRepresentation())
-                .append(" spent 1 command token for **Colony Outposts** and revealed from the ")
-                .append(trait)
-                .append(" exploration deck for ")
-                .append(Helper.getPlanetRepresentation(planetName, game))
-                .append(':');
+        StringBuilder message = new StringBuilder(Msg.of("common.kairnAbility.reveal")
+                .with("player", player.getRepresentation())
+                .with("trait", Msg.of("common.planet.traitName").with("trait", trait))
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game));
 
         while (true) {
             if (game.getExploreDeck(trait).isEmpty()) {
@@ -149,21 +149,26 @@ public class KairnAbilityHandler {
                 continue;
             }
 
-            message.append("\n> Revealed ").append(explore.getNameRepresentation());
+            message.append(Msg.of("common.kairnAbility.card")
+                    .with("card", explore.getNameRepresentation(Lang.of(game)))
+                    .build(game));
             if (!"attach".equalsIgnoreCase(explore.getResolution())) {
                 continue;
             }
 
-            message.append(" and found an attachment.");
+            message.append(Msg.of("common.kairnAbility.found").build(game));
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
             ExploreService.resolveExplore(
                     event,
                     cardID,
                     tile,
                     planetName,
-                    player.getRepresentation() + " resolved an attachment with _Colony Outposts_ on "
-                            + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)
-                            + ":",
+                    Msg.of("common.kairnAbility.resolvedAnAttachmentWithColonyOutposts")
+                            .with("player", player.getRepresentation())
+                            .with(
+                                    "planet",
+                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                            .build(game),
                     player,
                     game);
 
@@ -276,8 +281,10 @@ public class KairnAbilityHandler {
             for (String trait : List.of("cultural", "hazardous", "industrial")) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "movedNExplored_filler_" + planet.getName() + "_" + trait,
-                        "Explore " + Helper.getPlanetRepresentation(planet.getName(), game) + " As "
-                                + StringUtils.capitalize(trait),
+                        Msg.of("common.kairnAbility.exploreAs")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .with("stringUtils", StringUtils.capitalize(trait))
+                                .build(game),
                         ExploreEmojis.getTraitEmoji(trait)));
             }
         }

@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.unit.AddUnitService;
@@ -120,8 +121,10 @@ public class WarGamesBrActionCardHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " paid 2 trade goods and begins _War Games_ in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("ac.warGamesBrActionCard.paid2TradeGoodsAndBegins")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         StartCombatService.startSpaceCombat(game, player, game.getNeutral(), tile, event, "-war-games");
         ButtonHelper.deleteMessage(event);
     }
@@ -203,9 +206,12 @@ public class WarGamesBrActionCardHandler {
     }
 
     private static String unitPrompt(Game game, Player player, Tile tile, int count, int cost) {
-        return player.getRepresentationNoPing() + ", add up to " + (4 - count) + " more neutral units costing up to "
-                + (5 - cost) + " total in " + tile.getRepresentationForButtons(game, player)
-                + ", then resolve the combat.";
+        return Msg.of("ac.warGamesBrActionCard.addUpToMoreNeutralUnits")
+                .with("player", player.getRepresentationNoPing())
+                .with("count", (4 - count))
+                .with("cost", (5 - cost))
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
     }
 
     private static String stateKey(Player player) {

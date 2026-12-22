@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -69,10 +70,11 @@ public final class FreeSystemsAgent extends SelfOrTargetedAgent {
         PlanetExhaustAbility.doAction(event, player, planet, game, false);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " chose to replicate the "
-                        + Helper.getPlanetRepresentation(planet, game) + " legendary ability with "
-                        + AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril())
-                        + ".");
+                Msg.of("common.freeSystemsAgent.choseToReplicateTheLegendaryAbility")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

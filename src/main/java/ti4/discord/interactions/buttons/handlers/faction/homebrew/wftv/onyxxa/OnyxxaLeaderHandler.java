@@ -17,6 +17,7 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.combat.StartCombatService;
@@ -100,7 +101,9 @@ public class OnyxxaLeaderHandler {
                 .filter(tile -> !FOWPlusService.preventRemovingCCFromTile(game, player, tile))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "onyxxaHeroRemoveToken_" + tile.getPosition(),
-                        "Remove Token From " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("explore.explore.removeTokenFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
@@ -123,8 +126,10 @@ public class OnyxxaLeaderHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " removed their command token from "
-                        + tile.getRepresentationForButtons(game, player) + " with _Petrification_.");
+                Msg.of("common.onyxxaLeader.removedTheirCommandTokenFromWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         offerHeroPlayerChoice(game, player, null);
     }
 
@@ -195,14 +200,19 @@ public class OnyxxaLeaderHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                player.getRepresentationNoPing() + " placed a command token from "
-                        + (game.isFowMode() ? targetName(game, target, player) : target.getRepresentation())
-                        + "'s reinforcements in " + tile.getRepresentationForButtons(game, player)
-                        + " with _Petrification_.",
+                Msg.of("common.onyxxaLeader.placedACommandTokenFromS")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "player2",
+                                (game.isFowMode() ? targetName(game, target, player) : target.getRepresentation()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 target,
-                target.getRepresentationUnfogged() + ", " + FoWHelper.actorOrAnon(game, player, "someone")
-                        + " placed 1 of your command tokens in " + tile.getRepresentationForButtons(game, target)
-                        + ".");
+                Msg.of("common.onyxxaLeader.placed1OfYourCommandTokens")
+                        .with("player", target.getRepresentationUnfogged())
+                        .with("foWHelper", FoWHelper.actorOrAnon(game, player, "someone"))
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .build(game));
         if (firstPlacement) {
             offerHeroPlayerChoice(game, player, FoWHelper.factionOrColorForButtonId(target));
         }

@@ -51,8 +51,10 @@ class DefenseRiderAcd2ButtonHandler {
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "pds " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " put 1 PDS on " + Helper.getPlanetRepresentation(planet, game)
-                        + " with _Defense Rider_.");
+                Msg.of("ac.defenseRiderAcd2.put1PdsOnWithDefense")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (remaining > 1) {
             sendDefenseRiderButtons(player, game, remaining - 1);

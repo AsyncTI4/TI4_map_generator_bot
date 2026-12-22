@@ -139,8 +139,10 @@ public class ThirtyKFrontierExploreHandler {
         choices.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done Moving Ships"));
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                player.getRepresentation() + ", choose ships to move to "
-                        + home.getRepresentationForButtons(game, player) + " (_Faulty Emergency Signal_).",
+                Msg.of("explore.thirtyKFrontierExplore.chooseShipsToMoveToFaulty")
+                        .with("player", player.getRepresentation())
+                        .with("system", home.getRepresentationForButtons(game, player))
+                        .build(game),
                 choices);
     }
 
@@ -200,9 +202,10 @@ public class ThirtyKFrontierExploreHandler {
             if (other == player || !game.isFowMode()) continue;
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
-                    other.getRepresentationUnfogged() + ", your command token in "
-                            + tile.getRepresentationForButtons(game, other)
-                            + " is free again and returns to your tactic pool (_Insatiable Fuel Source_).");
+                    Msg.of("explore.thirtyKFrontierExplore.yourCommandTokenInIsFree")
+                            .with("player", other.getRepresentationUnfogged())
+                            .with("system", tile.getRepresentationForButtons(game, other))
+                            .build(game));
         }
     }
 
@@ -312,9 +315,10 @@ public class ThirtyKFrontierExploreHandler {
         Player chosen = trapper.get();
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "Ambush! " + FoWHelper.actorOrAnon(game, chosen, "A player in last place")
-                        + " springs _It's a Trap!_ and may place up to 4 destroyers in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("explore.thirtyKFrontierExplore.ambushSpringsItSATrap")
+                        .with("foWHelper", FoWHelper.actorOrAnon(game, chosen, "A player in last place"))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         List<Button> buttons = new ArrayList<>();
         for (int amount = 1; amount <= 4; amount++) {
             buttons.add(Buttons.red(
@@ -324,9 +328,10 @@ public class ThirtyKFrontierExploreHandler {
         buttons.add(ThirtyKExploreSupport.decline(chosen));
         MessageHelper.sendMessageToChannelWithButtons(
                 chosen.getCorrectChannel(),
-                chosen.getRepresentationUnfogged() + ", you were chosen by _It's a Trap!_ in "
-                        + tile.getRepresentationForButtons(game, chosen)
-                        + ". You may place up to 4 destroyers there; space combat starts right away.",
+                Msg.of("explore.thirtyKFrontierExplore.youWereChosenByItS")
+                        .with("player", chosen.getRepresentationUnfogged())
+                        .with("system", tile.getRepresentationForButtons(game, chosen))
+                        .build(game),
                 buttons);
     }
 
@@ -485,15 +490,19 @@ public class ThirtyKFrontierExploreHandler {
         game.setStoredValue(WERE_LOST_PENDING_KEY, player.getFaction() + "+" + tile.getPosition());
         String movingShips = game.isFowMode()
                 ? "the exploring player's ships"
-                : "the ships in " + tile.getRepresentationForButtons(game, speaker);
+                : Msg.of("explore.thirtyKFrontierExplore.theShipsIn")
+                        .with("system", tile.getRepresentationForButtons(game, speaker))
+                        .build(game);
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("explore.thirtyKFrontierExplore.chartsWrongAndStarsUnfamiliar")
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 speaker.getCorrectChannel(),
-                speaker.getRepresentationUnfogged() + ", choose a system without planets or other players' ships; "
-                        + movingShips + " move there (_We're Lost, Captain_).",
+                Msg.of("explore.thirtyKFrontierExplore.chooseASystemWithoutPlanetsOr")
+                        .with("player", speaker.getRepresentationUnfogged())
+                        .with("movingShips", movingShips)
+                        .build(game),
                 lostCaptainPage(game, speaker, player, tile, 0));
     }
 
@@ -517,7 +526,8 @@ public class ThirtyKFrontierExploreHandler {
     private static List<Button> lostCaptainPage(Game game, Player speaker, Player explorer, Tile origin, int page) {
         String prefix = wereLostPrefix(speaker, explorer, origin);
         List<Button> extras = game.isFowMode()
-                ? List.of(BlindSelectionService.blindTargetButton(prefix.substring(0, prefix.length() - 1), false))
+                ? List.of(
+                        BlindSelectionService.blindTargetButton(game, prefix.substring(0, prefix.length() - 1), false))
                 : List.of();
         List<Button> targets = lostCaptainTargets(game, speaker, explorer, origin);
         List<Button> result =
@@ -582,15 +592,17 @@ public class ThirtyKFrontierExploreHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                FoWHelper.actorOrAnon(game, explorer, "The exploring player") + "'s lost fleet drops out of"
-                        + " hyperspace in " + target.getRepresentationForButtons(game, player)
-                        + " (_We're Lost, Captain_).");
+                Msg.of("explore.thirtyKFrontierExplore.sLostFleetDropsOutOf")
+                        .with("foWHelper", FoWHelper.actorOrAnon(game, explorer, "The exploring player"))
+                        .with("system", target.getRepresentationForButtons(game, player))
+                        .build(game));
         if (game.isFowMode() && explorer != player) {
             MessageHelper.sendMessageToChannel(
                     explorer.getCorrectChannel(),
-                    explorer.getRepresentationUnfogged() + ", your lost fleet drops out of hyperspace in "
-                            + target.getRepresentationForButtons(game, explorer)
-                            + " and a command token was placed there (_We're Lost, Captain_).");
+                    Msg.of("explore.thirtyKFrontierExplore.yourLostFleetDropsOutOf")
+                            .with("player", explorer.getRepresentationUnfogged())
+                            .with("system", target.getRepresentationForButtons(game, explorer))
+                            .build(game));
         }
     }
 

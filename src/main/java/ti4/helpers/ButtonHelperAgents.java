@@ -24,6 +24,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -56,15 +57,21 @@ public final class ButtonHelperAgents {
             }
             if (cabal.hasUnexhaustedLeader("cabalagent")) {
                 List<Button> buttons = new ArrayList<>();
-                String msg = (cabal.hasUnexhaustedLeader("yssarilagent")
-                                ? cabal.getRepresentationNoPing()
-                                : cabal.getRepresentationUnfogged())
-                        + " you may use "
-                        + AgentLifecycle.agentNameForHolder(game, cabal, "cabalagent") + ", on "
-                        + p2.getFactionEmojiOrColor() + " who has "
-                        + p2.getCommoditiesTotal() + " commodit" + (p2.getCommoditiesTotal() == 1 ? "y" : "ies") + ".";
+                String msg = Msg.of("common.agents.cabal.offer")
+                        .with(
+                                "player",
+                                cabal.hasUnexhaustedLeader("yssarilagent")
+                                        ? cabal.getRepresentationNoPing()
+                                        : cabal.getRepresentationUnfogged())
+                        .with("agent", AgentLifecycle.agentNameForHolder(game, cabal, "cabalagent"))
+                        .with("target", p2.getFactionEmojiOrColor())
+                        .with("count", p2.getCommoditiesTotal())
+                        .build(game);
                 buttons.add(CabalAgent.button(cabal, p2));
-                buttons.add(Buttons.red(cabal.factionButtonChecker() + "deleteButtons", "Decline"));
+                buttons.add(Buttons.red(
+                        cabal.factionButtonChecker() + "deleteButtons",
+                        Msg.of("common.decline.button"),
+                        Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(cabal.getCardsInfoThread(), msg, buttons);
             }
         }
@@ -112,20 +119,28 @@ public final class ButtonHelperAgents {
 
                 for (int x = 1; x < damagedUnits + 1 && x < 2; x++) {
                     String buttonID = factionChecker + "arboAgentOn_" + tile.getPosition() + "_" + unitName + "damaged";
-                    Button validTile2 = Buttons.red(buttonID, "Remove A Damaged " + prettyName, unitKey.unitEmoji());
+                    Button validTile2 = Buttons.red(
+                            buttonID,
+                            Msg.of("common.agents.arborec.removeDamaged.button").with("unit", prettyName),
+                            Lang.of(player),
+                            unitKey.unitEmoji());
                     buttons.add(validTile2);
                 }
                 totalUnits -= damagedUnits;
                 for (int x = 1; x < totalUnits + 1 && x < 2; x++) {
                     Button validTile2 = Buttons.red(
                             factionChecker + "arboAgentOn_" + tile.getPosition() + "_" + unitName,
-                            "Remove " + x + " " + prettyName,
+                            Msg.of("common.agents.arborec.remove.button")
+                                    .with("count", String.valueOf(x))
+                                    .with("unit", prettyName),
+                            Lang.of(player),
                             unitKey.unitEmoji());
                     buttons.add(validTile2);
                 }
             }
         }
-        Button validTile2 = Buttons.red(factionChecker + "deleteButtons", "Decline");
+        Button validTile2 =
+                Buttons.red(factionChecker + "deleteButtons", Msg.of("common.decline.button"), Lang.of(player));
         buttons.add(validTile2);
         return buttons;
     }
@@ -143,9 +158,11 @@ public final class ButtonHelperAgents {
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColor());
         var parsedUnit = new ParsedUnit(unitKey);
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
-        String msg = (damaged ? "A damaged " : "") + unitKey.unitEmoji() + " was removed by "
-                + player.getFactionEmoji()
-                + ". A ship costing up to 2 more than it may now be placed.";
+        String msg = Msg.of("common.agents.arborec.removed")
+                .with("damaged", damaged ? "yes" : "no")
+                .with("unit", unitKey.unitEmoji())
+                .with("emoji", player.getFactionEmoji())
+                .build(game);
 
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
@@ -165,8 +182,12 @@ public final class ButtonHelperAgents {
             if (ownedUnit != null && ownedUnit.getCost() <= removedUnit.getCost() + 2) {
                 String buttonID =
                         factionChecker + "arboAgentPutShip_" + ownedUnit.getBaseType() + "_" + tile.getPosition();
-                String buttonText = "Place " + ownedUnit.getName();
-                buttons.add(Buttons.green(buttonID, buttonText, ownedUnit.getUnitEmoji()));
+                buttons.add(Buttons.green(
+                        buttonID,
+                        Msg.of("common.agents.arborec.place.button")
+                                .with("unit", ownedUnit.localizedName(Lang.of(game))),
+                        Lang.of(game),
+                        ownedUnit.getUnitEmoji()));
             }
         }
 
@@ -262,7 +283,9 @@ public final class ButtonHelperAgents {
         String pos = buttonID.replace("umbatTile_", "");
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "muaatagent", "place");
-        String message = player.getRepresentation() + " Use the buttons to produce units. ";
+        String message = Msg.of("common.agents.muaat.produce")
+                .with("player", player.getRepresentation())
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -271,15 +294,20 @@ public final class ButtonHelperAgents {
     public static void pharadnAgentKill(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.replace("pharadnAgentKill_", "");
 
-        String message = player.getRepresentation() + " chose to destroy all infantry on "
-                + Helper.getPlanetRepresentation(planet, game);
+        String message = Msg.of("common.buttonHelperAgents.choseToDestroyAllInfantryOn")
+                .with("player", player.getRepresentation())
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         int amountToKill = uH.getUnitCount(UnitType.Infantry, player.getColor());
 
-        int comms = Math.min(player.getCommoditiesTotal(), amountToKill);
-        message += ". " + amountToKill + " infantry were destroyed. " + comms + " commodit" + (comms == 1 ? "y" : "ies")
-                + " were gained, and then all commodities were converted into trade goods.";
-        player.setTg(player.getTg() + Math.min(player.getCommoditiesTotal(), player.getCommodities() + amountToKill));
+        int commoditiesTotal = player.getCommoditiesTotal();
+        int comms = Math.min(commoditiesTotal, amountToKill);
+        message += Msg.of("common.pharadnAgent.commodities")
+                .with("count", amountToKill)
+                .with("goods", comms)
+                .build(game);
+        player.setTg(player.getTg() + Math.min(commoditiesTotal, player.getCommodities() + amountToKill));
         player.setCommodities(0);
         if (amountToKill > 0) {
             ButtonHelper.resolveInfantryDestroy(player, amountToKill, game.getTileFromPlanet(planet));
@@ -299,24 +327,23 @@ public final class ButtonHelperAgents {
         String planetRemoval = buttonID.split("_")[3];
         String unit = buttonID.split("_")[4];
         UnitHolder uH = tileRemoval.getUnitHolders().get(planetRemoval);
-        String message;
-        String removalLocation = planetRemoval;
-        if ("space".equalsIgnoreCase(planetRemoval)) {
-            message = player.getFactionEmojiOrColor() + " moved 1 " + unit + " from the space area of "
-                    + tileRemoval.getRepresentation() + " to "
-                    + Helper.getPlanetRepresentation(planetDestination, game);
-            removalLocation = "";
-        } else {
-            message = player.getFactionEmojiOrColor() + " moved 1 " + unit + " from "
-                    + Helper.getPlanetRepresentation(planetRemoval, game) + " to "
-                    + Helper.getPlanetRepresentation(planetDestination, game);
-        }
+        boolean fromSpace = "space".equalsIgnoreCase(planetRemoval);
+        String removalLocation = fromSpace ? "" : planetRemoval;
+        Msg message = fromSpace
+                ? Msg.of("common.agents.groundMove.fromSpace")
+                        .with("system", tileRemoval.getRepresentation(Lang.of(game)))
+                : Msg.of("common.agents.groundMove.fromPlanet")
+                        .with("origin", Helper.getPlanetRepresentation(planetRemoval, game));
+        message = message.with("player", player.getFactionEmojiOrColor())
+                .with("unit", unit)
+                .with("planet", Helper.getPlanetRepresentation(planetDestination, game))
+                .with("intrigue", "no");
 
         List<RemoveUnitService.RemovedUnit> removedUnits = RemoveUnitService.removeUnits(
                 event, tileRemoval, game, player.getColor(), unit + " " + removalLocation);
         if (buttonID.contains("lizhobt")) {
             ButtonHelper.deleteMessage(event);
-            message += " into coexistence. They used _Professional Intrigue_ to do this";
+            message = message.with("intrigue", "yes");
             game.setStoredValue("coexistFlag", "yes");
         }
         AddUnitService.addUnits(
@@ -339,15 +366,16 @@ public final class ButtonHelperAgents {
         if (tileDestination != null && tileDestination.isFracture()) {
             CommanderUnlockCheckService.checkPlayer(player, "obsidian");
         }
-        MessageHelper.sendMessageToChannel(event.getChannel(), message + ".");
+        MessageHelper.sendMessageToChannel(event.getChannel(), message.build(game));
     }
 
     @ButtonHandler("redcreussAgentPart1_")
     public static void redcreussAgentPart1(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.split("_")[1];
-        String message =
-                ", please choose the second system that you wish to swap a ship between (and transport). The first system is position "
-                        + pos + ".";
+        String message = Msg.of("common.agents.crimson.chooseSecondSystem")
+                .with("player", player.getRepresentationUnfogged())
+                .with("position", pos)
+                .build(game);
         List<Button> buttons = new ArrayList<>();
         List<Tile> tiles = ButtonHelper.getTilesWithShipsInTheSystem(player, game);
         for (Tile tile : tiles) {
@@ -356,10 +384,9 @@ public final class ButtonHelperAgents {
             }
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "redcreussAgentPart2_" + pos + "_" + tile.getPosition(),
-                    tile.getRepresentationForButtons()));
+                    tile.getRepresentationForButtons(Lang.of(game))));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), player.getRepresentationUnfogged() + message, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -369,16 +396,12 @@ public final class ButtonHelperAgents {
         Tile tile = game.getTileByPosition(pos);
         String pos2 = buttonID.split("_")[2];
         Tile tile2 = game.getTileByPosition(pos2);
-        String message = ", please choose the units you wish to move from " + tile.getRepresentation() + " to "
-                + tile2.getRepresentation();
-        String message2 = ", please choose the units you wish to move from " + tile2.getRepresentation() + " to "
-                + tile.getRepresentation();
+        String message = crimsonChooseUnits(game, player, tile, tile2);
+        String message2 = crimsonChooseUnits(game, player, tile2, tile);
         List<Button> buttons = ButtonHelperHeroes.getArgentHeroStep3Buttons(game, player, "spoof_" + pos2 + "_" + pos);
         List<Button> buttons2 = ButtonHelperHeroes.getArgentHeroStep3Buttons(game, player, "spoof_" + pos + "_" + pos2);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), player.getRepresentationUnfogged() + message, buttons);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), player.getRepresentationUnfogged() + message2, buttons2);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -425,9 +448,13 @@ public final class ButtonHelperAgents {
         PlanetService.refreshPlanet(player, planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " readied " + Helper.getPlanetRepresentation(planetName, game) + " with "
-                        + AgentLifecycle.stepAgentName(game, player, "olradinagent", step.viaYssaril())
-                        + ".");
+                Msg.of("common.buttonHelperAgents.readiedWith")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with(
+                                "agentLifecycle",
+                                AgentLifecycle.stepAgentName(game, player, "olradinagent", step.viaYssaril()))
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -445,9 +472,12 @@ public final class ButtonHelperAgents {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " removed " + attachment.replace(";", "_") + " from "
-                        + Helper.getPlanetRepresentation(planet, game) + " and put it on "
-                        + Helper.getPlanetRepresentation(planet2, game) + " using Florzen powers.");
+                Msg.of("common.buttonHelperAgents.removedFromAndPutItOn")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("attachment", attachment.replace(";", "_"))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("planet2", Helper.getPlanetRepresentation(planet2, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -553,7 +583,9 @@ public final class ButtonHelperAgents {
 
     @ButtonHandler("moveGloryStart_")
     private static void offerMoveGloryOptions(Game game, Player player, GenericInteractionCreateEvent event) {
-        String msg = player.getRepresentationUnfogged() + " please choose the system to move a **Glory** token from.";
+        String msg = Msg.of("common.glory.choose")
+                .with("player", player.getRepresentationUnfogged())
+                .build(game);
         Tile tileAS = game.getTileByPosition(game.getActiveSystem());
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(), msg, moveGloryButtons(game, player, tileAS));
@@ -585,8 +617,11 @@ public final class ButtonHelperAgents {
             space.removeToken(tokenToMove);
         }
         spaceAS.addToken(tokenToMove);
-        String msg = player.getFactionEmoji() + " moved a **Glory** token from " + tile.getRepresentation() + " to "
-                + tileAS.getRepresentation();
+        String msg = Msg.of("common.glory.moved")
+                .with("player", player.getFactionEmoji())
+                .with("origin", tile.getRepresentation(Lang.of(game)))
+                .with("system", tileAS.getRepresentation(Lang.of(game)))
+                .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }
@@ -599,12 +634,16 @@ public final class ButtonHelperAgents {
         if (gloryTokens.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " cannot place more **Glory** tokens, you've hit the limit.");
+                    Msg.of("common.glory.limit")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             return;
         }
         space.addToken(gloryTokens.getFirst());
-
-        String msg = player.getFactionEmoji() + " added a **Glory** token to " + tile.getRepresentation();
+        String msg = Msg.of("common.glory.added")
+                .with("player", player.getFactionEmoji())
+                .with("system", tile.getRepresentation(Lang.of(game)))
+                .build(game);
         ButtonHelperAbilities.oceanBoundCheck(game);
         CommanderUnlockCheckService.checkPlayer(player, "kjalengard");
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -645,8 +684,7 @@ public final class ButtonHelperAgents {
         for (Planet planet : tile.getPlanetUnitHolders()) {
             String planetId = planet.getName();
             if (!player.getPlanetsAllianceMode().contains(planetId)) continue;
-            buttons.add(SardakkAgent.button(
-                    player, game.getActiveSystem(), planetId, Helper.getPlanetRepresentation(planetId, game)));
+            buttons.add(SardakkAgent.button(player, game.getActiveSystem(), planetId));
         }
         return buttons;
     }
@@ -661,7 +699,11 @@ public final class ButtonHelperAgents {
                     && FoWHelper.playerHasInfantryOnPlanet(player, tile, planetId)) {
                 String planetRepresentation = Helper.getPlanetRepresentation(planetId, game);
                 String buttonID = "tfawaken_" + game.getActiveSystem() + "_" + planetId;
-                buttons.add(Buttons.green(buttonID, "Use Awaken on " + planetRepresentation, FactionEmojis.Titans));
+                buttons.add(Buttons.green(
+                        buttonID,
+                        Msg.of("common.agents.awaken.button").with("planet", planetRepresentation),
+                        Lang.of(game),
+                        FactionEmojis.Titans));
             }
         }
         return buttons;
@@ -703,13 +745,16 @@ public final class ButtonHelperAgents {
         if (player.hasUnexhaustedLeader("nomadagentartuno")) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(ArtunoAgent.button(player, tg));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " you have the opportunity to exhaust "
-                            + AgentLifecycle.agentNameForHolder(player.getGame(), player, "nomadagentartuno")
-                            + ", and place " + StringHelper.pluralize(tg, "trade good") + " on her.",
+                    Msg.of("common.agents.artuno.offer")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with(
+                                    "agent",
+                                    AgentLifecycle.agentNameForHolder(player.getGame(), player, "nomadagentartuno"))
+                            .with("count", tg)
+                            .build(player.getGame()),
                     buttons);
         }
     }
@@ -726,15 +771,23 @@ public final class ButtonHelperAgents {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " removed 1 infantry from "
-                        + ButtonHelper.getUnitHolderRep(unitHolder, tile, game) + " using "
-                        + (player.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
-                        + "Doctor Sucaban, the Jol-Nar"
-                        + (player.hasUnexhaustedLeader("yssarilagent") ? "/Yssaril" : "") + " agent.");
+                Msg.of("common.agents.jolnar.removed")
+                        .with("emoji", player.getFactionEmoji())
+                        .with("holder", ButtonHelper.getUnitHolderRep(unitHolder, tile, game))
+                        .with("yssaril", player.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no")
+                        .build(game));
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 infantry " + unitHName);
         ButtonHelper.resolveInfantryRemoval(player, 1, tile);
         if (unitHolder.getUnitCount(UnitType.Infantry, player.getColor()) < 1) {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
+    }
+
+    private static String crimsonChooseUnits(Game game, Player player, Tile from, Tile to) {
+        return Msg.of("common.agents.crimson.chooseUnits")
+                .with("player", player.getRepresentationUnfogged())
+                .with("origin", from.getRepresentation())
+                .with("destination", to.getRepresentation())
+                .build(game);
     }
 }

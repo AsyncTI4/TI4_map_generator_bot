@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -85,9 +86,11 @@ public class SarcosaCommanderHandler {
         game.setStoredValue(adjacencyKey(player), firstTile.getPosition() + "|" + secondTile.getPosition());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " treats " + firstTile.getRepresentationForButtons(game, player)
-                        + " and " + secondTile.getRepresentationForButtons(game, player)
-                        + " as adjacent for this tactical action with _Yuri Hargon_.");
+                Msg.of("common.sarcosaCommander.treatsAndAsAdjacentForThis")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", firstTile.getRepresentationForButtons(game, player))
+                        .with("system2", secondTile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

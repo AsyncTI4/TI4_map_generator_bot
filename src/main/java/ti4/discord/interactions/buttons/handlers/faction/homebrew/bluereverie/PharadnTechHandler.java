@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.tactical.movement.RealityFieldImpactorService;
@@ -76,8 +77,9 @@ public class PharadnTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " used _Reality-Field Impactor_; anomalies in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " have no effect until this tactical action ends.");
+                Msg.of("common.pharadnTech.usedRealityFieldImpactorAnomaliesIn")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 }

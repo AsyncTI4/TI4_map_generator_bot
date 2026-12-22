@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules;
 import java.util.Optional;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -20,7 +21,7 @@ public final class BastionAgent extends TargetedAgent {
     @Override
     public Optional<String> unusableReason(Game game, Player user, Player target) {
         if (activeSystem(game).isEmpty()) {
-            return Optional.of("There is no active system");
+            return Optional.of(Msg.of("common.agent.noActive").build(game));
         }
         return Optional.empty();
     }
@@ -31,9 +32,9 @@ public final class BastionAgent extends TargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         target,
-                        ", please choose the unit that should be galvanized.",
+                        Msg.of("common.agent.bastion.choose"),
                         GalvanizeService.getToggleGalvanizeButtons(
                                 target, use.game(), activeSystem(use.game()).orElseThrow())),
-                use.noteToUser(target, " has no units that can be galvanized in the active system."));
+                use.noteToUser(target, Msg.of("common.agent.bastion.none")));
     }
 }

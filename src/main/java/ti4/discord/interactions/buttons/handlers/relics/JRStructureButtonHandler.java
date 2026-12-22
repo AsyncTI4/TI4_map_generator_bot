@@ -12,6 +12,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -37,7 +38,10 @@ class JRStructureButtonHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmojiOrColor() + " trade goods increased by 1 " + player.gainTG(1) + ".");
+                    Msg.of("common.jrStructure.tradeGood")
+                            .with("player", player.getFactionEmojiOrColor())
+                            .with("change", player.gainTG(1))
+                            .build(game));
             ButtonHelperAbilities.pillageCheck(player, game);
             ButtonHelperAgents.resolveArtunoCheck(player, 1);
         }

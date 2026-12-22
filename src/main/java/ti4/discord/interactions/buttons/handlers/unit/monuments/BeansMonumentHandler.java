@@ -411,8 +411,10 @@ public class BeansMonumentHandler {
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 captured infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Hearth-Home_.");
+                Msg.of("common.beansMonument.placed1CapturedInfantryOnWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -471,8 +473,10 @@ public class BeansMonumentHandler {
         game.removeStoredValue(CRYSTELLUM_STATE + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _The Glassway_.");
+                Msg.of("common.beansMonument.readiedWithTheGlassway")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
         ButtonHelper.deleteMessage(event);
     }
@@ -604,9 +608,11 @@ public class BeansMonumentHandler {
                             .toList());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " moved 1 PDS from "
-                            + Helper.getPlanetRepresentation(sourcePlanet.getName(), game) + " to "
-                            + Helper.getPlanetRepresentation(monumentPlanet.getName(), game) + " with _Himinbjörg_.");
+                    Msg.of("common.beansMonument.moved1PdsFromToWith")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                            .with("planet2", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -713,8 +719,10 @@ public class BeansMonumentHandler {
         if (!exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", please explore "
-                            + Helper.getPlanetRepresentation(planetName, game) + " with _The Cyst_.",
+                    Msg.of("common.beansMonument.pleaseExploreWithTheCyst")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     exploreButtons);
         }
         ButtonHelper.deleteMessage(event);
@@ -780,11 +788,15 @@ public class BeansMonumentHandler {
         placeBloomMonumentInfantry(event, game, monumentOwner, planetName);
         BloomAbilityHandler.syncCoexistingAbilities(game, monumentOwner);
         String message = game.isFowMode()
-                ? player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " and placed 1 infantry into coexistence there with _Symbiote_."
-                : player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " and " + monumentOwner.getRepresentationNoPing()
-                        + " placed 1 infantry into coexistence there with _Symbiote_.";
+                ? Msg.of("common.beansMonument.readiedAndPlaced1InfantryInto")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game)
+                : Msg.of("common.beansMonument.readiedAndPlaced1InfantryInto2")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("player2", monumentOwner.getRepresentationNoPing())
+                        .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         FoWHelper.notifyAffectedInFog(game, monumentOwner, monumentOwner.getRepresentation() + ", " + message);
         ButtonHelper.deleteMessage(event);
@@ -1109,9 +1121,12 @@ public class BeansMonumentHandler {
         clearTaMonumentAction(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved " + getAttachmentName(attachment) + " from "
-                        + Helper.getPlanetRepresentation(sourcePlanet.getName(), game) + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanetName, game) + " with _The Exchange_.");
+                Msg.of("common.beansMonument.movedFromToWithTheExchange")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("getAttachmentName", getAttachmentName(attachment))
+                        .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                        .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
+                        .build(game));
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
         ButtonHelper.deleteMessage(event);
     }
@@ -1170,7 +1185,9 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + planet.getName() + "|"
                                 + monumentPlanet.getName() + "|" + activatedTile.getPosition(),
-                        "Move PDS From " + Helper.getPlanetRepresentation(planet.getName(), game)))
+                        Msg.of("common.beansMonument.movePdsFrom")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)))
                 .toList();
     }
 
@@ -1187,7 +1204,9 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + USE_MIGO_MONUMENT_EXPLORE + planet.getName() + "|"
                                 + activeTile.getPosition(),
-                        "Use The Cyst: " + Helper.getPlanetRepresentation(planet.getName(), game)))
+                        Msg.of("common.beansMonument.useTheCyst")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)))
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
@@ -1499,8 +1518,11 @@ public class BeansMonumentHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed _" + monumentName + "_ in the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.beansMonument.placedInTheSpaceAreaOf")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("monumentName", monumentName)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

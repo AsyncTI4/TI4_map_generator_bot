@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -327,7 +328,7 @@ public final class ButtonHelperActionCards {
                             text(
                                     Msg.of("ac.resolve.directHit.destroy.button")
                                             .with("owner", raw(who))
-                                            .with("unit", raw(model.getName())),
+                                            .with("unit", raw(model.localizedName(Lang.of(game)))),
                                     player,
                                     game),
                             unitKey.unitEmoji()));
@@ -384,7 +385,7 @@ public final class ButtonHelperActionCards {
         DestroyUnitService.destroyUnit(
                 event, tile, game, new ParsedUnit(unitKey, 1, Constants.SPACE), isSpaceCombatUnderway(game, tile));
         ButtonHelper.checkFleetAndCapacity(owner, game, tile);
-        String where = tile.getRepresentation();
+        String where = tile.getRepresentation(Lang.of(game));
         FoWHelper.notifyActorAndAffectedElsePublic(
                 game,
                 player,
@@ -477,7 +478,7 @@ public final class ButtonHelperActionCards {
                 withPlayer(Msg.of("ac.resolve.scuttle.removed"), player, PlayerForm.FACTION_EMOJI)
                         .with("damaged", damaged ? "yes" : "no")
                         .with("unit", raw(unitKey.unitEmoji()))
-                        .with("tile", raw(tile.getRepresentation())),
+                        .with("tile", raw(tile.getRepresentation(Lang.of(game)))),
                 player,
                 game);
 
@@ -526,7 +527,7 @@ public final class ButtonHelperActionCards {
             buttons.add(Buttons.green(
                     "resolvePreassignment_Puppets On A String",
                     text(Msg.of("ac.resolve.puppets.prePlay.button"), player, game)));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         }
     }
@@ -539,7 +540,7 @@ public final class ButtonHelperActionCards {
                 Buttons.green(
                         "resolvePreassignment_Relitigate",
                         text(Msg.of("ac.resolve.relitigate.prePlay.button"), player, game)),
-                Buttons.DECLINE_DELETE_BUTTONS);
+                Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 text(
@@ -602,7 +603,7 @@ public final class ButtonHelperActionCards {
                 MiscEmojis.Wash);
         Button get2CommButton = Buttons.blue(
                 "gain_2_comms_stay", text(Msg.of("ac.resolve.freeTrade.gain.button"), player, game), MiscEmojis.comm);
-        List<Button> buttons = List.of(convert2CommButton, get2CommButton, Buttons.DONE_RED_DELETE_BUTTONS);
+        List<Button> buttons = List.of(convert2CommButton, get2CommButton, Buttons.doneRedDeleteButtons(Lang.of(game)));
         String message = text(Msg.of("ac.resolve.freeTrade.prompt"), player, game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
@@ -612,7 +613,7 @@ public final class ButtonHelperActionCards {
     public static void resolvePreparation(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
         String message = text(Msg.of("ac.resolve.preparation.prompt"), player, game);
-        buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
+        buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
     }
 
@@ -664,7 +665,7 @@ public final class ButtonHelperActionCards {
         for (int i = 0; i < 3; i++) {
             String cardID = game.drawExplore(type);
             ExploreModel card = Mapper.getExplore(cardID);
-            sb.append(card.textRepresentation()).append(System.lineSeparator());
+            sb.append(card.textRepresentation(Lang.of(game))).append(System.lineSeparator());
             String cardType = card.getResolution();
             if (Constants.FRAGMENT.equalsIgnoreCase(cardType)) {
                 sb.append(text(
@@ -688,14 +689,17 @@ public final class ButtonHelperActionCards {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 text(Msg.of("ac.resolve.repealLaw.chooseLaw"), player, game),
-                getRepealLawButtons(game, player));
+                getRepealLawButtons(game));
         ButtonHelper.deleteMessage(event);
     }
 
-    private static List<Button> getRepealLawButtons(Game game, Player player) {
+    static List<Button> getRepealLawButtons(Game game) {
         List<Button> lawButtons = new ArrayList<>();
         for (String law : game.getLaws().keySet()) {
-            lawButtons.add(Buttons.green("repealLaw_" + game.getLaws().get(law), Mapper.getAgendaTitle(law)));
+            var agenda = Mapper.getAgenda(law);
+            String title =
+                    agenda == null ? law : agenda.localizedName(Lang.of(game)).toUpperCase(Locale.ROOT);
+            lawButtons.add(Buttons.green("repealLaw_" + game.getLaws().get(law), title));
         }
         return lawButtons;
     }
@@ -717,7 +721,8 @@ public final class ButtonHelperActionCards {
             if (!techM.isUnitUpgrade()
                     && (techM.getFaction().isEmpty()
                             || techM.getFaction().orElse("").isEmpty())) {
-                buttons.add(Buttons.gray(factionChecker + "divertFunding@" + tech, techM.getName()));
+                buttons.add(
+                        Buttons.gray(factionChecker + "divertFunding@" + tech, techM.localizedName(Lang.of(player))));
             }
         }
         return buttons;
@@ -1454,7 +1459,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.ghostShip.placed"), player, PlayerForm.FACTION_EMOJI)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
 
@@ -1488,7 +1493,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.probe.explored"), player, PlayerForm.FACTION_EMOJI)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
     }
@@ -1637,7 +1642,7 @@ public final class ButtonHelperActionCards {
             buttons.add(button);
         }
         if (game.getRealPlayers().size() < 5) {
-            buttons.add(Buttons.DELETE_BUTTONS);
+            buttons.add(Buttons.deleteButtons(Lang.of(game)));
         }
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1670,7 +1675,7 @@ public final class ButtonHelperActionCards {
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player, event);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
-        buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
+        buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 text(
@@ -2278,19 +2283,19 @@ public final class ButtonHelperActionCards {
                 player,
                 text(
                         withPlayer(Msg.of("ac.resolve.reactorMeltdown.meltedActor"), player, PlayerForm.UNFOGGED)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game),
                 p2,
                 text(
                         withPlayer(Msg.of("ac.resolve.reactorMeltdown.meltedTarget"), p2, PlayerForm.UNFOGGED)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         p2,
                         game),
                 text(
                         withPlayer(Msg.of("ac.resolve.reactorMeltdown.meltedPublic"), player, PlayerForm.UNFOGGED)
                                 .with("target", raw(p2.getRepresentationUnfogged()))
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
         ButtonHelper.checkFleetAndCapacity(p2, game, tile);
@@ -2415,7 +2420,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.upgrade.replaced"), player, PlayerForm.UNFOGGED)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
     }
@@ -2448,7 +2453,7 @@ public final class ButtonHelperActionCards {
                 }
                 scButtons.add(button);
             }
-            scButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            scButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, scButtons);
         }
     }
@@ -2478,7 +2483,7 @@ public final class ButtonHelperActionCards {
                 String scEmoji = p2.getFactionEmojiOrColor();
                 scButtons.add(Buttons.gray("resolvePreassignment_ExtremeDuress_" + p2.getColor(), label, scEmoji));
             }
-            scButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            scButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, scButtons);
         }
     }
@@ -2504,7 +2509,7 @@ public final class ButtonHelperActionCards {
                 String scEmoji = p2.getFactionEmojiOrColor();
                 scButtons.add(Buttons.gray("resolvePreassignment_Crisis Target_" + p2.getColor(), label, scEmoji));
             }
-            scButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            scButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, scButtons);
         }
     }
@@ -2529,7 +2534,7 @@ public final class ButtonHelperActionCards {
                 String scEmoji = p2.getFactionEmojiOrColor();
                 scButtons.add(Buttons.gray("resolvePreassignment_Stasis Target_" + p2.getColor(), label, scEmoji));
             }
-            scButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            scButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, scButtons);
         }
     }
@@ -2564,7 +2569,7 @@ public final class ButtonHelperActionCards {
                     text(Msg.of("ac.resolve.strategicFocus.play.button"), player, game),
                     CardEmojis.getACEmoji(game)));
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 
@@ -2604,7 +2609,7 @@ public final class ButtonHelperActionCards {
         //             + " Feel free to ignore this message if you don't intend to play it any time soon.";
         //     List<Button> buttons = new ArrayList<>();
         //     buttons.add(Buttons.green("resolvePreassignment_SpecialSession", "Pre-play Special Session"));
-        //     buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        //     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         //     MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         // }
         if (player.getPlayableActionCards().contains("revolution")) {
@@ -2624,7 +2629,7 @@ public final class ButtonHelperActionCards {
             List<Button> buttons = new ArrayList<>();
             buttons.add(
                     Buttons.green("resolvePreassignment_Compose", Msg.of("common.game.compose.button"), Lang.of(game)));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
         }
     }
@@ -2677,7 +2682,7 @@ public final class ButtonHelperActionCards {
                 }
                 scButtons.add(button);
             }
-            scButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            scButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, scButtons);
         }
     }
@@ -2728,7 +2733,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 text(
                         withPlayer(Msg.of("ac.resolve.emergencyRepairs.repaired"), player, PlayerForm.FACTION_EMOJI)
-                                .with("system", raw(tile.getRepresentation())),
+                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                         player,
                         game));
     }
@@ -2768,7 +2773,7 @@ public final class ButtonHelperActionCards {
                                                         Msg.of("ac.resolve.tacticalBombardment.yoursExhausted"),
                                                         p2,
                                                         PlayerForm.REPRESENTATION)
-                                                .with("system", raw(tile.getRepresentation())),
+                                                .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                                         p2,
                                         game));
                         exhaustCount++;
@@ -2783,7 +2788,7 @@ public final class ButtonHelperActionCards {
                     player.getCorrectChannel(),
                     text(
                             withPlayer(Msg.of("ac.resolve.tacticalBombardment.nothing"), player, PlayerForm.UNFOGGED)
-                                    .with("system", raw(tile.getRepresentation())),
+                                    .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                             player,
                             game));
         } else {
@@ -2794,7 +2799,7 @@ public final class ButtonHelperActionCards {
                                             Msg.of("ac.resolve.tacticalBombardment.exhausted"),
                                             player,
                                             PlayerForm.FACTION_EMOJI)
-                                    .with("system", raw(tile.getRepresentation())),
+                                    .with("system", raw(tile.getRepresentation(Lang.of(game)))),
                             player,
                             game));
         }
@@ -2949,7 +2954,8 @@ public final class ButtonHelperActionCards {
         String fragID = buttonID.split("_")[2];
         if (p2 == null || !p2.getFragments().contains(fragID)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "That relic fragment is no longer available.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.fragment.unavailable").build(player));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -3090,7 +3096,7 @@ public final class ButtonHelperActionCards {
         }
         // See resolveCrippleStep3: a zero-effect hit must be indistinguishable from an illegal target.
         String plagueActorMessage = game.isFowMode() && amount == 0
-                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage()
+                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage(game)
                 : text(
                         withPlayer(Msg.of("ac.resolve.plague.actor"), player, PlayerForm.UNFOGGED)
                                 .with("planet", raw(planetRep))
@@ -3193,7 +3199,7 @@ public final class ButtonHelperActionCards {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 game.isFowMode() && hits == 0
-                        ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage()
+                        ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage(game)
                         : text(
                                 withPlayer(Msg.of("ac.resolve.micrometeoroidStorm.actor"), player, PlayerForm.UNFOGGED)
                                         .with("system", raw(tile.getRepresentationForButtons(game, player)))
@@ -3250,7 +3256,7 @@ public final class ButtonHelperActionCards {
         // legal at all - otherwise the actor learns "that planet is real and owned" for free. The victim is
         // still told, since they can legitimately see their own planet being hit.
         String actorMessage = game.isFowMode() && amount == 0
-                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage()
+                ? player.getRepresentationUnfogged() + ", " + PlanetTargetService.fizzleMessage(game)
                 : text(
                         withPlayer(Msg.of("ac.resolve.cripple.actor"), player, PlayerForm.UNFOGGED)
                                 .with("planet", raw(planetRep))
@@ -3339,7 +3345,7 @@ public final class ButtonHelperActionCards {
                             withPlayer(Msg.of("ac.resolve.research.researchTech"), player, PlayerForm.UNFOGGED),
                             player,
                             game),
-                    List.of(Buttons.GET_A_TECH));
+                    List.of(Buttons.getATech(Lang.of(game))));
         } else {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             buttons.add(Buttons.red(
@@ -3382,7 +3388,7 @@ public final class ButtonHelperActionCards {
                             withPlayer(Msg.of("ac.resolve.focusedResearch.getTech"), player, PlayerForm.UNFOGGED),
                             player,
                             game),
-                    List.of(Buttons.GET_A_TECH));
+                    List.of(Buttons.getATech(Lang.of(game))));
         } else {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = propagationInstead(player, game);
@@ -3428,7 +3434,7 @@ public final class ButtonHelperActionCards {
                 text(Msg.of("ac.resolve.plagiarize.chooseTech"), player, game),
                 getPlagiarizeButtons(game, player));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(), text(Msg.of("ac.resolve.plagiarize.pay"), player, game), buttons);
@@ -3475,12 +3481,12 @@ public final class ButtonHelperActionCards {
                     if (!hasSpecialUpgrade) {
                         techs.add(Buttons.green(
                                 "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                                Mapper.getTech(tech).getName()));
+                                Mapper.getTech(tech).localizedName(Lang.of(game))));
                     }
                 } else {
                     techs.add(Buttons.green(
                             "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
             }
         }
@@ -3513,12 +3519,12 @@ public final class ButtonHelperActionCards {
                     if (!hasSpecialUpgrade) {
                         techs.add(Buttons.green(
                                 "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                                Mapper.getTech(tech).getName()));
+                                Mapper.getTech(tech).localizedName(Lang.of(game))));
                     }
                 } else {
                     techs.add(Buttons.green(
                             "getTech_" + Mapper.getTech(tech).getAlias() + "__noPay",
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
             }
         }
@@ -3827,7 +3833,7 @@ public final class ButtonHelperActionCards {
             return;
         }
 
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         String which = selectedPlanets.isEmpty() ? "first" : remainingExplores == 1 ? "last" : "another";
         String message = text(
                 withPlayer(Msg.of("ac.resolve.explorationRider.choose"), player, PlayerForm.UNFOGGED)
@@ -3968,7 +3974,7 @@ public final class ButtonHelperActionCards {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 buttonId, text(Msg.of("ac.resolve.prePlay.button").with("card", raw(card)), player, game)));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

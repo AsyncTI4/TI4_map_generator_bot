@@ -17,20 +17,20 @@ ti4.helpers.ButtonHelperSCs 13
 ti4.service.tactical 0
 ti4.service.tactical.movement 8
 ti4.service.tactical.planet 1
-ti4.service.tactical.postmovement 17
+ti4.service.tactical.postmovement 14
 ti4.discord.interactions.buttons.handlers.unit.TacticalActionButtonHandlers 0
-ti4.helpers.ButtonHelperTacticalAction 25
+ti4.helpers.ButtonHelperTacticalAction 21
 # ti4.helpers.ButtonHelperModifyUnits: tactical landing, retreat and production texts (1-4c, 1-4d), combat hit assignment (1-5e, 1-5f) and the official Devotion, opposing-unit hit, Magen, Crimson hero, Gravleash and Assault Cannon texts (1-5h) migrated; homebrew remains.
 ti4.helpers.ButtonHelperModifyUnits 46
 # ti4.service.fow.FOWCombatThreadMirroring: the Fog of War combat thread mirror lines render per recipient (1-5h).
 ti4.service.fow.FOWCombatThreadMirroring 1
 # ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d), then the vote and payment summaries, queued scoring, command token limit, speaker order and end-of-game texts; the rest is homebrew or other flows.
-ti4.helpers.Helper 16
+ti4.helpers.Helper 7
 ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 2
 # ti4.service.leader.PlayHeroService: the official (base, PoK, Thunder's Edge and Twilight's Fall) hero texts migrated; the rest is homebrew heroes.
-ti4.service.leader.PlayHeroService 31
+ti4.service.leader.PlayHeroService 28
 # ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
-ti4.service.combat.StartCombatService 57
+ti4.service.combat.StartCombatService 55
 # ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
 ti4.helpers.CombatMessageHelper 0
 # ti4.service.combat.CombatRollService: hit assignment (1-5e) and official roll notes (1-5g) migrated; homebrew remains.
@@ -39,19 +39,152 @@ ti4.service.combat.CombatRollService 17
 ti4.discord.interactions.buttons.handlers.combat 2
 ti4.discord.interactions.buttons.handlers.unit.AssignHitsButtonHandlers 0
 # ti4.helpers.ButtonHelper: all official texts migrated; the rest is homebrew (Heroism, Coatl, Narrow Way, Twilight Mirror, balance tokens, absol, DS units and breakthroughs), unit strings passed to AddUnitService and log lines.
-ti4.helpers.ButtonHelper 87
+ti4.helpers.ButtonHelper 75
 # ti4.helpers.ButtonHelperFactionSpecific: all official texts migrated; the rest is homebrew (Discordant Stars, Blue Reverie and other homebrew factions, cards and breakthroughs) and unit strings.
-ti4.helpers.ButtonHelperFactionSpecific 109
+ti4.helpers.ButtonHelperFactionSpecific 105
 # ti4.helpers.ButtonHelperAbilities: all official texts migrated; the rest is homebrew abilities (Discordant Stars, Blue Reverie, monuments, Augurs and others) and unit strings.
-ti4.helpers.ButtonHelperAbilities 56
+ti4.helpers.ButtonHelperAbilities 52
 # ti4.helpers.ButtonHelperCommanders: the official (PoK and Thunder's Edge) commander texts migrated; the rest is homebrew commanders, the Genesis Corps line and names used as labels.
-ti4.helpers.ButtonHelperCommanders 25
+ti4.helpers.ButtonHelperCommanders 22
 # ti4.helpers.ButtonHelperTwilightsFall: the Twilight's Fall splice, draft, deck and card texts migrated; what is left is developer errors and card names used as labels.
 ti4.helpers.ButtonHelperTwilightsFall 18
+# ti4.helpers.ButtonHelperTwilightsFallActionCards: the Twilight's Fall action card texts migrated; what is left is a developer error, a stored objective name and unit type labels.
+ti4.helpers.ButtonHelperTwilightsFallActionCards 5
+# ti4.service.planet.AddPlanetService: official planet-gain texts migrated; what is left is homebrew (Blue Reverie, Discordant Stars, Theodisi, Absol, Total War, Dangerous Wilds), stored names and developer logs.
+ti4.service.planet.AddPlanetService 17
+# ti4.helpers.ComponentActionHelper: official component action texts migrated; what is left is homebrew (Discordant Stars, Absol, Theodisi, bounties, Mercenaries For Hire, Total War, the Zephyrion legacy agent), component names on buttons, Disaster Watch posts, Muaat commander reasons read by logic, stored names and a developer error.
+ti4.helpers.ComponentActionHelper 33
+# ti4.discord.interactions.commands.planet.PlanetExhaustAbility: official legendary planet texts migrated; what is left is homebrew planets (Goose, Merford, Blue Reverie and the rest below the Homebrew case) and the slash command description.
+ti4.discord.interactions.commands.planet.PlanetExhaustAbility 2
+# ti4.helpers.ButtonHelperAgents: official agent texts migrated; what is left is homebrew (Absol Hypermetabolism, Synchrony Matrix, Pharadn, Florzen, Olradin, Ghoti, Axis, Glory, Smuggler Routes ship move).
+ti4.helpers.ButtonHelperAgents 8
+# ti4.service.VeiledHeartService: all texts migrated; the 3 left are the keep buttons passing the select values unveiled/veiled/new to keepLabel, not display text.
+ti4.service.VeiledHeartService 3
+ti4.service.franken.AuctionFrankenDraftService 0
+# ti4.helpers.RiftUnitsHelper: the official gravity rift rolls, buttons and prompts (Circlet of the Void, Crucible, the Wormhole Nexus unflip) moved to common.riftUnits.* and Weird Wormholes rolls and buttons to common.wormhole.*. Remaining entries cover the homebrew Celestial Guides, Thrones commander, Bifrost Bridge, Plane Shift and Reality-Field Impactor notes.
+ti4.helpers.RiftUnitsHelper 3
+# ti4.service.game.StartPhaseService: the phase start texts were already on status.* keys; the Priority Track header and the Scepter of Dominion play button moved too. Left are homebrew (Machinations, Pulsar, Allure of Darkness, Saint Binal, Tight Scheduling, Serel Venn, Contractual Obligations, the Imperial Vault monument).
+ti4.service.game.StartPhaseService 11
+# ti4.helpers.PlayerTitleHelper: every title label goes through titleLabel and common.playerTitle.* keys; the counter reads the English title names passed to titleLabel (also the stored ids) as literals.
+ti4.helpers.PlayerTitleHelper 24
+# ti4.service.fow.FOWPlusService: the FoW+ blind activation, The Void and FoW+ explore texts moved to fow.fOWPlus.*; only the GM activity log line about units lost to The Void stays English.
+ti4.service.fow.FOWPlusService 0
+# ti4.service.breakthrough.VoidTetherService: the Void Tether (Empyrean breakthrough) prompts, buttons and access notices moved to common.voidTether.*.
+ti4.service.breakthrough.VoidTetherService 0
+# ti4.discord.interactions.buttons.handlers.tech.TechUseButtonHandler: the tech use line, Sarween Tools counter and quips, Industrial Juggernaut and free technology texts moved to common.techUse.*; left are the homebrew Absol Psychoarcheology prompt and Discard button, and the four technology types passed to freeTechLabel, which the counter reads as literals.
+ti4.discord.interactions.buttons.handlers.tech.TechUseButtonHandler 6
+# ti4.service.map.FractureService: the official Fracture roll, ingress and limit texts moved to common.fracture.*; left are the homebrew Styx and Stones and Cosmic Convergence texts.
+ti4.service.map.FractureService 4
+# ti4.service.leader.UnlockLeaderService: unlock, Naalu commander and Xxcha hero texts moved to common.unlockLeader.*; left are the leader-not-found errors and the homebrew Commanding Presence, Ben Tor and Veylor texts.
+ti4.service.leader.UnlockLeaderService 5
+# ti4.discord.interactions.buttons.handlers.relics.RelicButtonHandler: relic exhaust, look-at-top, Dominus Orb and Crown of Emphidia texts moved to common.relicUse.*; left are the homebrew Eye of Vogul and E6-G0 Network texts.
+ti4.discord.interactions.buttons.handlers.relics.RelicButtonHandler 2
+# ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler: the Malevolency texts moved to common.obsidianPromissory.*.
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler 0
+# ti4.game.Expeditions: the expedition completion, last-expedition and cost texts moved to common.expeditions.*. The one literal left is the homebrew Age of Artificial Gods notice.
+ti4.game.Expeditions 1
+# ti4.helpers.thundersedge.TeHelperTechs: Magen Defense Grid, Nanomachines, Neural Parasite, Planesplitter and Executive Order texts moved to common.teTechs.*; left are the Neural Parasite location labels and the homebrew Blue Reverie Executive Order line.
+ti4.helpers.thundersedge.TeHelperTechs 2
+# ti4.helpers.thundersedge.TeHelperAbilities: Liberate, Miniaturization landing, Survival Instinct and stranded-structure texts moved to common.teAbilities.* and common.unitType.name; left are the homebrew Radiant Grafting landing label and the developer error pings.
+ti4.helpers.thundersedge.TeHelperAbilities 3
+# ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler: the agent capture, hero blockade, over-limit notices and remove-unit buttons moved to common.cabal.*. TODO: the amended-capacity summary built with StringBuilder appends is still English.
+ti4.discord.interactions.buttons.handlers.faction.pok.cabal.CabalButtonHandler 0
+# ti4.discord.interactions.buttons.handlers.strategycard.PickStrategyCardButtonHandler: Public Disgrace, Deflection and Checks and Balances pick texts moved to scs.pick.*.
+ti4.discord.interactions.buttons.handlers.strategycard.PickStrategyCardButtonHandler 0
+# ti4.service.breakthrough.VisionariaSelectService: the Visionaria Select prompts, buttons and notices moved to common.visionariaSelect.*. TODO: the two reaction fragments passed to ReactionService ("declined to use", "is using") are still English.
+ti4.service.breakthrough.VisionariaSelectService 0
+# ti4.service.fow.FogTokenRemovalService: the Fog of War command-token removal texts (Jae Mir Kan, Flux) moved to fow.fogToken.*.
+ti4.service.fow.FogTokenRemovalService 0
+# ti4.helpers.ButtonHelperExplore: the relic fragment purge and Freelancers texts moved to common.explore.*; left are the homebrew supermassive fragment and ATS Armaments texts.
+ti4.helpers.ButtonHelperExplore 10
+# ti4.service.unit.DestroyUnitService: the Self-Assembly Routines text moved to common.destroyUnit.*; left are homebrew (Iron Dominion, Shard Swarm, Nauplius, monuments, Null Reference, Total War, Muaat Mania, Age of Fighters) and the Disaster Watch posts, which go to a channel shared by all games.
+ti4.service.unit.DestroyUnitService 11
+# ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler: the Sardakk, Orlando and Bastion hero prompts moved to common.otherHero.*; left are the homebrew heroes and the hero names passed to PurgeHeroService.
+ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler 7
+# ti4.discord.interactions.buttons.handlers.game.ShowGameButtonHandler: the show-map prompts and buttons moved to common.showGame.*.
+ti4.discord.interactions.buttons.handlers.game.ShowGameButtonHandler 0
+# ti4.service.breakthrough.ThundersParadoxService: texts moved to common.thundersParadox.*; what is left is the JR-XS455-O relic name and the emoji and name joins.
+ti4.service.breakthrough.ThundersParadoxService 7
+# ti4.service.breakthrough.DeorbitBarrageService: texts moved to common.deorbitBarrage.*.
+ti4.service.breakthrough.DeorbitBarrageService 1
+# ti4.helpers.thundersedge.TeHelperCommanders: the Aello, Ahk Siever and Watchful Ojz texts moved to common.teCommanders.*; left are the developer error pings and a unit id.
+ti4.helpers.thundersedge.TeHelperCommanders 3
+# ti4.discord.interactions.buttons.handlers.faction.base.yin.YinHeroButtonHandler: the Yin hero texts moved to common.yinHero.*.
+ti4.discord.interactions.buttons.handlers.faction.base.yin.YinHeroButtonHandler 0
+# ti4.service.planet.EmelparService: the Scepter of Emelpar texts moved to common.emelpar.*; the counter still sees the button id prefixes.
+ti4.service.planet.EmelparService 6
+# ti4.service.breakthrough.ResonanceGeneratorService: the breach texts moved to common.resonanceGenerator.*.
+ti4.service.breakthrough.ResonanceGeneratorService 0
+# ti4.service.breakthrough.DataSkimmerService: texts moved to common.dataSkimmer.*.
+ti4.service.breakthrough.DataSkimmerService 1
+# ti4.service.unit.GalvanizeService: the galvanize toggle texts moved to common.galvanize.*.
+ti4.service.unit.GalvanizeService 1
+# ti4.service.leader.PurgeHeroService: texts moved to common.purgeHero.*; the hero titles callers pass in are still English.
+ti4.service.leader.PurgeHeroService 1
+# ti4.service.leader.agent.*: exhaust announcements are now a Msg with a {player} slot (common.agent.*); AgentOutcome.Message.addressedTo takes a Msg too. Homebrew and genome agents wrap their English with englishAfterName. The useLabel button prefix and the "..., so X was not exhausted" line (English reasons from every module) are still English.
+ti4.service.leader.agent.AgentModule 0
+ti4.service.leader.agent.ExhaustOnlyAgent 0
+ti4.service.leader.agent.SpendAgent 0
+ti4.service.leader.agent.modules.ArgentAgent 1
+ti4.service.leader.agent.modules.YinAgent 1
+ti4.service.leader.agent.modules.MahactAgent 1
+ti4.service.leader.agent.modules.CabalAgent 1
+ti4.service.leader.agent.modules.DeepwroughtAgent 0
+ti4.service.leader.agent.modules.KeleresAgent 0
+ti4.service.leader.agent.modules.NaaluTeAgent 0
+ti4.discord.interactions.buttons.handlers.faction.base.yin.YinSpinnerButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.xxcha.XxchaAgentButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.winnu.WinnuButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PuppetsOfTheBladeService 0
+ti4.discord.interactions.buttons.handlers.tech.specific.PsychoarchaeologyButtonHandler 0
+ti4.discord.interactions.buttons.handlers.planet.PrismButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.naalu.NaaluButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.pok.mahact.MahactHeroButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.keleres.KeleresButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.jolnar.JolnarButtonHandler 0
+ti4.discord.interactions.buttons.handlers.relics.JRStructureButtonHandler 0
+ti4.discord.interactions.buttons.handlers.tech.specific.DacxiveButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.creuss.CreussButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.arborec.ArborecButtonHandlers 0
+ti4.service.tech.ListTechService 0
+ti4.service.tech.BastionTechService 0
+ti4.discord.interactions.buttons.handlers.map.PlayerAreaWarningButtonHandler 0
+ti4.game.Game 4
+ti4.game.Player 4
+ti4.service.StatusCleanupService 2
+ti4.helpers.SecretObjectiveHelper 1
+ti4.discord.interactions.buttons.handlers.faction.FactionMiscButtonHandler 2
+ti4.helpers.thundersedge.BreakthroughCommandHelper 1
+ti4.helpers.ButtonHelperStats 3
+ti4.discord.interactions.buttons.handlers.options.PingIntervalButtonHandler 3
+ti4.helpers.async.RoundSummaryHelper 0
+ti4.helpers.thundersedge.TeHelperGeneral 0
+ti4.discord.interactions.buttons.handlers.planet.TradeStationButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.base.yssaril.YssarilButtonHandler 0
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.ralnel.RalNelButtonHandler 0
+ti4.service.leader.agent.modules.XxchaAgent 0
+ti4.service.leader.agent.modules.SardakkAgent 1
+ti4.service.leader.agent.modules.RebellionAgent 0
+ti4.service.leader.agent.modules.RalNelAgent 0
+ti4.service.leader.agent.modules.ObsidianAgent 0
+ti4.service.leader.agent.modules.NextRollAgent 0
+ti4.service.leader.agent.modules.NekroAgent 0
+ti4.service.leader.agent.modules.NaazAgent 1
+ti4.service.leader.agent.modules.NaaluAgent 0
+ti4.service.leader.agent.modules.MuaatAgent 0
+ti4.service.leader.agent.modules.MercerAgent 1
+ti4.service.leader.agent.modules.L1z1xAgent 1
+ti4.service.leader.agent.modules.HacanAgent 0
+ti4.service.leader.agent.modules.BastionAgent 0
+ti4.service.leader.agent.modules.ArtunoAgent 0
+ti4.service.leader.agent.modules.ArborecAgent 0
+ti4.service.leader.agent.AgentUse 0
+ti4.service.leader.agent.PlayerPickerAgent 0
+ti4.service.leader.agent.AgentPrompts 0
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
-ti4.helpers.ButtonHelperHeroes 48
+ti4.helpers.ButtonHelperHeroes 41
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
-ti4.helpers.ActionCardHelper 34
+ti4.helpers.ActionCardHelper 33
 ti4.service.actioncard 3
 ti4.discord.interactions.buttons.handlers.actioncards 10
 ti4.discord.interactions.commands.cardsac 1
@@ -64,7 +197,7 @@ ti4.service.explore 11
 
 # Explore handlers, relics and commands (1-7b): the official explore resolutions, relic gain and loss, fragments, Silver Flame, Heart of Ixth, Neuraloop, Book of Latvinia, Stellar Converter and the /explore and /relic replies moved to explore.* keys; left are the homebrew War Forge Ruins, Scorched Depot, Seedy Space Port, Impressment Programs, A New Edifice and ATS Armaments texts, the Monument button, the theodisi relic services, the Codex relic list sentence and a cards-info newline join the counter reads as a literal.
 ti4.discord.interactions.buttons.handlers.explore 14
-ti4.service.relic 20
+ti4.service.relic 10
 ti4.discord.interactions.commands.explore 1
 ti4.discord.interactions.commands.relic 2
 ti4.helpers.RelicHelper 5

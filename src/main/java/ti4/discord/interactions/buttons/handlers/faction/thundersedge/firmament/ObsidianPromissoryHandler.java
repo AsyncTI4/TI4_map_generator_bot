@@ -12,8 +12,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
 
 @UtilityClass
 public class ObsidianPromissoryHandler {
@@ -28,9 +30,9 @@ public class ObsidianPromissoryHandler {
         if (!MALEVOLENCY.equals(pnAlias) || !losesFleetTokenToMalevolency(receiver)) return;
         MessageHelper.sendMessageToChannel(
                 receiver.getCardsInfoThread(),
-                "## " + receiver.getRepresentationUnfogged() + ", you received _Malevolency_. At the end of the"
-                        + " status phase, you will remove 1 command token from your fleet pool. At the end of one of"
-                        + " your tactical actions, you may spend 1 influence to give it to one of your neighbors.");
+                Msg.of("common.obsidianPromissory.received")
+                        .with("player", receiver.getRepresentationUnfogged())
+                        .build(receiver));
     }
 
     public static void sendStatusPhaseReminder(Player player) {
@@ -41,36 +43,44 @@ public class ObsidianPromissoryHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                "## " + player.getRepresentationUnfogged() + ", a reminder you should gain 1 fewer command token"
-                        + " here due to _Malevolency_.");
+                Msg.of("common.obsidianPromissory.statusReminder")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player));
     }
 
     public static void sendMahactFleetTokenReminder(Player player) {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                "## " + player.getRepresentationUnfogged() + " you should gain your normal amount of tokens now, and"
-                        + " then you will have the option to lose your own or another player's command token from your"
-                        + " fleet pool due to _Malevolency_. Plan accordingly.");
+                Msg.of("common.obsidianPromissory.mahactReminder")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player));
     }
 
     public static void offerPassAtEndOfTacticalAction(Player player) {
         if (!player.hasPlayablePromissoryInHand(MALEVOLENCY)) return;
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("resolvePNPlay_" + MALEVOLENCY, "Play Malevolency"));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.green(
+                "resolvePNPlay_" + MALEVOLENCY,
+                Msg.of("transaction.pn.play.button")
+                        .with("pn", Mapper.getPromissoryNote(MALEVOLENCY).localizedName(Lang.of(player))),
+                Lang.of(player)));
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", a reminder you have _Malevolency_ promissory note; now is"
-                        + " the window to cackle evilly and pass it on if you so wish.",
+                Msg.of("common.obsidianPromissory.passWindow")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player),
                 buttons);
     }
 
     public static void resolvePlay(Game game, Player player, GenericInteractionCreateEvent event) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmojiOrColor() + " is paying 1 influence to pass _Malevolency_ to a neighbor.");
+                Msg.of("common.obsidianPromissory.paying")
+                        .with("player", player.getFactionEmojiOrColor())
+                        .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
+        buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), Msg.of("common.game.influence").build(game), buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -82,7 +92,9 @@ public class ObsidianPromissoryHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", please choose the neighbor to pass the note to.",
+                Msg.of("common.obsidianPromissory.chooseNeighbor")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 neighborButtons);
     }
 
@@ -92,7 +104,9 @@ public class ObsidianPromissoryHandler {
         if (malevolencyIndex == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", you do not have _Malevolency_ in your hand to pass.");
+                    Msg.of("common.obsidianPromissory.notInHand")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game));
             return;
         }
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);

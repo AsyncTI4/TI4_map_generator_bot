@@ -51,7 +51,11 @@ public final class DSHelperBreakthroughs {
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), player.getRepresentation() + ", choose the first system:", buttons);
+                player.getCorrectChannel(),
+                Msg.of("common.axisTech.first")
+                        .with("player", player.getRepresentation())
+                        .build(game),
+                buttons);
     }
 
     @ButtonHandler("axisBTStep2_")
@@ -67,7 +71,11 @@ public final class DSHelperBreakthroughs {
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), player.getRepresentation() + ", choose the second system:", buttons);
+                player.getCorrectChannel(),
+                Msg.of("common.axisTech.second")
+                        .with("player", player.getRepresentation())
+                        .build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -259,15 +267,19 @@ public final class DSHelperBreakthroughs {
                         buttons.add(Buttons.green(
                                 "mercerMove_" + planetName + "_" + tile.getPosition() + "_" + uH.getName()
                                         + "_infantry_lizhobt",
-                                "Move Infantry From " + Helper.getPlanetRepresentation(uH.getName(), game) + " to "
-                                        + Helper.getPlanetRepresentation(planetName, game)));
+                                Msg.of("common.dSHelperBreakthroughs.moveInfantryFromTo")
+                                        .with("planet", Helper.getPlanetRepresentation(uH.getName(), game))
+                                        .with("planet2", Helper.getPlanetRepresentation(planetName, game))
+                                        .build(game)));
                     } else {
 
                         buttons.add(Buttons.green(
                                 "mercerMove_" + planetName + "_" + tile.getPosition() + "_" + uH.getName()
                                         + "_infantry_lizhobt",
-                                "Move Infantry From Space of " + tile.getPosition() + " To "
-                                        + Helper.getPlanetRepresentation(planetName, game)));
+                                Msg.of("common.dSHelperBreakthroughs.moveInfantryFromSpaceOfTo")
+                                        .with("position", tile.getPosition())
+                                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                        .build(game)));
                     }
                 }
             }

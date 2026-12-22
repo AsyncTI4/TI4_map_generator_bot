@@ -178,7 +178,7 @@ public class CustomHyperlaneService {
             String id = "customHyperlaneSetStyle_" + style.name();
             buttons.add(style == current ? Buttons.green(id, style.getLabel()) : Buttons.gray(id, style.getLabel()));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("common.customHyperlane.howOneWayHyperlanesLook").build(game),
@@ -237,7 +237,7 @@ public class CustomHyperlaneService {
                             .build(game));
             return;
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("common.customHyperlane.pickRoundaboutSetPortalsGreen").build(game),

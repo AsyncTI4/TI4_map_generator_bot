@@ -177,15 +177,19 @@ public class TyrisAbilityHandler {
             if (tile.getSpaceUnitHolder().getUnitCount(UnitType.Fighter, player.getColor()) > 0) {
                 buttons.add(Buttons.green(
                         "temporalDisplacementMove_" + destPos + "_" + tile.getPosition(),
-                        "Move Fighter from " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.tyrisAbility.moveFighterFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.movementDone.button"), Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", use buttons to choose the fighters you wish to move to "
-                        + destTile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("common.tyrisAbility.useButtonsToChooseTheFighters")
+                        .with("player", player.getRepresentation())
+                        .with("system", destTile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -201,9 +205,11 @@ public class TyrisAbilityHandler {
         AddUnitService.addUnits(event, destTile, game, player.getColor(), "ff", removedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " moved 1 fighter from "
-                        + srcTile.getRepresentationForButtons(game, player) + " to "
-                        + destTile.getRepresentationForButtons(game, player) + " using _Temporal Displacement_.");
+                Msg.of("common.tyrisAbility.moved1FighterFromToUsing")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("system", srcTile.getRepresentationForButtons(game, player))
+                        .with("system2", destTile.getRepresentationForButtons(game, player))
+                        .build(game));
         if (srcTile.getSpaceUnitHolder().getUnitCount(UnitType.Fighter, player.getColor()) < 1) {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }

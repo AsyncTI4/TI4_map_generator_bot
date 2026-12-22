@@ -84,8 +84,10 @@ public class DreamAbilitiesHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", removed a nexus token from "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.dreamAbilities.removedANexusTokenFrom")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void offerTheWakingButtons(Game game) {
@@ -98,7 +100,9 @@ public class DreamAbilitiesHandler {
             for (Tile tile : eligibleTiles) {
                 buttons.add(Buttons.red(
                         "dream_remove_nexus_" + tile.getPosition(),
-                        "Remove Nexus From " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.dreamAbilities.removeNexusFrom")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
@@ -227,9 +231,10 @@ public class DreamAbilitiesHandler {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation()
-                        + ", used **Incomprehensible Form** in " + tile.getRepresentationForButtons(game, player)
-                        + " to remove a nexus token from the active system instead of destroying a ship. If the Dreaming Throne player removed their flagship, the hit produced is assigned by the Dreaming Throne player.");
+                Msg.of("common.dreamAbilities.usedIncomprehensibleFormInToRemove")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         if (usedFlagship) {
             String playersInCombat = game.getStoredValue("factionsInCombat");

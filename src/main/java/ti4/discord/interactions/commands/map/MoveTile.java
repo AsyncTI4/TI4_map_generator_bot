@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -64,7 +65,7 @@ public class MoveTile extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("common.moveTile.movedTileFrom")
-                        .with("movingTile", String.valueOf(movingTile.getRepresentation()))
+                        .with("movingTile", String.valueOf(movingTile.getRepresentation(Lang.of(game))))
                         .with("tileFromPosition", String.valueOf(tileFromPosition))
                         .with("tileToPosition", String.valueOf(tileToPosition))
                         .build(game));

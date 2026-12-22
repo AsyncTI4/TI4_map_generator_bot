@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -42,8 +43,10 @@ class SurveyAcd2ButtonHandler {
                 if (planet.getPlanetTypes().contains(trait)) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "surveySelect_" + planetName + "_" + trait,
-                            "Explore " + Helper.getPlanetRepresentation(planetName, game) + " ("
-                                    + StringUtils.capitalize(trait) + ")",
+                            Msg.of("ac.surveyAcd2.explore")
+                                    .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                    .with("stringUtils", StringUtils.capitalize(trait))
+                                    .build(game),
                             ExploreEmojis.getTraitEmoji(trait)));
                 }
             }
@@ -100,10 +103,12 @@ class SurveyAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " revealed _" + card.getName() + "_ exploring "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " for _Survey_. Resolve this card, or resolve any card from the " + trait
-                        + " discard pile instead.",
+                Msg.of("ac.surveyAcd2.revealedExploringForSurveyResolveThis")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("name", card.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("detail", Msg.of("common.planet.traitName").with("trait", trait))
+                        .build(game),
                 List.of(card.getRepresentationEmbed()),
                 buttons);
     }
@@ -182,9 +187,11 @@ class SurveyAcd2ButtonHandler {
     private static void resolveCard(
             Player player, Game game, ButtonInteractionEvent event, String cardId, String planetName) {
         Tile tile = game.getTileFromPlanet(planetName);
-        String messageText = player.getRepresentation() + " resolved _"
-                + Mapper.getExplore(cardId).getName() + "_ on " + Helper.getPlanetRepresentation(planetName, game)
-                + " for _Survey_:";
+        String messageText = Msg.of("ac.surveyAcd2.resolvedOnForSurvey")
+                .with("player", player.getRepresentation())
+                .with("name", Mapper.getExplore(cardId).localizedName(Lang.of(game)))
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         ExploreService.resolveExplore(event, cardId, tile, planetName, messageText, player, game);
         ButtonHelper.deleteMessage(event);
     }

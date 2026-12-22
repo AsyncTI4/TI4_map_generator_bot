@@ -72,9 +72,10 @@ public class XytherisUnitHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " replaced an infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with 1 mech from your reinforcements. A trade good has already been deducted and you now have "
-                        + player.getTg() + " trade goods.");
+                Msg.of("common.xytherisUnit.replacedAnInfantryOnWith1")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("player2", player.getTg())
+                        .build(game));
     }
 }

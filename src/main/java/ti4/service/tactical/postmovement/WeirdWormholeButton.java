@@ -3,6 +3,7 @@ package ti4.service.tactical.postmovement;
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.i18n.Msg;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.tactical.PostMovementAbilityButton;
 import ti4.service.tactical.PostMovementButtonContext;
@@ -16,7 +17,7 @@ public final class WeirdWormholeButton implements PostMovementAbilityButton {
         return List.of(Buttons.green(
                 ctx.player().factionButtonChecker() + "getWeirdWormholeButtons_"
                         + ctx.tile().getPosition(),
-                "Units Travelled Through Weird Wormhole",
+                Msg.of("common.wormhole.moved.button").build(ctx.game()),
                 MiscEmojis.WHalpha));
     }
 }

@@ -49,8 +49,11 @@ public class EmelparService {
         for (String bt : player.getBreakthroughIDs()) {
             if (player.isBreakthroughExhausted(bt) && player.isBreakthroughUnlocked(bt)) {
                 BreakthroughModel btModel = Mapper.getBreakthrough(bt);
-                String label = "Ready " + btModel.getName() + " Breakthrough";
-                buttons.add(Buttons.blue(prefix + bt, label, player.getFactionEmoji()));
+                buttons.add(Buttons.blue(
+                        prefix + bt,
+                        readyLabel("breakthrough", btModel.localizedName(Lang.of(game))),
+                        Lang.of(game),
+                        player.getFactionEmoji()));
             }
         }
 
@@ -61,7 +64,8 @@ public class EmelparService {
                         leader.getLeaderModel().map(LeaderModel::getName).orElse(leader.getId());
                 buttons.add(Buttons.gray(
                         prefix + leader.getId(),
-                        "Ready " + leaderName + (Constants.AGENT.equals(leader.getType()) ? " Agent" : " Leader"),
+                        readyLabel(Constants.AGENT.equals(leader.getType()) ? "agent" : "leader", leaderName),
+                        Lang.of(game),
                         LeaderEmojis.getLeaderTypeEmoji(leader.getType())));
             }
         }
@@ -69,26 +73,37 @@ public class EmelparService {
         prefix = "emelparReady_relic_" + player.getFaction() + "_";
         for (String relic : player.getExhaustedRelics()) {
             RelicModel model = Mapper.getRelic(relic);
-            buttons.add(Buttons.red(prefix + relic, "Ready " + model.getName() + " Relic", ExploreEmojis.Relic));
+            buttons.add(Buttons.red(
+                    prefix + relic,
+                    readyLabel("relic", model.localizedName(Lang.of(game))),
+                    Lang.of(game),
+                    ExploreEmojis.Relic));
         }
 
         prefix = "emelparReady_tech_" + player.getFaction() + "_";
         for (String tech : player.getExhaustedTechs()) {
             TechnologyModel model = Mapper.getTech(tech);
             buttons.add(Buttons.green(
-                    prefix + tech, "Ready " + model.getName() + "Technology", model.getCondensedReqsEmojis(true)));
+                    prefix + tech,
+                    readyLabel("tech", model.localizedName(Lang.of(game))),
+                    Lang.of(game),
+                    model.getCondensedReqsEmojis(true)));
         }
 
         prefix = "emelparReady_legendary_" + player.getFaction() + "_";
         for (String planet : player.getExhaustedPlanetsAbilities()) {
             PlanetModel model = Mapper.getPlanet(planet);
-            buttons.add(
-                    Buttons.blue(prefix + planet, "Ready " + model.getName() + " Ability", MiscEmojis.LegendaryPlanet));
+            buttons.add(Buttons.blue(
+                    prefix + planet,
+                    readyLabel("ability", model.getName()),
+                    Lang.of(game),
+                    MiscEmojis.LegendaryPlanet));
         }
 
         prefix = "emelparReady_monument_" + player.getFaction() + "_";
         for (UnitModel monument : MonumentsService.getExhaustedMonuments(game, player)) {
-            buttons.add(Buttons.gray(prefix + monument.getId(), "Ready " + monument.getName() + " Monument"));
+            buttons.add(
+                    Buttons.gray(prefix + monument.getId(), readyLabel("monument", monument.getName()), Lang.of(game)));
         }
         if (!game.isFowMode()) {
             buttons.add(
@@ -107,14 +122,16 @@ public class EmelparService {
                     player2.getFactionModel().getShortName(),
                     player2.getFactionEmoji()));
         }
-        String msg = "Choose the faction you wish to ready a component for.";
+        String msg = Msg.of("common.emelpar.chooseFaction").build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(value = "getEmelparButtons_", save = false)
     private static void getEmelparButtons(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String msg = player.getRepresentationUnfogged() + ", please choose a component to ready.";
+        String msg = Msg.of("common.emelpar.chooseComponent")
+                .with("player", player.getRepresentationUnfogged())
+                .build(game);
         Player player2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         List<Button> buttons = getReadyComponentButtons(game, player2);
 
@@ -122,9 +139,16 @@ public class EmelparService {
         ButtonHelper.deleteMessage(event);
     }
 
+    static Msg readyLabel(String kind, String name) {
+        return Msg.of("common.emelpar.ready.button").with("kind", kind).with("name", name);
+    }
+
     private static void postSummary(ButtonInteractionEvent event, Player player, String whatReadied) {
-        String summary = player.getRepresentationUnfogged() + " readied " + whatReadied + " using "
-                + emelpar().getLegendaryNameRepresentation() + ".";
+        String summary = Msg.of("common.emelpar.readied")
+                .with("player", player.getRepresentationUnfogged())
+                .with("item", whatReadied)
+                .with("name", emelpar().getLegendaryNameRepresentation())
+                .build(player);
         MessageHelper.sendMessageToEventChannel(event, summary);
         ButtonHelper.deleteMessage(event);
     }
@@ -228,6 +252,13 @@ public class EmelparService {
             return;
         }
         UnitModel monument = Mapper.getUnit(monumentId);
-        postSummary(event, player, monument == null ? monumentId : monument.getName() + " Monument");
+        postSummary(
+                event,
+                player,
+                monument == null
+                        ? monumentId
+                        : Msg.of("common.emelpar.monument")
+                                .with("name", monument.getName())
+                                .build(player));
     }
 }

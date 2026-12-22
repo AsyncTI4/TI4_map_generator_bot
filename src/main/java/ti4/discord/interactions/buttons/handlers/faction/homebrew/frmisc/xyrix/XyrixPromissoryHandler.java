@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -73,8 +74,10 @@ public class XyrixPromissoryHandler {
         holder.addToken(Mapper.getAttachmentImagePath(ATTACHMENT));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " attached _Dark Matter Spawning Station_ to "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("common.xyrixPromissory.attachedDarkMatterSpawningStationTo")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -86,8 +89,10 @@ public class XyrixPromissoryHandler {
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed a frontier token in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Dark Matter Spawning Station_.");
+                Msg.of("common.xyrixPromissory.placedAFrontierTokenInWith")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void clearPendingFrontierExplore(Game game, Player player) {

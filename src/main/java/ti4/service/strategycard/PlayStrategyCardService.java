@@ -566,7 +566,7 @@ public class PlayStrategyCardService {
                             player.getCorrectChannel(),
                             Msg.of("scs.reminder.counter")
                                     .with("player", player.getRepresentation())
-                                    .with("system", tile.getRepresentationForButtons()),
+                                    .with("system", tile.getRepresentationForButtons(Lang.of(game))),
                             game,
                             buttons);
                 }

@@ -1381,7 +1381,7 @@ public class TransactionHelper {
                 for (String shipOrder : ButtonHelper.getPlayersShipOrders(p1)) {
                     Button transact = Buttons.green(
                             "offerToTransact_shipOrders_" + p1.getColor() + "_" + p2.getColor() + "_" + shipOrder,
-                            Mapper.getRelic(shipOrder).getName());
+                            Mapper.getRelic(shipOrder).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
             }
@@ -1391,7 +1391,7 @@ public class TransactionHelper {
                 for (String starChart : ButtonHelper.getPlayersStarCharts(p1)) {
                     Button transact = Buttons.green(
                             "offerToTransact_starCharts_" + p1.getColor() + "_" + p2.getColor() + "_" + starChart,
-                            Mapper.getRelic(starChart).getName());
+                            Mapper.getRelic(starChart).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
             }
@@ -1417,7 +1417,7 @@ public class TransactionHelper {
                     if (resolveAgeOfCommerceTechCheck(p1, p2, tech, game)) {
                         stuffToTransButtons.add(Buttons.gray(
                                 "offerToTransact_Technology_" + p1.getColor() + "_" + p2.getColor() + "_" + tech,
-                                Mapper.getTech(tech).getName()));
+                                Mapper.getTech(tech).localizedName(Lang.of(game))));
                     }
                 }
             }
@@ -1443,7 +1443,7 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.gray(
                             "offerToTransact_EntanglementTechnology_" + p1.getColor() + "_" + p2.getColor() + "_"
                                     + tech,
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
             }
             case "AlliancePlanets" -> {
@@ -1499,7 +1499,7 @@ public class TransactionHelper {
                         Button transact = Buttons.green(
                                 "offerToTransact_ACs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                         + p1.getActionCards().get(acShortHand),
-                                Mapper.getActionCard(acShortHand).getName());
+                                Mapper.getActionCard(acShortHand).localizedName(Lang.of(game)));
                         stuffToTransButtons.add(transact);
                     }
                     if (p1.hasUnlockedBreakthrough("morphabt")) {
@@ -1509,7 +1509,7 @@ public class TransactionHelper {
                             stuffToTransButtons.add(Buttons.green(
                                     "offerToTransact_ACs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                             + actionCard.getValue(),
-                                    Mapper.getActionCard(actionCard.getKey()).getName()));
+                                    Mapper.getActionCard(actionCard.getKey()).localizedName(Lang.of(game))));
                         }
                     }
                 }
@@ -1564,13 +1564,13 @@ public class TransactionHelper {
                             stuffToTransButtons.add(Buttons.green(
                                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                                     + p1.getPromissoryNotes().get(pnShortHand),
-                                            promissoryNote.getName())
+                                            promissoryNote.localizedName(Lang.of(game)))
                                     .withEmoji(Emoji.fromFormatted(owner.fogSafeEmoji())));
                         } else {
                             stuffToTransButtons.add(Buttons.green(
                                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                                     + pnShortHand.replace("_", "fin9"),
-                                            promissoryNote.getName())
+                                            promissoryNote.localizedName(Lang.of(game)))
                                     .withEmoji(Emoji.fromFormatted(owner.fogSafeEmoji())));
                         }
                     }
@@ -1605,7 +1605,7 @@ public class TransactionHelper {
                             Button transact = Buttons.green(
                                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                                     + p1.getPromissoryNotes().get(pnShortHand),
-                                            promissoryNote.getName())
+                                            promissoryNote.localizedName(Lang.of(game)))
                                     .withEmoji(Emoji.fromFormatted(owner.fogSafeEmoji()));
                             stuffToTransButtons.add(transact);
                         } else {
@@ -1665,7 +1665,7 @@ public class TransactionHelper {
                             game);
                     String prefix = "offerToTransact_SOs_" + p1.getColor() + "_" + p2.getColor() + "_";
                     for (String soID : p1.getSecretsUnscored().keySet()) {
-                        String name = Mapper.getSecretObjective(soID).getName();
+                        String name = Mapper.getSecretObjective(soID).localizedName(lang);
                         stuffToTransButtons.add(Buttons.green(prefix + soID, name, CardEmojis.SecretObjective));
                     }
                 }
@@ -1720,7 +1720,7 @@ public class TransactionHelper {
                     tradableRelics.addAll(p1.getActualRelics());
                 }
                 for (String relic : tradableRelics) {
-                    String name = Mapper.getRelic(relic).getName();
+                    String name = Mapper.getRelic(relic).localizedName(lang);
                     stuffToTransButtons.add(Buttons.gray(prefix + "_" + relic, name, ExploreEmojis.Relic));
                 }
             }
@@ -2290,7 +2290,7 @@ public class TransactionHelper {
                     Button transact = Buttons.green(
                             factionChecker + "send_shipOrders_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                     + shipOrder,
-                            Mapper.getRelic(shipOrder).getName());
+                            Mapper.getRelic(shipOrder).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
@@ -2301,7 +2301,7 @@ public class TransactionHelper {
                     Button transact = Buttons.green(
                             factionChecker + "send_starCharts_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                     + starChart,
-                            Mapper.getRelic(starChart).getName());
+                            Mapper.getRelic(starChart).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
@@ -2327,7 +2327,7 @@ public class TransactionHelper {
                     Button transact = Buttons.green(
                             factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                     + p1.getActionCards().get(acShortHand),
-                            Mapper.getActionCard(acShortHand).getName());
+                            Mapper.getActionCard(acShortHand).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
                 if (p1.hasUnlockedBreakthrough("morphabt")) {
@@ -2337,7 +2337,7 @@ public class TransactionHelper {
                         stuffToTransButtons.add(Buttons.green(
                                 factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                         + actionCard.getValue(),
-                                Mapper.getActionCard(actionCard.getKey()).getName()));
+                                Mapper.getActionCard(actionCard.getKey()).localizedName(Lang.of(game))));
                     }
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
@@ -2374,11 +2374,12 @@ public class TransactionHelper {
                     if (game.isFowMode()) {
                         transact = Buttons.green(
                                 factionChecker + "send_PNs_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + intID,
-                                PromissoryNoteHelper.ownerColorPrefix(owner, pnShortHand) + promissoryNote.getName());
+                                PromissoryNoteHelper.ownerColorPrefix(owner, pnShortHand)
+                                        + promissoryNote.localizedName(Lang.of(game)));
                     } else {
                         transact = Buttons.green(
                                 factionChecker + "send_PNs_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + intID,
-                                promissoryNote.getName(),
+                                promissoryNote.localizedName(Lang.of(game)),
                                 owner.getFactionEmoji());
                     }
                     stuffToTransButtons.add(transact);
@@ -2418,7 +2419,7 @@ public class TransactionHelper {
                         Button transact = Buttons.gray(
                                 factionChecker + "send_Technology_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                         + tech,
-                                Mapper.getTech(tech).getName());
+                                Mapper.getTech(tech).localizedName(Lang.of(game)));
                         stuffToTransButtons.add(transact);
                     }
                 }
@@ -2443,7 +2444,7 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_EntanglementTechnology_" + FoWHelper.factionOrColorForButtonId(p2)
                                     + "_" + tech,
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
@@ -2506,7 +2507,7 @@ public class TransactionHelper {
                 Set<String> relics = new HashSet<>(p1.getActualRelics());
                 relics.addAll(p1.getTradableRelics());
                 for (String relic : relics) {
-                    String name = Mapper.getRelic(relic).getName();
+                    String name = Mapper.getRelic(relic).localizedName(lang);
                     stuffToTransButtons.add(Buttons.gray(prefix + relic, name, ExploreEmojis.Relic));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
@@ -3301,7 +3302,7 @@ public class TransactionHelper {
                         withRaw(
                                 Msg.of("transaction.button.returnNote"),
                                 "note",
-                                Mapper.getPromissoryNote(pn).getName()),
+                                Mapper.getPromissoryNote(pn).localizedName(Lang.of(game))),
                         lang));
             }
         }
@@ -3316,13 +3317,25 @@ public class TransactionHelper {
                 .filter(Objects::nonNull)
                 .map(fragment -> switch (fragment.getType().toLowerCase()) {
                     case "cultural" ->
-                        Buttons.blue(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.CFrag);
+                        Buttons.blue(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.CFrag);
                     case "industrial" ->
-                        Buttons.green(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.IFrag);
+                        Buttons.green(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.IFrag);
                     case "hazardous" ->
-                        Buttons.red(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.HFrag);
+                        Buttons.red(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.HFrag);
                     default ->
-                        Buttons.gray(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.UFrag);
+                        Buttons.gray(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.UFrag);
                 })
                 .toList();
     }

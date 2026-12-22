@@ -14,6 +14,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechSpecialtyModel;
@@ -152,12 +153,11 @@ public class MigoAbilityHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged()
-                        + ", you exhausted "
-                        + Helper.getPlanetRepresentation(planetId, game)
-                        + " while paying for technology. You may use **Pseudomorphism** to discount this tech by "
-                        + planet.getInfluence()
-                        + ".",
+                Msg.of("common.migoAbility.youExhaustedWhilePayingForTechnology")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetId, game))
+                        .with("planet2", planet.getInfluence())
+                        .build(game),
                 List.of(usePseudomorphism, Buttons.DECLINE_DELETE_BUTTONS));
     }
 
@@ -209,7 +209,9 @@ public class MigoAbilityHandler {
         announceHarvestCardsGained(
                 player,
                 gainedCards,
-                "after gaining control of " + Helper.getPlanetRepresentation(planetId, player.getGame()));
+                Msg.of("common.migoAbility.afterGainingControlOf")
+                        .with("planet", Helper.getPlanetRepresentation(planetId, player.getGame()))
+                        .build(player));
     }
 
     public static void reconcileHarvestCards(Player player) {
@@ -306,8 +308,10 @@ public class MigoAbilityHandler {
         game.setStoredValue(promptKey, "true");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose 1 Harvest card to gain from your Nevermen on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("common.migoAbility.choose1HarvestCardToGain")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
     }
 
@@ -338,7 +342,9 @@ public class MigoAbilityHandler {
             announceHarvestCardsGained(
                     player,
                     List.of(card),
-                    "from their Nevermen on " + Helper.getPlanetRepresentation(planetName, game));
+                    Msg.of("common.migoAbility.fromTheirNevermenOn")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

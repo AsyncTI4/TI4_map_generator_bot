@@ -68,7 +68,9 @@ import ti4.helpers.StatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
@@ -429,14 +431,19 @@ public class StartPhaseService {
                 for (String techID : list.split("-")) {
                     buttons.add(Buttons.green(
                             "purgeTech_" + techID,
-                            "Purge " + Mapper.getTech(techID).getName()));
+                            Msg.of("common.actionMenu.purge.button")
+                                    .with("name", Mapper.getTech(techID).localizedName(Lang.of(game)))
+                                    .build(game)));
                 }
-                String msg = player2.getRepresentationUnfogged()
-                        + " due to Saint Binal, the Rhodun hero, you have to purge 2 technologies. Use buttons to purge ";
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player2.getCorrectChannel(), msg + "the first technology.", buttons);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player2.getCorrectChannel(), msg + "the second technology.", buttons);
+                for (String order : List.of("first", "second")) {
+                    MessageHelper.sendMessageToChannelWithButtons(
+                            player2.getCorrectChannel(),
+                            Msg.of("common.zealots.purge")
+                                    .with("player", player2.getRepresentationUnfogged())
+                                    .with("order", order)
+                                    .build(game),
+                            buttons);
+                }
                 PlayHeroService.removeLeader(game, player2, player2.unsafeGetLeader("zealotshero"));
                 ButtonHelperHeroes.checkForMykoHero(game, "zealotshero", player2);
                 game.setStoredValue("zealotsHeroTechs", "");
@@ -645,7 +652,8 @@ public class StartPhaseService {
             } else {
                 Player speaker = game.getSpeaker();
                 List<Player> priorityTrack = PriorityTrackHelper.getPriorityTrack(game);
-                StringBuilder sb = new StringBuilder("**Priority Track (Speaker first)**\n");
+                StringBuilder sb = new StringBuilder(
+                        Msg.of("status.transition.priorityTrack.header").build(game) + "\n");
                 if (speaker != null) {
                     sb.append(MiscEmojis.SpeakerToken)
                             .append(' ')
@@ -767,7 +775,11 @@ public class StartPhaseService {
                     PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pn);
                     Player owner = game.getPNOwner(pn);
                     Button transact = Buttons.green(
-                            "resolvePNPlay_" + pn, "Play " + promissoryNote.getName(), owner.getFactionEmoji());
+                            "resolvePNPlay_" + pn,
+                            Msg.of("transaction.pn.play.button")
+                                    .with("pn", promissoryNote.localizedName(Lang.of(game))),
+                            Lang.of(game),
+                            owner.getFactionEmoji());
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(transact);
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
@@ -1388,7 +1400,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Quantum Datahub Node"),
+                                    .with("card", Arg.model(ModelType.TECHNOLOGY, "qdn")),
                             game,
                             buttons);
                 }
@@ -1401,7 +1413,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.privateOffer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Imperial Arbiter"),
+                                    .with("card", Arg.model(ModelType.AGENDA, "arbiter")),
                             game,
                             buttons);
                     MessageHelper.sendMessageToChannel(
@@ -1436,7 +1448,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.offer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Quantum Datahub Node"),
+                                    .with("card", Arg.model(ModelType.TECHNOLOGY, "qdn")),
                             game,
                             buttons);
                     hold = new StringBuilder("_Quantum Datahub Node_");
@@ -1450,7 +1462,7 @@ public class StartPhaseService {
                             p2.getCorrectChannel(),
                             Msg.of("status.transition.offer")
                                     .with("player", p2.getRepresentationUnfogged())
-                                    .with("card", "Imperial Arbiter"),
+                                    .with("card", Arg.model(ModelType.AGENDA, "arbiter")),
                             game,
                             buttons);
                     hold.append((hold.isEmpty()) ? "" : " or ").append("_Imperial Arbiter_");

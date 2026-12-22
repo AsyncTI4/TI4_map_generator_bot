@@ -76,7 +76,7 @@ public class YinImpulseCoreButtonHandler {
                     Lang.of(game),
                     ship.unitEmoji()));
         }
-        buttons.add(Buttons.CANCEL);
+        buttons.add(Buttons.cancel(Lang.of(game)));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),

@@ -26,15 +26,15 @@ public class NaaluButtonHandler {
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
         Leader playerLeader = player.unsafeGetLeader("naaluhero");
-        StringBuilder message2 = new StringBuilder(player.getRepresentation())
-                .append(" played ")
-                .append(Helper.getLeaderFullRepresentation(playerLeader));
+        String leader = Helper.getLeaderFullRepresentation(playerLeader);
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    message2
-                            + " - The Oracle, the Naalu hero, has been purged. \n\n Sent buttons to resolve to everyone's channels");
+                    Msg.of("common.faction.naalu.hero.purged")
+                            .with("player", player.getRepresentation())
+                            .with("leader", leader)
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -42,10 +42,7 @@ public class NaaluButtonHandler {
             return;
         }
         var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
-                game,
-                player,
-                "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.",
-                "naaluOracleSend_");
+                game, player, Msg.of("common.faction.naalu.hero.sendNote").build(game), "naaluOracleSend_");
         HERO_TRACKER.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }

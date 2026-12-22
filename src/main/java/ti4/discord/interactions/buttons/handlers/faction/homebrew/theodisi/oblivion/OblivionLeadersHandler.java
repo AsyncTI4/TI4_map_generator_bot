@@ -23,6 +23,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
@@ -148,7 +149,9 @@ public class OblivionLeadersHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + COMMANDER_UNIT + payload[0] + "|" + payload[1] + "|"
                                 + planet.getName(),
-                        "Produce on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("common.oblivionLeaders.produceOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + COMMANDER_UNIT + payload[0] + "|" + payload[1] + "|space",
@@ -399,8 +402,10 @@ public class OblivionLeadersHandler {
 
         ButtonHelper.deleteMessage(event);
 
-        String result =
-                player.getRepresentation() + " placed " + placedTile.getRepresentationForButtons(game, player) + ".";
+        String result = Msg.of("common.oblivionLeaders.placed")
+                .with("player", player.getRepresentation())
+                .with("system", placedTile.getRepresentationForButtons(game, player))
+                .build(game);
         if (placedTile.getPlanetUnitHolders().isEmpty()) {
             result += " A frontier token was placed in that system.";
         }

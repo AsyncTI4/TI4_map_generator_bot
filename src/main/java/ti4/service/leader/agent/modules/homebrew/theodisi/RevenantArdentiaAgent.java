@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.RemoveCommandCounterService;
@@ -53,9 +54,11 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             }
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     agentOwner.getCardsInfoThread(),
-                    agentOwner.getRepresentationNoPing() + ", " + tokenOwner.getRepresentationNoPing()
-                            + " placed a command token in " + sourceTile.getRepresentationForButtons(game, agentOwner)
-                            + ". You may exhaust **Kruth Torrious, the Revenant agent** to move it.",
+                    Msg.of("common.revenantArdentiaAgent.placedACommandTokenInYou")
+                            .with("player", agentOwner.getRepresentationNoPing())
+                            .with("player2", tokenOwner.getRepresentationNoPing())
+                            .with("system", sourceTile.getRepresentationForButtons(game, agentOwner))
+                            .build(game),
                     offerButtons(agentOwner, tokenOwner, sourceTile));
         }
     }
@@ -108,15 +111,19 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         destinationTile.addCC(Mapper.getCCID(tokenOwner.getColor()));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                agentOwner.getRepresentationNoPing() + " moved " + tokenOwner.getRepresentationNoPing()
-                        + "'s command token to " + destinationTile.getRepresentationForButtons(game, agentOwner)
-                        + " with **Kruth Torrious**.");
+                Msg.of("common.revenantArdentiaAgent.movedSCommandTokenToWith")
+                        .with("player", agentOwner.getRepresentationNoPing())
+                        .with("player2", tokenOwner.getRepresentationNoPing())
+                        .with("system", destinationTile.getRepresentationForButtons(game, agentOwner))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     tokenOwner.getCorrectChannel(),
-                    tokenOwner.getRepresentation() + ", " + agentOwner.getRepresentationNoPing()
-                            + " moved your command token to "
-                            + destinationTile.getRepresentationForButtons(game, tokenOwner) + ".");
+                    Msg.of("common.revenantArdentiaAgent.movedYourCommandTokenTo")
+                            .with("player", tokenOwner.getRepresentation())
+                            .with("player2", agentOwner.getRepresentationNoPing())
+                            .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -146,7 +153,9 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                 .filter(tile -> !tile.hasCC(token))
                 .map(tile -> Buttons.green(
                         movePrefix(agentOwner, tokenOwner) + tile.getPosition(),
-                        "Move to " + tile.getRepresentationForButtons(game, agentOwner)))
+                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                                .with("system", tile.getRepresentationForButtons(game, agentOwner))
+                                .build(game)))
                 .toList();
     }
 

@@ -224,8 +224,7 @@ public final class BreakthroughCommandHelper {
                     .with("name", bt.localizedName(language))
                     .build(game);
             if ("naazbt".equalsIgnoreCase(bt.getID())) {
-                message +=
-                        "\n-# You may choose a style of Eidolon Maximum with the `/user set_preferred_settings voltron_style:` command.";
+                message += Msg.of("common.eidolon.style").build(game);
             }
             List<MessageEmbed> embeds = Collections.singletonList(bt.getRepresentationEmbed(false, language));
             MessageHelper.sendMessageToChannelWithEmbeds(player.getCorrectChannel(), message, embeds);
@@ -323,25 +322,27 @@ public final class BreakthroughCommandHelper {
     }
 
     private static String rollFractureMessage(Game game) {
-        String hits = DiceEmojis.d10blue_1 + " or a " + DiceEmojis.d10blue_0;
-        if (game.isCosmicConvergenceMode()) {
-            return "_Cosmic Convergence_: use the button to roll 2 dice. If either is a " + hits
-                    + ", The Fracture expands.";
-        }
-        return "It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
-                + "\n If you roll a " + hits + ", The Fracture will appear.";
+        Msg message = Msg.of(
+                        game.isCosmicConvergenceMode()
+                                ? "common.fracture.roll.cosmicConvergence"
+                                : "common.fracture.roll.prompt")
+                .with("one", DiceEmojis.d10blue_1.toString())
+                .with("zero", DiceEmojis.d10blue_0.toString());
+        return message.build(game);
     }
 
     private static void serveRollFractureButtons(Player player, String btID) {
         String id = player.factionButtonChecker() + "rollFracture_" + btID;
-        Button rollFracture = Buttons.green(id, "Roll For The Fracture", MiscEmojis.RollDice);
+        SupportedLanguage lang = Lang.of(player.getGame());
+        Button rollFracture = Buttons.green(id, Msg.of("common.fracture.roll.button"), lang, MiscEmojis.RollDice);
         String message = rollFractureMessage(player.getGame());
+        String spawnLabel = Msg.of("common.fracture.spawn.button").build(lang);
         if ("cabalbt".equals(btID)) {
-            rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.Cabal.asEmoji());
+            rollFracture = rollFracture.withLabel(spawnLabel).withEmoji(FactionEmojis.Cabal.asEmoji());
             message = Msg.of("common.action.breakthroughCommandHelper.roll").build(player.getGame());
         }
         if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(btID)) {
-            rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.onyxxa.asEmoji());
+            rollFracture = rollFracture.withLabel(spawnLabel).withEmoji(FactionEmojis.onyxxa.asEmoji());
             message =
                     Msg.of("common.action.breakthroughCommandHelper.rollStones").build(player.getGame());
         }
@@ -456,16 +457,19 @@ public final class BreakthroughCommandHelper {
             if (factionsWithToken.contains(p2.getFaction())) {
                 buttons.add(Buttons.red(
                         "removeNekroToken_" + p2.getFaction(),
-                        "Remove " + p2.getFactionNameOrColor() + " Token",
+                        Msg.of("common.nekroBreakthrough.removeToken.button")
+                                .with("faction", p2.getFactionNameOrColor()),
+                        Lang.of(game),
                         p2.getFactionEmojiOrColor()));
             } else {
                 buttons.add(Buttons.green(
                         "addNekroToken_" + p2.getFaction(),
-                        "Add " + p2.getFactionNameOrColor() + " Token",
+                        Msg.of("common.nekroBreakthrough.addToken.button").with("faction", p2.getFactionNameOrColor()),
+                        Lang.of(game),
                         p2.getFactionEmojiOrColor()));
             }
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 

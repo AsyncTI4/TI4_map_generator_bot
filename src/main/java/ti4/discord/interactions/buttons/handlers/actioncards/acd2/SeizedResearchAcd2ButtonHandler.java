@@ -81,16 +81,21 @@ class SeizedResearchAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no eligible _Seized Research_ options remaining for "
-                            + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + ".");
+                    Msg.of("ac.seizedResearchAcd2.thereAreNoEligibleSeizedResearch")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with(
+                                    "planet",
+                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose how to resolve _Seized Research_ for "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + ".",
+                Msg.of("ac.seizedResearchAcd2.chooseHowToResolveSeizedResearch")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                        .build(game),
                 buttons);
     }
 
@@ -134,9 +139,10 @@ class SeizedResearchAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which technology to research with _Seized Research_"
-                        + " from " + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)
-                        + ".",
+                Msg.of("ac.seizedResearchAcd2.chooseWhichTechnologyToResearchWith")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                        .build(game),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 

@@ -37,6 +37,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -182,8 +183,11 @@ public final class FOWPlusService {
                 .setRequired(true)
                 .build();
 
-        Modal blindActivationModal = Modal.create("blindActivation_" + event.getMessageId(), "Activate a blind tile")
-                .addComponents(Label.of("Position to activate", position))
+        Modal blindActivationModal = Modal.create(
+                        "blindActivation_" + event.getMessageId(),
+                        Msg.of("fow.fOWPlus.blindModal.title").build(game))
+                .addComponents(
+                        Label.of(Msg.of("fow.fOWPlus.blindModal.position").build(game), position))
                 .build();
 
         event.replyModal(blindActivationModal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -196,7 +200,11 @@ public final class FOWPlusService {
         String position = event.getValue(Constants.POSITION).getAsString().trim();
 
         if (!MapPositionMapper.isTilePositionValid(position)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Position " + position + " is invalid.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.faction.creussIff.invalidPosition")
+                            .with("position", position)
+                            .build(game));
             return;
         }
 
@@ -217,7 +225,8 @@ public final class FOWPlusService {
         List<Button> chooseTileButtons = new ArrayList<>();
         chooseTileButtons.add(Buttons.green(
                 factionChecker + "ringTile_" + targetPosition, tile.getRepresentationForButtons(game, player)));
-        chooseTileButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
+        chooseTileButtons.add(Buttons.red(
+                DifferentDestinationIds.FROM_RING_PICKER, Msg.of("common.browse.ring.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("fow.fOWPlus.chooseSystemWishActivate").build(game),
@@ -260,8 +269,9 @@ public final class FOWPlusService {
     public static void resolveVoidActivation(Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                "## Your ships continued their journey into The Void " + MiscEmojis.GravityRift
-                        + " never to be seen again...");
+                Msg.of("fow.fOWPlus.void")
+                        .with("emoji", MiscEmojis.GravityRift.toString())
+                        .build(game));
 
         Map<String, Map<UnitKey, List<Integer>>> unitsGoingToVoid = game.getTacticalActionDisplacement();
         float valueOfUnitsLost = 0.0f;
@@ -341,22 +351,29 @@ public final class FOWPlusService {
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged()
-                                + ", please choose a system to eject your non-infantry units.",
+                        Msg.of("fow.fOWPlus.wave.choose")
+                                .with("player", player.getRepresentationUnfogged())
+                                .build(game),
                         waveButtons);
                 break;
 
             case FOWPLUS_EXPLORE_VORTEX:
                 AddTokenCommand.addToken(event, tile, "vortex", game);
-                FoWHelper.pingSystem(game, tile.getPosition(), "Space warps unnaturally.");
+                FoWHelper.pingSystem(
+                        game,
+                        tile.getPosition(),
+                        Msg.of("fow.fOWPlus.vortex.ping").build(game));
                 int nonCarriedFF = ButtonHelper.fleetAndCapacity(player, game, tile, false)[4];
                 if (nonCarriedFF > 0) {
                     RemoveUnitService.removeUnit(
                             event, tile, game, player, tile.getSpaceUnitHolder(), UnitType.Fighter, nonCarriedFF);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentationUnfogged() + " You lost " + nonCarriedFF + " " + UnitEmojis.fighter
-                                    + " Fighters to the Vortex.");
+                            Msg.of("fow.fOWPlus.vortex.fightersLost")
+                                    .with("player", player.getRepresentationUnfogged())
+                                    .with("count", String.valueOf(nonCarriedFF))
+                                    .with("emoji", UnitEmojis.fighter.toString())
+                                    .build(game));
                 }
                 break;
 
@@ -364,10 +381,13 @@ public final class FOWPlusService {
                 RemoveCommandCounterService.fromTile(event, player, tile);
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged() + ", use the button to gain one command token.",
+                        Msg.of("fow.fOWPlus.clarity.prompt")
+                                .with("player", player.getRepresentationUnfogged())
+                                .build(game),
                         Buttons.green(
                                 player.factionButtonChecker() + "redistributeCCButtons_deleteThisMessage",
-                                "Gain Command Token"));
+                                Msg.of("fow.fOWPlus.clarity.button"),
+                                Lang.of(game)));
                 break;
 
             case FOWPLUS_EXPLORE_FRACTURE:
@@ -383,25 +403,30 @@ public final class FOWPlusService {
                 List<Button> buttons = ButtonHelperActionCards.getPlagiarizeButtons(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        !buttons.isEmpty()
-                                ? "Please choose the technology you wish to gain."
-                                : "No valid technologies to gain.",
+                        Msg.of(buttons.isEmpty() ? "fow.fOWPlus.spoor.none" : "fow.fOWPlus.spoor.choose")
+                                .build(game),
                         buttons);
                 break;
 
             case FOWPLUS_EXPLORE_SACRIFICE:
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged() + " Use buttons to resolve Founder's Sacrifice",
+                        Msg.of("fow.fOWPlus.sacrifice.prompt")
+                                .with("player", player.getRepresentationUnfogged())
+                                .build(game),
                         Arrays.asList(
                                 Buttons.green(
                                         "winnuStructure_sd_" + planetID,
-                                        "Place 1 space dock on " + Helper.getPlanetRepresentation(planetID, game),
+                                        Msg.of("fow.fOWPlus.sacrifice.dock.button")
+                                                .with("planet", Helper.getPlanetRepresentation(planetID, game)),
+                                        Lang.of(game),
                                         UnitEmojis.spacedock),
                                 Buttons.gray(
                                         "fowplus_sacrifice_" + planetID,
-                                        "Destroy ground forces on " + Helper.getPlanetRepresentation(planetID, game)),
-                                Buttons.DONE_RED_DELETE_BUTTONS));
+                                        Msg.of("fow.fOWPlus.sacrifice.destroy.button")
+                                                .with("planet", Helper.getPlanetRepresentation(planetID, game)),
+                                        Lang.of(game)),
+                                Buttons.doneRedDeleteButtons(Lang.of(game))));
                 break;
         }
     }
@@ -446,18 +471,19 @@ public final class FOWPlusService {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " Units ejected to " + targetPos + " due to Gravity Wave."
-                        + (infs > 0
-                                ? " " + infs + " " + StringUtils.repeat(UnitEmojis.infantry.toString(), infs)
-                                        + " was left behind."
-                                : ""));
+                Msg.of("fow.fOWPlus.wave.ejected")
+                        .with("player", player.getRepresentation())
+                        .with("position", targetPos)
+                        .with("left", infs > 0 ? "yes" : "no")
+                        .with("count", String.valueOf(infs))
+                        .with("emoji", StringUtils.repeat(UnitEmojis.infantry.toString(), infs))
+                        .build(game));
 
         if (!currentTile.isGravityRift()) {
             AddTokenCommand.addToken(event, currentTile, "gravityrift", game);
         }
 
-        FoWHelper.pingSystem(game, currentPos, "Gravity phenomenon detected.");
+        FoWHelper.pingSystem(game, currentPos, Msg.of("fow.fOWPlus.wave.ping").build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.unit.AddUnitService;
@@ -129,14 +130,18 @@ public class ThurvialiAbilityHandler {
         ThurvialiBreakthroughHandler.offerNeurografting(event, game, player, planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " using _Celestial Envoys_.");
+                Msg.of("common.thurvialiAbility.placed1InfantryIntoCoexistenceOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentation() + ", " + player.getRepresentationNoPing()
-                            + " placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+                    Msg.of("common.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                            .with("player", target.getRepresentation())
+                            .with("player2", player.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -155,7 +160,9 @@ public class ThurvialiAbilityHandler {
                 buttons.add(Buttons.green(
                         owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + planet.getName(),
-                        "Place Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("common.thurvialiAbility.placeInfantryOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
         }
         return buttons;

@@ -82,7 +82,9 @@ public class BlueReverieArtifactRelicHandler {
         List<Button> buttons = planets.stream()
                 .map(planet -> Buttons.red(
                         player.factionButtonChecker() + HAZARDOUS_PLANET + planet.getName(),
-                        "Use Hazardous Artifact on " + Helper.getPlanetRepresentation(planet.getName(), game)))
+                        Msg.of("common.blueReverieArtifactRelic.useHazardousArtifactOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
@@ -127,8 +129,10 @@ public class BlueReverieArtifactRelicHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " discarded _Hazardous Artifact_; units are now coexisting on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("common.blueReverieArtifactRelic.discardedHazardousArtifactUnitsAreNow")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

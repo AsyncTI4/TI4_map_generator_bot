@@ -29,10 +29,15 @@ public class UnlockLeaderService {
         LeaderModel leaderModel = playerLeader.getLeaderModel().orElse(null);
         String message;
         if (leaderModel != null) {
-            message = player.getRepresentation() + " has unlocked their " + leaderModel.getType() + ".";
+            message = Msg.of("common.unlockLeader.unlockedType")
+                    .with("player", player.getRepresentation())
+                    .with("type", leaderModel.getType())
+                    .build(game);
         } else {
-            message =
-                    player.getRepresentation() + " unlocked " + Helper.getLeaderFullRepresentation(playerLeader) + ".";
+            message = Msg.of("common.unlockLeader.unlocked")
+                    .with("player", player.getRepresentation())
+                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
+                    .build(game);
         }
         unlockLeader(leaderID, game, player, message);
     }
@@ -85,24 +90,18 @@ public class UnlockLeaderService {
             CardsInfoService.sendVariousAdditionalButtons(game, player);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    player.getRepresentationUnfogged()
-                            + ", you may use M'aban, the Naalu Commander, via button in your `#cards-info` thread.");
+                    Msg.of("common.unlockLeader.naaluCommander")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
         }
 
         if ("xxchahero".equals(leaderID)) {
-            if (game.getPhaseOfGame().contains("status")) {
-                MessageHelper.sendMessageToChannel(
-                        channel,
-                        "Reminder, " + player.getRepresentationUnfogged()
-                                + ", that officially Xxekir Grom remains locked until after both objectives have been scored;"
-                                + " you cannot use the ability to pay for any requirements of the unlocking objectives (if they're spendies).");
-            } else {
-                MessageHelper.sendMessageToChannel(
-                        channel,
-                        "Reminder, " + player.getRepresentationUnfogged()
-                                + ", that officially Xxekir Grom remains locked until after the objective has been scored;"
-                                + " you cannot use the ability to pay for any requirements of the unlocking objective (if it's a spendie).");
-            }
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Msg.of("common.unlockLeader.xxchaHeroReminder")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("both", game.getPhaseOfGame().contains("status") ? "yes" : "no")
+                            .build(game));
         }
 
         if ("veylorhero".equals(leaderID)) {

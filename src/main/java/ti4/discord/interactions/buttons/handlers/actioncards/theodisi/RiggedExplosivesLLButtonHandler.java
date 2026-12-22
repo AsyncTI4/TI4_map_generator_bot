@@ -16,6 +16,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -223,7 +225,10 @@ public class RiggedExplosivesLLButtonHandler {
                                 + holder.getName()
                                 + "|"
                                 + unitKey.asyncID(),
-                        "Select " + unit.getName() + " on " + Helper.getPlanetRepresentation(holder.getName(), game),
+                        Msg.of("ac.riggedExplosivesLL.selectOn")
+                                .with("name", unit.localizedName(Lang.of(game)))
+                                .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
+                                .build(game),
                         unitKey.unitEmoji()));
             }
         }

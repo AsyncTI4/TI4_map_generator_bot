@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -45,15 +46,19 @@ class BrutalOccupationAcd2ButtonHandler {
         List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(
                 game, ButtonHelper.getUnitHolderFromPlanetName(planet, game), player);
         if (!buttons.isEmpty()) {
-            String message = player.getFactionEmoji() + ", please press the button to explore "
-                    + Helper.getPlanetRepresentation(planet, game) + ".";
+            String message = Msg.of("ac.brutalOccupationAcd2.pleasePressTheButtonToExplore")
+                    .with("faction", player.getFactionEmoji())
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " readied and explored "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game) + ".");
+                Msg.of("ac.brutalOccupationAcd2.readiedAndExplored")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                        .build(game));
     }
 }

@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -43,7 +44,9 @@ public class TaFactionTechHandler {
             if (planet != null && TaAbilityHandler.planetHasAnyAttachment(tile, planetName)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + QR_SELECT_PLANET + tile.getPosition() + "|" + planetName,
-                        "Choose " + Helper.getPlanetRepresentation(planetName, game)));
+                        Msg.of("common.taFactionTech.choose")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
             }
         }
         if (buttons.isEmpty()) {
@@ -92,8 +95,10 @@ public class TaFactionTechHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a structure to place on "
-                        + Helper.getPlanetRepresentation(parts[1], game) + " with _Quantum Restructuring_.",
+                Msg.of("common.taFactionTech.chooseAStructureToPlaceOn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(parts[1], game))
+                        .build(game),
                 buttons);
     }
 
@@ -121,8 +126,11 @@ public class TaFactionTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + structure.getName() + " on "
-                        + Helper.getPlanetRepresentation(parts[2], game) + " with _Quantum Restructuring_.");
+                Msg.of("common.taFactionTech.placedOnWithQuantumRestructuring")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("name", structure.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(parts[2], game))
+                        .build(game));
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
     }
 
@@ -250,11 +258,12 @@ public class TaFactionTechHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " exhausted " + Helper.getPlanetRepresentation(costPlanet, game)
-                        + " to ready " + Helper.getPlanetRepresentation(targetPlanet, game)
-                        + " using _Resource Optimization_."
-                        + readiedAbility);
+                Msg.of("common.taFactionTech.exhaustedToReadyUsingResourceOptimization")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(costPlanet, game))
+                        .with("planet2", Helper.getPlanetRepresentation(targetPlanet, game))
+                        .with("readiedAbility", readiedAbility)
+                        .build(game));
     }
 
     @ButtonHandler(RO_DECLINE)

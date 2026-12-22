@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 
@@ -60,10 +62,10 @@ public class IronBreakthroughHandler {
         List<Button> buttons = getProducerButtons(game, player, tile);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", choose 1 unit whose PRODUCTION ability you will resolve in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with _Hyperstatic Relays_.",
+                Msg.of("common.ironBreakthrough.choose1UnitWhoseProductionAbility")
+                        .with("player", player.getRepresentation())
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -95,14 +97,12 @@ public class IronBreakthroughHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "ironBt", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", resolve "
-                        + unit.getName()
-                        + "'s PRODUCTION ability in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with _Hyperstatic Relays_. The combined cost is reduced by "
-                        + discount
-                        + ".",
+                Msg.of("common.ironBreakthrough.resolveSProductionAbilityInWith")
+                        .with("player", player.getRepresentation())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("discount", discount)
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

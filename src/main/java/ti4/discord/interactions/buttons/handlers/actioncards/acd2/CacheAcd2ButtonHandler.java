@@ -30,8 +30,10 @@ class CacheAcd2ButtonHandler {
                 .filter(planet -> !planet.isHomePlanet(game))
                 .map(planet -> Buttons.green(
                         "resolveCacheStep2_" + planet.getName(),
-                        Helper.getPlanetRepresentation(planet.getName(), game) + " ("
-                                + planet.getSumResourcesInfluence() + " TG)"))
+                        Msg.of("ac.cacheAcd2.tg")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .with("planet2", planet.getSumResourcesInfluence())
+                                .build(game)))
                 .toList();
 
         if (buttons.isEmpty()) {
@@ -61,7 +63,9 @@ class CacheAcd2ButtonHandler {
         if (!player.hasPlanetReady(planetName)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Helper.getPlanetRepresentation(planetName, game) + " is already exhausted.");
+                    Msg.of("ac.cacheAcd2.isAlreadyExhausted")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
             return;
         }
 
@@ -73,8 +77,10 @@ class CacheAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " exhausted "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)
-                        + " and gained " + StringHelper.pluralize(tgGain, "trade good") + " from _Cache_.");
+                Msg.of("ac.cacheAcd2.exhaustedAndGainedFromCache")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                        .with("stringHelper", StringHelper.pluralize(tgGain, "trade good"))
+                        .build(game));
     }
 }

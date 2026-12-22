@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -169,8 +171,12 @@ public final class MyrrAgent extends AgentModule<MyrrAgent.ShipsMoved> {
         game.setStoredValue(POSITION + player.getFaction(), tile.getPosition());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " destroyed 1 " + unit.getName() + " using Kelron Dross, the Myrr agent. "
-                        + tile.getRepresentationForButtons(game, player) + " gained PRODUCTION " + production + ".");
+                Msg.of("common.myrrAgent.destroyed1UsingKelronDrossThe")
+                        .with("player", player.getRepresentation())
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("production", production)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

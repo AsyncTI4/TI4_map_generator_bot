@@ -26,6 +26,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -249,7 +250,7 @@ class TacticalActionButtonHandlers {
                     List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
                             game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
 
-                    String planetName = Mapper.getPlanet(planet).getNameNullSafe();
+                    String planetName = Mapper.getPlanet(planet).localizedNameNullSafe(Lang.of(game));
                     String undidMsg = TacticalMessages.build(
                             TacticalMessages.undidLanding(
                                     player.getFactionEmojiOrColor(),
@@ -309,7 +310,7 @@ class TacticalActionButtonHandlers {
                     List<RemovedUnit> toAdd = removed.stream()
                             .map(r -> r.onUnitHolder(addToHolder))
                             .toList();
-                    String planetName = Mapper.getPlanet(planet).getNameNullSafe();
+                    String planetName = Mapper.getPlanet(planet).localizedNameNullSafe(Lang.of(game));
                     String landingMsg = TacticalMessages.build(
                             TacticalMessages.landed(
                                     player.fogSafeEmoji(), amount, colorMsg, type.humanReadableName(), planetName),

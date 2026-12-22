@@ -7,6 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -28,7 +29,7 @@ class RelicReady extends GameStateSubcommand {
         String relicId = event.getOption(Constants.RELIC).getAsString();
         if (player.hasRelic(relicId)) {
             player.removeExhaustedRelic(relicId);
-            String relicName = Mapper.getRelic(relicId).getName();
+            String relicName = Mapper.getRelic(relicId).localizedName(Lang.of(getGame()));
             MessageHelper.sendMessageToEventChannel(
                     event, Msg.of("explore.relic.command.readied").with("relic", Arg.raw(relicName)), getGame());
         } else {

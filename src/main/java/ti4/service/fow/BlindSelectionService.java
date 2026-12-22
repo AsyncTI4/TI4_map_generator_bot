@@ -24,7 +24,10 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -94,24 +97,26 @@ public class BlindSelectionService {
             }
         }
 
-        buttons.add(blindTargetButton(buttonPrefix, type));
+        buttons.add(blindTargetButton(game, buttonPrefix, type));
     }
 
     /** The red "Blind Target" button that opens the type-a-name modal. */
-    public static Button blindTargetButton(String buttonPrefix, boolean planetType) {
-        return blindTargetButton(buttonPrefix, planetType ? PLANET : POSITION);
+    public static Button blindTargetButton(Game game, String buttonPrefix, boolean planetType) {
+        return blindTargetButton(game, buttonPrefix, planetType ? PLANET : POSITION);
     }
 
     /**
      * Blind target for a specific unit holder inside a system. Typing a system position selects the holder in
      * space; typing a planet name selects the holder on that planet.
      */
-    public static Button blindUnitHolderTargetButton(String buttonPrefix) {
-        return blindTargetButton(buttonPrefix, UNIT_HOLDER);
+    public static Button blindUnitHolderTargetButton(Game game, String buttonPrefix) {
+        return blindTargetButton(game, buttonPrefix, UNIT_HOLDER);
     }
 
-    private static Button blindTargetButton(String buttonPrefix, String type) {
-        return Buttons.red("blindSelection~MDL_" + encodePrefix(buttonPrefix) + "_" + type, "Blind Target");
+    private static Button blindTargetButton(Game game, String buttonPrefix, String type) {
+        return Buttons.red(
+                "blindSelection~MDL_" + encodePrefix(buttonPrefix) + "_" + type,
+                Msg.of("fow.blindSelection.target.button").build(game));
     }
 
     /**
@@ -142,20 +147,20 @@ public class BlindSelectionService {
     }
 
     @ButtonHandler(value = "blindSelection~MDL", save = false)
-    public static void offerBlindPositionSelection(ButtonInteractionEvent event, String buttonID) {
+    public static void offerBlindPositionSelection(ButtonInteractionEvent event, String buttonID, Game game) {
         String[] splitButton = buttonID.replace("blindSelection~MDL_", "").split("_");
         String encodedButtonPrefix = splitButton[0];
         String type = splitButton[1];
 
         TextInput target = TextInput.create(TARGET, TextInputStyle.SHORT)
                 .setRequired(true)
-                .setPlaceholder(blindPromptPlaceholder(type))
+                .setPlaceholder(blindPromptPlaceholder(type, Lang.of(game)))
                 .build();
 
         Modal blindSelectionModal = Modal.create(
                         "blindSelection_" + event.getMessageId() + "_" + encodedButtonPrefix + "_" + type,
-                        "Blind Target")
-                .addComponents(Label.of(blindPromptLabel(type), target))
+                        Msg.of("fow.blindSelection.target.button").build(game))
+                .addComponents(Label.of(blindPromptLabel(type, Lang.of(game)), target))
                 .build();
 
         event.replyModal(blindSelectionModal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -163,24 +168,14 @@ public class BlindSelectionService {
 
     // Say what the field wants. The old prompt was just "Target", so on a position-type selection sitting
     // under a list of planet names the natural thing to type was a planet name, and it simply failed.
-    static String blindPromptLabel(String type) {
-        if (PLANET.equals(type)) {
-            return "Planet name";
-        }
-        if (UNIT_HOLDER.equals(type)) {
-            return "Planet name, or system position for space";
-        }
-        return "System position, or a planet in it";
+    static String blindPromptLabel(String type, SupportedLanguage language) {
+        return Msg.of("fow.blindSelection.prompt.modalLabel").with("type", type).build(language);
     }
 
-    static String blindPromptPlaceholder(String type) {
-        if (PLANET.equals(type)) {
-            return "e.g. Mellon";
-        }
-        if (UNIT_HOLDER.equals(type)) {
-            return "e.g. Mellon for the planet, or 305 for the one in space";
-        }
-        return "e.g. 305, or Mellon";
+    static String blindPromptPlaceholder(String type, SupportedLanguage language) {
+        return Msg.of("fow.blindSelection.prompt.placeholder")
+                .with("type", type)
+                .build(language);
     }
 
     /**
@@ -231,17 +226,21 @@ public class BlindSelectionService {
     }
 
     /** Readable text for a parsed target, including the {@code <position>_<holder>} composite form. */
-    private static String describeTarget(String target) {
+    private static String describeTarget(Game game, String target) {
         String holder = StringUtils.substringAfter(target, "_");
         if (!holder.isEmpty()) {
             String position = StringUtils.substringBefore(target, "_");
-            return Constants.SPACE.equals(holder) ? "Space in " + position : planetName(holder) + " (" + position + ")";
+            return Constants.SPACE.equals(holder)
+                    ? Msg.of("fow.blindSelection.space.button")
+                            .with("position", position)
+                            .build(game)
+                    : planetName(game, holder) + " (" + position + ")";
         }
-        return Mapper.isValidPlanet(target) ? planetName(target) : target;
+        return Mapper.isValidPlanet(target) ? planetName(game, target) : target;
     }
 
-    private static String planetName(String planetId) {
-        String name = Mapper.getPlanetRepresentations().get(planetId);
+    private static String planetName(Game game, String planetId) {
+        String name = Helper.getPlanetName(planetId, Lang.of(game));
         return name == null ? planetId : name;
     }
 
@@ -273,15 +272,18 @@ public class BlindSelectionService {
             return;
         }
 
-        String buttonLabel = describeTarget(target);
+        String buttonLabel = describeTarget(game, target);
         List<Button> chooseTargetButtons = new ArrayList<>();
         chooseTargetButtons.add(
                 Buttons.blue("blindValidation_" + encodedButtonPrefix + "_" + type + "_" + target, buttonLabel));
-        chooseTargetButtons.add(
-                Buttons.red("blindSelection~MDL_" + encodedButtonPrefix + "_" + type, "Change Selection"));
+        chooseTargetButtons.add(Buttons.red(
+                "blindSelection~MDL_" + encodedButtonPrefix + "_" + type,
+                Msg.of("fow.blindSelection.change.button").build(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + ", please choose the target.",
+                Msg.of("fow.blindSelection.choose")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 chooseTargetButtons);
 
         event.getMessageChannel().deleteMessageById(origMessageId).queue(Consumers.nop(), BotLogger::catchRestError);

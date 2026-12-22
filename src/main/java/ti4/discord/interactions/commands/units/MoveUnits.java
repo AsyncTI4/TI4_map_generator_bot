@@ -119,12 +119,15 @@ public class MoveUnits extends GameStateCommand {
                     || space.getUnitCount(UnitType.Infantry, getPlayer()) > 0;
             if (doesTileHaveFloatingGF) {
                 List<Button> buttons = TacticalActionService.getLandingUnitsButtons(game, getPlayer(), tileTo);
-                Button concludeMove =
-                        Buttons.red(getPlayer().factionButtonChecker() + "deleteButtons", "Done Landing Troops");
+                Button concludeMove = Buttons.red(
+                        getPlayer().factionButtonChecker() + "deleteButtons",
+                        Msg.of("tactical.landing.doneLanding.button").build(getPlayer()));
                 buttons.add(concludeMove);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
-                        getPlayer().getRepresentation() + " you can use these buttons to land troops if necessary",
+                        Msg.of("tactical.landing.optional")
+                                .with("player", getPlayer().getRepresentation())
+                                .build(getPlayer()),
                         buttons);
             }
         }

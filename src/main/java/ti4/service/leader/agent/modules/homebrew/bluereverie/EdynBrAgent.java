@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -77,10 +78,11 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     agentOwner.getCardsInfoThread(),
-                    agentOwner.getRepresentation() + ", " + landingPlayer.getRepresentationNoPing()
-                            + " committed units to "
-                            + Helper.getPlanetRepresentation(unitHolder.getName(), game)
-                            + ". You may exhaust Allant to allow their units to enter coexistence.",
+                    Msg.of("common.edynBrAgent.committedUnitsToYouMayExhaust")
+                            .with("player", agentOwner.getRepresentation())
+                            .with("player2", landingPlayer.getRepresentationNoPing())
+                            .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                            .build(game),
                     List.of(
                             coexistenceButton(agentOwner, landingPlayer, unitHolder.getName()),
                             Buttons.red(agentOwner.factionButtonChecker() + DECLINE_AGENT, "Decline")));
@@ -113,10 +115,11 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
         }
         MessageHelper.sendMessageToChannel(
                 landingPlayer.getCorrectChannel(),
-                landingPlayer.getRepresentationNoPing() + " entered coexistence on "
-                        + Helper.getPlanetRepresentation(planet, use.game()) + " with "
-                        + use.agentNameFor(landingPlayer)
-                        + ".");
+                Msg.of("common.edynBrAgent.enteredCoexistenceOnWith")
+                        .with("player", landingPlayer.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
+                        .with("use", use.agentNameFor(landingPlayer))
+                        .build(landingPlayer));
         return AgentOutcome.none();
     }
 

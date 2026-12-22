@@ -303,8 +303,9 @@ public class AgendaRiderHelper {
                 var relicModel = Mapper.getRelic(relic);
                 if (relicModel == null) continue;
                 Button button = rider == null
-                        ? Buttons.blue(prefix + "_" + relic, relicModel.getName())
-                        : Buttons.blue(prefix + "rider_relic;" + relic + "_" + rider, relicModel.getName());
+                        ? Buttons.blue(prefix + "_" + relic, relicModel.localizedName(Lang.of(game)))
+                        : Buttons.blue(
+                                prefix + "rider_relic;" + relic + "_" + rider, relicModel.localizedName(Lang.of(game)));
                 buttons.add(button);
             }
         }
@@ -488,9 +489,10 @@ public class AgendaRiderHelper {
             for (TechnologyModel tech : ListTechService.getAllNonFactionUnitUpgradeTech(game, player)) {
                 Button button;
                 if (rider == null) {
-                    button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.getName());
+                    button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.localizedName(Lang.of(game)));
                 } else {
-                    button = Buttons.blue(prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.getName());
+                    button = Buttons.blue(
+                            prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.localizedName(Lang.of(game)));
                 }
                 buttons.add(button);
             }
@@ -503,9 +505,10 @@ public class AgendaRiderHelper {
         for (TechnologyModel tech : ListTechService.getAllNonFactionUnitUpgradeTech(game)) {
             Button button;
             if (rider == null) {
-                button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.getName());
+                button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.localizedName(Lang.of(game)));
             } else {
-                button = Buttons.blue(prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.getName());
+                button = Buttons.blue(
+                        prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.localizedName(Lang.of(game)));
             }
             buttons.add(button);
         }

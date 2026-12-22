@@ -58,9 +58,10 @@ public final class MahactAgent extends AgentModule<Integer> {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Integer> use) {
-        return " has exhausted " + use.agentName() + " to follow **" + Helper.getSCName(use.payload(), use.game())
-                + "**.";
+    public Msg exhaustAnnouncement(AgentUse<Integer> use) {
+        return Msg.of("common.agent.mahact.exhausted")
+                .with("agent", use.agentName())
+                .with("card", Helper.getSCName(use.payload(), use.game()));
     }
 
     @Override
@@ -112,7 +113,11 @@ public final class MahactAgent extends AgentModule<Integer> {
                         tile.getRepresentationForButtons(game, mahact)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, mahact.getRepresentationUnfogged() + " Use buttons to remove a command token.", buttons);
+                    channel,
+                    Msg.of("common.agent.mahact.removeToken")
+                            .with("player", mahact.getRepresentationUnfogged())
+                            .build(game),
+                    buttons);
         }
     }
 
@@ -143,9 +148,12 @@ public final class MahactAgent extends AgentModule<Integer> {
         CommandCounterHelper.addCC(event, constructionPlayer, tile);
 
         String colorName = Mapper.getColor(constructionPlayer.getColor()).getDisplayName();
-        String message = player.getRepresentation() + " placed 1 " + colorName + " command token in the "
-                + Helper.getPlanetRepresentation(planet, game) + " system due to use of "
-                + AgentLifecycle.agentNameForHolder(game, player, ID) + " on **Construction**.";
+        String message = Msg.of("common.agent.mahact.construction")
+                .with("player", player.getRepresentation())
+                .with("color", colorName)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .with("agent", AgentLifecycle.agentNameForHolder(game, player, ID))
+                .build(game);
         ButtonHelper.sendMessageToRightStratThread(player, game, message, "construction");
         if (!game.isFowMode()) {
             ButtonHelper.updateMap(game, event);

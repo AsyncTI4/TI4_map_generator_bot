@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.explore.ExploreService;
@@ -125,7 +126,9 @@ class ArchaeologistCoopLLButtonHandler {
         for (String planetName : getSourcePlanets(game, player)) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + SOURCE + planetName,
-                    "Explored " + Helper.getPlanetRepresentation(planetName, game)));
+                    Msg.of("ac.archaeologistCoopLL.explored")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game)));
         }
         return buttons;
     }
@@ -180,7 +183,9 @@ class ArchaeologistCoopLLButtonHandler {
             }
             Set<String> traits = planet.getPlanetTypes();
             for (String trait : traits) {
-                String label = "Explore " + Helper.getPlanetRepresentation(planetName, game);
+                String label = Msg.of("ac.archaeologistCoopLL.explore")
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game);
                 if (traits.size() > 1) label += " as " + trait;
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + EXPLORE + planetName + "|" + trait,

@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -26,7 +27,7 @@ public class GrantReallocationAgendaResolver implements AgendaResolver {
                 player2,
                 AgendaTexts.withPlayer(
                         Msg.of("agenda.resolve.grantReallocation.gainTech"), player2, PlayerForm.REPRESENTATION),
-                List.of(Buttons.GET_A_TECH));
+                List.of(Buttons.getATech(Lang.of(game))));
 
         List<Button> buttons = ButtonHelper.getLoseFleetCCButtons(player2);
         MessageHelper.sendMessageToCorrectChannelWithButtons(

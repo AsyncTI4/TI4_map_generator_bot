@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -122,8 +123,11 @@ public class BRTradeStrategyCardService {
         transferTradeStationControl(game, player, station);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed Trade Station " + station.charAt(station.length() - 1)
-                        + " in " + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.bRTradeStrategyCard.placedTradeStationIn")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("station", station.charAt(station.length() - 1))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -237,7 +241,10 @@ public class BRTradeStrategyCardService {
         if (location == null || !"move".equals(action)) {
             return label;
         }
-        return label + " from " + location.getRepresentationForButtons(game, player);
+        return Msg.of("common.bRTradeStrategyCard.from")
+                .with("label", label)
+                .with("system", location.getRepresentationForButtons(game, player))
+                .build(game);
     }
 
     private static List<String> getPlacedTradeStations(Game game) {

@@ -48,8 +48,13 @@ public final class RiftUnitsHelper {
         rest = rest.substring(1);
         String unit = rest;
         for (int x = 0; x < amount; x++) {
+            RiftRoll roll = riftUnit(unit, tile, game, event, player, null);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), ident + " " + riftUnit(unit, tile, game, event, player, null));
+                    player.getCorrectChannel(),
+                    Msg.of("common.riftUnits.rolled.single")
+                            .with("faction", ident)
+                            .with("roll", roll.text())
+                            .build(game));
         }
         String message = event.getMessage().getContentRaw();
         List<Button> systemButtons = getButtonsForRiftingUnitsInSystem(player, game, tile);
@@ -71,7 +76,11 @@ public final class RiftUnitsHelper {
         String unit = rest;
         for (int x = 0; x < amount; x++) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), ident + " " + wormholeUnit(unit, tile, game, event, player) + ".");
+                    player.getCorrectChannel(),
+                    Msg.of("common.wormhole.single")
+                            .with("faction", ident)
+                            .with("roll", wormholeUnit(unit, tile, game, event, player))
+                            .build(game));
         }
         String message = event.getMessage().getContentRaw();
         List<Button> systemButtons = getButtonsForWormholingUnitsInSystem(player, game, tile);
@@ -129,15 +138,13 @@ public final class RiftUnitsHelper {
                     damagedUnits = unitHolder.getUnitDamage().get(key);
                 }
                 for (int x = 0; x < damagedUnits; x++) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            "A " + ident + riftUnit(unitAsyncID + "damaged", tile, game, event, player, cabal));
+                    RiftRoll roll = riftUnit(unitAsyncID + "damaged", tile, game, event, player, cabal);
+                    MessageHelper.sendMessageToChannel(player.getCorrectChannel(), rolledInSystem(game, ident, roll));
                 }
                 totalUnits -= damagedUnits;
                 for (int x = 0; x < totalUnits; x++) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            "A " + ident + riftUnit(unitAsyncID, tile, game, event, player, cabal));
+                    RiftRoll roll = riftUnit(unitAsyncID, tile, game, event, player, cabal);
+                    MessageHelper.sendMessageToChannel(player.getCorrectChannel(), rolledInSystem(game, ident, roll));
                 }
             }
         }
@@ -184,13 +191,19 @@ public final class RiftUnitsHelper {
                 for (int x = 0; x < damagedUnits; x++) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            "A " + ident + wormholeUnit(unitAsyncID + "damaged", tile, game, event, player));
+                            Msg.of("common.riftUnits.rolled.inSystem")
+                                    .with("faction", ident)
+                                    .with("roll", wormholeUnit(unitAsyncID + "damaged", tile, game, event, player))
+                                    .build(game));
                 }
                 totalUnits -= damagedUnits;
                 for (int x = 0; x < totalUnits; x++) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            "A " + ident + wormholeUnit(unitAsyncID, tile, game, event, player));
+                            Msg.of("common.riftUnits.rolled.inSystem")
+                                    .with("faction", ident)
+                                    .with("roll", wormholeUnit(unitAsyncID, tile, game, event, player))
+                                    .build(game));
                 }
             }
         }
@@ -202,7 +215,16 @@ public final class RiftUnitsHelper {
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
-    public static String riftUnit(
+    public record RiftRoll(Msg text, boolean destroyed) {}
+
+    public static String rolledInSystem(Game game, String ident, RiftRoll roll) {
+        return Msg.of("common.riftUnits.rolled.inSystem")
+                .with("faction", ident)
+                .with("roll", roll.text())
+                .build(game);
+    }
+
+    public static RiftRoll riftUnit(
             String unit, Tile tile, Game game, GenericInteractionCreateEvent event, Player player, Player cabal) {
         boolean damaged = false;
         if (unit.contains("damaged")) {
@@ -215,36 +237,45 @@ public final class RiftUnitsHelper {
         }
         Die d1 = new Die(threshold);
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID());
-        String msg = unitKey.unitEmoji() + " in tile " + tile.getPosition() + " rolled a "
-                + d1.getGreenDieIfSuccessOrRedDieIfFailure();
-        if (damaged) {
-            msg = "damaged " + msg;
-        }
-        if (d1.isSuccess()) {
-            msg += " and survived. May you always be so lucky.";
+        RiftRoll outcome;
+        if (!d1.isSuccess()
+                && game.playerHasLeaderUnlockedOrAlliance(player, "kaltrimcommander")
+                && d1.getResult() == 1) {
+            Die d2 = new Die(threshold);
+            RiftRoll reroll = rollOutcome(d2, event, game, player, tile, unitKey, damaged, cabal);
+            outcome = new RiftRoll(
+                    Msg.of("common.riftUnits.kaltrimReroll")
+                            .with("die", d2.getGreenDieIfSuccessOrRedDieIfFailure())
+                            .with("outcome", reroll.text()),
+                    reroll.destroyed());
         } else {
-            if (game.playerHasLeaderUnlockedOrAlliance(player, "kaltrimcommander") && d1.getResult() == 1) {
-                msg += " but due to Kaltrim's leadership, it rerolls!";
-                Die d2 = new Die(threshold);
-
-                msg += " It now rolled a " + d2.getGreenDieIfSuccessOrRedDieIfFailure();
-                if (d2.isSuccess()) {
-                    msg += " and survived. May you always be so lucky.";
-                } else if (ThronesUnitHandler.offerGholaAfterRiftRoll(
-                        event, game, player, tile, unitKey, damaged, cabal, d2)) {
-                    msg += " and would fail; resolve the _Ghola_ prompt before resolving the gravity-rift outcome.";
-                } else {
-                    msg += resolveFailedRiftUnit(event, game, player, tile, unitKey, damaged, cabal);
-                }
-            } else if (ThronesUnitHandler.offerGholaAfterRiftRoll(
-                    event, game, player, tile, unitKey, damaged, cabal, d1)) {
-                msg += " and would fail; resolve the _Ghola_ prompt before resolving the gravity-rift outcome.";
-            } else {
-                msg += resolveFailedRiftUnit(event, game, player, tile, unitKey, damaged, cabal);
-            }
+            outcome = rollOutcome(d1, event, game, player, tile, unitKey, damaged, cabal);
         }
+        Msg text = Msg.of("common.riftUnits.roll")
+                .with("damaged", damaged ? "yes" : "no")
+                .with("unit", unitKey.unitEmoji())
+                .with("tile", tile.getPosition())
+                .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
+                .with("outcome", outcome.text());
+        return new RiftRoll(text, outcome.destroyed());
+    }
 
-        return msg;
+    private static RiftRoll rollOutcome(
+            Die die,
+            GenericInteractionCreateEvent event,
+            Game game,
+            Player player,
+            Tile tile,
+            UnitKey unitKey,
+            boolean damaged,
+            Player cabal) {
+        if (die.isSuccess()) {
+            return new RiftRoll(Msg.of("common.riftUnits.survived"), false);
+        }
+        if (ThronesUnitHandler.offerGholaAfterRiftRoll(event, game, player, tile, unitKey, damaged, cabal, die)) {
+            return new RiftRoll(Msg.of("common.riftUnits.gholaPending"), false);
+        }
+        return new RiftRoll(failedRiftOutcome(event, game, player, tile, unitKey, damaged, cabal), true);
     }
 
     public static String resolveFailedRiftUnit(
@@ -255,18 +286,30 @@ public final class RiftUnitsHelper {
             UnitKey unitKey,
             boolean damaged,
             Player cabal) {
+        return failedRiftOutcome(event, game, player, tile, unitKey, damaged, cabal)
+                .build(game);
+    }
+
+    private static Msg failedRiftOutcome(
+            GenericInteractionCreateEvent event,
+            Game game,
+            Player player,
+            Tile tile,
+            UnitKey unitKey,
+            boolean damaged,
+            Player cabal) {
         String unit = unitKey.asyncID();
         RemoveUnitService.removeUnit(event, tile, game, new ParsedUnit(unitKey), damaged);
-        String message = " and failed. Condolences for your loss.";
         if (cabal != null
                 && cabal != player
                 && !ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(player, game, cabal)
                 && !game.isTwilightsFallMode()) {
             ButtonHelperFactionSpecific.cabalEatsUnit(player, game, cabal, 1, unit, event);
         } else if (RiftSetModeService.isActive(game)) {
-            message = RiftSetModeService.riftSetCabalEatsUnit(message, player, game, unit, event);
+            RiftSetModeService.riftSetCabalEatsUnit(player, game, unit, event);
+            return Msg.of("common.riftUnits.failedNoDebris");
         }
-        return message;
+        return Msg.of("common.riftUnits.failed");
     }
 
     private static String getWormholeUnit(String unit, boolean over5roll, Player player, Game game) {
@@ -292,7 +335,7 @@ public final class RiftUnitsHelper {
         return unit;
     }
 
-    private static String wormholeUnit(
+    private static Msg wormholeUnit(
             String unit, Tile tile, Game game, GenericInteractionCreateEvent event, Player player) {
         boolean damaged = false;
         if (unit.contains("damaged")) {
@@ -304,21 +347,22 @@ public final class RiftUnitsHelper {
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID());
         String unitAfterWormhole = getWormholeUnit(unitKey.asyncID(), d1.isSuccess(), player, game);
         UnitKey unitKey2 = Mapper.getUnitKey(AliasHandler.resolveUnit(unitAfterWormhole), player.getColorID());
-        String msg = unitKey.unitEmoji() + " in tile " + tile.getPosition() + " rolled a "
-                + d1.getGreenDieIfSuccessOrRedDieIfFailure();
-        if (damaged) {
-            msg = "damaged " + msg;
-        }
+        Msg outcome;
         if (!unitKey.asyncID().equalsIgnoreCase(unitAfterWormhole)) {
             var parsedUnit = new ParsedUnit(unitKey);
-            msg += " and changed into a " + unitKey2.unitEmoji();
+            outcome = Msg.of("common.wormhole.changed").with("newUnit", unitKey2.unitEmoji());
             RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
             AddUnitService.addUnits(event, tile, game, player.getColor(), unitAfterWormhole);
         } else {
-            msg += " and remained unchanged due to no valid options";
+            outcome = Msg.of("common.wormhole.unchanged");
         }
 
-        return msg;
+        return Msg.of("common.riftUnits.roll")
+                .with("damaged", damaged ? "yes" : "no")
+                .with("unit", unitKey.unitEmoji())
+                .with("tile", tile.getPosition())
+                .with("die", d1.getGreenDieIfSuccessOrRedDieIfFailure())
+                .with("outcome", outcome);
     }
 
     private static List<Button> getButtonsForRiftingUnitsInSystem(Player player, Game game, Tile tile) {
@@ -356,7 +400,8 @@ public final class RiftUnitsHelper {
                     for (int x = 1; x < damagedUnits + 1 && x <= 2; x++) {
                         Button validTile2 = Buttons.red(
                                 factionChecker + "riftUnit_" + tile.getPosition() + "_" + x + unitName + "damaged",
-                                "Rift " + x + " Damaged " + unitModel.getBaseType(),
+                                riftButtonLabel(x, unitModel, true),
+                                Lang.of(game),
                                 unitModel.getUnitEmoji());
                         buttons.add(validTile2);
                     }
@@ -364,19 +409,33 @@ public final class RiftUnitsHelper {
                     for (int x = 1; x < totalUnits + 1 && x <= 2; x++) {
                         Button validTile2 = Buttons.red(
                                 factionChecker + "riftUnit_" + tile.getPosition() + "_" + x + unitName,
-                                "Rift " + x + " " + unitModel.getBaseType(),
+                                riftButtonLabel(x, unitModel, false),
+                                Lang.of(game),
                                 unitModel.getUnitEmoji());
                         buttons.add(validTile2);
                     }
                 }
             }
         }
-        buttons.add(Buttons.gray(factionChecker + "riftAllUnits_" + tile.getPosition(), "Rift All Units"));
-        buttons.add(Buttons.blue("getDamageButtons_" + tile.getPosition() + "_remove", "Remove Transported Units"));
+        buttons.add(Buttons.gray(
+                factionChecker + "riftAllUnits_" + tile.getPosition(),
+                Msg.of("common.riftUnits.riftAll.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.blue(
+                "getDamageButtons_" + tile.getPosition() + "_remove",
+                Msg.of("common.riftUnits.removeTransported.button"),
+                Lang.of(game)));
         buttons.add(Buttons.red(
                 "doneRifting", Msg.of("common.riftUnits.doneRiftingUnitsAndRemoving.button"), Lang.of(game)));
 
         return buttons;
+    }
+
+    static Msg riftButtonLabel(int count, UnitModel unitModel, boolean damaged) {
+        return Msg.of("common.riftUnits.rift.button")
+                .with("count", String.valueOf(count))
+                .with("damaged", damaged ? "yes" : "no")
+                .with("unit", unitModel.getBaseType());
     }
 
     private static List<Button> getButtonsForWormholingUnitsInSystem(Player player, Game game, Tile tile) {
@@ -413,7 +472,11 @@ public final class RiftUnitsHelper {
                     for (int x = 1; x < damagedUnits + 1 && x <= 2; x++) {
                         Button validTile2 = Buttons.red(
                                 factionChecker + "wormholeUnit_" + tile.getPosition() + "_" + x + unitName + "damaged",
-                                "Wormhole " + x + " Damaged " + unitModel.getBaseType(),
+                                Msg.of("common.wormhole.ship.button")
+                                        .with("count", x)
+                                        .with("damaged", "yes")
+                                        .with("unit", unitModel.getBaseType())
+                                        .build(game),
                                 unitModel.getUnitEmoji());
                         buttons.add(validTile2);
                     }
@@ -421,16 +484,23 @@ public final class RiftUnitsHelper {
                     for (int x = 1; x < totalUnits + 1 && x <= 2; x++) {
                         Button validTile2 = Buttons.red(
                                 factionChecker + "wormholeUnit_" + tile.getPosition() + "_" + x + unitName,
-                                "Wormhole " + x + " " + unitModel.getBaseType(),
+                                Msg.of("common.wormhole.ship.button")
+                                        .with("count", x)
+                                        .with("damaged", "no")
+                                        .with("unit", unitModel.getBaseType())
+                                        .build(game),
                                 unitModel.getUnitEmoji());
                         buttons.add(validTile2);
                     }
                 }
             }
         }
-        buttons.add(Buttons.gray(factionChecker + "wormholeAllShips_" + tile.getPosition(), "Wormhole All Ships"));
-        buttons.add(
-                Buttons.blue("getDamageButtons_" + tile.getPosition() + "_remove", "Remove Excess Transported Units"));
+        buttons.add(Buttons.gray(
+                factionChecker + "wormholeAllShips_" + tile.getPosition(),
+                Msg.of("common.wormhole.all.button").build(game)));
+        buttons.add(Buttons.blue(
+                "getDamageButtons_" + tile.getPosition() + "_remove",
+                Msg.of("common.riftUnits.excess.button").build(game)));
         buttons.add(Buttons.red("doneRifting", Msg.of("common.riftUnits.doneWormholingShips.button"), Lang.of(game)));
 
         return buttons;
@@ -449,8 +519,9 @@ public final class RiftUnitsHelper {
                     return;
                 }
             }
-            String msg = player.getRepresentation()
-                    + " if the wormhole nexus was improperly unlocked during this action, you can use the button below to unflip it.";
+            String msg = Msg.of("common.riftUnits.nexusUnflip")
+                    .with("player", player.getRepresentation())
+                    .build(game);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("unflipMallice", Msg.of("common.game.mallice.button"), Lang.of(game)));
             buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.leave.button"), Lang.of(game)));
@@ -477,8 +548,10 @@ public final class RiftUnitsHelper {
         if (RealityFieldImpactorService.nullifies(game, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " ignores the gravity-rift effects in "
-                            + tile.getRepresentation() + " due to _Reality-Field Impactor_.");
+                    Msg.of("common.riftUnits.impactor")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("system", tile.getRepresentation(Lang.of(game)))
+                            .build(game));
             return;
         }
         MessageChannel channel = player.getCorrectChannel();
@@ -490,13 +563,15 @@ public final class RiftUnitsHelper {
         } else if (player.hasRelic("circletofthevoid")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing()
-                            + " is rifting some units. However, because of their _Circlet of the Void_ relic, they do not roll.");
+                    Msg.of("common.riftUnits.noRoll.circlet")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game));
         } else if (player.hasTech("tf-crucible")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing()
-                            + " is rifting some units. However, because of _Crucible_, they do not roll.");
+                    Msg.of("common.riftUnits.noRoll.crucible")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game));
         } else {
             if (game.playerHasLeaderUnlockedOrAlliance(player, "thronescommander")) {
                 MessageHelper.sendMessageToChannel(
@@ -506,8 +581,9 @@ public final class RiftUnitsHelper {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     channel,
-                    player.getRepresentationNoPing()
-                            + " is rifting some units. Please use these buttons to choose the units you wish to risk in the gravity rift.",
+                    Msg.of("common.riftUnits.choose")
+                            .with("player", player.getRepresentationNoPing())
+                            .build(game),
                     getButtonsForRiftingUnitsInSystem(player, game, tile));
         }
     }
@@ -519,8 +595,9 @@ public final class RiftUnitsHelper {
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                player.getRepresentationNoPing()
-                        + " is rolling for ships navigating the _Weird Wormholes_. Please use these buttons to choose the units that went through a wormhole.",
+                Msg.of("common.wormhole.choose")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game),
                 getButtonsForWormholingUnitsInSystem(player, game, tile));
     }
 }

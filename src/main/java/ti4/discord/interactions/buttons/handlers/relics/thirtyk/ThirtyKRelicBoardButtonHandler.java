@@ -68,17 +68,24 @@ class ThirtyKRelicBoardButtonHandler {
         String planetRep = Helper.getPlanetRepresentation(planetName, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " froze 1 infantry of "
-                        + FoWHelper.identityOrColorIfCanSeeStats(game, owner, player, owner.getRepresentationNoPing())
-                        + " on " + planetRep
-                        + " out of time: _Chrono Stasis_ removes it until the start of its owner's next turn.");
+                Msg.of("common.thirtyKRelicBoard.froze1InfantryOfOnOut")
+                        .with("player", player.getRepresentationNoPing())
+                        .with(
+                                "player2",
+                                FoWHelper.identityOrColorIfCanSeeStats(
+                                        game, owner, player, owner.getRepresentationNoPing()))
+                        .with("planetRep", planetRep)
+                        .build(game));
         if (owner != player) {
             String actor =
                     FoWHelper.identityOrColorIfCanSeeStats(game, player, owner, player.getRepresentationNoPing());
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    owner.getRepresentationUnfogged() + ", " + actor + " caught 1 of your infantry on " + planetRep
-                            + " in a _Chrono Stasis_ field. At the start of your next turn you may place it back.");
+                    Msg.of("common.thirtyKRelicBoard.caught1OfYourInfantryOn")
+                            .with("player", owner.getRepresentationUnfogged())
+                            .with("actor", actor)
+                            .with("planetRep", planetRep)
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -152,15 +159,19 @@ class ThirtyKRelicBoardButtonHandler {
             pay.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    player.getRepresentationUnfogged() + " packed 4 more infantry onto " + planetRep
-                            + " with _Overpopulation Management_. Spend 2 resources to pay for them.",
+                    Msg.of("common.thirtyKRelicBoard.packed4MoreInfantryOntoWith")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("planetRep", planetRep)
+                            .build(game),
                     pay);
         } else {
             RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " could not feed the crowds on " + planetRep
-                            + ": _Overpopulation Management_ removes 1 infantry there.");
+                    Msg.of("common.thirtyKRelicBoard.couldNotFeedTheCrowdsOn")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("planetRep", planetRep)
+                            .build(game));
         }
         removeOverpopulationChoicesFor(event, planetName);
     }
@@ -268,8 +279,10 @@ class ThirtyKRelicBoardButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + ", choose the infantry _Defiant Propaganda_ destroys on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".",
+                Msg.of("common.thirtyKRelicBoard.chooseTheInfantryDefiantPropagandaDestroys")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 ThirtyKRelicButtonHandler.withCancel(buttons));
         ButtonHelper.deleteMessage(event);
     }
@@ -290,9 +303,11 @@ class ThirtyKRelicBoardButtonHandler {
         if (amount < 1) return;
         ThirtyKRelics.exhaust(game, player, event, ThirtyKRelics.DEFIANT_PROPAGANDA);
         DestroyUnitService.destroyUnits(event, tile, game, owner.getColor(), amount + " inf " + planetName, false);
-        String result = "The leaflets did their work: " + player.getRepresentationNoPing() + " destroyed " + amount
-                + " infantry on "
-                + Helper.getPlanetRepresentation(planetName, game) + " with _Defiant Propaganda_";
+        String result = Msg.of("common.thirtyKRelicBoard.theLeafletsDidTheirWorkDestroyed")
+                .with("player", player.getRepresentationNoPing())
+                .with("amount", amount)
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         Tile homeTile = player.getHomeSystemTile();
         List<Planet> homePlanets = homeTile == null
                 ? List.of()
@@ -302,7 +317,10 @@ class ThirtyKRelicBoardButtonHandler {
         if (homePlanets.size() == 1) {
             String home = homePlanets.getFirst().getName();
             AddUnitService.addUnits(event, homeTile, game, player.getColor(), amount + " inf " + home);
-            result += " and placed " + amount + " infantry on " + Helper.getPlanetRepresentation(home, game);
+            result += Msg.of("common.thirtyKRelicBoard.placedInfantry")
+                    .with("amount", amount)
+                    .with("planet", Helper.getPlanetRepresentation(home, game))
+                    .build(game);
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), result + ".");
         if (homePlanets.size() > 1) {
@@ -323,9 +341,12 @@ class ThirtyKRelicBoardButtonHandler {
                     FoWHelper.identityOrColorIfCanSeeStats(game, player, owner, player.getRepresentationNoPing());
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    owner.getRepresentationUnfogged() + ", enemy leaflets have turned your troops: " + actor
-                            + " destroyed " + amount + " of your infantry on "
-                            + Helper.getPlanetRepresentation(planetName, game) + " with _Defiant Propaganda_.");
+                    Msg.of("common.thirtyKRelicBoard.enemyLeafletsHaveTurnedYourTroops")
+                            .with("player", owner.getRepresentationUnfogged())
+                            .with("actor", actor)
+                            .with("amount", amount)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -342,8 +363,11 @@ class ThirtyKRelicBoardButtonHandler {
         AddUnitService.addUnits(event, homeTile, game, player.getColor(), amount + " inf " + parts[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed " + amount + " infantry on "
-                        + Helper.getPlanetRepresentation(parts[1], game) + " (_Defiant Propaganda_).");
+                Msg.of("common.thirtyKRelicBoard.placedInfantryOnDefiantPropaganda")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("amount", amount)
+                        .with("planet", Helper.getPlanetRepresentation(parts[1], game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

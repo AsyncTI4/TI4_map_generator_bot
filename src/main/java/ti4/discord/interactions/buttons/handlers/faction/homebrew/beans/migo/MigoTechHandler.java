@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -30,13 +31,17 @@ public class MigoTechHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "readyPlanetWithSFL_" + planet,
-                "Ready " + Helper.getPlanetRepresentation(planet, game)));
+                Msg.of("ac.monumentsActionCard.ready")
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game)));
         buttons.add(Buttons.red("deleteButtons", "Decline"));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", you may exhaust _Synaptic Feedback Loop_ to ready "
-                        + Helper.getPlanetRepresentation(planet, game) + ".",
+                Msg.of("common.migoTech.youMayExhaustSynapticFeedbackLoop")
+                        .with("player", player.getRepresentation())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game),
                 buttons);
     }
 
@@ -56,9 +61,10 @@ public class MigoTechHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " using _Synaptic Feedback Loop_.");
+                Msg.of("common.migoTech.readiedUsingSynapticFeedbackLoop")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     public static void offerLaghMetalAttractors(Game game, Player player, Tile tile) {

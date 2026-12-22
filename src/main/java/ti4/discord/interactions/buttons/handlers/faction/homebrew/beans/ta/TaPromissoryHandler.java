@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
 
@@ -132,9 +133,10 @@ public class TaPromissoryHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + " attached _Advanced Structural Engineering_ to "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("common.taPromissory.attachedAdvancedStructuralEngineeringTo")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     public static boolean planetHasAdvancedStructuralEngineering(Planet planet) {

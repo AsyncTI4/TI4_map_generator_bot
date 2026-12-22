@@ -18,6 +18,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -130,12 +131,11 @@ public class ThurvialiUnitHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " removed 2 structures from "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " and placed _Double Dragons_ in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ".");
+                Msg.of("common.thurvialiUnit.removed2StructuresFromAndPlaced")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         game.removeStoredValue(DOUBLE_DRAGONS_PLANET + player.getFaction());
         game.removeStoredValue(DOUBLE_DRAGONS_REMOVED + player.getFaction());

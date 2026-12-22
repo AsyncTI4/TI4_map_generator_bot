@@ -24,6 +24,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.json.JsonMapperManager;
@@ -263,7 +264,11 @@ public class MapJsonIOService {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
                     Msg.of("common.game.frontierPrompt").build(game),
-                    Arrays.asList(Buttons.green("addFrontierTokens", "Yes"), Buttons.DONE_DELETE_BUTTONS));
+                    Arrays.asList(
+                            Buttons.green(
+                                    "addFrontierTokens",
+                                    Msg.of("common.yes.button").build(game)),
+                            Buttons.doneDeleteButtons(Lang.of(game))));
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(game), "Failed to import map from JSON " + Constants.solaxPing(), e);
             MessageHelper.sendMessageToChannel(

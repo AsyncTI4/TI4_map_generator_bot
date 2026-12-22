@@ -9,6 +9,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
 
@@ -18,9 +20,11 @@ class LeadershipStrategyCardButtonHandler {
     @ButtonHandler("leadershipExhaust")
     public static void leadershipExhaust(ButtonInteractionEvent event, Player player, Game game) {
         ReactionService.addReaction(event, game, player);
-        String message = player.getRepresentationUnfogged() + ", please choose the planets you wish to exhaust.";
+        String message = Msg.of("scs.leadership.choosePlanetsToExhaust")
+                .with("player", player.getRepresentationUnfogged())
+                .build(player);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership", Lang.of(player));
         buttons.add(doneExhausting);
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);

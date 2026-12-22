@@ -31,6 +31,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.ComponentPanel;
@@ -49,7 +50,7 @@ public class PlayerAreaPanel {
     static final String INFO_PREFIX = "playerAreaInfo_";
     static final int PAGE_CHARACTERS = 2200;
     private static final int TABS_PER_ROW = 4;
-    private static final String NOT_AVAILABLE = "That player area isn't available to you.";
+    private static final Msg NOT_AVAILABLE = Msg.of("fow.area.unavailable");
 
     record View(String color, Category category, int page) {
 
@@ -74,14 +75,15 @@ public class PlayerAreaPanel {
         if (game == null || !game.isFowMode()) {
             return Optional.empty();
         }
-        return Optional.of(Buttons.blue(OPEN_BUTTON, "Player Area"));
+        return Optional.of(
+                Buttons.blue(OPEN_BUTTON, Msg.of("fow.area.open.button").build(game)));
     }
 
     @ButtonHandler(value = OPEN_BUTTON, save = false)
     public static void open(ButtonInteractionEvent event, Game game) {
         List<Player> seats = visibleSeats(game, event);
         if (seats.isEmpty()) {
-            ComponentPanel.tell(event, "Only players in this game can open a player area.");
+            ComponentPanel.tell(event, Msg.of("fow.area.playersOnly").build(game));
             return;
         }
         View view = new View(seats.getFirst().getColor(), Category.TECH, 0);
@@ -100,13 +102,17 @@ public class PlayerAreaPanel {
     @ButtonHandler(value = TAB_PREFIX, save = false)
     public static void showTab(ButtonInteractionEvent event, Game game, String buttonID) {
         View.decode(buttonID.substring(TAB_PREFIX.length()))
-                .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
+                .ifPresentOrElse(
+                        view -> refresh(event, game, view),
+                        () -> ComponentPanel.tell(event, NOT_AVAILABLE.build(game)));
     }
 
     @ButtonHandler(value = PAGE_PREFIX, save = false)
     public static void showPage(ButtonInteractionEvent event, Game game, String buttonID) {
         View.decode(buttonID.substring(PAGE_PREFIX.length()))
-                .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
+                .ifPresentOrElse(
+                        view -> refresh(event, game, view),
+                        () -> ComponentPanel.tell(event, NOT_AVAILABLE.build(game)));
     }
 
     @SelectionHandler(value = SEAT_SELECT, save = false)
@@ -120,7 +126,7 @@ public class PlayerAreaPanel {
         Optional<View> view = View.decode(menuID.substring(INFO_PREFIX.length()));
         Optional<Player> seat = view.flatMap(shown -> seatOf(visibleSeats(game, event), shown.color()));
         if (seat.isEmpty() || event.getValues().isEmpty()) {
-            ComponentPanel.tell(event, NOT_AVAILABLE);
+            ComponentPanel.tell(event, NOT_AVAILABLE.build(game));
             return;
         }
         String picked = event.getValues().getFirst();
@@ -134,7 +140,7 @@ public class PlayerAreaPanel {
                                 game, seat.get(), viewer(game, event), item, Lang.of(event, game)))
                         .orElse(List.of());
         if (embeds.isEmpty()) {
-            ComponentPanel.tell(event, "No card text found for that item.");
+            ComponentPanel.tell(event, Msg.of("fow.area.missing").build(game));
             return;
         }
         for (List<MessageEmbed> part : MessageHelper.getPartitionedEmbedLists(embeds)) {
@@ -149,7 +155,7 @@ public class PlayerAreaPanel {
         List<Player> seats = visibleSeats(game, event);
         Optional<Player> seat = seatOf(seats, view.color());
         if (seat.isEmpty()) {
-            ComponentPanel.tell(event, NOT_AVAILABLE);
+            ComponentPanel.tell(event, NOT_AVAILABLE.build(game));
             return;
         }
         ComponentPanel.show(
@@ -197,7 +203,7 @@ public class PlayerAreaPanel {
         body.add(Separator.createDivider(Separator.Spacing.SMALL));
         body.add(TextDisplay.of(PlayerAreaText.list(game, facts, view.category(), items, pages.get(page))));
         if (!pages.get(page).isEmpty()) {
-            body.add(ActionRow.of(infoMenu(shown, pages.get(page))));
+            body.add(ActionRow.of(infoMenu(game, shown, pages.get(page))));
         }
 
         List<ActionRow> controls = new ArrayList<>(tabRows(seat, facts, extras, shown));
@@ -205,8 +211,8 @@ public class PlayerAreaPanel {
                 index -> PAGE_PREFIX + new View(shown.color(), shown.category(), index).encode(),
                 page,
                 pages.size(),
-                "Previous page",
-                "Next page");
+                Msg.of("fow.area.previous.button").build(game),
+                Msg.of("fow.area.next.button").build(game));
         if (!pageButtons.isEmpty()) {
             controls.add(ActionRow.of(pageButtons));
         }
@@ -227,7 +233,7 @@ public class PlayerAreaPanel {
         List<ContainerChildComponent> body = new ArrayList<>();
         body.add(TextDisplay.of(PlayerAreaText.summary(game, facts.header())));
         body.add(Separator.createDivider(Separator.Spacing.SMALL));
-        body.add(TextDisplay.of(PlayerAreaText.extras(extras)));
+        body.add(TextDisplay.of(PlayerAreaText.extras(game, extras)));
         List<ActionRow> controls = new ArrayList<>(tabRows(seat, facts, extras, view));
         if (seats.size() > 1) {
             controls.add(ActionRow.of(seatMenu(seats, seat)));
@@ -245,7 +251,7 @@ public class PlayerAreaPanel {
                 categories,
                 shown.category(),
                 category -> TAB_PREFIX + new View(shown.color(), category, 0).encode(),
-                category -> category.label() + " ("
+                category -> category.label(Lang.of(seat)) + " ("
                         + (category == Category.EXTRAS
                                 ? extras.size()
                                 : facts.in(category).size()) + ")");
@@ -261,17 +267,18 @@ public class PlayerAreaPanel {
         return rows;
     }
 
-    private static StringSelectMenu infoMenu(View shown, List<Item> items) {
+    private static StringSelectMenu infoMenu(Game game, View shown, List<Item> items) {
         List<SelectOption> options = items.stream()
                 .map(item -> withEmoji(
                         SelectOption.of(
-                                        StringUtils.abbreviate(item.name(), SelectOption.LABEL_MAX_LENGTH),
+                                        StringUtils.abbreviate(
+                                                PlayerAreaText.itemName(game, item), SelectOption.LABEL_MAX_LENGTH),
                                         optionValue(item))
-                                .withDescription(PlayerAreaText.stateLabel(item)),
+                                .withDescription(PlayerAreaText.stateLabel(game, item)),
                         PlayerAreaText.emojiOf(item)))
                 .toList();
         return StringSelectMenu.create(INFO_PREFIX + shown.encode())
-                .setPlaceholder("Show card text")
+                .setPlaceholder(Msg.of("fow.area.showCard").build(game))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -286,7 +293,7 @@ public class PlayerAreaPanel {
                         PlayerAreaText.seatEmoji(seat)))
                 .toList();
         return StringSelectMenu.create(SEAT_SELECT)
-                .setPlaceholder("Show another player area")
+                .setPlaceholder(Msg.of("fow.area.seat").build(shown))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();

@@ -71,9 +71,13 @@ public final class FlorzenAgent extends TargetedAgent {
         List<Button> attachments = movableAttachments(use.game(), target).stream()
                 .map(attachment -> Buttons.green(
                         ownedStepId(target, ATTACHMENT_STEP + attachment, use.viaYssaril()),
-                        StringUtils.substringAfter(attachment, "_") + " on "
-                                + Helper.getPlanetRepresentation(
-                                        StringUtils.substringBefore(attachment, "_"), use.game())))
+                        Msg.of("common.florzenAgent.on")
+                                .with("stringUtils", StringUtils.substringAfter(attachment, "_"))
+                                .with(
+                                        "planet",
+                                        Helper.getPlanetRepresentation(
+                                                StringUtils.substringBefore(attachment, "_"), use.game()))
+                                .build(target)))
                 .toList();
         return AgentOutcome.of(Message.addressedTo(
                 target,
@@ -117,10 +121,13 @@ public final class FlorzenAgent extends TargetedAgent {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " moved " + attachment.replace(";", "_") + " from "
-                        + Helper.getPlanetRepresentation(source, game) + " to "
-                        + Helper.getPlanetRepresentation(destination, game) + " with "
-                        + AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()) + ".");
+                Msg.of("common.florzenAgent.movedFromToWith")
+                        .with("faction", player.getFactionEmojiOrColor())
+                        .with("attachment", attachment.replace(";", "_"))
+                        .with("planet", Helper.getPlanetRepresentation(source, game))
+                        .with("planet2", Helper.getPlanetRepresentation(destination, game))
+                        .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

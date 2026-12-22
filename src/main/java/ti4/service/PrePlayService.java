@@ -12,6 +12,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -71,7 +72,7 @@ public class PrePlayService {
     public static void sendPrePlayButtons(Player player, String card, String msg, String buttonLabel) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(PREFIX + card, buttonLabel));
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

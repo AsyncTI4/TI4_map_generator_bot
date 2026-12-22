@@ -8,16 +8,19 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public final class AlRaithService {
 
     // Cabal Breakthrough
     public static void serveBeginCabalBreakthroughButtons(ButtonInteractionEvent event, Game game, Player player) {
-        Button startCabalBreakthrough =
-                Buttons.red(player.factionButtonChecker() + "beginCabalBreakthroughMove", "Move Ingress Tokens");
-        String message =
-                "After you finish setting the ingress tokens on the map, click this button to move up to 2 of them into systems that contain gravity rifts.";
+        Button startCabalBreakthrough = Buttons.red(
+                player.factionButtonChecker() + "beginCabalBreakthroughMove",
+                Msg.of("common.alRaith.move.button"),
+                Lang.of(game));
+        String message = Msg.of("common.alRaith.offer").build(game);
         MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), message, startCabalBreakthrough);
     }
 

@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -71,7 +72,9 @@ public class MyrrAbilitiesHandler {
                 for (Tile tile : systems) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + FACTORY_LEASE_SYSTEM + tile.getPosition() + "|" + lease,
-                            "Produce in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("common.deepTech.produceIn")
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
                 buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannelWithButtons(

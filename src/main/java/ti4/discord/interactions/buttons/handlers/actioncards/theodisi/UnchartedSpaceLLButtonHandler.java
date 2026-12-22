@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -72,12 +73,12 @@ public class UnchartedSpaceLLButtonHandler {
             return;
         }
 
-        String message = player.getRepresentationNoPing()
-                + " placed "
-                + placedTile.getRepresentationForButtons(game, player)
-                + " with _Uncharted Space_.";
+        String message = Msg.of("ac.unchartedSpaceLL.placedWithUnchartedSpace")
+                .with("player", player.getRepresentationNoPing())
+                .with("system", placedTile.getRepresentationForButtons(game, player))
+                .build(game);
         if (placedTile.getPlanetUnitHolders().isEmpty()) {
-            message += "\n-# A frontier token was added because that system contains no planets.";
+            message += Msg.of("ac.unchartedSpace.frontier").build(game);
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         ButtonHelper.deleteMessage(event);

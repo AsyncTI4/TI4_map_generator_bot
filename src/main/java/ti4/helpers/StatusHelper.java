@@ -128,7 +128,7 @@ public final class StatusHelper {
                         buttons.add(Buttons.green(
                                 "preScoreObbie_PO_"
                                         + game.getRevealedPublicObjectives().get(obbie),
-                                Mapper.getPublicObjective(obbie).getName()));
+                                Mapper.getPublicObjective(obbie).localizedName(Lang.of(game))));
                     }
                 }
             }
@@ -153,7 +153,7 @@ public final class StatusHelper {
 
                     buttons.add(Buttons.green(
                             "preScoreObbie_SO_" + entry.getValue(),
-                            Mapper.getSecretObjective(soID).getName()));
+                            Mapper.getSecretObjective(soID).localizedName(Lang.of(game))));
                 }
             }
             if (!buttons.isEmpty()) {
@@ -292,7 +292,9 @@ public final class StatusHelper {
                     TechnologyModel techModel = Mapper.getTech(tech);
                     if (techModel != null && !techModel.isUnitUpgrade()) {
                         buttons.add(Buttons.green(
-                                "jnHeroSwapOut_" + tech, techModel.getName(), techModel.getCondensedReqsEmojis(true)));
+                                "jnHeroSwapOut_" + tech,
+                                techModel.localizedName(Lang.of(game)),
+                                techModel.getCondensedReqsEmojis(true)));
                     }
                 }
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -649,7 +651,7 @@ public final class StatusHelper {
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
                                 + Msg.of("status.window.datapool").build(game),
-                        List.of(Buttons.GET_A_TECH, Buttons.DONE_DELETE_BUTTONS));
+                        List.of(Buttons.getATech(Lang.of(game)), Buttons.doneDeleteButtons(Lang.of(game))));
             }
 
             if (player.hasTech("dsaugug")) {
@@ -676,7 +678,7 @@ public final class StatusHelper {
                     && !playerLeader.isLocked()) {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green("kyroHeroInitiation", Msg.of("status.window.kyro.button"), Lang.of(game)));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         player.getRepresentation()
@@ -840,9 +842,9 @@ public final class StatusHelper {
                     // fog-aware channel helper (e.g. GMService/FoWHelper) when game.isFowMode().
                     MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
                     if (remaining % 3 == 0) {
-                        String msg2 = "The Monument to the Ages on the planet of "
-                                + Helper.getPlanetRepresentation(planet.getName(), game)
-                                + " has reached a multiple of 3 commodities, so the owner has earned a VP!";
+                        String msg2 = Msg.of("common.status.theMonumentToTheAgesOn")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game);
                         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg2);
                         String customPOName = "Monument on " + Helper.getPlanetName(planet.getName());
                         int vp = 1;
@@ -887,7 +889,7 @@ public final class StatusHelper {
                         TechnologyModel model = Mapper.getTech(tech);
                         return Buttons.green(
                                 player.factionButtonChecker() + "entropicScar_" + tech,
-                                model.getName(),
+                                model.localizedName(Lang.of(game)),
                                 model.getCondensedReqsEmojis(true));
                     })
                     .toList());
@@ -909,7 +911,8 @@ public final class StatusHelper {
                                 player,
                                 withPlayer("status.middle.entropicScar.commandToken", player, PlayerForm.UNFOGGED));
                         player.setStrategicCC(player.getStrategicCC() + 1);
-                        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, null, "Entropic Scar");
+                        ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                                player, game, null, Msg.of("common.commanders.muaat.reason.entropicScar"));
                     }
                     continue;
                 }
@@ -965,7 +968,7 @@ public final class StatusHelper {
                             Msg.of("status.window.drawInstead.button"),
                             Lang.of(game),
                             FactionEmojis.edyn),
-                    Buttons.DONE_DELETE_BUTTONS);
+                    Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getPrivateChannel(),
                     player.getRepresentationUnfogged()

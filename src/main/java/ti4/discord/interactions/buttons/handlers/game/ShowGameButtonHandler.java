@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.DisplayType;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -56,8 +57,14 @@ class ShowGameButtonHandler {
 
     private static void offerPlayerAreaPreview(ButtonInteractionEvent event, @Nullable String segment) {
         List<Button> buttons = List.of(
-                Buttons.gray(MapSegmentService.withSegment(PREVIEW_CLASSIC, segment), "Classic Map"),
-                Buttons.blue(MapSegmentService.withSegment(PREVIEW_V2, segment), "Player Area V2 (only you)"));
+                Buttons.gray(
+                        MapSegmentService.withSegment(PREVIEW_CLASSIC, segment),
+                        Msg.of("common.showGame.classic.button"),
+                        Lang.of(event, null)),
+                Buttons.blue(
+                        MapSegmentService.withSegment(PREVIEW_V2, segment),
+                        Msg.of("common.showGame.previewV2.button"),
+                        Lang.of(event, null)));
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                 event, Msg.of("common.showGame.whichPlayerAreasDoWant").build(Lang.of(event, null)), buttons);
     }
@@ -82,11 +89,18 @@ class ShowGameButtonHandler {
     }
 
     private static void offerMapParts(Game game, ButtonInteractionEvent event, @Nullable String segment) {
-        String message = "Which part of the map do you want to see?";
+        SupportedLanguage lang = Lang.of(event, game);
+        String message = Msg.of("common.showGame.whichPart").build(lang);
         List<Button> buttons = List.of(
-                Buttons.gray(MapSegmentService.withSegment(SHOW_MAP, segment), "Show Map"),
-                Buttons.gray(SHOW_PLAYER_AREAS, "Show Player Stats"),
-                Buttons.gray(MapSegmentService.withSegment(SHOW_FULL_MAP, segment), "Show Full Map"));
+                Buttons.gray(
+                        MapSegmentService.withSegment(SHOW_MAP, segment),
+                        Msg.of("turn.startButtons.showMap.button"),
+                        lang),
+                Buttons.gray(SHOW_PLAYER_AREAS, Msg.of("common.showGame.playerStats.button"), lang),
+                Buttons.gray(
+                        MapSegmentService.withSegment(SHOW_FULL_MAP, segment),
+                        Msg.of("common.showGame.fullMap.button"),
+                        lang));
         if (postsInChannel(event)) {
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
             if (REFRESH.equals(event.getComponentId())) {
@@ -99,7 +113,8 @@ class ShowGameButtonHandler {
 
     private static boolean mayRenderHere(@Nullable Game game, ButtonInteractionEvent event) {
         if (game == null) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "Could not find a game for this channel.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("common.showGame.noGame").build(Lang.of(event, null)));
             return false;
         }
         return ShowGameService.mayShowMap(game, event);

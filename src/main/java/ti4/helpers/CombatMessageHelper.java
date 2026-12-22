@@ -357,12 +357,20 @@ public final class CombatMessageHelper {
 
     private record RollTitle(
             CombatRollType rollType,
-            String holderName,
-            boolean onPlanet,
-            String system,
+            PlanetModel planet,
+            Tile tile,
             int round,
             boolean thalnosReroll,
-            String bombardTarget) {}
+            String bombardTarget,
+            Game game) {
+        boolean onPlanet() {
+            return planet != null;
+        }
+
+        String holderName(SupportedLanguage lang) {
+            return planet == null ? tile.getRepresentation(lang) : planet.localizedName(lang);
+        }
+    }
 
     public static String displayCombatSummary(
             Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
@@ -384,12 +392,8 @@ public final class CombatMessageHelper {
     }
 
     private static RollTitle rollTitle(Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
-        String holderName = tile.getRepresentation();
-        boolean onPlanet = combatOnHolder instanceof Planet;
-        if (combatOnHolder instanceof Planet holderPlanet) {
-            PlanetModel planetModel = Mapper.getPlanet(holderPlanet.getName());
-            holderName = planetModel.getName();
-        }
+        PlanetModel planet =
+                combatOnHolder instanceof Planet holderPlanet ? Mapper.getPlanet(holderPlanet.getName()) : null;
         int round = 0;
         boolean thalnosReroll = false;
         if (rollType == CombatRollType.combatround) {
@@ -403,10 +407,9 @@ public final class CombatMessageHelper {
         String bombardTarget = null;
         String storedTarget = player.getGame().getStoredValue("bombardmentTarget" + player.getFaction());
         if (rollType == CombatRollType.bombardment && !storedTarget.isEmpty()) {
-            bombardTarget = Helper.getPlanetRepresentationNoResInf(storedTarget, player.getGame());
+            bombardTarget = storedTarget;
         }
-        return new RollTitle(
-                rollType, holderName, onPlanet, tile.getRepresentation(), round, thalnosReroll, bombardTarget);
+        return new RollTitle(rollType, planet, tile, round, thalnosReroll, bombardTarget, player.getGame());
     }
 
     private static int advanceCombatRound(Player player, Tile tile, UnitHolder combatOnHolder, boolean thalnosReroll) {
@@ -450,12 +453,15 @@ public final class CombatMessageHelper {
         return text(
                 Msg.of("combat.roll.name.onPlanet")
                         .with("type", Arg.raw(name))
-                        .with("planet", Arg.raw(title.bombardTarget())),
+                        .with(
+                                "planet",
+                                Arg.raw(Helper.getPlanetRepresentationNoResInf(
+                                        title.bombardTarget(), title.game(), lang))),
                 lang);
     }
 
     private static String baseCombatName(RollTitle title, SupportedLanguage lang) {
-        String holder = StringUtils.capitalize(title.holderName());
+        String holder = StringUtils.capitalize(title.holderName(lang));
         if (title.rollType() == CombatRollType.combatround) {
             return text(
                     Msg.of(title.thalnosReroll() ? "combat.roll.name.thalnosReroll" : "combat.roll.name.combatRound")
@@ -474,7 +480,7 @@ public final class CombatMessageHelper {
                 Msg.of(key)
                         .with("type", Arg.raw(text(rollTypeName(title.rollType()), lang)))
                         .with("planet", Arg.raw(holder))
-                        .with("system", Arg.raw(title.system())),
+                        .with("system", Arg.raw(title.tile().getRepresentation(lang))),
                 lang);
     }
 

@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentModule;
 import ti4.service.leader.agent.AgentOutcome;
@@ -38,7 +39,7 @@ public final class MercerAgent extends AgentModule<String> {
             if (mercer.getPlanetsAllianceMode().contains(planetName)) {
                 buttons.add(Buttons.green(
                         ownedButtonId(mercer, ID, activeSystem.getPosition(), planetName),
-                        useLabel(mercer, ID, "Mercer", " on " + Helper.getPlanetRepresentation(planetName, game)),
+                        useLabelOnPlanet(mercer, ID, "Mercer", planetName),
                         FactionEmojis.Nomad));
             }
         }
@@ -54,8 +55,9 @@ public final class MercerAgent extends AgentModule<String> {
     public Optional<String> unusableReason(Game game, Player user, String planet) {
         if (ButtonHelper.getGroundForceMoveButtonsWithoutDone(game, planet, user)
                 .isEmpty()) {
-            return Optional.of(
-                    "You have no ground forces that can move to " + Helper.getPlanetRepresentation(planet, game));
+            return Optional.of(Msg.of("common.agent.noForces")
+                    .with("planet", Helper.getPlanetRepresentation(planet, game))
+                    .build(game));
         }
         return Optional.empty();
     }
@@ -66,8 +68,9 @@ public final class MercerAgent extends AgentModule<String> {
         String planet = use.payload();
         return AgentOutcome.of(Message.addressedTo(
                 user,
-                ", you may move up to 2 ground forces to " + Helper.getPlanetRepresentation(planet, use.game())
-                        + " with " + use.agentName() + ".",
+                Msg.of("common.agent.mercer.move")
+                        .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
+                        .with("agent", use.agentName()),
                 ButtonHelper.getButtonsForMovingGroundForcesToAPlanet(use.game(), planet, user)));
     }
 }

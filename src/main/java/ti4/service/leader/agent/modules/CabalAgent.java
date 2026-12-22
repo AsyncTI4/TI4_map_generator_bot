@@ -8,6 +8,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentOutcome;
@@ -51,8 +53,11 @@ public final class CabalAgent extends TargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + " on " + use.payload().getFactionEmojiOrColor() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return Msg.of("common.agent.exhaustedOn")
+                .with("agent", use.agentName())
+                .with("targeted", "yes")
+                .with("target", use.payload().getFactionEmojiOrColor());
     }
 
     @Override
@@ -60,9 +65,9 @@ public final class CabalAgent extends TargetedAgent {
         return AgentOutcome.offer(
                         Message.addressedTo(
                                 use.user(),
-                                ", please choose which unit you wish to capture.",
+                                Msg.of("common.agent.cabal.chooseUnit"),
                                 captureButtons(use, use.payload())),
-                        Message.addressedTo(use.user(), ", there is no unit you can capture."))
+                        Message.addressedTo(use.user(), Msg.of("common.agent.cabal.nothing")))
                 .deletingPressedMessage();
     }
 
@@ -75,7 +80,8 @@ public final class CabalAgent extends TargetedAgent {
                 .map(unit -> Buttons.red(
                         ownedStepId(
                                 use.user(), CAPTURE_PREFIX + unit.unit() + "_" + victim.getFaction(), use.viaYssaril()),
-                        "Capture " + unit.unit(),
+                        Msg.of("common.agent.cabal.capture.button").with("unit", unit.unit()),
+                        Lang.of(use.game()),
                         unit.emoji()))
                 .toList();
     }

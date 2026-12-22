@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.tech.PlayerTechService;
@@ -81,8 +82,11 @@ public class UydaiTechHandler {
         ButtonHelper.deleteTheOneButton(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 " + UnitEmojis.infantry + " on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Messiah Protocols_.");
+                Msg.of("common.uydaiTech.placed1OnWithMessiahProtocols")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("emoji", UnitEmojis.infantry)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     private static List<Button> getMessiahInfantryButtons(Game game, Player player) {

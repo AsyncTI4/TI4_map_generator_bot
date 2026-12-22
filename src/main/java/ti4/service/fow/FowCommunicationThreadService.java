@@ -29,6 +29,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -82,7 +83,8 @@ public class FowCommunicationThreadService {
                                                 + newCommPartners.stream()
                                                         .map(Player::getColor)
                                                         .collect(Collectors.joining("-")),
-                                        "Open Comms"));
+                                        Msg.of("fow.comms.open.button"),
+                                        Lang.of(game)));
                     }
                 }
             }
@@ -265,16 +267,16 @@ public class FowCommunicationThreadService {
                 boolean areAbleToCommunicate = commPartners.contains(otherPlayer);
                 boolean threadLocked = threadName.contains(NO_CHAR);
 
-                String notice = "Attention! " + player.getRepresentationNoPing() + " and "
-                        + otherPlayer.getRepresentationNoPing();
+                Msg notice = Msg.of("fow.comms.access")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("other", otherPlayer.getRepresentationNoPing());
                 if (!threadLocked && isHiddenAgenda(game)) {
                     // Reminder of Hidden Agenda mode
                     threadChannel
                             .getManager()
                             .setArchived(false)
                             .queue(success -> threadChannel
-                                    .sendMessage(
-                                            "⚠️ Reminder that during Hidden Agenda __only__ the speaker is allowed to speak.")
+                                    .sendMessage(Msg.of("fow.comms.hidden").build(game))
                                     .queue(Consumers.nop(), BotLogger::catchRestError));
                 } else if (areAbleToCommunicate && threadLocked) {
                     // Allow talking
@@ -285,10 +287,9 @@ public class FowCommunicationThreadService {
                                     .getManager()
                                     .setName(threadName.replace(NO_CHAR, YES_CHAR))
                                     .queue(nameUpdated -> threadChannel
-                                            .sendMessage(notice
-                                                    + (areAllowedToTalkInAgenda
-                                                            ? " __may__ communicate in Agenda Phase."
-                                                            : " have regained comms and __may__ communicate."))
+                                            .sendMessage(notice.with(
+                                                            "state", areAllowedToTalkInAgenda ? "agenda" : "regained")
+                                                    .build(game))
                                             .queue(Consumers.nop(), BotLogger::catchRestError)));
 
                 } else if (!areAbleToCommunicate && !threadLocked) {
@@ -300,7 +301,8 @@ public class FowCommunicationThreadService {
                                     .getManager()
                                     .setName(threadName.replace(YES_CHAR, NO_CHAR))
                                     .queue(nameUpdated -> threadChannel
-                                            .sendMessage(notice + " have lost comms and __may not__ communicate.")
+                                            .sendMessage(
+                                                    notice.with("state", "lost").build(game))
                                             .queue(Consumers.nop(), BotLogger::catchRestError)));
                 }
             }
@@ -328,8 +330,8 @@ public class FowCommunicationThreadService {
         for (String color : buttonID.replace("fowComms_", "").split("-")) {
             buttons.add(Buttons.blue("fowCommsSuggest_" + color, StringUtils.capitalize(color)));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
-        String msg = "Suggest opening a communications thread to: ";
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+        String msg = Msg.of("fow.comms.choose").build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -345,15 +347,18 @@ public class FowCommunicationThreadService {
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK)
                 .queue(t -> MessageHelper.sendMessageToChannel(
                         t,
-                        "## Communications opened\n"
-                                + "Players: " + inviteePlayer.getRepresentation(true, true, false, true)
-                                + " " + player.getRepresentation(true, true, false, true) + "\n"
-                                + "GM ping: " + GMService.gmPing(game)));
+                        Msg.of("fow.comms.opened")
+                                .with("first", inviteePlayer.getRepresentation(true, true, false, true))
+                                .with("second", player.getRepresentation(true, true, false, true))
+                                .with("gm", GMService.gmPing(game))
+                                .build(game)));
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + "(You) accepted communications invitation from "
-                        + inviteePlayer.getRepresentationNoPing());
+                Msg.of("fow.comms.accepted")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("sender", inviteePlayer.getRepresentationNoPing())
+                        .build(player));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -362,16 +367,21 @@ public class FowCommunicationThreadService {
         String color = buttonID.replace("fowCommsSuggest_", "");
         Player targetPlayer = game.getPlayerFromColorOrFaction(color);
         if (targetPlayer != null) {
-            String msg = targetPlayer.getRepresentationUnfogged() + " " + player.getRepresentationNoPing()
-                    + " wishes to open communications thread with you.";
+            String msg = Msg.of("fow.comms.invited")
+                    .with("target", targetPlayer.getRepresentationUnfogged())
+                    .with("sender", player.getRepresentationNoPing())
+                    .build(targetPlayer);
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("fowCommsAccept_" + player.getColor(), "Accept"));
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+            buttons.add(Buttons.green(
+                    "fowCommsAccept_" + player.getColor(), Msg.of("fow.comms.accept.button"), Lang.of(targetPlayer)));
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(targetPlayer.getCorrectChannel(), msg, buttons);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + "(You) sent an invitation to open communications with "
-                            + targetPlayer.getRepresentationNoPing());
+                    Msg.of("fow.comms.sent")
+                            .with("player", player.getRepresentationNoPing())
+                            .with("target", targetPlayer.getRepresentationNoPing())
+                            .build(player));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),

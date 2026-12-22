@@ -582,7 +582,11 @@ public class PromissoryNoteHelper {
             CommanderUnlockCheckService.checkPlayer(player, "mirveda");
             MessageHelper.sendMessageToCorrectChannel(
                     player, withPlayer(Msg.of("transaction.pn.firesOfTheGashlai.warSun"), player, PlayerForm.UNFOGGED));
-            MahactTokenService.removeFleetCC(game, owner, "due to _Fires of the Gashlai_ being played");
+            MahactTokenService.removeFleetCC(
+                    game,
+                    owner,
+                    Msg.of("common.mahactTokens.reason.firesOfTheGashlai")
+                            .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "fires")));
         }
         if ("sigma_fires".equalsIgnoreCase(id)) {
             player.addTech("ws");

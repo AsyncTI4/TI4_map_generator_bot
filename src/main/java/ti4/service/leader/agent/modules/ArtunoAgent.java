@@ -10,7 +10,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.AgentModule;
 import ti4.service.leader.agent.AgentOutcome;
@@ -29,7 +30,8 @@ public final class ArtunoAgent extends AgentModule<Integer> {
     public static Button button(Player artuno, int tradeGoods) {
         return Buttons.green(
                 ownedButtonId(artuno, ID, String.valueOf(tradeGoods)),
-                "Exhaust Artuno With " + StringHelper.pluralize(tradeGoods, "TG"));
+                Msg.of("common.agent.artuno.button").with("count", tradeGoods),
+                Lang.of(artuno));
     }
 
     @Override
@@ -58,7 +60,7 @@ public final class ArtunoAgent extends AgentModule<Integer> {
         tellAJokeSometimes(artuno);
         return AgentOutcome.of(Message.addressedTo(
                 artuno,
-                " placed " + StringHelper.pluralize(tradeGoods, "trade good") + " on top of " + use.agentName() + "."));
+                Msg.of("common.agent.artuno.placed").with("count", tradeGoods).with("agent", use.agentName())));
     }
 
     private static void tellAJokeSometimes(Player artuno) {

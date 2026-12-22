@@ -20,6 +20,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -96,8 +97,11 @@ public class OpaAbilitiesHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " replaced " + oldTileRepresentation + " with "
-                        + newTile.getRepresentationForButtons(game, player) + " using **Occupational Hazard**.");
+                Msg.of("common.opaAbilities.replacedWithUsingOccupationalHazard")
+                        .with("player", player.getRepresentation())
+                        .with("oldTileRepresentation", oldTileRepresentation)
+                        .with("system", newTile.getRepresentationForButtons(game, player))
+                        .build(game));
         resolveBelterWay(game, player);
         ButtonHelper.deleteMessage(event);
     }
@@ -148,7 +152,9 @@ public class OpaAbilitiesHandler {
         }
         game.setStoredValue(BELTER_WAY_RESOLVED, player.getFaction());
 
-        StringBuilder message = new StringBuilder(player.getRepresentation()).append(" resolved **The Belter Way**.");
+        StringBuilder message = new StringBuilder(Msg.of("common.opa.belter")
+                .with("player", player.getRepresentation())
+                .build(game));
 
         Tile homeTile = player.getHomeSystemTile();
         if (homeTile != null) {
@@ -157,9 +163,9 @@ public class OpaAbilitiesHandler {
                 AddPlanetService.addPlanet(player, Constants.BROKENPLANET1, game, null, true);
                 player.refreshPlanet(Constants.BROKENPLANET1);
             }
-            message.append("\n- Placed **Ceres Station** in ")
-                    .append(homeTile.getRepresentationForButtons(game, player))
-                    .append(".");
+            message.append(Msg.of("common.opa.ceres")
+                    .with("system", homeTile.getRepresentationForButtons(game, player))
+                    .build(game));
         }
 
         List<Tile> eligibleAsteroidTiles = game.getTileMap().values().stream()
@@ -175,19 +181,15 @@ public class OpaAbilitiesHandler {
             String planetName = BELTER_WAY_PLANETS.get(i);
             Tile tile = eligibleAsteroidTiles.get(i);
             placeBrokenPlanet(game, tile, planetName);
-            message.append("\n- Placed **")
-                    .append(Mapper.getPlanet(planetName).getName())
-                    .append("** in ")
-                    .append(tile.getRepresentationForButtons(game, player))
-                    .append(".");
+            message.append(Msg.of("common.opa.planet")
+                    .with("planet", Mapper.getPlanet(planetName).localizedName(Lang.of(game)))
+                    .with("system", tile.getRepresentationForButtons(game, player))
+                    .build(game));
         }
 
         if (placements < BELTER_WAY_PLANETS.size()) {
-            message.append("\n- Only ")
-                    .append(placements)
-                    .append(" asteroid field")
-                    .append(placements == 1 ? " was" : "s were")
-                    .append(" available for the remaining broken planets.");
+            message.append(
+                    Msg.of("common.opa.available").with("count", placements).build(game));
         }
 
         game.clearPlanetsCache();

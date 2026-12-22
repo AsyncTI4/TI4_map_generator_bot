@@ -163,8 +163,10 @@ public class ArdentiaBreakthroughHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentation() + ", your command token in "
-                            + tile.getRepresentationForButtons(game, target) + " was removed.");
+                    Msg.of("common.ardentiaBreakthrough.yourCommandTokenInWasRemoved")
+                            .with("player", target.getRepresentation())
+                            .with("system", tile.getRepresentationForButtons(game, target))
+                            .build(game));
         }
         ButtonHelperTacticalAction.resetStoredValuesForTacticalAction(game);
         game.removeStoredValue("fortuneSeekers");
