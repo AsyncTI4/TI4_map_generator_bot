@@ -54,26 +54,22 @@ class CreateGameButton extends Subcommand {
 
         if (members.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Msg.of("setup.createGameButton.provideAtLeastOneValid").build(Lang.of(event, null)));
+                    event, Msg.of("setup.createGame.provideAtLeastOneValid").build(Lang.of(event, null)));
             return;
         }
 
         List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.blue("launchGame", Msg.of("setup.createGame.launchGame.button"), Lang.of(event, null)));
+        buttons.add(Buttons.green("joinGameList", Msg.of("setup.createGame.joinGame.button"), Lang.of(event, null)));
+        buttons.add(Buttons.red("leaveGameList", Msg.of("setup.createGame.leaveGame.button"), Lang.of(event, null)));
         buttons.add(
-                Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), Lang.of(event, null)));
+                Buttons.gray("editPlayers~MDL", Msg.of("setup.createGame.addPlayers.button"), Lang.of(event, null)));
+        buttons.add(Buttons.gray(
+                "removePlayers~MDL", Msg.of("setup.createGame.removePlayers.button"), Lang.of(event, null)));
         buttons.add(
-                Buttons.green("joinGameList", Msg.of("setup.createGameButton.joinGame.button"), Lang.of(event, null)));
-        buttons.add(
-                Buttons.red("leaveGameList", Msg.of("setup.createGameButton.leaveGame.button"), Lang.of(event, null)));
-        buttons.add(Buttons.gray(
-                "editPlayers~MDL", Msg.of("setup.createGameButton.addPlayers.button"), Lang.of(event, null)));
-        buttons.add(Buttons.gray(
-                "removePlayers~MDL", Msg.of("setup.createGameButton.removePlayers.button"), Lang.of(event, null)));
-        buttons.add(Buttons.gray(
-                "addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), Lang.of(event, null)));
+                Buttons.gray("addSillyName~MDL", Msg.of("setup.createGame.setGameName.button"), Lang.of(event, null)));
 
-        String message = Msg.of("common.action.createGameButton.verify")
+        String message = Msg.of("game.createGame.verify")
                 .with("actor", CreateGameButtonHandler.generateMemberListMessage(members, gameFunName))
                 .build(Lang.of(event, null));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);

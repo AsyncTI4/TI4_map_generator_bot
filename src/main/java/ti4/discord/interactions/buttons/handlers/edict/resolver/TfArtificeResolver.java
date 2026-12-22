@@ -97,7 +97,7 @@ public class TfArtificeResolver implements EdictResolver {
                 }
                 buttons.add(Buttons.green(
                         "keepArtificeParadigm_" + paradigm,
-                        Msg.of("agenda.edict.keep.button")
+                        Msg.of("common.keep.button")
                                 .with("name", Mapper.getLeader(paradigm).localizedName(Lang.of(game))),
                         Lang.of(game)));
             }

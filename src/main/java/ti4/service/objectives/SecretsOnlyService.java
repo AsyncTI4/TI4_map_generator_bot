@@ -221,7 +221,7 @@ public class SecretsOnlyService {
             String name = model == null ? soID : model.getName();
             buttons.add(Buttons.green(
                     KEEP_BUTTON_PREFIX + tag + "_" + soID,
-                    Msg.of("status.secretsOnly.keep.button").with("name", Arg.raw(name)),
+                    Msg.of("common.keep.button").with("name", Arg.raw(name)),
                     lang,
                     CardEmojis.SecretObjective));
         }

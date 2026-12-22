@@ -43,7 +43,7 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.activeSystemMissing").build(game));
+                    event, Msg.of("common.couldNotFindActiveSystem").build(game));
             return;
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "atokerahero", "Kapoko Vui, the Atokera hero");
@@ -100,7 +100,7 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
                 removedShips.stream().map(unit -> unit.onUnitHolder(space)).toList());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("tactical.atokeraHeroButton.returnedTheirAtokeraHeroShipsTo")
+                Msg.of("tactical.atokeraHero.returnedTheirAtokeraHeroShipsTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

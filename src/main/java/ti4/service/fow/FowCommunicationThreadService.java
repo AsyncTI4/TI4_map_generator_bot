@@ -77,7 +77,7 @@ public class FowCommunicationThreadService {
                     if (!newCommPartners.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButton(
                                 player.getPrivateChannel(),
-                                Msg.of("common.game.comms").build(game),
+                                Msg.of("fow.newCommsAvailable").build(game),
                                 Buttons.blue(
                                         "fowComms_"
                                                 + newCommPartners.stream()
@@ -373,7 +373,7 @@ public class FowCommunicationThreadService {
                     .build(targetPlayer);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
-                    "fowCommsAccept_" + player.getColor(), Msg.of("fow.comms.accept.button"), Lang.of(targetPlayer)));
+                    "fowCommsAccept_" + player.getColor(), Msg.of("common.accept.button"), Lang.of(targetPlayer)));
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(targetPlayer.getCorrectChannel(), msg, buttons);
             MessageHelper.sendMessageToChannel(

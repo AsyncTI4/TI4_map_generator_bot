@@ -72,7 +72,7 @@ public class XinTechHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + VEILED_NETWORKING_STAR_PRODUCE + source.getPosition() + "|"
                             + destination.getPosition(),
-                    Msg.of("common.xinTech.produceShipsIn")
+                    Msg.of("homebrew.xinTech.produceShipsIn.button")
                             .with("system", destination.getRepresentationForButtons(game, player))
                             .build(game)));
         }
@@ -128,7 +128,7 @@ public class XinTechHandler {
                         .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.xinTech.useTheBlockadedProductionInTo")
+                Msg.of("homebrew.xinTech.useTheBlockadedProductionInTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", source.getRepresentationForButtons(game, player))
                         .with("system2", destination.getRepresentationForButtons(game, player))

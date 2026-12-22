@@ -17,7 +17,7 @@ public final class VaylerianCommanderButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "declareUse_Vaylerian Commander",
-                Msg.of("tactical.vaylerianCommanderButton.useVaylerianCommander.button"),
+                Msg.of("tactical.vaylerianCommander.useVaylerianCommander.button"),
                 Lang.of(ctx.game),
                 FactionEmojis.vaylerian));
     }

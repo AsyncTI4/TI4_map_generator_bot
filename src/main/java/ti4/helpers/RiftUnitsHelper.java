@@ -523,8 +523,8 @@ public final class RiftUnitsHelper {
                     .with("player", player.getRepresentation())
                     .build(game);
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("unflipMallice", Msg.of("common.game.mallice.button"), Lang.of(game)));
-            buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.leave.button"), Lang.of(game)));
+            buttons.add(Buttons.green("unflipMallice", Msg.of("common.unflipMallice.button"), Lang.of(game)));
+            buttons.add(Buttons.red("deleteButtons", Msg.of("common.leaveAlone.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         }
     }

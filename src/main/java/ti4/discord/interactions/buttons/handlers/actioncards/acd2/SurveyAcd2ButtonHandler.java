@@ -43,7 +43,7 @@ class SurveyAcd2ButtonHandler {
                 if (planet.getPlanetTypes().contains(trait)) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "surveySelect_" + planetName + "_" + trait,
-                            Msg.of("ac.surveyAcd2.explore")
+                            Msg.of("ac.surveyAcd2.explore.button")
                                     .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                     .with("stringUtils", StringUtils.capitalize(trait))
                                     .build(game),
@@ -107,7 +107,9 @@ class SurveyAcd2ButtonHandler {
                         .with("player", player.getRepresentationUnfogged())
                         .with("name", card.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("detail", Msg.of("common.planet.traitName").with("trait", trait))
+                        .with(
+                                "detail",
+                                Msg.of("homebrew.planet.traitName.button").with("trait", trait))
                         .build(game),
                 List.of(card.getRepresentationEmbed()),
                 buttons);

@@ -272,14 +272,14 @@ public class BloomAbilityHandler {
         syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
-                Msg.of("common.bloomAbility.placed1InfantryIntoCoexistenceOn")
+                Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn")
                         .with("player", owner.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     resolver.getCorrectChannel(),
-                    Msg.of("common.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                    Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
                             .with("player", resolver.getRepresentation())
                             .with("player2", owner.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))

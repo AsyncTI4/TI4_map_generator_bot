@@ -190,7 +190,8 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.aeternaAbility.choosePlanetWhichPlaceStructure").build(game),
+                Msg.of("homebrew.aeternaAbility.choosePlanetWhichPlaceStructure")
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -261,7 +262,7 @@ public class AeternaAbilityHandler {
         game.setStoredValue(getHalfMoonPlacementKey(player), placement.position() + "|" + placedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.aeternaAbility.placed1NeutralInWithHalf")
+                Msg.of("homebrew.aeternaAbility.placed1NeutralInWithHalf")
                         .with("player", player.getRepresentation())
                         .with(
                                 "unit",
@@ -325,7 +326,7 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.aeternaAbility.chooseSystemWhichPlaceCaptured").build(game),
+                Msg.of("homebrew.aeternaAbility.chooseSystemWhichPlaceCaptured").build(game),
                 NewStuffHelper.buttonPagination(buttons, player.factionButtonChecker() + HALF_MOON_SYSTEM, page));
     }
 
@@ -343,7 +344,7 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.aeternaAbility.chooseCapturedNeutralUnitsPlace")
+                Msg.of("homebrew.aeternaAbility.chooseCapturedNeutralUnitsPlace")
                         .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player)))
                         .build(game),
                 buttons);

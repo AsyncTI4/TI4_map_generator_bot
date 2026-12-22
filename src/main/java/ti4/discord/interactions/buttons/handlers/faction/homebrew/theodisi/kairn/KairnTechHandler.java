@@ -67,7 +67,7 @@ public class KairnTechHandler {
         if (activeTile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.exploreActive").build(game));
+                    Msg.of("homebrew.thereNoActiveSystemExplore").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -83,7 +83,7 @@ public class KairnTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kairnTech.thereNoExplorablePlanetsActive").build(game));
+                    Msg.of("homebrew.kairnTech.thereNoExplorablePlanetsActive").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -114,7 +114,7 @@ public class KairnTechHandler {
                 || !tile.getPosition().equals(game.getActiveSystem())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kairnTech.planetNoLongerEligibleSurveyor").build(game));
+                    Msg.of("homebrew.kairnTech.planetNoLongerEligibleSurveyor").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -122,7 +122,8 @@ public class KairnTechHandler {
         List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.trait").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.planetNoExplorableTrait").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -195,7 +196,8 @@ public class KairnTechHandler {
         if (tile == null || planet == null || planet.getUnitCount(UnitType.Infantry, player) < 1) {
             game.removeStoredValue(FRAGMENT_WINDOW + player.getFaction());
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.noInfantry").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.thereNoLongerInfantryPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -206,7 +208,8 @@ public class KairnTechHandler {
         game.removeStoredValue(FRAGMENT_WINDOW + player.getFaction());
         if (removed < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.noInfantry").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.thereNoLongerInfantryPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -29,7 +29,7 @@ class QhetButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 inf " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.qhet.produced2InfantryOn")
+                Msg.of("homebrew.qhet.produced2InfantryOn")
                         .with("faction", player.getFactionEmoji())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -38,11 +38,11 @@ class QhetButtonHandler {
         Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.resource").build(game), buttons);
+                player.getCorrectChannel(), Msg.of("homebrew.payOneResource").build(game), buttons);
         if (player.hasTech("yso")) {
             List<Button> unitButtons2 = new ArrayList<>();
             unitButtons2.add(Buttons.gray(
-                    "startYinSpinner", Msg.of("common.game.yinSpin.button"), Lang.of(game), FactionEmojis.Yin));
+                    "startYinSpinner", Msg.of("common.yinSpin2Duders.button"), Lang.of(game), FactionEmojis.Yin));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged() + " you may use this to Yin Spin.",

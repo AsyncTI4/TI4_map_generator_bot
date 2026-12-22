@@ -168,7 +168,7 @@ public class AshenBreakthroughHandler {
                 Buttons.red(player.factionButtonChecker() + ASSIGN_HITS, "Assign Hits Normally"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ashenBreakthrough.cancelHits")
+                Msg.of("homebrew.ashenBreakthrough.cancelHits")
                         .with("player", player.getRepresentationUnfogged())
                         .with("hits", hits)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
@@ -200,7 +200,7 @@ public class AshenBreakthroughHandler {
                         game,
                         event.getMessageChannel(),
                         target,
-                        Msg.of("common.ashenBreakthrough.assignHits")
+                        Msg.of("homebrew.ashenBreakthrough.assignHits")
                                 .with("player", target.getRepresentation())
                                 .with("context", context.hits())
                                 .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
@@ -234,7 +234,7 @@ public class AshenBreakthroughHandler {
         game.removeStoredValue(getRollContextKey(player));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.ashenBreakthrough.placedInfantry")
+                Msg.of("homebrew.ashenBreakthrough.placedInfantry")
                         .with("player", player.getRepresentationUnfogged())
                         .with("context", context.hits())
                         .with("infantryToPlace", infantryToPlace)
@@ -296,7 +296,7 @@ public class AshenBreakthroughHandler {
                         player.factionButtonChecker() + SELECT_UNIT
                                 + choice.source().getPosition() + "|"
                                 + choice.unit().getAsyncId(),
-                        Msg.of("ac.fracturedRealityAcd2.in")
+                        Msg.of("ac.fracturedRealityAcd2.in.button")
                                 .with("name", choice.unit().localizedName(Lang.of(player)))
                                 .with("system", choice.source().getRepresentationForButtons(player.getGame(), player))
                                 .build(player),

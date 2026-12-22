@@ -41,7 +41,7 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
 
     @Test
     void cabalReportsPreserveTheDifferenceBetweenCaptureAndRemoval() {
-        Msg excess = Msg.of("common.cabal.excess")
+        Msg excess = Msg.of("faction.cabal.excess")
                 .with("player", "@Ann")
                 .with("count", 3)
                 .with("limit", "fleet")
@@ -52,12 +52,12 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
         assertThat(excess.with("capture", "no").build(RU))
                 .contains("Убираем 3 истребителя.")
                 .doesNotContain("захват");
-        Msg mixed = Msg.of("common.cabal.mixed")
+        Msg mixed = Msg.of("faction.cabal.mixed")
                 .with("player", "@Ann")
                 .with("count", 2)
                 .with(
                         "units",
-                        Msg.of("common.cabal.mixedUnits")
+                        Msg.of("faction.cabal.mixedUnits")
                                 .with("types", "ground")
                                 .with("mechs", 1)
                                 .with("fighters", 0))
@@ -80,7 +80,7 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
         for (var language : List.of(EN, RU)) {
             for (var order : orders) {
                 for (var color : Mapper.getColors()) {
-                    assertThat(Msg.of("common.axis.return.button")
+                    assertThat(Msg.of("faction.axis.return.button")
                                     .with("order", order.localizedName(language))
                                     .with("color", color.getName())
                                     .build(language))
@@ -102,7 +102,7 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
                 .isEqualTo(
                         "@Ann получил реликвию _«Foo»_ и передал игроку @Bob одну реликвию. Реликвия _«Bar»_ удалена из игры.");
         assertThat(gained.with("purged", "no").build(RU)).doesNotContain("Bar");
-        assertThat(Msg.of("common.glory.moved")
+        assertThat(Msg.of("leader.glory.moved")
                         .with("player", "@Ann")
                         .with("origin", "102")
                         .with("system", "103")
@@ -112,13 +112,13 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
 
     @Test
     void localizedLocationsKeepTheirSurroundingTextAndNestedArgumentsInTheSameLanguage() {
-        Msg place = Msg.of("common.game.demilitarizedZone")
+        Msg place = Msg.of("common.dmz")
                 .with("planet", "Лодор")
                 .with("resources", 3)
                 .with("influence", 1);
         Msg roll = Msg.of("ac.plunderAcd2.roll")
                 .with("player", "@Ann")
-                .with("detail", Msg.of("common.plunder.continueRoll"))
+                .with("detail", Msg.of("homebrew.plunder.continueRoll"))
                 .with("diceCount", 2)
                 .with("planet", place);
         assertThat(roll.build(RU))

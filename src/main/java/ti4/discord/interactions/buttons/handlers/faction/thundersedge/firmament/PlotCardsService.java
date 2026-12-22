@@ -134,7 +134,7 @@ public class PlotCardsService {
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     obsidian.getCardsInfoThread(),
-                    Msg.of("common.plotCards.canUseTheseButtonsPay").build(game),
+                    Msg.of("faction.plotCards.canUseTheseButtonsPay").build(game),
                     buttons);
         });
     }
@@ -170,7 +170,7 @@ public class PlotCardsService {
             if (StringUtils.isBlank(faction)) {
                 List<Button> buttons =
                         ActionCardHelper.getFactionButtonsForPlot(game, player, plotID, "addFactionTokenToPlot_");
-                String msg = Msg.of("common.plotCards.addAFactionTo")
+                String msg = Msg.of("faction.plotCards.addAFactionTo")
                         .with("name", plot.localizedName(Lang.of(player)))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -178,7 +178,7 @@ public class PlotCardsService {
                 player.setPlotCardFaction(plotID, faction);
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
-                String msg = Msg.of("common.plotCards.addToken")
+                String msg = Msg.of("faction.plotCards.addToken")
                         .with("player", player.getRepresentation())
                         .with("target", player2)
                         .with("plot", player.getPlotCards().get(plotID))
@@ -203,7 +203,7 @@ public class PlotCardsService {
             if (StringUtils.isBlank(faction)) {
                 List<Button> buttons =
                         ActionCardHelper.getFactionButtonsForPlot(game, player, plotID, "removeFactionTokenFromPlot_");
-                String msg = Msg.of("common.plotCards.removeAFactionFrom")
+                String msg = Msg.of("faction.plotCards.removeAFactionFrom")
                         .with("name", plot.localizedName(Lang.of(player)))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -211,7 +211,7 @@ public class PlotCardsService {
                 player.removePlotCardFaction(plotID);
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
-                String msg = Msg.of("common.plotCards.removeToken")
+                String msg = Msg.of("faction.plotCards.removeToken")
                         .with("player", player.getRepresentation())
                         .with("target", player2)
                         .with("plot", player.getPlotCards().get(plotID))
@@ -255,7 +255,7 @@ public class PlotCardsService {
                     if (p == null) continue;
 
                     String id = player.factionButtonChecker() + "resolveSeethe_" + planet;
-                    String label = Msg.of("common.plotCards.units")
+                    String label = Msg.of("faction.plotCards.units")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .with("p", p.getUnitCount())
                             .build(game);
@@ -326,7 +326,7 @@ public class PlotCardsService {
                 String disastermsg = "Moments before disaster in game " + game.getName() + ".";
                 DisasterWatchHelper.postTileInDisasterWatch(game, event, t, 0, disastermsg);
             }
-            String disastermsg = Msg.of("common.plotCards.hasBeenEradicatedWith")
+            String disastermsg = Msg.of("faction.plotCards.hasBeenEradicatedWith")
                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                     .with("plotName", plotName(player, SEETHE))
                     .build(game);

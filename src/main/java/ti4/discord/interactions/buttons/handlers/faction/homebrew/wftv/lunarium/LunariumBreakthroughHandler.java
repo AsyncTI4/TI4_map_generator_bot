@@ -69,7 +69,7 @@ public class LunariumBreakthroughHandler {
         player.refreshPlanet(planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.lunariumBreakthrough.readiedUsingDarkSideExploitation")
+                Msg.of("homebrew.lunariumBreakthrough.readiedUsingDarkSideExploitation")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

@@ -274,7 +274,7 @@ public class CreateFoWGameService {
         player_.setPrivateChannelID(memberChannel.getId());
         MessageHelper.sendMessageToChannel(
                 memberChannel,
-                Msg.of("common.createFoWGame.privateChannelN")
+                Msg.of("fow.createFoWGame.privateChannelN")
                         .with("member", member.getAsMention())
                         .with(
                                 "getInfoTextFromFile",

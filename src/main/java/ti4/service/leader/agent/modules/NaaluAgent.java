@@ -24,7 +24,7 @@ public final class NaaluAgent extends TargetedAgent {
         game.setNaaluAgent(true);
         return AgentOutcome.of(Message.addressedTo(
                 actor,
-                Msg.of("common.agent.naalu.tactical")
+                Msg.of("leader.naalu.tactical")
                         .with("agent", use.agentNameFor(actor))
                         .with("fog", game.isFowMode() ? "yes" : "no"),
                 ButtonHelper.getPossibleRings(actor, game)));

@@ -18,9 +18,9 @@ public final class AlRaithService {
     public static void serveBeginCabalBreakthroughButtons(ButtonInteractionEvent event, Game game, Player player) {
         Button startCabalBreakthrough = Buttons.red(
                 player.factionButtonChecker() + "beginCabalBreakthroughMove",
-                Msg.of("common.alRaith.move.button"),
+                Msg.of("faction.alRaith.move.button"),
                 Lang.of(game));
-        String message = Msg.of("common.alRaith.offer").build(game);
+        String message = Msg.of("faction.alRaith.offer").build(game);
         MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), message, startCabalBreakthrough);
     }
 

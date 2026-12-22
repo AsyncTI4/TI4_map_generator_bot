@@ -200,11 +200,13 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("non_sc_draw_so")
     public static void nonSCDrawSO(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Msg.of("status.phaseControl.draw").build(game);
+        String message = Msg.of("common.drewSecretObjective").build(game);
         game.drawSecretObjective(player.getUserID());
         if (player.hasAbility("plausible_deniability")) {
             game.drawSecretObjective(player.getUserID());
-            message += " " + Msg.of("status.phaseControl.second").build(game);
+            message += " "
+                    + Msg.of("common.drewSecondSecretObjectivePlausibleDeniability")
+                            .build(game);
         }
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);

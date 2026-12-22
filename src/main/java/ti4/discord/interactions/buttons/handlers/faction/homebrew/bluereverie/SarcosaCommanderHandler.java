@@ -86,7 +86,7 @@ public class SarcosaCommanderHandler {
         game.setStoredValue(adjacencyKey(player), firstTile.getPosition() + "|" + secondTile.getPosition());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.sarcosaCommander.treatsAndAsAdjacentForThis")
+                Msg.of("homebrew.sarcosaCommander.treatsAndAsAdjacentForThis")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", firstTile.getRepresentationForButtons(game, player))
                         .with("system2", secondTile.getRepresentationForButtons(game, player))

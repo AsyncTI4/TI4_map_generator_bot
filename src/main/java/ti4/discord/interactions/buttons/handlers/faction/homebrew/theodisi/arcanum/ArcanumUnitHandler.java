@@ -71,11 +71,11 @@ public class ArcanumUnitHandler {
                                     + i
                                     + ";"
                                     + payType,
-                            Msg.of("common.arcanumUnit.damageRuneBoundSentinelIn")
+                            Msg.of("homebrew.arcanumUnit.damageRuneBoundSentinelIn")
                                     .with(
                                             "planet",
                                             (Constants.SPACE.equals(holder.getName())
-                                                    ? Msg.of("common.choice.spaceAreaOf")
+                                                    ? Msg.of("homebrew.choice.spaceAreaOf")
                                                                     .build(game)
                                                             + tile.getRepresentationForButtons(game, player)
                                                     : Helper.getPlanetRepresentation(holder.getName(), game)))

@@ -131,7 +131,7 @@ public class ThurvialiUnitHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.thurvialiUnit.removed2StructuresFromAndPlaced")
+                Msg.of("homebrew.thurvialiUnit.removed2StructuresFromAndPlaced")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("system", tile.getRepresentationForButtons(game, player))

@@ -86,7 +86,7 @@ public class EnlistmentLLButtonHandler {
                     String planetName = planet.getName();
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + PLACE + planetName,
-                            Msg.of("ac.enlistmentLL.place2InfantryOn")
+                            Msg.of("common.yin.infantry.button")
                                     .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                     .build(game)));
                 }

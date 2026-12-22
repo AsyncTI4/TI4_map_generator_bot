@@ -76,11 +76,11 @@ public abstract class AgentModule<P> {
     }
 
     public Msg exhaustAnnouncement(AgentUse<P> use) {
-        return Msg.of("common.agent.exhausted").with("agent", use.agentName());
+        return Msg.of("leader.exhausted").with("agent", use.agentName());
     }
 
     protected static Msg englishAfterName(String textAfterName) {
-        return Msg.of("common.agent.afterName").with("text", textAfterName);
+        return Msg.of("leader.afterName").with("text", textAfterName);
     }
 
     public abstract AgentOutcome resolve(AgentUse<P> use);
@@ -97,7 +97,7 @@ public abstract class AgentModule<P> {
             ButtonInteractionEvent event, Game game, Player holder, String agentId, String position) {
         AgentOutcome outcome = AgentOutcome.of(Message.addressedTo(
                 holder,
-                Msg.of("common.agent.chooseUnitOwner")
+                Msg.of("leader.chooseFactionGive")
                         .with("agent", AgentLifecycle.agentNameForHolder(game, holder, agentId)),
                 unitOwnerButtons(game, holder, agentId, position)));
         if (event.getMessage().getContentRaw().isEmpty()) {
@@ -142,7 +142,7 @@ public abstract class AgentModule<P> {
                 : lang.isEnglish()
                         ? Arg.raw(Helper.getPlanetRepresentation(planet, game))
                         : Arg.model(ModelType.PLANET, planet);
-        return Msg.of("common.agent.use.button")
+        return Msg.of("leader.use.button")
                 .with("clever", AgentLifecycle.holdsOnlyAYssarilCopy(owner, agentId) ? "yes" : "no")
                 .with("agent", agent)
                 .with("planet", target)

@@ -67,7 +67,7 @@ class SendPN extends GameStateSubcommand {
                     if (pnName.contains(value) || pn.getKey().contains(value)) {
                         if (foundSimilarName && !cardName.equals(pnName)) {
                             MessageHelper.sendMessageToEventChannel(
-                                    event, Msg.of("transaction.command.multipleMatchesFounds"), getGame());
+                                    event, Msg.of("transaction.command.multipleMatches"), getGame());
                             return;
                         }
                         id = pn.getKey();
@@ -92,7 +92,7 @@ class SendPN extends GameStateSubcommand {
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 

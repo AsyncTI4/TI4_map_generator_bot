@@ -67,7 +67,7 @@ public class MindsieveService {
         if (!canUseMindsieve(naalu, primary, scModel)) return;
 
         SupportedLanguage lang = Lang.of(game);
-        StringBuilder msg = new StringBuilder(Msg.of("common.mindsieve.offer")
+        StringBuilder msg = new StringBuilder(Msg.of("faction.mindsieve.offer")
                 .with("player", Arg.raw(naalu.getRepresentation()))
                 .with("mindsieve", mindsieve(lang))
                 .with("target", Arg.raw(primary.getColorIfCanSeeStats(naalu)))
@@ -79,7 +79,7 @@ public class MindsieveService {
             PromissoryNoteModel model = Mapper.getPromissoryNote(pn);
             if (naalu.getPromissoryNotesInPlayArea().contains(pn) || !ownerInGroup(naalu, pn)) continue;
             if (hidesAllianceFrom(game, primary, model)) {
-                msg.append(Msg.of("common.mindsieve.hubris")
+                msg.append(Msg.of("faction.mindsieve.hubris")
                         .with("franken", game.isFrankenGame() ? "yes" : "no")
                         .with("ability", Arg.model(ModelType.ABILITY, "hubris"))
                         .with("note", Arg.raw(model.localizedName(lang)))
@@ -89,13 +89,13 @@ public class MindsieveService {
             Player owner = game.getPNOwner(pn);
             buttons.add(Buttons.green(
                     "mindsieveFollow_" + sc + "_" + pn,
-                    Msg.of("common.mindsieve.send.button").with("note", Arg.raw(model.localizedName(lang))),
+                    Msg.of("faction.mindsieve.send.button").with("note", Arg.raw(model.localizedName(lang))),
                     lang,
                     PromissoryNoteHelper.ownerEmoji(game, owner, pn)));
         }
         buttons.add(Buttons.gray(
                 "deleteButtons",
-                Msg.of("common.mindsieve.decline.button").with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, id)),
+                Msg.of("faction.mindsieve.decline.button").with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, id)),
                 lang,
                 FactionEmojis.Naalu));
         MessageHelper.sendMessageToChannelWithButtons(naalu.getCardsInfoThread(), msg.toString(), buttons);
@@ -117,7 +117,7 @@ public class MindsieveService {
                     if (primary == null || scModel == null) {
                         MessageHelper.sendMessageToChannel(
                                 event.getMessageChannel(),
-                                Msg.of("common.mindsieve.noPlayerCurrentlyHoldsStrategy")
+                                Msg.of("faction.mindsieve.noPlayerCurrentlyHoldsStrategy")
                                         .build(game));
                         ButtonHelper.deleteMessage(event);
                         return;
@@ -146,7 +146,7 @@ public class MindsieveService {
                     SupportedLanguage lang = Lang.of(game);
                     MessageHelper.sendMessageToChannel(
                             resultChannel,
-                            Msg.of("common.mindsieve.sent")
+                            Msg.of("faction.mindsieve.sent")
                                     .with("player", Arg.raw(naalu.getRepresentationUnfogged()))
                                     .with("target", Arg.raw(target))
                                     .with("mindsieve", mindsieve(lang))
@@ -157,7 +157,7 @@ public class MindsieveService {
                 e -> {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Msg.of("common.mindsieve.failed")
+                            Msg.of("faction.mindsieve.failed")
                                     .with("mindsieve", Arg.model(ModelType.BREAKTHROUGH, id))
                                     .build(game));
                 });

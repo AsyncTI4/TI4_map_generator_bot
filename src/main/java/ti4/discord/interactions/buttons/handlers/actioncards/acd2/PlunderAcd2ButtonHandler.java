@@ -121,7 +121,9 @@ class PlunderAcd2ButtonHandler {
         MessageChannel channel = player.getCorrectChannel();
         String header = Msg.of("ac.plunderAcd2.roll")
                 .with("player", player.getRepresentation())
-                .with("detail", continuing ? Msg.of("common.plunder.continueRoll") : Msg.of("common.plunder.startRoll"))
+                .with(
+                        "detail",
+                        continuing ? Msg.of("homebrew.plunder.continueRoll") : Msg.of("homebrew.plunder.startRoll"))
                 .with("diceCount", diceCount)
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
                 .build(game);

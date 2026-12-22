@@ -75,7 +75,7 @@ public class KryxosPromissoryHandler {
         if (homeSystem == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.homeMissing").build(game));
+                    Msg.of("homebrew.couldNotFindHomeSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -84,7 +84,7 @@ public class KryxosPromissoryHandler {
         if (unit == null || Helper.getProductionValue(player, game, homeSystem, false) < 1) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.unitMissing").build(game));
+                    Msg.of("homebrew.couldNotGetUnit").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -102,7 +102,7 @@ public class KryxosPromissoryHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_EVOEDICT + techID + "|" + planet.getName(),
-                    Msg.of("common.kryxosPromissory.produce1On")
+                    Msg.of("homebrew.kryxosPromissory.produce1On.button")
                             .with("unit", unit.getBaseType())
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game),

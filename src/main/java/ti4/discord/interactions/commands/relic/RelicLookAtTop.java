@@ -22,7 +22,7 @@ class RelicLookAtTop extends GameStateSubcommand {
         Player player = getPlayer();
         List<String> relicDeck = game.getAllRelics();
         if (relicDeck.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.deckEmpty"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("common.relicDeckEmpty"), getGame());
             return;
         }
         String relicID = relicDeck.getFirst();

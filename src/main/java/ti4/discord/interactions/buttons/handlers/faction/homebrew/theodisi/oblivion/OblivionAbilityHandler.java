@@ -80,7 +80,8 @@ public class OblivionAbilityHandler {
         String techID = buttonID.replace(PURGE_TECH, "");
         if (!player.hasTech(techID)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("common.game.ownedTech").build(game));
+                    player.getCardsInfoThread(),
+                    Msg.of("homebrew.unableFindControlledTechnology").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -113,7 +114,7 @@ public class OblivionAbilityHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.gray(
                         player.factionButtonChecker() + PLACE_REFLECTION + tile.getPosition(),
-                        Msg.of("common.oblivionAbility.placeReflectionIn")
+                        Msg.of("homebrew.oblivionAbility.placeReflectionIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game),
                         FactionEmojis.oblivion))
@@ -145,7 +146,7 @@ public class OblivionAbilityHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.gray(
                         player.factionButtonChecker() + PLACE_REFLECTION + tile.getPosition(),
-                        Msg.of("common.oblivionAbility.placeReflectionIn")
+                        Msg.of("homebrew.oblivionAbility.placeReflectionIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game),
                         FactionEmojis.oblivion))
@@ -177,7 +178,7 @@ public class OblivionAbilityHandler {
         int reflectionCount = getReflectionCount(game, tile);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.oblivionAbility.placedAReflectionTokenInThis")
+                Msg.of("homebrew.oblivionAbility.placedAReflectionTokenInThis")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("reflectionCount", reflectionCount)
@@ -223,7 +224,7 @@ public class OblivionAbilityHandler {
         OblivionUnitHandler.doOblivionMechCheck(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.oblivionAbility.purgedAReflectionTokenInUsing")
+                Msg.of("homebrew.oblivionAbility.purgedAReflectionTokenInUsing")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -305,7 +306,7 @@ public class OblivionAbilityHandler {
         List<String> reflectedSystems = game.getTileMap().values().stream()
                 .filter(tile -> getReflectionCount(game, tile) > 0)
                 .sorted(Comparator.comparing(Tile::getPosition))
-                .map(tile -> Msg.of("common.oblivionAbility.reflectionTokens")
+                .map(tile -> Msg.of("homebrew.oblivionAbility.reflectionTokens")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("position", tile.getPosition())
                         .with("getReflectionCount", getReflectionCount(game, tile))

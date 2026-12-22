@@ -186,7 +186,7 @@ public final class TileHelper {
             if (event != null)
                 MessageHelper.replyToMessage(
                         event,
-                        Msg.of("common.command.duplicateTile")
+                        Msg.of("cardsinfo.duplicateTileNameFoundPosition")
                                 .with("tile", tileAlias)
                                 .build(game));
             return null;
@@ -201,7 +201,7 @@ public final class TileHelper {
             if (event != null)
                 MessageHelper.replyToMessage(
                         event,
-                        Msg.of("common.command.missingTile")
+                        Msg.of("cardsinfo.tileMapNotFound")
                                 .with("tile", String.valueOf(tileNameOrPos))
                                 .build(game));
             return null;

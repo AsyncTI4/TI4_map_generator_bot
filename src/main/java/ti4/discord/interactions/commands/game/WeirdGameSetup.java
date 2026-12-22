@@ -113,7 +113,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (tfMode != null) {
             game.setTwilightsFallMode(tfMode);
             if (game.isTwilightsFallMode()) {
-                String msg = Msg.of("common.action.weirdGameSetup.options").build(game);
+                String msg = Msg.of("common.weirdGameSetup.options").build(game);
                 List<ContainerChildComponent> sections = TEOptionService.getTFHomebrewInfo(game);
                 // This used to always post to the public main channel, leaking TF homebrew setup chatter in
                 // FoW games (this command has no FoW-specific gating, so it's reachable on any game). Same
@@ -278,7 +278,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
             game.addRelicToGame("thesilverflame");
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.action.weirdGameSetup.returned").build(game));
+                    Msg.of("game.weirdGameSetup.returned").build(game));
         }
     }
 

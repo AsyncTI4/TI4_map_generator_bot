@@ -168,7 +168,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                                         FoWHelper.factionOrColorForButtonId(holder),
                                         selectedUnit.getAsyncId(),
                                         tile.getPosition()),
-                        Msg.of("common.ashenAgent.placeIn")
+                        Msg.of("homebrew.ashenAgent.placeIn.button")
                                 .with("name", selectedUnit.localizedName(Lang.of(game)))
                                 .with("system", tile.getRepresentationForButtons(game, target))
                                 .build(game)))
@@ -247,7 +247,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                 game,
                 target.getColor(),
                 "1 " + placement.unit().getAsyncId());
-        String message = Msg.of("common.ashenAgent.exhaustedToPlaceSIn")
+        String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
                 .with("player", holder.getRepresentation())
                 .with("use", use.agentNameFor(target))
                 .with("player2", target.getRepresentation())

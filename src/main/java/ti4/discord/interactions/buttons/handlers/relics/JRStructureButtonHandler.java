@@ -38,7 +38,7 @@ class JRStructureButtonHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.jrStructure.tradeGood")
+                    Msg.of("explore.jrStructure.tradeGood")
                             .with("player", player.getFactionEmojiOrColor())
                             .with("change", player.gainTG(1))
                             .build(game));

@@ -62,8 +62,7 @@ class Replace extends GameStateSubcommand {
         Game game = getGame();
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.replace.permission").build(game));
+                    event.getChannel(), Msg.of("game.replace.permission").build(game));
             return;
         }
 
@@ -284,7 +283,7 @@ class Replace extends GameStateSubcommand {
         if (!replacementUser.isBot()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
-                    Msg.of("common.action.replace.stats")
+                    Msg.of("game.replace.stats")
                             .with("player", replacementUser.getAsMention())
                             .build(game),
                     List.of(
@@ -297,7 +296,7 @@ class Replace extends GameStateSubcommand {
                                     "Replaced Player")));
         }
 
-        String message = Msg.of("common.action.replace.replaced")
+        String message = Msg.of("game.replace.replaced")
                 .with("name", game.getName())
                 .with("oldPlayerUserId", oldPlayerUserId)
                 .with("name2", replacementUser.getName())

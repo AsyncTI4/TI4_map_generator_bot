@@ -418,7 +418,7 @@ public class AgendaResolveButtonHandler {
                                 + Msg.of("agenda.outcome.mech").build(game));
                 List<Button> buttons =
                         new ArrayList<>(Helper.getPlanetPlaceUnitButtons(rid, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.red("deleteButtons", Msg.of("agenda.outcome.skip.button"), Lang.of(game)));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.declineDropMech.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         rid.getCorrectChannel(),
                         Msg.of("agenda.outcome.placeMech").build(game),
@@ -488,7 +488,7 @@ public class AgendaResolveButtonHandler {
 
         if (!game.isOmegaPhaseMode()) {
             buttons.add(Buttons.green(
-                    "proceed_to_strategy", Msg.of("agenda.resolve.proceedToStrategy.button"), Lang.of(game)));
+                    "proceed_to_strategy", Msg.of("agenda.resolve.proceedToStrategyPhase.button"), Lang.of(game)));
         } else {
             Button proceedToScoring;
             Button electVoiceOfTheCouncil;

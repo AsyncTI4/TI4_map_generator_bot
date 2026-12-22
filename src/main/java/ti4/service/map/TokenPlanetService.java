@@ -85,7 +85,7 @@ public final class TokenPlanetService {
 
         // Inform the player
         if (player != null) {
-            String message = Msg.of("common.tokenPlanet.movedFromTo")
+            String message = Msg.of("map.tokenPlanet.movedFromTo")
                     .with("player", player.getRepresentation())
                     .with("name", model.localizedName(Lang.of(game)))
                     .with("system", oldTile.getRepresentationForButtons(game, player))
@@ -94,8 +94,7 @@ public final class TokenPlanetService {
             if (Constants.AVERNUS.equalsIgnoreCase(planetName)
                     && !oldTile.getPosition().equals(destination.getPosition())) {
                 message += "\n-# "
-                        + Msg.of("common.stellarGenesis.fighterTransportReminder")
-                                .build(game);
+                        + Msg.of("map.stellarGenesis.fighterTransportReminder").build(game);
             }
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         }

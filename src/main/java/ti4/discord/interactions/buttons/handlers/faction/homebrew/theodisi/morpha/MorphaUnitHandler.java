@@ -153,7 +153,7 @@ public class MorphaUnitHandler {
         List<Button> buttons = getShipTiles(game, player).stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicProduceIn_" + tile.getPosition(),
-                        Msg.of("common.deepTech.produceIn")
+                        Msg.of("homebrew.deepTech.produceIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -186,7 +186,7 @@ public class MorphaUnitHandler {
         game.setStoredValue(CYTOPLASMIC_STATE + player.getFaction(), "used");
         MessageHelper.sendSpendSummaryToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.morphaUnit.usedCytoplasmicTransportsToProduce1")
+                Msg.of("homebrew.morphaUnit.usedCytoplasmicTransportsToProduce1")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("buttonHelper", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile))
@@ -204,7 +204,7 @@ public class MorphaUnitHandler {
         List<Button> buttons = getCarrierTiles(game, player).stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicMoveFrom_" + tile.getPosition(),
-                        Msg.of("common.dreamLeaders.moveFrom")
+                        Msg.of("homebrew.dreamLeaders.moveFrom.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -227,7 +227,7 @@ public class MorphaUnitHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicMoveTo_" + source.getPosition() + "|"
                                 + tile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -331,7 +331,7 @@ public class MorphaUnitHandler {
         game.removeStoredValue(CYTOPLASMIC_CARGO + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.morphaUnit.usedCytoplasmicTransportsToMove1")
+                Msg.of("homebrew.morphaUnit.usedCytoplasmicTransportsToMove1")
                         .with("player", player.getRepresentation())
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));

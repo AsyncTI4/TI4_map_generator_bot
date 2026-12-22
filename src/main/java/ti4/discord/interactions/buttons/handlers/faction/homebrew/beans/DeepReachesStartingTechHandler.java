@@ -111,7 +111,7 @@ public class DeepReachesStartingTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.deepReachesStartingTech.noEligibleNetRunnersStarting")
+                    Msg.of("homebrew.deepReachesStartingTech.noEligibleNetRunnersStarting")
                             .build(game));
             return;
         }

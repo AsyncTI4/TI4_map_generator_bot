@@ -19,7 +19,17 @@ public final class IcuMessageSources {
             "cardsinfo",
             "setup",
             "fow",
-            "cron");
+            "cron",
+            "faction",
+            "leader",
+            "tech",
+            "planet",
+            "map",
+            "game",
+            "tf",
+            "homebrew",
+            "stats",
+            "command");
 
     public static final String IMAGE_BASENAME = "i18n/image";
     public static final String DATA_VOCAB_BASENAME = "i18n/data_vocab";

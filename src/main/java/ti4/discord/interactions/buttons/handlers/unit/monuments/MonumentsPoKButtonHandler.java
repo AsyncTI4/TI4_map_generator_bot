@@ -206,7 +206,7 @@ public class MonumentsPoKButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.monumentsPoK.placedThePanopticonInTheSpace")
+                Msg.of("homebrew.monumentsPoK.placedThePanopticonInTheSpace")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -263,7 +263,7 @@ public class MonumentsPoKButtonHandler {
                 if (!buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            Msg.of("common.monumentsPoK.youMayResolveSpireOfIxth")
+                            Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth")
                                     .with("player", player.getRepresentationNoPing())
                                     .with("system", monumentTile.getRepresentationForButtons(game, player))
                                     .build(game),
@@ -303,7 +303,7 @@ public class MonumentsPoKButtonHandler {
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.monumentsPoK.youMayResolveSpireOfIxth2")
+                        Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth2")
                                 .with("player", player.getRepresentationNoPing())
                                 .with("system", monumentTile.getRepresentationForButtons(game, player))
                                 .build(game),
@@ -350,15 +350,15 @@ public class MonumentsPoKButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.monumentsPoK.movedSCommandTokenFromWith")
+                Msg.of("homebrew.monumentsPoK.movedSCommandTokenFromWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("player2", tokenOwner.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with(
                                 "detail",
                                 (game.isFrankenGame()
-                                        ? Msg.of("common.choice.inTheirPrimacyDebtPool")
-                                        : Msg.of("common.choice.toTheirFleetPool")))
+                                        ? Msg.of("homebrew.choice.inTheirPrimacyDebtPool")
+                                        : Msg.of("homebrew.choice.toTheirFleetPool")))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -465,7 +465,7 @@ public class MonumentsPoKButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.monumentsPoK.produceYourFlagshipInUsingLodestar")
+                Msg.of("homebrew.monumentsPoK.produceYourFlagshipInUsingLodestar")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", lodestarTile.getRepresentationForButtons(game, player))
                         .build(game),
@@ -533,7 +533,7 @@ public class MonumentsPoKButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.monumentsPoK.exhaustedScepterOfUlToPlace")
+                Msg.of("homebrew.monumentsPoK.exhaustedScepterOfUlToPlace")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentationNoResInf(planetName, game))
                         .build(game));
@@ -609,7 +609,7 @@ public class MonumentsPoKButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.monumentsPoK.placedSheConsumesWorldsOnAnd")
+                Msg.of("homebrew.monumentsPoK.placedSheConsumesWorldsOnAnd")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("string", String.join(", ", capturedStructures))

@@ -94,7 +94,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
         MessageChannel channel = player.getCorrectChannel();
 
         SupportedLanguage language = Lang.of(player);
-        String exhaustMsg = Msg.of("common.planetAbility.used")
+        String exhaustMsg = Msg.of("planet.planetAbility.used")
                 .with("emoji", player.getFactionEmoji())
                 .with("planet", model.localizedName(language))
                 .build(language);
@@ -109,17 +109,18 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                 int commCount = player.getCommodities();
                 if (commCount == 0) {
                     output =
-                            Msg.of("common.planetAbility.mallice.noCommodities").build(language);
+                            Msg.of("planet.planetAbility.mallice.noCommodities").build(language);
                 } else {
-                    output = Msg.of("common.planetAbility.mallice.convert")
+                    output = Msg.of("planet.planetAbility.mallice.convert")
                             .with("count", String.valueOf(commCount))
                             .build(language);
                 }
-                buttons.add(Buttons.green("mallice_2_tg", Msg.of("common.game.goods.button"), Lang.of(game)));
-                buttons.add(Buttons.green("mallice_convert_comm", Msg.of("common.game.convert.button"), Lang.of(game)));
+                buttons.add(Buttons.green("mallice_2_tg", Msg.of("planet.gain2TradeGoods.button"), Lang.of(game)));
+                buttons.add(Buttons.green(
+                        "mallice_convert_comm", Msg.of("planet.convertCommodities.button"), Lang.of(game)));
             }
             case "hopesend" -> {
-                output = Msg.of("common.planetAbility.hopesEnd").build(language);
+                output = Msg.of("planet.planetAbility.hopesEnd").build(language);
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
                 buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
             }
@@ -144,11 +145,11 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                         + " exhausted _Hrungnir's Husk_. Other players cannot use **SPACE CANNON** against their ships during this tactical action's Movement step.";
             }
             case "primor" -> {
-                output = Msg.of("common.planetAbility.primor").build(language);
+                output = Msg.of("planet.planetAbility.primor").build(language);
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
             }
             case "thundersedge", "apollo" -> {
-                output = Msg.of("common.planetAbility.thundersEdge").build(language);
+                output = Msg.of("planet.planetAbility.thundersEdge").build(language);
                 buttons.addAll(StartTurnService.getStartOfTurnButtons(player, game, true, null, true));
             }
             case "minerva", "terminus" -> output = "blank";
@@ -158,42 +159,42 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             }
             case "mrte", "mc" -> {
                 channel = player.getCardsInfoThread();
-                output = Msg.of("common.planetAbility.mecatol.discardSecret")
+                output = Msg.of("planet.planetAbility.mecatol.discardSecret")
                         .with("player", player.getRepresentation())
                         .build(language);
                 buttons.addAll(SecretObjectiveHelper.getSODiscardButtonsWithSuffix(player, "redraw"));
             }
             case "ordinianc4", "ordinian" -> {
                 ActionCardHelper.drawActionCards(player, 1);
-                String msg = Msg.of("common.planetAbility.ordinian")
+                String msg = Msg.of("planet.planetAbility.ordinian")
                         .with("tokens", player.getCCRepresentation())
                         .build(language);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(), msg, ButtonHelper.getGainCCButtons(player));
             }
             case "faunus" -> {
-                output = Msg.of("common.planetAbility.faunus")
+                output = Msg.of("planet.planetAbility.faunus")
                         .with("player", player.getRepresentationUnfogged())
                         .with("fog", game.isFowMode() ? "yes" : "no")
                         .build(language);
                 buttons = FaunusService.getFaunusButtons(game, player);
             }
             case "emelpar" -> {
-                output = Msg.of("common.planetAbility.emelpar")
+                output = Msg.of("planet.planetAbility.emelpar")
                         .with("player", player.getRepresentationUnfogged())
                         .build(language);
                 buttons = EmelparService.getReadyComponentButtons(game, player);
             }
 
             case "industrex" -> {
-                output = Msg.of("common.planetAbility.industrex")
+                output = Msg.of("planet.planetAbility.industrex")
                         .with("player", player.getRepresentationUnfogged())
                         .build(language);
                 buttons.addAll(IndustrexService.getIndustrexButtonsPart1(game, player));
             }
             case "tempesta" -> {
                 PlanetModel tempesta = Mapper.getPlanet("tempesta");
-                output = Msg.of("common.planetAbility.tempesta")
+                output = Msg.of("planet.planetAbility.tempesta")
                         .with("player", player.getFactionEmojiOrColor())
                         .with("ability", tempesta.localizedLegendaryAbilityName(language))
                         .build(language);
@@ -218,7 +219,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                                 + " that were on the card).");
             }
             case "mirage", "illusion", "phantasm" -> {
-                output = Msg.of("common.planetAbility.flightAcademy").build(language);
+                output = Msg.of("planet.planetAbility.flightAcademy").build(language);
                 buttons.addAll(Helper.getTileWithShipsPlaceUnitButtons(player, game, "2ff", "placeOneNDone_skipbuild"));
             }
             // Homebrew

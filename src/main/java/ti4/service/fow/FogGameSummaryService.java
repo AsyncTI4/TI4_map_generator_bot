@@ -72,7 +72,7 @@ public class FogGameSummaryService {
                 .filter(option -> option.isVisible() || option == FOWOption.FOW_PLUS)
                 .map(option -> option.title(game))
                 .toList();
-        return titles.isEmpty() ? Msg.of("common.summary.none").build(game) : String.join(", ", titles);
+        return titles.isEmpty() ? Msg.of("common.playerStats.none").build(game) : String.join(", ", titles);
     }
 
     public static List<MessageEmbed> buildEmbeds(Game game, boolean includeChannels) {
@@ -125,7 +125,7 @@ public class FogGameSummaryService {
         }
         MessageHelper.sendMessageToChannelWithEmbeds(
                 channel,
-                Msg.of("common.summary.fogEnded")
+                Msg.of("game.summary.fogEnded")
                         .with("gameName", GameSummaryService.displayName(game))
                         .build(game),
                 buildEmbeds(game, false, gameMasters));
@@ -156,71 +156,71 @@ public class FogGameSummaryService {
 
     private static Msg baseFogVariant(Game game) {
         if (!game.isFowMode()) {
-            return game.isLightFogMode() ? Msg.of("common.summary.lightFog") : Msg.of("common.summary.noFog");
+            return game.isLightFogMode() ? Msg.of("game.summary.lightFog") : Msg.of("game.summary.noFog");
         }
-        return FOWPlusService.isActive(game) ? Msg.of("common.summary.fogPlus") : Msg.of("common.summary.fog");
+        return FOWPlusService.isActive(game) ? Msg.of("game.summary.fogPlus") : Msg.of("game.summary.fog");
     }
 
     private static MessageEmbed galaxiesEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.galaxiesSectors").build(game));
+        EmbedBuilder eb = baseEmbed(Msg.of("game.summary.galaxiesSectors").build(game));
         if (GalaxyNames.isMultiGalaxy(game)) {
             Map<Character, Long> tilesPerBoard = game.getTileMap().keySet().stream()
                     .collect(Collectors.groupingBy(BoardPosition::boardOf, Collectors.counting()));
             List<String> galaxyLines = GalaxyNames.inUse(game).stream()
                     .map(id -> galaxyLine(game, id, tilesPerBoard))
                     .toList();
-            addChunkedField(game, eb, Msg.of("common.summary.galaxies").build(game), galaxyLines);
+            addChunkedField(game, eb, Msg.of("game.summary.galaxies").build(game), galaxyLines);
         }
         Set<String> placed = game.getTileMap().keySet();
         List<String> sectorLines = MapSegment.all(game).stream()
                 .map(segment -> sectorLine(game, segment, placed))
                 .toList();
-        addChunkedField(game, eb, Msg.of("common.summary.sectors").build(game), sectorLines);
-        inline(game, eb, Msg.of("common.summary.autoSectors").build(game), yesNo(game, MapSegment.isAutoSectors(game)));
-        inline(game, eb, Msg.of("common.summary.sectorGap").build(game), String.valueOf(MapSegment.gap(game)));
+        addChunkedField(game, eb, Msg.of("game.summary.sectors").build(game), sectorLines);
+        inline(game, eb, Msg.of("game.summary.autoSectors").build(game), yesNo(game, MapSegment.isAutoSectors(game)));
+        inline(game, eb, Msg.of("game.summary.sectorGap").build(game), String.valueOf(MapSegment.gap(game)));
         inline(
                 game,
                 eb,
-                Msg.of("common.summary.defaultSector").build(game),
+                Msg.of("game.summary.defaultSector").build(game),
                 MapSegment.defaultSegment(game)
                         .map(MapSegment::name)
-                        .orElse(Msg.of("common.summary.none").build(game)));
-        inline(game, eb, Msg.of("common.summary.fracture").build(game), fractureState(game));
+                        .orElse(Msg.of("common.playerStats.none").build(game)));
+        inline(game, eb, Msg.of("game.summary.fracture").build(game), fractureState(game));
         return eb.build();
     }
 
     static String fractureState(Game game) {
         boolean inPlay = game.getTileMap().keySet().stream().anyMatch(MapSegment::isFracturePosition);
         if (!inPlay) {
-            return Msg.of("common.summary.notInPlay").build(game);
+            return Msg.of("game.summary.notInPlay").build(game);
         }
         return MapSegment.isFractureSeparate(game)
-                ? Msg.of("common.summary.separateMap").build(game)
-                : Msg.of("common.summary.onTheMainMap").build(game);
+                ? Msg.of("game.summary.separateMap").build(game)
+                : Msg.of("game.summary.onTheMainMap").build(game);
     }
 
     private static String galaxyLine(Game game, String id, Map<Character, Long> tilesPerBoard) {
         char board = GalaxyNames.MAIN_ID.equals(id) ? BoardPosition.MAIN_BOARD : id.charAt(0);
         String name = GalaxyNames.isMultiGalaxy(game) ? GalaxyNames.name(game, id) : MapSegment.MAIN;
         String renamed = GalaxyNames.isManual(game, id)
-                ? " " + Msg.of("common.summary.renamed").build(game)
+                ? " " + Msg.of("game.summary.renamed").build(game)
                 : "";
         return "`" + id + "` " + name + renamed + " · "
-                + Msg.of("common.summary.tileCount")
+                + Msg.of("game.summary.tileCount")
                         .with("count", tilesPerBoard.getOrDefault(board, 0L))
                         .build(game);
     }
 
     private static String sectorLine(Game game, MapSegment segment, Set<String> placed) {
-        String kind = Msg.of("common.summary.sectorKind")
+        String kind = Msg.of("game.summary.sectorKind")
                 .with("kind", segment.kind().name().toLowerCase(Locale.ROOT))
                 .build(game);
         long systems = segment.positions().stream().filter(placed::contains).count();
         String size = " · "
-                + Msg.of("common.summary.systemCount").with("count", systems).build(game);
+                + Msg.of("game.summary.systemCount").with("count", systems).build(game);
         if (segment.kind() == MapSegment.Kind.CIRCLE) {
             return segment.name() + " · "
-                    + Msg.of("common.summary.circle")
+                    + Msg.of("game.summary.circle")
                             .with("kind", kind)
                             .with("centre", segment.centre())
                             .with("radius", segment.radius())
@@ -232,12 +232,10 @@ public class FogGameSummaryService {
 
     private static String settingsLines(Game game) {
         List<String> lines = new ArrayList<>();
-        lines.add(Msg.of("common.summary.autoPing").build(game) + ": " + GameSummaryService.autoPing(game));
-        lines.add(
-                Msg.of("common.summary.betaFeatures").build(game) + ": " + yesNo(game, game.isTestBetaFeaturesMode()));
-        lines.add(
-                Msg.of("common.summary.outputVerbosity").build(game) + ": " + present(game, game.getOutputVerbosity()));
-        lines.add(Msg.of("common.summary.loreEntries").build(game) + ": "
+        lines.add(Msg.of("game.summary.autoPing").build(game) + ": " + GameSummaryService.autoPing(game));
+        lines.add(Msg.of("game.summary.betaFeatures").build(game) + ": " + yesNo(game, game.isTestBetaFeaturesMode()));
+        lines.add(Msg.of("game.summary.outputVerbosity").build(game) + ": " + present(game, game.getOutputVerbosity()));
+        lines.add(Msg.of("game.summary.loreEntries").build(game) + ": "
                 + LoreService.getGameLore(game).size());
         return String.join("\n", lines);
     }
@@ -270,13 +268,13 @@ public class FogGameSummaryService {
     }
 
     private static MessageEmbed peopleEmbed(Game game, boolean includeChannels, List<Player> gms) {
-        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.people").build(game));
+        EmbedBuilder eb = baseEmbed(Msg.of("game.summary.people").build(game));
         eb.addField(
-                Msg.of("common.summary.gameMasters").build(game),
+                Msg.of("game.summary.gameMasters").build(game),
                 gms.isEmpty()
                         ? (gameMastersLost(game)
-                                ? Msg.of("common.summary.lost").build(game)
-                                : Msg.of("common.summary.none").build(game))
+                                ? Msg.of("game.summary.lost").build(game)
+                                : Msg.of("common.playerStats.none").build(game))
                         : fieldValue(
                                 game,
                                 joined(
@@ -286,7 +284,7 @@ public class FogGameSummaryService {
         List<String> playerLines = game.getRealAndEliminatedPlayers().stream()
                 .map(player -> playerLine(player, includeChannels))
                 .toList();
-        addChunkedField(game, eb, Msg.of("common.summary.players").build(game), playerLines);
+        addChunkedField(game, eb, Msg.of("game.summary.players").build(game), playerLines);
         List<String> observers = new ArrayList<>(game.getNotRealPlayers().stream()
                 .filter(player -> !gms.contains(player) && player.isSpectator())
                 .map(Player::getUserName)
@@ -295,7 +293,7 @@ public class FogGameSummaryService {
             observers.addAll(channelObservers(game, gms));
         }
         if (!observers.isEmpty()) {
-            addChunkedField(game, eb, Msg.of("common.summary.observers").build(game), observers);
+            addChunkedField(game, eb, Msg.of("game.summary.observers").build(game), observers);
         }
         List<String> otherSeats = game.getNotRealPlayers().stream()
                 .filter(player -> !gms.contains(player) && !player.isSpectator())
@@ -303,7 +301,7 @@ public class FogGameSummaryService {
                 .toList();
         if (!otherSeats.isEmpty()) {
             eb.addField(
-                    Msg.of("common.summary.otherSeats").build(game), fieldValue(game, joined(game, otherSeats)), false);
+                    Msg.of("game.summary.otherSeats").build(game), fieldValue(game, joined(game, otherSeats)), false);
         }
         return eb.build();
     }
@@ -338,40 +336,40 @@ public class FogGameSummaryService {
             line.append(" · ")
                     .append(
                             privateChannel == null
-                                    ? Msg.of("common.summary.missing").build(game)
+                                    ? Msg.of("game.summary.missing").build(game)
                                     : privateChannel.getAsMention());
         }
         return line.toString();
     }
 
     private static MessageEmbed channelsEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed(Msg.of("common.summary.channels").build(game));
+        EmbedBuilder eb = baseEmbed(Msg.of("game.summary.channels").build(game));
         Guild guild = game.getGuild();
         inline(
                 game,
                 eb,
-                Msg.of("common.summary.server").build(game),
-                guild == null ? Msg.of("common.summary.missing").build(game) : guild.getName());
+                Msg.of("game.summary.server").build(game),
+                guild == null ? Msg.of("game.summary.missing").build(game) : guild.getName());
         inline(
                 game,
                 eb,
-                Msg.of("common.summary.gmRoom").build(game),
+                Msg.of("game.summary.gmRoom").build(game),
                 guild == null
-                        ? Msg.of("common.summary.missing").build(game)
+                        ? Msg.of("game.summary.missing").build(game)
                         : mention(game, GMService.gmRoomOrNull(game)));
         TextChannel main = game.getMainGameChannel();
-        inline(game, eb, Msg.of("common.summary.main").build(game), mention(game, main));
+        inline(game, eb, Msg.of("game.summary.main").build(game), mention(game, main));
         TextChannel actions = game.getActionsChannel();
         if (actions == null ? !game.isFowMode() : !actions.equals(main)) {
-            inline(game, eb, Msg.of("common.summary.actions").build(game), mention(game, actions));
+            inline(game, eb, Msg.of("game.summary.actions").build(game), mention(game, actions));
         }
         TextChannel tableTalk = game.getTableTalkChannel();
         if (tableTalk != null || !game.isFowMode()) {
-            inline(game, eb, Msg.of("common.summary.tableTalk").build(game), mention(game, tableTalk));
+            inline(game, eb, Msg.of("game.summary.tableTalk").build(game), mention(game, tableTalk));
         }
         String mapThreadId = game.getBotMapUpdatesThreadID();
         if (StringUtils.isNumeric(mapThreadId)) {
-            inline(game, eb, Msg.of("common.summary.mapThread").build(game), "<#" + mapThreadId + ">");
+            inline(game, eb, Msg.of("game.summary.mapThread").build(game), "<#" + mapThreadId + ">");
         }
         long withPrivateChannel = game.getRealAndEliminatedPlayers().stream()
                 .map(Player::getPrivateChannel)
@@ -380,7 +378,7 @@ public class FogGameSummaryService {
         inline(
                 game,
                 eb,
-                Msg.of("common.summary.privateChannels").build(game),
+                Msg.of("game.summary.privateChannels").build(game),
                 withPrivateChannel + "/" + game.getRealAndEliminatedPlayers().size());
         return eb.build();
     }

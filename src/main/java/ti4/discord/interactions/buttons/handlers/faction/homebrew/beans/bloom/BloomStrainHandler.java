@@ -71,7 +71,7 @@ public class BloomStrainHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet.getName());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.bloomStrain.placed1InfantryOnWithCarnivorous")
+                Msg.of("homebrew.bloomStrain.placed1InfantryOnWithCarnivorous")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));

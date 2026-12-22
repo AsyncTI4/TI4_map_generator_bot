@@ -126,7 +126,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                Msg.of("common.crystellumAgent.chooseHowManyFightersToPlace")
+                Msg.of("homebrew.crystellumAgent.chooseHowManyFightersToPlace")
                         .with("player", target.getRepresentationUnfogged())
                         .with("system", activeSystem.getRepresentationForButtons(game, target))
                         .with("agentNameShownTo", agentNameShownTo(game, target))
@@ -146,7 +146,9 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                                     target.getFaction(),
                                     activeSystem.getPosition(),
                                     String.valueOf(amount)),
-                    Msg.of("common.crystellumAgent.place").with("count", amount).build(target)));
+                    Msg.of("homebrew.crystellumAgent.place.button")
+                            .with("count", amount)
+                            .build(target)));
         }
         buttons.add(Buttons.red(target.factionButtonChecker() + "deleteButtons", "Decline"));
         return buttons;
@@ -194,9 +196,9 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         Placement placement = use.payload();
         Player target = placement.target();
         int amount = placement.amount();
-        Msg fighters = Msg.of("common.crystellumAgent.fighters").with("count", amount);
+        Msg fighters = Msg.of("homebrew.crystellumAgent.fighters").with("count", amount);
         AddUnitService.addUnits(use.event(), placement.system(), game, target.getColor(), amount + " fighter");
-        String message = Msg.of("common.crystellumAgent.exhaustedAllowingToPlaceIn")
+        String message = Msg.of("homebrew.crystellumAgent.exhaustedAllowingToPlaceIn")
                 .with("player", owner.getRepresentation())
                 .with("use", use.agentNameFor(target))
                 .with("player2", target.getRepresentation())
@@ -205,7 +207,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                 .build(game);
         if (target != owner) {
             AddUnitService.addUnits(use.event(), owner.getNomboxTile(), game, owner.getColor(), amount + " fighter");
-            message += Msg.of("common.crystellumAgent.captured")
+            message += Msg.of("homebrew.crystellumAgent.captured")
                     .with("player", owner.getRepresentation())
                     .with("fighters", fighters)
                     .build(game);

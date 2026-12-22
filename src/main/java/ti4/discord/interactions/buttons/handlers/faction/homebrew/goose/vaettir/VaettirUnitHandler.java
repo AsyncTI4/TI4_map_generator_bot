@@ -70,7 +70,7 @@ public class VaettirUnitHandler {
         VaettirAbilityHandler.syncOldGrowthRootCards(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirUnit.replacedARootTokenOnWith")
+                Msg.of("homebrew.vaettirUnit.replacedARootTokenOnWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));

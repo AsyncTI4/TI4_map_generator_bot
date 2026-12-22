@@ -209,7 +209,7 @@ public class LostLegaciesRelicHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.lostLegaciesRelic.usedHornOfTheAbyssAnd")
+                Msg.of("homebrew.lostLegaciesRelic.usedHornOfTheAbyssAnd")
                         .with("player", player.getRepresentationNoPing())
                         .with("payload", payload[1])
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -309,7 +309,7 @@ public class LostLegaciesRelicHandler {
         if (!shipList.isEmpty() && tile != null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.lostLegaciesRelic.exhaustedHornOfTheAbyssAnd")
+                    Msg.of("homebrew.lostLegaciesRelic.exhaustedHornOfTheAbyssAnd")
                             .with("player", player.getRepresentationNoPing())
                             .with("shipList", shipList)
                             .with("system", tile.getRepresentationForButtons(game, player))
@@ -484,7 +484,7 @@ public class LostLegaciesRelicHandler {
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -529,7 +529,8 @@ public class LostLegaciesRelicHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null || (!"infantry".equals(unit) && !"fighter".equals(unit))) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.planetTile").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindPlanetTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -543,7 +544,7 @@ public class LostLegaciesRelicHandler {
                     || !tile.getPosition().equals(destinationTile.getPosition())) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.lostLegaciesRelic.couldNotFindEligibleDestination")
+                        Msg.of("homebrew.lostLegaciesRelic.couldNotFindEligibleDestination")
                                 .build(game));
                 ButtonHelper.deleteMessage(event);
                 return;
@@ -624,7 +625,7 @@ public class LostLegaciesRelicHandler {
             return;
         }
         player.addExhaustedRelic("economicboon");
-        buttons.add(Buttons.red("deleteButtons_spitItOut", Msg.of("common.game.readyDone.button"), Lang.of(game)));
+        buttons.add(Buttons.red("deleteButtons_spitItOut", Msg.of("common.doneReadying.button"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -692,7 +693,7 @@ public class LostLegaciesRelicHandler {
         player.addSpentThing("naturesboon_" + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.lostLegaciesRelic.exhaustedNatureSBoonFor")
+                Msg.of("homebrew.lostLegaciesRelic.exhaustedNatureSBoonFor")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -954,7 +955,7 @@ public class LostLegaciesRelicHandler {
                     && !tile.getSpaceUnitHolder().getUnitKeysForPlayer(player).isEmpty()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DIPLOMATIC_PLACE + amount + "|fighter|" + tile.getPosition(),
-                        Msg.of("common.lostLegaciesRelic.placeFighters")
+                        Msg.of("homebrew.lostLegaciesRelic.placeFighters.button")
                                 .with("amount", amount)
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)));

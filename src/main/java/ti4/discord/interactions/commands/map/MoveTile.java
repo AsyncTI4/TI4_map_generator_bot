@@ -33,7 +33,7 @@ public class MoveTile extends GameStateSubcommand {
         if (movingTile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.moveTile.couldNotFindSystemRe").build(game));
+                    Msg.of("map.moveTile.couldNotFindSystemRe").build(game));
             return;
         }
 
@@ -43,7 +43,7 @@ public class MoveTile extends GameStateSubcommand {
         if (game.getTileMap().containsKey(tileToPosition)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.moveTile.oopsTileAlreadyExistsHere")
+                    Msg.of("map.moveTile.oopsTileAlreadyExistsHere")
                             .with("tileToPosition", String.valueOf(tileToPosition))
                             .build(game));
             return;
@@ -51,7 +51,7 @@ public class MoveTile extends GameStateSubcommand {
         if (!MapPositionMapper.isTilePositionValid(getGame(), tileToPosition)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.moveTile.invalidPosition")
+                    Msg.of("map.moveTile.invalidPosition")
                             .with("tileToPosition", String.valueOf(tileToPosition))
                             .build(game));
             return;
@@ -64,7 +64,7 @@ public class MoveTile extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.moveTile.movedTileFrom")
+                Msg.of("map.moveTile.movedTileFrom")
                         .with("movingTile", String.valueOf(movingTile.getRepresentation(Lang.of(game))))
                         .with("tileFromPosition", String.valueOf(tileFromPosition))
                         .with("tileToPosition", String.valueOf(tileToPosition))

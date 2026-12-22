@@ -17,7 +17,7 @@ import ti4.testUtils.BaseTi4Test;
 
 class CardSendTrackerTest extends BaseTi4Test {
     private static final CardSendTracker CONCORD =
-            new CardSendTracker("concordPendingSenders_", Msg.of("common.concord.status"), Msg.EMPTY);
+            new CardSendTracker("concordPendingSenders_", Msg.of("homebrew.concord.status"), Msg.EMPTY);
 
     private static Stream<CardSendTracker> heroTrackers() {
         return Stream.of(NaaluButtonHandler.HERO_TRACKER, YssarilButtonHandler.HERO_TRACKER);

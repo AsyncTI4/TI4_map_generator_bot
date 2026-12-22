@@ -42,7 +42,8 @@ public class EventHelper {
     public static void showRemainingTiles(Game game, ButtonInteractionEvent event) {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.fogDisabled").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("common.commandDisabledFogMode").build(game));
             return;
         }
         StringBuilder sb = new StringBuilder();

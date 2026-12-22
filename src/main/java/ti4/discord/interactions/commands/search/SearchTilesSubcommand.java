@@ -140,7 +140,7 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
         if (shown.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.searchTiles.noTilesMatchThoseFilters").build(Lang.of(event, null)));
+                    Msg.of("command.searchTiles.noTilesMatchThoseFilters").build(Lang.of(event, null)));
             return;
         }
         if (CircuitBreaker.checkIsOpenAndPostWarningIfTrue(channel)) {
@@ -158,13 +158,13 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                             upload -> MessageHelper.sendFileUploadToChannel(channel, upload),
                             () -> MessageHelper.sendMessageToChannel(
                                     channel,
-                                    Msg.of("common.searchTiles.anotherTilePictureBeingDrawn")
+                                    Msg.of("command.searchTiles.anotherTilePictureBeingDrawn")
                                             .build(Lang.forChannel(channel))));
         } catch (Exception e) {
             BotLogger.error("Could not draw the tile catalogue.", e);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("common.searchTiles.couldNotDrawTilePicture").build(Lang.forChannel(channel)));
+                    Msg.of("command.searchTiles.couldNotDrawTilePicture").build(Lang.forChannel(channel)));
         }
     }
 }

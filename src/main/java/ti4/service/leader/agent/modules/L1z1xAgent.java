@@ -73,12 +73,12 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
             case ReplaceInfantry replace ->
                 FoWHelper.playerHasInfantryOnPlanet(user, replace.tile(), replace.planet())
                         ? Optional.empty()
-                        : Optional.of(Msg.of("common.agent.noInfantry")
+                        : Optional.of(Msg.of("leader.noInfantry")
                                 .with("planet", Helper.getPlanetRepresentation(replace.planet(), game))
                                 .build(game));
             case OfferPlanets offer ->
                 mechSwapButtons(game, offer.target()).isEmpty()
-                        ? Optional.of(Msg.of("common.agent.noActiveInfantry")
+                        ? Optional.of(Msg.of("leader.noInfantryActiveSystem")
                                 .with("target", offer.target().getFactionEmojiOrColor())
                                 .build(game))
                         : Optional.empty();
@@ -109,7 +109,7 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                Msg.of("common.agent.resolveWithButtons").with("agent", use.agentNameFor(target)),
+                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(target)),
                 mechSwapButtons(use.game(), target)));
     }
 
@@ -121,7 +121,7 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
         AddUnitService.addUnits(use.event(), replace.tile(), game, user.getColor(), "1 mech " + replace.planet());
         return AgentOutcome.of(Message.plain(
                 user,
-                Msg.of("common.agent.l1z1x.replaced")
+                Msg.of("leader.l1z1x.replaced")
                         .with("player", user.getFactionEmojiOrColor())
                         .with("infantry", UnitEmojis.infantry.toString())
                         .with("planet", Helper.getPlanetRepresentation(replace.planet(), game))

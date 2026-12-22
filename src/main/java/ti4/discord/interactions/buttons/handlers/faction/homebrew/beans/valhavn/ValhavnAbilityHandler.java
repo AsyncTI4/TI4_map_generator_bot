@@ -60,7 +60,7 @@ public class ValhavnAbilityHandler {
                         player.factionButtonChecker() + "declineBloodlust_" + planet.getName(), "Continue Normally"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.youMayUseBloodlustToResolve")
+                Msg.of("homebrew.valhavnAbility.youMayUseBloodlustToResolve")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -80,13 +80,13 @@ public class ValhavnAbilityHandler {
         GameEventDraft.stage(game, new GameSubEvent.Combat("ground", tile.getPosition(), planet.getName(), null));
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
-                Msg.of("common.valhavnAbility.wonAGroundCombatOnWith")
+                Msg.of("homebrew.valhavnAbility.wonAGroundCombatOnWith")
                         .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.wonAGroundCombatOnWith2")
+                Msg.of("homebrew.valhavnAbility.wonAGroundCombatOnWith2")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
@@ -98,7 +98,7 @@ public class ValhavnAbilityHandler {
         if (player.hasTech("dxa")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     getResolutionChannel(event, game, player),
-                    Msg.of("common.valhavnAbility.youMayUseDacxiveAnimatorsTo")
+                    Msg.of("homebrew.valhavnAbility.youMayUseDacxiveAnimatorsTo")
                             .with("player", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game),
@@ -130,7 +130,7 @@ public class ValhavnAbilityHandler {
                     List.of(
                             Buttons.green(
                                     "warStoriesPlanetExplore",
-                                    Msg.of("common.game.exploreOwned.button"),
+                                    Msg.of("homebrew.explorePlanetControl.button"),
                                     Lang.of(game)),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }
@@ -185,7 +185,7 @@ public class ValhavnAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.usedValhLlSCallTo")
+                Msg.of("homebrew.valhavnAbility.usedValhLlSCallTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -203,7 +203,7 @@ public class ValhavnAbilityHandler {
                 Buttons.gray(player.factionButtonChecker() + "declineReave_" + planet.getName(), "Gain Control"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.youMayUseReaveOnInstead")
+                Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -223,7 +223,7 @@ public class ValhavnAbilityHandler {
                         player.factionButtonChecker() + "declineReaveBloodlust_" + planet.getName(), "Gain Control"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.youMayUseReaveOnInstead")
+                Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -285,7 +285,7 @@ public class ValhavnAbilityHandler {
         }
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
+                Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("tradeGoods", tradeGoods)
@@ -319,7 +319,7 @@ public class ValhavnAbilityHandler {
         }
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                Msg.of("common.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
+                Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("tradeGoods", tradeGoods)
@@ -334,7 +334,7 @@ public class ValhavnAbilityHandler {
         if (!game.isFowMode() || controller == null || controller == player) return;
         MessageHelper.sendMessageToChannel(
                 controller.getCorrectChannel(),
-                Msg.of("common.valhavnAbility.destroyedTheirUnitsOnTheGround")
+                Msg.of("homebrew.valhavnAbility.destroyedTheirUnitsOnTheGround")
                         .with("player", controller.getRepresentation())
                         .with("player2", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))

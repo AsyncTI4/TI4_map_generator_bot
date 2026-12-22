@@ -118,7 +118,7 @@ public class OnyxxaBreakthroughHandler {
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.onyxxaBreakthrough.youMayReplaceAnyNumberOf")
+                Msg.of("homebrew.onyxxaBreakthrough.youMayReplaceAnyNumberOf")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
@@ -136,7 +136,7 @@ public class OnyxxaBreakthroughHandler {
         MoveUnitService.replaceUnit(event, game, player, tile, unitHolder, UnitType.Infantry, UnitType.Mech);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.onyxxaBreakthrough.replaced1InfantryWith1Mech")
+                Msg.of("homebrew.onyxxaBreakthrough.replaced1InfantryWith1Mech")
                         .with("player", player.getRepresentation(false, false))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

@@ -18,7 +18,7 @@ public abstract class NextRollAgent extends TargetedAgent {
         use.game().setCurrentReacts(storedKey, target.getFaction());
         return AgentOutcome.of(Message.plain(
                 use.user(),
-                Msg.of("common.agent.nextRoll")
+                Msg.of("leader.receiveNextRoll")
                         .with("target", target.getFactionEmojiOrColor())
                         .with("agent", use.agentName())
                         .build(use.user())));

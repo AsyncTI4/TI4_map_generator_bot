@@ -133,7 +133,7 @@ public class VerydithBreakthroughHandler {
         if (!game.isFowMode() || tokenOwner == player) return;
         MessageHelper.sendMessageToChannel(
                 tokenOwner.getCorrectChannel(),
-                Msg.of("common.verydithBreakthrough.placed1OfYourCommandTokens")
+                Msg.of("homebrew.verydithBreakthrough.placed1OfYourCommandTokens")
                         .with("player", tokenOwner.getRepresentation())
                         .with("player2", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, tokenOwner))
@@ -165,7 +165,7 @@ public class VerydithBreakthroughHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "verydithBt_" + planet.getName(),
-                    Msg.of("common.verydithBreakthrough.readyAndExplore")
+                    Msg.of("homebrew.verydithBreakthrough.readyAndExplore.button")
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), player.getGame()))
                             .build(player)));
         }
@@ -192,7 +192,7 @@ public class VerydithBreakthroughHandler {
         player.refreshPlanet(planetName);
 
         List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
-        String message = Msg.of("common.verydithBreakthrough.readiedDueToUnyieldingAccord")
+        String message = Msg.of("homebrew.verydithBreakthrough.readiedDueToUnyieldingAccord")
                 .with("player", player.getRepresentation())
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);
@@ -201,7 +201,7 @@ public class VerydithBreakthroughHandler {
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("common.verydithBreakthrough.youMayNowExploreIt")
+                    Msg.of("homebrew.verydithBreakthrough.youMayNowExploreIt")
                             .with("message", message)
                             .build(game),
                     exploreButtons);

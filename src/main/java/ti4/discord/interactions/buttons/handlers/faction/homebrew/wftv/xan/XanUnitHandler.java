@@ -43,7 +43,7 @@ public class XanUnitHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 ws");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.xanUnit.replacedAegisAscendantWithAWar")
+                Msg.of("homebrew.xanUnit.replacedAegisAscendantWithAWar")
                         .with("faction", player.getFactionEmoji())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

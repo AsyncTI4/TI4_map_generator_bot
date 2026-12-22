@@ -61,7 +61,7 @@ public class MahactTokenService {
                 // exactly 1 token in fleet
                 String color = player.getMahactCC().getFirst();
                 Player p2 = game.getPlayerFromColorOrFaction(color);
-                Msg message = Msg.of("common.mahactTokens.fleetPool.forcedLoss")
+                Msg message = Msg.of("faction.mahactTokens.fleetPool.forcedLoss")
                         .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
                         .with("emoji", Arg.raw(p2.fogSafeEmoji()))
                         .with("reason", reason);
@@ -69,7 +69,7 @@ public class MahactTokenService {
                 MessageHelper.sendMessageToCorrectChannel(player, message);
                 ButtonHelper.checkFleetInEveryTile(player, game);
             } else {
-                Msg message = Msg.of("common.mahactTokens.fleetPool.mustLose")
+                Msg message = Msg.of("faction.mahactTokens.fleetPool.mustLose")
                         .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
                         .with("reason", reason);
                 List<Button> options = removeFleetTokenOptions(game, player, true, false);
@@ -77,7 +77,7 @@ public class MahactTokenService {
                         player.getCorrectChannel(), message.build(Lang.of(player)), options);
             }
         } else {
-            Msg message = Msg.of("common.mahactTokens.fleetPool.removed")
+            Msg message = Msg.of("faction.mahactTokens.fleetPool.removed")
                     .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
                     .with("reason", reason)
                     .with("change", Arg.raw(player.gainFleetCC(-1)));
@@ -100,7 +100,7 @@ public class MahactTokenService {
         if (includeSelf && player.getFleetCC() > 0) {
             emoji = player.getFactionEmoji();
             buttons.add(Buttons.gray(
-                    prefix + player.getColor() + suffix, Msg.of("common.mahactTokens.loseOwn.button"), lang, emoji));
+                    prefix + player.getColor() + suffix, Msg.of("faction.mahactTokens.loseOwn.button"), lang, emoji));
         }
         for (String color : player.getMahactCC()) {
             Player p2 = game.getPlayerFromColorOrFaction(color);
@@ -115,7 +115,7 @@ public class MahactTokenService {
 
             buttons.add(Buttons.red(
                     prefix + color + suffix,
-                    Msg.of("common.mahactTokens.loseOther.button").with("owner", Arg.raw(owner)),
+                    Msg.of("faction.mahactTokens.loseOther.button").with("owner", Arg.raw(owner)),
                     lang,
                     emoji));
         }
@@ -133,19 +133,19 @@ public class MahactTokenService {
         if (player.getMahactCC().contains(color)) {
             removeMahactToken(player, color);
             Player p2 = game.getPlayerFromColorOrFaction(color);
-            msg = Msg.of("common.mahactTokens.removedOther")
+            msg = Msg.of("faction.mahactTokens.removedOther")
                     .with("player", remover)
                     .with("emoji", Arg.raw(p2.fogSafeEmoji()));
             delOne = true;
 
         } else if (color.equals(player.getColor())) {
-            msg = Msg.of("common.mahactTokens.removedOwn")
+            msg = Msg.of("faction.mahactTokens.removedOwn")
                     .with("player", remover)
                     .with("change", Arg.raw(player.gainFleetCC(-1)));
             if (player.getFleetCC() == 0) delOne = true;
 
         } else {
-            msg = Msg.of("common.mahactTokens.removeError").with("color", Arg.raw(color));
+            msg = Msg.of("faction.mahactTokens.removeError").with("color", Arg.raw(color));
             delAll = delOne = false;
         }
 

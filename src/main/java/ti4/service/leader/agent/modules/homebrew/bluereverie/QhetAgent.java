@@ -60,7 +60,7 @@ public final class QhetAgent extends AgentModule<Player> {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return Msg.of("common.agent.qhet.exhausted")
+        return Msg.of("homebrew.qhet.exhausted")
                 .with("agent", use.agentName())
                 .with("target", use.payload().getRepresentationNoPing());
     }

@@ -35,7 +35,7 @@ class DealSO extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.command.dealtSecrets").with("count", count).build(game));
+                Msg.of("command.secretObjectiveDealt").with("count", count).build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player, event);
     }
 

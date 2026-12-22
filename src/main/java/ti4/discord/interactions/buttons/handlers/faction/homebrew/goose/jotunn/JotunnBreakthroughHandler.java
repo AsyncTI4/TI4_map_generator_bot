@@ -120,7 +120,7 @@ public class JotunnBreakthroughHandler {
                         .toList());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.jotunnBreakthrough.moved1PdsFromToWith")
+                Msg.of("homebrew.jotunnBreakthrough.moved1PdsFromToWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
@@ -134,7 +134,7 @@ public class JotunnBreakthroughHandler {
                 .filter(planet -> isEligibleSource(game, player, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + SELECT_SOURCE + planet.getName(),
-                        Msg.of("common.jotunnBreakthrough.movePdsFrom")
+                        Msg.of("homebrew.jotunnBreakthrough.movePdsFrom.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         FactionEmojis.jotunn))
@@ -148,7 +148,7 @@ public class JotunnBreakthroughHandler {
                 .map(destination -> Buttons.green(
                         player.factionButtonChecker() + SELECT_DESTINATION + sourcePlanet.getName() + "|"
                                 + destination.getName(),
-                        Msg.of("common.jotunnBreakthrough.movePdsTo")
+                        Msg.of("homebrew.jotunnBreakthrough.movePdsTo.button")
                                 .with("planet", Helper.getPlanetRepresentation(destination.getName(), game))
                                 .build(game),
                         FactionEmojis.jotunn))
@@ -187,7 +187,7 @@ public class JotunnBreakthroughHandler {
     }
 
     private static String destinationMessage(Player player, String sourcePlanetName, Game game) {
-        return Msg.of("common.jotunnBreakthrough.chooseWhereToPlaceThePds")
+        return Msg.of("homebrew.jotunnBreakthrough.chooseWhereToPlaceThePds")
                 .with("player", player.getRepresentationNoPing())
                 .with("planet", Helper.getPlanetRepresentation(sourcePlanetName, game))
                 .build(game);

@@ -36,7 +36,7 @@ class NekroHeroButtonHandler {
         if (techTypes.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.specialties").build(game));
+                    Msg.of("leader.noTechnologySpecialtiesFound").build(game));
             return;
         }
         StringBuilder message = new StringBuilder();
@@ -55,7 +55,7 @@ class NekroHeroButtonHandler {
                 emoji.repeat(Objects.requireNonNull(key.unitEmoji().emojiString()), amt);
             }
             if (!emoji.isEmpty()) {
-                message.append(Msg.of("common.nekroHero.casualties")
+                message.append(Msg.of("leader.nekroHero.casualties")
                         .with("player", Arg.player(p2, PlayerForm.REPRESENTATION))
                         .with("units", Arg.raw(emoji.toString()))
                         .with("planet", Arg.raw(planetRep))
@@ -73,7 +73,7 @@ class NekroHeroButtonHandler {
         int oldTg = player.getTg();
         int count = unitHolder.getResources() + unitHolder.getInfluence();
         player.setTg(oldTg + count);
-        message.append(Msg.of("common.nekroHero.scoured")
+        message.append(Msg.of("leader.nekroHero.scoured")
                 .with("emoji", Arg.raw(player.getFactionEmoji()))
                 .with("count", count)
                 .with("before", String.valueOf(oldTg))
@@ -97,7 +97,7 @@ class NekroHeroButtonHandler {
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.nekroHero.useTheseButtonsDraw1").build(game),
+                    Msg.of("leader.nekroHero.useTheseButtonsDraw1").build(game),
                     buttons);
         }
         ButtonHelper.deleteMessage(event);

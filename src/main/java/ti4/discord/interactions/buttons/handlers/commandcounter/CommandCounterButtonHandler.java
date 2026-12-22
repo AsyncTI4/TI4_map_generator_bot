@@ -69,7 +69,7 @@ public class CommandCounterButtonHandler {
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
-            String msg = Msg.of("common.tokens.regulations")
+            String msg = Msg.of("common.reminderFleetRegulationsLawPlayLimiting")
                     .with("player", player.getRepresentation())
                     .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -125,7 +125,7 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("redistributeCCButtons") // Buttons.REDISTRIBUTE_CCs
     public static void redistributeCCButtons(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Msg.of("common.tokens.redistribute")
+        String message = Msg.of("common.currentCommandTokensGainCommandTokens")
                 .with("player", player.getRepresentationUnfogged())
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
@@ -133,11 +133,11 @@ public class CommandCounterButtonHandler {
 
         String factionChecker = player.factionButtonChecker();
         Button getTactic = Buttons.green(
-                factionChecker + "increase_tactic_cc", Msg.of("common.tokens.gainTactic.button"), Lang.of(game));
+                factionChecker + "increase_tactic_cc", Msg.of("common.gain1TacticToken.button"), Lang.of(game));
         Button getFleet = Buttons.green(
-                factionChecker + "increase_fleet_cc", Msg.of("common.tokens.gainFleet.button"), Lang.of(game));
+                factionChecker + "increase_fleet_cc", Msg.of("common.gain1FleetToken.button"), Lang.of(game));
         Button getStrat = Buttons.green(
-                factionChecker + "increase_strategy_cc", Msg.of("common.tokens.gainStrategy.button"), Lang.of(game));
+                factionChecker + "increase_strategy_cc", Msg.of("common.gain1StrategyToken.button"), Lang.of(game));
         Button loseTactic = Buttons.red(
                 factionChecker + "decrease_tactic_cc", Msg.of("common.tokens.loseTactic.button"), Lang.of(game));
         Button loseFleet = Buttons.red(
@@ -146,7 +146,7 @@ public class CommandCounterButtonHandler {
                 factionChecker + "decrease_strategy_cc", Msg.of("common.tokens.loseStrategy.button"), Lang.of(game));
         Button doneGainingCC = DoneButtonKind.REDISTRIBUTING_CC.bareBlue(factionChecker, Lang.of(game));
         Button resetCC =
-                Buttons.gray(factionChecker + "resetCCs", Msg.of("common.tokens.restore.button"), Lang.of(game));
+                Buttons.gray(factionChecker + "resetCCs", Msg.of("common.resetCommandTokens.button"), Lang.of(game));
 
         List<Button> buttons =
                 Arrays.asList(getTactic, getFleet, getStrat, loseTactic, loseFleet, loseStrat, doneGainingCC, resetCC);
@@ -269,7 +269,7 @@ public class CommandCounterButtonHandler {
             return;
         }
         CommandCounterHelper.addCC(event, player, tile);
-        String message = Msg.of("common.tokens.placed")
+        String message = Msg.of("common.commandCounter.placed1CommandTokenReinforcementsSystem")
                 .with("player", player.getFactionEmojiOrColor())
                 .with("system", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -290,7 +290,7 @@ public class CommandCounterButtonHandler {
     public static void gainCCNoDelete(ButtonInteractionEvent event, Player player, Game game) {
         String message = "";
 
-        String message2 = Msg.of("scs.commandTokens.current")
+        String message2 = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
                 .with("player", player.getRepresentationUnfogged())
                 .with("tokens", player.getCCRepresentation())
                 .build(game);

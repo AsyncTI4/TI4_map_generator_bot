@@ -101,7 +101,7 @@ public final class TeHelperAgents {
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.secondMissing").build(game));
+                        Msg.of("leader.errorPlayer2Null").build(game));
             }
             ButtonHelper.deleteMessage(event);
         });
@@ -123,7 +123,7 @@ public final class TeHelperAgents {
         List<Button> newButtons = new ArrayList<>();
         if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
             Tile from = game.getTileByPosition(matcher.group("tileA"));
-            newMessage = Msg.of("common.teHelperAgents.youAreSwappingFromPleaseChoose")
+            newMessage = Msg.of("leader.youAreSwappingFromPleaseChoose")
                     .with("player", player.getRepresentation())
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
@@ -142,7 +142,7 @@ public final class TeHelperAgents {
             Tile from = game.getTileByPosition(matcher.group("tileA"));
             UnitType unitType = Units.findUnitType(matcher.group("unitA"));
 
-            newMessage = Msg.of("common.teHelperAgents.youAreSwappingAFrom")
+            newMessage = Msg.of("leader.youAreSwappingAFrom")
                     .with("player", player.getRepresentation())
                     .with(
                             "unit",
@@ -151,7 +151,7 @@ public final class TeHelperAgents {
                                     .with("name", unitType.humanReadableName()))
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
-            newMessage += Msg.of("common.teHelperAgents.otherSystem").build(game);
+            newMessage += Msg.of("leader.otherSystem").build(game);
             newButtons = ButtonHelper.getTilesWithPredicateForAction(player, game, buttonID, pred, false);
 
         } else if ((matcher = Pattern.compile(part4).matcher(buttonID)).matches()) {
@@ -159,7 +159,7 @@ public final class TeHelperAgents {
             UnitType unitType = Units.findUnitType(matcher.group("unitA"));
             Tile to = game.getTileByPosition(matcher.group("tileB"));
 
-            newMessage = Msg.of("common.teHelperAgents.youAreSwappingAFrom2")
+            newMessage = Msg.of("leader.youAreSwappingAFrom2")
                     .with("player", player.getRepresentation())
                     .with(
                             "unit",
@@ -168,7 +168,7 @@ public final class TeHelperAgents {
                                     .with("name", unitType.humanReadableName()))
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
-            newMessage += Msg.of("common.teHelperAgents.nyouAreSwappingToPleaseChoose")
+            newMessage += Msg.of("leader.nyouAreSwappingToPleaseChoose")
                     .with("system", to.getRepresentationForButtons(game, player))
                     .build(game);
 
@@ -198,10 +198,10 @@ public final class TeHelperAgents {
             AddUnitService.addUnits(event, tileB, game, player.getColor(), unitA);
             AddUnitService.addUnits(event, tileA, game, player.getColor(), unitB);
 
-            String message = Msg.of("common.teHelperAgents.swapped")
+            String message = Msg.of("leader.swapped")
                     .with("player", player.getRepresentation())
                     .build(game);
-            message += Msg.of("common.teHelperAgents.shipLocation")
+            message += Msg.of("leader.shipLocation")
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")
@@ -209,7 +209,7 @@ public final class TeHelperAgents {
                                     .with("name", unitTypeA.humanReadableName()))
                     .with("system", tileA.getRepresentationForButtons(game, player))
                     .build(game);
-            message += Msg.of("common.teHelperAgents.shipLocation")
+            message += Msg.of("leader.shipLocation")
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")

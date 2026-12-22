@@ -28,8 +28,11 @@ public class TfBlessResolver implements EdictResolver {
         return List.of(
                 Buttons.green("blessBoonTg", Msg.of("agenda.edict.goods.button"), Lang.of(game)),
                 Buttons.gray(
-                        "blessBoonAC", Msg.of("agenda.edict.cards.button"), Lang.of(game), CardEmojis.TF_Action_Card),
-                Buttons.blue("blessBoonCC", Msg.of("agenda.edict.token.button"), Lang.of(game)));
+                        "blessBoonAC",
+                        Msg.of("common.draw2ActionCards.button"),
+                        Lang.of(game),
+                        CardEmojis.TF_Action_Card),
+                Buttons.blue("blessBoonCC", Msg.of("common.gain1CommandToken.button"), Lang.of(game)));
     }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {

@@ -185,7 +185,7 @@ public class KaltrimBreakthroughHandler {
                                     + unitHolder.getName()
                                     + "|"
                                     + unitKey.unitType().getValue(),
-                            Msg.of("common.kaltrimBreakthrough.repairIn")
+                            Msg.of("homebrew.kaltrimBreakthrough.repairIn.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")

@@ -61,7 +61,7 @@ public final class BrutalGenome extends Genome<Tile> {
             if (producer.getPlanetsAllianceMode().contains(planet.getName())) {
                 buttons.add(Buttons.green(
                         producer.factionButtonChecker() + "placeOneNDone_skipbuild_mech_" + planet.getName(),
-                        Msg.of("common.blueReverieTech.placeMechOn")
+                        Msg.of("common.placeMech.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         UnitEmojis.mech));

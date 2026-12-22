@@ -301,7 +301,7 @@ public class ShowGameService {
             channel = game.getBotMapUpdatesThread();
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.showGame.mapImageSent")
+                    Msg.of("game.showGame.mapImageSent")
                             .with(
                                     "game",
                                     String.valueOf(game.getBotMapUpdatesThread().getJumpUrl()))
@@ -312,7 +312,7 @@ public class ShowGameService {
                 channel = privateChannel.get();
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.showGame.mapImageSentByChannel")
+                        Msg.of("game.showGame.mapImageSentByChannel")
                                 .with("channel", String.valueOf(channel.getJumpUrl()))
                                 .build(game));
             }

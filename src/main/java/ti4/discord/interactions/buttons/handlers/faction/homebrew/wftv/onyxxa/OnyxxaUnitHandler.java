@@ -45,7 +45,7 @@ public class OnyxxaUnitHandler {
             if (!isFlagshipInOrAdjacentSystem(game, player, tile)) continue;
             offerFlagshipButton(
                     player,
-                    Msg.of("common.onyxxaUnit.aSpaceCombatIsStartingIn")
+                    Msg.of("homebrew.onyxxaUnit.aSpaceCombatIsStartingIn")
                             .with("player", player.getRepresentationUnfogged())
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
@@ -71,7 +71,7 @@ public class OnyxxaUnitHandler {
     public static void onyxxaFlagshipWin(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.influence").build(game), spendButtons);
+                player.getCorrectChannel(), Msg.of("common.spend1Influence").build(game), spendButtons);
         List<Button> ccButtons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

@@ -31,7 +31,7 @@ class StartCombat extends GameStateSubcommand {
         if (tile == null) {
             MessageHelper.replyToMessage(
                     event,
-                    Msg.of("common.command.badTile")
+                    Msg.of("common.tokens.tile")
                             .with("tile", String.valueOf(tileID))
                             .build(game));
             return;

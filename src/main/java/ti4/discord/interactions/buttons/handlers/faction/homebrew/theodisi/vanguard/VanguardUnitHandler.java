@@ -49,7 +49,7 @@ public class VanguardUnitHandler {
             for (int index = 1; index <= mechCount && hasEligibleShip; index++) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + USE_BULWARK + tile.getPosition() + "|" + index,
-                        Msg.of("common.vanguardUnit.useBulwarkIn")
+                        Msg.of("homebrew.vanguardUnit.useBulwarkIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game),
                         FactionEmojis.vanguard));

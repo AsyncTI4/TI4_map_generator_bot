@@ -134,7 +134,7 @@ public class CrystellumTechHandler {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + prefix + tile.getPosition() + "|" + holder.getName() + "|"
                                     + key.asyncID(),
-                            Msg.of("common.crystellumTech.destroyIn")
+                            Msg.of("homebrew.crystellumTech.destroyIn.button")
                                     .with("name", unit.localizedName(Lang.of(game)))
                                     .with("system", tile.getRepresentationForButtons(game, player))
                                     .build(game),

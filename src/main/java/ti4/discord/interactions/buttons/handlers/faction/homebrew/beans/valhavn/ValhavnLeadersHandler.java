@@ -85,7 +85,7 @@ public class ValhavnLeadersHandler {
                 player.factionButtonChecker() + HEARTH_CALL_DONE + destinationPlanet, "Done With This System"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.valhavnLeaders.moveUpTo3GroundForces")
+                Msg.of("homebrew.valhavnLeaders.moveUpTo3GroundForces")
                         .with("player", player.getRepresentationNoPing())
                         .with("sourceTileRepresentation", sourceTileRepresentation(game, player, sourcePosition))
                         .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
@@ -131,7 +131,7 @@ public class ValhavnLeadersHandler {
                 removed.stream().map(unit -> unit.onUnitHolder(destination)).toList());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.valhavnLeaders.moved1FromToWithHearth")
+                Msg.of("homebrew.valhavnLeaders.moved1FromToWithHearth")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "unit",
@@ -178,7 +178,7 @@ public class ValhavnLeadersHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HEARTH_CALL_SOURCE + destinationPlanet + "_"
                                 + tile.getPosition(),
-                        Msg.of("common.valhavnLeaders.moveGroundForcesFrom")
+                        Msg.of("homebrew.valhavnLeaders.moveGroundForcesFrom.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

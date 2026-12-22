@@ -136,7 +136,7 @@ public class PromissoryNoteHelper {
                         .append(Msg.of("transaction.pn.info.playAreaHeader").build(lang))
                         .append('\n');
                 if (promissoryNotesInPlayArea.isEmpty()) {
-                    sb.append(Msg.of("transaction.pn.info.playAreaEmpty").build(lang));
+                    sb.append(Msg.of("common.none").build(lang));
                 } else {
                     for (Map.Entry<String, Integer> pn : promissoryNotes.entrySet()) {
                         if (promissoryNotesInPlayArea.contains(pn.getKey())) {
@@ -449,7 +449,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, Msg.of("common.game.removeCommand").build(game), buttons);
+                    channel, Msg.of("common.actionMenu.remove").build(game), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -510,7 +510,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    Msg.of("transaction.pn.blackOps.gainTokens")
+                    Msg.of("common.currentCommandTokensGain2Command")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("tokens", Arg.raw(player.getCCRepresentation())),
                     buttons);
@@ -753,7 +753,7 @@ public class PromissoryNoteHelper {
                             x++) {
                         Button transact = Buttons.blue(
                                 factionChecker + "purge_Frags_CRF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.cultural.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.cultural.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -764,7 +764,7 @@ public class PromissoryNoteHelper {
                             x++) {
                         Button transact = Buttons.green(
                                 factionChecker + "purge_Frags_IRF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.industrial.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.industrial.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -775,7 +775,7 @@ public class PromissoryNoteHelper {
                             x++) {
                         Button transact = Buttons.red(
                                 factionChecker + "purge_Frags_HRF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.hazardous.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.hazardous.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -785,7 +785,7 @@ public class PromissoryNoteHelper {
                     for (int x = 1; x < frontierFragments + 1; x++) {
                         Button transact = Buttons.gray(
                                 factionChecker + "purge_Frags_URF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.frontier.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.frontier.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -794,9 +794,7 @@ public class PromissoryNoteHelper {
                         ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(player, factionChecker));
                 TheodisiMonumentsHandler.addAsterithRelicPurgeButtons(game, player, purgeFragButtons);
                 Button transact2 = Buttons.red(
-                        factionChecker + "drawRelicFromFrag",
-                        Msg.of("transaction.pn.blackMarketForgery.drawRelic.button"),
-                        lang);
+                        factionChecker + "drawRelicFromFrag", Msg.of("common.finishPurgingDrawRelic.button"), lang);
                 if (player.hasAbility("a_new_edifice")) {
                     transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Explore");
                 }
@@ -816,7 +814,7 @@ public class PromissoryNoteHelper {
                     exploreButtons);
         }
         if ("sigma_primitivism".equalsIgnoreCase(id)) {
-            Button transact2 = Buttons.green("gain_CC", Msg.of("common.game.gainCommand.button"), Lang.of(game));
+            Button transact2 = Buttons.green("gain_CC", Msg.of("common.gain1CommandToken.button"), Lang.of(game));
             int oldTgs = player.getTg();
             player.setTg(oldTgs + 4);
             MessageHelper.sendMessageToChannelWithButton(
@@ -887,7 +885,7 @@ public class PromissoryNoteHelper {
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("transaction.pn.combatModifier"), Lang.of(player));
+                    event.getMessageChannel(), Msg.of("common.combatModifierAppliedNextTime"), Lang.of(player));
         }
     }
 

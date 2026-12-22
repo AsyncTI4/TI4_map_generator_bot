@@ -213,7 +213,7 @@ final class FowSetupPanelFactions {
                     options,
                     page,
                     MENUS_PER_PAGE,
-                    Msg.of("fow.factions.faction").build(game)));
+                    Msg.of("common.faction").build(game)));
             addPaging(game, buttons, userId, FACTION_STAGE, page, pages);
         } else if (!placed && pendingPosition == null) {
             if (FowSetupFactionService.mapIsEmpty(game)) {
@@ -461,7 +461,7 @@ final class FowSetupPanelFactions {
         event.replyModal(positionModal(
                         game,
                         GATE_RESOLVE_PREFIX + userId,
-                        Msg.of("fow.factions.systemTitle").build(game),
+                        Msg.of("common.homeSystem").build(game),
                         game.getPlayer(userId)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }

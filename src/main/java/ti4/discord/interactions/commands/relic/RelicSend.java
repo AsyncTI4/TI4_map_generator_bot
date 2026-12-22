@@ -36,7 +36,7 @@ class RelicSend extends GameStateSubcommand {
         Player player2 = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (player2 == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 

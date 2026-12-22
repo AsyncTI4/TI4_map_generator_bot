@@ -57,7 +57,7 @@ class YinHeroButtonHandler {
                             .withPageNavPrefix(planetPrefix + "_"),
                     new ArrayList<>());
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("common.game.invade").build(game), fogButtons);
+                    event.getChannel(), Msg.of("leader.choosePlanetInvade").build(game), fogButtons);
             return;
         }
         List<Button> buttons = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "yinHeroTarget", null);
@@ -68,15 +68,15 @@ class YinHeroButtonHandler {
                 && game.getTileByPosition("tl") != null
                 && "82a".equalsIgnoreCase(game.getTileByPosition("tl").getTileID())) {
             buttons.add(Buttons.green(
-                    planetPrefix + "_lockedmallice", Msg.of("common.yinHero.mallice.button"), Lang.of(game)));
+                    planetPrefix + "_lockedmallice", Msg.of("leader.yinHero.mallice.button"), Lang.of(game)));
         }
         buttons.add(Buttons.green(
                 (blueReverie ? "yinBrHeroTarget" : "yinHeroTarget") + "_unowned",
-                Msg.of("common.yinHero.unowned.button"),
+                Msg.of("leader.yinHero.unowned.button"),
                 Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Msg.of("common.yinHero.choosePlayerOwnsPlanetWish").build(game),
+                Msg.of("leader.yinHero.choosePlayerOwnsPlanetWish").build(game),
                 buttons);
     }
 
@@ -111,7 +111,7 @@ class YinHeroButtonHandler {
                 buttons.add(Buttons.green(planetPrefix + planet, Helper.getPlanetRepresentation(planet, game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("common.game.invade").build(game), buttons);
+                    event.getChannel(), Msg.of("leader.choosePlanetInvade").build(game), buttons);
             ButtonHelper.deleteMessage(event);
         } else {
             for (Tile tile : game.getTileMap().values()) {
@@ -136,7 +136,7 @@ class YinHeroButtonHandler {
                 }
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("common.game.invade").build(game), buttons);
+                    event.getChannel(), Msg.of("leader.choosePlanetInvade").build(game), buttons);
         }
     }
 
@@ -188,7 +188,7 @@ class YinHeroButtonHandler {
         // the player invading it, which in fog is not for whoever else can read that channel.
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.yinHero.invading")
+                Msg.of("leader.yinHero.invading")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -197,13 +197,13 @@ class YinHeroButtonHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + (blueReverie ? "yinBrHeroInfantry_" : "yinHeroInfantry_") + planet
                             + "_" + x,
-                    Msg.of("common.yinHero.land.button").with("count", x),
+                    Msg.of("leader.yinHero.land.button").with("count", x),
                     Lang.of(game),
                     UnitEmojis.infantry));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.yinHero.chooseHowManyInfantryWish").build(game),
+                Msg.of("leader.yinHero.chooseHowManyInfantryWish").build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -233,7 +233,7 @@ class YinHeroButtonHandler {
         }
         Player defender = game.getPlayerThatControlsPlanet(planet, true);
         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " inf " + planet);
-        String landed = Msg.of("common.yinHero.landed")
+        String landed = Msg.of("leader.yinHero.landed")
                 .with("player", player.getFactionEmojiOrColor())
                 .with("count", Integer.parseInt(amount))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
@@ -245,7 +245,7 @@ class YinHeroButtonHandler {
                     player,
                     landed,
                     defender,
-                    Msg.of("common.yinHero.defenderNotice")
+                    Msg.of("leader.yinHero.defenderNotice")
                             .with("player", defender.getRepresentationUnfogged())
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(defender),
@@ -258,7 +258,7 @@ class YinHeroButtonHandler {
         if (groundCombatStarted) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.yinHero.skipSpaceCannon")
+                    Msg.of("leader.yinHero.skipSpaceCannon")
                             .with("player", player.getRepresentation())
                             .build(game));
         }
@@ -267,7 +267,7 @@ class YinHeroButtonHandler {
             ButtonHelper.updateMap(
                     game,
                     event,
-                    Msg.of("common.yinHero.mapCaption")
+                    Msg.of("leader.yinHero.mapCaption")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         }

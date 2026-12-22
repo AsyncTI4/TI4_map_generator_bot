@@ -96,7 +96,7 @@ class FactionMiscButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsForAgentSelection(game, buttonID.split("_")[1]);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.agent.chooseTarget")
+                Msg.of("faction.chooseTargetAgent")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game),
                 buttons);

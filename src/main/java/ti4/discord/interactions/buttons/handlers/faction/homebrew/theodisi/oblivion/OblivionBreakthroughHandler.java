@@ -62,7 +62,8 @@ public class OblivionBreakthroughHandler {
         if (drawnTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.oblivionBreakthrough.thereNoUnusedRedBacked").build(game));
+                    Msg.of("homebrew.oblivionBreakthrough.thereNoUnusedRedBacked")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -79,13 +80,13 @@ public class OblivionBreakthroughHandler {
         }
         game.clearPlanetsCache();
 
-        message = Msg.of("common.oblivionBreakthrough.replacedWithUsingCosmicManifestations")
+        message = Msg.of("homebrew.oblivionBreakthrough.replacedWithUsingCosmicManifestations")
                 .with("player", player.getRepresentationNoPing())
                 .with("replacedTileRepresentation", replacedTileRepresentation)
                 .with("system", newTile.getRepresentationForButtons(game, player))
                 .build(game);
         if (newTile.getPlanetUnitHolders().isEmpty()) {
-            message += Msg.of("common.oblivionBreakthrough.frontier").build(game);
+            message += Msg.of("homebrew.oblivionBreakthrough.frontier").build(game);
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteMessage(event);
@@ -96,7 +97,7 @@ public class OblivionBreakthroughHandler {
                 .filter(tile -> isCosmicManifestationsTarget(game, player, tile))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + COSMIC_MANIFESTATIONS_SYSTEM + tile.getPosition(),
-                        Msg.of("common.oblivionBreakthrough.replace")
+                        Msg.of("homebrew.oblivionBreakthrough.replace.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

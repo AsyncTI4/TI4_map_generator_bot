@@ -190,7 +190,7 @@ public class TransactionHelper {
 
     private static String identityFor(Game game, Player player, Player viewer, SupportedLanguage lang) {
         if (isHiddenFrom(game, player, viewer)) {
-            return Msg.of("transaction.offer.someone").build(lang);
+            return Msg.of("fow.someoneCapital").build(lang);
         }
         return player.getRepresentation(false, false, true);
     }
@@ -2044,9 +2044,7 @@ public class TransactionHelper {
         SupportedLanguage receiverLang = Lang.of(p2);
         buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                "acceptOffer_" + player.getColor() + offerSuffix,
-                Msg.of("transaction.send.accept.button"),
-                receiverLang));
+                "acceptOffer_" + player.getColor() + offerSuffix, Msg.of("common.accept.button"), receiverLang));
         buttons.add(Buttons.red(
                 "rejectOffer_" + player.getColor() + offerSuffix,
                 Msg.of("transaction.send.reject.button"),
@@ -2134,9 +2132,7 @@ public class TransactionHelper {
                             Arg.raw(
                                     pillaged.size() > 1
                                             ? String.join(
-                                                    " "
-                                                            + Msg.of("transaction.extra.and")
-                                                                    .build(lang) + " ",
+                                                    " " + Msg.of("common.and").build(lang) + " ",
                                                     pillaged.subList(1, pillaged.size()))
                                             : ""))
                     .with("hasSecond", pillaged.size() > 1 ? "yes" : "no")
@@ -2346,7 +2342,7 @@ public class TransactionHelper {
             }
             case "PNs" -> {
                 PromissoryNoteHelper.sendPromissoryNoteInfo(game, p1, false);
-                String message = Msg.of("transaction.old.promissoryNotes")
+                String message = Msg.of("transaction.accept.choosePromissoryNote")
                         .withPlayer(p1, PlayerForm.UNFOGGED)
                         .build(lang);
 
@@ -2448,8 +2444,7 @@ public class TransactionHelper {
                     for (int x = 1; x < culturalFragments + 1; x++) {
                         Button transact = Buttons.blue(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_CRF" + x,
-                                Msg.of("transaction.old.fragments.cultural.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.cultural.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2458,8 +2453,7 @@ public class TransactionHelper {
                     for (int x = 1; x < industrialFragments + 1; x++) {
                         Button transact = Buttons.green(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_IRF" + x,
-                                Msg.of("transaction.old.fragments.industrial.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.industrial.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2468,8 +2462,7 @@ public class TransactionHelper {
                     for (int x = 1; x < hazardousFragments + 1; x++) {
                         Button transact = Buttons.red(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_HRF" + x,
-                                Msg.of("transaction.old.fragments.hazardous.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.hazardous.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2479,8 +2472,7 @@ public class TransactionHelper {
                     for (int x = 1; x < frontierFragments + 1; x++) {
                         Button transact = Buttons.gray(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_URF" + x,
-                                Msg.of("transaction.old.fragments.frontier.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.frontier.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2848,12 +2840,13 @@ public class TransactionHelper {
         }
         SupportedLanguage p1Lang = Lang.of(p1);
         Button button = Buttons.gray(
-                factionChecker + "transactWith_" + p2.getColor(), Msg.of("transaction.button.sendElse"), p1Lang);
-        Button done = Buttons.gray("finishTransaction_" + p2.getColor(), Msg.of("transaction.button.done"), p1Lang);
+                factionChecker + "transactWith_" + p2.getColor(), Msg.of("transaction.button.sendElse.button"), p1Lang);
+        Button done =
+                Buttons.gray("finishTransaction_" + p2.getColor(), Msg.of("common.doneTransaction.button"), p1Lang);
 
         goAgainButtons.add(button);
-        goAgainButtons.add(
-                Buttons.green("demandSomething_" + p2.getColor(), Msg.of("transaction.button.expectReturn"), p1Lang));
+        goAgainButtons.add(Buttons.green(
+                "demandSomething_" + p2.getColor(), Msg.of("common.expectSomethingReturn.button"), p1Lang));
         goAgainButtons.add(done);
         String englishMessage = message2.apply(SupportedLanguage.EN);
         if (game.isFowMode()) {
@@ -2898,7 +2891,7 @@ public class TransactionHelper {
             Map.entry("Relics", "transaction.fow.object.relic"),
             Map.entry("shipOrders", "transaction.fow.object.axisOrder"),
             Map.entry("starCharts", "transaction.fow.object.starChart"),
-            Map.entry("EntanglementAgent", "transaction.fow.object.agent"),
+            Map.entry("EntanglementAgent", "common.agent"),
             Map.entry("EntanglementCommander", "transaction.fow.object.commander"),
             Map.entry("EntanglementTechnology", "transaction.fow.object.factionTechnology"));
 
@@ -3059,23 +3052,23 @@ public class TransactionHelper {
         if (!seeP1 || p1.getTg() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_TGs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.tradeGoods"),
+                    Msg.of("transaction.button.tradeGoods.button"),
                     lang));
         }
         if (p1.getDebtTokenCount(p2.getColor()) > 0) {
             stuffToTransButtons.add(Buttons.blue(
                     "newTransact_ClearDebt_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.clearDebt"),
+                    Msg.of("transaction.button.clearDebt.button"),
                     lang));
         }
         stuffToTransButtons.add(Buttons.red(
                 "newTransact_SendDebt_" + p1.getColor() + "_" + p2.getColor(),
-                Msg.of("transaction.button.sendDebt"),
+                Msg.of("transaction.button.sendDebt.button"),
                 lang));
         if (!seeP1 || (p1.getCommodities() > 0 && !p1.hasAbility("military_industrial_complex"))) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Comms_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.commodities"),
+                    Msg.of("transaction.button.commodities.button"),
                     lang));
         }
 
@@ -3086,7 +3079,7 @@ public class TransactionHelper {
                 && !p1.getAllianceMembers().contains(p2.getFaction())) {
             stuffToTransButtons.add(Buttons.gray(
                     "offerToTransact_washComms_" + player.getColor() + "_" + p2.getColor() + "_0",
-                    Msg.of("transaction.button.washComms"),
+                    Msg.of("transaction.button.washComms.button"),
                     lang));
         }
         if (seeP1 && !ButtonHelper.getPlayersShipOrders(p1).isEmpty()) {
@@ -3108,7 +3101,7 @@ public class TransactionHelper {
         if (canTradeACs && (!seeP1 || p1.getAcCount() + getMetamorphicActionCardCount(game, p1) > 0)) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_ACs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.actionCards"),
+                    Msg.of("transaction.button.actionCards.button"),
                     lang));
         }
         if (seeP1
@@ -3122,20 +3115,20 @@ public class TransactionHelper {
         if (!seeP1 || p1.getPnCount() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_PNs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.promissoryNotes"),
+                    Msg.of("transaction.button.promissoryNotes.button"),
                     lang));
         }
         boolean canTradeSOs = otherPartyHidden || canTradeSecrets(p1, p2, blackMarket);
         if (canTradeSOs && (!seeP1 || !p1.getSecretsUnscored().isEmpty())) {
             stuffToTransButtons.add(Buttons.gray(
                     "newTransact_SOs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.secretObjectives"),
+                    Msg.of("transaction.button.secretObjectives.button"),
                     lang));
         }
         if (!seeP1 || !p1.getFragments().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Frags_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.fragments"),
+                    Msg.of("transaction.button.fragments.button"),
                     lang));
         }
         if (seeP1
@@ -3143,20 +3136,18 @@ public class TransactionHelper {
                                 && !p1.getActualRelics().isEmpty())
                         || !p1.getTradableRelics().isEmpty())) {
             stuffToTransButtons.add(Buttons.gray(
-                    "newTransact_Relics_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.relics"),
-                    lang));
+                    "newTransact_Relics_" + p1.getColor() + "_" + p2.getColor(), Msg.of("common.relics.button"), lang));
         }
         if (p1 == player) {
             stuffToTransButtons.add(Buttons.blue(
                     "newTransact_Details_" + p1.getColor() + "_" + p2.getColor() + "_~MDL",
-                    Msg.of("transaction.button.specifyDeal"),
+                    Msg.of("transaction.button.specifyDeal.button"),
                     lang));
         }
         if (p2 == player) {
             stuffToTransButtons.add(Buttons.blue(
                     "newTransact_DetailsInvert_" + p1.getColor() + "_" + p2.getColor() + "_~MDL",
-                    Msg.of("transaction.button.specifyDeal"),
+                    Msg.of("transaction.button.specifyDeal.button"),
                     lang));
         }
         if (seeP1
@@ -3164,7 +3155,7 @@ public class TransactionHelper {
                         .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Planets_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.planets"),
+                    Msg.of("common.planets.button"),
                     lang,
                     FactionEmojis.Hacan));
         }
@@ -3177,7 +3168,7 @@ public class TransactionHelper {
         if (seeP1 && game.isAgeOfCommerceMode()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Technology_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.technology"),
+                    Msg.of("common.technology.button"),
                     lang));
         }
         if (seeP1 && isEntanglementActive(game, p1, p2)) {
@@ -3196,7 +3187,7 @@ public class TransactionHelper {
             if (!getEntanglementTechs(p1).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         "newTransact_EntanglementTechnology_" + p1.getColor() + "_" + p2.getColor(),
-                        Msg.of("transaction.extra.faction.button"),
+                        Msg.of("common.factionTechnologies.button"),
                         lang));
             }
         }
@@ -3204,7 +3195,7 @@ public class TransactionHelper {
                 .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_AlliancePlanets_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.alliancePlanets"),
+                    Msg.of("transaction.button.alliancePlanets.button"),
                     lang,
                     p2.fogSafeEmoji()));
         }
@@ -3215,7 +3206,7 @@ public class TransactionHelper {
             Button transact = Buttons.gray(
                     "offerToTransact_dmz_" + p1.getColor() + "_" + p2.getColor() + "_"
                             + ButtonHelper.playerHasDMZPlanet(p1, game),
-                    Msg.of("transaction.button.dmz")
+                    Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
                                     Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
@@ -3228,30 +3219,30 @@ public class TransactionHelper {
             if (!getReturnPNsInPlayAreaButtons(game, p1, p2).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         "startReturnPNInPlayArea_" + p2.getColor(),
-                        Msg.of("transaction.button.returnPlayAreaNote"),
+                        Msg.of("transaction.button.returnPlayAreaNote.button"),
                         lang));
             }
             stuffToTransButtons.add(
-                    Buttons.gray("resetOffer_" + p2.getColor(), Msg.of("transaction.button.resetOffer"), lang));
+                    Buttons.gray("resetOffer_" + p2.getColor(), Msg.of("transaction.button.resetOffer.button"), lang));
             stuffToTransButtons.add(Buttons.red(
                     "getNewTransaction_" + p2.getColor() + "_" + p1.getColor(),
-                    Msg.of("transaction.button.askForStuff"),
+                    Msg.of("transaction.button.askForStuff.button"),
                     lang));
             stuffToTransButtons.add(
-                    Buttons.gray("sendOffer_" + p2.getColor(), Msg.of("transaction.button.sendOffer"), lang));
+                    Buttons.gray("sendOffer_" + p2.getColor(), Msg.of("transaction.button.sendOffer.button"), lang));
         } else {
             stuffToTransButtons.add(
-                    Buttons.gray("resetOffer_" + p1.getColor(), Msg.of("transaction.button.resetOffer"), lang));
+                    Buttons.gray("resetOffer_" + p1.getColor(), Msg.of("transaction.button.resetOffer.button"), lang));
             stuffToTransButtons.add(Buttons.red(
                     "getNewTransaction_" + p2.getColor() + "_" + p1.getColor(),
-                    Msg.of("transaction.button.offerMore"),
+                    Msg.of("transaction.button.offerMore.button"),
                     lang));
             stuffToTransButtons.add(
-                    Buttons.gray("sendOffer_" + p1.getColor(), Msg.of("transaction.button.sendOffer"), lang));
+                    Buttons.gray("sendOffer_" + p1.getColor(), Msg.of("transaction.button.sendOffer.button"), lang));
         }
         stuffToTransButtons.add(Buttons.red(
                 "endTransaction_" + p1.getColor() + "_" + p2.getColor(),
-                Msg.of("transaction.button.deleteTransaction"),
+                Msg.of("transaction.button.deleteTransaction.button"),
                 lang));
 
         return stuffToTransButtons;
@@ -3277,7 +3268,7 @@ public class TransactionHelper {
             if (p2 == game.getPNOwner(pn) && Mapper.getPromissoryNote(pn) != null) {
                 buttons.add(Buttons.gray(
                         "returnPNInPlayArea_" + pn,
-                        Msg.of("transaction.button.returnNote")
+                        Msg.of("transaction.button.returnNote.button")
                                 .with("note", Mapper.getPromissoryNote(pn).localizedName(Lang.of(game))),
                         lang));
             }
@@ -3353,23 +3344,23 @@ public class TransactionHelper {
         if (p1.getTg() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_TGs_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.tradeGoods"),
+                    Msg.of("transaction.button.tradeGoods.button"),
                     lang));
         }
         if (p1.getDebtTokenCount(p2.getColor()) > 0) {
             stuffToTransButtons.add(Buttons.blue(
                     factionChecker + "transact_ClearDebt_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.clearDebt"),
+                    Msg.of("transaction.button.clearDebt.button"),
                     lang));
         }
         stuffToTransButtons.add(Buttons.red(
                 factionChecker + "transact_SendDebt_" + FoWHelper.factionOrColorForButtonId(p2),
-                Msg.of("transaction.button.sendDebt"),
+                Msg.of("transaction.button.sendDebt.button"),
                 lang));
         if (p1.getCommodities() > 0 && !p1.hasAbility("military_industrial_complex")) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Comms_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.comms"),
+                    Msg.of("transaction.button.comms.button"),
                     lang));
         }
 
@@ -3379,7 +3370,7 @@ public class TransactionHelper {
                 && !p1.getAllianceMembers().contains(p2.getFaction())) {
             stuffToTransButtons.add(Buttons.gray(
                     factionChecker + "send_WashComms_" + FoWHelper.factionOrColorForButtonId(p2) + "_0",
-                    Msg.of("transaction.button.washComms"),
+                    Msg.of("transaction.button.washComms.button"),
                     lang));
         }
         if (!ButtonHelper.getPlayersShipOrders(p1).isEmpty()) {
@@ -3403,7 +3394,7 @@ public class TransactionHelper {
                 && p1.getAcCount() + getMetamorphicActionCardCount(game, p1) > 0) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_ACs_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.actionCards"),
+                    Msg.of("transaction.button.actionCards.button"),
                     lang));
         }
         if (p1.hasAbility("fluid_transfer") && !p1.getHydromorphicCards().isEmpty()) {
@@ -3415,27 +3406,27 @@ public class TransactionHelper {
         if (p1.getPnCount() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_PNs_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.promissoryNotes"),
+                    Msg.of("transaction.button.promissoryNotes.button"),
                     lang));
         }
         if (!p1.getFragments().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Frags_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.fragments"),
+                    Msg.of("transaction.button.fragments.button"),
                     lang));
         }
         if (!ButtonHelperFactionSpecific.getTradePlanetsWithHacanMechButtons(p1, p2, game)
                 .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Planets_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.planets"),
+                    Msg.of("common.planets.button"),
                     lang,
                     FactionEmojis.Hacan));
         }
         if (game.isAgeOfCommerceMode()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Technology_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.technology"),
+                    Msg.of("common.technology.button"),
                     lang));
         }
         if (isEntanglementActive(game, p1, p2)) {
@@ -3454,7 +3445,7 @@ public class TransactionHelper {
             if (!getEntanglementTechs(p1).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         factionChecker + "transact_EntanglementTechnology_" + FoWHelper.factionOrColorForButtonId(p2),
-                        Msg.of("transaction.extra.faction.button"),
+                        Msg.of("common.factionTechnologies.button"),
                         lang));
             }
         }
@@ -3462,7 +3453,7 @@ public class TransactionHelper {
                 .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_AlliancePlanets_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.alliancePlanets"),
+                    Msg.of("transaction.button.alliancePlanets.button"),
                     lang,
                     p2.fogSafeEmoji()));
         }
@@ -3471,7 +3462,7 @@ public class TransactionHelper {
             Button transact = Buttons.gray(
                     factionChecker + "resolveDMZTrade_" + ButtonHelper.playerHasDMZPlanet(p1, game) + "_"
                             + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.dmz")
+                    Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
                                     Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))

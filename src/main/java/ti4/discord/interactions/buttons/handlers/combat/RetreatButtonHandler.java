@@ -106,7 +106,7 @@ class RetreatButtonHandler {
                     MiscEmojis.GravityRift);
             List<Button> buttons = new ArrayList<>();
             buttons.add(rift);
-            String message2 = Msg.of("combat.retreat.riftBeforeRetreating")
+            String message2 = Msg.of("common.applicableRiftRetreatingUnitsBeforeChoosing")
                     .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(player);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message2, buttons);

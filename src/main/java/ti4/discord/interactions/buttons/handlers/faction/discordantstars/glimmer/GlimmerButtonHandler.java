@@ -39,9 +39,9 @@ class GlimmerButtonHandler {
         AddUnitService.addUnits(event, game.getTileByPosition(pos), game, player.getColor(), unit);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.glimmer.choseToDuplicateAIn")
+                Msg.of("homebrew.glimmer.choseToDuplicateAIn")
                         .with("faction", player.getFactionEmojiOrColor())
-                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("system", game.getTileByPosition(pos).getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);

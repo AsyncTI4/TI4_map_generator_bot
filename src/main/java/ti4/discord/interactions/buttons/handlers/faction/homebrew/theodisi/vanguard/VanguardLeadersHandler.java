@@ -98,7 +98,7 @@ public class VanguardLeadersHandler {
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetIneligible").build(game));
+                    Msg.of("homebrew.planetNoLongerEligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -135,7 +135,7 @@ public class VanguardLeadersHandler {
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetIneligible").build(game));
+                    Msg.of("homebrew.planetNoLongerEligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -255,7 +255,7 @@ public class VanguardLeadersHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.vanguardLeaders.thereNoEligibleLocationSystem")
+                    Msg.of("homebrew.vanguardLeaders.thereNoEligibleLocationSystem")
                             .build(game));
             return;
         }
@@ -375,7 +375,7 @@ public class VanguardLeadersHandler {
                             .collect(Collectors.joining(", "));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.vanguardLeaders.resolvedFinalAegisLastLineIn")
+                    Msg.of("homebrew.vanguardLeaders.resolvedFinalAegisLastLineIn")
                             .with("player", player.getRepresentationNoPing())
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .with("shipNames", shipNames)
@@ -392,7 +392,7 @@ public class VanguardLeadersHandler {
             if (other == player || !other.isRealPlayer()) continue;
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
-                    Msg.of("common.vanguardLeaders.neutralShipsWerePlacedIn")
+                    Msg.of("homebrew.vanguardLeaders.neutralShipsWerePlacedIn")
                             .with("player", other.getRepresentation())
                             .with("shipNames", shipNames)
                             .with("system", tile.getRepresentationForButtons(game, other))

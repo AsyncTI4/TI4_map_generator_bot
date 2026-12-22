@@ -52,8 +52,7 @@ public final class TeHelperPromissories {
         List<Button> buttons = ListTechService.getTechButtons(techsToAdd, player, "shareKnowledge");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.teHelperPromissories.chooseTechnologyWishCopyUntil")
-                        .build(game),
+                Msg.of("faction.chooseTechnologyWishCopyUntil").build(game),
                 buttons);
     }
 

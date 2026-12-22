@@ -34,13 +34,13 @@ class SetHomeSystemPosition extends GameStateSubcommand {
         if ("none".equalsIgnoreCase(hsTileString)) {
             player.setHomeSystemPosition(null);
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.homeReset").build(player.getGame()));
+                    event, Msg.of("setup.homeSystemReset").build(player.getGame()));
         } else {
             Game game = getGame();
             Tile hsTile = game.getTileByPosition(hsTileString);
             if (hsTile == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.game.tilePosition").build(game));
+                        event, Msg.of("setup.invalidTilePosition").build(game));
             } else {
                 player.setHomeSystemPosition(hsTileString);
                 player.setPlayerStatsAnchorPosition(hsTileString);

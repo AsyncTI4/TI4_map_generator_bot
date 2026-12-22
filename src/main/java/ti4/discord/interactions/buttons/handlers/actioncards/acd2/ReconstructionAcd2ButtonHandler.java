@@ -118,7 +118,7 @@ class ReconstructionAcd2ButtonHandler {
 
         StringBuilder sb = new StringBuilder(Msg.of("ac.reconstruction.reveal")
                 .with("player", player.getRepresentation())
-                .with("trait", Msg.of("common.planet.traitName").with("trait", StringUtils.capitalize(trait)))
+                .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", StringUtils.capitalize(trait)))
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                 .build(game));
 

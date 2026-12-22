@@ -38,7 +38,7 @@ class CoreNoticesTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("common.statusCleanup.scoringInfo").with("round", 4)))
                 .isEqualTo("## End of Round #" + 4 + " Scoring Info");
         String pn = Mapper.getPromissoryNote("red_cf").getName();
-        assertThat(en(Msg.of("common.statusCleanup.promissoryReturned")
+        assertThat(en(Msg.of("common.returned")
                         .with("note", Mapper.getPromissoryNote("red_cf").localizedName(SupportedLanguage.EN))
                         .with("owner", "Sol")))
                 .isEqualTo("_" + pn + "_ has been returned to " + "Sol" + ".");
@@ -62,37 +62,34 @@ class CoreNoticesTextTest extends BaseTi4Test {
                 .isEqualTo(
                         P
                                 + ", you may choose to exhaust the _Nano-Forge_ legendary ability to ready the planet it's attached to.");
-        assertThat(en(Msg.of("common.game.dictatePolicyReminder").with("player", P)))
+        assertThat(en(Msg.of("common.reminderDictatePolicy3rdLaw").with("player", P)))
                 .isEqualTo(P + ", a reminder that you have _Dictate Policy_, and a 3rd law just got put into play.");
     }
 
     @Test
     void areaWarningBastionAndPropagationMatch() {
-        assertThat(en(Msg.of("common.areaWarning.noSystems"))).isEqualTo("No systems to show anymore.");
-        assertThat(en(Msg.of("common.areaWarning.sent").with("channel", "#maps")))
+        assertThat(en(Msg.of("map.areaWarning.noSystems"))).isEqualTo("No systems to show anymore.");
+        assertThat(en(Msg.of("map.areaWarning.sent").with("channel", "#maps")))
                 .isEqualTo("Systems sent to " + "#maps" + ".");
-        assertThat(en(Msg.of("common.areaWarning.system").with("position", "305")))
-                .isEqualTo("System " + "305");
+        assertThat(en(Msg.of("map.areaWarning.system").with("position", "305"))).isEqualTo("System " + "305");
         for (int h : new int[] {1, 2}) {
             // The second Bastion roll used to say "autoassign"; both now say "auto-assign".
-            assertThat(en(Msg.of("common.bastion.mayAutoAssign")
-                            .with("player", P)
-                            .with("count", h)))
+            assertThat(en(Msg.of("tech.bastion.mayAutoAssign").with("player", P).with("count", h)))
                     .isEqualTo(P + ", you may auto-assign " + StringHelper.pluralize(h, "hit") + ".");
-            assertThat(en(Msg.of("common.bastion.autoAssign.button").with("count", h)))
+            assertThat(en(Msg.of("tech.bastion.autoAssign.button").with("count", h)))
                     .isEqualTo("Auto-Assign Hit" + (h == 1 ? "" : "s"));
             assertThat(en(Msg.of("combat.rollNote.proxima").with("count", h)))
                     .isEqualTo("\n_Proxima Targeting VI_ canceled " + StringHelper.pluralize(h, "hit")
                             + " automatically.");
         }
-        assertThat(en(Msg.of("common.faction.mechReroll.rolledAgainst").with("opponent", "Sol")))
+        assertThat(en(Msg.of("common.mechReroll.rolledAgainst").with("opponent", "Sol")))
                 .isEqualTo("The above result was rolled against " + "Sol" + ".");
-        assertThat(en(Msg.of("common.propagation.choose").with("player", P)))
+        assertThat(en(Msg.of("tech.propagation.choose").with("player", P)))
                 .isEqualTo(
                         P + ", with **Propagation** you may gain 3 command tokens instead of researching a technology."
                                 + " Choose one.");
-        assertThat(en(Msg.of("common.propagation.research.button"))).isEqualTo("Research a Technology");
-        assertThat(en(Msg.of("common.propagation.gainTokens.button")))
+        assertThat(en(Msg.of("common.researchTechnology.button"))).isEqualTo("Research a Technology");
+        assertThat(en(Msg.of("tech.propagation.gainTokens.button")))
                 .isEqualTo("Gain 3 Command Tokens instead (Propagation)");
     }
 }

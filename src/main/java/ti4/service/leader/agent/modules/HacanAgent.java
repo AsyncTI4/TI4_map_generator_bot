@@ -32,11 +32,10 @@ public final class HacanAgent extends PlayerPickerAgent {
         }
         ButtonHelperStats.replenishComms(use.event(), use.game(), target, true);
         return AgentOutcome.of(
-                Message.addressedTo(
-                        target, Msg.of("common.agent.hacan.replenished").with("agent", use.agentNameFor(target))),
+                Message.addressedTo(target, Msg.of("leader.hacan.replenished").with("agent", use.agentNameFor(target))),
                 Message.plain(
                         hacan,
-                        Msg.of("common.agent.hacan.replenishedNote")
+                        Msg.of("leader.hacan.replenishedNote")
                                 .with("player", hacan.getFactionEmojiOrColor())
                                 .with("target", target.getFactionEmojiOrColor())
                                 .build(hacan)));
@@ -48,7 +47,7 @@ public final class HacanAgent extends PlayerPickerAgent {
         int gained = hacan.getCommodities() - before;
         return AgentOutcome.of(Message.addressedTo(
                 hacan,
-                Msg.of("common.agent.hacan.gained")
+                Msg.of("leader.hacan.gained")
                         .with("count", gained)
                         .with("before", before)
                         .with("after", hacan.getCommoditiesRepresentation())));

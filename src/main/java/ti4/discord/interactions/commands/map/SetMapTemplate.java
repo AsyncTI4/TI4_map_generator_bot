@@ -34,14 +34,14 @@ public class SetMapTemplate extends GameStateSubcommand {
         if (!Mapper.isValidMapTemplate(mapTemplate)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.previewMapTemplate.invalidMapTemplate")
+                    Msg.of("map.previewMapTemplate.invalidMapTemplate")
                             .with("mapTemplate", String.valueOf(mapTemplate))
                             .build(game));
         }
         if (game.getMapTemplateID() != null && !"null".equals(game.getMapTemplateID()) && !transform) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setMapTemplate.mapTemplateAlreadySetUse")
+                    Msg.of("map.setMapTemplate.mapTemplateAlreadySetUse")
                             .with("game", String.valueOf(game.getMapTemplateID()))
                             .build(game));
             return;
@@ -51,7 +51,7 @@ public class SetMapTemplate extends GameStateSubcommand {
             // check if map templates are compatible
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setMapTemplate.newMapTemplateNotCompatible")
+                    Msg.of("map.setMapTemplate.newMapTemplateNotCompatible")
                             .with("mapTemplate", String.valueOf(mapTemplate))
                             .with("game", String.valueOf(game.getMapTemplateID()))
                             .build(game));
@@ -61,7 +61,7 @@ public class SetMapTemplate extends GameStateSubcommand {
         game.setMapTemplateID(mapTemplate);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.setMapTemplate.mapTemplateSet")
+                Msg.of("map.setMapTemplate.mapTemplateSet")
                         .with("mapTemplate", String.valueOf(mapTemplate))
                         .build(game));
     }

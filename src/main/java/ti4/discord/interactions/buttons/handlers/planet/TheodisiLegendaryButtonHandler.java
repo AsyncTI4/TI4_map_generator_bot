@@ -232,7 +232,7 @@ public class TheodisiLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.theodisiLegendary.committed1InfantryToUsingGhastly")
+                Msg.of("homebrew.theodisiLegendary.committed1InfantryToUsingGhastly")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -277,7 +277,7 @@ public class TheodisiLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.theodisiLegendary.placed1PdsOnUsingAncient")
+                Msg.of("homebrew.theodisiLegendary.placed1PdsOnUsingAncient")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -313,7 +313,7 @@ public class TheodisiLegendaryButtonHandler {
         game.setStoredValue(REMOTE_FACTORY + player.getFaction(), activeSystem.getPosition());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.theodisiLegendary.usedRemoteFactoryHasProduction3")
+                Msg.of("homebrew.theodisiLegendary.usedRemoteFactoryHasProduction3")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", activeSystem.getRepresentationForButtons(game, player))
                         .build(game));

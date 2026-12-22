@@ -274,7 +274,7 @@ class DefectorsAcd2ButtonHandler {
                             .with(
                                     "system",
                                     (sourceTile == null
-                                            ? Msg.of("common.system.unspecified")
+                                            ? Msg.of("homebrew.system.unspecified")
                                                     .build(game)
                                             : sourceTile.getRepresentationForButtons(game, player)))
                             .build(game));
@@ -336,7 +336,7 @@ class DefectorsAcd2ButtonHandler {
                     .sum();
             buttons.add(Buttons.gray(
                     resolvingPlayer.factionButtonChecker() + "defectorsSystem_" + tile.getPosition(),
-                    Msg.of("ac.defectorsAcd2.eligible")
+                    Msg.of("ac.defectorsAcd2.eligible.button")
                             .with("system", tile.getRepresentationForButtons(game, resolvingPlayer))
                             .with("shipCount", shipCount)
                             .build(game)));

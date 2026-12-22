@@ -46,8 +46,9 @@ public class TkEnfiladeResolver implements EdictResolver {
     private static List<Button> placeButtons(Game game, Player player) {
         String id = (player != null ? player.factionButtonChecker() : "") + "enfilade_";
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(id + "sd", Msg.of("agenda.edict.dock.button"), Lang.of(game), UnitEmojis.spacedock));
-        buttons.add(Buttons.green(id + "pds", Msg.of("agenda.edict.pds.button"), Lang.of(game), UnitEmojis.pds));
+        buttons.add(
+                Buttons.green(id + "sd", Msg.of("common.place1SpaceDock.button"), Lang.of(game), UnitEmojis.spacedock));
+        buttons.add(Buttons.green(id + "pds", Msg.of("common.place1Pds.button"), Lang.of(game), UnitEmojis.pds));
         return buttons;
     }
 

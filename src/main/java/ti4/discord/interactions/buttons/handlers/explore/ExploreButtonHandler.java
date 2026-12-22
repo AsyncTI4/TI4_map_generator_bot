@@ -225,7 +225,7 @@ class ExploreButtonHandler {
 
         String id = player.getFactionCheckerPrefix() + "removeCCFromBoard_depot_" + tile.getPosition() + "_"
                 + player.getFaction();
-        String label = Msg.of("explore.explore.removeTokenFrom")
+        String label = Msg.of("common.removeToken.button")
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
         List<Button> buttons = new ArrayList<>();

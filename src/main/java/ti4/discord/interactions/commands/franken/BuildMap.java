@@ -61,14 +61,14 @@ class BuildMap extends GameStateSubcommand {
         BagDraft draft = game.getActiveBagDraft();
         if (draft == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.draftMissing").build(game));
+                    event, Msg.of("setup.thereNoActiveDraft").build(game));
             return;
         }
 
         // Check that the draft is complete
         if (!draft.isDraftStageComplete()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.draftIncomplete").build(game));
+                    event, Msg.of("setup.draftNotCompleteYet").build(game));
             return;
         }
         // Check that all players have an expected number of tiles

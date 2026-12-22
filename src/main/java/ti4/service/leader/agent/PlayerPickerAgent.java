@@ -66,7 +66,7 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
         Player user = use.user();
         return Message.plain(
                 user,
-                Msg.of("common.agent.picker.selected")
+                Msg.of("leader.picker.selected")
                         .with("player", user.getFactionEmojiOrColor())
                         .with("target", use.payload().getFactionEmojiOrColor())
                         .with("agent", use.agentName())
@@ -84,7 +84,7 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
         if (pick.isEmpty()) {
             AgentLifecycle.deliver(
                     AgentOutcome.of(Message.plain(
-                            player, Msg.of("common.agent.picker.notFound").build(game))),
+                            player, Msg.of("leader.picker.notFound").build(game))),
                     event,
                     player);
             return;
@@ -134,7 +134,7 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
                 AgendaRiderHelper.getPlayerOutcomeButtons(use.game(), null, PICK_STEP + agentId(), null).stream()
                         .map(button -> button.withCustomId(ownedStepId(user, button.getCustomId(), use.viaYssaril())))
                         .toList();
-        return AgentOutcome.of(Message.addressedTo(
-                user, Msg.of("common.agent.picker.choose").with("agent", use.agentName()), players));
+        return AgentOutcome.of(
+                Message.addressedTo(user, Msg.of("leader.picker.choose").with("agent", use.agentName()), players));
     }
 }

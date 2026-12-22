@@ -201,7 +201,7 @@ public class ThronesTechHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.thronesTech.moved1FromToWithSpecter")
+                Msg.of("homebrew.thronesTech.moved1FromToWithSpecter")
                         .with("player", player.getRepresentation())
                         .with("name", ship.localizedName(Lang.of(game)))
                         .with("system", source.getRepresentationForButtons(game, player))
@@ -281,7 +281,7 @@ public class ThronesTechHandler {
                 Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thronesTech.moved1ToWithSpecterStep")
+                Msg.of("homebrew.thronesTech.moved1ToWithSpecterStep")
                         .with("player", player.getRepresentation())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", destination.getRepresentationForButtons(game, player))
@@ -446,7 +446,7 @@ public class ThronesTechHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thronesTech.exhaustedRiftTouchedBastionIsTreated")
+                Msg.of("homebrew.thronesTech.exhaustedRiftTouchedBastionIsTreated")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

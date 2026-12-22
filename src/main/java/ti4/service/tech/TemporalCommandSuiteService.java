@@ -28,7 +28,7 @@ public class TemporalCommandSuiteService {
     }
 
     private static String readyLabel(Game game, String agent, boolean token) {
-        return Msg.of("common.tcs.ready.button")
+        return Msg.of("tech.tcs.ready.button")
                 .with("agent", agent)
                 .with("token", token ? "yes" : "no")
                 .build(game);
@@ -46,7 +46,7 @@ public class TemporalCommandSuiteService {
             buttons.add(Buttons.green(
                     p2.factionButtonChecker() + prefix + agentId + "_" + agentHolder.getFaction(),
                     label(game, agentName)));
-            String msg = Msg.of("common.tcs.offer")
+            String msg = Msg.of("tech.tcs.offer")
                     .with("player", p2.getRepresentationNoPing())
                     .with("agent", agentName)
                     .with("tech", Arg.model(ModelType.TECHNOLOGY, "tcs"))

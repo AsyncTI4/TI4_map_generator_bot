@@ -52,7 +52,7 @@ class EditTagsButtonHandler {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.editTags.changedTagsFrom")
+                Msg.of("game.editTags.changedTagsFrom")
                         .with("currentTags", String.valueOf(currentTags))
                         .with("game", String.valueOf(game.getTags()))
                         .build(game));

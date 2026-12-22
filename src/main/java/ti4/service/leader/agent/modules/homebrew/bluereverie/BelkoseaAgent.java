@@ -83,7 +83,7 @@ public final class BelkoseaAgent extends AgentModule<Tile> {
     @Override
     public Msg exhaustAnnouncement(AgentUse<Tile> use) {
         Player activePlayer = use.game().getActivePlayer();
-        return Msg.of("common.agent.belkosea.exhausted")
+        return Msg.of("homebrew.belkosea.exhausted")
                 .with("agent", use.agentName())
                 .with("target", activePlayer.getRepresentationNoPing())
                 .with("system", use.payload().getRepresentationForButtons(use.game(), use.user()));

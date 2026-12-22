@@ -47,7 +47,7 @@ public class ValdyrjurBreakthroughHandler {
         RemoveCommandCounterService.fromTile(player.getColor(), activeSystem, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.valdyrjurBreakthrough.removedTheirCommandTokenFromWith")
+                Msg.of("homebrew.valdyrjurBreakthrough.removedTheirCommandTokenFromWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", activeSystem.getRepresentationForButtons(game, player))
                         .build(game));

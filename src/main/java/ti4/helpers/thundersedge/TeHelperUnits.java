@@ -70,18 +70,18 @@ public final class TeHelperUnits {
         if (!hasBreach && !(tkRevenant && hasShips)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teHelperUnits.systemMustActiveBreachDeploy").build(game));
+                    Msg.of("faction.systemMustActiveBreachDeploy").build(game));
             return;
         }
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String planet = matcher.group("planet");
             AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
             String planetRep = Helper.getPlanetRepresentation(planet, game);
-            String boringMsg = Msg.of("common.teHelperUnits.deployedARevenantOn")
+            String boringMsg = Msg.of("faction.deployedARevenantOn")
                     .with("player", player.getRepresentation(true, false))
                     .with("planetRep", planetRep)
                     .build(game);
-            String flavorMsg = Msg.of("common.teHelperUnits.revenantLanding")
+            String flavorMsg = Msg.of("faction.revenantLanding")
                     .with("origin", tkRevenant ? "space" : "breach")
                     .with("planetRep", planetRep)
                     .build(game);
@@ -269,7 +269,7 @@ public final class TeHelperUnits {
         }
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(),
-                Msg.of("common.teAbilities.survival.doneMoving.button").build(player)));
+                Msg.of("faction.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -291,7 +291,7 @@ public final class TeHelperUnits {
 
                 String id = player.factionButtonChecker() + "moveForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                String label = Msg.of("common.teHelperUnits.from")
+                String label = Msg.of("faction.from")
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -311,7 +311,7 @@ public final class TeHelperUnits {
             if (type != null) {
                 String id = player.factionButtonChecker() + "undoForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + type + "_" + data[1];
-                String label = Msg.of("common.teHelperUnits.returnTo")
+                String label = Msg.of("faction.returnTo")
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -325,7 +325,7 @@ public final class TeHelperUnits {
         // Choose another system button
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "startForerunner_" + destination.getPosition(),
-                Msg.of("common.teAbilities.survival.doneMoving.button").build(player)));
+                Msg.of("faction.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -362,10 +362,10 @@ public final class TeHelperUnits {
             if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.gray("deleteButtons", Msg.of("common.iconoclast.decline.button"), Lang.of(game)));
+                buttons.add(Buttons.gray("deleteButtons", Msg.of("faction.iconoclast.decline.button"), Lang.of(game)));
 
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
-                String msg = Msg.of("common.iconoclast.deploy")
+                String msg = Msg.of("faction.iconoclast.deploy")
                         .with("player", Arg.raw(player.getRepresentationUnfogged()))
                         .with("unit", Arg.raw(icono.getNameRepresentation(null, Lang.of(game))))
                         .build(game);

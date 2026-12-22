@@ -86,7 +86,7 @@ public class HydromorphicHelper {
                         ? null
                         : Buttons.green(
                                 "hydromorphicShowUnplayedFullText",
-                                Msg.of("common.game.fullText.button"),
+                                Msg.of("common.showFullText.button"),
                                 Lang.of(game)));
     }
 
@@ -105,7 +105,7 @@ public class HydromorphicHelper {
         if (drawn.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.hydroEmpty").build(game));
+                    Msg.of("common.noHydromorphicCardsRemainDeck").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

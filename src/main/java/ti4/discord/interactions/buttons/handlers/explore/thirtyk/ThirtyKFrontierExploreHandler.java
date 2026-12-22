@@ -251,7 +251,8 @@ public class ThirtyKFrontierExploreHandler {
                 .orElse(null);
         if (cardID == null || !game.discardActionCard(player.getUserID(), number)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.actionGone").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.actionCardNoLongerHand").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

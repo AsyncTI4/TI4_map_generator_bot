@@ -22,14 +22,16 @@ class KeleresButtonHandler {
     public static void useLawsOrder(ButtonInteractionEvent event, Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.faction.keleres.lawsOrder")
+                Msg.of("faction.keleres.lawsOrder")
                         .with("player", player.getFactionEmojiOrColor())
                         .build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.commodity").build(game), buttons);
+                player.getCorrectChannel(),
+                Msg.of("faction.spend1Commodity1Trade").build(game),
+                buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         game.setStoredValue("lawsDisabled", "yes");
     }
@@ -46,7 +48,7 @@ class KeleresButtonHandler {
                 "2 cruiser, 1 flagship");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.faction.keleres.hero.added")
+                Msg.of("faction.keleres.hero.added")
                         .with("player", player.getRepresentationUnfogged())
                         .with(
                                 "system",

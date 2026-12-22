@@ -25,7 +25,7 @@ class Speaker extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         game.setSpeakerUserID(player.getUserID());
-        String msg = Msg.of("common.action.speaker.speaker")
+        String msg = Msg.of("command.speaker.speaker")
                 .with("actor", MiscEmojis.SpeakerToken)
                 .with("target", player.getRepresentationNoPing())
                 .build(game);

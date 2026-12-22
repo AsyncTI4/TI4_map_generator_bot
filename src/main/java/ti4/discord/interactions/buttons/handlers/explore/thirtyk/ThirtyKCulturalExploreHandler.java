@@ -128,7 +128,7 @@ public class ThirtyKCulturalExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DIRECT_IMPORT_MOVE + adjacent.getPosition() + "_"
                                 + tile.getPosition() + "_" + key.unitType().getValue(),
-                        Msg.of("explore.thirtyKCulturalExplore.move1From")
+                        Msg.of("explore.thirtyKCulturalExplore.move1From.button")
                                 .with(
                                         "unit",
                                         Msg.of("common.unitType.name")
@@ -173,7 +173,8 @@ public class ThirtyKCulturalExploreHandler {
                 RemoveUnitService.removeUnit(event, from, game, player, from.getSpaceUnitHolder(), type, 1, false);
         if (removed.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.shipGone").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.shipNoLongerThere").build(game));
             return;
         }
         AddUnitService.addUnits(
@@ -235,7 +236,8 @@ public class ThirtyKCulturalExploreHandler {
             player.setTg(player.getTg() - 1);
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.nothing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.nothingLeftSpend").build(game));
             return;
         }
         PlanetService.refreshPlanet(player, planetID);
@@ -245,7 +247,7 @@ public class ThirtyKCulturalExploreHandler {
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "detail",
-                                (commodity ? Msg.of("common.choice.commodity") : Msg.of("common.choice.tradeGood")))
+                                (commodity ? Msg.of("homebrew.choice.commodity") : Msg.of("homebrew.choice.tradeGood")))
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

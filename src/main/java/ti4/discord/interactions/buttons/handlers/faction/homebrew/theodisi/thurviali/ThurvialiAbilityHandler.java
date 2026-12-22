@@ -130,14 +130,14 @@ public class ThurvialiAbilityHandler {
         ThurvialiBreakthroughHandler.offerNeurografting(event, game, player, planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thurvialiAbility.placed1InfantryIntoCoexistenceOn")
+                Msg.of("homebrew.thurvialiAbility.placed1InfantryIntoCoexistenceOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    Msg.of("common.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                    Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
                             .with("player", target.getRepresentation())
                             .with("player2", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
@@ -160,7 +160,7 @@ public class ThurvialiAbilityHandler {
                 buttons.add(Buttons.green(
                         owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + planet.getName(),
-                        Msg.of("common.thurvialiAbility.placeInfantryOn")
+                        Msg.of("common.thurvialiAbility.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

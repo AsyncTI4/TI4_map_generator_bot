@@ -70,7 +70,7 @@ public class ThirtyKHazardousExploreHandler {
         if (ExploreHelper.checkForMech(planetID, game, player)) {
             buttons.add(Buttons.green(
                             player.factionButtonChecker() + MECH_OR_INFANTRY + effect + "_" + MECH + "_" + planetID,
-                            Msg.of("explore.thirtyKHazardousExplore.withAMechOn")
+                            Msg.of("explore.thirtyKHazardousExplore.withAMechOn.button")
                                     .with("effectLabel", effectLabel)
                                     .with("planetName", planetName)
                                     .build(game))
@@ -111,7 +111,7 @@ public class ThirtyKHazardousExploreHandler {
             if (!ExploreHelper.checkForInf(planetID, game, player)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.game.infantryGone").build(game));
+                        Msg.of("homebrew.noInfantryLeftThere").build(game));
                 return;
             }
             RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 inf " + planetID);

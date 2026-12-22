@@ -113,7 +113,7 @@ public class ArdentiaUnitHandler {
         for (var planet : tile.getPlanetUnitHolders()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + DEPLOY_IRON_CLAW_ON + tile.getPosition() + "|" + planet.getName(),
-                    Msg.of("common.tnelisUnit.deployOn")
+                    Msg.of("homebrew.tnelisUnit.deployOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game)));
         }
@@ -148,7 +148,7 @@ public class ArdentiaUnitHandler {
         paymentButtons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ardentiaUnit.committed1MechToUsingIron")
+                Msg.of("homebrew.ardentiaUnit.committed1MechToUsingIron")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),

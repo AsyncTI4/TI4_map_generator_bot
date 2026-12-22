@@ -165,7 +165,7 @@ class PublicSnakePickQueue {
         if (!draftManager
                 .getPlayersWithChoiceKey(choice.type(), choice.choiceKey())
                 .isEmpty()) {
-            return Msg.of("setup.draft.queue.taken").build(draftManager.getGame());
+            return Msg.of("setup.draft.snake.taken").build(draftManager.getGame());
         }
         String invalid =
                 draftManager.getDraftable(choice.type()).isValidDraftChoice(draftManager, playerUserId, choice);

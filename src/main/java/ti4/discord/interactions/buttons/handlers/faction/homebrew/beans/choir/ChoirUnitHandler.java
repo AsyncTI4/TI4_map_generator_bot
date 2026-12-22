@@ -102,7 +102,7 @@ public class ChoirUnitHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet.getName());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.choirUnit.placed1InfantryOnWithElegy")
+                    Msg.of("homebrew.choirUnit.placed1InfantryOnWithElegy")
                             .with("player", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
@@ -117,15 +117,15 @@ public class ChoirUnitHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.choirUnit.thereNoEligibleOpposingGround").build(game));
+                    Msg.of("homebrew.choirUnit.thereNoEligibleOpposingGround").build(game));
             return;
         }
         String action = LAMENT.equals(side)
-                ? Msg.of("common.elegy.destroy").build(game)
-                : Msg.of("common.elegy.place").build(game);
+                ? Msg.of("homebrew.elegy.destroy").build(game)
+                : Msg.of("homebrew.elegy.place").build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.choirUnit.chooseHowToWithElegyOn")
+                Msg.of("homebrew.choirUnit.chooseHowToWithElegyOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("action", action)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
@@ -180,7 +180,7 @@ public class ChoirUnitHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet.getName());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.choirUnit.placed1InfantryOnWithElegy")
+                    Msg.of("homebrew.choirUnit.placed1InfantryOnWithElegy")
                             .with("player", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
@@ -215,7 +215,7 @@ public class ChoirUnitHandler {
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, planet, true);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.choirUnit.destroyed1BelongingToOnWith")
+                Msg.of("homebrew.choirUnit.destroyed1BelongingToOnWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("player2", target.getRepresentationNoPing())

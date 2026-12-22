@@ -113,12 +113,12 @@ public class UydaiUnitHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                Msg.of("common.uydaiUnit.destroyed1InfantryOnWithDeath")
+                Msg.of("homebrew.uydaiUnit.destroyed1InfantryOnWithDeath")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 target,
-                Msg.of("common.uydaiUnit.1OfYourInfantryOnWas")
+                Msg.of("homebrew.uydaiUnit.1OfYourInfantryOnWas")
                         .with("player", target.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -146,7 +146,7 @@ public class UydaiUnitHandler {
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 infantry " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.uydaiUnit.placed1DeathCommandoOn")
+                Msg.of("homebrew.uydaiUnit.placed1DeathCommandoOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -162,7 +162,7 @@ public class UydaiUnitHandler {
                 Buttons.red(player.factionButtonChecker() + DECLINE_DESTROY_INFANTRY, "Do Not Destroy An Infantry"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.uydaiUnit.aDeathCommandoFailedItsRoll")
+                Msg.of("homebrew.uydaiUnit.aDeathCommandoFailedItsRoll")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -207,7 +207,7 @@ public class UydaiUnitHandler {
             if (unitHolder instanceof Planet planetHolder && planetHolder.isLegendary()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + PLACE_DEATH_COMMANDO + planet,
-                        Msg.of("common.dreamUnits.placeOn")
+                        Msg.of("homebrew.dreamUnits.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game),
                         FactionEmojis.uydai));

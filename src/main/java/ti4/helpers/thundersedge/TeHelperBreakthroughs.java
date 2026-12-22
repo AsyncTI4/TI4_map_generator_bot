@@ -74,8 +74,7 @@ public class TeHelperBreakthroughs {
             default -> {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.teHelperBreakthroughs.breakthroughEitherDoesNotExhaust")
-                                .build(game));
+                        Msg.of("faction.breakthroughEitherDoesNotExhaust").build(game));
                 return false;
             }
         }

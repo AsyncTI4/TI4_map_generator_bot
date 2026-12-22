@@ -207,7 +207,7 @@ public class AeternaUnitsHandler {
         if (!game.isFowMode()) return;
         MessageHelper.sendMessageToChannel(
                 opponent.getCorrectChannel(),
-                Msg.of("common.aeternaUnits.destroyed1OfYourOnWith")
+                Msg.of("homebrew.aeternaUnits.destroyed1OfYourOnWith")
                         .with("player", opponent.getRepresentation())
                         .with("player2", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
@@ -422,7 +422,7 @@ public class AeternaUnitsHandler {
     }
 
     private static String getGraveyardLocation(Game game, Player player, Tile dockTile, UnitHolder dockHolder) {
-        return Msg.of("common.aeternaUnits.in")
+        return Msg.of("homebrew.aeternaUnits.in")
                 .with("player", dockHolder.getRepresentation(game))
                 .with("system", dockTile.getRepresentationForButtons(game, player))
                 .build(game);

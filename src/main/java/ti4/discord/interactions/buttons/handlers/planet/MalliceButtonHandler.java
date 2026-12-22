@@ -20,7 +20,7 @@ class MalliceButtonHandler {
     @ButtonHandler("mallice_convert_comm")
     public static void malliceConvertComm(ButtonInteractionEvent event, Player player, Game game) {
         int commod = player.getCommodities();
-        String message = Msg.of("common.mallice.converted")
+        String message = Msg.of("planet.mallice.converted")
                 .with("player", Arg.raw(player.getFactionEmoji()))
                 .with("count", commod)
                 .with("before", player.getTg())
@@ -37,7 +37,7 @@ class MalliceButtonHandler {
 
     @ButtonHandler("mallice_2_tg")
     public static void mallice2tg(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Msg.of("common.mallice.exhausted")
+        String message = Msg.of("planet.mallice.exhausted")
                 .with("player", Arg.raw(player.getFactionEmoji()))
                 .with("planet", Arg.model(ModelType.PLANET, "mallice"))
                 .with("gain", Arg.raw(player.gainTG(2)))

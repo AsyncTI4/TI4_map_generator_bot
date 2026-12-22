@@ -18,7 +18,7 @@ class MahactCommanderButtonHandler {
     public static void mahactCommander(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "mahactCommander");
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), Msg.of("common.game.removeCommand").build(game), buttons);
+                event.getMessageChannel(), Msg.of("common.actionMenu.remove").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

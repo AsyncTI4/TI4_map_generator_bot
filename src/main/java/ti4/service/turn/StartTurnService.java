@@ -632,7 +632,7 @@ public class StartTurnService {
         if (RefractureRulesService.canUseExperiment(game, player)) {
             startButtons.add(Buttons.gray(
                     factionChecker + "refractureExperimentStart",
-                    Msg.of("turn.options.experiment.button"),
+                    Msg.of("common.experiment.button"),
                     lang,
                     MiscEmojis.LegendaryPlanet));
         }
@@ -731,7 +731,7 @@ public class StartTurnService {
         if (player.hasTechReady("dsbelky")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustTech_dsbelky",
-                    Msg.of("turn.options.matrix.button"),
+                    Msg.of("common.synchronyMatrix.button"),
                     lang,
                     TechEmojis.CyberneticTech));
         }
@@ -1107,18 +1107,21 @@ public class StartTurnService {
                 && !player.getExhaustedTechs().contains("tf-predictivecommand")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustTech_tf-predictivecommand",
-                    Msg.of("turn.options.predictive.button"),
+                    Msg.of("common.exhaustPredictiveCommand.button"),
                     lang,
                     FactionEmojis.mykomentori));
         }
         if (player.hasTech("tf-radiantsigils") && !player.getExhaustedTechs().contains("tf-radiantsigils")) {
             startButtons.add(Buttons.gray(
-                    "exhaustTech_tf-radiantsigils", Msg.of("turn.options.radiant.button"), lang, FactionEmojis.edyn));
+                    "exhaustTech_tf-radiantsigils",
+                    Msg.of("common.exhaustRadiantSigils.button"),
+                    lang,
+                    FactionEmojis.edyn));
         }
         if (player.hasTechReady("dsuydag")) {
             startButtons.add(Buttons.green(
                     factionChecker + "exhaustTech_dsuydag",
-                    Msg.of("turn.options.messiah.button"),
+                    Msg.of("common.exhaustMessiahProtocols.button"),
                     lang,
                     TechEmojis.BioticTech));
         }
@@ -1137,7 +1140,7 @@ public class StartTurnService {
         if (player.hasRelicReady("superweaponavailyn")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustSuperweapon_availyn",
-                    Msg.of("turn.options.fighters.button"),
+                    Msg.of("common.produce3FightersAvailyn.button"),
                     lang,
                     FactionEmojis.belkosea));
         }
@@ -1147,7 +1150,7 @@ public class StartTurnService {
         if (player.hasReadyBreakthrough("pharadnbt")) {
             startButtons.add(Buttons.gray(
                     player.factionButtonChecker() + "hiddenVaultsDestroy",
-                    Msg.of("turn.options.destroy.button"),
+                    Msg.of("common.destroyUnits.button"),
                     lang,
                     FactionEmojis.pharadn));
         }
@@ -1162,21 +1165,21 @@ public class StartTurnService {
             startButtons.add(RecursiveGenome.button(player));
         }
         if (player.hasReadyBreakthrough("lanefirbt")) {
-            startButtons.add(
-                    Buttons.gray("useLanefirBt", Msg.of("turn.options.lanefir.button"), lang, FactionEmojis.lanefir));
+            startButtons.add(Buttons.gray(
+                    "useLanefirBt", Msg.of("common.lanefirBreakthrough.button"), lang, FactionEmojis.lanefir));
         }
         if (player.hasUnexhaustedLeader("hyperagent")) {
             startButtons.add(Buttons.gray(
                     "getAgentSelection_hyperagent", StartTurnMessages.hyperGenomeButton(), lang, FactionEmojis.Mentak));
         }
         if (player.hasTechReady("l4_br")) {
-            startButtons.add(
-                    Buttons.gray("repairUnitsL4", Msg.of("turn.options.repair.button"), lang, FactionEmojis.Letnev));
+            startButtons.add(Buttons.gray(
+                    "repairUnitsL4", Msg.of("common.repairAllDamagedUnits.button"), lang, FactionEmojis.Letnev));
         }
 
         if (game.isVeiledHeartMode()
                 && !game.getStoredValue("veiledCards" + player.getFaction()).isEmpty()) {
-            startButtons.add(Buttons.green("revealVeiledCards", Msg.of("turn.options.reveal.button"), lang));
+            startButtons.add(Buttons.green("revealVeiledCards", Msg.of("common.revealVeiledCards.button"), lang));
         }
 
         GameMessageManager.remove(game.getName(), GameMessageType.TURN)

@@ -74,13 +74,13 @@ public final class CheiranAgent extends TargetedAgent {
         if (origin == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.systemMissing").build(game));
+                    Msg.of("common.couldNotFindSystem").build(game));
             return;
         }
         RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), origin, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.cheiranAgent.removed1CommandTokenFromUsing")
+                Msg.of("homebrew.cheiranAgent.removed1CommandTokenFromUsing")
                         .with("faction", player.getFactionEmojiOrColor())
                         .with("system", origin.getRepresentationForButtons(game, player))
                         .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
@@ -110,7 +110,7 @@ public final class CheiranAgent extends TargetedAgent {
         if (destination == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.systemMissing").build(game));
+                    Msg.of("common.couldNotFindSystem").build(game));
             return;
         }
         placeToken(event, game, player, destination, step);
@@ -141,7 +141,7 @@ public final class CheiranAgent extends TargetedAgent {
         CommandCounterHelper.addCC(event, player, destination, true);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.cheiranAgent.placed1CommandTokenInUsing")
+                Msg.of("homebrew.cheiranAgent.placed1CommandTokenInUsing")
                         .with("faction", player.getFactionEmojiOrColor())
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))

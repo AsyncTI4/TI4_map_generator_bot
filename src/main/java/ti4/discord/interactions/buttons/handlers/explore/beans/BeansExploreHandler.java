@@ -113,7 +113,8 @@ public class BeansExploreHandler {
                     List.of(
                             Buttons.green(
                                     player.factionButtonChecker() + "convert_1_comms",
-                                    Msg.of("common.faction.wash.button").build(game)),
+                                    Msg.of("common.convert1CommodityTradeGood.button")
+                                            .build(game)),
                             Buttons.declineDeleteButtons(Lang.of(game))));
         } else {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), censusMessage);
@@ -329,7 +330,7 @@ public class BeansExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansExpeditionPlanet_" + origin.getPosition() + "|"
                                 + remaining + "|" + planet,
-                        Msg.of("ac.archaeologistCoopLL.explore")
+                        Msg.of("ac.archaeologistCoopLL.explore.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)));
             }
@@ -427,7 +428,7 @@ public class BeansExploreHandler {
             if (game.getTileFromPlanet(planet) != null)
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansShipyardPlace_" + planet,
-                        Msg.of("ac.enlistmentLL.place2InfantryOn")
+                        Msg.of("common.yin.infantry.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)));
         }
@@ -479,7 +480,7 @@ public class BeansExploreHandler {
         for (String planet : player.getExhaustedPlanets())
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "beansQuantumPick_planet|" + planet,
-                    Msg.of("ac.monumentsActionCard.ready")
+                    Msg.of("common.ready.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         for (String tech : player.getExhaustedTechs())
@@ -597,7 +598,7 @@ public class BeansExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansAsylumPlace_" + tile.getPosition() + "|" + parts[1] + "|"
                                 + planet.getName(),
-                        Msg.of("explore.beansExplore.place1InfantryOn")
+                        Msg.of("explore.beansExplore.place1InfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

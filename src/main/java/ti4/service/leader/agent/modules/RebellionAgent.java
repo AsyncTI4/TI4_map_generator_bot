@@ -41,7 +41,7 @@ public final class RebellionAgent extends TargetedAgent {
                         tile.getRepresentationForButtons(use.game(), swapper)))
                 .toList();
         return AgentOutcome.offer(
-                Message.addressedTo(swapper, Msg.of("common.agent.rebellion.choose"), systems),
-                use.noteToUser(swapper, Msg.of("common.agent.rebellion.none")));
+                Message.addressedTo(swapper, Msg.of("leader.rebellion.choose"), systems),
+                use.noteToUser(swapper, Msg.of("leader.rebellion.none")));
     }
 }

@@ -221,7 +221,7 @@ public class KaloraAbilityHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kaloraAbility.couldNotFindPlayerResolve").build(game));
+                    Msg.of("homebrew.kaloraAbility.couldNotFindPlayerResolve").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -235,7 +235,7 @@ public class KaloraAbilityHandler {
         if (game.isFowMode() && activeTile != null) {
             MessageHelper.sendMessageToChannel(
                     opponent.getCorrectChannel(),
-                    Msg.of("common.kaloraAbility.1OfYourCommandTokensWas")
+                    Msg.of("homebrew.kaloraAbility.1OfYourCommandTokensWas")
                             .with("player", opponent.getRepresentation())
                             .with("system", activeTile.getRepresentationForButtons(game, opponent))
                             .build(game));

@@ -166,7 +166,7 @@ public class StartScenario extends GameStateSubcommand {
             }
             MessageHelper.sendMessageToChannel(
                     p.getCardsInfoThread(),
-                    Msg.of("common.action.startScenario.bid")
+                    Msg.of("game.startScenario.bid")
                             .with("player", p.getRepresentation())
                             .build(game),
                     buttons);
@@ -210,7 +210,7 @@ public class StartScenario extends GameStateSubcommand {
                 Player winner = highPlayers.getFirst();
                 MessageHelper.sendMessageToChannel(
                         winner.getCorrectChannel(),
-                        Msg.of("common.action.startScenario.pay")
+                        Msg.of("game.startScenario.pay")
                                 .with("player", winner.getRepresentation())
                                 .build(game),
                         ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
@@ -226,7 +226,7 @@ public class StartScenario extends GameStateSubcommand {
                 Player hacan = game.getPlayerFromColorOrFaction("hacan");
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Msg.of("common.action.startScenario.won")
+                        Msg.of("game.startScenario.won")
                                 .with("player", winner.getRepresentation())
                                 .with("highest", highest)
                                 .build(game));
@@ -245,7 +245,7 @@ public class StartScenario extends GameStateSubcommand {
                 }
                 MessageHelper.sendMessageToChannel(
                         mentak.getCorrectChannel(),
-                        Msg.of("common.action.startScenario.winner")
+                        Msg.of("game.startScenario.winner")
                                 .with("player", mentak.getRepresentation())
                                 .build(game),
                         buttons);
@@ -264,7 +264,7 @@ public class StartScenario extends GameStateSubcommand {
         Player winner = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         MessageHelper.sendMessageToChannel(
                 winner.getCorrectChannel(),
-                Msg.of("common.action.startScenario.pay")
+                Msg.of("game.startScenario.pay")
                         .with("player", winner.getRepresentation())
                         .build(game),
                 ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
@@ -301,7 +301,7 @@ public class StartScenario extends GameStateSubcommand {
         for (String faction : factions) {
             if (players.isEmpty()) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.game.sixPlayers").build(game));
+                        event, Msg.of("game.dontSixPlayersButIll").build(game));
                 break;
             }
             if (game.getPlayerFromColorOrFaction(faction) == null) {
@@ -361,7 +361,7 @@ public class StartScenario extends GameStateSubcommand {
             allRelics.remove(relicID);
             nomad.addRelic(relicID);
             RelicModel relicModel = Mapper.getRelic(relicID);
-            String message = Msg.of("common.action.startScenario.relic")
+            String message = Msg.of("game.startScenario.relic")
                     .with("player", nomad.getFactionEmoji())
                     .with("name", relicModel.localizedName(Lang.of(game)))
                     .build(game);
@@ -375,7 +375,7 @@ public class StartScenario extends GameStateSubcommand {
             allRelics.remove(relicID);
             naaz.addRelic(relicID);
             RelicModel relicModel = Mapper.getRelic(relicID);
-            String message = Msg.of("common.action.startScenario.relic")
+            String message = Msg.of("game.startScenario.relic")
                     .with("player", naaz.getFactionEmoji())
                     .with("name", relicModel.localizedName(Lang.of(game)))
                     .build(game);
@@ -425,7 +425,7 @@ public class StartScenario extends GameStateSubcommand {
     private static void startMuaatMania(Game game, GenericInteractionCreateEvent event) {
         if (game.getPlayers().size() != 6) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.muaatCount").build(game));
+                    event, Msg.of("game.muaatManiaNeedsExactly6").build(game));
             return;
         }
         game.setMuaatManiaMode(true);
@@ -516,7 +516,7 @@ public class StartScenario extends GameStateSubcommand {
         });
 
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Msg.of("common.game.muaat").build(game));
+                game.getMainGameChannel(), Msg.of("game.muaatManiaSetUp").build(game));
     }
 
     private static String getRandomUnusedFaction(Game game) {
@@ -570,7 +570,7 @@ public class StartScenario extends GameStateSubcommand {
         for (String faction : factions) {
             if (players.isEmpty()) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.game.sixPlayers").build(game));
+                        event, Msg.of("game.dontSixPlayersButIll").build(game));
                 break;
             }
             if (game.getPlayerFromColorOrFaction(faction) == null) {
@@ -597,7 +597,7 @@ public class StartScenario extends GameStateSubcommand {
                 allRelics.remove(relicID);
                 mentak.addRelic(relicID);
                 RelicModel relicModel = Mapper.getRelic(relicID);
-                String message = Msg.of("common.action.startScenario.relic")
+                String message = Msg.of("game.startScenario.relic")
                         .with("player", mentak.getFactionEmoji())
                         .with("name", relicModel.localizedName(Lang.of(game)))
                         .build(game);
@@ -608,7 +608,7 @@ public class StartScenario extends GameStateSubcommand {
                 String tech = drawRandomFactionTech(game);
                 mentak.addTech(tech);
                 TechnologyModel tM = Mapper.getTech(tech);
-                String message2 = Msg.of("common.action.startScenario.tech")
+                String message2 = Msg.of("game.startScenario.tech")
                         .with("player", mentak.getFactionEmoji())
                         .with("name", tM.localizedName(Lang.of(game)))
                         .build(game);

@@ -27,7 +27,7 @@ class DishonorCount extends GameStateSubcommand {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.dishonorCount.setDishonorCount")
+                Msg.of("homebrew.dishonorCount.setDishonorCount")
                         .with("count", String.valueOf(count))
                         .build(getGame()));
         ButtonHelperFactionSpecific.correctHonorAbilities(player, getGame());

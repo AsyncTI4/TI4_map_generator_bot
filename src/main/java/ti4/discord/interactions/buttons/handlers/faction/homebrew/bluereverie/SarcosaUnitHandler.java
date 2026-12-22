@@ -59,7 +59,7 @@ public class SarcosaUnitHandler {
         buttons.add(Buttons.red(endingPlayer.factionButtonChecker() + "deleteButtons", "Done Spending 2 Influence"));
         MessageHelper.sendMessageToChannelWithButtons(
                 endingPlayer.getCorrectChannel(),
-                Msg.of("common.sarcosaUnit.spend2InfluenceToEndCoexistence")
+                Msg.of("homebrew.sarcosaUnit.spend2InfluenceToEndCoexistence")
                         .with("player", endingPlayer.getRepresentationNoPing())
                         .with("player2", defendingPlayer.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))

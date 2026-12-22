@@ -20,7 +20,7 @@ class NekroFollowTechButtonHandler {
 
     @ButtonHandler("nekroTechExhaust")
     public static void nekroTechExhaust(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Msg.of("scs.leadership.choosePlanetsToExhaust")
+        String message = Msg.of("common.choosePlanetsExhaust")
                 .with("player", player.getRepresentationUnfogged())
                 .build(player);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");

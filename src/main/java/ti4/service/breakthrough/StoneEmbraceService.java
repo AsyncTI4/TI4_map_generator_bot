@@ -43,7 +43,7 @@ public class StoneEmbraceService {
         for (String planet : player.getReadiedPlanets()) {
             buttons.add(Buttons.green(
                     "stoneEmbraceFollow_" + sc + "_" + planet,
-                    Msg.of("turn.psychoarcheology.exhaust.button")
+                    Msg.of("common.exhaust.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(player)));
         }

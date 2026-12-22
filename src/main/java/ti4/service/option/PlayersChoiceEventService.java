@@ -233,7 +233,7 @@ public class PlayersChoiceEventService {
                 .filter(picker -> !picks.containsKey(picker.getUserID()))
                 .count();
         if (waiting == 0) return;
-        String who = game.isFowMode() ? Msg.of("setup.choice.anonymous").build(game) : player.getRepresentationNoPing();
+        String who = game.isFowMode() ? Msg.of("fow.aPlayerCapital").build(game) : player.getRepresentationNoPing();
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("setup.choice.wait")

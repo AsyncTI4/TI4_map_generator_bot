@@ -41,7 +41,7 @@ class SCPick extends GameStateSubcommand {
         Collection<Player> activePlayers = game.getRealPlayers();
         if (activePlayers.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.activeMissing").build(game));
+                    event, Msg.of("command.noActivePlayersFound").build(game));
             return;
         }
 
@@ -53,7 +53,7 @@ class SCPick extends GameStateSubcommand {
         if (playerSCCount >= maxSCsPerPlayer) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.sCPick.playerMayNotPickAnother")
+                    Msg.of("command.scPick.playerMayNotPickAnother")
                             .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer))
                             .build(game));
             return;
@@ -66,13 +66,13 @@ class SCPick extends GameStateSubcommand {
         Set<Integer> playerSCs = player.getSCs();
         if (!pickSuccessful) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.noStrategy").build(game));
+                    event, Msg.of("command.noStrategyCardPicked").build(game));
             return;
         }
         // ONLY DEAL WITH EXTRA PICKS IF IN FoW
         if (playerSCs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.noStrategy").build(game));
+                    event, Msg.of("command.noStrategyCardPicked").build(game));
             return;
         }
         if (MegagameGroupService.isActive(game)) {
@@ -136,7 +136,7 @@ class SCPick extends GameStateSubcommand {
                 game.setPhaseOfGame("strategy");
                 MessageHelper.sendMessageToChannelWithButtons(
                         privatePlayer.getPrivateChannel(),
-                        Msg.of("common.game.pickStrategy").build(game),
+                        Msg.of("command.pickStrategyCard").build(game),
                         Helper.getRemainingSCButtons(game, privatePlayer));
             }
         } else {

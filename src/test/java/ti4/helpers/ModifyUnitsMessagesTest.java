@@ -157,7 +157,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
         assertThat(en(TacticalActionMessages.convertFighterButton(PLANET)))
                 .isEqualTo("Convert 1 Fighter to Infantry on " + PLANET);
         Map<String, String> labels = Map.of(
-                "tactical.landing.engageInCombat.button", "Engage in Combat",
+                "common.engageCombat.button", "Engage in Combat",
                 "tactical.landing.enterCoexistence.button", "Enter Into Coexistence",
                 "tactical.landing.coexistence.button", "Coexistence",
                 "tactical.landing.combat.button", "Combat",

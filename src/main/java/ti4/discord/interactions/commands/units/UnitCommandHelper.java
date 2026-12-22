@@ -24,7 +24,8 @@ class UnitCommandHelper {
         if (generateMap) {
             ShowGameService.simpleShowGame(game, event);
         } else {
-            MessageHelper.replyToMessage(event, Msg.of("common.command.updated").build(game));
+            MessageHelper.replyToMessage(
+                    event, Msg.of("command.updateCompleted").build(game));
         }
     }
 
@@ -55,7 +56,7 @@ class UnitCommandHelper {
         }
         MessageHelper.replyToMessage(
                 event,
-                Msg.of("common.command.badTarget")
+                Msg.of("command.optionNotValidNeutrals")
                         .with("option", Constants.TARGET_FACTION_OR_COLOR)
                         .build(game));
         return null;

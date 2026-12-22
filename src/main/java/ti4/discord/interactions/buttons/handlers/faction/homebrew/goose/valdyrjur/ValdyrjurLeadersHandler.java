@@ -61,7 +61,7 @@ public class ValdyrjurLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.valdyrjurLeaders.resolveProductionInWithVelkominHeim")
+                Msg.of("homebrew.valdyrjurLeaders.resolveProductionInWithVelkominHeim")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),

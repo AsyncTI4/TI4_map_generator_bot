@@ -32,8 +32,8 @@ public final class NaazAgent extends SelfOrTargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         explorer,
-                        Msg.of("common.agent.naaz.choose"),
+                        Msg.of("leader.naaz.choose"),
                         ButtonHelper.getButtonsToExploreAllPlanets(explorer, use.game())),
-                use.noteToUser(explorer, Msg.of("common.agent.naaz.none")));
+                use.noteToUser(explorer, Msg.of("leader.naaz.none")));
     }
 }

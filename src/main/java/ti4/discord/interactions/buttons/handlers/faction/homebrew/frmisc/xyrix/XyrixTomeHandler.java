@@ -188,7 +188,7 @@ public class XyrixTomeHandler {
         player.setTomeCardInPlay(tomeId);
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
-                Msg.of("common.tome.place")
+                Msg.of("homebrew.tome.place")
                         .with("player", player.getRepresentationNoPing())
                         .with("card", tome.getNameRepresentation())
                         .build(game),
@@ -311,7 +311,7 @@ public class XyrixTomeHandler {
         game.setStoredValue(NEGOTIATION_PLACED + player.getFaction() + "_" + target.getFaction(), "placed");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixTome.placedSCommandTokenInWith")
+                Msg.of("homebrew.xyrixTome.placedSCommandTokenInWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("player2", target.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -466,7 +466,7 @@ public class XyrixTomeHandler {
     }
 
     private static void offerEnmityModifyUnits(Game game, Player player) {
-        Button modify = Buttons.gray("getModifyTiles", Msg.of("common.game.modify.button"), Lang.of(game));
+        Button modify = Buttons.gray("getModifyTiles", Msg.of("common.modifyUnits.button"), Lang.of(game));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
@@ -560,7 +560,7 @@ public class XyrixTomeHandler {
         List<Button> buttons = player.getPlanets().stream()
                 .map(target -> Buttons.green(
                         player.factionButtonChecker() + INDUSTRIALIZATION_NORMAL_PDS + target,
-                        Msg.of("agenda.theodisiAgendaResolver.placePdsOn")
+                        Msg.of("agenda.theodisiAgendaResolver.placePdsOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(target, game))
                                 .build(game)))
                 .toList();
@@ -568,7 +568,7 @@ public class XyrixTomeHandler {
         game.setStoredValue(INDUSTRIALIZATION_NORMAL_USED + player.getFaction(), "used");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixTome.exhaustedWithTomeOfIndustrializationPlace")
+                Msg.of("homebrew.xyrixTome.exhaustedWithTomeOfIndustrializationPlace")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
@@ -709,7 +709,7 @@ public class XyrixTomeHandler {
         }
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + INDUSTRIALIZATION_PDS + planetName,
-                Msg.of("common.xyrixTome.placePdsOnInstead")
+                Msg.of("homebrew.xyrixTome.placePdsOnInstead.button")
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 FactionEmojis.xyrix));
@@ -734,7 +734,7 @@ public class XyrixTomeHandler {
                 Integer.toString(getIndustrializationUses(game, player) + 1));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixTome.placed1PdsOnInsteadOf")
+                Msg.of("homebrew.xyrixTome.placed1PdsOnInsteadOf")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -759,7 +759,7 @@ public class XyrixTomeHandler {
         game.removeStoredValue(INDUSTRIALIZATION_NORMAL_PENDING + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixTome.placed1PdsOnWithTome")
+                Msg.of("homebrew.xyrixTome.placed1PdsOnWithTome")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -810,7 +810,7 @@ public class XyrixTomeHandler {
         game.setStoredValue(NEGOTIATION_USED + player.getFaction(), "used");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xyrixTome.gainedControlOfAndPlaced1")
+                Msg.of("homebrew.xyrixTome.gainedControlOfAndPlaced1")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

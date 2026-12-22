@@ -330,7 +330,8 @@ public class MiltyDraftManager {
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             } else {
                 event.getMessageChannel()
-                        .sendMessage(Msg.of("setup.draft.fail").build(game))
+                        .sendMessage(Msg.of("common.revealSpecificEvent.somethingWentWrong")
+                                .build(game))
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
             return false;

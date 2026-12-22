@@ -11,7 +11,7 @@ public abstract class SpendAgent extends TargetedAgent {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Player> use) {
-        return Msg.of("common.agent.exhaustedForUseOn")
+        return Msg.of("leader.spendAgent.exhausted")
                 .with("agent", use.agentName())
                 .with("target", use.payload().getRepresentationNoPing());
     }

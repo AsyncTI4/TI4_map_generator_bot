@@ -52,10 +52,10 @@ public class FealtyUplinkService {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "fealtyUplink_" + planetName,
-                Msg.of("common.fealty.use.button").with("planet", prettyPlanet),
+                Msg.of("faction.fealty.use.button").with("planet", prettyPlanet),
                 Lang.of(game),
                 FactionEmojis.L1Z1X));
-        String message = Msg.of("common.fealty.offer").with("card", rep(game)).build(game);
+        String message = Msg.of("faction.fealty.offer").with("card", rep(game)).build(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(player.getCorrectChannel(), message, buttons);
     }
 
@@ -75,7 +75,7 @@ public class FealtyUplinkService {
             int influence = planet.getInfluence();
             planet.addUnit(Units.getUnitKey(UnitType.Infantry, player.getColorID()), influence);
             String prettyPlanet = Helper.getPlanetRepresentationNoResInf(planet.getName(), player.getGame());
-            String message = Msg.of("common.fealty.placed")
+            String message = Msg.of("faction.fealty.placed")
                     .with("player", player.getRepresentationNoPing())
                     .with("count", influence)
                     .with("planet", prettyPlanet)

@@ -58,7 +58,7 @@ public class XytherisUnitHandler {
         if (planetName == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -72,7 +72,7 @@ public class XytherisUnitHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.xytherisUnit.replacedAnInfantryOnWith1")
+                Msg.of("homebrew.xytherisUnit.replacedAnInfantryOnWith1")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("player2", player.getTg())

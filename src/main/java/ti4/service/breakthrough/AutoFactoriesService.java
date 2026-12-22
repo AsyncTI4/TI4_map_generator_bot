@@ -46,7 +46,7 @@ public class AutoFactoriesService {
 
         // Check if Fleet Regulations is in play and player already has 4+ effective fleet CC
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() >= 4) {
-            String msg = Msg.of("common.autoFactories.regulations")
+            String msg = Msg.of("faction.autoFactories.regulations")
                     .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                     .with("breakthrough", autoFactories(game))
                     .with("law", Arg.model(ModelType.AGENDA, "regulations"))
@@ -55,7 +55,7 @@ public class AutoFactoriesService {
             return;
         }
 
-        String message = Msg.of("common.autoFactories.gained")
+        String message = Msg.of("faction.autoFactories.gained")
                 .with("player", Arg.raw(player.getPing()))
                 .with("breakthrough", autoFactories(game))
                 .with("change", Arg.raw(player.gainFleetCC(1)))

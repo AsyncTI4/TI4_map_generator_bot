@@ -18,9 +18,6 @@ public final class GhostMechButton implements MoveAbilityButton {
 
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
-                "creussMechStep1_",
-                Msg.of("tactical.ability.creussMech.button"),
-                Lang.of(ctx.player),
-                FactionEmojis.Ghost));
+                "creussMechStep1_", Msg.of("common.creussMech.button"), Lang.of(ctx.player), FactionEmojis.Ghost));
     }
 }

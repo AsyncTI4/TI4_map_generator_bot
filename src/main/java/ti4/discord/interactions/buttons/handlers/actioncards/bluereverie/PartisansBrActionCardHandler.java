@@ -134,7 +134,7 @@ public class PartisansBrActionCardHandler {
                 Msg.of("ac.partisansBrActionCard.anotherPlayerPlacedIntoCoexistenceOn")
                         .with("player", target.owner().getRepresentation())
                         .with("unitCount", unitCount(unit))
-                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
                         .build(game));
     }
@@ -171,7 +171,7 @@ public class PartisansBrActionCardHandler {
                 Msg.of("ac.partisansBrActionCard.placedIntoCoexistenceOnWithPartisans")
                         .with("player", player.getRepresentationNoPing())
                         .with("unitCount", unitCount(unit))
-                        .with("detail", Msg.of("common.unit.label").with("unit", unit))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

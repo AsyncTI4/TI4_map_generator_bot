@@ -31,7 +31,7 @@ class RetrofitAcd2ButtonHandler {
                 if (tile.getSpaceUnitHolder().getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "retrofitShip_" + tile.getPosition() + "_" + type.name(),
-                            Msg.of("ac.hijackAcd2.in")
+                            Msg.of("ac.hijackAcd2.in.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")
@@ -71,7 +71,7 @@ class RetrofitAcd2ButtonHandler {
             return;
         }
         String where = tile == null
-                ? Msg.of("common.system.active").build(game)
+                ? Msg.of("homebrew.system.active").build(game)
                 : tile.getRepresentationForButtons(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),

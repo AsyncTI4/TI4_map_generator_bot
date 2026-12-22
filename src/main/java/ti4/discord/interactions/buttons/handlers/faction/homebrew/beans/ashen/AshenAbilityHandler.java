@@ -59,7 +59,7 @@ public class AshenAbilityHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.ashenAbility.removed1CapturedAndPlacedIt")
+                Msg.of("homebrew.ashenAbility.removed1CapturedAndPlacedIt")
                         .with("player", player.getRepresentation())
                         .with("emoji", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentationNoResInf(planet.getName(), game))

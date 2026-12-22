@@ -41,7 +41,7 @@ public class ValhavnPromissoryHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("common.valhavnPromissory.youMayUseEinherjarToCommit")
+                Msg.of("homebrew.valhavnPromissory.youMayUseEinherjarToCommit")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
@@ -62,7 +62,7 @@ public class ValhavnPromissoryHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.valhavnPromissory.committed2InfantryToUsingEinherjar")
+                Msg.of("homebrew.valhavnPromissory.committed2InfantryToUsingEinherjar")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

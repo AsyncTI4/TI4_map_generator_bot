@@ -183,7 +183,7 @@ public class Expeditions {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.edgeStart").build(game),
+                        Msg.of("common.beginPlacingThundersEdge").build(game),
                         button);
             }
             BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
@@ -238,7 +238,7 @@ public class Expeditions {
                     output = Msg.of("common.expeditions.notEnoughGoods").build(game);
                     buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "tgsonly");
                     buttons.add(Buttons.red(
-                            "deleteButtons_spitItOut", Msg.of("common.game.goodsDone.button"), Lang.of(game)));
+                            "deleteButtons_spitItOut", Msg.of("common.doneSpendingTradeGoods.button"), Lang.of(game)));
                 } else {
                     player.setTg(player.getTg() - 3);
                     output = Msg.of("common.expeditions.goodsDeducted")
@@ -255,7 +255,7 @@ public class Expeditions {
                 buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
                 MessageHelper.sendMessageToChannel(channel, completed);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel, Msg.of("common.game.fiveResources").build(game), buttons);
+                        channel, Msg.of("common.theseSpend5Resources").build(game), buttons);
             }
             case "fiveInf" -> {
                 success = true;
@@ -263,7 +263,7 @@ public class Expeditions {
                 buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
                 MessageHelper.sendMessageToChannel(channel, completed);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel, Msg.of("common.game.fiveInfluence").build(game), buttons);
+                        channel, Msg.of("common.theseSpend5Influence").build(game), buttons);
             }
             case "secret" -> {
                 success = true;
@@ -315,7 +315,7 @@ public class Expeditions {
                         Lang.of(game));
                 MessageHelper.sendMessageToChannel(channel, message);
                 MessageHelper.sendMessageToChannelWithButton(
-                        channel, Msg.of("common.game.edgeStart").build(game), button);
+                        channel, Msg.of("common.beginPlacingThundersEdge").build(game), button);
             }
             BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
         }

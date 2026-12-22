@@ -32,7 +32,7 @@ public class ThundersParadoxService {
     }
 
     static Msg agentLabel(String action, String name) {
-        return Msg.of("common.thundersParadox.agent.button")
+        return Msg.of("faction.thundersParadox.agent.button")
                 .with("action", action)
                 .with("name", name);
     }
@@ -68,7 +68,7 @@ public class ThundersParadoxService {
                     player.getCorrectChannel(),
                     null,
                     player.getBreakthroughModel("nomadbt").getRepresentationEmbed(false, Lang.of(player)));
-            String message = Msg.of("common.thundersParadox.using")
+            String message = Msg.of("faction.thundersParadox.using")
                     .with("player", player.getRepresentation())
                     .with("name", paradoxRep())
                     .build(game);
@@ -78,7 +78,7 @@ public class ThundersParadoxService {
         } else {
             Player nomad = Helper.getPlayerFromUnlockedBreakthrough(game, "nomadbt");
             if (nomad != null) {
-                String msg = Msg.of("common.thundersParadox.request")
+                String msg = Msg.of("faction.thundersParadox.request")
                         .with("nomad", nomad.getRepresentation())
                         .with("player", player.getRepresentation(false, false))
                         .with("name", paradoxRep())
@@ -104,14 +104,14 @@ public class ThundersParadoxService {
                 player.addExhaustedRelic(leaderID);
                 agent = ExploreEmojis.Relic + " " + Mapper.getRelic(leaderID).getName();
             }
-            String message = Msg.of("common.thundersParadox.exhausted")
+            String message = Msg.of("faction.thundersParadox.exhausted")
                     .with("player", player.getRepresentation(false, false))
                     .with("agent", agent)
                     .with("found", agent.isEmpty() ? "no" : "yes")
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 
-            String msg2 = Msg.of("common.thundersParadox.choosePlayer")
+            String msg2 = Msg.of("faction.thundersParadox.choosePlayer")
                     .with("player", player.getRepresentation())
                     .build(game);
             List<Button> buttons = new ArrayList<>();
@@ -140,7 +140,7 @@ public class ThundersParadoxService {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             Player p2 = game.getPlayerFromColorOrFaction(matcher.group("faction"));
             if (p2 != null) {
-                String message = Msg.of("common.thundersParadox.chooseAgent")
+                String message = Msg.of("faction.thundersParadox.chooseAgent")
                         .with("player", player.getRepresentation())
                         .with("target", p2.getRepresentation(false, false))
                         .build(game);
@@ -200,7 +200,7 @@ public class ThundersParadoxService {
                     agent = ExploreEmojis.Relic + " "
                             + Mapper.getRelic(leaderID).getName();
                 }
-                String message = Msg.of("common.thundersParadox.readied")
+                String message = Msg.of("faction.thundersParadox.readied")
                         .with("player", p2.getRepresentation())
                         .with("agent", agent)
                         .with("name", paradoxRep())

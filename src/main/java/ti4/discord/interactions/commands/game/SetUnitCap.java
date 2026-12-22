@@ -40,7 +40,7 @@ class SetUnitCap extends GameStateSubcommand {
             for (Player player : getGame().getRealPlayersNDummies()) {
                 player.setUnitCap(unitID, unitCap);
             }
-            String msg = Msg.of("common.action.setUnitCap.all")
+            String msg = Msg.of("game.setUnitCap.all")
                     .with("unit", unit)
                     .with("unitCap", unitCap)
                     .with("detail", getGame().getPing())
@@ -52,7 +52,7 @@ class SetUnitCap extends GameStateSubcommand {
             player.setUnitCap(unitID, unitCap);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.setUnitCap.one")
+                    Msg.of("game.setUnitCap.one")
                             .with("unit", unit)
                             .with("unitCap", unitCap)
                             .with("recipient", player.getRepresentation())

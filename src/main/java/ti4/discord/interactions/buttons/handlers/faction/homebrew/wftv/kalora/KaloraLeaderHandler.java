@@ -72,7 +72,7 @@ public class KaloraLeaderHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 controller.getCorrectChannel(),
-                Msg.of("common.kaloraLeader.justCommittedUnitsToYouMay")
+                Msg.of("homebrew.kaloraLeader.justCommittedUnitsToYouMay")
                         .with("player", controller.getRepresentationUnfogged())
                         .with(
                                 "player2",
@@ -119,7 +119,7 @@ public class KaloraLeaderHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                Msg.of("common.kaloraLeader.purgedDreathosReturningSCommittedUnits")
+                Msg.of("homebrew.kaloraLeader.purgedDreathosReturningSCommittedUnits")
                         .with("player", player.getRepresentationUnfogged())
                         .with(
                                 "player2",
@@ -128,7 +128,7 @@ public class KaloraLeaderHandler {
                         .with("planetRepresentation", planetRepresentation)
                         .build(game),
                 invader,
-                Msg.of("common.kaloraLeader.purgedDreathosReturningYourCommittedUnits")
+                Msg.of("homebrew.kaloraLeader.purgedDreathosReturningYourCommittedUnits")
                         .with("player", invader.getRepresentationUnfogged())
                         .with(
                                 "player2",

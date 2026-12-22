@@ -47,7 +47,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.moveCoatl.couldNotResolveTileidTile")
+                    Msg.of("command.moveCoatl.couldNotResolveTileidTile")
                             .with("tileName", String.valueOf(tileName))
                             .build(game));
             return;
@@ -61,7 +61,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
         if (!isValidCreussWormhole(tokenName)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.moveCreussWormhole.tokenNameNotValidCreuss")
+                    Msg.of("command.moveCreussWormhole.tokenNameNotValidCreuss")
                             .with("tokenName", String.valueOf(tokenName))
                             .build(game));
             return;
@@ -78,7 +78,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.moveCreussWormhole.moved")
+                Msg.of("command.moveCreussWormhole.moved")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .with("origin", origin)

@@ -51,7 +51,7 @@ class CovertOperationAcd2ButtonHandler {
         String pos = buttonID.replace("covertOpTile_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), Msg.of("ac.effect.noSystem"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), Msg.of("common.couldNotFindSystem"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }

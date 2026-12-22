@@ -111,7 +111,7 @@ public class ChoirBreakthroughHandler {
         List<Button> buttons = tile == null ? List.of() : getUnitButtons(player, tile, repair, remaining);
         String message = tile == null
                 ? "Please choose a ship for _Cenotaph Circuit_."
-                : Msg.of("common.choirBreakthrough.pleaseChooseAShipInFor")
+                : Msg.of("homebrew.choirBreakthrough.pleaseChooseAShipInFor")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game);
@@ -194,7 +194,7 @@ public class ChoirBreakthroughHandler {
     private static void sendUnitButtons(
             ButtonInteractionEvent event, Game game, Player player, Tile tile, String mode, int remaining) {
         boolean repair = "repair".equals(mode);
-        String message = Msg.of("common.choirBreakthrough.pleaseChooseAShipInFor")
+        String message = Msg.of("homebrew.choirBreakthrough.pleaseChooseAShipInFor")
                 .with("player", player.getRepresentationNoPing())
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);

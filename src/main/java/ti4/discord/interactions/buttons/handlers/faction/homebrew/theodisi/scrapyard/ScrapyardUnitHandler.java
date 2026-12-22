@@ -225,7 +225,7 @@ public class ScrapyardUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.scrapyardUnit.destroyFightersIn")
+                Msg.of("homebrew.scrapyardUnit.destroyFightersIn")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),

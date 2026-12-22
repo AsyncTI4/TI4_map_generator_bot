@@ -28,15 +28,15 @@ class TeHelperAbilitiesTextTest extends BaseTi4Test {
     void landingAndSurvivalLabelsMatch() {
         String planet = "Jord";
         for (boolean damaged : new boolean[] {true, false}) {
-            assertThat(en(Msg.of("common.teAbilities.miniLanding.button")
+            assertThat(en(Msg.of("faction.teAbilities.miniLanding.button")
                             .with("count", 2)
                             .with("damaged", damaged ? "yes" : "no")
                             .with("unit", TeHelperAbilities.unitName(UnitType.Spacedock))
                             .with("planet", planet)))
                     .isEqualTo("Land " + 2 + (damaged ? " Damaged Space Dock On " : " Space Dock On ") + planet);
         }
-        Msg space = Msg.of("common.teAbilities.place").with("where", "space").with("planet", "");
-        assertThat(en(Msg.of("common.teAbilities.survival.move.button")
+        Msg space = Msg.of("faction.teAbilities.place").with("where", "space").with("planet", "");
+        assertThat(en(Msg.of("faction.teAbilities.survival.move.button")
                         .with("unit", TeHelperAbilities.unitName(UnitType.Mech))
                         .with("place", space)))
                 .isEqualTo("Mech" + " from " + "Space");
@@ -44,28 +44,28 @@ class TeHelperAbilitiesTextTest extends BaseTi4Test {
                         .with("unit", TeHelperAbilities.unitName(UnitType.Infantry))
                         .with(
                                 "place",
-                                Msg.of("common.teAbilities.place")
+                                Msg.of("faction.teAbilities.place")
                                         .with("where", "planet")
                                         .with("planet", planet))))
                 .isEqualTo("Return " + "Infantry" + " to " + planet);
         assertThat("\n"
-                        + en(Msg.of("common.teAbilities.survival.unitLine")
+                        + en(Msg.of("faction.teAbilities.survival.unitLine")
                                 .with("unit", TeHelperAbilities.unitName(UnitType.Pds))
                                 .with("where", "planet")
                                 .with("planet", planet)))
                 .isEqualTo("\n> - " + "PDS" + " from " + planet);
-        assertThat("\n" + en(Msg.of("common.teAbilities.survival.movingFrom").with("tile", "Jord (102)")))
+        assertThat("\n" + en(Msg.of("faction.teAbilities.survival.movingFrom").with("tile", "Jord (102)")))
                 .isEqualTo("\n> Moving units from " + "Jord (102)" + ":");
     }
 
     @Test
     void liberateMatches() {
-        assertThat(en(Msg.of("common.teAbilities.liberate")
+        assertThat(en(Msg.of("faction.teAbilities.liberate")
                         .with("player", P)
                         .with("effect", "ready")
                         .with("planet", "Jord")))
                 .isEqualTo(P + " used **Liberate** to " + "ready " + "Jord" + ".");
-        assertThat(en(Msg.of("common.teAbilities.liberate")
+        assertThat(en(Msg.of("faction.teAbilities.liberate")
                         .with("player", P)
                         .with("effect", "infantry")
                         .with("planet", "Jord")))

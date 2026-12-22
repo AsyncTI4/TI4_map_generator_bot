@@ -13,7 +13,7 @@ public record AgentUse<P>(
     }
 
     static String fogSafeAgentName(Game game) {
-        return Msg.of("common.agent.fogSafeName").build(game);
+        return Msg.of("common.agent").build(game);
     }
 
     public AgentOutcome.Message noteToUser(Player about, Msg template) {

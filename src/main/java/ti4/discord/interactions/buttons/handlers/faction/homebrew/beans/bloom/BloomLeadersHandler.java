@@ -56,7 +56,7 @@ public class BloomLeadersHandler {
             String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
-                    Msg.of("common.bloomLeaders.committedUnitsToWhichContainsYour")
+                    Msg.of("homebrew.bloomLeaders.committedUnitsToWhichContainsYour")
                             .with("player", owner.getRepresentationNoPing())
                             .with("committerName", committerName)
                             .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
@@ -139,7 +139,7 @@ public class BloomLeadersHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.bloomLeaders.moved1FromToWithVaa")
+                Msg.of("homebrew.bloomLeaders.moved1FromToWithVaa")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "unit",
@@ -216,7 +216,7 @@ public class BloomLeadersHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.bloomLeaders.placed1InfantryIntoCoexistenceOn")
+                Msg.of("homebrew.bloomLeaders.placed1InfantryIntoCoexistenceOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(targetPlanet, game))
                         .build(game));
@@ -264,7 +264,7 @@ public class BloomLeadersHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + COMMANDER_MOVE + destinationTile.getPosition() + "|"
                                     + destinationPlanet + "|" + sourcePlanet + "|" + unitType.value,
-                            Msg.of("common.bloomLeaders.moveFrom")
+                            Msg.of("homebrew.bloomLeaders.moveFrom.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")
@@ -306,7 +306,7 @@ public class BloomLeadersHandler {
                 .filter(source -> getEligibleHeroTargets(game, player, source).size() > 0)
                 .map(source -> Buttons.green(
                         player.factionButtonChecker() + HERO_SOURCE + source,
-                        Msg.of("ac.sharedResourcesLL.use")
+                        Msg.of("ac.sharedResourcesLL.use.button")
                                 .with("planet", Helper.getPlanetRepresentation(source, game))
                                 .build(game)))
                 .toList();

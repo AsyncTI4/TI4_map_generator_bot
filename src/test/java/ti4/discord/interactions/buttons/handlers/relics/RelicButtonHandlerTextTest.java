@@ -20,18 +20,18 @@ class RelicButtonHandlerTextTest extends BaseTi4Test {
 
     @Test
     void relicMessagesMatch() {
-        assertThat(en(Msg.of("common.relicUse.notReady").with("player", P).with("relic", "dominusorb")))
+        assertThat(en(Msg.of("explore.relicUse.notReady").with("player", P).with("relic", "dominusorb")))
                 .isEqualTo(P + " doesn't have an unexhausted " + "dominusorb" + ".");
-        assertThat(en(Msg.of("common.relicUse.exhausted").with("player", P).with("relic", "Shard of the Throne")))
+        assertThat(en(Msg.of("explore.relicUse.exhausted").with("player", P).with("relic", "Shard of the Throne")))
                 .isEqualTo(P + " exhausted " + "Shard of the Throne");
-        assertThat(en(Msg.of("common.relicUse.deckEmpty").with("emoji", EMOJI)))
+        assertThat(en(Msg.of("explore.relicUse.deckEmpty").with("emoji", EMOJI)))
                 .isEqualTo("The " + EMOJI + " relic deck & discard is empty - nothing to look at.");
-        assertThat(en(Msg.of("common.relicUse.lookedTop").with("player", P).with("emoji", EMOJI)))
+        assertThat(en(Msg.of("explore.relicUse.lookedTop").with("player", P).with("emoji", EMOJI)))
                 .isEqualTo(P + " looked at top card of the " + EMOJI
                         + " relic deck. The card has been sent to their `#cards-info` thread.");
-        assertThat(en(Msg.of("common.relicUse.sawTop").with("emoji", EMOJI).with("relic", "The Obsidian")))
+        assertThat(en(Msg.of("explore.relicUse.sawTop").with("emoji", EMOJI).with("relic", "The Obsidian")))
                 .isEqualTo("You looked at the top of the " + EMOJI + " relic deck and saw _" + "The Obsidian" + "_.");
-        assertThat(en(Msg.of("common.relicUse.chooseMoveFrom"))).isEqualTo("Please choose a system to move from.");
+        assertThat(en(Msg.of("common.chooseSystemMove"))).isEqualTo("Please choose a system to move from.");
     }
 
     @Test
@@ -39,9 +39,11 @@ class RelicButtonHandlerTextTest extends BaseTi4Test {
         // The old texts hard-coded these names; the keys now read them from the relic models.
         String orb = Mapper.getRelic("dominusorb").localizedName(SupportedLanguage.EN);
         String crown = Mapper.getRelic("emphidia").localizedName(SupportedLanguage.EN);
-        assertThat(en(Msg.of("common.relicUse.dominusPurged").with("player", P).with("relic", orb)))
+        assertThat(en(Msg.of("explore.relicUse.dominusPurged").with("player", P).with("relic", orb)))
                 .isEqualTo(P + " has purged _Dominus Orb_.");
-        assertThat(en(Msg.of("common.relicUse.crownExhausted").with("player", P).with("relic", crown)))
+        assertThat(en(Msg.of("explore.relicUse.crownExhausted")
+                        .with("player", P)
+                        .with("relic", crown)))
                 .isEqualTo(P + " Exhausted _The Crown of Emphidia_.");
     }
 }

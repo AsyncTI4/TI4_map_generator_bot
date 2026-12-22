@@ -485,7 +485,7 @@ public class RevenantLeadersHandler {
                 .map(Planet::getName)
                 .map(planetName -> Buttons.green(
                         prefix + planetName,
-                        Msg.of("explore.beansExplore.place1InfantryOn")
+                        Msg.of("explore.beansExplore.place1InfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)))
                 .forEach(buttons::add);
@@ -531,13 +531,13 @@ public class RevenantLeadersHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + unit + " " + location);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.revenantLeaders.placed1InDueToMelloh")
+                Msg.of("homebrew.revenantLeaders.placed1InDueToMelloh")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "detail",
                                 ("ff".equals(unit)
-                                        ? Msg.of("common.choice.fighter")
-                                        : Msg.of("common.choice.infantry")))
+                                        ? Msg.of("homebrew.choice.fighter")
+                                        : Msg.of("homebrew.choice.infantry")))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -814,7 +814,7 @@ public class RevenantLeadersHandler {
             if (techs.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.revenantLeaders.noEligibleTechnologyRemainsSecond")
+                        Msg.of("homebrew.revenantLeaders.noEligibleTechnologyRemainsSecond")
                                 .build(game));
                 return;
             }
@@ -1501,7 +1501,7 @@ public class RevenantLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.playerMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1510,7 +1510,7 @@ public class RevenantLeadersHandler {
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.commanderAbsent").build(game));
+                    Msg.of("homebrew.playerNoCommander").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

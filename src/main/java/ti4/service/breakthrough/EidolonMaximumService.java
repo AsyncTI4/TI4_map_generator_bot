@@ -69,7 +69,7 @@ public class EidolonMaximumService {
 
     private void sendFlipButtonsToCardsInfo(Player player, Tile tile, List<UnitHolder> unitHolders) {
         String tileRep = tile.getRepresentationForButtons(player.getGame(), player);
-        String msg = Msg.of("common.eidolon.offer")
+        String msg = Msg.of("faction.eidolon.offer")
                 .with("player", player.getRepresentation(true, false))
                 .with("tile", tileRep)
                 .with("card", Mapper.getBreakthrough("naazbt").getRepresentation(true, Lang.of(player)))
@@ -77,9 +77,9 @@ public class EidolonMaximumService {
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder uh : unitHolders) {
             String id = "activateEidolonMaximum_" + tile.getPosition() + "_" + uh.getName();
-            String label = Msg.of("common.eidolon.space.button").build(player);
+            String label = Msg.of("faction.eidolon.space.button").build(player);
             if (!"space".equals(uh.getName()))
-                label = Msg.of("common.eidolon.planet.button")
+                label = Msg.of("faction.eidolon.planet.button")
                         .with("planet", Helper.getPlanetName(uh.getName(), Lang.of(player)))
                         .build(player);
             buttons.add(Buttons.green(id, label));
@@ -102,7 +102,7 @@ public class EidolonMaximumService {
                     .sum();
             if (mechs < 4) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, Msg.of("common.eidolon.unavailable").build(player));
+                        event, Msg.of("faction.eidolon.unavailable").build(player));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

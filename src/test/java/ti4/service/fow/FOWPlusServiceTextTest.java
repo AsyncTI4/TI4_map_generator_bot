@@ -22,11 +22,11 @@ class FOWPlusServiceTextTest extends BaseTi4Test {
 
     @Test
     void voidAndVortexMatch() {
-        assertThat(en(Msg.of("fow.fOWPlus.void").with("emoji", GRAVITY)))
+        assertThat(en(Msg.of("fow.fowPlus.void").with("emoji", GRAVITY)))
                 .isEqualTo("## Your ships continued their journey into The Void " + GRAVITY
                         + " never to be seen again...");
         int nonCarriedFF = 3;
-        assertThat(en(Msg.of("fow.fOWPlus.vortex.fightersLost")
+        assertThat(en(Msg.of("fow.fowPlus.vortex.fightersLost")
                         .with("player", P)
                         .with("count", String.valueOf(nonCarriedFF))
                         .with("emoji", FIGHTER)))
@@ -40,7 +40,7 @@ class FOWPlusServiceTextTest extends BaseTi4Test {
             String old = P
                     + " Units ejected to " + targetPos + " due to Gravity Wave."
                     + (infs > 0 ? " " + infs + " " + StringUtils.repeat(INFANTRY, infs) + " was left behind." : "");
-            assertThat(en(Msg.of("fow.fOWPlus.wave.ejected")
+            assertThat(en(Msg.of("fow.fowPlus.wave.ejected")
                             .with("player", P)
                             .with("position", targetPos)
                             .with("left", infs > 0 ? "yes" : "no")
@@ -53,18 +53,18 @@ class FOWPlusServiceTextTest extends BaseTi4Test {
     @Test
     void sacrificeMatches() {
         String planet = "Mecatol Rex";
-        assertThat(en(Msg.of("fow.fOWPlus.sacrifice.prompt").with("player", P)))
+        assertThat(en(Msg.of("fow.fowPlus.sacrifice.prompt").with("player", P)))
                 .isEqualTo(P + " Use buttons to resolve Founder's Sacrifice");
-        assertThat(en(Msg.of("fow.fOWPlus.sacrifice.dock.button").with("planet", planet)))
+        assertThat(en(Msg.of("common.place1SpaceDockOn.button").with("planet", planet)))
                 .isEqualTo("Place 1 space dock on " + planet);
-        assertThat(en(Msg.of("fow.fOWPlus.sacrifice.destroy.button").with("planet", planet)))
+        assertThat(en(Msg.of("fow.fowPlus.sacrifice.destroy.button").with("planet", planet)))
                 .isEqualTo("Destroy ground forces on " + planet);
     }
 
     @Test
     void reusedPositionErrorMatches() {
         String position = "999";
-        assertThat(en(Msg.of("common.faction.creussIff.invalidPosition").with("position", position)))
+        assertThat(en(Msg.of("common.creussIff.invalidPosition").with("position", position)))
                 .isEqualTo("Position " + position + " is invalid.");
     }
 }

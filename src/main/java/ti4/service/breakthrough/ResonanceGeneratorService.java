@@ -48,9 +48,7 @@ public class ResonanceGeneratorService {
 
     private static Button deleteButton(Game game, Player player) {
         return Buttons.red(
-                player.factionButtonChecker() + "deleteButtons",
-                Msg.of("tactical.modifyUnits.deleteTheseButtons.button"),
-                Lang.of(game));
+                player.factionButtonChecker() + "deleteButtons", Msg.of("common.deleteThese.button"), Lang.of(game));
     }
 
     public void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {
@@ -66,12 +64,12 @@ public class ResonanceGeneratorService {
 
         List<Button> buttons = new ArrayList<>();
         place.stream()
-                .map(button -> button.withLabel(Msg.of("common.resonanceGenerator.place.button")
+                .map(button -> button.withLabel(Msg.of("faction.resonanceGenerator.place.button")
                         .with("tile", button.getLabel())
                         .build(game)))
                 .forEach(buttons::add);
         flip.stream()
-                .map(button -> button.withLabel(Msg.of("common.resonanceGenerator.flip.button")
+                .map(button -> button.withLabel(Msg.of("faction.resonanceGenerator.flip.button")
                         .with("tile", button.getLabel())
                         .build(game)))
                 .map(button -> button.withStyle(ButtonStyle.PRIMARY))
@@ -79,7 +77,9 @@ public class ResonanceGeneratorService {
         buttons.add(deleteButton(game, player));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.breach").build(game), buttons);
+                player.getCorrectChannel(),
+                Msg.of("faction.chooseTilePlaceFlipBreach").build(game),
+                buttons);
     }
 
     @ButtonHandler("flipBreach_")
@@ -103,7 +103,7 @@ public class ResonanceGeneratorService {
             newState = "inactive";
         }
 
-        String msg = Msg.of("common.resonanceGenerator.flipped")
+        String msg = Msg.of("faction.resonanceGenerator.flipped")
                 .with("player", player.getRepresentationNoPing())
                 .with("from", oldState)
                 .with("to", newState)
@@ -126,7 +126,7 @@ public class ResonanceGeneratorService {
         if (totalBreaches > 7) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.resonanceGenerator.tooMany")
+                    Msg.of("faction.resonanceGenerator.tooMany")
                             .with("player", player.getRepresentation())
                             .build(game));
             sendRemoveBreachButtons(player, game);
@@ -148,7 +148,7 @@ public class ResonanceGeneratorService {
         buttons.add(deleteButton(game, player));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.resonanceGenerator.selectInactiveBreachRemove").build(game),
+                Msg.of("faction.resonanceGenerator.selectInactiveBreachRemove").build(game),
                 buttons);
     }
 
@@ -168,7 +168,7 @@ public class ResonanceGeneratorService {
             space.addToken(Constants.TOKEN_BREACH_ACTIVE);
         }
 
-        String msg = Msg.of("common.resonanceGenerator.placedActive")
+        String msg = Msg.of("faction.resonanceGenerator.placedActive")
                 .with("tile", tile.getDetailedDescription())
                 .with("exile", exile ? "yes" : "no")
                 .with("name", exile ? "" : resonanceRep())
@@ -194,7 +194,7 @@ public class ResonanceGeneratorService {
             space.addToken(Constants.TOKEN_BREACH_INACTIVE);
         }
 
-        String msg = Msg.of("common.resonanceGenerator.placedInactive")
+        String msg = Msg.of("faction.resonanceGenerator.placedInactive")
                 .with("tile", tile.getRepresentation(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

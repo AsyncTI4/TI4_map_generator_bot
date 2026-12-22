@@ -66,7 +66,7 @@ public final class CeldauriAgent extends TargetedAgent {
         List<Button> buttons = planets.stream()
                 .map(planet -> Buttons.green(
                         ownedStepId(target, PLACE_STEP + planet, use.viaYssaril()),
-                        Msg.of("common.blueReverieTech.place1SpaceDockOn")
+                        Msg.of("common.blueReverieTech.place1SpaceDock.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();
@@ -83,7 +83,7 @@ public final class CeldauriAgent extends TargetedAgent {
         if (game.getTileFromPlanet(planet) == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetUnknown").build(game));
+                    Msg.of("homebrew.celdauriAgent.couldNotFindPlanet").build(game));
             return;
         }
         if (!canPay(player)) {
@@ -135,9 +135,9 @@ public final class CeldauriAgent extends TargetedAgent {
         String payment;
         if (player.getCommodities() >= COST) {
             player.setCommodities(player.getCommodities() - COST);
-            payment = Msg.of("common.celdauri.commodities").build(game);
+            payment = Msg.of("homebrew.celdauri.commodities").build(game);
         } else {
-            payment = Msg.of("common.celdauri.goods")
+            payment = Msg.of("homebrew.celdauri.goods")
                     .with("change", player.gainTG(-COST))
                     .build(game);
         }
@@ -146,7 +146,7 @@ public final class CeldauriAgent extends TargetedAgent {
             CommanderUnlockCheckService.checkPlayer(player, "obsidian");
         }
         AgendaHelper.ministerOfIndustryCheck(player, game, tile, event);
-        return Msg.of("common.celdauriAgent.placed1OnWithPaying")
+        return Msg.of("homebrew.celdauriAgent.placed1OnWithPaying")
                 .with("faction", player.getFactionEmojiOrColor())
                 .with("emoji", UnitEmojis.spacedock)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))

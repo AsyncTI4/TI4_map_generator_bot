@@ -56,7 +56,7 @@ public class MigoLeadersHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "heroTechReady_" + planet,
-                    Msg.of("ac.monumentsActionCard.ready")
+                    Msg.of("common.ready.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         }

@@ -31,7 +31,7 @@ public final class DeepgloomService {
                     int remaining = player.getDebtTokenCount(yss.getColor(), debtPool);
 
                     // Message to Player
-                    String msg = Msg.of("common.deepgloom.spent")
+                    String msg = Msg.of("faction.deepgloom.spent")
                             .with("player", yss.getRepresentationNoPing())
                             .with("ability", Arg.model(ModelType.ABILITY, ability))
                             .with("remaining", remaining)
@@ -39,7 +39,7 @@ public final class DeepgloomService {
                     MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
 
                     // Message to Yssaril
-                    String msg2 = Msg.of("common.deepgloom.used")
+                    String msg2 = Msg.of("faction.deepgloom.used")
                             .with("player", player.getRepresentationNoPing())
                             .with("ability", Arg.model(ModelType.ABILITY, ability))
                             .with("remaining", remaining)
@@ -56,20 +56,21 @@ public final class DeepgloomService {
         Button enableDisableDebt = player.hasStoredValue("enableDeepgloomDebt")
                 ? Buttons.red(
                         "yssarilbtToggleDebt",
-                        Msg.of("common.game.debtDisable.button"),
+                        Msg.of("faction.disableDebt.button"),
                         Lang.of(game),
                         FactionEmojis.Yssaril)
                 : Buttons.green(
                         "yssarilbtToggleDebt",
-                        Msg.of("common.game.debtEnable.button"),
+                        Msg.of("faction.enableDebt.button"),
                         Lang.of(game),
                         FactionEmojis.Yssaril);
         Button controlIndividually = Buttons.gray(
-                "yssarilbtIndividualControl", Msg.of("common.deepgloom.controlUsagePerPlayer.button"), Lang.of(game));
-        Button revokeAll = Buttons.gray("yssarilbtRevokeAll", Msg.of("common.game.revoke.button"), Lang.of(game));
+                "yssarilbtIndividualControl", Msg.of("faction.deepgloom.controlUsagePerPlayer.button"), Lang.of(game));
+        Button revokeAll =
+                Buttons.gray("yssarilbtRevokeAll", Msg.of("faction.revokeAllAccessDebtTokens.button"), Lang.of(game));
 
         List<Button> buttons = List.of(enableDisableDebt, controlIndividually, revokeAll);
-        String debtMsg = Msg.of("common.deepgloom.offer")
+        String debtMsg = Msg.of("faction.deepgloom.offer")
                 .with("player", player.getRepresentationNoPing())
                 .with("stall", Arg.model(ModelType.ABILITY, "stall_tactics"))
                 .with("scheming", Arg.model(ModelType.ABILITY, "scheming"))
@@ -88,7 +89,7 @@ public final class DeepgloomService {
             player.removeStoredValue("enableDeepgloomDebt");
         }
 
-        String msg = Msg.of("common.deepgloom.toggle")
+        String msg = Msg.of("faction.deepgloom.toggle")
                 .with("player", player.getRepresentationNoPing())
                 .with("allow", enable ? "yes" : "no")
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
@@ -101,14 +102,14 @@ public final class DeepgloomService {
     @ButtonHandler("yssarilbtIndividualControl")
     private static void yssarilbtIndividual(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> schemingButtons = getButtonsForAllowRevoke(game, player, "scheming");
-        String schemingMsg = Msg.of("common.deepgloom.individual")
+        String schemingMsg = Msg.of("faction.deepgloom.individual")
                 .with("player", player.getRepresentationNoPing())
                 .with("ability", Arg.model(ModelType.ABILITY, "scheming"))
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), schemingMsg, schemingButtons);
 
         List<Button> stallButtons = getButtonsForAllowRevoke(game, player, "stall_tactics");
-        String stallTactMsg = Msg.of("common.deepgloom.individual")
+        String stallTactMsg = Msg.of("faction.deepgloom.individual")
                 .with("player", player.getRepresentationNoPing())
                 .with("ability", Arg.model(ModelType.ABILITY, "stall_tactics"))
                 .build(player);
@@ -129,7 +130,7 @@ public final class DeepgloomService {
         game.removeStoredValue("schemingFactions");
         player.removeStoredValue("enableDeepgloomDebt");
 
-        String msg = Msg.of("common.deepgloom.revoked")
+        String msg = Msg.of("faction.deepgloom.revoked")
                 .with("player", player.getRepresentationNoPing())
                 .with("card", Arg.model(ModelType.BREAKTHROUGH, "yssarilbt"))
                 .with("affected", affected.isEmpty() ? "none" : "some")
@@ -193,13 +194,13 @@ public final class DeepgloomService {
             if (playerAllowedToUseAbilityUnlimited(p2, ability)) {
                 buttons.add(Buttons.red(
                         id,
-                        accessLabel("common.deepgloom.revoke.button", model, name),
+                        accessLabel("faction.deepgloom.revoke.button", model, name),
                         Lang.of(game),
                         p2.fogSafeEmoji()));
             } else {
                 buttons.add(Buttons.green(
                         id,
-                        accessLabel("common.deepgloom.allow.button", model, name),
+                        accessLabel("faction.deepgloom.allow.button", model, name),
                         Lang.of(game),
                         p2.fogSafeEmoji()));
             }
@@ -228,7 +229,7 @@ public final class DeepgloomService {
 
         boolean revoke = playerAllowedToUseAbilityUnlimited(p2, type);
         game.setStoredValue(key, revoke ? factions.replace(faction + "_", "") : factions + faction + "_");
-        String msg = Msg.of("common.deepgloom.access")
+        String msg = Msg.of("faction.deepgloom.access")
                 .with("player", yssarilName)
                 .with("allow", revoke ? "no" : "yes")
                 .with("ability", model.localizedName(Lang.of(game)))

@@ -71,7 +71,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                Msg.of("common.agent.resolveWithButtons").with("agent", use.agentNameFor(target)),
+                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(target)),
                 placementButtons(use.game(), target)));
     }
 
@@ -80,7 +80,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
         AddUnitService.addUnits(use.event(), place.tile(), use.game(), user.getColor(), "2 gf " + place.planet());
         return AgentOutcome.of(Message.plain(
                 user,
-                Msg.of("common.agent.sardakk.placed")
+                Msg.of("leader.sardakk.placed")
                         .with("player", user.getFactionEmoji())
                         .with("infantry", UnitEmojis.infantry.toString())
                         .with("planet", Helper.getPlanetRepresentation(place.planet(), use.game()))

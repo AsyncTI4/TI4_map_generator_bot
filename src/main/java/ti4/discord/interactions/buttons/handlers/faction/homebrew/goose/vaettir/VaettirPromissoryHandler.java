@@ -83,7 +83,7 @@ public class VaettirPromissoryHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirPromissory.pleaseChooseTheRootTokenTo")
+                Msg.of("homebrew.vaettirPromissory.pleaseChooseTheRootTokenTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetId, game))
                         .build(game),
@@ -116,7 +116,7 @@ public class VaettirPromissoryHandler {
         if (exploreCards.isEmpty() || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.vaettirPromissory.placedARootTokenOnWith")
+                    Msg.of("homebrew.vaettirPromissory.placedARootTokenOnWith")
                             .with("player", player.getRepresentationNoPing())
                             .with("payload", payload[1])
                             .with("planet", Helper.getPlanetRepresentation(payload[0], game))
@@ -133,7 +133,7 @@ public class VaettirPromissoryHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirPromissory.placedARootTokenOnWith2")
+                Msg.of("homebrew.vaettirPromissory.placedARootTokenOnWith2")
                         .with("player", player.getRepresentationNoPing())
                         .with("payload", payload[1])
                         .with("planet", Helper.getPlanetRepresentation(payload[0], game))

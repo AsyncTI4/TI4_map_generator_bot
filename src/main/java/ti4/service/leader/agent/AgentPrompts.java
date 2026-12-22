@@ -25,7 +25,8 @@ public class AgentPrompts {
         game.setStoredValue(ORIGINAL_COMMAND_TOKENS_KEY_PREFIX + target.getFaction(), target.getCCRepresentation());
         return Message.addressedTo(
                 target,
-                Msg.of("common.agent.prompts.gainTokens").with("tokens", target.getCCRepresentation()),
+                Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+                        .with("tokens", target.getCCRepresentation()),
                 ButtonHelper.getGainCCButtons(target));
     }
 
@@ -33,13 +34,13 @@ public class AgentPrompts {
         game.setStoredValue(ORIGINAL_COMMAND_TOKENS_KEY_PREFIX + target.getFaction(), target.getCCRepresentation());
         return Message.addressedTo(
                 target,
-                Msg.of("common.agent.prompts.loseTokens").with("tokens", target.getCCRepresentation()),
+                Msg.of("leader.prompts.loseTokens").with("tokens", target.getCCRepresentation()),
                 ButtonHelper.getLoseCCButtons(target));
     }
 
     public static Message removeInfantry(Game game, Player target) {
         return Message.addressedTo(
-                target, Msg.of("common.agent.prompts.removeInfantry"), infantryRemovalButtons(game, target));
+                target, Msg.of("leader.prompts.removeInfantry"), infantryRemovalButtons(game, target));
     }
 
     private static List<Button> infantryRemovalButtons(Game game, Player target) {
@@ -50,7 +51,7 @@ public class AgentPrompts {
                     buttons.add(Buttons.green(
                             target.factionButtonChecker() + "jolNarAgentRemoval_" + tile.getPosition() + "_"
                                     + unitHolder.getName(),
-                            Msg.of("common.agent.prompts.removeInfantryFrom.button")
+                            Msg.of("leader.prompts.removeInfantryFrom.button")
                                     .with("place", ButtonHelper.getUnitHolderRep(unitHolder, tile, game)),
                             Lang.of(game)));
                 }

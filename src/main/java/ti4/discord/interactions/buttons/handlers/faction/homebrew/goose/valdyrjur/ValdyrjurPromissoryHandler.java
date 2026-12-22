@@ -56,7 +56,7 @@ public class ValdyrjurPromissoryHandler {
         planet.addToken(SAGA);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.valdyrjurPromissory.attachedTheSagaTokenToWith")
+                Msg.of("homebrew.valdyrjurPromissory.attachedTheSagaTokenToWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

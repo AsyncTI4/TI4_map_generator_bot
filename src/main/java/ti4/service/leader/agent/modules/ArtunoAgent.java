@@ -30,7 +30,7 @@ public final class ArtunoAgent extends AgentModule<Integer> {
     public static Button button(Player artuno, int tradeGoods) {
         return Buttons.green(
                 ownedButtonId(artuno, ID, String.valueOf(tradeGoods)),
-                Msg.of("common.agent.artuno.button").with("count", tradeGoods),
+                Msg.of("leader.exhaustArtunoTg.button").with("count", tradeGoods),
                 Lang.of(artuno));
     }
 
@@ -59,8 +59,7 @@ public final class ArtunoAgent extends AgentModule<Integer> {
         artuno.getLeader(leaderId).ifPresent(leader -> leader.setTgCount(tradeGoods));
         tellAJokeSometimes(artuno);
         return AgentOutcome.of(Message.addressedTo(
-                artuno,
-                Msg.of("common.agent.artuno.placed").with("count", tradeGoods).with("agent", use.agentName())));
+                artuno, Msg.of("leader.artuno.placed").with("count", tradeGoods).with("agent", use.agentName())));
     }
 
     private static void tellAJokeSometimes(Player artuno) {

@@ -45,17 +45,17 @@ public class DataSkimmerService {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 factionChecker + "dataSkimmer_page0",
-                Msg.of("common.dataSkimmer.use.button").with("name", skimmerName(game)),
+                Msg.of("common.actionMenu.use.button").with("name", skimmerName(game)),
                 Lang.of(game),
                 FactionEmojis.Ralnel));
         buttons.add(Buttons.red(
                 factionChecker + "discardDataSkimmer",
-                Msg.of("common.dataSkimmer.discard.button").with("name", skimmerName(game)),
+                Msg.of("faction.dataSkimmer.discard.button").with("name", skimmerName(game)),
                 Lang.of(game),
                 CardEmojis.getACEmoji(game)));
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
-        String message = Msg.of("common.dataSkimmer.interact")
+        String message = Msg.of("faction.dataSkimmer.interact")
                 .with("warning", ralnel.isPassed() ? "no" : "yes")
                 .with("name", skimmerName(game))
                 .build(game);
@@ -86,10 +86,10 @@ public class DataSkimmerService {
     private static void handleDataSkimmer(ButtonInteractionEvent event, Game game, Player ralnel, String buttonID) {
         String buttonPrefix = ralnel.factionButtonChecker() + "dataSkimmer_";
         List<Button> pickButtons = getPickCardButtons(game, ralnel, buttonPrefix);
-        List<Button> peekButton =
-                List.of(Buttons.gray("peekDataSkimmer", Msg.of("common.game.skimmer.button"), Lang.of(game), "👀"));
+        List<Button> peekButton = List.of(
+                Buttons.gray("peekDataSkimmer", Msg.of("faction.seeCardsDataSkimmer.button"), Lang.of(game), "👀"));
 
-        String message = Msg.of(pickButtons.isEmpty() ? "common.dataSkimmer.empty" : "common.dataSkimmer.pick")
+        String message = Msg.of(pickButtons.isEmpty() ? "faction.dataSkimmer.empty" : "faction.dataSkimmer.pick")
                 .with("name", skimmerName(game))
                 .build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
@@ -113,14 +113,14 @@ public class DataSkimmerService {
 
         if (game.pickActionCard(ralnel.getUserID(), acNum)) {
             ActionCardModel acModel = Mapper.getActionCard(acID);
-            String msg = Msg.of("common.dataSkimmer.picked")
+            String msg = Msg.of("faction.dataSkimmer.picked")
                     .with("player", ralnel.getRepresentation())
                     .with("card", acModel.getName())
                     .with("name", skimmerName(game))
                     .build(game);
             MessageHelper.sendMessageToChannel(ralnel.getCorrectChannel(), msg);
         } else {
-            String msg = Msg.of("common.dataSkimmer.pickFailed")
+            String msg = Msg.of("faction.dataSkimmer.pickFailed")
                     .with("name", skimmerName(game))
                     .build(game);
             MessageHelper.sendMessageToChannel(ralnel.getCorrectChannel(), msg);
@@ -148,7 +148,7 @@ public class DataSkimmerService {
         if (ActionCardHelper.hidesUnplayedDiscards(game, player)
                 && (player == null || !player.hasUnlockedBreakthrough("ralnelbt"))) {
             event.getHook()
-                    .sendMessage(Msg.of("common.dataSkimmer.holderOnly")
+                    .sendMessage(Msg.of("faction.dataSkimmer.holderOnly")
                             .with("name", skimmerName(game))
                             .build(game))
                     .setEphemeral(true)

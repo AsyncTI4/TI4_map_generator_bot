@@ -39,7 +39,7 @@ class MahactHeroButtonHandler {
         String pos2 = buttonID.split("_")[2];
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.faction.mahact.hero.moved")
+                Msg.of("leader.mahact.hero.moved")
                         .with("player", player.getFactionEmojiOrColor())
                         .with("from", game.getTileByPosition(pos1).getRepresentationForButtons(game, player))
                         .with("to", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
@@ -148,7 +148,7 @@ class MahactHeroButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.faction.mahact.hero.chooseDestination")
+                Msg.of("leader.mahact.hero.chooseDestination")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", game.getTileByPosition(pos1).getRepresentationForButtons(game, player))
                         .build(game),

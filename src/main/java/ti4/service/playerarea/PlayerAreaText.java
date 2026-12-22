@@ -95,12 +95,12 @@ class PlayerAreaText {
         if (header.active())
             scoring.append(SEPARATOR).append(Msg.of("fow.summary.active").build(game));
         if (header.passed())
-            scoring.append(SEPARATOR).append(Msg.of("fow.summary.passed").build(game));
+            scoring.append(SEPARATOR).append(Msg.of("common.passed").build(game));
         if (header.speaker())
             scoring.append(SEPARATOR)
                     .append(MiscEmojis.SpeakerToken)
                     .append(" ")
-                    .append(Msg.of("fow.summary.speaker").build(game));
+                    .append(Msg.of("common.speaker").build(game));
         if (!header.needsToFollow().isEmpty()) {
             scoring.append(SEPARATOR)
                     .append(Msg.of("fow.summary.follow")

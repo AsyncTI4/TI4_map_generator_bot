@@ -30,7 +30,7 @@ public class XanAbilityHandler {
 
     public static void offerQuantumFabrication(
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile) {
-        String msg = Msg.of("common.xanAbility.ifYouPlacedThisSpaceDock")
+        String msg = Msg.of("homebrew.xanAbility.ifYouPlacedThisSpaceDock")
                 .with("player", player.getRepresentationUnfogged())
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .build(game);
@@ -46,7 +46,10 @@ public class XanAbilityHandler {
             return null;
         }
         return Buttons.gray(
-                "exhaustForVotes_xanTransform", Msg.of("common.game.sustain.button"), Lang.of(game), FactionEmojis.xan);
+                "exhaustForVotes_xanTransform",
+                Msg.of("homebrew.sustainUp2Ships4.button"),
+                Lang.of(game),
+                FactionEmojis.xan);
     }
 
     public static List<Button> getTransformationProtocolButtons(Player player, Game game) {
@@ -71,7 +74,7 @@ public class XanAbilityHandler {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "transformationProtocolDamage_"
                                 + key.unitType().name() + "_" + tile.getPosition(),
-                        Msg.of("common.xanAbility.damageIn")
+                        Msg.of("homebrew.xanAbility.damageIn.button")
                                 .with("name", model.localizedName(Lang.of(game)))
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)));
@@ -98,7 +101,7 @@ public class XanAbilityHandler {
         player.increaseSpentThingCount("xanships", 4);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xanAbility.damagedAShipInFor4")
+                Msg.of("homebrew.xanAbility.damagedAShipInFor4")
                         .with("player", player.getRepresentationUnfogged())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

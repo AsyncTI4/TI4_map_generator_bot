@@ -75,7 +75,7 @@ class HitAssignmentResultTextTest extends BaseTi4Test {
                 .isEqualTo(
                         P
                                 + " you should remove structures if your opponent is not playing _Infiltrate_ or using **Assimilate**. Use buttons to resolve.");
-        assertThat(en(Msg.of("combat.assign.dacxiveAnimators")
+        assertThat(en(Msg.of("common.opportunityDacxiveAnimatorsClickConfirmCombat")
                         .with("player", Arg.raw(P))
                         .with("planet", Arg.raw(planet))))
                 .isEqualTo(P + " you may have an opportunity to use _Dacxive Animators_ on " + planet

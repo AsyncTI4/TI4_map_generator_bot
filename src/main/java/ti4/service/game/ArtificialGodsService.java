@@ -243,7 +243,7 @@ public class ArtificialGodsService {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.artificialGods.placedIn")
+                Msg.of("game.artificialGods.placedIn")
                         .with("player", player.getRepresentationNoPing())
                         .with("capitalize", capitalize(planet))
                         .with("system", tile.getRepresentationForButtons(game, player))

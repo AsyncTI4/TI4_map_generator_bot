@@ -486,12 +486,12 @@ public class VeiledHeartService {
                                     List<Button> buttons = new ArrayList<>();
                                     buttons.add(Buttons.green(
                                             "keepUnit_" + u.getAlias(),
-                                            Msg.of("common.veiled.keepUnit.button")
+                                            Msg.of("common.twilightsFall.keepUnit.button")
                                                     .with("unit", u.localizedName(Lang.of(player))),
                                             Lang.of(player)));
                                     buttons.add(Buttons.red(
                                             "deleteButtons",
-                                            Msg.of("common.game.keepUnit.button"),
+                                            Msg.of("common.keepNewUnit.button"),
                                             Lang.of(player.getGame())));
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
@@ -522,7 +522,7 @@ public class VeiledHeartService {
                                     }
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
-                                            Msg.of("common.veiled.floatingFactory")
+                                            Msg.of("common.twilightsFall.floatingFactory.moved")
                                                     .with("player", player.getRepresentation())
                                                     .build(player));
                                 }

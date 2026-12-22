@@ -122,9 +122,7 @@ class ArtifactHuntersAcd2ButtonHandler {
                         .with("player", player.getRepresentationUnfogged())
                         .build(game),
                 Buttons.green(
-                        player.factionButtonChecker() + "drawRelic",
-                        Msg.of("scs.actions.relic.button"),
-                        Lang.of(game)));
+                        player.factionButtonChecker() + "drawRelic", Msg.of("common.drawRelic.button"), Lang.of(game)));
     }
 
     private static String fragmentLabel(Game game, String fragId) {

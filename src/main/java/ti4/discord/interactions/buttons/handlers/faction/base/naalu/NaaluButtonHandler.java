@@ -20,8 +20,8 @@ public class NaaluButtonHandler {
 
     public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
             "heroCardsNaalu_",
-            Msg.of("common.heroCards.status"),
-            Msg.of("common.heroCards.finished").with("faction", "Naalu"));
+            Msg.of("faction.heroCards.status"),
+            Msg.of("faction.heroCards.finished").with("faction", "Naalu"));
 
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
@@ -31,18 +31,18 @@ public class NaaluButtonHandler {
         if (purged) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.faction.naalu.hero.purged")
+                    Msg.of("faction.naalu.hero.purged")
                             .with("player", player.getRepresentation())
                             .with("leader", leader)
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.naalu.oracleNaaluHeroWasNot").build(game));
+                    Msg.of("faction.naalu.oracleNaaluHeroWasNot").build(game));
             return;
         }
         var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
-                game, player, Msg.of("common.faction.naalu.hero.sendNote").build(game), "naaluOracleSend_");
+                game, player, Msg.of("faction.naalu.hero.sendNote").build(game), "naaluOracleSend_");
         HERO_TRACKER.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
     }

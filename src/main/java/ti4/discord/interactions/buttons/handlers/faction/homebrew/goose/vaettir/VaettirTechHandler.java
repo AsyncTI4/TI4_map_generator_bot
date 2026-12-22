@@ -61,7 +61,7 @@ public class VaettirTechHandler {
                                 .map(token -> Buttons.green(
                                         player.factionButtonChecker() + SELECT_SACRIFICE_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + token,
-                                        Msg.of("common.vaettirTech.removeRootFrom")
+                                        Msg.of("homebrew.vaettirTech.removeRootFrom.button")
                                                 .with("getRootType", getRootType(token))
                                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                                 .build(game),
@@ -97,7 +97,7 @@ public class VaettirTechHandler {
                 .ifPresent(planetController -> planetController.refreshPlanet(planet.getName()));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirTech.removedARootTokenFromAnd")
+                Msg.of("homebrew.vaettirTech.removedARootTokenFromAnd")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));

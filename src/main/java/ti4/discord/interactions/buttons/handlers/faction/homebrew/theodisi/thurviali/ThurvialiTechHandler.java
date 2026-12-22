@@ -124,7 +124,8 @@ public class ThurvialiTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure").build(game));
+                    Msg.of("homebrew.thurvialiTech.noPlayerHasAvailableStructure")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -203,7 +204,7 @@ public class ThurvialiTechHandler {
                     player.factionButtonChecker() + PLACE_MUTUALISM_STRUCTURE
                             + FoWHelper.factionOrColorForButtonId(owner) + "|" + unit.getAsyncId() + "|"
                             + planet.getName(),
-                    Msg.of("common.dreamUnits.placeOn")
+                    Msg.of("homebrew.dreamUnits.placeOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game)));
         }
@@ -264,7 +265,7 @@ public class ThurvialiTechHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.thurvialiTech.placedIntoCoexistenceOnWithAnd")
+                Msg.of("homebrew.thurvialiTech.placedIntoCoexistenceOnWithAnd")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
@@ -373,7 +374,7 @@ public class ThurvialiTechHandler {
                         .substring(currentSelection.length()));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.thurvialiTech.movedToWithRestructuring")
+                Msg.of("homebrew.thurvialiTech.movedToWithRestructuring")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
@@ -397,7 +398,7 @@ public class ThurvialiTechHandler {
             game.removeStoredValue(RESTRUCTURING_SELECTED + player.getFaction());
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("common.game.turnChoice").build(game),
+                    Msg.of("homebrew.chooseWhetherEndTurnTake").build(game),
                     StartTurnService.getStartOfTurnButtons(player, game, true, event));
             return;
         }
@@ -447,7 +448,7 @@ public class ThurvialiTechHandler {
                             }
                             buttons.add(Buttons.green(
                                     player.factionButtonChecker() + SELECT_RESTRUCTURING_STRUCTURE + selection,
-                                    Msg.of("common.thurvialiTech.removeFrom")
+                                    Msg.of("homebrew.thurvialiTech.removeFrom.button")
                                             .with("name", unit.localizedName(Lang.of(game)))
                                             .with(
                                                     "planet",
@@ -514,7 +515,7 @@ public class ThurvialiTechHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_RESTRUCTURING_STRUCTURE + selections.getFirst() + "|"
                             + planetName,
-                    Msg.of("common.thurvialiTech.placeOn")
+                    Msg.of("homebrew.thurvialiTech.placeOn.button")
                             .with("name", unit.localizedName(Lang.of(game)))
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),

@@ -20,7 +20,7 @@ class RingSelectionButtonHandler {
         List<Button> ringButtons = ButtonHelper.getTileInARing(player, game, buttonID);
         SystemPickerService.dropUnknownSystems(ringButtons, player, game);
         String num = buttonID.replace("ring_", "");
-        Msg prompt = Msg.of("fow.fOWPlus.chooseSystemWishActivate");
+        Msg prompt = Msg.of("fow.fowPlus.chooseSystemWishActivate");
         if (!"corners".equalsIgnoreCase(num)) {
             // TODO: reads only the first digit, so rings 10+ skip the left/right message (SystemPickerService fixes
             // this for fog)

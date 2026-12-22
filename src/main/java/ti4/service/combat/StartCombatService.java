@@ -258,7 +258,7 @@ public class StartCombatService {
                     .build(lang);
             List<Button> buttons = new ArrayList<>();
             buttons.add(
-                    Buttons.red("startCombatOn_" + unitHolder.getName(), Msg.of("combat.start.engage.button"), lang));
+                    Buttons.red("startCombatOn_" + unitHolder.getName(), Msg.of("common.engageCombat.button"), lang));
             buttons.add(Buttons.green("deleteButtons", Msg.of("combat.start.coexisting.button"), lang));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
             return true;
@@ -1270,7 +1270,7 @@ public class StartCombatService {
             }
             SupportedLanguage lang = Lang.of(player);
             List<Button> buttons2 = new ArrayList<>();
-            buttons2.add(Buttons.red("get_so_score_buttons", Msg.of("combat.reminder.scoreSecret.button"), lang));
+            buttons2.add(Buttons.red("get_so_score_buttons", Msg.of("common.scoreSecretObjective.button"), lang));
             if ("space".equalsIgnoreCase(type)
                     && player.getSecretsUnscored().containsKey("uf")
                     && tile.getUnitHolders().get("space").getUnitCount(Units.UnitType.Flagship, player.getColor())
@@ -1331,7 +1331,7 @@ public class StartCombatService {
                     msg += " " + Msg.of("combat.extra.frontierOption").build(game);
                     buttons.add(Buttons.gray(
                             "warStoriesFrontier_" + game.getActiveSystem(),
-                            Msg.of("combat.extra.exploreFrontier.button"),
+                            Msg.of("common.exploreFrontier.button"),
                             Lang.of(game)));
                 }
 
@@ -1838,7 +1838,7 @@ public class StartCombatService {
         List<Button> spaceCannonButtons = new ArrayList<>();
         SupportedLanguage lang = Lang.of(activePlayer);
         String rollId = "combatRoll_" + tile.getPosition() + "_space_spacecannonoffence";
-        spaceCannonButtons.add(Buttons.gray(rollId, Msg.of("combat.spaceCannon.roll.button"), lang));
+        spaceCannonButtons.add(Buttons.gray(rollId, Msg.of("common.rollSpaceCannonOffense.button"), lang));
         if (game.isFowMode()) return spaceCannonButtons;
         for (Player shooter : shooters) {
             if (shooter != activePlayer && (shooter.isDummy() || shooter.isNpc())) {
@@ -1853,7 +1853,7 @@ public class StartCombatService {
             if (playerWithPds.hasTechReady("gls")) { // Graviton Laser Systems
                 spaceCannonButtons.add(Buttons.gray(
                         "exhaustTech_gls",
-                        Msg.of("combat.spaceCannon.gravitonLaserSystem.button"),
+                        Msg.of("common.exhaustGravitonLaserSystem.button"),
                         lang,
                         TechEmojis.CyberneticTech));
                 break;
@@ -1926,7 +1926,7 @@ public class StartCombatService {
                                         .size()
                                 > 1)) {
             buttons.add(Buttons.blue(
-                    "shroudOfLithStart", Msg.of("combat.extra.shroud.button"), Lang.of(game), FactionEmojis.kollecc));
+                    "shroudOfLithStart", Msg.of("common.shroudLith.button"), Lang.of(game), FactionEmojis.kollecc));
         }
 
         // Dihmohn Commander
@@ -2259,9 +2259,7 @@ public class StartCombatService {
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentGeneralCombatButton(buttons, game, p1, tile);
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentGeneralCombatButton(buttons, game, p2, tile);
         buttons.add(Buttons.red(
-                "getDamageButtons_" + pos + "_" + groundOrSpace + "combat",
-                Msg.of("combat.buttons.assignHits.button"),
-                lang));
+                "getDamageButtons_" + pos + "_" + groundOrSpace + "combat", Msg.of("common.assignHits.button"), lang));
         if (p1.isDummy() || p1.isNpc()) {
             buttons.add(Buttons.red(
                     p1.dummyPlayerSpoof() + "getDamageButtons_" + pos + "_" + groundOrSpace + "combat",
@@ -2745,7 +2743,7 @@ public class StartCombatService {
                 && isSpaceCombat) {
             buttons.add(Buttons.gray(
                     "combatRoll_" + tile.getPosition() + "_space_afb",
-                    Msg.of("combat.extra.barrage.button"),
+                    Msg.of("combat.afb.roll.button"),
                     lang,
                     FactionEmojis.belkosea));
         }
@@ -2938,7 +2936,7 @@ public class StartCombatService {
                 String pp = planet.getName();
                 Button inf2Button = Buttons.green(
                         factionChecker + "placeOneNDone_skipbuild_gf_" + pp,
-                        Msg.of("combat.extra.infantry").build(lang) + Helper.getPlanetRepresentation(pp, game),
+                        Msg.of("combat.extra.infantry.button").build(lang) + Helper.getPlanetRepresentation(pp, game),
                         FactionEmojis.Sol);
                 buttons.add(inf2Button);
             }
@@ -2957,7 +2955,7 @@ public class StartCombatService {
                 String pp = planet.getName();
                 buttons.add(Buttons.green(
                         factionChecker + "placeOneNDone_skipbuild_gf_" + pp,
-                        Msg.of("combat.extra.infantry").build(lang) + Helper.getPlanetRepresentation(pp, game),
+                        Msg.of("combat.extra.infantry.button").build(lang) + Helper.getPlanetRepresentation(pp, game),
                         FactionEmojis.Sol));
             }
         }
@@ -3325,7 +3323,7 @@ public class StartCombatService {
                         buttons.add(Buttons.gray(
                                 p.factionButtonChecker() + "blackTFMechReroll_" + tile.getPosition() + "_"
                                         + unitH.getName(),
-                                Msg.of("combat.extra.reroll").build(lang) + " " + nameOfHolder,
+                                Msg.of("combat.extra.reroll.button").build(lang) + " " + nameOfHolder,
                                 FactionEmojis.blacktf));
                     }
                     if (p.hasUnit("ralnel_mech")

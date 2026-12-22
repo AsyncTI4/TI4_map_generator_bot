@@ -40,11 +40,11 @@ public class KaloraBreakthroughHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "kaloraCommitInfantry_" + bombardPlanet,
-                Msg.of("common.kaloraBreakthrough.commit1InfantryTo")
+                Msg.of("homebrew.kaloraBreakthrough.commit1InfantryTo.button")
                         .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                         .build(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-        String msg = Msg.of("common.kaloraBreakthrough.ifYouJustDestroyedTheLast")
+        String msg = Msg.of("homebrew.kaloraBreakthrough.ifYouJustDestroyedTheLast")
                 .with("player", player.getRepresentation())
                 .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                 .build(game);
@@ -60,7 +60,7 @@ public class KaloraBreakthroughHandler {
         MoveUnitService.moveUnits(event, tile, game, player.getColor(), "inf", tile, planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.kaloraBreakthrough.committed1InfantryFromTheSpace")
+                Msg.of("homebrew.kaloraBreakthrough.committed1InfantryFromTheSpace")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

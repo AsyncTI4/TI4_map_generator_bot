@@ -25,7 +25,7 @@ class ArmisticeAcd2ButtonHandler {
     public static void resolveArmistice(Player player, Game game, ButtonInteractionEvent event) {
         Player target = game.getActivePlayer();
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.gameplay.noTarget"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.targetPlayerNotFound"), game);
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -33,7 +33,7 @@ class ArmisticeAcd2ButtonHandler {
         String activeSystem = game.getActiveSystem();
         Tile tile = StringUtils.isBlank(activeSystem) ? null : game.getTileByPosition(activeSystem);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.gameplay.noSystem"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.activeSystemNotFound"), game);
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }

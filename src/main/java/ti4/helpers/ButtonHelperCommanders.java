@@ -92,7 +92,7 @@ public class ButtonHelperCommanders {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.buttonHelperCommanders.canTAffordCostSpc").build(player.getGame()));
+                    Msg.of("leader.canTAffordCostSpc").build(player.getGame()));
             return;
         }
         String msg = player.getFactionEmojiOrColor() + " used Spc. Phquaiset, the Cheiran commander, spending 1 " + msg2
@@ -131,11 +131,11 @@ public class ButtonHelperCommanders {
             List<Button> stuffToTransButtons = ButtonHelper.getForcedPNSendButtons(game, player, p2);
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p2,
-                    Msg.of("common.commanders.mentak.hit")
+                    Msg.of("leader.mentak.hit")
                             .with("player", unfoggedArg(p2))
                             .with("struck", RandomHelper.isOneInX(1000) ? "yes" : "no"),
                     stuffToTransButtons);
-            sendToCorrectChannel(player, Msg.of("common.commanders.mentak.sent").with("color", Arg.raw(color)));
+            sendToCorrectChannel(player, Msg.of("leader.mentak.sent").with("color", Arg.raw(color)));
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
     }
@@ -164,7 +164,7 @@ public class ButtonHelperCommanders {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.qhet.removed")
+                Msg.of("leader.qhet.removed")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
@@ -178,7 +178,7 @@ public class ButtonHelperCommanders {
         PlanetExhaust.doAction(player, planetID, game);
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, count);
-        String msg = Msg.of("common.buttonHelperCommanders.usedKnakHalfearTheOlradinCommander")
+        String msg = Msg.of("leader.usedKnakHalfearTheOlradinCommander")
                 .with("player", player.getRepresentationUnfogged())
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetID, game))
                 .with("stringHelper", StringHelper.pluralize(count, "trade good"))
@@ -191,7 +191,7 @@ public class ButtonHelperCommanders {
     @ButtonHandler("cymiaeCommanderRes_")
     public static void cymiaeCommanderRes(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String planet = buttonID.split("_")[1];
-        String msg = Msg.of("common.buttonHelperCommanders.willDiscard1ActionCardTo")
+        String msg = Msg.of("leader.willDiscard1ActionCardTo")
                 .with("faction", player.getFactionEmoji())
                 .with("emoji", UnitEmojis.mech)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
@@ -209,7 +209,7 @@ public class ButtonHelperCommanders {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "yincommander")) {
             return;
         }
-        StringBuilder summary = new StringBuilder(Msg.of("common.commanders.yin.summary")
+        StringBuilder summary = new StringBuilder(Msg.of("leader.yin.summary")
                         .with("player", nameArg(player))
                         .build(Lang.of(player)))
                 .append('\n');
@@ -278,7 +278,7 @@ public class ButtonHelperCommanders {
                 if (unitHolder.getUnitCount(UnitType.Infantry, player.getColor()) > 0) {
                     buttons.add(Buttons.green(
                             "yinCommanderRemoval_" + tile.getPosition() + "_" + unitHolder.getName(),
-                            Msg.of("common.commanders.yin.remove.button")
+                            Msg.of("leader.yin.remove.button")
                                     .with("place", Arg.raw(ButtonHelper.getUnitHolderRep(unitHolder, tile, game))),
                             Lang.of(game)));
                 }
@@ -287,7 +287,7 @@ public class ButtonHelperCommanders {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.commanders.yin.chooseInfantry").with("player", unfoggedArg(player)),
+                Msg.of("leader.yin.chooseInfantry").with("player", unfoggedArg(player)),
                 game,
                 buttons);
     }
@@ -304,7 +304,7 @@ public class ButtonHelperCommanders {
         }
         sendToCorrectChannel(
                 player,
-                Msg.of("common.commanders.yin.removed")
+                Msg.of("leader.yin.removed")
                         .with("player", emojiArg(player))
                         .with("place", Arg.raw(ButtonHelper.getUnitHolderRep(unitHolder, tile, game))));
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 infantry " + unitHName);
@@ -350,7 +350,7 @@ public class ButtonHelperCommanders {
 
         } else if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
             Tile from = game.getTileByPosition(matcher.group("posfrom"));
-            newMessage = Msg.of("common.buttonHelperCommanders.youAreMigratingFromPleaseChoose")
+            newMessage = Msg.of("leader.youAreMigratingFromPleaseChoose")
                     .with("player", player.getRepresentation())
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
@@ -385,7 +385,7 @@ public class ButtonHelperCommanders {
                     + unitHolderFrom + "_" + unitType.value + "_";
             String suffix = ship ? "_space" : "";
 
-            newMessage = Msg.of("common.buttonHelperCommanders.youAreMigratingAFromIn")
+            newMessage = Msg.of("leader.youAreMigratingAFromIn")
                     .with("player", player.getRepresentation())
                     .with(
                             "unit",
@@ -395,7 +395,7 @@ public class ButtonHelperCommanders {
                     .with("planetName", planetName)
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
-            newMessage += Msg.of("common.migration.chooseDestination").build(game);
+            newMessage += Msg.of("leader.migration.chooseDestination").build(game);
             for (Tile t : game.getTileMap().values()) {
                 boolean hasPlanet = t.getPlanetUnitHolders().stream().anyMatch(uh -> player.hasPlanet(uh.getName()));
                 if (t.containsPlayersUnits(player) || hasPlanet) {
@@ -415,7 +415,7 @@ public class ButtonHelperCommanders {
             String prefix = player.factionButtonChecker() + "ravenMigration_" + from.getPosition() + "_"
                     + unitHolderFrom + "_" + unitType.value + "_" + to.getPosition() + "_";
 
-            newMessage = Msg.of("common.buttonHelperCommanders.youAreMigratingAFromIn")
+            newMessage = Msg.of("leader.youAreMigratingAFromIn")
                     .with("player", player.getRepresentation())
                     .with(
                             "unit",
@@ -425,10 +425,10 @@ public class ButtonHelperCommanders {
                     .with("planetName", planetName)
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
-            newMessage += Msg.of("common.buttonHelperCommanders.nyourDestinationIs")
+            newMessage += Msg.of("leader.nyourDestinationIs")
                     .with("system", to.getRepresentationForButtons(game, player))
                     .build(game);
-            newMessage += Msg.of("common.migration.choosePlanet").build(game);
+            newMessage += Msg.of("leader.migration.choosePlanet").build(game);
             for (UnitHolder uh : to.getUnitHolders().values()) {
                 PlanetModel planetTo = Mapper.getPlanet(uh.getName());
                 String planetNameTo = planetTo == null ? uh.getName() : planetTo.getName();
@@ -452,20 +452,20 @@ public class ButtonHelperCommanders {
             AddUnitService.addUnits(context.getEvent(), to, game, player.getColor(), unitStringTo);
 
             String fromLang = "space".equals(planetName)
-                    ? Msg.of("common.migration.fromSpace")
+                    ? Msg.of("leader.migration.fromSpace")
                             .with("system", from.getRepresentationForButtons(game, player))
                             .build(game)
-                    : Msg.of("common.migration.fromPlanet")
+                    : Msg.of("leader.migration.fromPlanet")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game);
             String toLang = "space".equals(planetNameTo)
-                    ? Msg.of("common.migration.toSpace")
+                    ? Msg.of("leader.migration.toSpace")
                             .with("system", to.getRepresentationForButtons(game, player))
                             .build(game)
                     : Msg.of("common.monuments.on")
                             .with("planet", Helper.getPlanetRepresentation(planetNameTo, game))
                             .build(game);
-            String message = Msg.of("common.buttonHelperCommanders.yourSuccessfullyMigratedAndHasLanded")
+            String message = Msg.of("leader.yourSuccessfullyMigratedAndHasLanded")
                     .with("player", player.getRepresentation())
                     .with(
                             "unit",
@@ -492,13 +492,13 @@ public class ButtonHelperCommanders {
 
     @ButtonHandler("titansCommanderUsage")
     public static void titansCommanderUsage(ButtonInteractionEvent event, Game game, Player player) {
-        String msg = Msg.of("common.commanders.titans.gained")
+        String msg = Msg.of("leader.titans.gained")
                 .with("player", Arg.raw(player.getFactionEmojiOrColor()))
                 .with("tradeGoods", Arg.raw(player.gainTG(1)))
                 .build(Lang.of(player));
         if (Helper.getPlayerFromAbility(game, "pillage") != null) {
             msg += "\n"
-                    + Msg.of("common.commanders.titans.beforePillage")
+                    + Msg.of("leader.titans.beforePillage")
                             .with("mentak", Arg.emoji(FactionEmojis.Mentak))
                             .build(Lang.of(player));
         }
@@ -511,33 +511,33 @@ public class ButtonHelperCommanders {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "letnevcommander")) {
             switch (ButtonHelperAbilities.resolveOptionalTgGainMode(player, game)) {
                 case FOW_OPT_IN -> {
-                    Msg mMessage = Msg.of("common.commanders.letnev.mayGain")
+                    Msg mMessage = Msg.of("leader.letnev.mayGain")
                             .with("player", unfoggedArg(player))
                             .with("pillageRange", "no");
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "gain1tgFromLetnevCommander",
-                            Msg.of("common.faction.trade.button"),
+                            Msg.of("common.gain1TradeGood.button"),
                             Lang.of(game),
                             MiscEmojis.tg));
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
                     sendToCorrectChannel(player, mMessage, buttons);
                 }
                 case RANGE_OPT_IN -> {
-                    Msg mMessage = Msg.of("common.commanders.letnev.mayGain")
+                    Msg mMessage = Msg.of("leader.letnev.mayGain")
                             .with("player", unfoggedArg(player))
                             .with("pillageRange", "yes");
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "gain1tgFromLetnevCommander",
-                            Msg.of("common.faction.trade.button"),
+                            Msg.of("common.gain1TradeGood.button"),
                             Lang.of(game),
                             MiscEmojis.tg));
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), mMessage, game, buttons);
                 }
                 case AUTO -> {
-                    Msg mMessage = Msg.of("common.commanders.letnev.gained")
+                    Msg mMessage = Msg.of("leader.letnev.gained")
                             .with("player", unfoggedArg(player))
                             .with("tradeGoods", Arg.raw(player.gainTG(1)));
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), mMessage, game);
@@ -559,11 +559,11 @@ public class ButtonHelperCommanders {
 
         // isTwilightKart is Deprecated. Once removed, just check for DestroyerCup here
         String method = game.isTwilightKart() || game.isTkDestroyerCup() ? "iffSupportWing" : "creussCommander";
-        Msg placed = Msg.of("common.commanders.creuss.placed")
+        Msg placed = Msg.of("leader.creuss.placed")
                 .with("player", Arg.raw(factionEmoji))
                 .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
                 .with("method", method);
-        Msg total = Msg.of("common.commanders.creuss.total")
+        Msg total = Msg.of("leader.creuss.total")
                 .with("player", Arg.raw(factionEmoji))
                 .with("count", player.getGhostCommanderCounter());
         String msg = placed.build(Lang.of(player)) + "\n" + total.build(Lang.of(player));
@@ -578,7 +578,7 @@ public class ButtonHelperCommanders {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "inf");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.khrask.placed")
+                Msg.of("leader.khrask.placed")
                         .with("player", player.getFactionEmoji())
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
@@ -636,7 +636,7 @@ public class ButtonHelperCommanders {
                 player.factionButtonChecker() + "uydaiCommanderLook_agenda" + abletobot, "Agenda", CardEmojis.Agenda));
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "uydaiCommanderLook_acs" + abletobot,
-                Msg.of("common.faction.action.button"),
+                Msg.of("leader.actionCard.button"),
                 Lang.of(game),
                 CardEmojis.ActionCard));
         return buttons;
@@ -677,7 +677,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Msg.of("common.game.relicDeckEmpty").build(game));
+                            event, Msg.of("leader.relicDeckEmpty").build(game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -707,12 +707,10 @@ public class ButtonHelperCommanders {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "uydaiCommanderBottom_" + target,
-                    Msg.of("common.faction.bottom.button"),
+                    Msg.of("leader.bottom.button"),
                     Lang.of(game)));
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "deleteButtons",
-                    Msg.of("common.faction.top.button"),
-                    Lang.of(game)));
+                    player.factionButtonChecker() + "deleteButtons", Msg.of("leader.leaveTop.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
                     player.getRepresentation() + ", would you like to bottom the card or leave it on top?",
@@ -735,7 +733,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Msg.of("common.game.relicEmpty").build(game));
+                            event, Msg.of("common.relicDeckEmpty").build(game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -755,7 +753,7 @@ public class ButtonHelperCommanders {
     }
 
     public static void resolveMuaatCommanderCheck(Player player, Game game, GenericInteractionCreateEvent event) {
-        resolveMuaatCommanderCheck(player, game, event, Msg.of("common.commanders.muaat.reason.unknown"));
+        resolveMuaatCommanderCheck(player, game, event, Msg.of("leader.muaat.reason.unknown"));
     }
 
     public static void resolveMuaatCommanderFollowCheck(
@@ -767,8 +765,7 @@ public class ButtonHelperCommanders {
                 player,
                 game,
                 event,
-                Msg.of("common.commanders.muaat.reason.followed")
-                        .with("strategyCard", strategyCardArg(game, strategyCardName)));
+                Msg.of("leader.muaat.reason.followed").with("strategyCard", strategyCardArg(game, strategyCardName)));
     }
 
     private static Object strategyCardArg(Game game, String strategyCardName) {
@@ -816,7 +813,7 @@ public class ButtonHelperCommanders {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "gain1tgFromMuaatCommander",
-                            Msg.of("common.faction.trade.button"),
+                            Msg.of("common.gain1TradeGood.button"),
                             Lang.of(game),
                             MiscEmojis.tg));
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
@@ -827,7 +824,7 @@ public class ButtonHelperCommanders {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "gain1tgFromMuaatCommander",
-                            Msg.of("common.faction.trade.button"),
+                            Msg.of("common.gain1TradeGood.button"),
                             Lang.of(game),
                             MiscEmojis.tg));
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
@@ -837,7 +834,7 @@ public class ButtonHelperCommanders {
                 case AUTO -> {
                     sendToCorrectChannel(
                             player,
-                            Msg.of("common.commanders.muaat.gained")
+                            Msg.of("leader.muaat.gained")
                                     .with("player", unfoggedArg(player))
                                     .with("tradeGoods", Arg.raw(player.gainTG(1)))
                                     .with("reason", reason));
@@ -855,7 +852,7 @@ public class ButtonHelperCommanders {
                                 uH.getDamagedUnitCount(UnitType.Mech, player.getColorID()));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.commanders.mechRepaired")
+                                Msg.of("leader.repairedDamagedMechSpendingStrategy")
                                         .with("player", player.getRepresentation())
                                         .with("system", tile.getRepresentation(Lang.of(game)))
                                         .build(game));
@@ -872,8 +869,7 @@ public class ButtonHelperCommanders {
             buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
             sendToCorrectChannel(
                     player,
-                    Msg.of("common.commanders.galacticMovement.chooseActivePlayer")
-                            .with("player", unfoggedArg(player)),
+                    Msg.of("leader.galacticMovement.chooseActivePlayer").with("player", unfoggedArg(player)),
                     buttons);
         }
         if (player.hasTech("tf-peaceaccords")) {
@@ -882,9 +878,7 @@ public class ButtonHelperCommanders {
             if (!buttons2.isEmpty()) {
                 buttons2.add(Buttons.declineDeleteButtons(Lang.of(player)));
                 sendToCorrectChannel(
-                        player,
-                        Msg.of("common.commanders.peaceAccords.resolve").with("player", unfoggedArg(player)),
-                        buttons2);
+                        player, Msg.of("leader.peaceAccords.resolve").with("player", unfoggedArg(player)), buttons2);
             }
         }
         if (player.hasUnit("tk-sumerianrelay")) {
@@ -897,7 +891,7 @@ public class ButtonHelperCommanders {
     }
 
     private static Msg muaatMayGain(Player player, Object reason, boolean pillageRange) {
-        return Msg.of("common.commanders.muaat.mayGain")
+        return Msg.of("leader.muaat.mayGain")
                 .with("player", unfoggedArg(player))
                 .with("reason", reason)
                 .with("pillageRange", pillageRange ? "yes" : "no");
@@ -965,14 +959,11 @@ public class ButtonHelperCommanders {
                 buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
                 buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 sendToCorrectChannel(
-                        player,
-                        Msg.of("common.commanders.nekro.drawActionCard").with("player", unfoggedArg(player)),
-                        buttons);
+                        player, Msg.of("leader.nekro.drawActionCard").with("player", unfoggedArg(player)), buttons);
             } else {
                 if (player.hasAbility("technological_singularity")) {
                     sendToCorrectChannel(
-                            player,
-                            Msg.of("common.commanders.nekro.noActionCard").with("player", unfoggedArg(player)));
+                            player, Msg.of("leader.nekro.noActionCard").with("player", unfoggedArg(player)));
                     List<Button> removeTechButtons = new ArrayList<>();
                     for (String nekroTech : player.getTechs()) {
                         if ("vax".equalsIgnoreCase(nekroTech) || "vay".equalsIgnoreCase(nekroTech)) {
@@ -982,7 +973,7 @@ public class ButtonHelperCommanders {
                         if (!techModel.getFaction().orElse("").isEmpty()) {
                             removeTechButtons.add(Buttons.blue(
                                     "removeValefar_" + nekroTech,
-                                    Msg.of("common.commanders.nekro.removeTech.button")
+                                    Msg.of("leader.nekro.removeTech.button")
                                             .with("tech", Arg.raw(techModel.localizedName(Lang.of(game)))),
                                     player));
                         }
@@ -991,8 +982,7 @@ public class ButtonHelperCommanders {
                         removeTechButtons.add(Buttons.deleteButtons(Lang.of(game)));
                         sendToCorrectChannel(
                                 player,
-                                Msg.of("common.commanders.nekro.thirdFactionTech")
-                                        .with("player", unfoggedArg(player)),
+                                Msg.of("leader.nekro.thirdFactionTech").with("player", unfoggedArg(player)),
                                 removeTechButtons);
                     }
                 }
@@ -1017,7 +1007,7 @@ public class ButtonHelperCommanders {
     public static void pharadnCommanderUnlockKill(
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
-        String message = Msg.of("common.buttonHelperCommanders.choseToDestroy2InfantryOn")
+        String message = Msg.of("leader.choseToDestroy2InfantryOn")
                 .with("player", player.getRepresentation())
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -1036,7 +1026,7 @@ public class ButtonHelperCommanders {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planet);
 
         if (player.hasUnit("tk-genesiscorps")) {
-            String msg = Msg.of("common.buttonHelperCommanders.placed1InfantryOnUsingGenesis")
+            String msg = Msg.of("leader.placed1InfantryOnUsingGenesis")
                     .with("faction", player.getFactionEmoji())
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .with("emoji", UnitEmojis.infantry)
@@ -1046,7 +1036,7 @@ public class ButtonHelperCommanders {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.commanders.sol.placed")
+                    Msg.of("leader.sol.placed")
                             .with("player", emojiArg(player))
                             .with("planet", planetArg(planet, game)),
                     game);
@@ -1057,7 +1047,7 @@ public class ButtonHelperCommanders {
     public static void resolveMykoBT(Player player, Game game, String buttonID, ButtonInteractionEvent event) {
         String planet = buttonID.split("_")[1];
         Die d1 = new Die(7);
-        String msg = Msg.of("common.buttonHelperCommanders.isRollingADiceToPlace")
+        String msg = Msg.of("leader.isRollingADiceToPlace")
                 .with("faction", player.getFactionEmoji())
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("d", d1.getResult())
@@ -1066,13 +1056,13 @@ public class ButtonHelperCommanders {
             Tile tile = game.getTileFromPlanet(planet);
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planet);
             RemoveUnitService.removeUnits(event, player.getNomboxTile(), game, player.getColor(), "infantry");
-            msg += Msg.of("common.buttonHelperCommanders.andSuccessfullyPlacedAnInfantryOn")
+            msg += Msg.of("leader.andSuccessfullyPlacedAnInfantryOn")
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
         } else {
-            msg += Msg.of("common.commander.failedPlacement").build(game);
+            msg += Msg.of("leader.commander.failedPlacement").build(game);
         }
-        msg += Msg.of("common.commander.capturedRemaining")
+        msg += Msg.of("leader.commander.capturedRemaining")
                 .with("count", player.getNombox().getUnitCount(UnitType.Infantry, player))
                 .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -1097,7 +1087,7 @@ public class ButtonHelperCommanders {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.buttonHelperCommanders.destroyed1OpposingInfantryOnUsing")
+                Msg.of("leader.destroyed1OpposingInfantryOnUsing")
                         .with("faction", player.getFactionEmoji())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -1127,7 +1117,7 @@ public class ButtonHelperCommanders {
         if ("pn".equals(type)) {
             PromissoryNoteHelper.showAll(enemy, player, game);
         }
-        Msg message = Msg.of("common.commanders.yssaril.looked")
+        Msg message = Msg.of("leader.yssaril.looked")
                 .with("player", emojiArg(player))
                 .with("type", type)
                 .with("target", Arg.raw(enemy.getRepresentation(false, false)));
@@ -1143,7 +1133,7 @@ public class ButtonHelperCommanders {
         CommanderUnlockCheckService.checkPlayer(player, "keleres");
         sendToCorrectChannel(
                 player,
-                Msg.of("common.commanders.keleres.unlocked")
+                Msg.of("leader.keleres.unlocked")
                         .with("player", Arg.raw(player.getFactionEmojiOrColor()))
                         .with("tradeGoods", Arg.raw(player.gainTG(-1))));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -1158,7 +1148,7 @@ public class ButtonHelperCommanders {
         String planetRepresentation2 = Helper.getPlanetRepresentation(planet2, game);
         String planetRepresentation = Helper.getPlanetRepresentation(planet1, game);
 
-        Msg message = Msg.of("common.commanders.sardakk.moved")
+        Msg message = Msg.of("leader.sardakk.moved")
                 .with("player", Arg.raw(player.getFactionEmojiOrColor()))
                 .with("unit", mechorInf)
                 .with("origin", Arg.raw(planetRepresentation2))
@@ -1169,7 +1159,7 @@ public class ButtonHelperCommanders {
         if (origin == null || destination == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
-                    Msg.of("common.commanders.sardakk.planetsMissing")
+                    Msg.of("leader.sardakk.planetsMissing")
                             .with("origin", Arg.raw(planetRepresentation2))
                             .with("destination", Arg.raw(planetRepresentation))
                             .build(Lang.of(event, game)));
@@ -1185,7 +1175,7 @@ public class ButtonHelperCommanders {
     }
 
     private static Msg sardakkMoveLabel(String unit, String origin, String destination) {
-        return Msg.of("common.commanders.sardakk.move.button")
+        return Msg.of("leader.sardakk.move.button")
                 .with("unit", unit)
                 .with("origin", Arg.raw(origin))
                 .with("destination", Arg.raw(destination));
@@ -1213,7 +1203,7 @@ public class ButtonHelperCommanders {
         String planetRepresentation2 = Helper.getPlanetRepresentation(planet2, game);
         String planetRepresentation = Helper.getPlanetRepresentation(planet1, game);
 
-        Msg message = Msg.of("common.commanders.ralnelMech.moved")
+        Msg message = Msg.of("leader.ralnelMech.moved")
                 .with("player", Arg.raw(player.getFactionEmojiOrColor()))
                 .with("unit", mechorInf)
                 .with("origin", Arg.raw(planetRepresentation2))

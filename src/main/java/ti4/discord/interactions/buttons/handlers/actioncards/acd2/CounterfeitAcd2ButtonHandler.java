@@ -125,7 +125,7 @@ public class CounterfeitAcd2ButtonHandler {
         List<Button> buttons = List.of(
                 Buttons.green(
                         drawer.factionButtonChecker() + PURGE + draw.id(),
-                        withRelic(Msg.of("explore.relic.counterfeit.purge.button"), draw.relicId()),
+                        withRelic(Msg.of("common.purge.button"), draw.relicId()),
                         lang),
                 Buttons.red(
                         drawer.factionButtonChecker() + KEEP + draw.id(),
@@ -149,9 +149,7 @@ public class CounterfeitAcd2ButtonHandler {
                 withRelic(Msg.of("explore.relic.counterfeit.purged"), draw.relicId())
                         .with("player", Arg.player(player)),
                 List.of(Buttons.green(
-                        player.factionButtonChecker() + "drawRelic",
-                        Msg.of("explore.relic.counterfeit.replacement.button"),
-                        player)));
+                        player.factionButtonChecker() + "drawRelic", Msg.of("common.drawRelic.button"), player)));
     }
 
     @ButtonHandler(KEEP)

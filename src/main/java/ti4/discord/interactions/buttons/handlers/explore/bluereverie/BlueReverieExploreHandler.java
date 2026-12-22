@@ -90,7 +90,7 @@ public class BlueReverieExploreHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("explore.blueReverieExplore.placedIngressToken")
+                    Msg.of("common.fracture.ingress.placed")
                             .with("tile", String.valueOf(tile.getRepresentationForButtons()))
                             .build(game));
         }
@@ -256,7 +256,7 @@ public class BlueReverieExploreHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + SELECT_CACHE_PRODUCER + tile.getPosition() + "|"
                                     + holder.getName() + "|" + unitKey.asyncID(),
-                            Msg.of("explore.blueReverieExplore.useIn")
+                            Msg.of("explore.blueReverieExplore.useIn.button")
                                     .with("name", unit.localizedName(Lang.of(game)))
                                     .with("system", tile.getRepresentationForButtons(game, player))
                                     .build(game)));

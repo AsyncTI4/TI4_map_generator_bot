@@ -23,12 +23,12 @@ class ButtonHelperExploreTextTest extends BaseTi4Test {
             for (String fragId : new String[] {"crf1", "supermassive" + trait[0]}) {
                 String old = P + " purged " + trait[1] + (fragId.contains("supermassive") ? "supermassive " : "")
                         + ":frag:" + trait[0] + " relic fragment.";
-                String now = en(Msg.of("common.explore.purged").with("player", P))
-                        + en(Msg.of("common.explore.purged.one")
+                String now = en(Msg.of("explore.purged").with("player", P))
+                        + en(Msg.of("explore.purged.one")
                                 .with("supermassive", fragId.contains("supermassive") ? "yes" : "no")
                                 .with("emoji", ":frag:")
                                 .with("trait", trait[0]))
-                        + en(Msg.of("common.explore.purged.oneEnd"));
+                        + en(Msg.of("explore.purged.oneEnd"));
                 assertThat(now).isEqualTo(old);
             }
         }
@@ -36,8 +36,7 @@ class ButtonHelperExploreTextTest extends BaseTi4Test {
 
     @Test
     void manyFragmentsAndFreelancersMatch() {
-        assertThat(en(Msg.of("common.explore.purged").with("player", P)) + ":c::h:"
-                        + en(Msg.of("common.explore.purged.manyEnd")))
+        assertThat(en(Msg.of("explore.purged").with("player", P)) + ":c::h:" + en(Msg.of("explore.purged.manyEnd")))
                 .isEqualTo(P + " purged " + ":c::h:" + " relic fragments.");
         assertThat(en(Msg.of("common.explore.freelancers.produce").with("player", P)))
                 .isEqualTo(P + " Use the buttons to produce 1 unit. ");

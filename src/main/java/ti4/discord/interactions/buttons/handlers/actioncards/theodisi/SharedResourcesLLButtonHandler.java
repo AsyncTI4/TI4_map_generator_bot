@@ -128,7 +128,7 @@ public class SharedResourcesLLButtonHandler {
         for (String planet : getExhaustedSpentPlanets(game, player)) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + SOURCE + planet,
-                    Msg.of("ac.sharedResourcesLL.use")
+                    Msg.of("ac.sharedResourcesLL.use.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         }
@@ -141,7 +141,7 @@ public class SharedResourcesLLButtonHandler {
             if (!planet.equals(source) && game.getPlanetsInfo().containsKey(planet)) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + DONOR + source + "|" + planet,
-                        Msg.of("ac.sharedResourcesLL.use")
+                        Msg.of("ac.sharedResourcesLL.use.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)));
             }

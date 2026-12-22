@@ -43,13 +43,13 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                Msg.of("common.ardentiaLeaders.chooseWhereGain1Command").build(game),
+                Msg.of("homebrew.ardentiaLeaders.chooseWhereGain1Command").build(game),
                 ButtonHelper.getGainCCButtons(player));
 
         if (player.hasAbility("seize_command")) {
             MessageHelper.sendMessageToChannelWithButton(
                     game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                    Msg.of("common.game.seize").build(game),
+                    Msg.of("homebrew.seizeCommand").build(game),
                     ArdentiaAbilityHandler.getSeizeCommandButton(player));
         }
     }
@@ -93,7 +93,7 @@ public class ArdentiaLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetMissing").build(game));
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -139,20 +139,21 @@ public class ArdentiaLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetMissing").build(game));
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileLookup").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.commandAbsent").build(game));
+                    Msg.of("homebrew.selectedPlayerDoesNotCommand").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -162,7 +163,7 @@ public class ArdentiaLeadersHandler {
         tilePos.removeCC(ccId);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                Msg.of("common.ardentiaLeaders.yourCommandTokenInWasReturned")
+                Msg.of("homebrew.ardentiaLeaders.yourCommandTokenInWasReturned")
                         .with("player", target.getRepresentationUnfogged())
                         .with("system", tilePos.getRepresentationForButtons(game, target))
                         .build(game));
@@ -174,7 +175,7 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ardentiaLeaders.chooseWhereGain1CommandToken")
+                Msg.of("homebrew.ardentiaLeaders.chooseWhereGain1CommandToken")
                         .with("target", String.valueOf(target.getRepresentationNoPing()))
                         .build(game),
                 ButtonHelper.getGainCCButtons(player));

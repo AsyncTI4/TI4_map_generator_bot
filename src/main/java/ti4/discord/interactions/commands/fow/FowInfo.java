@@ -40,7 +40,7 @@ class FowInfo extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannelWithEmbeds(
                 event.getChannel(),
-                Msg.of("common.fowInfo.fogInfo")
+                Msg.of("fow.fowInfo.fogInfo")
                         .with("gameSummaryService", GameSummaryService.displayName(game))
                         .build(game),
                 FogGameSummaryService.buildEmbeds(game, true));

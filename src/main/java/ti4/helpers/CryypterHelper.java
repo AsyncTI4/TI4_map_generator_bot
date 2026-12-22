@@ -78,7 +78,8 @@ public final class CryypterHelper {
         game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_cryypter"));
         // TODO: swap Xxcha and Keleres!Xxcha heroes
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("common.game.voices").build(game));
+                event.getMessageChannel(),
+                Msg.of("common.setGameVoicesCouncilMode").build(game));
     }
 
     // Envoys
@@ -503,11 +504,11 @@ public final class CryypterHelper {
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green(
                             "handleNaazEnvoy_Gain",
-                            Msg.of("common.game.purgeTwo.button"),
+                            Msg.of("common.purge2FragmentsGainRelic.button"),
                             Lang.of(game),
                             ExploreEmojis.Relic));
                     buttons2.add(Buttons.gray(
-                                    "handleNaazEnvoy_Bottom", Msg.of("common.game.relicBottom.button"), Lang.of(game))
+                                    "handleNaazEnvoy_Bottom", Msg.of("common.putRelicBottomDeck.button"), Lang.of(game))
                             .withEmoji(Emoji.fromUnicode("🔽")));
                     buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons2);
@@ -736,7 +737,7 @@ public final class CryypterHelper {
         if (player.hasTechReady("cryypter_pi")) {
             planetButtons.add(Buttons.blue(
                     "exhaustForVotes_cryypterpi_4",
-                    Msg.of("common.game.predictive.button"),
+                    Msg.of("common.predictiveIntelligenceVotes4.button"),
                     Lang.of(player.getGame()),
                     TechEmojis.CyberneticTech));
         }

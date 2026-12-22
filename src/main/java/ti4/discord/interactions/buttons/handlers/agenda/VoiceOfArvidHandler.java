@@ -336,8 +336,7 @@ public class VoiceOfArvidHandler {
     }
 
     private static String actor(Game game, Player player) {
-        return FoWHelper.actorOrAnon(
-                game, player, Msg.of("agenda.arvid.anonymous").build(game));
+        return FoWHelper.actorOrAnon(game, player, Msg.of("fow.aPlayerCapital").build(game));
     }
 
     private static void announceDiscards(Game game, Player player, List<String> agendaIds, String chosen) {

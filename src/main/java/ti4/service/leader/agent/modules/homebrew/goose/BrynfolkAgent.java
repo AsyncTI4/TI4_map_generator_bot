@@ -149,7 +149,7 @@ public final class BrynfolkAgent extends AgentModule<Player> {
                                         + ship.asyncID()
                                         + SEPARATOR
                                         + destination.getPosition(),
-                                Msg.of("ac.tacticalRetreatLL.moveTo")
+                                Msg.of("ac.tacticalRetreatLL.moveTo.button")
                                         .with("system", destination.getRepresentationForButtons(game, player))
                                         .build(game)))
                         .toList();
@@ -179,7 +179,7 @@ public final class BrynfolkAgent extends AgentModule<Player> {
                 event, activeSystem, game, player.getColor(), "1 " + ship.asyncID(), destination, Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.brynfolkAgent.moved1FromToWithOlistef")
+                Msg.of("homebrew.brynfolkAgent.moved1FromToWithOlistef")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", player.getUnitFromUnitKey(ship).localizedName(Lang.of(game)))
                         .with("system", activeSystem.getRepresentationForButtons(game, player))

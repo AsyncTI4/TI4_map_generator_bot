@@ -163,7 +163,7 @@ public class EcologicalSurveyLLButtonHandler {
             if (game.getUnitHolderFromPlanet(planetName) != null) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + PLANET + planetName,
-                        Msg.of("ac.archaeologistCoopLL.explore")
+                        Msg.of("ac.archaeologistCoopLL.explore.button")
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
             }

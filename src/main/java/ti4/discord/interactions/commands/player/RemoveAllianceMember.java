@@ -35,7 +35,7 @@ class RemoveAllianceMember extends GameStateSubcommand {
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         if (targetPlayer.getAllianceMembers().contains(player.getFaction())) {
@@ -55,7 +55,7 @@ class RemoveAllianceMember extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.removeAllianceMember.removed")
+                Msg.of("command.removeAllianceMember.removed")
                         .with("player", targetPlayer.getFaction())
                         .with("target", player.getFaction())
                         .build(game));

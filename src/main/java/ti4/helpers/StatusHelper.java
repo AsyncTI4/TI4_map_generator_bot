@@ -456,7 +456,7 @@ public final class StatusHelper {
         Button noPOScoring = Buttons.red(Constants.PO_NO_SCORING, Msg.of("status.scoring.noPublic.button"), gameLang);
         Button noSOScoring = Buttons.red(Constants.SO_NO_SCORING, Msg.of("status.scoring.noSecret.button"), gameLang);
         Button scoreAnObjective =
-                Buttons.blue("get_so_score_buttons", Msg.of("status.scoring.scoreSecret.button"), gameLang);
+                Buttons.blue("get_so_score_buttons", Msg.of("common.scoreSecretObjective.button"), gameLang);
         poButtons.add(noPOScoring);
         poButtons.add(scoreAnObjective);
         poButtons.add(noSOScoring);
@@ -596,7 +596,7 @@ public final class StatusHelper {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "bindingDebtsRes_" + vaden.getFaction(),
-                            Msg.of("status.window.pay.button"),
+                            Msg.of("common.pay1TradeGood.button"),
                             Lang.of(game)));
                     buttons.add(Buttons.red("deleteButtons", Msg.of("status.window.stay.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
@@ -620,7 +620,7 @@ public final class StatusHelper {
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
                     MessageHelper.sendMessageToCorrectChannel(
                             player,
-                            Msg.of("status.middle.promissoryReturned")
+                            Msg.of("common.returned")
                                     .with("note", Arg.raw(pnModel.getName()))
                                     .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING)));
                 }
@@ -792,7 +792,8 @@ public final class StatusHelper {
                 } else {
                     MessageHelper.sendMessageToCorrectChannel(
                             player,
-                            Msg.of("status.middle.yinClone.lost").withPlayer(player, PlayerForm.REPRESENTATION));
+                            Msg.of("common.infantryIiRevivedButBotCouldnt")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION));
                     player.setStasisInfantry(0);
                 }
             }
@@ -888,7 +889,7 @@ public final class StatusHelper {
                                         .withPlayer(player, PlayerForm.UNFOGGED));
                         player.setStrategicCC(player.getStrategicCC() + 1);
                         ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                                player, game, null, Msg.of("common.commanders.muaat.reason.entropicScar"));
+                                player, game, null, Msg.of("common.muaat.reason.entropicScar"));
                     }
                     continue;
                 }
@@ -1176,7 +1177,7 @@ public final class StatusHelper {
                                 .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(lang);
                         if (!game.isFowMode()) {
-                            message += Msg.of("status.scoring.waitingOn")
+                            message += Msg.of("common.oneGameCurrentlyWaiting")
                                     .withPlayer(player2, PlayerForm.UNFOGGED)
                                     .build(lang);
                         }
@@ -1214,7 +1215,8 @@ public final class StatusHelper {
         } else {
             if (event != null) {
                 event.getChannel()
-                        .sendMessage(Msg.of("status.scoring.noChannel").build(Lang.of(event, game)))
+                        .sendMessage(
+                                Msg.of("common.couldNotFindChannelPlayCard").build(Lang.of(event, game)))
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
         }

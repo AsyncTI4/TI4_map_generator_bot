@@ -158,7 +158,7 @@ public class OrbitalEvacuationLLButtonHandler {
                 if (planet.getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + SOURCE + type.name() + "|" + planet.getName(),
-                            Msg.of("ac.orbitalEvacuationLL.move1From")
+                            Msg.of("ac.orbitalEvacuationLL.move1From.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")
@@ -178,7 +178,7 @@ public class OrbitalEvacuationLLButtonHandler {
             if (!planet.equals(source) && game.getTileFromPlanet(planet) != null) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DESTINATION + planet,
-                        Msg.of("ac.orbitalEvacuationLL.moveTo")
+                        Msg.of("ac.orbitalEvacuationLL.moveTo.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)));
             }

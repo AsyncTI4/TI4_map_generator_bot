@@ -24,17 +24,17 @@ class YinSpinnerButtonHandler {
         player.setYinSpinnerCounter(player.getYinSpinnerCounter() + 2);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.faction.yin.spinner.using")
+                Msg.of("faction.yin.spinner.using")
                                 .with("player", player.getRepresentationNoPing())
                                 .build(game)
                         + "\n"
-                        + Msg.of("common.faction.yin.spinner.counter")
+                        + Msg.of("faction.yin.spinner.counter")
                                 .with("count", player.getYinSpinnerCounter())
                                 .build(game));
         List<Button> buttons =
                 new ArrayList<>(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
         buttons.addAll(Helper.getTileWithShipsPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
-        String message = Msg.of("common.faction.yin.spinner.place").build(game);
+        String message = Msg.of("faction.yin.spinner.place").build(game);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         int randomJokeChance = RandomHelper.current().nextInt(1, 11);

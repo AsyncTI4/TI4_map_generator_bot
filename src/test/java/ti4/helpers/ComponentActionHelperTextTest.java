@@ -16,13 +16,13 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     private static final String P = "<@1>";
 
     private static Msg msg(String key) {
-        return Msg.of("common.componentAction." + key);
+        return Msg.of(key);
     }
 
     @Test
     void infernoKeepsItsTrailingSpaceAndNewline() {
         int cc = 3;
-        String spent = msg("inferno.spent")
+        String spent = msg("turn.componentAction.inferno.spent")
                 .with("emoji", "F")
                 .with("muaat", "M")
                 .with("flagship", "FS")
@@ -32,7 +32,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
         assertThat(spent)
                 .isEqualTo("F" + " spent 1 strategy token using " + "M" + "FS" + "The Inferno (" + cc + "->" + (cc - 1)
                         + ") \n");
-        String produced = msg("inferno.produced")
+        String produced = msg("turn.componentAction.inferno.produced")
                 .with("cruiser", "CR")
                 .with("system", "S")
                 .build(SupportedLanguage.EN);
@@ -42,7 +42,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     @Test
     void relicUseMatchesEveryAction() {
         for (String action : new String[] {"purged", "exhausted", "discarded"}) {
-            String en = msg("relic.used")
+            String en = msg("turn.componentAction.relic.used")
                     .with("player", P)
                     .with("action", action)
                     .with("relic", "The Codex")
@@ -54,7 +54,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     @Test
     void orbitalDropMatches() {
         int cc = 1000;
-        assertThat(msg("orbitalDrop.spent")
+        assertThat(msg("turn.componentAction.orbitalDrop.spent")
                         .with("emoji", "F")
                         .with("sol", "SOL")
                         .with("before", String.valueOf(cc))
@@ -68,7 +68,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     void dynamisCoreMatches() {
         int oldTg = 4;
         int tg = 9;
-        assertThat(msg("dynamisCore")
+        assertThat(msg("turn.componentAction.dynamisCore")
                         .with("player", P)
                         .with("before", String.valueOf(oldTg))
                         .with("after", String.valueOf(tg))

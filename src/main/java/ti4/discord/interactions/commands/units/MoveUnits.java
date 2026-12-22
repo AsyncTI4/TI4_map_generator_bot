@@ -91,7 +91,8 @@ public class MoveUnits extends GameStateCommand {
                 event, game, event.getOption(Constants.TILE_NAME_TO).getAsString());
         if (tileTo == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.destinationMissing").build(game));
+                    event.getChannel(),
+                    Msg.of("command.couldNotFindSystemYoure").build(game));
             return;
         }
 

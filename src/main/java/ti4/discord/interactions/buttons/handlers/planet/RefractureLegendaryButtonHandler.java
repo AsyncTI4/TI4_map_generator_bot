@@ -56,7 +56,7 @@ public class RefractureLegendaryButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.refractureLegendary.placedAFrontierTokenInWith")
+                Msg.of("homebrew.refractureLegendary.placedAFrontierTokenInWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

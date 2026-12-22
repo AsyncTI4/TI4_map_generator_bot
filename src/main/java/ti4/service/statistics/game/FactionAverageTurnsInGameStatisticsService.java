@@ -58,7 +58,7 @@ class FactionAverageTurnsInGameStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.factionAverageTurnsInGameStatistics.averageTurnsPerFaction"),
+                Msg.of("stats.factionAverageTurnsInGameStatistics.averageTurnsPerFaction"),
                 Lang.of(event, null),
                 sb.toString());
     }

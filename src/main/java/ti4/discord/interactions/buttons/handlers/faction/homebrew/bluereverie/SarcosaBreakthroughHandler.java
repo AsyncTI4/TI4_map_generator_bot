@@ -86,7 +86,7 @@ public class SarcosaBreakthroughHandler {
 
         MessageHelper.editMessageWithButtons(
                 event,
-                Msg.of("common.sarcosaBreakthrough.chooseTheNeutralStructureToPlace")
+                Msg.of("homebrew.sarcosaBreakthrough.chooseTheNeutralStructureToPlace")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
@@ -140,13 +140,13 @@ public class SarcosaBreakthroughHandler {
         player.setBreakthroughExhausted("sarcosabt", true);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.sarcosaBreakthrough.placedANeutralIntoCoexistenceOn")
+                Msg.of("homebrew.sarcosaBreakthrough.placedANeutralIntoCoexistenceOn")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "detail",
                                 (unitType == UnitType.Pds
-                                        ? Msg.of("common.choice.pds")
-                                        : Msg.of("common.choice.spaceDock")))
+                                        ? Msg.of("homebrew.choice.pds")
+                                        : Msg.of("homebrew.choice.spaceDock")))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

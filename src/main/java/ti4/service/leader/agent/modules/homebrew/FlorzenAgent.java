@@ -71,7 +71,7 @@ public final class FlorzenAgent extends TargetedAgent {
         List<Button> attachments = movableAttachments(use.game(), target).stream()
                 .map(attachment -> Buttons.green(
                         ownedStepId(target, ATTACHMENT_STEP + attachment, use.viaYssaril()),
-                        Msg.of("common.florzenAgent.on")
+                        Msg.of("homebrew.florzenAgent.on.button")
                                 .with("stringUtils", StringUtils.substringAfter(attachment, "_"))
                                 .with(
                                         "planet",
@@ -116,12 +116,12 @@ public final class FlorzenAgent extends TargetedAgent {
         if (!moveAttachment(game, source, destination, attachment)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.attachmentGone").build(game));
+                    Msg.of("common.attachmentNoLongerThereResolve").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.florzenAgent.movedFromToWith")
+                Msg.of("homebrew.florzenAgent.movedFromToWith")
                         .with("faction", player.getFactionEmojiOrColor())
                         .with("attachment", attachment.replace(";", "_"))
                         .with("planet", Helper.getPlanetRepresentation(source, game))

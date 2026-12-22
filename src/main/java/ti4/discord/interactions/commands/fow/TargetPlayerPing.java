@@ -39,7 +39,7 @@ class TargetPlayerPing extends GameStateSubcommand {
         Player target = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (target == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         boolean isPublic = event.getOption(Constants.PUBLIC).getAsBoolean();

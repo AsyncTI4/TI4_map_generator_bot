@@ -86,7 +86,7 @@ public class VaettirLeadersHandler {
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirLeaders.returnedACommandTokenFromWith")
+                Msg.of("homebrew.vaettirLeaders.returnedACommandTokenFromWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -134,7 +134,7 @@ public class VaettirLeadersHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HERO_RETURN + tile.getPosition(),
-                        Msg.of("common.vaettirLeaders.returnTokenFrom")
+                        Msg.of("homebrew.vaettirLeaders.returnTokenFrom.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

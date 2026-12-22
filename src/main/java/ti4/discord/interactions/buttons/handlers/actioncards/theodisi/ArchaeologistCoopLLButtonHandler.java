@@ -126,7 +126,7 @@ class ArchaeologistCoopLLButtonHandler {
         for (String planetName : getSourcePlanets(game, player)) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + SOURCE + planetName,
-                    Msg.of("ac.archaeologistCoopLL.explored")
+                    Msg.of("ac.archaeologistCoopLL.explored.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game)));
         }
@@ -183,7 +183,7 @@ class ArchaeologistCoopLLButtonHandler {
             }
             Set<String> traits = planet.getPlanetTypes();
             for (String trait : traits) {
-                String label = Msg.of("ac.archaeologistCoopLL.explore")
+                String label = Msg.of("ac.archaeologistCoopLL.explore.button")
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game);
                 if (traits.size() > 1) label += " as " + trait;

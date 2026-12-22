@@ -61,7 +61,7 @@ class ExecuteSpin extends GameStateSubcommand {
                 if (spinSettings.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Msg.of("common.executeSpin.invalidTrigger")
+                            Msg.of("command.executeSpin.invalidTrigger")
                                     .with("trigger", String.valueOf(trigger))
                                     .build(game));
                     return;
@@ -75,7 +75,7 @@ class ExecuteSpin extends GameStateSubcommand {
                 if (!customSetting.isValid()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Msg.of("common.executeSpin.invalidCustomSettings")
+                            Msg.of("command.executeSpin.invalidCustomSettings")
                                     .with("customString", String.valueOf(customString))
                                     .build(game));
                     return;

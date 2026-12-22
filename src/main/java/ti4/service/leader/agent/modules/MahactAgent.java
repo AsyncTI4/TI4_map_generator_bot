@@ -59,7 +59,7 @@ public final class MahactAgent extends AgentModule<Integer> {
 
     @Override
     public Msg exhaustAnnouncement(AgentUse<Integer> use) {
-        return Msg.of("common.agent.mahact.exhausted")
+        return Msg.of("leader.mahact.exhausted")
                 .with("agent", use.agentName())
                 .with("card", Helper.getSCName(use.payload(), use.game()));
     }
@@ -114,7 +114,7 @@ public final class MahactAgent extends AgentModule<Integer> {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     channel,
-                    Msg.of("common.agent.mahact.removeToken")
+                    Msg.of("leader.mahact.removeToken")
                             .with("player", mahact.getRepresentationUnfogged())
                             .build(game),
                     buttons);
@@ -148,7 +148,7 @@ public final class MahactAgent extends AgentModule<Integer> {
         CommandCounterHelper.addCC(event, constructionPlayer, tile);
 
         String colorName = Mapper.getColor(constructionPlayer.getColor()).getDisplayName();
-        String message = Msg.of("common.agent.mahact.construction")
+        String message = Msg.of("leader.mahact.construction")
                 .with("player", player.getRepresentation())
                 .with("color", colorName)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))

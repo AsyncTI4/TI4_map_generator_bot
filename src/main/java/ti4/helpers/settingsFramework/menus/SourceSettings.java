@@ -62,7 +62,7 @@ public class SourceSettings extends SettingsMenu {
                 Lang.of(game));
 
         // Initialize Settings to default values
-        base = new BooleanSetting("BaseGame", draftText("setup.setting.BaseGame"), true);
+        base = new BooleanSetting("BaseGame", draftText("common.baseGame"), true);
         pok = new BooleanSetting("PoK", draftText("setup.setting.PoK"), true);
         codexes = new BooleanSetting("Codexes", draftText("setup.setting.Codexes"), true);
         betaTestMode = new BooleanSetting("Beta", draftText("setup.setting.Beta"), game.isTestBetaFeaturesMode());

@@ -298,7 +298,7 @@ public class MyrrLeadersHandler {
                             buttons.add(Buttons.red(
                                     player.factionButtonChecker() + HERO_REMOVE + tile.getPosition() + "|"
                                             + holder.getName() + "|" + unitKey.asyncID() + "|" + state.name(),
-                                    Msg.of("common.myrrLeaders.removeFrom")
+                                    Msg.of("homebrew.myrrLeaders.removeFrom.button")
                                             .with("stateText", stateText)
                                             .with(
                                                     "unit",
@@ -361,13 +361,13 @@ public class MyrrLeadersHandler {
                         .forEach(holder -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + HERO_PLACE + unitKey.asyncID() + "|" + state.name()
                                         + "|" + tile.getPosition() + "|" + holder.getName(),
-                                Msg.of("common.myrrLeaders.placeIn")
+                                Msg.of("homebrew.myrrLeaders.placeIn.button")
                                         .with("system", tile.getRepresentationForButtons(game, player))
                                         .with(
                                                 "planet",
                                                 (Constants.SPACE.equals(holder.getName())
-                                                        ? Msg.of("common.choice.space")
-                                                        : Msg.of("common.choice.on2")
+                                                        ? Msg.of("homebrew.choice.space.button")
+                                                        : Msg.of("homebrew.choice.on2.button")
                                                                         .build(game)
                                                                 + Helper.getPlanetRepresentation(
                                                                         holder.getName(), game)))

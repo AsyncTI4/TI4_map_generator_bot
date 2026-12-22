@@ -63,7 +63,7 @@ public final class RevenantVerydithAgent extends AgentModule<RevenantVerydithAge
         player.getGame().setStoredValue(PENDING + player.getFaction(), payload);
         MessageHelper.sendMessageToChannelWithButtons(
                 event == null ? player.getCorrectChannel() : event.getMessageChannel(),
-                Msg.of("common.revenantVerydithAgent.youAreAboutToSpendA")
+                Msg.of("homebrew.revenantVerydithAgent.youAreAboutToSpendA")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(player.getGame(), player))
                         .build(player),

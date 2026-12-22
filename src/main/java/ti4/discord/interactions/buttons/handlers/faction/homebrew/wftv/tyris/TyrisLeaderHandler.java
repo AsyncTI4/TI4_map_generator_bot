@@ -37,7 +37,7 @@ public class TyrisLeaderHandler {
                 Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuildcomponent"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.tyrisLeader.choosePlanetWishPlace1")
+                Msg.of("homebrew.tyrisLeader.choosePlanetWishPlace1")
                         .with("unitEmojis", String.valueOf(UnitEmojis.mech))
                         .build(game),
                 buttons);

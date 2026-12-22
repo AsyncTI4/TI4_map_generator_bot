@@ -39,11 +39,11 @@ public record PlayerAreaFacts(
 
     public enum Category {
         TECH(Msg.of("fow.area.tech.button")),
-        PLANETS(Msg.of("fow.area.planets.button")),
+        PLANETS(Msg.of("common.planets.button")),
         LEADERS(Msg.of("fow.area.leaders.button")),
         CARDS(Msg.of("fow.area.cards.button")),
         SECRETS(Msg.of("fow.area.secrets.button")),
-        UNITS(Msg.of("fow.area.units.button")),
+        UNITS(Msg.of("common.units.button")),
         ABILITIES(Msg.of("fow.area.abilities.button")),
         EXTRAS(Msg.of("fow.area.extras.button"));
 

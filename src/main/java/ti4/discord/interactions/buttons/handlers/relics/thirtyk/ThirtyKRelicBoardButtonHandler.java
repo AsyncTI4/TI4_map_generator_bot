@@ -58,7 +58,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (owner == null || tile == null || planet == null || planet.getUnitCount(UnitType.Infantry, owner) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.infantryMissing").build(game));
+                    Msg.of("homebrew.thereNoSuchInfantryRemove").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -68,7 +68,7 @@ class ThirtyKRelicBoardButtonHandler {
         String planetRep = Helper.getPlanetRepresentation(planetName, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thirtyKRelicBoard.froze1InfantryOfOnOut")
+                Msg.of("homebrew.thirtyKRelicBoard.froze1InfantryOfOnOut")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "player2",
@@ -81,7 +81,7 @@ class ThirtyKRelicBoardButtonHandler {
                     FoWHelper.identityOrColorIfCanSeeStats(game, player, owner, player.getRepresentationNoPing());
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    Msg.of("common.thirtyKRelicBoard.caught1OfYourInfantryOn")
+                    Msg.of("homebrew.thirtyKRelicBoard.caught1OfYourInfantryOn")
                             .with("player", owner.getRepresentationUnfogged())
                             .with("actor", actor)
                             .with("planetRep", planetRep)
@@ -98,7 +98,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (tile == null || planet == null || ThirtyKRelicHooks.blockedForChronoReturn(game, player, planet)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.thirtyKRelicBoard.infantryCannotBePlacedBack")
+                    Msg.of("homebrew.thirtyKRelicBoard.infantryCannotBePlacedBack")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -106,7 +106,7 @@ class ThirtyKRelicBoardButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thirtyKRelicBoard.chronoStasisFieldCollapsesPlaced")
+                Msg.of("homebrew.thirtyKRelicBoard.chronoStasisFieldCollapsesPlaced")
                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetName, game)))
                         .build(game));
@@ -131,14 +131,14 @@ class ThirtyKRelicBoardButtonHandler {
         if (!eligible || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetIneligible").build(game));
+                    Msg.of("homebrew.planetNoLongerEligible").build(game));
             return;
         }
         if (!ThirtyKRelics.exhaustIfReady(game, player, event, ThirtyKRelics.DEEP_NETWORKS)) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + choice);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thirtyKRelicBoard.sleeperCellStirsPlaced1")
+                Msg.of("homebrew.thirtyKRelicBoard.sleeperCellStirsPlaced1")
                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(choice, game)))
                         .build(game));
@@ -159,7 +159,7 @@ class ThirtyKRelicBoardButtonHandler {
             pay.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("common.thirtyKRelicBoard.packed4MoreInfantryOntoWith")
+                    Msg.of("homebrew.thirtyKRelicBoard.packed4MoreInfantryOntoWith")
                             .with("player", player.getRepresentationUnfogged())
                             .with("planetRep", planetRep)
                             .build(game),
@@ -168,7 +168,7 @@ class ThirtyKRelicBoardButtonHandler {
             RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.thirtyKRelicBoard.couldNotFeedTheCrowdsOn")
+                    Msg.of("homebrew.thirtyKRelicBoard.couldNotFeedTheCrowdsOn")
                             .with("player", player.getRepresentationNoPing())
                             .with("planetRep", planetRep)
                             .build(game));
@@ -202,7 +202,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (tokens.contains(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.thirtyKRelicBoard.alreadyOwnershipTokenSocialDissonance")
+                    Msg.of("homebrew.thirtyKRelicBoard.alreadyOwnershipTokenSocialDissonance")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -279,7 +279,7 @@ class ThirtyKRelicBoardButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.thirtyKRelicBoard.chooseTheInfantryDefiantPropagandaDestroys")
+                Msg.of("homebrew.thirtyKRelicBoard.chooseTheInfantryDefiantPropagandaDestroys")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
@@ -303,7 +303,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (amount < 1) return;
         ThirtyKRelics.exhaust(game, player, event, ThirtyKRelics.DEFIANT_PROPAGANDA);
         DestroyUnitService.destroyUnits(event, tile, game, owner.getColor(), amount + " inf " + planetName, false);
-        String result = Msg.of("common.thirtyKRelicBoard.theLeafletsDidTheirWorkDestroyed")
+        String result = Msg.of("homebrew.thirtyKRelicBoard.theLeafletsDidTheirWorkDestroyed")
                 .with("player", player.getRepresentationNoPing())
                 .with("amount", amount)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
@@ -317,7 +317,7 @@ class ThirtyKRelicBoardButtonHandler {
         if (homePlanets.size() == 1) {
             String home = homePlanets.getFirst().getName();
             AddUnitService.addUnits(event, homeTile, game, player.getColor(), amount + " inf " + home);
-            result += Msg.of("common.thirtyKRelicBoard.placedInfantry")
+            result += Msg.of("homebrew.thirtyKRelicBoard.placedInfantry")
                     .with("amount", amount)
                     .with("planet", Helper.getPlanetRepresentation(home, game))
                     .build(game);
@@ -341,7 +341,7 @@ class ThirtyKRelicBoardButtonHandler {
                     FoWHelper.identityOrColorIfCanSeeStats(game, player, owner, player.getRepresentationNoPing());
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    Msg.of("common.thirtyKRelicBoard.enemyLeafletsHaveTurnedYourTroops")
+                    Msg.of("homebrew.thirtyKRelicBoard.enemyLeafletsHaveTurnedYourTroops")
                             .with("player", owner.getRepresentationUnfogged())
                             .with("actor", actor)
                             .with("amount", amount)
@@ -363,7 +363,7 @@ class ThirtyKRelicBoardButtonHandler {
         AddUnitService.addUnits(event, homeTile, game, player.getColor(), amount + " inf " + parts[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thirtyKRelicBoard.placedInfantryOnDefiantPropaganda")
+                Msg.of("homebrew.thirtyKRelicBoard.placedInfantryOnDefiantPropaganda")
                         .with("player", player.getRepresentationNoPing())
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(parts[1], game))

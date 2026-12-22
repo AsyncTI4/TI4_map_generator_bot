@@ -190,7 +190,7 @@ public class ThirtyKIndustrialExploreHandler {
         String next = game.drawExplore(INDUSTRIAL);
         if (next == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.industrial").build(game));
+                    event, Msg.of("homebrew.industrialExplorationDeckEmpty").build(game));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

@@ -82,21 +82,21 @@ abstract class PlanetAddRemove extends GameStateSubcommand {
                     if (player.getPlanets().remove(planetID)) { // To remove an invalid planet from player
                         MessageHelper.sendMessageToEventChannel(
                                 event,
-                                Msg.of("common.planets.invalid")
+                                Msg.of("planet.planets.invalid")
                                         .with("planet", planetID)
                                         .build(game));
                         return;
                     }
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.planets.missing")
+                            Msg.of("planet.planets.missing")
                                     .with("planet", planetID)
                                     .build(game));
                     return;
                 } else if (possiblePlanets.size() > 1) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.planets.ambiguous")
+                            Msg.of("planet.planets.ambiguous")
                                     .with("planet", planetID)
                                     .with("matches", possiblePlanets.toString())
                                     .build(game));

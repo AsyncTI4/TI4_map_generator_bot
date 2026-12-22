@@ -40,7 +40,7 @@ class IntegratedEconomyButtonHandler {
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.game.produce").build(game), buttons);
+                player.getCorrectChannel(), Msg.of("common.produceUnits").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -424,7 +424,7 @@ public class TacticalActionService {
         if (game.isWeirdWormholesMode()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "getWeirdWormholeButtons_" + tile.getPosition(),
-                    Msg.of("tactical.travel.weird.button"),
+                    Msg.of("common.wormhole.moved.button"),
                     Lang.of(game),
                     MiscEmojis.WHalpha));
         }
@@ -437,7 +437,7 @@ public class TacticalActionService {
                                 .size()
                         > 1) {
             buttons.add(Buttons.blue(
-                    "shroudOfLithStart", Msg.of("tactical.travel.lith.button"), Lang.of(game), FactionEmojis.kollecc));
+                    "shroudOfLithStart", Msg.of("common.shroudLith.button"), Lang.of(game), FactionEmojis.kollecc));
         }
         buttons.add(concludeButton(player));
         return buttons;
@@ -465,7 +465,7 @@ public class TacticalActionService {
                 lang));
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "resetTacticalMovement",
-                Msg.of("tactical.move.resetAll.button"),
+                Msg.of("common.resetAllUnitMovement.button"),
                 lang));
 
         // Open desktop web UI at the active system (BETA)

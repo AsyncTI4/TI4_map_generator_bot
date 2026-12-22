@@ -48,7 +48,7 @@ class SecretObjectiveButtonHandler {
             int soIndex = Integer.parseInt(soID);
             SecretObjectiveModel secretObjective = player.getSecret(soIndex);
             if (secretObjective == null) {
-                MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.notFound"));
+                MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.noSuchSecretObjectiveId"));
                 return;
             }
 
@@ -137,7 +137,7 @@ class SecretObjectiveButtonHandler {
         List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
         if (!soButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("status.secret.discard.prompt"), lang, soButtons);
+                    event.getChannel(), Msg.of("common.clickBelowDiscardSecretObjective"), lang, soButtons);
         } else {
             MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("status.secret.discard.noButtons"), lang);
         }

@@ -37,7 +37,7 @@ public class ParseUnitService {
         if (!Mapper.isValidColor(color)) {
             MessageHelper.replyToMessage(
                     event,
-                    Msg.of("common.command.invalidColor")
+                    Msg.of("common.unitColorInvalid")
                             .with("color", String.valueOf(color))
                             .build(Lang.of(event, null)));
             return Collections.emptyList();

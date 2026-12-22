@@ -111,7 +111,7 @@ public final class DeepAgent extends TargetedAgent {
                                 + FoWHelper.factionOrColorForButtonId(owner)
                                 + SEPARATOR
                                 + tile.getPosition(),
-                        Msg.of("common.monumentsDS.explore")
+                        Msg.of("common.monumentsDS.explore.button")
                                 .with("system", tile.getRepresentationForButtons(game, target))
                                 .build(game)))
                 .toList();

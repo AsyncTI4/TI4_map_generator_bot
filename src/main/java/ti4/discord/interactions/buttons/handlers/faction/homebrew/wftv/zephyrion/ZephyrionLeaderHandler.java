@@ -81,7 +81,7 @@ public class ZephyrionLeaderHandler {
         if (target == null || unitType == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         String ship = unitType.humanReadableName();
@@ -92,7 +92,7 @@ public class ZephyrionLeaderHandler {
                 buttons.add(Buttons.red(
                         target.factionButtonChecker() + "zephAgentKill_" + hunterId + "_" + ship.toLowerCase() + "_"
                                 + tile.getPosition(),
-                        Msg.of("common.zephyrionLeader.destroyIn")
+                        Msg.of("homebrew.zephyrionLeader.destroyIn.button")
                                 .with("ship", ship)
                                 .with("system", tile.getRepresentationForButtons(game, target))
                                 .build(game)));
@@ -129,7 +129,7 @@ public class ZephyrionLeaderHandler {
         if (hunter == null || unitType == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.zephyrionLeader.couldNotResolveShipDestruction")
+                    Msg.of("homebrew.zephyrionLeader.couldNotResolveShipDestruction")
                             .build(game));
             return;
         }
@@ -142,7 +142,7 @@ public class ZephyrionLeaderHandler {
                 game,
                 hunter,
                 player,
-                Msg.of("common.zephyrionLeader.destroyed1InAndGainedTrade")
+                Msg.of("homebrew.zephyrionLeader.destroyed1InAndGainedTrade")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "unit",
@@ -163,7 +163,7 @@ public class ZephyrionLeaderHandler {
         if (hunter == null || unitType == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         announce(
@@ -214,12 +214,13 @@ public class ZephyrionLeaderHandler {
         if (target == null || unitType == null || (!fromReinforcements && (source == null || sourceType == null))) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         if (fromReinforcements && ZephyrionBountyHandler.totalBountyTokens(game) >= 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.bounties").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.already3BountiesPlaced").build(game));
             return;
         }
         if (!fromReinforcements) {
@@ -255,7 +256,7 @@ public class ZephyrionLeaderHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.playerManual").build(game));
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         UnitType type = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID())
@@ -290,7 +291,7 @@ public class ZephyrionLeaderHandler {
                 destroyButtons.add(Buttons.red(
                         p2.factionButtonChecker() + "zephShipDestroy_" + faction + "_" + unitTypeString + "_"
                                 + tile.getPosition(),
-                        Msg.of("common.zephyrionLeader.in")
+                        Msg.of("homebrew.zephyrionLeader.in.button")
                                 .with("stringUtils", StringUtils.capitalize(unitTypeString))
                                 .with("system", tile.getRepresentationForButtons(game, p2))
                                 .build(game)));
@@ -316,7 +317,7 @@ public class ZephyrionLeaderHandler {
         if (p2 == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.zephyrionLeader.couldNotResolveShipDestruction")
+                    Msg.of("homebrew.zephyrionLeader.couldNotResolveShipDestruction")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;

@@ -35,7 +35,7 @@ public class RemoveCCCommand extends AddRemoveTokenCommand {
             if (ccPath == null) {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Msg.of("common.removeCCCommand.commandTokenNotValidAnd")
+                        Msg.of("map.removeCCCommand.commandTokenNotValidAnd")
                                 .with("color", String.valueOf(color))
                                 .build(game));
             }

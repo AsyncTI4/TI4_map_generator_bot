@@ -131,7 +131,7 @@ public class BeansRelicHandler {
         AddPlanetService.addPlanet(player, LIBERTALIA, game, event, false);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.beansRelic.placedLibertaliaInAndGainedControl")
+                Msg.of("homebrew.beansRelic.placedLibertaliaInAndGainedControl")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -204,14 +204,14 @@ public class BeansRelicHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.beansRelic.exhaustedRiverOfParadiseReadiedAnd")
+                Msg.of("homebrew.beansRelic.exhaustedRiverOfParadiseReadiedAnd")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with(
                                 "detail",
                                 (repairMechs
-                                        ? Msg.of("common.choice.repairedAllDamagedMechs")
-                                        : Msg.of("common.choice.placed2InfantryThere")))
+                                        ? Msg.of("homebrew.choice.repairedAllDamagedMechs")
+                                        : Msg.of("homebrew.choice.placed2InfantryThere")))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -336,7 +336,7 @@ public class BeansRelicHandler {
             buttons.add(Buttons.red(owner.factionButtonChecker() + DECLINE_OUROBOROS_FRAGMENT, "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments")
+                    Msg.of("homebrew.beansRelic.anotherPlayerPurgedRelicFragments")
                             .build(game),
                     buttons);
         }
@@ -430,7 +430,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.beansRelic.thereNoEligibleStrategyCards").build(game));
+                    Msg.of("homebrew.beansRelic.thereNoEligibleStrategyCards").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -663,7 +663,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.beansRelic.thereNoLegalOutcomesHand").build(game));
+                    Msg.of("homebrew.beansRelic.thereNoLegalOutcomesHand").build(game));
             return true;
         }
         MessageHelper.sendMessageToChannelWithButtons(

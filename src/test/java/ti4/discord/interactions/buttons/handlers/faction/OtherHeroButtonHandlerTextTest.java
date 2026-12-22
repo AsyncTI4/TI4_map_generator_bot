@@ -18,15 +18,15 @@ class OtherHeroButtonHandlerTextTest extends BaseTi4Test {
 
     @Test
     void heroPromptsMatch() {
-        assertThat(en(Msg.of("common.otherHero.sardakk.continue").with("player", P)))
+        assertThat(en(Msg.of("leader.otherHero.sardakk.continue").with("player", P)))
                 .isEqualTo(P + ", all ships have been removed, please continue to invasion.");
         // The Orlando prompt stretches "Apollo" with a random number of extra p's.
-        assertThat(en(Msg.of("common.otherHero.orlando.choose")
+        assertThat(en(Msg.of("leader.otherHero.orlando.choose")
                         .with("player", P)
                         .with("p", "ppp")))
                 .isEqualTo(P + ", please choose the unit that recently died, with which you wish to resolve _A" + "ppp"
                         + "ollo Protocol_.");
-        assertThat(en(Msg.of("common.otherHero.bastion.choose").with("player", P)))
+        assertThat(en(Msg.of("leader.otherHero.bastion.choose").with("player", P)))
                 .isEqualTo(
                         P
                                 + ", please choose the galvanized unit that recently died, with which you wish to resolve _Intelligence Unshackled_.");

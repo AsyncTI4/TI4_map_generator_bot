@@ -35,7 +35,7 @@ class HijackAcd2ButtonHandler {
                 if (space.getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "hijackShip_" + tile.getPosition() + "_" + type.name(),
-                            Msg.of("ac.hijackAcd2.in")
+                            Msg.of("ac.hijackAcd2.in.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")

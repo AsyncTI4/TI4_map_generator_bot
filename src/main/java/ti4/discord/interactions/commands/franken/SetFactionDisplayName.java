@@ -35,12 +35,12 @@ class SetFactionDisplayName extends GameStateSubcommand {
         if ("none".equals(displayName)) {
             player.setDisplayName(null);
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.factionDisplay").build(player.getGame()));
+                    event, Msg.of("setup.factionDisplayNameRemoved").build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.setFactionDisplayName.displayNameSetTo")
+                Msg.of("setup.setFactionDisplayName.displayNameSetTo")
                         .with("faction", player.getFactionEmojiOrColor())
                         .with("displayName", displayName)
                         .build(player));

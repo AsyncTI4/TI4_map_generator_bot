@@ -24,8 +24,8 @@ public class YssarilButtonHandler {
 
     public static final CardSendTracker HERO_TRACKER = new CardSendTracker(
             "heroCardsYssaril_",
-            Msg.of("common.heroCards.status"),
-            Msg.of("common.heroCards.finished").with("faction", "Yssaril"));
+            Msg.of("faction.heroCards.status"),
+            Msg.of("faction.heroCards.finished").with("faction", "Yssaril"));
 
     @ButtonHandler("yssarilHeroInitialOffering_")
     public static void yssarilHeroInitialOffering(
@@ -49,7 +49,7 @@ public class YssarilButtonHandler {
         if (acStringID == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.yssaril.unableFindAcId")
+                    Msg.of("faction.yssaril.unableFindAcId")
                             .with("acID", String.valueOf(acID))
                             .with("player", String.valueOf(player.getUserName()))
                             .build(game));
@@ -62,14 +62,14 @@ public class YssarilButtonHandler {
         ButtonHelper.deleteMessage(event);
         acButtons.add(Buttons.green(
                 "takeAC_" + acID + "_" + player.getFaction(),
-                Msg.of("common.yssaril.hero.take.button").with("card", buttonLabel),
+                Msg.of("faction.yssaril.hero.take.button").with("card", buttonLabel),
                 Lang.of(yssaril),
                 CardEmojis.getACEmoji(game)));
         acButtons.add(Buttons.red(
                 "yssarilHeroRejection_" + player.getFaction(),
-                Msg.of("common.yssaril.hero.reject.button").with("card", buttonLabel),
+                Msg.of("faction.yssaril.hero.reject.button").with("card", buttonLabel),
                 Lang.of(yssaril)));
-        String message = Msg.of("common.yssaril.hero.offered")
+        String message = Msg.of("faction.yssaril.hero.offered")
                 .with("player", yssaril.getRepresentationUnfogged())
                 .with("offerer", offerName)
                 .with("card", buttonLabel)
@@ -79,7 +79,7 @@ public class YssarilButtonHandler {
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),
-                Msg.of("common.yssaril.referenceTextActionCardsOffered").build(game),
+                Msg.of("faction.yssaril.referenceTextActionCardsOffered").build(game),
                 ac.getRepresentationEmbed(false, false, game, Lang.of(yssaril)));
     }
 
@@ -87,7 +87,7 @@ public class YssarilButtonHandler {
     public static void yssarilMinisterOfPolicy(ButtonInteractionEvent event, Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.yssaril.ministerOfPolicy")
+                Msg.of("faction.yssaril.ministerOfPolicy")
                         .with("player", player.getFactionEmoji())
                         .build(game));
         ActionCardHelper.drawActionCards(player, 1);
@@ -99,7 +99,7 @@ public class YssarilButtonHandler {
         String playerFaction = buttonID.replace("yssarilHeroRejection_", "");
         Player notYssaril = game.getPlayerFromColorOrFaction(playerFaction);
         if (notYssaril != null) {
-            String message = Msg.of("common.yssaril.hero.rejected")
+            String message = Msg.of("faction.yssaril.hero.rejected")
                     .with("player", notYssaril.getRepresentationUnfogged())
                     .build(notYssaril);
             MessageHelper.sendMessageToChannel(notYssaril.getCardsInfoThread(), message);

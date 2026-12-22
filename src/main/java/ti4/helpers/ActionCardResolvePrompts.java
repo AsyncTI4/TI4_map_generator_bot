@@ -85,7 +85,7 @@ public final class ActionCardResolvePrompts {
     }
 
     public String resolveLabel() {
-        return text(Msg.of("ac.resolve.button").with("card", Arg.raw(cardName)));
+        return text(Msg.of("common.resolve.button").with("card", Arg.raw(cardName)));
     }
 
     public String resolveByAnyoneLabel() {

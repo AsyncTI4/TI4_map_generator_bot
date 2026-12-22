@@ -90,7 +90,7 @@ public class VanguardBreakthroughHandler {
                     buttons.add(Buttons.green(
                             trainingDummiesPrefix(player, strategyCardHolder) + tile.getPosition() + "|"
                                     + planet.getName(),
-                            Msg.of("common.thurvialiAbility.placeInfantryOn")
+                            Msg.of("common.thurvialiAbility.placeInfantryOn.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .build(game),
                             FactionEmojis.vanguard));

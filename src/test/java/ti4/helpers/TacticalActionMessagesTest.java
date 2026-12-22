@@ -181,7 +181,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                             + "). Use the button to roll for them:");
         }
         assertThat(en(Msg.of("tactical.spaceCannon.decline.button"))).isEqualTo("Decline PDS");
-        assertThat(en(Msg.of("tactical.spaceCannon.roll.button"))).isEqualTo("Roll Space Cannon Offense");
+        assertThat(en(Msg.of("common.rollSpaceCannonOffense.button"))).isEqualTo("Roll Space Cannon Offense");
     }
 
     @Test
@@ -249,7 +249,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
         assertThat(en(TacticalActionMessages.takeActionCardButton("yellow"))).isEqualTo("Take AC from " + "yellow");
         Map<String, String> labels = Map.ofEntries(
                 Map.entry("tactical.end.emphidia.button", "Use Crown of Emphidia To Explore"),
-                Map.entry("tactical.end.redistribute.button", "Redistribute Command Tokens"),
+                Map.entry("common.redistributeCommandTokens.button", "Redistribute Command Tokens"),
                 Map.entry("tactical.activation.nanoLink.button", "Play Nano-Link Permit"),
                 Map.entry("tactical.activation.courierTransport.button", "Use Courier Transport"),
                 Map.entry("common.noThanks.button", "No Thanks"),

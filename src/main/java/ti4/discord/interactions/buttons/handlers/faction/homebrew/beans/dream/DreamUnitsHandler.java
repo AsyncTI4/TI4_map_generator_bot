@@ -52,8 +52,8 @@ public class DreamUnitsHandler {
 
     private static void sendLiturgyMenu(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("dream_offer_add_nexus", Msg.of("common.game.nexusAdd.button"), Lang.of(game)));
-        buttons.add(Buttons.blue("dream_offer_move_nexus", Msg.of("common.game.nexusMove.button"), Lang.of(game)));
+        buttons.add(Buttons.green("dream_offer_add_nexus", Msg.of("homebrew.addNexusToken.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("dream_offer_move_nexus", Msg.of("homebrew.moveNexusToken.button"), Lang.of(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
 
         MessageHelper.sendMessageToChannelWithButtons(
@@ -79,7 +79,7 @@ public class DreamUnitsHandler {
         for (Tile tileWithUnits : getLiturgyDestinations(game, player, activeTile)) {
             placementButtons.add(Buttons.green(
                     "dream_add_nexus" + tileWithUnits.getPosition(),
-                    Msg.of("common.dreamUnits.placeNexusIn")
+                    Msg.of("homebrew.dreamUnits.placeNexusIn.button")
                             .with("system", tileWithUnits.getRepresentationForButtons(game, player))
                             .build(game)));
         }
@@ -119,7 +119,7 @@ public class DreamUnitsHandler {
                     .anyMatch(toTile -> !toTile.getPosition().equals(fromTile.getPosition()))) {
                 buttons.add(Buttons.blue(
                         "dream_offer_move_nexus_from_" + fromTile.getPosition(),
-                        Msg.of("common.dreamBreakthrough.moveNexusFrom")
+                        Msg.of("homebrew.dreamBreakthrough.moveNexusFrom.button")
                                 .with("system", fromTile.getRepresentationForButtons(game, player))
                                 .build(game)));
             }
@@ -149,7 +149,7 @@ public class DreamUnitsHandler {
                 .filter(toTile -> !toTile.getPosition().equals(fromTile.getPosition()))
                 .map(toTile -> Buttons.blue(
                         "dream_move_nexus" + fromTile.getPosition() + "_to_" + toTile.getPosition(),
-                        Msg.of("common.dreamUnits.moveNexusTo")
+                        Msg.of("homebrew.dreamUnits.moveNexusTo.button")
                                 .with("system", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -188,7 +188,7 @@ public class DreamUnitsHandler {
                 .filter(toTile -> !toTile.getPosition().equals(fromTile.getPosition()))
                 .map(toTile -> Buttons.blue(
                         "dream_move_nexus" + fromTile.getPosition() + "_to_" + toTile.getPosition(),
-                        Msg.of("common.dreamUnits.moveNexusTo")
+                        Msg.of("homebrew.dreamUnits.moveNexusTo.button")
                                 .with("system", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
@@ -214,18 +214,18 @@ public class DreamUnitsHandler {
                 || DreamAbilitiesHandler.hasNexusToken(tile)
                 || !getLiturgyDestinations(game, player, activeTile).contains(tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusInvalidPlacement").build(game));
+                    event, Msg.of("homebrew.notValidNexusTokenPlacement").build(game));
             return;
         }
         if (!addNexusTokenToTile(game, tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusInvalidPlacement").build(game));
+                    event, Msg.of("homebrew.notValidNexusTokenPlacement").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.dreamUnits.addedANexusTokenTo")
+                Msg.of("homebrew.dreamUnits.addedANexusTokenTo")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -236,7 +236,7 @@ public class DreamUnitsHandler {
         String[] parts = TO_.split(buttonID.replace("dream_move_nexus", ""));
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusRequest").build(game));
+                    event, Msg.of("homebrew.couldNotParseNexusMoveRequest").build(game));
             return;
         }
         Tile fromTile = game.getTileByPosition(parts[0]);
@@ -249,18 +249,18 @@ public class DreamUnitsHandler {
                 || fromTile.getPosition().equals(toTile.getPosition())
                 || !getLiturgyDestinations(game, player, activeTile).contains(toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusInvalidMove").build(game));
+                    event, Msg.of("homebrew.notValidNexusTokenMove").build(game));
             return;
         }
         if (!moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusAbsent").build(game));
+                    event, Msg.of("homebrew.sourceSystemDoesNotContain").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.dreamBreakthrough.movedANexusTokenTo")
+                Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
                         .with("player", player.getRepresentation())
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -410,7 +410,7 @@ public class DreamUnitsHandler {
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamUnits.couldNotParseRecurringPayment").build(game));
+                    Msg.of("homebrew.dreamUnits.couldNotParseRecurringPayment").build(game));
             return;
         }
 
@@ -419,7 +419,7 @@ public class DreamUnitsHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamUnits.thereNoValidPlanetsRecurring").build(game));
+                    Msg.of("homebrew.dreamUnits.thereNoValidPlanetsRecurring").build(game));
             return;
         }
 
@@ -438,7 +438,8 @@ public class DreamUnitsHandler {
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamUnits.couldNotParseRecurringPlacement").build(game));
+                    Msg.of("homebrew.dreamUnits.couldNotParseRecurringPlacement")
+                            .build(game));
             return;
         }
         int remaining = Integer.parseInt(parts[0]);
@@ -446,7 +447,7 @@ public class DreamUnitsHandler {
         if (planetParts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamUnits.couldNotParseRecurringDestination")
+                    Msg.of("homebrew.dreamUnits.couldNotParseRecurringDestination")
                             .build(game));
             return;
         }
@@ -457,7 +458,7 @@ public class DreamUnitsHandler {
                 || getRecurringMechPlanetButtons(game, player, remaining, planetParts[1]).stream()
                         .noneMatch(button -> button.getCustomId().equals(buttonID))) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.dreamUnits.notValidPlanetRecurring").build(game));
+                    event, Msg.of("homebrew.dreamUnits.notValidPlanetRecurring").build(game));
             return;
         }
 
@@ -465,7 +466,7 @@ public class DreamUnitsHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.dreamUnits.placedTheRecurringOn")
+                Msg.of("homebrew.dreamUnits.placedTheRecurringOn")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -483,7 +484,7 @@ public class DreamUnitsHandler {
                 }
                 buttons.add(Buttons.green(
                         "dream_recurring_mech_" + remaining + "_to_" + planet.getName() + "_from_" + sourcePlanet,
-                        Msg.of("common.dreamUnits.placeOn")
+                        Msg.of("homebrew.dreamUnits.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

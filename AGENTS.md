@@ -196,6 +196,9 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
 - **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
   - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
     `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
+    `common` is only for text used in several areas; homebrew text goes in `homebrew`. Search the bundles for the English
+    text first and reuse its key. Name the flow after the feature or component, never a Java class or a catch-all like
+    `game`, and end button labels with `.button`. `MessageKeyHygieneTest` fails the build on duplicates and such names.
   - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent.
     Do not add private `text` / `build` / `withPlayer` wrappers: use `msg.build(...)`, `msg.withPlayer(player, form)`
     for a `{player}` argument, `Buttons.green(id, msg, game)` (or a `Player`), and

@@ -97,7 +97,7 @@ public class RevenantTechHandler {
         if (tile == null || !FoWHelper.playerHasActualShipsInSystem(player, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.systemUnknown").build(game));
+                    Msg.of("homebrew.unableResolveSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -106,7 +106,7 @@ public class RevenantTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.revenantTech.chooseUpTo2UnitsTo")
+                Msg.of("homebrew.revenantTech.chooseUpTo2UnitsTo")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),

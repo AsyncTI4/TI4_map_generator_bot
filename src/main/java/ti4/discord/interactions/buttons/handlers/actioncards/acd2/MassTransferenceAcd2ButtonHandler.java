@@ -137,7 +137,7 @@ class MassTransferenceAcd2ButtonHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "massTransSource_" + remaining + "_" + type.name() + "_"
                                     + planet.getName(),
-                            Msg.of("ac.massTransferenceAcd2.move1FromThere")
+                            Msg.of("ac.massTransferenceAcd2.move1FromThere.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")

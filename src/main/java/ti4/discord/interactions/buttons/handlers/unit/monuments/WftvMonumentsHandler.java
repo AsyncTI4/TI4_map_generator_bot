@@ -186,7 +186,7 @@ public class WftvMonumentsHandler {
     public static Button getAnachronSallyportMoveFromButton(Game game, Player player, Tile tile) {
         return Buttons.green(
                 player.factionButtonChecker() + USE_ANACHRON_SALLYPORT + "tacticalMoveFrom_" + tile.getPosition(),
-                Msg.of("common.wftvMonuments.exhaustsAnachronSallyport")
+                Msg.of("homebrew.wftvMonuments.exhaustsAnachronSallyport.button")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 tile.getTileEmoji(player));
@@ -205,7 +205,7 @@ public class WftvMonumentsHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.wftvMonuments.exhaustedAnachronSallyportOnlyGroundForces")
+                Msg.of("homebrew.wftvMonuments.exhaustedAnachronSallyportOnlyGroundForces")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
@@ -359,13 +359,13 @@ public class WftvMonumentsHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                Msg.of("common.wftvMonuments.exhaustedWithRostrumOfDuesExtra")
+                Msg.of("homebrew.wftvMonuments.exhaustedWithRostrumOfDuesExtra")
                         .with("player", player.getRepresentationNoPing())
                         .with("planetRepresentation", planetRepresentation)
                         .with("votes", votes)
                         .build(game),
                 owner,
-                Msg.of("common.wftvMonuments.exhaustedYourPlanetWithRostrumOf")
+                Msg.of("homebrew.wftvMonuments.exhaustedYourPlanetWithRostrumOf")
                         .with("player", owner.getRepresentationUnfogged())
                         .with("foWHelper", FoWHelper.actorOrAnon(game, player, "another player"))
                         .with("planetRepresentation", planetRepresentation)
@@ -378,7 +378,7 @@ public class WftvMonumentsHandler {
         int votes = getRostrumOfDuesVotes(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.wftvMonuments.willRostrumDuesButtonOther")
+                Msg.of("homebrew.wftvMonuments.willRostrumDuesButtonOther")
                         .with("count", votes)
                         .build(game));
         ButtonHelper.deleteMessage(event);

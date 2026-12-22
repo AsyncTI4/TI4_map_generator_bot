@@ -36,8 +36,8 @@ public class FrankenFactionDisplay {
     static Container draftPage(Game game, Container summary, int requestedPage, boolean canFinish) {
         List<Container> pages = paginate(summary, DRAFT_CONTROLS_COMPONENT_COUNT);
         int page = Math.clamp(requestedPage, 0, pages.size() - 1);
-        List<Button> buttons = new ArrayList<>(
-                List.of(Buttons.green("factionEmbedRefresh", Msg.of("setup.bag.refresh.button"), Lang.of(game))));
+        List<Button> buttons = new ArrayList<>(List.of(
+                Buttons.green("factionEmbedRefresh", Msg.of("common.refreshFactionDisplay.button"), Lang.of(game))));
         buttons.addAll(ComponentPanel.pageButtons(
                 index -> PAGE_BUTTON_PREFIX + index,
                 page,

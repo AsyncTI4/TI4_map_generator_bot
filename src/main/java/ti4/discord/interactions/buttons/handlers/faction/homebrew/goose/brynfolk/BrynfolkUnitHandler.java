@@ -44,7 +44,7 @@ public class BrynfolkUnitHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.brynfolkUnit.returned1ControlTokenFromBlot")
+                Msg.of("homebrew.brynfolkUnit.returned1ControlTokenFromBlot")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

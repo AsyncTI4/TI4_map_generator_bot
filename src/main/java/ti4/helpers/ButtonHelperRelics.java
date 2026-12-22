@@ -32,10 +32,10 @@ public class ButtonHelperRelics {
         if (p2 != null) {
             SupportedLanguage lang = Lang.of(p2);
             Button sdButton = Buttons.green(
-                    "jrStructure_sd", Msg.of("explore.relic.jr.spaceDock.button"), lang, UnitEmojis.spacedock);
+                    "jrStructure_sd", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
             Button pdsButton =
-                    Buttons.green("jrStructure_pds", Msg.of("explore.relic.jr.pds.button"), lang, UnitEmojis.pds);
-            Button tgButton = Buttons.green("jrStructure_tg", Msg.of("explore.relic.jr.tradeGood.button"), lang);
+                    Buttons.green("jrStructure_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
+            Button tgButton = Buttons.green("jrStructure_tg", Msg.of("common.gain1TradeGood.button"), lang);
             List<Button> buttons = new ArrayList<>();
             buttons.add(sdButton);
             buttons.add(pdsButton);
@@ -47,7 +47,7 @@ public class ButtonHelperRelics {
                                     .isEmpty())) {
                 buttons.add(Buttons.green(
                         "jrStructure_monument",
-                        Msg.of("common.game.monument.button"),
+                        Msg.of("common.place1Monument.button"),
                         Lang.of(game),
                         UnitEmojis.Monument));
             }

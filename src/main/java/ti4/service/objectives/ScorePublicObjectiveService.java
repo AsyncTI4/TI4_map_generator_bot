@@ -160,7 +160,7 @@ public class ScorePublicObjectiveService {
                             + Msg.of("status.scoringBonus.dark").build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = player.getRepresentationUnfogged()
-                    + Msg.of("status.scoringBonus.tokens").build(game) + " "
+                    + Msg.of("common.currentCommandTokens").build(game) + " "
                     + player.getCCRepresentation()
                     + Msg.of("status.scoringBonus.gain").build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
@@ -176,8 +176,7 @@ public class ScorePublicObjectiveService {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game)));
             buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
-            buttons.add(Buttons.green(
-                    "drawSingularNewSpliceCard_genome", Msg.of("status.score.yinAscendant.genome.button"), lang));
+            buttons.add(Buttons.green("drawSingularNewSpliceCard_genome", Msg.of("common.draw1Genome.button"), lang));
             buttons.add(Buttons.doneRedDeleteButtons(lang));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
@@ -279,7 +278,7 @@ public class ScorePublicObjectiveService {
                                 player,
                                 game,
                                 event,
-                                Msg.of("common.commanders.muaat.reason.scored")
+                                Msg.of("common.muaat.reason.scored")
                                         .with("emoji", Arg.emoji(CardEmojis.Public2))
                                         .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize")));
                     }
@@ -298,7 +297,7 @@ public class ScorePublicObjectiveService {
                                 player,
                                 game,
                                 event,
-                                Msg.of("common.commanders.muaat.reason.scored")
+                                Msg.of("common.muaat.reason.scored")
                                         .with("emoji", Arg.emoji(CardEmojis.Public2))
                                         .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize")));
                     }
@@ -354,7 +353,7 @@ public class ScorePublicObjectiveService {
                     player,
                     game,
                     event,
-                    Msg.of("common.commanders.muaat.reason.scored")
+                    Msg.of("common.muaat.reason.scored")
                             .with("emoji", Arg.emoji(CardEmojis.Public1))
                             .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead")));
         }

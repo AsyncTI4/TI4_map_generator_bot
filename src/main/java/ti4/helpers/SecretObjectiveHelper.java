@@ -292,7 +292,7 @@ public class SecretObjectiveHelper {
                             .with("player", player.getRepresentation())
                             .build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = Msg.of("status.secret.tokens")
+            String message2 = Msg.of("common.currentCommandTokensGain1Command")
                     .with("player", player.getRepresentationUnfogged())
                     .with("tokens", player.getCCRepresentation())
                     .build(game);
@@ -302,7 +302,10 @@ public class SecretObjectiveHelper {
         if (player.hasTech("tf-plausibled") || player.hasAbility("plausible_deniability_br")) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
-                    "non_sc_draw_so", Msg.of("status.secret.draw.button"), Lang.of(game), CardEmojis.SecretObjective));
+                    "non_sc_draw_so",
+                    Msg.of("common.drawSecretObjective.button"),
+                    Lang.of(game),
+                    CardEmojis.SecretObjective));
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -322,13 +325,13 @@ public class SecretObjectiveHelper {
                             .build(game));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game))
-                    .withLabel(Msg.of("status.secret.ability.button").build(game)));
+                    .withLabel(Msg.of("common.draw1Ability.button").build(game)));
             buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game))
-                    .withLabel(Msg.of("status.secret.upgrade.button").build(game)));
+                    .withLabel(Msg.of("common.draw1UnitUpgrade.button").build(game)));
             buttons.add(Buttons.green(
-                    "drawSingularNewSpliceCard_genome", Msg.of("status.secret.genome.button"), Lang.of(game)));
+                    "drawSingularNewSpliceCard_genome", Msg.of("common.draw1Genome.button"), Lang.of(game)));
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-            String message2 = Msg.of("status.secret.resolve")
+            String message2 = Msg.of("status.score.yinAscendant.resolve")
                     .with("player", player.getRepresentationUnfogged())
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
@@ -439,7 +442,8 @@ public class SecretObjectiveHelper {
     public static void showUnscored(Game game, GenericInteractionCreateEvent event) {
         if (game.isFowMode() && !isGmRoom(game, event.getMessageChannel())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("status.secret.fog").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("common.commandDisabledFogMode").build(game));
             return;
         }
         List<String> defaultSecrets =

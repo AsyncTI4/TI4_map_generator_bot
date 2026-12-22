@@ -55,8 +55,8 @@ public class PlayerStatsPanel {
 
     enum Section {
         MAIN(Msg.of("fow.stats.main.button"), MiscEmojis.tg),
-        TECHNOLOGY(Msg.of("fow.stats.tech.button"), TechEmojis.SynergyAll),
-        PLANETS(Msg.of("fow.stats.planets.button"), MiscEmojis.ResInf),
+        TECHNOLOGY(Msg.of("common.technology.button"), TechEmojis.SynergyAll),
+        PLANETS(Msg.of("common.planets.button"), MiscEmojis.ResInf),
         LEADERS_AND_CARDS(Msg.of("fow.stats.leaders.button"), LeaderEmojis.Agent),
         UNITS(Msg.of("fow.stats.units.button"), UnitEmojis.carrier),
         OTHERS(Msg.of("fow.stats.other.button"), ExploreEmojis.Relic);

@@ -186,7 +186,7 @@ public class AshenUnitHandler {
                 game,
                 attacker.getColor(),
                 infantryToCommit + " infantry " + planetHolder.getName());
-        String pyreMessage = Msg.of("common.ashenUnit.committedToWithThePyre")
+        String pyreMessage = Msg.of("homebrew.ashenUnit.committedToWithThePyre")
                 .with("player", attacker.getRepresentation())
                 .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
                 .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
@@ -199,7 +199,7 @@ public class AshenUnitHandler {
         if (defender != attacker) {
             MessageHelper.sendMessageToChannel(
                     defender.getCorrectChannel(),
-                    Msg.of("common.ashenUnit.committedTo")
+                    Msg.of("homebrew.ashenUnit.committedTo")
                             .with("player", attacker.getRepresentationNoPing())
                             .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
                             .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
@@ -271,7 +271,7 @@ public class AshenUnitHandler {
                             + triggerCount
                             + "|"
                             + unitId,
-                    Msg.of("common.ashenUnit.useAshfallEngineOn")
+                    Msg.of("homebrew.ashenUnit.useAshfallEngineOn.button")
                             .with("planet", Helper.getPlanetRepresentationNoResInf(planet, game))
                             .build(game)));
         }
@@ -369,7 +369,7 @@ public class AshenUnitHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.ashenUnit.placed1BalefireSentinelOnYou")
+                Msg.of("homebrew.ashenUnit.placed1BalefireSentinelOnYou")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("pending", pending)
@@ -549,7 +549,7 @@ public class AshenUnitHandler {
                     && !planet.isSpaceStation()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + ASHEN_MECH_REVIVE_PREFIX + planet.getName(),
-                        Msg.of("common.ashenUnit.place1MechOn")
+                        Msg.of("homebrew.ashenUnit.place1MechOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         UnitEmojis.mech));

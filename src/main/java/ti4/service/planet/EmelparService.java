@@ -106,8 +106,8 @@ public class EmelparService {
                     Buttons.gray(prefix + monument.getId(), readyLabel("monument", monument.getName()), Lang.of(game)));
         }
         if (!game.isFowMode()) {
-            buttons.add(
-                    Buttons.gray("getOtherFactionsEmelpar", Msg.of("common.game.readyOther.button"), Lang.of(game)));
+            buttons.add(Buttons.gray(
+                    "getOtherFactionsEmelpar", Msg.of("planet.readyAnotherPlayersComponents.button"), Lang.of(game)));
         }
 
         return buttons;
@@ -122,14 +122,14 @@ public class EmelparService {
                     player2.getFactionModel().getShortName(),
                     player2.getFactionEmoji()));
         }
-        String msg = Msg.of("common.emelpar.chooseFaction").build(game);
+        String msg = Msg.of("planet.emelpar.chooseFaction").build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(value = "getEmelparButtons_", save = false)
     private static void getEmelparButtons(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String msg = Msg.of("common.emelpar.chooseComponent")
+        String msg = Msg.of("planet.emelpar.chooseComponent")
                 .with("player", player.getRepresentationUnfogged())
                 .build(game);
         Player player2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
@@ -140,11 +140,11 @@ public class EmelparService {
     }
 
     static Msg readyLabel(String kind, String name) {
-        return Msg.of("common.emelpar.ready.button").with("kind", kind).with("name", name);
+        return Msg.of("planet.emelpar.ready.button").with("kind", kind).with("name", name);
     }
 
     private static void postSummary(ButtonInteractionEvent event, Player player, String whatReadied) {
-        String summary = Msg.of("common.emelpar.readied")
+        String summary = Msg.of("planet.emelpar.readied")
                 .with("player", player.getRepresentationUnfogged())
                 .with("item", whatReadied)
                 .with("name", emelpar().getLegendaryNameRepresentation())
@@ -257,7 +257,7 @@ public class EmelparService {
                 player,
                 monument == null
                         ? monumentId
-                        : Msg.of("common.emelpar.monument")
+                        : Msg.of("planet.emelpar.monument")
                                 .with("name", monument.getName())
                                 .build(player));
     }

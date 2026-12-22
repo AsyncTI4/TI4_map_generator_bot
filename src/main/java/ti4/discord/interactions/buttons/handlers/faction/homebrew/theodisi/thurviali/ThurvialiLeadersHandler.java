@@ -122,7 +122,7 @@ public class ThurvialiLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                Msg.of("common.thurvialiLeaders.useProductionFromInYourCombined")
+                Msg.of("homebrew.thurvialiLeaders.useProductionFromInYourCombined")
                         .with("player", target.getRepresentation())
                         .with("helper", Helper.getProductionValueOfUnitHolder(target, game, tile, holder, true))
                         .with("name", unit.localizedName(Lang.of(game)))
@@ -174,7 +174,7 @@ public class ThurvialiLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.thurvialiLeaders.placeUnitsInRemainingCombinedCost")
+                Msg.of("homebrew.thurvialiLeaders.placeUnitsInRemainingCombinedCost")
                         .with("player", player.getRepresentation())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("getThurvialiHeroPlacementBudget", getThurvialiHeroPlacementBudget(game, player))
@@ -297,7 +297,7 @@ public class ThurvialiLeadersHandler {
                                     + holder.getName()
                                     + "|"
                                     + unitKey.asyncID(),
-                            Msg.of("explore.blueReverieExplore.useIn")
+                            Msg.of("explore.blueReverieExplore.useIn.button")
                                     .with("name", unit.localizedName(Lang.of(game)))
                                     .with("system", tile.getRepresentationForButtons(game, target))
                                     .build(game)));

@@ -69,7 +69,7 @@ public class ScrapyardAbilitiesHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.scrapyardAbilities.choose2CustomRigs").build(game),
+                Msg.of("homebrew.scrapyardAbilities.choose2CustomRigs").build(game),
                 embeds,
                 rigs);
     }
@@ -255,7 +255,7 @@ public class ScrapyardAbilitiesHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_REPURPOSED_PARTS_DOCK + tile.getPosition() + "|"
                                 + destroyedCost + "|" + combatRound,
-                        Msg.of("common.deepTech.produceIn")
+                        Msg.of("homebrew.deepTech.produceIn.button")
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();

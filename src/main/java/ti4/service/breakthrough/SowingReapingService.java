@@ -26,7 +26,7 @@ import ti4.service.regex.RegexService;
 public class SowingReapingService {
 
     private Msg goods(int count) {
-        return Msg.of("common.sowing.goods").with("count", Arg.count(count));
+        return Msg.of("faction.sowing.goods").with("count", Arg.count(count));
     }
 
     public void sendTheSowingButtons(Game game) {
@@ -39,13 +39,13 @@ public class SowingReapingService {
         for (int i = 1; i <= Math.min(3, firmament.getTg()); i++) {
             buttons.add(Buttons.green(
                     firmament.factionButtonChecker() + "theSowingAddTg_" + i,
-                    Msg.of("common.sowing.amount.button").with("count", Arg.count(i)),
+                    Msg.of("faction.sowing.amount.button").with("count", Arg.count(i)),
                     Lang.of(game),
                     MiscEmojis.getTGorNomadCoinEmoji(game)));
         }
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
-        String message = Msg.of("common.sowing.offer")
+        String message = Msg.of("faction.sowing.offer")
                 .with("player", firmament.getRepresentation())
                 .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(game)))
                 .with("stored", goods(firmament.getBreakthroughTGs("firmamentbt")))
@@ -63,7 +63,7 @@ public class SowingReapingService {
             player.setBreakthroughTGs("firmamentbt", player.getBreakthroughTGs("firmamentbt") + amt);
             player.setTg(player.getTg() - amt);
 
-            String message = Msg.of("common.sowing.added")
+            String message = Msg.of("faction.sowing.added")
                     .with("player", player.getRepresentation(false, false))
                     .with("amount", goods(amt))
                     .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(player)))
@@ -90,7 +90,7 @@ public class SowingReapingService {
         obsidian.setBreakthroughTGs("obsidianbt", 0);
 
         String change = obsidian.gainTG(tgs * 2);
-        String message = Msg.of("common.reaping.collected")
+        String message = Msg.of("faction.reaping.collected")
                 .with("player", obsidian.getRepresentation())
                 .with("amount", goods(tgs))
                 .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(game)))
@@ -109,7 +109,7 @@ public class SowingReapingService {
     private void addTgToTheReaping(ButtonInteractionEvent event, Player player) {
         int total = player.getBreakthroughTGs("obsidianbt") + 1;
         player.setBreakthroughTGs("obsidianbt", total);
-        String message = Msg.of("common.reaping.added")
+        String message = Msg.of("faction.reaping.added")
                 .with("player", player.getRepresentation(false, false))
                 .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(player)))
                 .with("stored", goods(total))

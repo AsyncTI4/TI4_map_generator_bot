@@ -48,7 +48,7 @@ public class TurnMessages {
 
     public static Msg turnButtonsPrompt(@Nullable Object initiative) {
         if (initiative == null) {
-            return Msg.of("turn.start.buttons");
+            return Msg.of("common.doTurn");
         }
         return Msg.of("turn.start.buttonsWithInitiative").with("initiative", String.valueOf(initiative));
     }

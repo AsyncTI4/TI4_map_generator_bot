@@ -357,7 +357,7 @@ class DeleteButtonsButtonHandler {
                         && !buttonID.contains("integrated")) {
                     buttons.add(Buttons.green(
                             "exhaustTech_dsbenty",
-                            Msg.of("common.game.replicators.button"),
+                            Msg.of("common.mergedReplicators.button"),
                             Lang.of(game),
                             FactionEmojis.bentor));
                 }
@@ -380,14 +380,11 @@ class DeleteButtonsButtonHandler {
                         && !"solBtBuild".equalsIgnoreCase(buttonID)
                         && !buttonID.contains("integrated")) {
                     buttons.add(Buttons.red(
-                            "useTech_st",
-                            Msg.of("tactical.production.sarweenTools.button"),
-                            lang,
-                            TechEmojis.CyberneticTech));
+                            "useTech_st", Msg.of("common.sarweenTools.button"), lang, TechEmojis.CyberneticTech));
                 }
                 if (IxthLegendaryButtonHandler.canUseImperialShipyard(player, tile)) {
                     buttons.add(Buttons.red(
-                            "useAlpertCostReduction", Msg.of("common.game.shipyard.button"), Lang.of(game)));
+                            "useAlpertCostReduction", Msg.of("common.imperialShipyard.button"), Lang.of(game)));
                 }
                 if (player.hasTechReady("tf-sledfactories")
                         && !"muaatagent".equalsIgnoreCase(buttonID)
@@ -401,10 +398,11 @@ class DeleteButtonsButtonHandler {
                             TechEmojis.CyberneticTech));
                 }
                 if (player.hasRelic("boon_of_the_cerulean_god")) {
-                    buttons.add(Buttons.red("useRelic_boon", Msg.of("common.game.cerulean.button"), Lang.of(game)));
+                    buttons.add(
+                            Buttons.red("useRelic_boon", Msg.of("common.boonCeruleanGodRelic.button"), Lang.of(game)));
                 }
                 if (player.hasTechReady("absol_st")) {
-                    buttons.add(Buttons.red("useTech_absol_st", Msg.of("common.game.sarween.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("useTech_absol_st", Msg.of("common.sarweenTools.button"), Lang.of(game)));
                 }
                 if (player.hasUnexhaustedLeader("winnuagent")
                         && !"muaatagent".equalsIgnoreCase(buttonID)
@@ -533,7 +531,7 @@ class DeleteButtonsButtonHandler {
                 if (!game.getStoredValue("lumi7System").isEmpty()) {
                     Tile tile = game.getTileByPosition(game.getStoredValue("lumi7System"));
                     CommandCounterHelper.addCC(event, player, tile);
-                    String message = Msg.of("tactical.commandToken.reinforcement")
+                    String message = Msg.of("common.commandCounter.placed1CommandTokenReinforcementsSystem")
                             .with("player", player.getFactionEmojiOrColor())
                             .with("system", tile.getRepresentation(Lang.of(game)))
                             .build(game);

@@ -121,7 +121,7 @@ public class KairnPromissoryHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.kairnPromissory.attachedArchaeologicalOutpostTo")
+                Msg.of("homebrew.kairnPromissory.attachedArchaeologicalOutpostTo")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
@@ -147,11 +147,12 @@ public class KairnPromissoryHandler {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + KAIRN_PN_EXPLORE + tile.getPosition() + "|"
                                     + planet.getName() + "|" + trait,
-                            Msg.of("common.kairnPromissory.exploreAs")
+                            Msg.of("homebrew.kairnPromissory.exploreAs.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .with(
                                             "detail",
-                                            Msg.of("common.planet.traitName").with("trait", trait))
+                                            Msg.of("homebrew.planet.traitName.button")
+                                                    .with("trait", trait))
                                     .build(game),
                             ExploreEmojis.getTraitEmoji(trait)));
                 }

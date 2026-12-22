@@ -44,7 +44,7 @@ public class TaFactionTechHandler {
             if (planet != null && TaAbilityHandler.planetHasAnyAttachment(tile, planetName)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + QR_SELECT_PLANET + tile.getPosition() + "|" + planetName,
-                        Msg.of("common.taFactionTech.choose")
+                        Msg.of("homebrew.taFactionTech.choose.button")
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
             }
@@ -95,7 +95,7 @@ public class TaFactionTechHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.taFactionTech.chooseAStructureToPlaceOn")
+                Msg.of("homebrew.taFactionTech.chooseAStructureToPlaceOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(parts[1], game))
                         .build(game),
@@ -126,7 +126,7 @@ public class TaFactionTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.taFactionTech.placedOnWithQuantumRestructuring")
+                Msg.of("homebrew.taFactionTech.placedOnWithQuantumRestructuring")
                         .with("player", player.getRepresentationNoPing())
                         .with("name", structure.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(parts[2], game))
@@ -153,13 +153,14 @@ public class TaFactionTechHandler {
         List<String> targetPlanets = new ArrayList<>(player.getExhaustedPlanets());
         if (costPlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.noReady").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.thereNoReadiedPlanetsAvailable").build(game));
             return;
         }
         if (targetPlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.noExhausted").build(game));
+                    Msg.of("homebrew.thereNoExhaustedPlanetsReady").build(game));
             return;
         }
 
@@ -258,7 +259,7 @@ public class TaFactionTechHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.taFactionTech.exhaustedToReadyUsingResourceOptimization")
+                Msg.of("homebrew.taFactionTech.exhaustedToReadyUsingResourceOptimization")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(costPlanet, game))
                         .with("planet2", Helper.getPlanetRepresentation(targetPlanet, game))

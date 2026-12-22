@@ -42,14 +42,14 @@ public class XanLeaderHandler {
                 if (planet.getUnitCount(UnitType.Spacedock, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "xanCommanderFrom_sd_" + planet.getName(),
-                            Msg.of("common.xanLeader.moveSpaceDockFrom")
+                            Msg.of("homebrew.xanLeader.moveSpaceDockFrom.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .build(game)));
                 }
                 if (planet.getUnitCount(UnitType.Pds, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "xanCommanderFrom_pds_" + planet.getName(),
-                            Msg.of("common.jotunnBreakthrough.movePdsFrom")
+                            Msg.of("homebrew.jotunnBreakthrough.movePdsFrom.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .build(game)));
                 }
@@ -85,7 +85,7 @@ public class XanLeaderHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "xanCommanderMove_" + unitAlias + "_" + fromPlanet + "_"
                             + planet.getName(),
-                    Msg.of("common.dreamUnits.placeOn")
+                    Msg.of("homebrew.dreamUnits.placeOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game)));
         }
@@ -121,7 +121,7 @@ public class XanLeaderHandler {
                 removed.stream().map(unit -> unit.onUnitHolder(toHolder)).toList());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.xanLeader.movedAStructureFromTo")
+                Msg.of("homebrew.xanLeader.movedAStructureFromTo")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(fromPlanet, game))
                         .with("planet2", Helper.getPlanetRepresentation(toPlanet, game))

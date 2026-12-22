@@ -34,7 +34,7 @@ public final class OlradinAgent extends TargetedAgent {
         List<Button> planets = target.getExhaustedPlanets().stream()
                 .map(planet -> Buttons.green(
                         ownedStepId(target, READY_PREFIX + planet, use.viaYssaril()),
-                        Msg.of("ac.monumentsActionCard.ready")
+                        Msg.of("common.ready.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
                                 .build(target)))
                 .toList();

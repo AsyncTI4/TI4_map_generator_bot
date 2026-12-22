@@ -78,7 +78,7 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     agentOwner.getCardsInfoThread(),
-                    Msg.of("common.edynBrAgent.committedUnitsToYouMayExhaust")
+                    Msg.of("homebrew.edynBrAgent.committedUnitsToYouMayExhaust")
                             .with("player", agentOwner.getRepresentation())
                             .with("player2", landingPlayer.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
@@ -115,7 +115,7 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
         }
         MessageHelper.sendMessageToChannel(
                 landingPlayer.getCorrectChannel(),
-                Msg.of("common.edynBrAgent.enteredCoexistenceOnWith")
+                Msg.of("homebrew.edynBrAgent.enteredCoexistenceOnWith")
                         .with("player", landingPlayer.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
                         .with("use", use.agentNameFor(landingPlayer))

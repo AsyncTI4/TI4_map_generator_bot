@@ -545,44 +545,38 @@ public class TeHelperActionCards {
         if (isReadiedForStrategize(game, player, 1)) {
             buttons.add(Buttons.green(
                     "leadershipGenerateCCButtons",
-                    Msg.of("ac.resolve.te.strategize.leadership.button").build(player),
+                    Msg.of("common.spendGainCommandTokens.button").build(player),
                     CardEmojis.SC1));
         }
         if (isReadiedForStrategize(game, player, 2)) {
             buttons.add(Buttons.green(
-                    "diploRefresh2",
-                    Msg.of("ac.resolve.te.strategize.diplomacy.button").build(player),
-                    CardEmojis.SC2));
+                    "diploRefresh2", Msg.of("common.ready2Planets.button").build(player), CardEmojis.SC2));
         }
         if (isReadiedForStrategize(game, player, 3)) {
             buttons.add(Buttons.green(
-                    "draw2 AC",
-                    Msg.of("ac.resolve.te.strategize.politics.button").build(player),
-                    CardEmojis.getACEmoji(game)));
+                    "draw2 AC", Msg.of("common.draw2ActionCards.button").build(player), CardEmojis.getACEmoji(game)));
         }
         if (isReadiedForStrategize(game, player, 4)) {
             buttons.add(Buttons.green(
                     "construction_spacedock", Msg.of("scs.controls.dock.button"), Lang.of(game), UnitEmojis.spacedock));
             buttons.add(Buttons.green(
-                    "construction_pds", Msg.of("scs.controls.pds.button"), Lang.of(game), UnitEmojis.pds));
+                    "construction_pds", Msg.of("common.place1Pds.button"), Lang.of(game), UnitEmojis.pds));
         }
         if (isReadiedForStrategize(game, player, 5)) {
             buttons.add(Buttons.green(
                     "non_sc_refresh",
-                    Msg.of("ac.resolve.te.strategize.trade.button").build(player),
+                    Msg.of("common.replenishCommodities.button").build(player),
                     MiscEmojis.comm));
         }
         if (isReadiedForStrategize(game, player, 6)) {
             buttons.add(Buttons.green(
-                    "warfareBuild",
-                    Msg.of("ac.resolve.te.strategize.warfare.button").build(player),
-                    CardEmojis.SC6));
+                    "warfareBuild", Msg.of("common.buildHome.button").build(player), CardEmojis.SC6));
         }
         if (isReadiedForStrategize(game, player, 7)) {
             if (player.hasAbility("propagation")) {
                 buttons.add(Buttons.green(
                         "leadershipGenerateCCButtons_",
-                        Msg.of("ac.resolve.te.strategize.nekro.button").build(player)));
+                        Msg.of("common.gain3CommandTokensNekro.button").build(player)));
             } else {
                 buttons.add(Buttons.getATech(Lang.of(game)).withEmoji(CardEmojis.SC7.asEmoji()));
             }
@@ -590,7 +584,7 @@ public class TeHelperActionCards {
         if (isReadiedForStrategize(game, player, 8)) {
             buttons.add(Buttons.green(
                     "non_sc_draw_so",
-                    Msg.of("ac.resolve.te.strategize.imperial.button").build(player),
+                    Msg.of("common.drawSecretObjective.button").build(player),
                     CardEmojis.SecretObjective));
         }
 
@@ -860,7 +854,7 @@ public class TeHelperActionCards {
         for (String planet : player.getExhaustedPlanets()) {
             if (ButtonHelper.checkForTechSkips(game, planet)) {
                 String id = "biostimsReady_planet_" + planet;
-                String label = planetText(Msg.of("ac.resolve.te.brilliance.ready.button"), planet, player);
+                String label = planetText(Msg.of("common.ready.button"), planet, player);
                 buttons.add(Buttons.green(id, label));
             }
         }

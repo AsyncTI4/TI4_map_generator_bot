@@ -114,7 +114,7 @@ public class VaettirAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirAbility.pleaseChooseTheRootTokenTo")
+                Msg.of("homebrew.vaettirAbility.pleaseChooseTheRootTokenTo")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -140,7 +140,7 @@ public class VaettirAbilityHandler {
             syncOldGrowthRootCards(game);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.vaettirAbility.addedTheRootTokenToN")
+                    Msg.of("homebrew.vaettirAbility.addedTheRootTokenToN")
                             .with("player", player.getRepresentationNoPing())
                             .with("payload", payload[1])
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
@@ -255,7 +255,7 @@ public class VaettirAbilityHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + MOVE_COMMUNION_DESTINATION + payload[0] + "|" + payload[1] + "|"
                                 + payload[2] + "|" + tile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo")
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
                                 .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                 .build(game),
                         FactionEmojis.vaettir))
@@ -289,7 +289,7 @@ public class VaettirAbilityHandler {
         MoveUnitService.moveUnits(event, source, game, player.getColor(), unitList, destination, "space");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirAbility.moved1ProducedUnitToWith")
+                Msg.of("homebrew.vaettirAbility.moved1ProducedUnitToWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("system", destination.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
@@ -306,7 +306,7 @@ public class VaettirAbilityHandler {
                                 .map(rootType -> Buttons.green(
                                         player.factionButtonChecker() + REMOVE_COMMUNION_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + rootType,
-                                        Msg.of("common.vaettirAbility.removeRootFrom")
+                                        Msg.of("homebrew.vaettirAbility.removeRootFrom.button")
                                                 .with("rootType", rootType)
                                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                                 .build(game),
@@ -340,7 +340,7 @@ public class VaettirAbilityHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "communion", "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.vaettirAbility.removedTheRootTokenFromWith")
+                Msg.of("homebrew.vaettirAbility.removedTheRootTokenFromWith")
                         .with("player", player.getRepresentationNoPing())
                         .with("payload", payload[2])
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))

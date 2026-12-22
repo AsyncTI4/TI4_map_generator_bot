@@ -36,7 +36,7 @@ public class BloomTechHandler {
             String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     bloomPlayer.getCardsInfoThread(),
-                    Msg.of("common.bloomTech.committedUnitsToYouMayExhaust")
+                    Msg.of("homebrew.bloomTech.committedUnitsToYouMayExhaust")
                             .with("player", bloomPlayer.getRepresentationNoPing())
                             .with("committerName", committerName)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
@@ -89,7 +89,7 @@ public class BloomTechHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, bloomPlayer);
         MessageHelper.sendMessageToChannel(
                 bloomPlayer.getCorrectChannel(),
-                Msg.of("common.bloomTech.placed1InfantryIntoCoexistenceOn")
+                Msg.of("homebrew.bloomTech.placed1InfantryIntoCoexistenceOn")
                         .with("player", bloomPlayer.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

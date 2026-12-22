@@ -141,7 +141,7 @@ public final class AtokeraAgent extends AgentModule<Player> {
         voter.refreshPlanet(planetId);
         MessageHelper.sendMessageToChannel(
                 voter.getCorrectChannel(),
-                Msg.of("common.atokeraAgent.extraVotes")
+                Msg.of("homebrew.atokeraAgent.extraVotes")
                         .with("player", voter.getRepresentation())
                         .with("planet", planet.getResources())
                         .with("agentNameShownTo", agentNameShownTo(game, voter))
@@ -165,7 +165,7 @@ public final class AtokeraAgent extends AgentModule<Player> {
             buttons.add(Buttons.gray(
                     voter.factionButtonChecker() + SELECT_PLANET + FoWHelper.factionOrColorForButtonId(agentOwner) + "|"
                             + planet,
-                    Msg.of("ac.sharedResourcesLL.use")
+                    Msg.of("ac.sharedResourcesLL.use.button")
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game),
                     game.isFowMode() ? agentOwner.fogSafeEmoji() : FactionEmojis.atokera.toString()));

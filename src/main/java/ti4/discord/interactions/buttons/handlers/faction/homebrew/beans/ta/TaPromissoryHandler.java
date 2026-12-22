@@ -133,7 +133,7 @@ public class TaPromissoryHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.taPromissory.attachedAdvancedStructuralEngineeringTo")
+                Msg.of("homebrew.taPromissory.attachedAdvancedStructuralEngineeringTo")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

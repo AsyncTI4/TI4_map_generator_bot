@@ -67,10 +67,10 @@ public final class MigoAgent extends TargetedAgent {
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.migoAgent.exhaustedWithResearchATechnologyMatching")
+                Msg.of("homebrew.migoAgent.exhaustedWithResearchATechnologyMatching")
                         .with("player", player.getRepresentation())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("detail", (game.isFowMode() ? Msg.of("common.choice.anAgent") : "N'ghaath"))
+                        .with("detail", (game.isFowMode() ? Msg.of("common.agent") : "N'ghaath"))
                         .build(game),
                 buttons);
 

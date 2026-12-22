@@ -258,7 +258,9 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = new ArrayList<>(
                     Helper.getTileWithShipsPlaceUnitButtons(player, game, "ff", "placeOneNDone_skipbuild"));
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), Msg.of("common.game.resolve").build(game), buttons);
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.resolveAbility").build(game),
+                    buttons);
         }
     }
 
@@ -276,7 +278,7 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.resolveAbility").build(game),
+                    Msg.of("homebrew.discordantStars.resolveAbility").build(game),
                     buttons);
         }
     }
@@ -289,9 +291,7 @@ public final class DiscordantStarsHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             Button getCommButton = Buttons.GAIN_1_COMMODITY;
             MessageHelper.sendMessageToChannelWithButton(
-                    player.getCorrectChannel(),
-                    Msg.of("common.game.applyAbility").build(player.getGame()),
-                    getCommButton);
+                    player.getCorrectChannel(), Msg.of("homebrew.applyAbility").build(player.getGame()), getCommButton);
         }
     }
 
@@ -306,7 +306,7 @@ public final class DiscordantStarsHelper {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.resolve").build(game),
+                        Msg.of("homebrew.resolveAbility").build(game),
                         buttons);
             }
         }
@@ -364,7 +364,8 @@ public final class DiscordantStarsHelper {
 
         if (tilesToPullFrom.size() < count) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tilesShort").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.notEnoughTilesDraw").build(game));
             return;
         }
 
@@ -397,7 +398,8 @@ public final class DiscordantStarsHelper {
 
         if (unusedBlueTiles.size() < count) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tilesShort").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.notEnoughTilesDraw").build(game));
             return;
         }
 
@@ -419,7 +421,7 @@ public final class DiscordantStarsHelper {
                 player.getRepresentation() + " drew " + count + " blue back tiles from this list:\n> " + tileString);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.discordantStars.useMapAddTileAdd").build(game));
+                Msg.of("homebrew.discordantStars.useMapAddTileAdd").build(game));
 
         event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
@@ -444,13 +446,13 @@ public final class DiscordantStarsHelper {
         player.setTrapCard(trap);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.discordantStars.putATrapOnThePlanet")
+                Msg.of("homebrew.discordantStars.putATrapOnThePlanet")
                         .with("player", player.getRepresentationUnfogged())
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.discordantStars.setTheTrapOnThePlanet")
+                Msg.of("homebrew.discordantStars.setTheTrapOnThePlanet")
                         .with("player", player.getRepresentationUnfogged())
                         .with("buttonHelperAbilities", ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
@@ -468,7 +470,7 @@ public final class DiscordantStarsHelper {
         if (!player.getTrapCardsPlanets().containsValue(planetName) && planetName != null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.discordantStars.couldNotFindATrapFor")
+                    Msg.of("homebrew.discordantStars.couldNotFindATrapFor")
                             .with("player", player.getRepresentationUnfogged())
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
@@ -502,7 +504,7 @@ public final class DiscordantStarsHelper {
                         }
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.discordantStars.destroyedUp2EnemyInfantry")
+                                Msg.of("homebrew.discordantStars.destroyedUp2EnemyInfantry")
                                         .with("representation", String.valueOf(representation))
                                         .build(game));
                     }
@@ -563,7 +565,7 @@ public final class DiscordantStarsHelper {
             if (hasAdjacentGloryToken) {
                 AddUnitService.addUnits(
                         event, planetTile, game, player.getColor(), mechsOnPlanet + " infantry " + planetId);
-                sb.append(Msg.of("common.skald.placed")
+                sb.append(Msg.of("homebrew.skald.placed")
                                 .with("player", player.getRepresentationNoPing())
                                 .with("count", mechsOnPlanet)
                                 .with("infantry", UnitEmojis.infantry)

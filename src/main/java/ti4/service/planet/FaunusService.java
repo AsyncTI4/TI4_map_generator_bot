@@ -71,7 +71,7 @@ public class FaunusService {
             AddPlanetService.addPlanet(player, planet, game, event, false);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.planetAbility.faunusControl")
+                    Msg.of("planet.planetAbility.faunusControl")
                             .with("player", player.getRepresentationNoPing())
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .with("faunus", faunus().localizedName(Lang.of(game)))

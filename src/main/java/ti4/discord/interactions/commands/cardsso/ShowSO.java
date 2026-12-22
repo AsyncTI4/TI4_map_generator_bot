@@ -50,7 +50,7 @@ class ShowSO extends GameStateSubcommand {
 
         if (soID == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.secretRetry").build(player.getGame()));
+                    event, Msg.of("common.noSuchSecretObjectiveId").build(player.getGame()));
             return;
         }
 
@@ -70,7 +70,7 @@ class ShowSO extends GameStateSubcommand {
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
             MessageHelper.replyToMessage(
-                    event, Msg.of("common.command.unknownTarget").build(getGame()));
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 
@@ -79,7 +79,7 @@ class ShowSO extends GameStateSubcommand {
                     targetPlayer, player, KnownCardType.SECRET_OBJECTIVE, KnownCardsService.secretObjectiveName(soID));
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Msg.of("common.game.secretShown").build(game));
+                event, Msg.of("command.secretObjectiveShownPlayer").build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(targetPlayer, sb);
     }

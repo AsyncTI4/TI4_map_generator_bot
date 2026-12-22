@@ -75,7 +75,7 @@ public class TnelisUnitHandler {
         DestroyUnitService.destroyUnit(event, tile, game, unit, 1, planet, false);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.tnelisUnit.destroyed1OnWithStealthCorps")
+                Msg.of("homebrew.tnelisUnit.destroyed1OnWithStealthCorps")
                         .with("player", player.getRepresentationNoPing())
                         .with(
                                 "unit",
@@ -87,7 +87,7 @@ public class TnelisUnitHandler {
         if (target != player) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    Msg.of("common.tnelisUnit.oneWasDestroyedByOther")
+                    Msg.of("homebrew.tnelisUnit.oneWasDestroyedByOther")
                             .with("unit", String.valueOf(unit.humanReadableName()))
                             .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet.getName(), game)))
                             .with("fog", game.isFowMode() ? "yes" : "no")
@@ -120,7 +120,7 @@ public class TnelisUnitHandler {
                 .filter(planet -> canDeployOnPlanet(game, player, tile, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + DEPLOY_ON + tile.getPosition() + "|" + planet.getName(),
-                        Msg.of("common.tnelisUnit.deployOn")
+                        Msg.of("homebrew.tnelisUnit.deployOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         FactionEmojis.tnelis))
@@ -149,7 +149,7 @@ public class TnelisUnitHandler {
         ButtonHelperAbilities.resolveCoexistence(event, game, player, planet.getName());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.tnelisUnit.deployed1DaedalonIntoCoexistenceOn")
+                Msg.of("homebrew.tnelisUnit.deployed1DaedalonIntoCoexistenceOn")
                         .with("player", player.getRepresentationNoPing())
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
@@ -176,7 +176,7 @@ public class TnelisUnitHandler {
                         player.factionButtonChecker() + DESTROY_STEALTH_CORPS_GROUND_FORCE + tile.getPosition() + "|"
                                 + planet.getName() + "|" + FoWHelper.factionOrColorForButtonId(target) + "|"
                                 + unit.asyncID(),
-                        Msg.of("common.tnelisUnit.destroyOn")
+                        Msg.of("homebrew.tnelisUnit.destroyOn.button")
                                 .with(
                                         "unit",
                                         Msg.of("common.unitType.name")

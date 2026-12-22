@@ -53,7 +53,7 @@ public final class TeHelperTechs {
         int total = 0;
         UnitKey infKey = Units.getUnitKey(UnitType.Infantry, player.getColorID());
         String ability = bulwark ? "_Black Trench Bulwark_" : "_Magen Defense Grid_";
-        StringBuilder msg = new StringBuilder(Msg.of("common.teTechs.magen.resolved")
+        StringBuilder msg = new StringBuilder(Msg.of("tech.teTechs.magen.resolved")
                 .with("player", player.getFactionEmoji())
                 .with("ability", ability)
                 .with("position", tile.getPosition())
@@ -75,11 +75,11 @@ public final class TeHelperTechs {
                 String emoji = infKey.unitEmoji().emojiString();
                 String infStr = emoji.repeat(count);
                 if (count > 6)
-                    infStr += Msg.of("common.teTechs.magen.total")
+                    infStr += Msg.of("tech.teTechs.magen.total")
                             .with("count", count)
                             .build(game);
                 msg.append("\n")
-                        .append(Msg.of("common.teTechs.magen.added")
+                        .append(Msg.of("tech.teTechs.magen.added")
                                 .with("infantry", infStr)
                                 .with("where", uh instanceof Space ? "space" : "planet")
                                 .with(
@@ -91,7 +91,7 @@ public final class TeHelperTechs {
         if (!bulwark) {
             player.setMagenInfantryCounter(player.getMagenInfantryCounter() + total);
             msg.append("\n")
-                    .append(Msg.of("common.teTechs.magen.counter")
+                    .append(Msg.of("tech.teTechs.magen.counter")
                             .with("count", player.getMagenInfantryCounter())
                             .build(game));
         }
@@ -106,13 +106,13 @@ public final class TeHelperTechs {
         String prefix = player.factionButtonChecker() + "nanomachines_";
         List<Button> buttons = new ArrayList<>();
         SupportedLanguage lang = Lang.of(player);
-        buttons.add(Buttons.red(prefix + "pds", Msg.of("common.teTechs.nano.pds.button"), lang, UnitEmojis.pds));
+        buttons.add(Buttons.red(prefix + "pds", Msg.of("common.placePds.button"), lang, UnitEmojis.pds));
         buttons.add(Buttons.red(
                 prefix + "actionCard",
-                Msg.of("common.teTechs.nano.actionCard.button"),
+                Msg.of("common.discardDraw1ActionCard.button"),
                 lang,
                 CardEmojis.getACEmoji(player)));
-        buttons.add(Buttons.red(prefix + "repair", Msg.of("common.teTechs.nano.repair.button"), lang, "💥"));
+        buttons.add(Buttons.red(prefix + "repair", Msg.of("tech.teTechs.nano.repair.button"), lang, "💥"));
         return buttons;
     }
 
@@ -122,19 +122,19 @@ public final class TeHelperTechs {
         switch (buttonID) {
             case "nanomachines_pds" -> {
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "pds", "placeOneNDone_skipbuild");
-                String message = Msg.of("common.teTechs.nano.pds").build(game);
+                String message = Msg.of("tech.teTechs.nano.pds").build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
             case "nanomachines_actionCard" -> {
                 List<Button> buttons = ActionCardHelper.getDiscardActionCardButtonsWithSuffix(player, "redraw");
-                String message = Msg.of("common.teTechs.nano.actionCard").build(game);
+                String message = Msg.of("tech.teTechs.nano.actionCard").build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
             }
             case "nanomachines_repair" -> {
                 game.getTileMap().values().stream()
                         .flatMap(t -> t.getUnitHolders().values().stream())
                         .forEach(uh -> uh.removeAllUnitDamage(player.getColorID()));
-                String message = Msg.of("common.teTechs.nano.repaired")
+                String message = Msg.of("common.errorTech.repaired")
                         .with("player", player.getRepresentation())
                         .with("tech", nano.getRepresentation(false))
                         .build(game);
@@ -197,7 +197,7 @@ public final class TeHelperTechs {
     private static void handleNeuralParasiteStep1(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> buttons = neuralParasiteButtons(game, player);
         TechnologyModel biorganic = getNeuralParasiteModel();
-        String message = Msg.of("common.teTechs.parasite.choosePlayer")
+        String message = Msg.of("tech.teTechs.parasite.choosePlayer")
                 .with("player", player.getRepresentation())
                 .with("tech", biorganic.getNameRepresentation())
                 .build(game);
@@ -240,11 +240,11 @@ public final class TeHelperTechs {
             }
         }
 
-        String message = Msg.of("common.teTechs.parasite.chooseInfantry")
+        String message = Msg.of("tech.teTechs.parasite.chooseInfantry")
                         .with("player", player.getRepresentation())
                         .with("victim", victim.getRepresentation(false, false))
                         .build(game)
-                + "\n" + Msg.of("common.teTechs.parasite.countHint").build(game);
+                + "\n" + Msg.of("tech.teTechs.parasite.countHint").build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -263,18 +263,18 @@ public final class TeHelperTechs {
             if (victim == null || tile == null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.parasiteExpired").build(game));
+                        Msg.of("tech.neuralParasiteNoLongerValid").build(game));
                 return;
             }
             UnitHolder uh = tile.getUnitHolders().get(uhName);
             if (uh == null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.parasiteExpired").build(game));
+                        Msg.of("tech.neuralParasiteNoLongerValid").build(game));
                 return;
             }
             boolean onPlanet = !"space".equals(uhName) && uh instanceof Planet;
-            Msg location = Msg.of("common.teTechs.parasite.location")
+            Msg location = Msg.of("tech.teTechs.parasite.location")
                     .with("where", onPlanet ? "planet" : "space")
                     .with(
                             "place",
@@ -284,13 +284,13 @@ public final class TeHelperTechs {
 
             TechnologyModel biorganic = getNeuralParasiteModel();
             String bioorganicRepresentation = biorganic.getNameRepresentation();
-            String message = Msg.of("common.teTechs.parasite.destroyed")
+            String message = Msg.of("tech.teTechs.parasite.destroyed")
                     .with("victim", victim.getRepresentationUnfogged())
                     .with("location", location)
                     .with("tech", bioorganicRepresentation)
                     .build(victim);
             if (game.isFowMode()) {
-                String privateMsg = Msg.of("common.teTechs.parasite.used")
+                String privateMsg = Msg.of("tech.teTechs.parasite.used")
                         .with("tech", bioorganicRepresentation)
                         .with("location", location)
                         .build(player);
@@ -313,7 +313,7 @@ public final class TeHelperTechs {
         if (!FractureService.isFractureInPlay(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teTechs.planesplitter.noFracture")
+                    Msg.of("tech.teTechs.planesplitter.noFracture")
                             .with("player", player.getRepresentation())
                             .build(game));
             return;
@@ -329,12 +329,12 @@ public final class TeHelperTechs {
         String buttonPrefix = player.factionButtonChecker() + "planesplitterStep1_";
         List<Button> buttons = getPlanesplitterStep1Buttons(game, player);
 
-        String message = Msg.of("common.teTechs.planesplitter.chooseInto")
+        String message = Msg.of("tech.teTechs.planesplitter.chooseInto")
                 .with("add", "no")
                 .build(game);
         if (event == null) {
             if (game.isTwilightsFallMode()) {
-                message = Msg.of("common.teTechs.planesplitter.chooseInto")
+                message = Msg.of("tech.teTechs.planesplitter.chooseInto")
                         .with("add", "yes")
                         .build(game);
             }
@@ -350,7 +350,7 @@ public final class TeHelperTechs {
             t.getSpaceUnitHolder().addToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teHelperTechs.ingressTokenAdded")
+                    Msg.of("tech.ingressTokenAdded")
                             .with("t", String.valueOf(t.getRepresentation(Lang.of(game))))
                             .build(game));
             initializePlanesplitterStep2(game, player, event);
@@ -358,7 +358,7 @@ public final class TeHelperTechs {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teHelperTechs.error")
+                    Msg.of("tech.error")
                             .with("buttonID", String.valueOf(buttonID))
                             .build(game));
         }
@@ -409,7 +409,7 @@ public final class TeHelperTechs {
         String buttonPrefix = player.factionButtonChecker() + "planesplitterStep2_";
         List<Button> buttons = getPlanesplitterStep2Buttons(game, player);
 
-        String message = Msg.of("common.teTechs.planesplitter.chooseFrom").build(game);
+        String message = Msg.of("tech.teTechs.planesplitter.chooseFrom").build(game);
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, player.getCorrectChannel(), buttons, message, buttonPrefix, buttonID)) {
             return;
@@ -423,7 +423,7 @@ public final class TeHelperTechs {
             t.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teHelperTechs.ingressTokenRemovedFrom")
+                    Msg.of("tech.ingressTokenRemovedFrom")
                             .with("t", String.valueOf(t.getRepresentation(Lang.of(game))))
                             .build(game));
             ButtonHelper.deleteMessage(event);
@@ -458,13 +458,13 @@ public final class TeHelperTechs {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "useExecutiveOrder_top",
-                Msg.of("common.teTechs.executiveOrder.reveal.button").with("side", "top"),
+                Msg.of("tech.teTechs.executiveOrder.reveal.button").with("side", "top"),
                 Lang.of(game)));
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "useExecutiveOrder_bottom",
-                Msg.of("common.teTechs.executiveOrder.reveal.button").with("side", "bottom"),
+                Msg.of("tech.teTechs.executiveOrder.reveal.button").with("side", "bottom"),
                 Lang.of(game)));
-        String msg = Msg.of("common.teTechs.executiveOrder.choose")
+        String msg = Msg.of("tech.teTechs.executiveOrder.choose")
                 .with("player", player.getPing())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -493,7 +493,7 @@ public final class TeHelperTechs {
         game.setStoredValue("executiveOrder", player.getFaction());
         game.setPhaseOfGame("agenda");
 
-        String msg = Msg.of("common.teTechs.executiveOrder.revealed")
+        String msg = Msg.of("tech.teTechs.executiveOrder.revealed")
                 .with("ping", game.getPing())
                 .with("side", top ? "top" : "bottom")
                 .with("source", sourceName)
@@ -504,7 +504,7 @@ public final class TeHelperTechs {
                     ? "The Executive Order owner will vote first."
                     : player.getRepresentation() + " will vote first.";
         } else {
-            msg += Msg.of("common.teTechs.executiveOrder.speaker")
+            msg += Msg.of("tech.teTechs.executiveOrder.speaker")
                     .with("fog", game.isFowMode() ? "yes" : "no")
                     .with("player", player.getRepresentation())
                     .with("source", sourceName)

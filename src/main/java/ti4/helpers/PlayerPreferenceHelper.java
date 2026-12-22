@@ -89,10 +89,10 @@ public final class PlayerPreferenceHelper {
             case "autoNoWhensAfters" -> {
                 List<Button> buttons = new ArrayList<>();
                 Msg msg = Msg.of("cardsinfo.preferences.agenda").with("player", player.getRepresentation());
+                buttons.add(
+                        Buttons.green("playerPrefDecision_true_agenda", Msg.of("common.turn.button"), Lang.of(game)));
                 buttons.add(Buttons.green(
-                        "playerPrefDecision_true_agenda", Msg.of("cardsinfo.preferences.on.button"), Lang.of(game)));
-                buttons.add(Buttons.green(
-                        "playerPrefDecision_false_agenda", Msg.of("cardsinfo.preferences.off.button"), Lang.of(game)));
+                        "playerPrefDecision_false_agenda", Msg.of("common.turnOff.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, game, buttons);
             }
             case "directHitManagement" -> offerDirectHitManagementOptions(game, player);

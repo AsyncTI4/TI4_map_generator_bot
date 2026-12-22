@@ -63,16 +63,16 @@ public class StatusCleanupService {
                             continue;
                         }
                         if (CommandCounterHelper.hasCC(player, tile)) {
-                            String msg = Msg.of("status.cleanup.errant")
+                            String msg = Msg.of("common.orderRemoveCommandTokenTileNeed")
                                     .with("player", player.getRepresentation())
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                     .build(game);
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(Buttons.gray(
                                     "placeCCBack_" + tile.getPosition(),
-                                    Msg.of("status.cleanup.dontSpend.button").build(game)));
+                                    Msg.of("common.dontSpend.button").build(game)));
                             buttons.add(
-                                    Buttons.red("lose1CC", Msg.of("common.game.commandSpend.button"), Lang.of(game)));
+                                    Buttons.red("lose1CC", Msg.of("common.spend1CommandToken.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -169,8 +169,8 @@ public class StatusCleanupService {
                 List<String> afters = AgendaWhensAftersHelper.getPossibleAfterNames(player);
                 if ((player.isAutoPassOnWhensAfters() && whens.isEmpty() && afters.isEmpty()) || player.isNpc()) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.red(
-                            "undoPassOnAllWhensNAfters", Msg.of("common.game.undoPass.button"), Lang.of(game)));
+                    buttons.add(
+                            Buttons.red("undoPassOnAllWhensNAfters", Msg.of("common.undoPass.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("common.statusCleanup.autoPassed")
@@ -268,7 +268,7 @@ public class StatusCleanupService {
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Msg.of("common.statusCleanup.promissoryReturned")
+                            Msg.of("common.returned")
                                     .with("note", pnModel.localizedName(Lang.of(game)))
                                     .with("owner", pnOwner.getRepresentationNoPing())
                                     .build(game));

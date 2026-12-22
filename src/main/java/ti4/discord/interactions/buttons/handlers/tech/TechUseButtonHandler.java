@@ -41,7 +41,7 @@ class TechUseButtonHandler {
         String tech = buttonID.replace("useTech_", "");
         TechnologyModel techModel = Mapper.getTech(tech);
         if (!"st".equalsIgnoreCase(tech)) {
-            String useMessage = Msg.of("common.techUse.used")
+            String useMessage = Msg.of("tech.techUse.used")
                     .with("player", player.getRepresentation())
                     .with("tech", techModel.getRepresentation(false, Lang.of(game)))
                     .build(game);
@@ -72,7 +72,7 @@ class TechUseButtonHandler {
                 Msg quip = userSettings.isPrefersSarweenMsg() && !startsWithSarween
                         ? sarweenQuip(player.getSarweenCounter(), result)
                         : Msg.EMPTY;
-                String msg = Msg.of("common.techUse.sarween.saved")
+                String msg = Msg.of("tech.techUse.sarween.saved")
                         .with("faction", player.getFactionEmoji())
                         .with("count", player.getSarweenCounter())
                         .with("quip", quip)
@@ -98,7 +98,7 @@ class TechUseButtonHandler {
                             boolean inSpace = "space".equalsIgnoreCase(uH.getName());
                             buttons.add(Buttons.green(
                                     "industrialJugReplace_" + tile.getPosition() + "_" + uH.getName(),
-                                    Msg.of("common.techUse.juggernaut.dock.button")
+                                    Msg.of("tech.techUse.juggernaut.dock.button")
                                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                                             .with("where", inSpace ? "space" : "planet")
                                             .with(
@@ -111,7 +111,7 @@ class TechUseButtonHandler {
 
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.techUse.juggernaut.choose")
+                        Msg.of("tech.techUse.juggernaut.choose")
                                 .with("player", player.getRepresentationNoPing())
                                 .build(game),
                         buttons);
@@ -154,7 +154,7 @@ class TechUseButtonHandler {
         RemoveUnitService.removeUnit(event, tile, game, player, uH, UnitType.Spacedock, 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.techUse.juggernaut.replaced")
+                Msg.of("tech.techUse.juggernaut.replaced")
                         .with("player", player.getRepresentationNoPing())
                         .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
@@ -162,7 +162,7 @@ class TechUseButtonHandler {
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.techUse.juggernaut.pay")
+                Msg.of("tech.techUse.juggernaut.pay")
                         .with("player", player.getRepresentationUnfogged())
                         .build(game),
                 buttons);
@@ -195,10 +195,10 @@ class TechUseButtonHandler {
                 TechEmojis.WarfareTech));
         buttons.add(Buttons.gray(
                 finsFactionCheckerPrefix + "getAllTechOfType_unitupgrade_noPay",
-                Msg.of("common.faction.upgrade.button"),
+                Msg.of("common.getUnitUpgradeTechnology.button"),
                 Lang.of(game),
                 TechEmojis.UnitUpgradeTech));
-        String message = Msg.of("common.techUse.freeTech.choose")
+        String message = Msg.of("tech.techUse.freeTech.choose")
                 .with("player", player.getRepresentation())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
@@ -206,14 +206,14 @@ class TechUseButtonHandler {
     }
 
     static Msg freeTechLabel(String type) {
-        return Msg.of("common.techUse.freeTech.button").with("type", type);
+        return Msg.of("tech.techUse.freeTech.button").with("type", type);
     }
 
     static Msg sarweenQuip(int savedCount, int pick) {
         String choice = String.valueOf(pick);
-        if (savedCount < 6) return Msg.of("common.techUse.sarween.quip.low").with("pick", choice);
-        if (savedCount < 11) return Msg.of("common.techUse.sarween.quip.medium").with("pick", choice);
-        if (savedCount < 16) return Msg.of("common.techUse.sarween.quip.high").with("pick", choice);
-        return Msg.of("common.techUse.sarween.quip.legendary").with("pick", choice);
+        if (savedCount < 6) return Msg.of("tech.techUse.sarween.quip.low").with("pick", choice);
+        if (savedCount < 11) return Msg.of("tech.techUse.sarween.quip.medium").with("pick", choice);
+        if (savedCount < 16) return Msg.of("tech.techUse.sarween.quip.high").with("pick", choice);
+        return Msg.of("tech.techUse.sarween.quip.legendary").with("pick", choice);
     }
 }

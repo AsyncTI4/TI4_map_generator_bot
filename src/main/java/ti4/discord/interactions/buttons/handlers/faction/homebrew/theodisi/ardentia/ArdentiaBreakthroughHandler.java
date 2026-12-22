@@ -65,7 +65,7 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetMissing").build(game));
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -108,20 +108,21 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetMissing").build(game));
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileLookup").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.commandAbsent").build(game));
+                    Msg.of("homebrew.selectedPlayerDoesNotCommand").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -152,7 +153,7 @@ public class ArdentiaBreakthroughHandler {
         if (target == null || tile == null || !tile.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable")
+                    Msg.of("homebrew.ardentiaBreakthrough.commandTokenNoLongerAvailable")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -163,7 +164,7 @@ public class ArdentiaBreakthroughHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    Msg.of("common.ardentiaBreakthrough.yourCommandTokenInWasRemoved")
+                    Msg.of("homebrew.ardentiaBreakthrough.yourCommandTokenInWasRemoved")
                             .with("player", target.getRepresentation())
                             .with("system", tile.getRepresentationForButtons(game, target))
                             .build(game));

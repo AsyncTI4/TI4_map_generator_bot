@@ -30,16 +30,16 @@ class EmelparServiceTextTest extends BaseTi4Test {
     @Test
     void messagesMatch() {
         String p = "<@1>";
-        assertThat(en(Msg.of("common.emelpar.chooseFaction")))
+        assertThat(en(Msg.of("planet.emelpar.chooseFaction")))
                 .isEqualTo("Choose the faction you wish to ready a component for.");
-        assertThat(en(Msg.of("common.emelpar.chooseComponent").with("player", p)))
+        assertThat(en(Msg.of("planet.emelpar.chooseComponent").with("player", p)))
                 .isEqualTo(p + ", please choose a component to ready.");
-        assertThat(en(Msg.of("common.emelpar.readied")
+        assertThat(en(Msg.of("planet.emelpar.readied")
                         .with("player", p)
                         .with("item", "X")
                         .with("name", "_Scepter_")))
                 .isEqualTo(p + " readied " + "X" + " using " + "_Scepter_" + ".");
-        assertThat(en(Msg.of("common.emelpar.monument").with("name", "Obelisk")))
+        assertThat(en(Msg.of("planet.emelpar.monument").with("name", "Obelisk")))
                 .isEqualTo("Obelisk" + " Monument");
     }
 }

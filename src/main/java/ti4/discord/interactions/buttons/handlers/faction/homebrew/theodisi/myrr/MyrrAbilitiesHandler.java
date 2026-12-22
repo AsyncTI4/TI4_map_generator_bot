@@ -72,7 +72,7 @@ public class MyrrAbilitiesHandler {
                 for (Tile tile : systems) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + FACTORY_LEASE_SYSTEM + tile.getPosition() + "|" + lease,
-                            Msg.of("common.deepTech.produceIn")
+                            Msg.of("homebrew.deepTech.produceIn.button")
                                     .with("system", tile.getRepresentationForButtons(game, player))
                                     .build(game)));
                 }

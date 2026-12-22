@@ -123,7 +123,7 @@ public class BRTradeStrategyCardService {
         transferTradeStationControl(game, player, station);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.bRTradeStrategyCard.placedTradeStationIn")
+                Msg.of("homebrew.brTradeStrategyCard.placedTradeStationIn")
                         .with("player", player.getRepresentationNoPing())
                         .with("station", station.charAt(station.length() - 1))
                         .with("system", tile.getRepresentationForButtons(game, player))
@@ -241,7 +241,7 @@ public class BRTradeStrategyCardService {
         if (location == null || !"move".equals(action)) {
             return label;
         }
-        return Msg.of("common.bRTradeStrategyCard.from")
+        return Msg.of("homebrew.brTradeStrategyCard.from")
                 .with("label", label)
                 .with("system", location.getRepresentationForButtons(game, player))
                 .build(game);
