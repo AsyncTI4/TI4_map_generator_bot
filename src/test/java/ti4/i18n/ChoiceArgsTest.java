@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 /**
  * The codes given to Arg.yesNo, Arg.spaceOrPlanet and Arg.choice pick a branch of a {name, select, ...} in the message.
  * ICU renders the "other" branch for a code it does not know, so a typo would show the wrong text without any error.
- * Only .with(...) calls chained directly onto Msg.of("key") are seen.
+ * One message can be used from several places, so its codes are collected from all of them before they are compared.
+ * Only .with(...) calls chained onto Msg.of("key") are seen, or added later as msg = msg.with(...) to a variable that
+ * was declared as Msg msg = Msg.of("key").
  */
 class ChoiceArgsTest {
 
@@ -28,38 +30,40 @@ class ChoiceArgsTest {
     private static final Path MAIN_RESOURCES = Path.of("src", "main", "resources");
 
     private static final Pattern MSG_OF = Pattern.compile("\\bMsg\\.of\\(\\s*\"([^\"]+)\"\\s*\\)");
+    private static final Pattern DECLARED = Pattern.compile("\\bMsg (\\w+) =\\s*Msg\\.of\\(\\s*\"([^\"]+)\"\\s*\\)");
+    private static final Pattern REASSIGNED = Pattern.compile("\\b(\\w+) = \\1(?=\\s*\\.\\s*with)");
     private static final Pattern NEXT_CALL = Pattern.compile("\\s*\\.\\s*with\\w*\\(");
     private static final Pattern CHOICE_ARG =
             Pattern.compile("^\\s*\"(\\w+)\",\\s*Arg\\.(yesNo|spaceOrPlanet|choice)\\((.*)\\)\\s*$", Pattern.DOTALL);
     private static final Pattern RESULT_LITERAL = Pattern.compile("(?:^|[?:])\\s*\"(\\w+)\"\\s*(?=:|$)");
 
-    /** The codes are empty when they are only known at runtime. */
-    private record Choice(String key, String name, Set<String> codes) {}
+    /** Some codes are only known at runtime when a call passes a variable. */
+    private record Choice(String key, String name, Set<String> codes, boolean runtimeCodes) {}
 
     @Test
     void everyChoiceMatchesTheOptionsOfItsMessage() throws IOException {
         List<BundleChecks.BundleFile> bundles = BundleChecks.check(
                         MAIN_RESOURCES, "i18n", IcuMessageSources.BASENAMES, "i18n/messages")
                 .files();
-        List<String> problems = new ArrayList<>();
-        int seen = 0;
+        List<Choice> choices = new ArrayList<>();
         try (Stream<Path> files = Files.walk(MAIN_SOURCES)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                for (Choice choice : choices(Files.readString(file))) {
-                    seen++;
-                    for (BundleChecks.BundleFile bundle : bundles) {
-                        String text = bundle.entries().get(choice.key());
-                        if (text != null) {
-                            problems(choice, text)
-                                    .forEach(problem -> problems.add(file.getFileName() + ", "
-                                            + bundle.path().getFileName() + ": " + problem));
-                        }
-                    }
+                choices.addAll(choices(Files.readString(file)));
+            }
+        }
+
+        List<String> problems = new ArrayList<>();
+        for (Choice choice : merged(choices)) {
+            for (BundleChecks.BundleFile bundle : bundles) {
+                String text = bundle.entries().get(choice.key());
+                if (text != null) {
+                    problems(choice, text)
+                            .forEach(problem -> problems.add(bundle.path().getFileName() + ": " + problem));
                 }
             }
         }
 
-        assertThat(seen).isGreaterThan(20);
+        assertThat(choices).hasSizeGreaterThan(200);
         assertThat(problems).isEmpty();
     }
 
@@ -72,44 +76,82 @@ class ChoiceArgsTest {
                         .with("place", Arg.spaceOrPlanet("space".equals(name)))
                         .with("how", Arg.choice(q ? "queue" : "x".equals(y) ? "auto" : "other"))
                         .build(game);
-                Msg.of("a.two").with("result", Arg.choice(result.option)).with("many", Arg.yesNo(n > 1));
+                Msg.of("a.two").with("result", Arg.choice(result.option)).with("many", Arg.yesNo(n > 1))
+                        .with("trait", Arg.choice(shown ? trait : "none"));
                 """))
                 .containsExactly(
-                        new Choice("a.one", "place", Set.of("space", "planet")),
-                        new Choice("a.one", "how", Set.of("queue", "auto", "other")),
-                        new Choice("a.two", "result", Set.of()),
-                        new Choice("a.two", "many", Set.of("yes", "no")));
+                        new Choice("a.one", "place", Set.of("space", "planet"), false),
+                        new Choice("a.one", "how", Set.of("queue", "auto", "other"), false),
+                        new Choice("a.two", "result", Set.of(), true),
+                        new Choice("a.two", "many", Set.of("yes", "no"), false),
+                        new Choice("a.two", "trait", Set.of("none"), true));
     }
 
     @Test
     void selfTestReportsMismatches() {
-        Choice moved = new Choice("a.x", "moved", Set.of("yes", "no"));
+        Choice moved = new Choice("a.x", "moved", Set.of("yes", "no"), false);
         assertThat(problems(moved, "Moved{moved, select, yes{ from {origin}} other{}}."))
                 .isEmpty();
         assertThat(problems(moved, "Moved{moved, select, ye{ from {origin}} other{}}."))
                 .hasSize(2);
         assertThat(problems(moved, "Moved {moved}.")).hasSize(1);
 
-        Choice how = new Choice("a.y", "how", Set.of("auto", "force", "other"));
+        Choice how = new Choice("a.y", "how", Set.of("auto", "force", "other"), false);
         assertThat(problems(how, "{how, select, auto{A} force{F} other{O}}")).isEmpty();
         assertThat(problems(how, "{how, select, auto{A} other{O}}")).hasSize(1);
 
-        Choice runtime = new Choice("a.z", "result", Set.of());
+        Choice runtime = new Choice("a.z", "result", Set.of(), true);
         assertThat(problems(runtime, "{result, select, any{A} other{O}}")).isEmpty();
         assertThat(problems(runtime, "{result}")).hasSize(1);
+    }
+
+    @Test
+    void selfTestCollectsCodesFromEveryCall() {
+        String text = "Move {unit, select, infantry{I} mech{M} other{?}}";
+        List<Choice> calls = choices("""
+                Msg.of("a.x").with("unit", Arg.choice("infantry"));
+                Msg.of("a.x").with("unit", Arg.choice("mech"));
+                """);
+        assertThat(merged(calls))
+                .hasSize(1)
+                .allSatisfy(choice -> assertThat(problems(choice, text)).isEmpty());
+
+        List<Choice> reassigned = choices("""
+                Msg move = Msg.of("a.x").with("unit", Arg.choice("infantry"));
+                if (mech) move = move.with("unit", Arg.choice("mech"));
+                """);
+        assertThat(merged(reassigned)).containsExactly(new Choice("a.x", "unit", Set.of("infantry", "mech"), false));
+
+        List<Choice> typo = choices("""
+                Msg.of("a.x").with("unit", Arg.choice("infantry"));
+                Msg.of("a.x").with("unit", Arg.choice("mceh"));
+                """);
+        assertThat(problems(merged(typo).getFirst(), text)).hasSize(1);
+    }
+
+    private static List<Choice> merged(List<Choice> choices) {
+        Map<String, Choice> byArgument = new TreeMap<>();
+        for (Choice choice : choices) {
+            byArgument.merge(choice.key() + " " + choice.name(), choice, (a, b) -> {
+                Set<String> codes = new TreeSet<>(a.codes());
+                codes.addAll(b.codes());
+                return new Choice(a.key(), a.name(), codes, a.runtimeCodes() || b.runtimeCodes());
+            });
+        }
+        return List.copyOf(byArgument.values());
     }
 
     private static List<String> problems(Choice choice, String text) {
         Set<String> options = selectOptions(text).get(choice.name());
         String where = choice.key() + " {" + choice.name() + "}";
         if (options == null) return List.of(where + " is not a select");
-        if (choice.codes().isEmpty()) return List.of();
 
         List<String> problems = new ArrayList<>();
         Set<String> unknownOptions = new TreeSet<>(options);
         unknownOptions.removeAll(choice.codes());
         unknownOptions.remove("other");
-        if (!unknownOptions.isEmpty()) problems.add(where + " has options no code picks: " + unknownOptions);
+        if (!unknownOptions.isEmpty() && !choice.runtimeCodes())
+            problems.add(where + " has options no code picks: " + unknownOptions);
 
         // One code may be left to the "other" branch, as "no" usually is.
         Set<String> unmatchedCodes = new TreeSet<>(choice.codes());
@@ -147,15 +189,37 @@ class ChoiceArgsTest {
         List<Choice> choices = new ArrayList<>();
         Matcher message = MSG_OF.matcher(source);
         while (message.find()) {
-            Matcher call = NEXT_CALL.matcher(source).region(message.end(), source.length());
-            while (call.lookingAt()) {
-                int end = closingParenthesis(source, call.end());
-                Matcher arg = CHOICE_ARG.matcher(source.substring(call.end(), end));
-                if (arg.find()) {
-                    choices.add(new Choice(message.group(1), arg.group(1), codes(arg.group(2), arg.group(3))));
-                }
-                call.region(end + 1, source.length());
+            choices.addAll(chainedChoices(source, message.group(1), message.end()));
+        }
+        Matcher reassigned = REASSIGNED.matcher(source);
+        while (reassigned.find()) {
+            String key = declaredKey(source.substring(0, reassigned.start()), reassigned.group(1));
+            if (key != null) choices.addAll(chainedChoices(source, key, reassigned.end()));
+        }
+        return choices;
+    }
+
+    private static String declaredKey(String before, String variable) {
+        String key = null;
+        Matcher declared = DECLARED.matcher(before);
+        while (declared.find()) {
+            if (declared.group(1).equals(variable)) key = declared.group(2);
+        }
+        return key;
+    }
+
+    private static List<Choice> chainedChoices(String source, String key, int from) {
+        List<Choice> choices = new ArrayList<>();
+        Matcher call = NEXT_CALL.matcher(source).region(from, source.length());
+        while (call.lookingAt()) {
+            int end = closingParenthesis(source, call.end());
+            Matcher arg = CHOICE_ARG.matcher(source.substring(call.end(), end));
+            if (arg.find()) {
+                Set<String> codes = codes(arg.group(2), arg.group(3));
+                boolean runtimeCodes = "choice".equals(arg.group(2)) && hasRuntimeResult(arg.group(3));
+                choices.add(new Choice(key, arg.group(1), codes, runtimeCodes));
             }
+            call.region(end + 1, source.length());
         }
         return choices;
     }
@@ -169,6 +233,12 @@ class ChoiceArgsTest {
             codes.add(literal.group(1));
         }
         return codes;
+    }
+
+    /** A ternary chain has one result more than it has question marks. */
+    private static boolean hasRuntimeResult(String argument) {
+        long questionMarks = argument.chars().filter(c -> c == '?').count();
+        return RESULT_LITERAL.matcher(argument).results().count() < questionMarks + 1;
     }
 
     private static int closingParenthesis(String source, int from) {

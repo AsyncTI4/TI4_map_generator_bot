@@ -2952,7 +2952,7 @@ public final class AgendaHelper {
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
                                 Msg.of("agenda.shenanigans.legalTextInDiscard")
-                                        .with("card", inDiscard)
+                                        .with("card", Arg.choice(inDiscard))
                                         .build(game));
                     }
                 }

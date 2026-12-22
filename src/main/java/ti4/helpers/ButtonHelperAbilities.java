@@ -1032,7 +1032,7 @@ public final class ButtonHelperAbilities {
             if (pirateTalk) {
                 Msg shipsLooted = Msg.of("faction.pillageResolve.shipsLooted")
                         .with("count", pillageCount)
-                        .with("fame", pirateFame(pillageCount));
+                        .with("fame", Arg.choice(pirateFame(pillageCount)));
                 Msg timesPillaged =
                         Msg.of("faction.pillageResolve.timesPillaged").with("count", pillaged.getPillageCounter());
                 pillagerMessage += " " + shipsLooted.build(Lang.of(game));
@@ -2926,7 +2926,7 @@ public final class ButtonHelperAbilities {
     private static String indoctrinationPoem(Game game, String oldColor, String newColor) {
         return renderLines(
                 game,
-                Msg.of("faction.indoctrination.poem.flowers").with("flowers", randomPoemFlowers()),
+                Msg.of("faction.indoctrination.poem.flowers").with("flowers", Arg.choice(randomPoemFlowers())),
                 Msg.of("faction.indoctrination.poem.before")
                         .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(oldColor))),
                 Msg.of("faction.indoctrination.poem.wololo").with("wololo", Arg.emoji(MiscEmojis.Wololo)),

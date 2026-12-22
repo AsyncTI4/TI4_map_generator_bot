@@ -72,7 +72,7 @@ public class ActionCardPingButtonHandler {
                 .with("planetEmoji", Arg.raw(PLANET_EMOJI))
                 .with("systemEmoji", Arg.raw(SYSTEM_EMOJI))
                 .with("playerEmoji", Arg.raw(PLAYER_EMOJI))
-                .with("scope", planetScope(player.getGame(), titleForButtonId));
+                .with("scope", Arg.choice(planetScope(player.getGame(), titleForButtonId)));
         sendPrivately(player, prompt.build(player), buttons);
     }
 

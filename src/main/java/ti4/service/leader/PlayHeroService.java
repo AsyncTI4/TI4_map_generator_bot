@@ -238,7 +238,7 @@ public class PlayHeroService {
                             event.getMessageChannel(),
                             Msg.of("leader.zealots.choose")
                                     .withPlayer(player, PlayerForm.REPRESENTATION)
-                                    .with("order", order)
+                                    .with("order", Arg.choice(order))
                                     .build(game),
                             Buttons.getAFreeTech(Lang.of(game)));
                 }

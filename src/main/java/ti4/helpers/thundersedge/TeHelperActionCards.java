@@ -743,7 +743,7 @@ public class TeHelperActionCards {
     public static void beginPirates(Game game, Player player, String prefix, int cost, boolean allowRes) {
         Msg chooseSystem = Msg.of("ac.resolve.te.pirates.chooseSystem")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("note", "none")
+                .with("note", Arg.choice("none"))
                 .with("cost", Arg.count(cost))
                 .with("old", Arg.raw(String.valueOf(player.getTg())))
                 .with("new", Arg.raw(String.valueOf(player.getTg() - cost)));
@@ -756,11 +756,11 @@ public class TeHelperActionCards {
                     Msg.of("ac.resolve.te.pirates.pay").build(player),
                     buttons);
         } else if (cost == 0) {
-            chooseSystem = chooseSystem.with("note", "free");
+            chooseSystem = chooseSystem.with("note", Arg.choice("free"));
         } else if (player.getTg() < cost) {
-            chooseSystem = chooseSystem.with("note", "cannotDeduct");
+            chooseSystem = chooseSystem.with("note", Arg.choice("cannotDeduct"));
         } else {
-            chooseSystem = chooseSystem.with("note", "deducted");
+            chooseSystem = chooseSystem.with("note", Arg.choice("deducted"));
             player.setTg(player.getTg() - cost);
         }
         String message = chooseSystem.build(player);

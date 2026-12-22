@@ -284,9 +284,9 @@ public class ExploreService {
                 reportMessage = Msg.of("explore.distantSuns.found")
                         .with("faction", raw(player.getFactionEmoji()))
                         .with("naaz", raw(FactionEmojis.Naaz))
-                        .with("article1", article1)
+                        .with("article1", Arg.choice(article1))
                         .with("card1", Arg.model(ModelType.EXPLORE, cardID1))
-                        .with("article2", article2)
+                        .with("article2", Arg.choice(article2))
                         .with("card2", Arg.model(ModelType.EXPLORE, cardID2))
                         .with("planet", raw(planetRepresentation))
                         .with("auto", Arg.yesNo(sameCard))
@@ -2383,7 +2383,7 @@ public class ExploreService {
         }
         return Msg.of("explore.dmz.yoted")
                 .with("player", Arg.player(owner, PlayerForm.UNFOGGED))
-                .with("kind", kind)
+                .with("kind", Arg.choice(kind))
                 .with("ground", raw(String.join("", groundForces)))
                 .with("groundCount", Arg.count(groundForces.size()))
                 .with("structures", raw(String.join("", structures)))
@@ -2460,7 +2460,7 @@ public class ExploreService {
     static Msg foundMessage(String factionEmoji, String article, String card, @Nullable String planet) {
         return Msg.of("explore.found")
                 .with("faction", raw(factionEmoji))
-                .with("article", article)
+                .with("article", Arg.choice(article))
                 .with("card", raw(card))
                 .with("where", Arg.choice(planet == null ? "none" : "planet"))
                 .with("planet", raw(planet == null ? "" : planet));

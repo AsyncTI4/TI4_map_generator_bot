@@ -439,7 +439,7 @@ public class StartPhaseService {
                             player2.getCorrectChannel(),
                             Msg.of("game.zealots.purge")
                                     .withPlayer(player2, PlayerForm.UNFOGGED)
-                                    .with("order", order)
+                                    .with("order", Arg.choice(order))
                                     .build(game),
                             buttons);
                 }
@@ -1132,7 +1132,7 @@ public class StartPhaseService {
         boolean custodiansTaken = game.isCustodiansScored();
         Button passOnAbilities = Buttons.red(
                 "pass_on_abilities",
-                Msg.of("status.end.readyFor.button").with("phase", statusEndNextPhase(game)),
+                Msg.of("status.end.readyFor.button").with("phase", Arg.choice(statusEndNextPhase(game))),
                 Lang.of(game));
         if (custodiansTaken || game.isOmegaPhaseMode()) {
             message2 += "- _Political Stability_\n- _Ancient Burial Sites_\n";

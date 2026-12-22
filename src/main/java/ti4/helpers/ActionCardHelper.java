@@ -1147,12 +1147,12 @@ public class ActionCardHelper {
                     String cancelName = game.isTwilightsFallMode() ? "shatter" : "sabotage";
                     buttons.add(Buttons.blue(
                             "no_sabotage",
-                            Msg.of("ac.sabotage.no.button").with("cancel", cancelName),
+                            Msg.of("ac.sabotage.no.button").with("cancel", Arg.choice(cancelName)),
                             Lang.of(game),
                             MiscEmojis.NoSabo));
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "moveAlongAfterAllHaveReactedToAC_" + acID,
-                            Msg.of("ac.sabotage.pauseTimer.button").with("cancel", cancelName),
+                            Msg.of("ac.sabotage.pauseTimer.button").with("cancel", Arg.choice(cancelName)),
                             Lang.of(game)));
                     MessageHelper.sendSaboableActionCardMessage(
                             mainGameChannel,

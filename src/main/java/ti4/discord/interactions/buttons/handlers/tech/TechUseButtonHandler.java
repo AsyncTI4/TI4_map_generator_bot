@@ -208,14 +208,14 @@ class TechUseButtonHandler {
     }
 
     static Msg freeTechLabel(String type) {
-        return Msg.of("tech.techUse.freeTech.button").with("type", type);
+        return Msg.of("tech.techUse.freeTech.button").with("type", Arg.choice(type));
     }
 
     static Msg sarweenQuip(int savedCount, int pick) {
         String choice = String.valueOf(pick);
-        if (savedCount < 6) return Msg.of("tech.techUse.sarween.quip.low").with("pick", choice);
-        if (savedCount < 11) return Msg.of("tech.techUse.sarween.quip.medium").with("pick", choice);
-        if (savedCount < 16) return Msg.of("tech.techUse.sarween.quip.high").with("pick", choice);
-        return Msg.of("tech.techUse.sarween.quip.legendary").with("pick", choice);
+        if (savedCount < 6) return Msg.of("tech.techUse.sarween.quip.low").with("pick", Arg.choice(choice));
+        if (savedCount < 11) return Msg.of("tech.techUse.sarween.quip.medium").with("pick", Arg.choice(choice));
+        if (savedCount < 16) return Msg.of("tech.techUse.sarween.quip.high").with("pick", Arg.choice(choice));
+        return Msg.of("tech.techUse.sarween.quip.legendary").with("pick", Arg.choice(choice));
     }
 }

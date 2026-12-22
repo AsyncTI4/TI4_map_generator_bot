@@ -1845,7 +1845,7 @@ public final class ButtonHelperTwilightsFall {
     private static String spliced(Game game, Player player, String kind, String card) {
         return Msg.of("tf.splice.splicedIn")
                 .with("player", nameArg(player))
-                .with("kind", kind)
+                .with("kind", Arg.choice(kind))
                 .with("card", Arg.raw(card))
                 .build(game);
     }

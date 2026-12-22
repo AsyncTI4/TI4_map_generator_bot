@@ -149,7 +149,7 @@ public class HeartOfIxthService {
         String msg = Msg.of("explore.relic.heartOfIxth.exhausted")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("relic", rep())
-                .with("use", use)
+                .with("use", Arg.choice(use))
                 .build(player);
         player.addExhaustedRelic("heartofixth");
         MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), msg, embed());

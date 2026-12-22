@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -141,7 +142,9 @@ public class EmelparService {
     }
 
     static Msg readyLabel(String kind, String name) {
-        return Msg.of("planet.emelpar.ready.button").with("kind", kind).with("name", name);
+        return Msg.of("planet.emelpar.ready.button")
+                .with("kind", Arg.choice(kind))
+                .with("name", name);
     }
 
     private static void postSummary(ButtonInteractionEvent event, Player player, String whatReadied) {

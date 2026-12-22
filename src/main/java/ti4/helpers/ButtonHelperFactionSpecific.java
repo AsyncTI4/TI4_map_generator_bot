@@ -1909,7 +1909,7 @@ public final class ButtonHelperFactionSpecific {
     public static void mahactStealCC(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String color = buttonID.replace("mahactStealCC_", "");
         Arg.Value ident = Arg.player(player, Arg.PlayerForm.UNFOGGED_NO_PING);
-        Arg.Value location = Arg.raw(player.hasAbility("primacy") ? "primacy" : "fleetPool");
+        Arg.Value location = Arg.choice(player.hasAbility("primacy") ? "primacy" : "fleetPool");
         if (!player.getMahactCC().contains(color)) {
             MahactTokenService.addMahactToken(game, player, color);
             Helper.isCCCountCorrect(game, color);
@@ -3634,14 +3634,14 @@ public final class ButtonHelperFactionSpecific {
                 if (numInf > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                     String id = "ralnelMechPull_infantry_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("faction.ralNelMech.unit.button")
-                            .with("unit", Arg.raw("infantry"))
+                            .with("unit", Arg.choice("infantry"))
                             .with("planet", Arg.raw(planetName2));
                     buttons.add(Buttons.green(id, label, Lang.of(game), UnitEmojis.infantry));
                 }
                 if (numMechs > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                     String id = "ralnelMechPull_mech_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("faction.ralNelMech.unit.button")
-                            .with("unit", Arg.raw("mech"))
+                            .with("unit", Arg.choice("mech"))
                             .with("planet", Arg.raw(planetName2));
                     buttons.add(Buttons.blue(id, label, Lang.of(game), UnitEmojis.mech));
                 }

@@ -5,6 +5,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -57,7 +58,7 @@ class PingActivePlayer extends GameStateSubcommand {
             latestPingMilliseconds = game.getLastActivePlayerChange().getTime();
         }
 
-        String isAfk = activePlayer.isAFK() ? "yes" : "no";
+        boolean isAfk = activePlayer.isAFK();
         long milliSinceLastPing = System.currentTimeMillis() - latestPingMilliseconds;
         if (!game.getPlayersWithGMRole().contains(playerThatRanCommand)
                 && milliSinceLastPing < PING_COOLDOWN
@@ -65,7 +66,7 @@ class PingActivePlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("setup.pingActivePlayer.activePlayerWasPingedRecently")
-                            .with("isAfk", isAfk)
+                            .with("isAfk", Arg.yesNo(isAfk))
                             .build(game));
         } else {
             String ping = Msg.of("setup.pingActivePlayer.reminder")
@@ -83,7 +84,7 @@ class PingActivePlayer extends GameStateSubcommand {
                                                 ? activePlayer.getRepresentationUnfoggedNoPing()
                                                 : Msg.of("game.summary.activePlayer")
                                                         .build(game))
-                                .with("isAfk", isAfk)
+                                .with("isAfk", Arg.yesNo(isAfk))
                                 .build(game));
                 MessageHelper.sendPrivateMessageToPlayer(activePlayer, game, ping);
             } else {

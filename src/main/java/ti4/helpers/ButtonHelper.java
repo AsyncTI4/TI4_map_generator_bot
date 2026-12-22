@@ -477,7 +477,7 @@ public class ButtonHelper {
                     Msg.of("combat.infantry.revive.many")
                             .with("units", Arg.raw(infantryGroup(amount)))
                             .with("dice", Arg.raw(dice.toString()))
-                            .with("outcome", Arg.raw(outcome))
+                            .with("outcome", Arg.choice(outcome))
                             .with("survivors", Arg.raw(revive == 0 ? "" : infantryGroup(revive))));
             player.setStasisInfantry(player.getStasisInfantry() + revive);
             totalAmount -= amount;
@@ -947,7 +947,9 @@ public class ButtonHelper {
     }
 
     private static Msg spendLabel(String what, int count) {
-        return Msg.of("turn.payment.spend.button").with("what", Arg.raw(what)).with("count", Arg.count(count));
+        return Msg.of("turn.payment.spend.button")
+                .with("what", Arg.choice(what))
+                .with("count", Arg.count(count));
     }
 
     private static Msg readyLabel(String name) {
@@ -4120,7 +4122,7 @@ public class ButtonHelper {
         return Msg.of("turn.tokens.hitByTurnEnder")
                 .with("player", Arg.player(target, Arg.PlayerForm.UNFOGGED))
                 .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000)))
-                .with("source", Arg.raw(source));
+                .with("source", Arg.choice(source));
     }
 
     private static void appendFactionIcon(Game game, StringBuilder sb, String key, Boolean privateGame) {
@@ -5894,7 +5896,7 @@ public class ButtonHelper {
             endButtons.add(Buttons.green(
                     player.factionButtonChecker() + "exhaustTech_tf-matriphagy",
                     Msg.of("turn.endOfTurn.tech.button")
-                            .with("verb", Arg.raw("exhaust"))
+                            .with("verb", Arg.choice("exhaust"))
                             .with(
                                     "tech",
                                     Arg.raw(Mapper.getTech("tf-matriphagy").getName())),
@@ -6060,7 +6062,7 @@ public class ButtonHelper {
                         event.getMessageChannel(),
                         Msg.of("explore.newSystem.drew")
                                 .with("player", nameArg(player))
-                                .with("back", "blue")
+                                .with("back", Arg.choice("blue"))
                                 .with("tiles", Arg.raw(tileString)),
                         game);
                 event.getMessageChannel()
@@ -6092,7 +6094,7 @@ public class ButtonHelper {
                         event.getMessageChannel(),
                         Msg.of("explore.newSystem.drew")
                                 .with("player", nameArg(player))
-                                .with("back", "red")
+                                .with("back", Arg.choice("red"))
                                 .with("tiles", Arg.raw(tileToPullFromUnshuffled.toString())),
                         game);
 
@@ -7204,7 +7206,7 @@ public class ButtonHelper {
         return abbreviate(
                 Msg.of("explore.planet.label")
                         .with("planet", planet)
-                        .with("trait", showTrait ? trait : "none")
+                        .with("trait", Arg.choice(showTrait ? trait : "none"))
                         .build(game),
                 80);
     }
@@ -7528,7 +7530,7 @@ public class ButtonHelper {
                         event,
                         Msg.of("combat.entropicScar.noUnitAbility")
                                 .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
-                                .with("roll", Arg.raw(rollTypeString)),
+                                .with("roll", Arg.choice(rollTypeString)),
                         game);
                 return;
             }
@@ -7734,8 +7736,8 @@ public class ButtonHelper {
                         buttons.add(Buttons.green(
                                 moveStep + tile.getPosition() + "_" + uH.getName() + "_infantry",
                                 Msg.of("tactical.groundForceMove.button")
-                                        .with("unit", Arg.raw("infantry"))
-                                        .with("from", Arg.raw("planet"))
+                                        .with("unit", Arg.choice("infantry"))
+                                        .with("from", Arg.choice("planet"))
                                         .with("source", Arg.raw(Helper.getPlanetRepresentation(uH.getName(), game)))
                                         .with("planet", Arg.raw(destinationName)),
                                 lang));
@@ -7744,8 +7746,8 @@ public class ButtonHelper {
                             buttons.add(Buttons.green(
                                     moveStep + tile.getPosition() + "_" + uH.getName() + "_infantry",
                                     Msg.of("tactical.groundForceMove.button")
-                                            .with("unit", Arg.raw("infantry"))
-                                            .with("from", Arg.raw("spaceTo"))
+                                            .with("unit", Arg.choice("infantry"))
+                                            .with("from", Arg.choice("spaceTo"))
                                             .with("source", Arg.raw(tile.getPosition()))
                                             .with("planet", Arg.raw(destinationName)),
                                     lang));
@@ -7758,8 +7760,8 @@ public class ButtonHelper {
                         buttons.add(Buttons.green(
                                 moveStep + tile.getPosition() + "_" + uH.getName() + "_mech",
                                 Msg.of("tactical.groundForceMove.button")
-                                        .with("unit", Arg.raw("mech"))
-                                        .with("from", Arg.raw("planet"))
+                                        .with("unit", Arg.choice("mech"))
+                                        .with("from", Arg.choice("planet"))
                                         .with("source", Arg.raw(Helper.getPlanetRepresentation(uH.getName(), game)))
                                         .with("planet", Arg.raw(destinationName)),
                                 lang));
@@ -7768,8 +7770,8 @@ public class ButtonHelper {
                             buttons.add(Buttons.green(
                                     moveStep + tile.getPosition() + "_" + uH.getName() + "_mech",
                                     Msg.of("tactical.groundForceMove.button")
-                                            .with("unit", Arg.raw("mech"))
-                                            .with("from", Arg.raw("space"))
+                                            .with("unit", Arg.choice("mech"))
+                                            .with("from", Arg.choice("space"))
                                             .with("source", Arg.raw(tile.getPosition()))
                                             .with("planet", Arg.raw(destinationName)),
                                     lang));
@@ -7782,8 +7784,8 @@ public class ButtonHelper {
                             buttons.add(Buttons.green(
                                     moveStep + tile.getPosition() + "_" + uH.getName() + "_pds",
                                     Msg.of("tactical.groundForceMove.button")
-                                            .with("unit", Arg.raw("pds"))
-                                            .with("from", Arg.raw("planet"))
+                                            .with("unit", Arg.choice("pds"))
+                                            .with("from", Arg.choice("planet"))
                                             .with("source", Arg.raw(Helper.getPlanetRepresentation(uH.getName(), game)))
                                             .with("planet", Arg.raw(destinationName)),
                                     lang));
@@ -7791,8 +7793,8 @@ public class ButtonHelper {
                             buttons.add(Buttons.green(
                                     moveStep + tile.getPosition() + "_" + uH.getName() + "_pds",
                                     Msg.of("tactical.groundForceMove.button")
-                                            .with("unit", Arg.raw("pds"))
-                                            .with("from", Arg.raw("space"))
+                                            .with("unit", Arg.choice("pds"))
+                                            .with("from", Arg.choice("space"))
                                             .with("source", Arg.raw(tile.getRepresentation(Lang.of(game))))
                                             .with("planet", Arg.raw(destinationName)),
                                     lang));
@@ -8316,7 +8318,7 @@ public class ButtonHelper {
             message.append(Msg.of("combat.thalnos.rerollingUnit")
                             .with("player", emojiArg(player))
                             .with("count", game.getSpecificThalnosUnit(unit))
-                            .with("state", state)
+                            .with("state", Arg.choice(state))
                             .with("unit", Arg.raw(rep))
                             .build(Lang.of(event, game)))
                     .append('\n');
@@ -8602,7 +8604,7 @@ public class ButtonHelper {
     private static Msg thalnosRollLabel(UnitModel unitModel, String state, String planet) {
         return Msg.of("combat.thalnos.rollUnit.button")
                 .with("unit", Arg.raw(unitModel.getBaseType()))
-                .with("state", Arg.raw(state))
+                .with("state", Arg.choice(state))
                 .with("where", Arg.spaceOrPlanet(planet.isEmpty()))
                 .with("planet", Arg.raw(planet));
     }
