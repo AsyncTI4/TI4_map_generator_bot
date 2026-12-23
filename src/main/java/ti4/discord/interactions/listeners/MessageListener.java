@@ -184,8 +184,7 @@ class MessageListener extends ListenerAdapter {
 
     private static boolean respondToBotHelperPing(Message message) {
         if (message.getMentions().getRoles().isEmpty()) return false;
-        if (RecruitmentHub.RUSSIAN.complete()
-                && RecruitmentHub.RUSSIAN.isHost(message.getGuild())
+        if (RecruitmentHub.RUSSIAN.isHost(message.getGuild())
                 && Lang.forChannel(message.getChannel()) == RecruitmentHub.RUSSIAN.language())
             return respondToLocalHelperPing(message, RecruitmentHub.RUSSIAN);
         boolean messageLikelyMissingExplanation =

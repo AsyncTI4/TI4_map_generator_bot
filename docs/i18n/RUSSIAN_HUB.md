@@ -1,30 +1,23 @@
 # Russian section in the central AsyncTI4 hub
 
-Use the existing primary Discord server and game hosts. Keep the English forums in their current categories. Leave all Russian variables unset to keep English-only recruitment.
+Use the existing primary Discord server and game hosts. Keep the English forums in their current categories.
 
 ## Discord setup
 
-1. Create a dedicated **Русский** (Russian) category in the primary hub. Create a recruitment forum such as **создание-игр** (making-new-games) inside it. The bot uses this forum ID for new posts and its parent category for Russian controls. Keep English recruitment and matchmaking outside this category.
-2. Add **общение** (general-chat), **помощь-бота** (bot-help), **летопись-партий** (game-chronicles) and a single dedicated text or forum channel named **поиск-замены** (finding-replacements). The replacement channel is resolved by name across the primary server, so name it exactly `поиск-замены`. The English in parentheses throughout this guide is a translation, not part of any name.
-3. Create a post such as **Подбор игроков** (Matchmaking) inside the recruitment forum for the matchmaking buttons, like the **Matchmaking - Queue Here!** post in **making-new-games**, and pin it so it does not archive. There is no separate matchmaking channel. Once the bot is configured and restarted, run `/developer post_matchmaking_buttons` in that post. If the post is created while Russian recruitment is already running, the bot also adds its usual signup message there; delete that message. Recruitment posts also include queue controls.
+1. Create a dedicated **Русский** (Russian) category in the primary hub. Create the recruitment forum **создание-игр** (making-new-games) inside it. The bot uses the forum name for new posts and its parent category for Russian controls. Keep English recruitment and matchmaking outside this category.
+2. Add **общение** (general-chat), **помощь-с-ботом** (bot-help), **летопись-партий** (game-chronicles) and a single dedicated text or forum channel named **поиск-замены** (finding-replacements). The replacement channel is resolved by name across the primary server, so name it exactly `поиск-замены`. The English in parentheses throughout this guide is a translation, not part of any name.
+3. Create a post such as **Подбор игроков** (Matchmaking) inside the recruitment forum for the matchmaking buttons, like the **Matchmaking - Queue Here!** post in **making-new-games**, and pin it so it does not archive. There is no separate matchmaking channel. Once the bot can see the required channels and role, run `/developer post_matchmaking_buttons` in that post. If the post is created while Russian recruitment is already running, the bot also adds its usual signup message there; delete that message. Recruitment posts also include queue controls.
 4. Offer English and Русский (Russian) as independent choices in Community Onboarding. Let members select both. Grant the self-selected Русский (Russian) role access to the public Russian category and publish translated rules and instructions. Keep existing English access intact.
-5. Create a separate staff role such as **Помощник бота** (Bot helper). Allow players to mention it. Restrict the Russian support log to trusted staff and the bot. Keep the log outside the public category. Never make helper roles self-assignable.
+5. Create a separate staff role such as **Помощник бота** (Bot helper). Allow players to mention it. Restrict **журнал-обращений** (Support request log) to trusted staff and the bot. If it shares the Russian category, override inherited permissions to keep it private. Never make helper roles self-assignable.
 6. Grant the bot permission to read and send messages, manage forum posts, threads and game channels, mention helpers, attach maps and create invites as on existing game hosts.
 
 ## Bot configuration
 
-Set these four repository variables or environment variables to distinct decimal IDs from the primary hub.
+The bot finds **создание-игр** (forum), **журнал-обращений** (private text), **летопись-партий** (public text) and **поиск-замены** (forum or text) by name on the primary hub. Each lookup must have exactly one match. The primary **Помощник бота** role is identified by Discord ID `1585327334129405963`. Recreating it requires updating the ID in the bot. Missing or ambiguous resources block Russian recruitment.
 
-| Variable | Purpose |
-| --- | --- |
-| `TI4_RU_FORUM_ID` | Russian recruitment forum |
-| `TI4_RU_BOTHELPER_ROLE_ID` | Trusted Russian helper role |
-| `TI4_RU_BOTHELPER_LOG_ID` | Private Russian support and game event log |
-| `TI4_RU_CHRONICLES_ID` | Russian public game summaries |
+On approved game hosts, only a single unmanaged role named exactly **Помощник бота** grants local Russian helper access. Restrict role creation, renaming and assignment to trusted staff. On hosts without that role, players can ping the existing Bothelper role. The bot forwards the request to Russian support. Global staff keep their existing authority.
 
-Discord roles belong to one server. To give Russian helpers access on satellites, create a trusted role on each host, assign it to the appropriate staff and set `TI4_RU_SATELLITE_HELPER_IDS` to a comma-separated list of those role IDs, one per host. On hosts without a Russian role, players can ping the existing Bothelper role. The bot forwards the request to Russian support. Global staff keep their existing authority.
-
-The deploy, start and restart workflows pass these values to Compose. Restart after configuration changes. Check startup warnings. Missing required resources or ambiguous replacement channels block Russian recruitment. While Russian recruitment is unavailable, **Game languages** is hidden, saved Russian choices are ignored, and players can leave a Russian group or queue from the English section. Keep database persistence enabled for queue entries and Cyrillic roster names.
+Keep database persistence enabled for queue entries and Cyrillic roster names.
 
 ## Routing and permissions
 
@@ -42,4 +35,4 @@ The deploy, start and restart workflows pass these values to Compose. Restart af
 2. Verify blank preferences from each queue button. Select both languages, confirm both views show the same entry, and check that filling a roster in one section removes the entry from both. Try a group with no common language. Check queue views, automatic matches and roster searches, including after a restart. Each post must appear in the corresponding forum.
 3. Launch a Russian and an English game on the same satellite. Verify the Russian game keeps its language through invites, game setup, archive and rematch. Test a Cyrillic game name across roster edits.
 4. Test public and private support pings. Verify that a Russian helper can repair the Russian game and cannot repair the English game or a game on another host. Verify departures, NPC notices and inactivity prompts link to **поиск-замены** (finding-replacements) and published Russian summaries go to **летопись-партий** (game-chronicles).
-5. Remove a required Russian setting and restart. Confirm English recruitment still works, a Russian group formed earlier can be left from the English section, and the bot does not send Russian matches into the English forum.
+5. In a test hub, temporarily rename a required Russian text channel. Confirm English recruitment still works, a Russian group formed earlier can be left from the English section, and the bot does not send Russian matches into the English forum.

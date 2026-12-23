@@ -113,7 +113,7 @@ class MatchmakingNotifier {
                 : CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL;
         MatchmakingPool pool = game.pool();
         ForumChannel forum = pool == MatchmakingPool.RU
-                ? guild.getForumChannelById(RecruitmentHub.RUSSIAN.forumId())
+                ? RecruitmentHub.RUSSIAN.forum(guild)
                 : forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));
         if (forum == null || MatchmakingPool.of(forum) != pool) {
             report(game, outcome::notPosted);

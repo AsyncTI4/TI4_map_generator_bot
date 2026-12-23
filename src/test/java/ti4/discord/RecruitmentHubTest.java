@@ -5,15 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
@@ -29,12 +26,11 @@ import ti4.game.Game;
 import ti4.i18n.SupportedLanguage;
 
 class RecruitmentHubTest {
-    private final Map<String, String> config = Map.of(
-            "TI4_RU_FORUM_ID", "102",
-            "TI4_RU_BOTHELPER_ROLE_ID", "103",
-            "TI4_RU_BOTHELPER_LOG_ID", "104",
-            "TI4_RU_CHRONICLES_ID", "106");
-    private final RecruitmentHub hub = RecruitmentHub.fromEnvironment(config);
+    private final RecruitmentHub hub = RecruitmentHub.RUSSIAN;
+    private final ForumChannel recruitment = mock(ForumChannel.class);
+    private final Role helper = mock(Role.class);
+    private final TextChannel staff = mock(TextChannel.class);
+    private final TextChannel chronicles = mock(TextChannel.class);
     private final Guild guild = mock(Guild.class);
     private final Guild satellite = mock(Guild.class);
     private Guild previous;
@@ -45,6 +41,14 @@ class RecruitmentHubTest {
         previous = JdaService.guildPrimary;
         JdaService.guildPrimary = guild;
         when(guild.getId()).thenReturn("101");
+        when(recruitment.getId()).thenReturn("102");
+        when(recruitment.getGuild()).thenReturn(guild);
+        when(recruitment.getParentCategory()).thenReturn(mock(Category.class));
+        when(guild.getForumChannelsByName("создание-игр", true)).thenReturn(List.of(recruitment));
+        when(guild.getRoleById("1585327334129405963")).thenReturn(helper);
+        when(guild.getTextChannelsByName("журнал-обращений", true)).thenReturn(List.of(staff));
+        when(guild.getTextChannelsByName("летопись-партий", true)).thenReturn(List.of(chronicles));
+        when(guild.getTextChannelsByName("поиск-замены", true)).thenReturn(List.of(mock(TextChannel.class)));
     }
 
     @AfterEach
@@ -56,8 +60,7 @@ class RecruitmentHubTest {
     @Test
     void separatesRussianAndEnglishPanelsInTheSameHub() {
         var category = mock(Category.class);
-        var forum = mock(ForumChannel.class);
-        when(guild.getForumChannelById("102")).thenReturn(forum);
+        var forum = recruitment;
         when(forum.getGuild()).thenReturn(guild);
         when(forum.getId()).thenReturn("102");
         when(forum.getParentCategory()).thenReturn(category);
@@ -76,8 +79,7 @@ class RecruitmentHubTest {
     @Test
     void bilingualHelperOnlyHasLaunchPrivilegesInTheRussianSection() {
         Member member = mock(Member.class);
-        Role role = mock(Role.class);
-        when(guild.getRoleById("103")).thenReturn(role);
+        Role role = helper;
         when(member.getGuild()).thenReturn(guild);
         when(member.getRoles()).thenReturn(List.of(role));
         ThreadChannel thread = mock(ThreadChannel.class);
@@ -107,6 +109,7 @@ class RecruitmentHubTest {
     @Test
     void linksOnlyToTheRussianReplacementForumInTheLocalGuild() {
         when(guild.getId()).thenReturn("101");
+        when(guild.getTextChannelsByName("поиск-замены", true)).thenReturn(List.of());
         ForumChannel forum = mock(ForumChannel.class);
         when(forum.getId()).thenReturn("107");
         when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of(forum));
@@ -136,78 +139,69 @@ class RecruitmentHubTest {
     @Test
     void resolvesLocalRoleByIdAndDisplaysItsCurrentNameWithoutPinging() {
         when(guild.getId()).thenReturn("101");
-        Role role = mock(Role.class);
-        when(guild.getRoleById("103")).thenReturn(role);
+        Role role = helper;
         when(role.getName()).thenReturn("Помощник", "Куратор");
         assertSame(role, hub.helper(guild));
         assertEquals("@Помощник", hub.helperLabel(guild));
         assertEquals("@Куратор", hub.helperLabel(guild));
-        assertEquals("104", hub.logId());
+        assertSame(staff, hub.staffLog(guild));
         verify(role, never()).getAsMention();
     }
 
     @Test
-    void missingOrInvalidConfigurationCannotGrantAccess() {
-        when(guild.getId()).thenReturn("101");
-        assertFalse(RecruitmentHub.fromEnvironment(Map.of()).complete());
-        for (String badId : new String[] {"", "abc", "9999999999999999999", "101"}) {
-            RecruitmentHub local = RecruitmentHub.fromEnvironment(Map.of("TI4_RU_BOTHELPER_ROLE_ID", badId));
-            assertNull(local.helper(guild));
-        }
-        verify(guild, never()).getRoleById(anyString());
+    void sameNameCannotReplacePrimaryHelperId() {
+        when(guild.getRoleById("1585327334129405963")).thenReturn(null);
+        when(guild.getRolesByName("Помощник бота", false)).thenReturn(List.of(helper));
+        assertNull(hub.helper(guild));
+        assertFalse(hub.ready(guild));
+        assertTrue(hub.configured());
     }
 
     @Test
-    void everySettingIsRequiredAndDestinationsMustDiffer() {
-        assertTrue(hub.complete());
-        for (String key : config.keySet()) {
-            var partial = new HashMap<>(config);
-            partial.remove(key);
-            assertFalse(RecruitmentHub.fromEnvironment(partial).complete(), key);
-            partial.put(key, "102".equals(config.get(key)) ? "103" : "102");
-            assertFalse(RecruitmentHub.fromEnvironment(partial).complete(), key);
-        }
+    void ambiguousDestinationsCannotReceiveReportsOrMatches() {
+        assertTrue(hub.ready(guild));
+        when(guild.getForumChannelsByName("создание-игр", true))
+                .thenReturn(List.of(recruitment, mock(ForumChannel.class)));
+        assertNull(hub.forum(guild));
+        assertTrue(hub.contains(recruitment));
+        assertFalse(hub.ready(guild));
+        when(guild.getTextChannelsByName("журнал-обращений", true)).thenReturn(List.of(staff, mock(TextChannel.class)));
+        when(guild.getTextChannelsByName("летопись-партий", true))
+                .thenReturn(List.of(chronicles, mock(TextChannel.class)));
+        assertNull(hub.staffLog(guild));
+        assertNull(hub.chronicles(guild));
     }
 
     @Test
     void missingDiscordResourcesBlockRecruitmentWithoutUsingEnglishChannels() {
-        when(guild.getId()).thenReturn("101");
-        ForumChannel forum = mock(ForumChannel.class);
-        Role helper = mock(Role.class);
-        TextChannel staff = mock(TextChannel.class);
-        TextChannel chronicles = mock(TextChannel.class);
-        when(guild.getForumChannelById("102")).thenReturn(forum);
-        when(guild.getRoleById("103")).thenReturn(helper);
-        when(guild.getTextChannelById("104")).thenReturn(staff);
+        assertTrue(hub.ready(guild));
+        when(guild.getTextChannelsByName("летопись-партий", true)).thenReturn(List.of());
         assertFalse(hub.ready(guild));
-        when(guild.getTextChannelById("106")).thenReturn(chronicles);
+        when(guild.getTextChannelsByName("летопись-партий", true)).thenReturn(List.of(chronicles));
+        when(guild.getTextChannelsByName("поиск-замены", true)).thenReturn(List.of());
         assertFalse(hub.ready(guild));
         TextChannel replacements = mock(TextChannel.class);
         when(replacements.getId()).thenReturn("107");
         when(guild.getTextChannelsByName("поиск-замены", true)).thenReturn(List.of(replacements));
         assertEquals("https://discord.com/channels/101/107", hub.replacementLink());
         assertTrue(hub.ready(guild));
-        when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of(forum));
+        when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of(mock(ForumChannel.class)));
         assertFalse(hub.ready(guild));
         when(guild.getForumChannelsByName("поиск-замены", true)).thenReturn(List.of());
-        when(replacements.getId()).thenReturn("104");
+        when(recruitment.getParentCategory()).thenReturn(null);
         assertFalse(hub.ready(guild));
-        when(replacements.getId()).thenReturn("107");
-        assertTrue(hub.ready(guild));
         assertSame(staff, hub.staffLog(guild));
         assertSame(chronicles, hub.chronicles(guild));
         Guild foreign = mock(Guild.class);
         assertNull(hub.staffLog(foreign));
         assertNull(hub.chronicles(foreign));
+        assertNull(hub.forum(foreign));
     }
 
     @Test
     void helperPrivilegeRequiresBothLocalMembershipAndALocalGame() {
         Guild foreign = mock(Guild.class);
         Member member = mock(Member.class);
-        Role helper = mock(Role.class);
-        when(guild.getId()).thenReturn("101");
-        when(guild.getRoleById("103")).thenReturn(helper);
         when(member.getGuild()).thenReturn(guild);
         assertFalse(hub.canRepair(member, guild, SupportedLanguage.RU));
         when(member.getRoles()).thenReturn(List.of(helper));
@@ -217,15 +211,21 @@ class RecruitmentHubTest {
         when(member.getGuild()).thenReturn(foreign);
         assertFalse(hub.canRepair(member, guild, SupportedLanguage.RU));
         assertFalse(hub.canRepair(member, foreign, SupportedLanguage.RU));
-        var withSatellite = new HashMap<>(config);
-        withSatellite.put("TI4_RU_SATELLITE_HELPER_IDS", "108, 109");
-        var configured = RecruitmentHub.fromEnvironment(withSatellite);
-        when(foreign.getRoleById("109")).thenReturn(helper);
-        assertFalse(configured.canRepair(member, foreign, SupportedLanguage.RU));
+        when(foreign.getRolesByName("Помощник бота", false)).thenReturn(List.of(helper));
+        assertFalse(hub.canRepair(member, foreign, SupportedLanguage.RU));
         when(member.getGuild()).thenReturn(satellite);
-        when(satellite.getRoleById("109")).thenReturn(helper);
-        assertTrue(configured.canRepair(member, satellite, SupportedLanguage.RU));
-        assertFalse(configured.canRepair(member, satellite, SupportedLanguage.EN));
-        assertFalse(configured.canRepair(null, foreign, SupportedLanguage.RU));
+        assertFalse(hub.canRepair(member, satellite, SupportedLanguage.RU));
+        Role local = mock(Role.class);
+        when(satellite.getRolesByName("Помощник бота", false)).thenReturn(List.of(local));
+        assertFalse(hub.canRepair(member, satellite, SupportedLanguage.RU));
+        when(member.getRoles()).thenReturn(List.of(local));
+        assertTrue(hub.canRepair(member, satellite, SupportedLanguage.RU));
+        assertFalse(hub.canRepair(member, satellite, SupportedLanguage.EN));
+        when(local.isManaged()).thenReturn(true);
+        assertNull(hub.helper(satellite));
+        when(local.isManaged()).thenReturn(false);
+        when(satellite.getRolesByName("Помощник бота", false)).thenReturn(List.of(local, helper));
+        assertFalse(hub.canRepair(member, satellite, SupportedLanguage.RU));
+        assertFalse(hub.canRepair(null, foreign, SupportedLanguage.RU));
     }
 }
