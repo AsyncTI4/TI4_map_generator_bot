@@ -48,7 +48,7 @@ class MatchmakingSelectValuesTest {
     }
 
     @Test
-    void languageChoiceIsOnlyOfferedWhenTheRussianHubIsAvailable() {
+    void languageChoiceIsOnlyOfferedWhenTheRussianSectionIsAvailable() {
         assertThat(MatchmakingButtonHandler.offersLanguageChoice()).isFalse();
         try (var pools = Mockito.mockStatic(MatchmakingPool.class, Mockito.CALLS_REAL_METHODS)) {
             pools.when(MatchmakingPool::available).thenReturn(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
