@@ -103,6 +103,7 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
+import ti4.model.ActionCardModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
 import ti4.model.EmbeddableModel;
@@ -988,6 +989,15 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         List<String> cards = new ArrayList<>(actionCards.keySet());
         cards.addAll(getGarboziableActionCards());
         return cards;
+    }
+
+    public Optional<String> findPlayableActionCard(String automationID) {
+        return getPlayableActionCards().stream()
+                .filter(alias -> {
+                    ActionCardModel card = Mapper.getActionCard(alias);
+                    return card != null && automationID.equals(card.getAutomationID());
+                })
+                .findFirst();
     }
 
     @NotNull

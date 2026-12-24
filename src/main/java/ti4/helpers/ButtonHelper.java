@@ -2246,10 +2246,10 @@ public class ButtonHelper {
                 }
             }
 
-            if (CommandCounterHelper.hasCC(nonActivePlayer, activeSystem)
-                    && nonActivePlayer.getPlayableActionCards().contains("counterstroke")) {
+            Optional<String> counterstroke = nonActivePlayer.findPlayableActionCard("counterstroke");
+            if (CommandCounterHelper.hasCC(nonActivePlayer, activeSystem) && counterstroke.isPresent()) {
                 List<Button> reverseButtons = new ArrayList<>();
-                String key = "counterstroke";
+                String key = counterstroke.get();
                 Integer counterstrokeValue = nonActivePlayer.getActionCards().get(key);
                 if (counterstrokeValue == null) {
                     counterstrokeValue = game.getDiscardActionCards().get(key);

@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.strategycard;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -99,9 +100,9 @@ public class PickStrategyCardButtonHandler {
                     || (pdOnly.contains("_" + player.getFaction()) || pdOnly.contains("_" + player.getColor()))) {
                 for (Player p2 : game.getRealPlayers()) {
                     if (p2 == player) continue;
-                    if (pdValue.contains(p2.getFaction())
-                            && p2.getPlayableActionCards().contains("disgrace")) {
-                        ActionCardHelper.playAC(event, game, p2, "disgrace", game.getMainGameChannel());
+                    Optional<String> disgrace = p2.findPlayableActionCard("disgrace");
+                    if (pdValue.contains(p2.getFaction()) && disgrace.isPresent()) {
+                        ActionCardHelper.playAC(event, game, p2, disgrace.get(), game.getMainGameChannel());
                         ActionCardTargets.record(game, "Public Disgrace", p2, player);
                         game.setStoredValue("Public Disgrace", "");
                         String msg = Msg.of("scs.pick.chosen")

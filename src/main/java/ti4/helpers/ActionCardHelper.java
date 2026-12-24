@@ -277,6 +277,7 @@ public class ActionCardHelper {
             Map.entry("crisis", List.of("Crisis Target")),
             Map.entry("tf-stasis", List.of("Stasis Target")),
             Map.entry("disgrace", List.of("Public Disgrace", "Public Disgrace Only")),
+            Map.entry("disgrace2", List.of("Public Disgrace", "Public Disgrace Only")),
             Map.entry("summit", List.of("Summit")),
             Map.entry("bounty_contracts", List.of("BountyContracts")),
             Map.entry("tf-reverse", List.of("Reverse Splice")),
@@ -574,6 +575,7 @@ public class ActionCardHelper {
                 "tf-stasis",
                 "extremeduress",
                 "disgrace",
+                "disgrace2",
                 "investments",
                 "tf-reverse",
                 "puppetsonastring",
@@ -1496,6 +1498,11 @@ public class ActionCardHelper {
 
             if ("syndicate".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSyndicate", buttonLabel));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+            }
+
+            if ("smuggler_routes".equals(automationID)) {
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSmugglerRoutes", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
@@ -2585,11 +2592,6 @@ public class ActionCardHelper {
                 if ("insider".equals(automationID)) {
                     codedButtons.add(
                             Buttons.green(player.factionButtonChecker() + "resolveInsiderInformation", buttonLabel));
-                    MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
-                }
-                if ("smuggler_routes".equals(automationID)) {
-                    codedButtons.add(Buttons.green(
-                            player.factionButtonChecker() + "moveShipToAdjacentSystemStep1", buttonLabel));
                     MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
                 }
                 if ("assassin".equals(automationID)) {

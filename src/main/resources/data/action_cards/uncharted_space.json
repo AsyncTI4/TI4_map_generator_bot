@@ -281,6 +281,7 @@
         "phase": "Action",
         "window": "At the start of a combat round",
         "text": "Move all of your ships from the active system into an adjacent system that does not contain another player's ships; the space combat ends in a draw. Then, place a command token from your reinforcements in that system.",
+        "automationID": "skilled_retreat",
         "flavorText": "Jack Hallard hadn't been captured yet, and today would not be the day he was.",
         "source": "ds",
         "actualSource": "uncharted_space"
@@ -332,6 +333,7 @@
         "phase": "Action",
         "window": "After you activate a system",
         "text": "Apply +1 to the move value of each of your ships during this tactical action.",
+        "automationID": "flank_speed",
         "flavorText": "\"The minimum fee has been paid.\" The Vaden said. \"Don't squander the opportunity.\"",
         "source": "ds",
         "actualSource": "uncharted_space"
@@ -383,6 +385,7 @@
         "phase": "Action",
         "window": "Action",
         "text": "For each exploration deck, look at the top card of that deck; if that card is a relic fragment, reveal and gain that card, otherwise discard that card and gain 1 commodity.",
+        "automationID": "professional_archeologists",
         "flavorText": "What they lack in passion, they make up for in well-paid efficiency.",
         "source": "ds",
         "actualSource": "uncharted_space"
@@ -393,6 +396,7 @@
         "phase": "Action",
         "window": "Action",
         "text": "For each exploration deck, look at the top card of that deck; if that card is a relic fragment, reveal and gain that card, otherwise discard that card and gain 1 commodity.",
+        "automationID": "professional_archeologists",
         "flavorText": "What they lack in passion, they make up for in well-paid efficiency.",
         "source": "ds",
         "actualSource": "uncharted_space"
@@ -403,6 +407,7 @@
         "phase": "Action",
         "window": "Action",
         "text": "For each exploration deck, look at the top card of that deck; if that card is a relic fragment, reveal and gain that card, otherwise discard that card and gain 1 commodity.",
+        "automationID": "professional_archeologists",
         "flavorText": "What they lack in passion, they make up for in well-paid efficiency.",
         "source": "ds",
         "actualSource": "uncharted_space"
