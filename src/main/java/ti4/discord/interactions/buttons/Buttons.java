@@ -156,7 +156,6 @@ public final class Buttons {
             green("refreshSOInfo", "Secret Objectives Info", CardEmojis.SecretObjective);
     private static final Button REFRESH_ABILITY_INFO = green("refreshAbilityInfo", "Ability Info");
     public static final Button REFRESH_MONUMENT_INFO = green("refreshMonumentInfo", "Monument Info");
-    public static final Button REFRESH_PLOT_INFO = green("refreshPlotInfo", "Plot Info");
     private static final Button REFRESH_BREAKTHROUGH_INFO =
             green(Constants.REFRESH_BREAKTHROUGH_INFO, "Breakthrough Info");
     public static final Button REFRESH_RELIC_INFO =
@@ -212,6 +211,11 @@ public final class Buttons {
             REFRESH_TECH_INFO,
             REFRESH_PLANET_INFO,
             FACTION_EMBED);
+
+    public static Button refreshPlotInfo(Player player) {
+        TI4Emoji plotFaction = player.hasAbility("bladesorchestra") ? FactionEmojis.Obsidian : FactionEmojis.Firmament;
+        return green("refreshPlotInfo", "Plot Info", plotFaction);
+    }
 
     public static Button localizedInfoButton(Button button, SupportedLanguage language) {
         if (language.isEnglish()) return button;
