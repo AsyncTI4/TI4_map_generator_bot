@@ -178,7 +178,7 @@ public class TnelisTechHandler {
             Button sustain = ButtonHelper.buildAssignHitButton(target, tile, holder, state, key, 1, true);
             buttons.add(sustain.withCustomId(sustain.getCustomId() + "deleteThisMessage"));
         }
-        buttons.add(Buttons.cancelTheHit(Lang.forCorrectChannel(target)));
+        buttons.add(Buttons.cancelTheHit(Lang.of(target)));
         String targetMessage =
                 "One of your " + unit.getName() + " units has been assigned a hit by _Daedalon Flight System_.";
         String actorMessage = game.isFowMode()

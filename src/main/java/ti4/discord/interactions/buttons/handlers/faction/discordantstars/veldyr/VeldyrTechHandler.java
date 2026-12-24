@@ -177,17 +177,7 @@ public class VeldyrTechHandler {
         int hits = DiceHelper.countSuccesses(dice);
         String result = player.getRepresentationNoPing() + " used _Seidr Project_:\n"
                 + CombatMessageHelper.displayUnitRoll(
-                        unit,
-                        hitsOn,
-                        0,
-                        1,
-                        diceCount,
-                        0,
-                        dice,
-                        hits,
-                        "",
-                        modifiersByDie,
-                        Lang.forCorrectChannel(player))
+                        unit, hitsOn, 0, 1, diceCount, 0, dice, hits, "", modifiersByDie, Lang.of(player))
                 + CombatMessageHelper.displayHitResults(hits);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), result);
         if (hits > 0) {
