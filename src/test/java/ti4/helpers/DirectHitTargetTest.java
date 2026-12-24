@@ -1,15 +1,28 @@
 package ti4.helpers;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 
 import java.util.HashSet;
+import java.util.List;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
 import ti4.service.player.PlayerColorService;
@@ -23,6 +36,7 @@ class DirectHitTargetTest extends BaseTi4Test {
     private Player bastion;
     private Player nekro;
     private Tile activeSystem;
+    private MockedStatic<MessageHelper> messageHelper;
 
     @BeforeEach
     void setUp() {
@@ -37,6 +51,12 @@ class DirectHitTargetTest extends BaseTi4Test {
         game.setTile(activeSystem);
         game.setActivePlayerID(nekro.getUserID());
         game.setActiveSystem(ACTIVE_POSITION);
+        messageHelper = mockStatic(MessageHelper.class);
+    }
+
+    @AfterEach
+    void tearDown() {
+        messageHelper.close();
     }
 
     @Test
@@ -44,8 +64,10 @@ class DirectHitTargetTest extends BaseTi4Test {
         nekro.addTech("se2");
         addDamagedShip(UnitType.Cruiser);
 
-        assertThat(ButtonHelperActionCards.directHitTargetButtons(bastion, game, activeSystem))
-                .hasSize(1);
+        playDirectHit();
+
+        messageHelper.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
+                any(), anyString(), argThat(DirectHitTargetTest::offersOnlyTheNekroCruiser)));
     }
 
     @Test
@@ -53,8 +75,21 @@ class DirectHitTargetTest extends BaseTi4Test {
         nekro.addTech("dn2");
         addDamagedShip(UnitType.Dreadnought);
 
-        assertThat(ButtonHelperActionCards.directHitTargetButtons(bastion, game, activeSystem))
-                .isEmpty();
+        playDirectHit();
+
+        messageHelper.verify(
+                () -> MessageHelper.sendMessageToChannelWithButtons(any(), anyString(), anyList()), never());
+        messageHelper.verify(() -> MessageHelper.sendMessageToChannel(any(), anyString()));
+    }
+
+    private void playDirectHit() {
+        ButtonInteractionEvent event = mock(ButtonInteractionEvent.class, RETURNS_DEEP_STUBS);
+        ButtonHelperActionCards.resolveDirectHit(bastion, game, event);
+    }
+
+    private static boolean offersOnlyTheNekroCruiser(List<Button> buttons) {
+        return buttons.size() == 1
+                && buttons.getFirst().getCustomId().contains("directHitOn_" + ACTIVE_POSITION + "_cruiser_");
     }
 
     private void addDamagedShip(UnitType type) {

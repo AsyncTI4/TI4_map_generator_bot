@@ -297,7 +297,7 @@ public final class ButtonHelperActionCards {
         ButtonHelper.deleteMessage(event);
     }
 
-    static List<Button> directHitTargetButtons(Player player, Game game, Tile tile) {
+    private static List<Button> directHitTargetButtons(Player player, Game game, Tile tile) {
         UnitHolder space = tile.getUnitHolders().get(Constants.SPACE);
         if (space == null) return List.of();
         List<Button> buttons = new ArrayList<>();
