@@ -25,7 +25,8 @@ class FactionDraftableSetKeleresFlavor extends GameStateSubcommand {
         FactionDraftable draftable = FactionDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.factionRequired").build(getGame()));
+                    event.getChannel(),
+                    Msg.of("setup.factionsArentDraftableNeed").build(getGame()));
             return;
         }
         String flavor = event.getOption(Constants.KELERES_FLAVOR_OPTION).getAsString();

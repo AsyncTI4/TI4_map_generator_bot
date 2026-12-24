@@ -40,7 +40,7 @@ class MostPlayerColorService {
                         .append('\n'));
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.mostPlayerColor.playsPerColour"),
+                Msg.of("stats.mostPlayerColor.playsPerColour"),
                 Lang.of(event, null),
                 sb.toString());
     }

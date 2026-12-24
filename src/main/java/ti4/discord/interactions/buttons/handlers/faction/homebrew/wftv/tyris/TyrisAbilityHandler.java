@@ -16,6 +16,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -177,15 +179,19 @@ public class TyrisAbilityHandler {
             if (tile.getSpaceUnitHolder().getUnitCount(UnitType.Fighter, player.getColor()) > 0) {
                 buttons.add(Buttons.green(
                         "temporalDisplacementMove_" + destPos + "_" + tile.getPosition(),
-                        "Move Fighter from " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("homebrew.tyrisAbility.moveFighterFrom.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
-        buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.movementDone.button"), Lang.of(game)));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("homebrew.doneMovingSystem.button"), Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", use buttons to choose the fighters you wish to move to "
-                        + destTile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("homebrew.tyrisAbility.useButtonsToChooseTheFighters")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", destTile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -201,9 +207,11 @@ public class TyrisAbilityHandler {
         AddUnitService.addUnits(event, destTile, game, player.getColor(), "ff", removedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " moved 1 fighter from "
-                        + srcTile.getRepresentationForButtons(game, player) + " to "
-                        + destTile.getRepresentationForButtons(game, player) + " using _Temporal Displacement_.");
+                Msg.of("homebrew.tyrisAbility.moved1FighterFromToUsing")
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .with("system", srcTile.getRepresentationForButtons(game, player))
+                        .with("system2", destTile.getRepresentationForButtons(game, player))
+                        .build(game));
         if (srcTile.getSpaceUnitHolder().getUnitCount(UnitType.Fighter, player.getColor()) < 1) {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }

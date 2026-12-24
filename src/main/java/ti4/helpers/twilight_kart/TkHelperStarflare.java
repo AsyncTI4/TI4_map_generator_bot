@@ -145,7 +145,7 @@ public class TkHelperStarflare {
                 total,
                 toAnomaly ? "into the anomaly at" : "out of one or more anomalies and into",
                 toTile.getPosition(),
-                toTile.getRepresentation());
+                toTile.getRepresentation(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 acHolder.getCardsInfoThread(),
                 msg,
@@ -164,8 +164,7 @@ public class TkHelperStarflare {
                 != 4) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.tkHelperStarflare.somethingWentWrongTkStarflare")
-                            .build(game));
+                    Msg.of("homebrew.somethingWentWrongTkStarflare").build(game));
         }
 
         String position = buttonIdSplit[1];

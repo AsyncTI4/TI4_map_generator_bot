@@ -154,7 +154,9 @@ final class GameOptionButtonHandler {
                 game,
                 java.util.List.of(
                         Buttons.red(
-                                "setupBaseGameMode_confirm", Msg.of("setup.options.continue.button"), Lang.of(game)),
+                                "setupBaseGameMode_confirm",
+                                Msg.of("common.continueBaseGameSetup.button"),
+                                Lang.of(game)),
                         Buttons.cancel(Lang.of(game))));
     }
 

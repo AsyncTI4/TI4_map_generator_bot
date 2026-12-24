@@ -21,6 +21,9 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -58,10 +61,12 @@ public class SarcosaUnitHandler {
         buttons.add(Buttons.red(endingPlayer.factionButtonChecker() + "deleteButtons", "Done Spending 2 Influence"));
         MessageHelper.sendMessageToChannelWithButtons(
                 endingPlayer.getCorrectChannel(),
-                endingPlayer.getRepresentationNoPing() + ", spend 2 influence to end coexistence with "
-                        + defendingPlayer.getRepresentationNoPing() + "'s units on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " due to **Evasive**.\n"
-                        + Helper.buildSpentThingsMessage(endingPlayer, game, "inf"),
+                Msg.of("homebrew.sarcosaUnit.spend2InfluenceToEndCoexistence")
+                        .withPlayer(endingPlayer, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(defendingPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .with("helper", Helper.buildSpentThingsMessage(endingPlayer, game, "inf"))
+                        .build(game),
                 buttons);
     }
 

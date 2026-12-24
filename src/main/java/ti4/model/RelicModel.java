@@ -65,6 +65,10 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         return getText().contains("Action:") || getText().contains("ACTION:");
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "name", name, language);
     }
@@ -117,9 +121,9 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix, null);
 
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
         if (includeFlavourText && flavourText != null) eb.addField("", flavourText, false);

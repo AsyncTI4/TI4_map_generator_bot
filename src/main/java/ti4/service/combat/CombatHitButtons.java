@@ -19,6 +19,6 @@ public class CombatHitButtons {
     }
 
     public static Button cancelHit(String id, SupportedLanguage lang) {
-        return Buttons.gray(id, Msg.of("combat.hits.cancel.button"), lang);
+        return Buttons.gray(id, Msg.of("common.cancelHit.button"), lang);
     }
 }

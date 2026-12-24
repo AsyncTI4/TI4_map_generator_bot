@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.service.leader.agent.modules.AgentModuleFixture.assertOwnedAgentButton;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.modules.AgentModuleFixture;
 import ti4.testUtils.BaseTi4Test;
@@ -19,7 +20,10 @@ class PromptGenomesTest extends BaseTi4Test {
         AgentOutcome outcome = experimental.resolve(fixture.use(experimental, fixture.user));
 
         assertThat(outcome.messages().getFirst().text()).contains("remove infantry");
-        assertThat(experimental.exhaustAnnouncementAfterName(fixture.use(experimental, fixture.user)))
+        assertThat(experimental
+                        .exhaustAnnouncement(fixture.use(experimental, fixture.user))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .endsWith("has exhausted the _Experimental Genome_.");
     }
 

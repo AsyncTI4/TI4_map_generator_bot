@@ -58,12 +58,12 @@ public final class CommandCounterHelper {
             if (event != null) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.game.commandOwner")
+                        Msg.of("common.cannotFindPlayerWhomPlace")
                                 .build(Lang.of(event, player == null ? null : player.getGame())));
             } else if (player != null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.commandOwner").build(player.getGame()));
+                        Msg.of("common.cannotFindPlayerWhomPlace").build(player.getGame()));
             }
             return;
         }

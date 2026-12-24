@@ -10,6 +10,7 @@ import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
+import ti4.service.strategycard.ImperialDrawQueue;
 import ti4.service.tigl.TiglSetupService;
 
 class Setup extends GameStateSubcommand {
@@ -45,7 +46,7 @@ class Setup extends GameStateSubcommand {
             int count = playerCount.getAsInt();
             if (count < 1 || count > 30) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("common.game.count").build(game));
+                        event.getChannel(), Msg.of("game.mustSpecifyBetween130").build(game));
             } else {
                 game.setPlayerCountForMap(count);
             }
@@ -72,10 +73,11 @@ class Setup extends GameStateSubcommand {
             game.setStoredValue(key, "");
             game.setStoredValue(key2, "");
             game.setStoredValue(key3, "");
+            ImperialDrawQueue.clearAwaitedResponses(game);
             if (game.getRound() > 1) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("setup.setup.anySecretObjectiveQueueHas").build(game));
+                        Msg.of("setup.anySecretObjectiveQueueHas").build(game));
             }
         }
 

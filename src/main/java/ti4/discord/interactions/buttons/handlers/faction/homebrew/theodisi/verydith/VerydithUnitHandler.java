@@ -17,6 +17,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.unit.RemoveUnitService;
@@ -50,10 +52,17 @@ public class VerydithUnitHandler {
         for (int i = 0; i < mechCount; i++) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", to return the command token from "
-                            + tile.getRepresentationForButtons(game, player)
-                            + " to its reinforcements, spend 1 influence or destroy 1 of your units due to a Pactforged Sentinel (Verydith mech). Otherwise, leave the token in the system."
-                            + (mechCount > 1 ? " (Mech " + (i + 1) + " of " + mechCount + ".)" : ""),
+                    Msg.of("homebrew.verydithUnit.toReturnTheCommandTokenFrom")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .with(
+                                    "detail",
+                                    (mechCount > 1
+                                            ? Msg.of("homebrew.sentinel.mechIndex")
+                                                    .with("index", i + 1)
+                                                    .with("total", mechCount)
+                                            : Msg.EMPTY))
+                            .build(game),
                     buttons);
         }
     }
@@ -80,9 +89,10 @@ public class VerydithUnitHandler {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentation() + " left the command token in "
-                            + tile.getRepresentationForButtons(game, player)
-                            + ". If the effect granted benefits for removing it, please undo those benefits.");
+                    Msg.of("homebrew.verydithUnit.leftTheCommandTokenInIf")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -144,10 +154,15 @@ public class VerydithUnitHandler {
             RemoveUnitService.removeUnit(event, tile, game, player, holder, key.unitType(), 1, state);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentation()
-                            + " destroyed 1 " + key.humanReadableName() + " in "
-                            + tile.getRepresentationForButtons(game, player)
-                            + " for a Pactforged Sentinel (Verydith mech).");
+                    Msg.of("homebrew.verydithUnit.destroyed1InForAPactforged")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with(
+                                    "unit",
+                                    Msg.of("common.unitType.name")
+                                            .with("unit", key.unitType().plainName())
+                                            .with("name", key.humanReadableName()))
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

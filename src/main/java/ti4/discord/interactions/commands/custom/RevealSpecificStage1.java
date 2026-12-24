@@ -39,7 +39,7 @@ class RevealSpecificStage1 extends GameStateSubcommand {
         boolean revealed = game.revealSpecificStage1(objectiveId);
         if (!revealed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.publicMissing").build(game));
+                    event.getChannel(), Msg.of("game.publicObjectiveNotFound").build(game));
             return;
         }
 

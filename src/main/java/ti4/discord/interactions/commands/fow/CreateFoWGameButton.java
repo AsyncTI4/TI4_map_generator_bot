@@ -45,7 +45,7 @@ class CreateFoWGameButton extends Subcommand {
 
         if (!JdaService.fowServers.isEmpty() && !JdaService.fowServers.contains(event.getGuild())) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("fow.createFoWGameButton.commandCanOnlyBeRun").build(Lang.of(event, null)));
+                    event, Msg.of("fow.createFoWGame.commandCanOnlyBeRun").build(Lang.of(event, null)));
             return;
         }
 
@@ -63,7 +63,7 @@ class CreateFoWGameButton extends Subcommand {
 
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                "createFoWGameChannels", Msg.of("fow.createFoWGameButton.createFowGame.button"), Lang.of(event, null)));
+                "createFoWGameChannels", Msg.of("fow.createFoWGame.createFowGame.button"), Lang.of(event, null)));
 
         StringBuilder buttonMsg = new StringBuilder("## Game Fun Name: " + gameFunName.replace(":", ""));
         buttonMsg

@@ -1,26 +1,12 @@
 package ti4.service.tactical;
 
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
-import ti4.game.Player;
 import ti4.i18n.Arg;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 
 @UtilityClass
 public class TacticalMessages {
-
-    public static SupportedLanguage lang(Player player) {
-        return Lang.forCorrectChannel(player);
-    }
-
-    public static String build(Msg msg, Player player) {
-        return build(msg, lang(player));
-    }
-
-    public static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
-    }
 
     public static Msg reversedAll(String playerEmoji) {
         return Msg.of("tactical.move.reversedAll").with("player", Arg.raw(playerEmoji));
@@ -88,16 +74,14 @@ public class TacticalMessages {
         return Msg.of("tactical.summary.distance").with("distance", Arg.count(distance));
     }
 
-    public static Msg moved(int count, String owner, String state, String unitEmoji) {
+    public static Msg moved(int count, String owner, String state, String unitEmoji, @Nullable String planet) {
         return Msg.of("tactical.summary.moved")
                 .with("count", String.valueOf(count))
                 .with("owner", Arg.raw(owner))
                 .with("state", Arg.raw(state))
-                .with("unit", Arg.raw(unitEmoji));
-    }
-
-    public static Msg fromPlanet(String planet) {
-        return Msg.of("tactical.summary.fromPlanet").with("planet", Arg.raw(planet));
+                .with("unit", Arg.raw(unitEmoji))
+                .with("from", Arg.spaceOrPlanet(planet == null))
+                .with("planet", Arg.raw(planet == null ? "" : planet));
     }
 
     public static Msg fromElsewhere(String units) {

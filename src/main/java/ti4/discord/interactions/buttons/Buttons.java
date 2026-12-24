@@ -9,7 +9,11 @@ import net.dv8tion.jda.api.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -152,6 +156,7 @@ public final class Buttons {
             green("refreshSOInfo", "Secret Objectives Info", CardEmojis.SecretObjective);
     private static final Button REFRESH_ABILITY_INFO = green("refreshAbilityInfo", "Ability Info");
     public static final Button REFRESH_MONUMENT_INFO = green("refreshMonumentInfo", "Monument Info");
+    public static final Button REFRESH_PLOT_INFO = green("refreshPlotInfo", "Plot Info");
     private static final Button REFRESH_BREAKTHROUGH_INFO =
             green(Constants.REFRESH_BREAKTHROUGH_INFO, "Breakthrough Info");
     public static final Button REFRESH_RELIC_INFO =
@@ -222,8 +227,9 @@ public final class Buttons {
             case Constants.REFRESH_TECH_INFO -> Msg.of("cardsinfo.refresh.tech.button");
             case Constants.REFRESH_BREAKTHROUGH_INFO -> Msg.of("cardsinfo.refresh.breakthrough.button");
             case Constants.REFRESH_PLANET_INFO -> Msg.of("cardsinfo.refresh.planet.button");
-            case "factionEmbedRefresh" -> Msg.of("cardsinfo.refresh.faction.button");
+            case "factionEmbedRefresh" -> Msg.of("common.refreshFactionDisplay.button");
             case "refreshMonumentInfo" -> Msg.of("cardsinfo.refresh.monument.button");
+            case "refreshPlotInfo" -> Msg.of("cardsinfo.refresh.plot.button");
             default -> null;
         };
         return label == null ? button : button.withLabel(label.build(language));
@@ -367,6 +373,102 @@ public final class Buttons {
         return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emoji);
     }
 
+    public static Button blue(String buttonID, Msg label, @Nullable Game game) {
+        return blue(buttonID, label, Lang.of(game));
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return blue(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return blue(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Player player) {
+        return blue(buttonID, label, Lang.of(player));
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return blue(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button blue(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return blue(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Game game) {
+        return gray(buttonID, label, Lang.of(game));
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return gray(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return gray(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Player player) {
+        return gray(buttonID, label, Lang.of(player));
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return gray(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return gray(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Game game) {
+        return green(buttonID, label, Lang.of(game));
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return green(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return green(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Player player) {
+        return green(buttonID, label, Lang.of(player));
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return green(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return green(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Game game) {
+        return red(buttonID, label, Lang.of(game));
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Game game, TI4Emoji emoji) {
+        return red(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Game game, String emoji) {
+        return red(buttonID, label, Lang.of(game), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Player player) {
+        return red(buttonID, label, Lang.of(player));
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Player player, TI4Emoji emoji) {
+        return red(buttonID, label, Lang.of(player), emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, @Nullable Player player, String emoji) {
+        return red(buttonID, label, Lang.of(player), emoji);
+    }
+
     public static Button doneDeleteButtons(SupportedLanguage lang) {
         return gray("deleteButtons", Msg.of("common.done.button"), lang);
     }
@@ -444,7 +546,7 @@ public final class Buttons {
     }
 
     public static Button playAWhen(SupportedLanguage lang) {
-        return red("queueAWhen", Msg.of("agenda.whens.playAWhen.button"), lang);
+        return red("queueAWhen", Msg.of("common.playWhen.button"), lang);
     }
 
     public static Button preVote(SupportedLanguage lang) {
@@ -453,6 +555,106 @@ public final class Buttons {
 
     public static Button preAbstain(SupportedLanguage lang) {
         return blue("resolvePreassignment_Abstain On Agenda", Msg.of("agenda.preVote.preAbstain.button"), lang);
+    }
+
+    public static Button getATech(SupportedLanguage lang) {
+        return green("acquireATech", Msg.of("common.getTechnology.button"), lang);
+    }
+
+    public static Button getAFreeTech(SupportedLanguage lang) {
+        return green("acquireAFreeTech", Msg.of("common.getTechnology.button"), lang);
+    }
+
+    public static Button getAUnitTechWithInf(SupportedLanguage lang) {
+        return green("acquireAUnitTechWithInf", Msg.of("common.researchUnitUpgradeTechnology.button"), lang);
+    }
+
+    public static Button researchATechnology(SupportedLanguage lang) {
+        return gray("acquireATech_deleteThisMessage", Msg.of("common.researchTechnology.button"), lang);
+    }
+
+    public static Button warfareBuildAtHome(SupportedLanguage lang) {
+        return green("warfareBuild", Msg.of("common.buildHome.button"), lang);
+    }
+
+    public static Button warfareTeBuildAtHome(SupportedLanguage lang) {
+        return green("warfareTeBuild", Msg.of("common.buildHome.button"), lang);
+    }
+
+    public static Button spendAndGainCommandTokens(SupportedLanguage lang) {
+        return green("leadershipGenerateCCButtons", Msg.of("common.spendGainCommandTokens.button"), lang);
+    }
+
+    public static Button replenishCommodities(SupportedLanguage lang) {
+        return gray("sc_refresh", Msg.of("common.replenishCommodities.button"), lang, MiscEmojis.comm);
+    }
+
+    public static Button drawOneAbility(SupportedLanguage lang) {
+        return green("drawSingularNewSpliceCard_ability", Msg.of("common.draw1Ability.button"), lang);
+    }
+
+    public static Button drawOneUnitUpgrade(SupportedLanguage lang) {
+        return green("drawSingularNewSpliceCard_units", Msg.of("common.draw1UnitUpgrade.button"), lang);
+    }
+
+    public static Button nonScDrawSecretObjective(SupportedLanguage lang) {
+        return gray("non_sc_draw_so", Msg.of("common.drawSecretObjective.button"), lang, CardEmojis.SecretObjective);
+    }
+
+    public static Button scDrawSecretObjective(SupportedLanguage lang) {
+        return gray("sc_draw_so", Msg.of("common.drawSecretObjective.button"), lang, CardEmojis.SecretObjective);
+    }
+
+    public static Button scDrawTwoActionCards(SupportedLanguage lang) {
+        return gray("sc_ac_draw", Msg.of("common.draw2ActionCards.button"), lang, CardEmojis.ActionCard);
+    }
+
+    public static Button drawOneActionCardDelete(SupportedLanguage lang) {
+        return green("draw_1_ACDelete", Msg.of("common.draw1ActionCard.button"), lang);
+    }
+
+    public static Button diploReadyTwoPlanets(SupportedLanguage lang) {
+        return green("diploRefresh2", Msg.of("common.ready2Planets.button"), lang);
+    }
+
+    public static Button diploReadyPlanets(SupportedLanguage lang) {
+        return green("diploRefresh2", Msg.of("common.readyPlanets.button"), lang);
+    }
+
+    public static Button useProductionBiomes(SupportedLanguage lang) {
+        return blue(
+                "useProductionBiomes",
+                Msg.of("common.use.button").with("tech", Arg.model(ModelType.TECHNOLOGY, "pm")),
+                lang,
+                FactionEmojis.Hacan);
+    }
+
+    public static Button gainOneCommodity(SupportedLanguage lang) {
+        return blue("gain_1_comms", Msg.of("common.gain1Commodity.button"), lang, MiscEmojis.comm);
+    }
+
+    public static Button flipAgenda(SupportedLanguage lang) {
+        return blue("flip_agenda", Msg.of("common.flipAgenda.button"), lang);
+    }
+
+    public static Button eraseMyVote(SupportedLanguage lang) {
+        return red("eraseMyVote", Msg.of("common.eraseMyVoteMeVote.button"), lang);
+    }
+
+    public static Button eraseMyRiders(SupportedLanguage lang) {
+        return red("eraseMyRiders", Msg.of("common.eraseMyRiders.button"), lang);
+    }
+
+    public static Button dontRollAnything(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.dontRollAnything.button"), lang);
+    }
+
+    public static Button readyAComponent(SupportedLanguage lang) {
+        return gray("anarchy2secondary", Msg.of("common.readyComponent.button"), lang);
+    }
+
+    public static Button factionEmbed(SupportedLanguage lang) {
+        return green("factionEmbedRefresh", Msg.of("common.refreshFactionDisplay.button"), lang);
     }
 
     public static Button rgToggle(boolean isDisable, String buttonID, String buttonLabel, TI4Emoji emoji) {

@@ -34,7 +34,7 @@ class HydromorphicSend extends GameStateSubcommand {
         if (receiver == null || receiver == sender) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.hydromorphicSend.chooseAnotherPlayerReceiveHydromorphic")
+                    Msg.of("homebrew.hydromorphicSend.chooseAnotherPlayerReceiveHydromorphic")
                             .build(game));
             return;
         }
@@ -42,7 +42,7 @@ class HydromorphicSend extends GameStateSubcommand {
         String cardId = sender.removeHydromorphicCard(identifier);
         if (cardId == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.hydroMissing").build(game));
+                    event, Msg.of("homebrew.noHydromorphicCardIdFound").build(game));
             return;
         }
         receiver.setHydromorphicCard(cardId);

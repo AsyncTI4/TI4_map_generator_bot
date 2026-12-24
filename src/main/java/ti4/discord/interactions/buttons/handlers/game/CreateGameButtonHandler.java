@@ -413,7 +413,7 @@ public class CreateGameButtonHandler {
         if (CreateGameService.isLockedFromCreatingGames(event)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.createGame.createdGameWithinLast10").build(Lang.of(event, null)));
+                    Msg.of("game.createGame.createdGameWithinLast10").build(Lang.of(event, null)));
             return;
         }
 
@@ -423,7 +423,7 @@ public class CreateGameButtonHandler {
         if (members.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.createGame.noValidMembersFound").build(Lang.of(event, null)));
+                    Msg.of("game.createGame.noValidMembersFound").build(Lang.of(event, null)));
             return;
         }
 
@@ -460,7 +460,7 @@ public class CreateGameButtonHandler {
         if (game == null) {
             resetPbdNumber(gameName);
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.error").build(Lang.of(event, game)));
+                    event, Msg.of("game.somethingWentWrong").build(Lang.of(event, game)));
             return;
         }
 
@@ -469,7 +469,7 @@ public class CreateGameButtonHandler {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.createGame.messagePosterity")
+                Msg.of("game.createGame.messagePosterity")
                         .with("buttonMessage", String.valueOf(buttonMessage))
                         .build(game));
         GameManager.save(game, "Created game channels");
@@ -628,7 +628,7 @@ public class CreateGameButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.createGame.membersGameIdenticalMembersLast").build(Lang.of(event, null)));
+                Msg.of("game.createGame.membersGameIdenticalMembersLast").build(Lang.of(event, null)));
         return true;
     }
 }

@@ -15,6 +15,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -46,9 +49,10 @@ public class TaBreakthroughHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", you may place 1 infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with **Safe Havens**. This ability can be used only once per action.",
+                Msg.of("homebrew.taBreakthrough.youMayPlace1InfantryOn")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
     }
 
@@ -73,8 +77,10 @@ public class TaBreakthroughHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(parts[1], game) + " with **Safe Havens**.");
+                Msg.of("homebrew.taBreakthrough.placed1InfantryOnWithSafe")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(parts[1], game))
+                        .build(game));
     }
 
     public static boolean canUseSafeHavensCoexistence(Game game, Player player, String planetName) {
@@ -108,16 +114,19 @@ public class TaBreakthroughHandler {
         BreakthroughCommandHelper.exhaustBreakthrough(player, SAFE_HAVENS);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " forced their ground forces into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with **Safe Havens**. That combat ends in a draw.");
+                Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         if (game.isFowMode()) {
             for (Player other : othersOnPlanet) {
                 MessageHelper.sendMessageToChannel(
                         other.getCorrectChannel(),
-                        other.getRepresentation() + ", " + player.getRepresentationNoPing()
-                                + " forced their ground forces into coexistence on "
-                                + Helper.getPlanetRepresentation(planetName, game) + ". That combat ends in a draw.");
+                        Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence2")
+                                .withPlayer(other, PlayerForm.REPRESENTATION)
+                                .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game));
             }
         }
         ButtonHelper.deleteMessage(event);

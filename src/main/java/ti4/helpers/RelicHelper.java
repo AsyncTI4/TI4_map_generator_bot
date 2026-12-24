@@ -90,15 +90,16 @@ public class RelicHelper {
         StringBuilder info = new StringBuilder();
         for (int x = 0; x < advantage && x < relics.size(); x++) {
             RelicModel relicData = Mapper.getRelic(relics.get(x));
-            buttons.add(Buttons.green("drawRelicAtPosition_" + x, relicData.getName()));
+            buttons.add(Buttons.green("drawRelicAtPosition_" + x, relicData.localizedName(Lang.of(game))));
             info.append("_")
-                    .append(relicData.getName())
+                    .append(relicData.localizedName(Lang.of(game)))
                     .append("_: ")
-                    .append(relicData.getText())
+                    .append(relicData.localizedText(Lang.of(game)))
                     .append('\n');
         }
-        String msg = player.getRepresentationUnfogged()
-                + ", please choose the relic that you wish to draw. The relic text is reproduced for your convenience.";
+        String msg = Msg.of("explore.relicDraw.choose")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), info.toString());
     }
@@ -149,7 +150,7 @@ public class RelicHelper {
         String relicID = game.drawRelic(position);
         if (relicID.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("explore.relic.deckEmpty"), RelicExploreTexts.lang(player), game);
+                    event.getMessageChannel(), Msg.of("common.relicDeckEmpty"), Lang.of(player));
             return;
         }
         relicID = relicID.replace("extra1", "");
@@ -162,12 +163,13 @@ public class RelicHelper {
             Player player, GenericInteractionCreateEvent event, Game game, String relicID, String verb) {
         player.addRelic(relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
-        Msg gained = RelicExploreTexts.withPlayer(Msg.of("explore.relic.gained"), player, PlayerForm.REPRESENTATION)
+        Msg gained = Msg.of("explore.relic.gained")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("relic", Arg.model(ModelType.RELIC, relicID))
                 .with("verb", verb);
-        String message = RelicExploreTexts.text(gained, player);
+        String message = gained.build(player);
         if (game.isFowMode()) {
-            FoWHelper.pingAllPlayersWithFullStats(game, event, player, RelicExploreTexts.text(gained, game));
+            FoWHelper.pingAllPlayersWithFullStats(game, event, player, gained.build(game));
         }
         if (relicModel == null) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -175,7 +177,7 @@ public class RelicHelper {
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
                     message,
-                    relicModel.getRepresentationEmbed(false, true, RelicExploreTexts.lang(player)));
+                    relicModel.getRepresentationEmbed(false, true, Lang.of(player)));
         }
         resolveDrawnRelicEffects(event, game, player, relicID);
         WhiteTfUnitHandler.resolveMonumentRelicDraw(event, game, player);
@@ -210,20 +212,16 @@ public class RelicHelper {
 
                 if (game.isFowMode()) {
                     FoWHelper.pingAllPlayersWithFullStats(
-                            game,
-                            event,
-                            player,
-                            RelicExploreTexts.text(Msg.of("explore.relic.obsidian.fogDrew"), game));
+                            game, event, player, Msg.of("explore.secret.drew").build(game));
                 }
 
                 boolean plausibleDeniability = player.hasAbility("plausible_deniability");
                 if (plausibleDeniability) {
                     game.drawSecretObjective(player.getUserID());
                 }
-                helpMessage.add(RelicExploreTexts.text(
-                        Msg.of("explore.relic.obsidian.drawn")
-                                .with("plausibleDeniability", plausibleDeniability ? "yes" : "no"),
-                        player));
+                helpMessage.add(Msg.of("explore.relic.obsidian.drawn")
+                        .with("plausibleDeniability", Arg.yesNo(plausibleDeniability))
+                        .build(player));
                 if (player.hasAbility("multitasking")) {
                     LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
                 }
@@ -235,10 +233,9 @@ public class RelicHelper {
             case "shard" -> {
                 Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
-                helpMessage.add(RelicExploreTexts.text(
-                        RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.shard.scored"), player, PlayerForm.REPRESENTATION),
-                        player));
+                helpMessage.add(Msg.of("explore.relic.shard.scored")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player));
             }
             case "quantumcore" -> {
                 String primaryBT = player.getBreakthroughID();
@@ -268,13 +265,9 @@ public class RelicHelper {
                     List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
-                            RelicExploreTexts.withRaw(
-                                    RelicExploreTexts.withPlayer(
-                                            Msg.of("explore.relic.bookOfLatvinia.propagation"),
-                                            player,
-                                            PlayerForm.REPRESENTATION),
-                                    "tokens",
-                                    player.getCCRepresentation()),
+                            Msg.of("explore.relic.bookOfLatvinia.propagation")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .with("tokens", player.getCCRepresentation()),
                             buttons);
                     game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
                 } else {
@@ -299,24 +292,19 @@ public class RelicHelper {
                     }
 
                     List<Button> buttons = ListTechService.getTechButtons(techs, player, "free");
-                    String msg = RelicExploreTexts.text(
-                            RelicExploreTexts.withPlayer(
-                                    Msg.of("explore.relic.bookOfLatvinia.research"), player, PlayerForm.UNFOGGED),
-                            player);
+                    String msg = Msg.of("explore.relic.bookOfLatvinia.research")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player);
                     if (techs.isEmpty()) {
                         buttons = List.of(
-                                Buttons.GET_A_FREE_TECH, Buttons.doneDeleteButtons(RelicExploreTexts.lang(player)));
+                                Buttons.getAFreeTech(Lang.of(game)), Buttons.doneDeleteButtons(Lang.of(player)));
                         if (game.isTwilightsFallMode()) {
                             buttons = ButtonHelper.getGainCCButtons(player);
                             MessageHelper.sendMessageToCorrectChannelWithButtons(
                                     player,
-                                    RelicExploreTexts.withRaw(
-                                            RelicExploreTexts.withPlayer(
-                                                    Msg.of("explore.relic.bookOfLatvinia.nothingToResearch"),
-                                                    player,
-                                                    PlayerForm.REPRESENTATION),
-                                            "tokens",
-                                            player.getCCRepresentation()),
+                                    Msg.of("explore.relic.bookOfLatvinia.nothingToResearch")
+                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .with("tokens", player.getCCRepresentation()),
                                     buttons);
                             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
                         } else {
@@ -369,9 +357,7 @@ public class RelicHelper {
             game.unscorePublicObjective(p1.getUserID(), shardCustomPOName);
             if (officialShard) {
                 MessageHelper.sendMessageToCorrectChannel(
-                        p1,
-                        RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.shard.lost"), p1, PlayerForm.REPRESENTATION));
+                        p1, Msg.of("explore.relic.shard.lost").withPlayer(p1, PlayerForm.REPRESENTATION));
             } else {
                 String msg = p1.getRepresentation() + " lost 1 point due to losing _"
                         + CustomObjective.englishName(shardCustomPOName) + "_.";
@@ -409,20 +395,19 @@ public class RelicHelper {
             }
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, RelicExploreTexts.text(Msg.of("explore.relic.fragments.notEnough"), sender));
+                    event, Msg.of("explore.relic.fragments.notEnough").build(sender));
             return;
         }
 
         String p1 = sender.getRepresentationNoPing();
         String p2 = receiver.getRepresentationNoPing();
-        String message = RelicExploreTexts.text(
-                Msg.of("explore.relic.fragments.sent")
-                        .with("sender", Arg.raw(p1))
-                        .with("receiver", Arg.raw(p2))
-                        .with("count", Arg.count(count))
-                        .with("trait", Arg.raw(trait))
-                        .with("emoji", Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(trait)))),
-                receiver);
+        String message = Msg.of("explore.relic.fragments.sent")
+                .with("sender", Arg.raw(p1))
+                .with("receiver", Arg.raw(p2))
+                .with("count", Arg.count(count))
+                .with("trait", Arg.raw(trait))
+                .with("emoji", Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(trait))))
+                .build(receiver);
         if (!game.isFowMode() && !(event instanceof ButtonInteractionEvent)) {
             MessageHelper.sendMessageToChannel(receiver.getCorrectChannel(), message);
         }
@@ -470,7 +455,7 @@ public class RelicHelper {
             Collections.sort(allRelics);
             int x = 1;
             for (String relicId : allRelics) {
-                String relicName = Mapper.getRelic(relicId).getName();
+                String relicName = Mapper.getRelic(relicId).localizedName(lang);
                 text.append('\n')
                         .append(x)
                         .append(". ")
@@ -479,7 +464,7 @@ public class RelicHelper {
                         .append(relicName)
                         .append("_ ")
                         .append(Mapper.getRelic(relicId)
-                                .getText()
+                                .localizedText(lang)
                                 .replace("\n", " ")
                                 .replace("> ", ""));
                 x++;
@@ -487,7 +472,7 @@ public class RelicHelper {
         }
 
         if (player != null && "action".equalsIgnoreCase(game.getPhaseOfGame()) && !over && game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(channel, Msg.of("explore.relic.remaining.foggy"), lang, game);
+            MessageHelper.sendMessageToChannel(channel, Msg.of("explore.deckInfo.foggy"), lang);
         } else {
             MessageHelper.sendMessageToChannel(channel, text.toString());
         }

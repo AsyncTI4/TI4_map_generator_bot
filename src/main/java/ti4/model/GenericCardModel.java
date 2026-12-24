@@ -51,6 +51,10 @@ public class GenericCardModel implements ModelInterface, EmbeddableModel {
         return Mapper.getLocalizedText().field(ModelType.GENERIC_CARD, alias, "name", name, language);
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GENERIC_CARD, alias, "text", text, language);
+    }
+
     public String getNameRepresentation() {
         return getNameRepresentation(SupportedLanguage.EN);
     }
@@ -68,7 +72,7 @@ public class GenericCardModel implements ModelInterface, EmbeddableModel {
         String cardEmojis = cardTypeEmoji();
 
         sb.append(cardEmojis).append(" **__").append(localizedName(language)).append("__**");
-        sb.append("> ").append(text);
+        sb.append("> ").append(localizedText(language));
         if (notes != null) {
             sb.append("\n> -# [").append(notes).append("]");
         }
@@ -91,9 +95,9 @@ public class GenericCardModel implements ModelInterface, EmbeddableModel {
         String title = cardTypeEmoji() + " " + localizedName(language);
         eb.setTitle(title);
         eb.setAuthor(cardType.toString());
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         eb.setFooter(alias);
         return eb.build();

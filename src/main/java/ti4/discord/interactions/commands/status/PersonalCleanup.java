@@ -39,7 +39,7 @@ class PersonalCleanup extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("status.command.confirmYes")
-                            .with("caseOnly", Arg.raw("YES".equalsIgnoreCase(option.getAsString()) ? "yes" : "no")),
+                            .with("caseOnly", Arg.yesNo("YES".equalsIgnoreCase(option.getAsString()))),
                     getGame());
             return;
         }

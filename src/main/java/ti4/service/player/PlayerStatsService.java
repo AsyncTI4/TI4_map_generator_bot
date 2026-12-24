@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -52,7 +53,7 @@ public class PlayerStatsService {
 
     public String getPlayersCurrentStatsText(Player player, Game game) {
         StringBuilder sb = new StringBuilder(Msg.of("cardsinfo.stats.header")
-                .with("player", player.getRepresentationNoPing())
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(game));
 
         sb.append("> ")
@@ -82,9 +83,9 @@ public class PlayerStatsService {
         appendStat(
                 sb,
                 game,
-                Msg.of("cardsinfo.stats.speaker"),
+                Msg.of("common.speaker"),
                 flag(game, game.getSpeakerUserID().equals(player.getUserID())));
-        appendStat(sb, game, Msg.of("cardsinfo.stats.passed"), flag(game, player.isPassed()));
+        appendStat(sb, game, Msg.of("common.passed"), flag(game, player.isPassed()));
         appendStat(sb, game, Msg.of("cardsinfo.stats.dummy"), flag(game, player.isDummy()));
         appendStat(sb, game, Msg.of("cardsinfo.stats.npc"), flag(game, player.isNpc()));
         appendStat(sb, game, Msg.of("cardsinfo.stats.emoji"), player.getFactionEmoji());
@@ -94,7 +95,7 @@ public class PlayerStatsService {
         Tile homeSystemTile = player.getHomeSystemTile();
         if (homeSystemTile != null) {
             sb.append("> ")
-                    .append(statLabel(game, Msg.of("cardsinfo.stats.home")))
+                    .append(statLabel(game, Msg.of("common.homeSystem")))
                     .append(":  `")
                     .append(homeSystemTile.getPosition())
                     .append("`\n");
@@ -102,13 +103,16 @@ public class PlayerStatsService {
 
         appendStat(sb, game, Msg.of("cardsinfo.stats.abilities"), player.getAbilities());
         appendStat(sb, game, Msg.of("cardsinfo.stats.planets"), player.getPlanets());
-        appendStat(sb, game, Msg.of("cardsinfo.stats.tech"), player.getTechs());
+        appendStat(sb, game, Msg.of("common.technologies"), player.getTechs());
         appendStat(sb, game, Msg.of("cardsinfo.stats.factionTech"), player.getFactionTechs());
         appendStat(sb, game, Msg.of("cardsinfo.stats.fragments"), player.getFragments());
-        appendStat(sb, game, Msg.of("cardsinfo.stats.relics"), player.getRelics());
+        appendStat(sb, game, Msg.of("common.relics"), player.getRelics());
         if (player.getBreakthroughIDs().isEmpty()) {
             appendStat(
-                    sb, game, Msg.of("cardsinfo.stats.breakthrough"), statLabel(game, Msg.of("cardsinfo.stats.none")));
+                    sb,
+                    game,
+                    Msg.of("cardsinfo.stats.breakthrough"),
+                    statLabel(game, Msg.of("common.playerStats.none")));
         } else {
             appendStat(sb, game, Msg.of("cardsinfo.stats.breakthrough"), player.getBreakthroughIDs());
         }
@@ -213,7 +217,7 @@ public class PlayerStatsService {
         player.addSC(scNumber);
         GameEventService.commit(game, GameEventType.SC_PICKED, player, Map.of("scNumber", scNumber));
         SupportedLanguage gameLanguage = Lang.of(game);
-        SupportedLanguage channelLanguage = Lang.forCorrectChannel(player);
+        SupportedLanguage channelLanguage = Lang.of(player);
         if (game.isFowMode()) {
             String messageToSend = Msg.of("scs.pick.chosen")
                     .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
@@ -232,7 +236,7 @@ public class PlayerStatsService {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("scs.pick.agreement")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("card", scModel.localizedName(Lang.of(player))),
                     game);
         }
@@ -241,7 +245,7 @@ public class PlayerStatsService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("scs.pick.chosen")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("card", scModel.getEmojiWordRepresentation(channelLanguage)),
                 game);
         if (tgCount != null && tgCount != 0) {
@@ -253,7 +257,7 @@ public class PlayerStatsService {
             Msg gain = Msg.of("scs.pick.gain").with("count", tgCount);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    gain.with("player", player.getRepresentation())
+                    gain.withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("card", game.getSCName(scNumber, channelLanguage)),
                     game);
             if (game.isFowMode()) {

@@ -217,7 +217,7 @@
     "title": "The Technocrat",
     "abilityName": "Power Surge - Network Overload",
     "abilityWindow": "ACTION:",
-    "abilityText": "Remove up to 3 players' control tokens from your faction sheet to either gain 1 of that player's non-faction technologies, or force that player to return 1 technology of your choice to their technology deck.",
+    "abilityText": "Remove up to 3 players' control tokens from your faction sheet to either gain 1 of that player's non-faction technologies, or force that player to return 1 non-faction, non-unit upgrade technology of your choice to their technology deck.",
     "unlockCondition": "Have 3 scored objectives.",
     "portraitPath": "/emojis/leaders/beans/NetrunnersHero.png",
     "source": "beans"
@@ -293,7 +293,7 @@
     "title": "Skaldmær",
     "abilityName": "Gjallarhorn - Hearth-Call",
     "abilityWindow": "At the start of a ground combat you are participating in:",
-    "abilityText": "You may purge this card to move up to 3 ground forces from each system that contains 1 or more of your PDS units.",
+    "abilityText": "You may purge this card to move up to 3 ground forces from each system that contains 1 or more of your PDS units onto this planet.",
     "unlockCondition": "Have 3 scored objectives.",
     "portraitPath": "/emojis/leaders/beans/ValhavnHero.png",
     "source": "beans",

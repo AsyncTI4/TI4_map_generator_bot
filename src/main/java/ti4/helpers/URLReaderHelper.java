@@ -29,7 +29,7 @@ public final class URLReaderHelper {
             if (response.statusCode() != 200) {
                 MessageHelper.sendMessageToChannel(
                         feedbackChannel,
-                        Msg.of("common.uRLReader.httpError")
+                        Msg.of("common.urlReader.httpError")
                                 .with("response", String.valueOf(response.statusCode()))
                                 .build(Lang.forChannel(feedbackChannel)));
                 return null;
@@ -39,7 +39,7 @@ public final class URLReaderHelper {
             if (body.length > MAX_FILE_SIZE_BYTES) {
                 MessageHelper.sendMessageToChannel(
                         feedbackChannel,
-                        Msg.of("common.uRLReader.fileExceedsMaxAllowedSize")
+                        Msg.of("common.urlReader.fileExceedsMaxAllowedSize")
                                 .with("mAX", String.valueOf(MAX_FILE_SIZE_BYTES))
                                 .build(Lang.forChannel(feedbackChannel)));
                 return null;
@@ -49,7 +49,7 @@ public final class URLReaderHelper {
         } catch (Exception e) {
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    Msg.of("common.uRLReader.errorFetchingUrl")
+                    Msg.of("common.urlReader.errorFetchingUrl")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(Lang.forChannel(feedbackChannel)));
             return null;

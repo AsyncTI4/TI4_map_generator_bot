@@ -18,6 +18,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.tactical.TacticalActionService;
@@ -109,12 +110,15 @@ public class AddUnits extends GameStateCommand {
                     && !tile.getPlanetUnitHolders().isEmpty();
             if (doesTileHaveFloatingGF) {
                 List<Button> buttons = TacticalActionService.getLandingTroopsButtons(game, getPlayer(), tile);
-                Button concludeMove =
-                        Buttons.red(getPlayer().factionButtonChecker() + "deleteButtons", "Done Landing Troops");
+                Button concludeMove = Buttons.red(
+                        getPlayer().factionButtonChecker() + "deleteButtons",
+                        Msg.of("tactical.landing.doneLanding.button").build(getPlayer()));
                 buttons.add(concludeMove);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
-                        getPlayer().getRepresentation() + " you can use these buttons to land troops if necessary",
+                        Msg.of("tactical.landing.optional")
+                                .with("player", getPlayer().getRepresentation())
+                                .build(getPlayer()),
                         buttons);
             }
         }

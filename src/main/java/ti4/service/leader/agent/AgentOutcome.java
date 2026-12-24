@@ -5,6 +5,7 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 
 public record AgentOutcome(List<Message> messages, String pressedMessageEdit, boolean deletesPressedMessage) {
 
@@ -57,7 +58,8 @@ public record AgentOutcome(List<Message> messages, String pressedMessageEdit, bo
             List<Button> buttons,
             Route route,
             boolean namesRecipient,
-            boolean pagedButtons) {
+            boolean pagedButtons,
+            Msg template) {
 
         public enum Route {
             REPLY,
@@ -75,7 +77,7 @@ public record AgentOutcome(List<Message> messages, String pressedMessageEdit, bo
         }
 
         public static Message plain(Player recipient, String text, List<Button> buttons) {
-            return new Message(recipient, text, buttons, Route.REPLY, false, false);
+            return new Message(recipient, text, buttons, Route.REPLY, false, false, null);
         }
 
         public static Message addressedTo(Player recipient, String textAfterName) {
@@ -83,23 +85,40 @@ public record AgentOutcome(List<Message> messages, String pressedMessageEdit, bo
         }
 
         public static Message addressedTo(Player recipient, String textAfterName, List<Button> buttons) {
-            return new Message(recipient, textAfterName, buttons, Route.REPLY, true, false);
+            return new Message(recipient, textAfterName, buttons, Route.REPLY, true, false, null);
+        }
+
+        public static Message addressedTo(Player recipient, Msg template) {
+            return addressedTo(recipient, template, List.of());
+        }
+
+        public static Message addressedTo(Player recipient, Msg template, List<Button> buttons) {
+            String textAfterName = template.with("player", "").build(recipient);
+            return new Message(recipient, textAfterName, buttons, Route.REPLY, true, false, template);
+        }
+
+        public String textNaming(String addresseeName) {
+            if (template == null) {
+                return addresseeName + text;
+            }
+            return template.with("player", addresseeName).build(recipient);
         }
 
         public Message inCardsInfoThread() {
-            return new Message(recipient, text, buttons, Route.CARDS_INFO_THREAD, namesRecipient, pagedButtons);
+            return new Message(
+                    recipient, text, buttons, Route.CARDS_INFO_THREAD, namesRecipient, pagedButtons, template);
         }
 
         public Message inCorrectChannel() {
-            return new Message(recipient, text, buttons, Route.CORRECT_CHANNEL, namesRecipient, pagedButtons);
+            return new Message(recipient, text, buttons, Route.CORRECT_CHANNEL, namesRecipient, pagedButtons, template);
         }
 
         public Message forEveryone() {
-            return new Message(recipient, text, buttons, Route.EVERYONE, namesRecipient, pagedButtons);
+            return new Message(recipient, text, buttons, Route.EVERYONE, namesRecipient, pagedButtons, template);
         }
 
         public Message withPagedButtons() {
-            return new Message(recipient, text, buttons, route, namesRecipient, true);
+            return new Message(recipient, text, buttons, route, namesRecipient, true, template);
         }
     }
 }

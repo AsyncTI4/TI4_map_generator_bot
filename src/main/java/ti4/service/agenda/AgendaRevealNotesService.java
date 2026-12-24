@@ -19,10 +19,11 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
 
@@ -73,15 +74,17 @@ public class AgendaRevealNotesService {
 
         List<String> lines = new ArrayList<>();
         if (destroyed.isEmpty()) {
-            lines.add("For: no ships in alpha or beta wormhole systems.");
+            lines.add(note(game, "agenda.revealNotes.wormholeResearch.noShips"));
         } else {
-            lines.add("For: " + MiscEmojis.resources + " resources of ships destroyed");
+            lines.add(Msg.of("agenda.revealNotes.wormholeResearch.destroyed")
+                    .with("resources", Arg.emoji(MiscEmojis.resources))
+                    .build(game));
             lines.addAll(destroyed);
         }
         if (!researchOnly.isEmpty()) {
-            lines.add("Research without losing ships: " + String.join(", ", researchOnly));
+            lines.add(listNote(game, "agenda.revealNotes.wormholeResearch.researchOnly", researchOnly));
         }
-        lines.add("Command tokens: " + commandTokenLayout(game));
+        lines.add(listNote(game, "agenda.revealNotes.commandTokens", commandTokenLayout(game)));
         return lines;
     }
 
@@ -95,21 +98,24 @@ public class AgendaRevealNotesService {
             if (!techSkipValue.isEmpty()) exhausted.add(player.getFactionEmoji() + " " + techSkipValue);
         }
         return List.of(
-                "For: " + (losses.isEmpty() ? "nobody loses ships." : String.join(", ", losses)),
-                "Against: " + MiscEmojis.resources + "/" + MiscEmojis.influence
-                        + " exhausted next strategy phase: "
-                        + (exhausted.isEmpty() ? "none." : String.join(", ", exhausted)));
+                listNote(game, "agenda.revealNotes.armsReduction.losses", losses),
+                listMsg("agenda.revealNotes.armsReduction.exhausted", exhausted)
+                        .with("resources", Arg.emoji(MiscEmojis.resources))
+                        .with("influence", Arg.emoji(MiscEmojis.influence))
+                        .build(game));
     }
 
     private static String armsReductionShipsLost(Game game, Player player) {
-        List<String> parts = new ArrayList<>();
         int dreadnoughts = ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "dreadnought", false)
                 - ARMS_REDUCTION_DREADNOUGHTS_KEPT;
-        if (dreadnoughts > 0) parts.add(StringHelper.pluralize(dreadnoughts, "dreadnought"));
         int cruisers =
                 ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "cruiser", false) - ARMS_REDUCTION_CRUISERS_KEPT;
-        if (cruisers > 0) parts.add(StringHelper.pluralize(cruisers, "cruiser"));
-        return String.join(" and ", parts);
+        if (dreadnoughts <= 0 && cruisers <= 0) return "";
+        return Msg.of("agenda.revealNotes.armsReduction.ships")
+                .with("dreadnoughts", Math.max(dreadnoughts, 0))
+                .with("both", Arg.yesNo(dreadnoughts > 0 && cruisers > 0))
+                .with("cruisers", Math.max(cruisers, 0))
+                .build(game);
     }
 
     private static String techSkipPlanetValue(Game game, Player player) {
@@ -139,9 +145,8 @@ public class AgendaRevealNotesService {
             if (planets > 0) placed.add(player.getFactionEmoji() + " " + planets);
         }
         return List.of(
-                "For: infantry destroyed and trade goods gained: "
-                        + (destroyed.isEmpty() ? "none." : String.join(", ", destroyed)),
-                "Against: infantry placed: " + (placed.isEmpty() ? "none." : String.join(", ", placed)));
+                listNote(game, "agenda.revealNotes.plowshares.destroyed", destroyed),
+                listNote(game, "agenda.revealNotes.plowshares.placed", placed));
     }
 
     private static int plowsharesInfantryLost(Game game, Player player) {
@@ -177,8 +182,10 @@ public class AgendaRevealNotesService {
         List<Player> withPds = game.getRealPlayers().stream()
                 .filter(player -> ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "pds", false) > 0)
                 .toList();
-        return List.of(
-                "Against: " + (withPds.isEmpty() ? "nobody has a PDS." : "loses 1 PDS: " + describeFactions(withPds)));
+        return List.of(listNote(
+                game,
+                "agenda.revealNotes.defenseAct.losses",
+                withPds.isEmpty() ? List.of() : List.of(describeFactions(withPds))));
     }
 
     private static List<String> travelBanNotes(Game game) {
@@ -197,9 +204,9 @@ public class AgendaRevealNotesService {
         }
         List<String> lines = new ArrayList<>();
         if (systems.isEmpty()) {
-            lines.add("Against: no PDS in or adjacent to wormhole systems.");
+            lines.add(note(game, "agenda.revealNotes.travelBan.noPds"));
         } else {
-            lines.add("Against: PDS destroyed");
+            lines.add(note(game, "agenda.revealNotes.travelBan.destroyed"));
             lines.addAll(systems);
         }
         return lines;
@@ -225,25 +232,30 @@ public class AgendaRevealNotesService {
             placements.add(
                     player.getFactionEmoji() + " " + positions.size() + " (" + String.join(", ", positions) + ")");
         }
-        return List.of(
-                "Against: command tokens placed: " + (placements.isEmpty() ? "none." : String.join(", ", placements)));
+        return List.of(listNote(game, "agenda.revealNotes.wormholeRecon.placed", placements));
     }
 
     private static List<String> rearmamentNotes(Game game) {
-        return List.of("Mechs on the board: "
-                + describeAll(game, player -> ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", false)));
+        return List.of(listNote(
+                game,
+                "agenda.revealNotes.rearmament.mechs",
+                describeAll(game, player -> ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", false))));
     }
 
     private static List<String> fleetRegulationsNotes(Game game) {
         String fleets = game.getRealPlayers().stream()
                 .map(player -> {
                     int fleet = player.getFleetCC();
-                    String over =
-                            fleet > FLEET_REGULATIONS_LIMIT ? " (For: -" + (fleet - FLEET_REGULATIONS_LIMIT) + ")" : "";
-                    return player.getFactionEmoji() + " " + fleet + over;
+                    int over = Math.max(fleet - FLEET_REGULATIONS_LIMIT, 0);
+                    return Msg.of("agenda.revealNotes.regulations.fleet")
+                            .with("player", Arg.raw(player.getFactionEmoji()))
+                            .with("fleet", fleet)
+                            .with("exceeds", Arg.yesNo(over > 0))
+                            .with("over", over)
+                            .build(game);
                 })
                 .collect(Collectors.joining(", "));
-        return List.of("Fleet pools: " + fleets);
+        return List.of(listNote(game, "agenda.revealNotes.regulations.fleets", fleets));
     }
 
     private static List<String> standardizationNotes(Game game) {
@@ -251,7 +263,7 @@ public class AgendaRevealNotesService {
                 .map(player ->
                         player.getFactionEmoji() + " " + signed(STANDARDIZATION_TOKENS - totalCommandTokens(player)))
                 .collect(Collectors.joining(", "));
-        return List.of("Command token change if elected: " + changes);
+        return List.of(listNote(game, "agenda.revealNotes.standardization.changes", changes));
     }
 
     private static int totalCommandTokens(Player player) {
@@ -267,7 +279,7 @@ public class AgendaRevealNotesService {
                 .map(player -> player.getFactionEmoji() + " " + sanctionsForLoss(game, player) + "/"
                         + sanctionsAgainstLoss(player))
                 .collect(Collectors.joining(", "));
-        return List.of("Action cards lost (For/Against): " + losses);
+        return List.of(listNote(game, "agenda.revealNotes.sanctions.losses", losses));
     }
 
     private static int sanctionsForLoss(Game game, Player player) {
@@ -282,10 +294,12 @@ public class AgendaRevealNotesService {
     private static List<String> schematicsNotes(Game game) {
         List<String> owners = game.getRealPlayers().stream()
                 .filter(AgendaRevealNotesService::ownsWarSunTech)
-                .map(player -> player.getFactionEmoji() + " ("
-                        + StringHelper.pluralize(player.getAcCount(), "action card") + ")")
+                .map(player -> Msg.of("agenda.revealNotes.schematics.owner")
+                        .with("player", Arg.raw(player.getFactionEmoji()))
+                        .with("count", player.getAcCount())
+                        .build(game))
                 .toList();
-        return List.of("War sun technology: " + (owners.isEmpty() ? "nobody owns one." : String.join(", ", owners)));
+        return List.of(listNote(game, "agenda.revealNotes.schematics.owners", owners));
     }
 
     private static boolean ownsWarSunTech(Player player) {
@@ -293,7 +307,26 @@ public class AgendaRevealNotesService {
     }
 
     private static List<String> economicEqualityNotes(Game game) {
-        return List.of("Trade goods: " + describeAll(game, Player::getTg));
+        return List.of(
+                listNote(game, "agenda.revealNotes.economicEquality.tradeGoods", describeAll(game, Player::getTg)));
+    }
+
+    private static String note(Game game, String key) {
+        return Msg.of(key).build(game);
+    }
+
+    private static String listNote(Game game, String key, String list) {
+        return Msg.of(key).with("list", Arg.raw(list)).build(game);
+    }
+
+    private static String listNote(Game game, String key, List<String> entries) {
+        return listMsg(key, entries).build(game);
+    }
+
+    private static Msg listMsg(String key, List<String> entries) {
+        return Msg.of(key)
+                .with("empty", Arg.yesNo(entries.isEmpty()))
+                .with("list", Arg.raw(String.join(", ", entries)));
     }
 
     private static String describeAll(Game game, ToIntFunction<Player> value) {

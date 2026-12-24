@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.ActionCardPingButto
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.service.fow.PlanetTargetService;
@@ -27,19 +28,20 @@ class TargetSystemPing extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         if (!game.isFowMode()) {
-            MessageHelper.replyToMessage(event, "This command is only for Fog of War games.");
+            MessageHelper.replyToMessage(event, Msg.of("fow.ping.fogOnly").build(game));
             return;
         }
         String position = event.getOption(Constants.POSITION).getAsString().toLowerCase();
         if (!MapPositionMapper.isTilePositionValid(position)) {
-            MessageHelper.replyToMessage(event, "Tile position is not allowed");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("fow.ping.invalidPosition").build(game));
             return;
         }
         boolean isPublic = event.getOption(Constants.PUBLIC).getAsBoolean();
         String cardTitle = event.getOption(Constants.ACTION_CARD, "", OptionMapping::getAsString);
 
         if (!ActionCardPingButtonHandler.pingSystemTarget(game, getPlayer(), position, isPublic, cardTitle)) {
-            MessageHelper.replyToMessage(event, PlanetTargetService.fizzleMessage());
+            MessageHelper.replyToMessage(event, PlanetTargetService.fizzleMessage(game));
         }
     }
 }

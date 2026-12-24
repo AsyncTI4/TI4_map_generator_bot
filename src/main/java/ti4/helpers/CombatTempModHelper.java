@@ -2,7 +2,7 @@ package ti4.helpers;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.game.Player;
 import ti4.game.UnitHolder;
@@ -15,6 +15,12 @@ import ti4.service.combat.CombatRollType;
 
 @UtilityClass
 public class CombatTempModHelper {
+
+    private static final Set<String> TEMPORARY_PERSISTENCE_TYPES = Set.of(
+            Constants.MOD_TEMP_ONE_ROUND,
+            Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL,
+            Constants.MOD_TEMP_ONE_COMBAT,
+            Constants.MOD_TEMP_ONE_TACTICAL_ACTION);
 
     public static void initializeNewTempMods(Player player, TileModel tile, UnitHolder holder) {
         List<TemporaryCombatModifierModel> unusedMods = player.getNewTempCombatModifiers();
@@ -76,38 +82,40 @@ public class CombatTempModHelper {
         List<NamedCombatModifierModel> currentRoundResults = new ArrayList<>();
         for (TemporaryCombatModifierModel mod : tempMods) {
             CombatModifierModel modifier = mod.getModifier();
-            boolean unitAbilityRoll = Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL.equals(modifier.getPersistenceType());
-            boolean matchesRoll = unitAbilityRoll
-                    ? rollType != CombatRollType.combatround
-                    : modifier.getForCombatAbility() == rollType;
-            boolean applies = matchesRoll && modifier.getApplyToOpponent() == isApplyToOpponent;
+            boolean applies = modifier.getApplyToOpponent() == isApplyToOpponent && appliesToRoll(modifier, rollType);
             if (applies) {
                 currentRoundResults.add(new NamedCombatModifierModel(
                         modifier, Mapper.getRelatedName(mod.getRelatedID(), mod.getRelatedType())));
             }
-            if ((unitAbilityRoll && applies)
-                    || (Constants.MOD_TEMP_ONE_ROUND.equals(modifier.getPersistenceType())
-                            && rollType != CombatRollType.AFB)) {
+            if (isUsedUpBy(modifier, applies, rollType)) {
                 player.removeTempMod(mod);
             }
         }
         return List.copyOf(currentRoundResults);
     }
 
+    private static boolean appliesToRoll(CombatModifierModel modifier, CombatRollType rollType) {
+        return lastsOneUnitAbilityRoll(modifier)
+                ? rollType != CombatRollType.combatround
+                : modifier.getForCombatAbility() == rollType;
+    }
+
+    private static boolean isUsedUpBy(CombatModifierModel modifier, boolean applies, CombatRollType rollType) {
+        if (lastsOneUnitAbilityRoll(modifier)) return applies;
+        return Constants.MOD_TEMP_ONE_ROUND.equals(modifier.getPersistenceType()) && rollType != CombatRollType.AFB;
+    }
+
+    private static boolean lastsOneUnitAbilityRoll(CombatModifierModel modifier) {
+        return Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL.equals(modifier.getPersistenceType());
+    }
+
     public static TemporaryCombatModifierModel getPossibleTempModifier(
             String relatedType, String relatedID, int currentTurnCount) {
-        TemporaryCombatModifierModel result = null;
-        var combatModifiers = Mapper.getCombatModifiers();
-        Optional<CombatModifierModel> relevantMod = combatModifiers.values().stream()
-                .filter(modifier -> modifier.isRelevantTo(relatedType, relatedID)
-                        && (Constants.MOD_TEMP_ONE_ROUND.equals(modifier.getPersistenceType())
-                                || Constants.MOD_TEMP_ONE_UNIT_ABILITY_ROLL.equals(modifier.getPersistenceType())
-                                || Constants.MOD_TEMP_ONE_COMBAT.equals(modifier.getPersistenceType())
-                                || Constants.MOD_TEMP_ONE_TACTICAL_ACTION.equals(modifier.getPersistenceType())))
-                .findFirst();
-        if (relevantMod.isPresent()) {
-            result = new TemporaryCombatModifierModel(relatedType, relatedID, relevantMod.get(), currentTurnCount);
-        }
-        return result;
+        return Mapper.getCombatModifiers().values().stream()
+                .filter(modifier -> modifier.isRelevantTo(relatedType, relatedID))
+                .filter(modifier -> TEMPORARY_PERSISTENCE_TYPES.contains(modifier.getPersistenceType()))
+                .findFirst()
+                .map(modifier -> new TemporaryCombatModifierModel(relatedType, relatedID, modifier, currentTurnCount))
+                .orElse(null);
     }
 }

@@ -92,7 +92,10 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessage;
@@ -100,6 +103,7 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
+import ti4.model.ActionCardModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
 import ti4.model.EmbeddableModel;
@@ -139,6 +143,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
 import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -246,9 +251,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (!game.getPlanetsInfo().containsKey(planet)) {
                 MessageHelper.sendMessageToChannel(
                         getCorrectChannel(),
-                        getRepresentationNoPing()
-                                + " seems to have planets that don't exist. Try removing them with `/planet remove`. The planet ID is `"
-                                + planet + "`.");
+                        Msg.of("common.player.unknownPlanet")
+                                .with("player", getRepresentationNoPing())
+                                .with("planet", planet)
+                                .build(game));
             } else {
                 if (game.getPlanetsInfo().get(planet).isSpaceStation(game)) {
                     return true;
@@ -984,6 +990,15 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         List<String> cards = new ArrayList<>(actionCards.keySet());
         cards.addAll(getGarboziableActionCards());
         return cards;
+    }
+
+    public Optional<String> findPlayableActionCard(String automationID) {
+        return getPlayableActionCards().stream()
+                .filter(alias -> {
+                    ActionCardModel card = Mapper.getActionCard(alias);
+                    return card != null && automationID.equals(card.getAutomationID());
+                })
+                .findFirst();
     }
 
     @NotNull
@@ -2575,6 +2590,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
             }
         }
+        if (game != null) {
+            StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc);
+        }
         if (game != null && game.getActivePlayer() != null) {
 
             if (game.isTwilightsFallMode() && (sc == 2 || sc == 6 || sc == 7)) {
@@ -2589,8 +2607,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
                 MessageHelper.sendMessageToChannel(
                         holder.getCorrectChannel(),
-                        holder.getRepresentation() + ", everyone has reacted to the **" + Helper.getSCName(sc, game)
-                                + "** splice.");
+                        Msg.of("common.twilightsFall.splice.allReacted")
+                                .withPlayer(holder, PlayerForm.REPRESENTATION)
+                                .with("card", Helper.getSCName(sc, game))
+                                .build(game));
                 if (holder.isNpc()) {
                     ButtonHelperTwilightsFall.startSplice(game, holder, "startSplice_" + sc, null);
                 }
@@ -3236,12 +3256,19 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                         .contains("attachment_nanoforge.png")
                 && !getExhaustedPlanetsAbilities().contains(planet)) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("planetAbilityExhaust_" + planet, "Use Nano-Forge Ability"));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            SupportedLanguage lang = Lang.of(game);
+            String nanoForge = Mapper.getRelic("nanoforge").localizedName(lang);
+            buttons.add(Buttons.green(
+                    "planetAbilityExhaust_" + planet,
+                    Msg.of("common.player.nanoForge.button").with("relic", nanoForge),
+                    lang));
+            buttons.add(Buttons.declineDeleteButtons(lang));
             MessageHelper.sendMessageToChannelWithButtons(
                     getCorrectChannel(),
-                    getRepresentation()
-                            + ", you may choose to exhaust the _Nano-Forge_ legendary ability to ready the planet it's attached to.",
+                    Msg.of("common.player.nanoForge.offer")
+                            .with("player", getRepresentation())
+                            .with("relic", nanoForge)
+                            .build(lang),
                     buttons);
         }
         if ("ponthous".equalsIgnoreCase(planet)

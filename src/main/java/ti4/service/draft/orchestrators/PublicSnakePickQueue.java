@@ -15,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -165,7 +166,7 @@ class PublicSnakePickQueue {
         if (!draftManager
                 .getPlayersWithChoiceKey(choice.type(), choice.choiceKey())
                 .isEmpty()) {
-            return Msg.of("setup.draft.queue.taken").build(draftManager.getGame());
+            return Msg.of("setup.draft.snake.taken").build(draftManager.getGame());
         }
         String invalid =
                 draftManager.getDraftable(choice.type()).isValidDraftChoice(draftManager, playerUserId, choice);
@@ -186,8 +187,9 @@ class PublicSnakePickQueue {
     }
 
     private String describeQueue(DraftManager draftManager, Player player, List<String> queue, boolean ping) {
-        StringBuilder sb = new StringBuilder(ping ? player.getRepresentation() : player.getRepresentationNoPing());
-        sb.append(Msg.of("setup.draft.queue.offer").build(draftManager.getGame()));
+        PlayerForm form = ping ? PlayerForm.REPRESENTATION : PlayerForm.REPRESENTATION_NO_PING;
+        StringBuilder sb = new StringBuilder(
+                Msg.of("setup.draft.queue.offer").withPlayer(player, form).build(draftManager.getGame()));
         if (queue.isEmpty()) {
             sb.append(Msg.of("setup.draft.queue.empty").build(draftManager.getGame()));
             return sb.toString();

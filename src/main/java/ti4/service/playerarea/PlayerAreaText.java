@@ -15,6 +15,9 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
@@ -25,7 +28,6 @@ import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.RelicModel;
 import ti4.model.SecretObjectiveModel;
-import ti4.model.StrategyCardModel;
 import ti4.model.TechSpecialtyModel;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
@@ -69,75 +71,79 @@ class PlayerAreaText {
 
     private static String factionName(Player seat) {
         FactionModel faction = seat.getFactionModel();
-        return faction == null ? seat.getFaction() : faction.getShortName();
+        return faction == null
+                ? seat.getFaction()
+                : Mapper.getLocalizedText()
+                        .shortName(ModelType.FACTION, faction.getAlias(), faction.getShortName(), Lang.of(seat));
     }
 
     static String summary(Game game, Header header) {
-        StringBuilder scoring = new StringBuilder("**" + header.victoryPoints() + "/" + header.victoryGoal() + " VP**");
+        StringBuilder scoring = new StringBuilder(Msg.of("fow.summary.vp")
+                .with("points", header.victoryPoints())
+                .with("goal", header.victoryGoal())
+                .build(game));
         for (int strategyCard : header.strategyCards()) {
             scoring.append(SEPARATOR)
                     .append(CardEmojis.getSCFrontFromInteger(strategyCard))
                     .append(' ')
                     .append(game.getStrategyCardModelByInitiative(strategyCard)
-                            .map(StrategyCardModel::getName)
-                            .orElse("Strategy card " + strategyCard));
+                            .map(card -> card.localizedName(Lang.of(game)))
+                            .orElseGet(() -> Msg.of("fow.summary.strategy")
+                                    .with("number", strategyCard)
+                                    .build(game)));
         }
-        if (header.active()) scoring.append(SEPARATOR).append("**Active**");
-        if (header.passed()) scoring.append(SEPARATOR).append("Passed");
+        if (header.active())
+            scoring.append(SEPARATOR).append(Msg.of("fow.summary.active").build(game));
+        if (header.passed())
+            scoring.append(SEPARATOR).append(Msg.of("common.passed").build(game));
         if (header.speaker())
-            scoring.append(SEPARATOR).append(MiscEmojis.SpeakerToken).append(" Speaker");
+            scoring.append(SEPARATOR)
+                    .append(MiscEmojis.SpeakerToken)
+                    .append(" ")
+                    .append(Msg.of("common.speaker").build(game));
         if (!header.needsToFollow().isEmpty()) {
-            scoring.append(SEPARATOR).append("Needs to follow ").append(numbers(header.needsToFollow()));
+            scoring.append(SEPARATOR)
+                    .append(Msg.of("fow.summary.follow")
+                            .with("cards", numbers(header.needsToFollow()))
+                            .build(game));
         }
 
-        StringBuilder tokens = new StringBuilder(
-                "Command tokens **" + header.tactics() + "/" + header.fleet() + "/" + header.strategy() + "**");
-        if (header.extraFleetSupply() > 0) {
-            tokens.append(" (+").append(header.extraFleetSupply()).append(" fleet supply)");
-        }
-        tokens.append(SEPARATOR)
-                .append(header.tokensInReinforcements())
-                .append(" in reinforcements")
-                .append(SEPARATOR)
-                .append(MiscEmojis.getTGorNomadCoinEmoji(game))
-                .append(" **")
-                .append(header.tradeGoods())
-                .append("** trade goods")
-                .append(SEPARATOR)
-                .append(MiscEmojis.comm)
-                .append(" **")
-                .append(header.commodities())
-                .append("/")
-                .append(header.commodityLimit())
-                .append("** commodities");
-
-        StringBuilder hand = new StringBuilder()
-                .append(CardEmojis.SecretObjective)
-                .append(" **")
-                .append(header.secrets())
-                .append("** secrets")
-                .append(SEPARATOR)
-                .append(CardEmojis.getACEmoji(game))
-                .append(" **")
-                .append(header.actionCards())
-                .append("** actions");
-        if (header.promissories() != Header.NOT_SHOWN) {
+        String tokens = Msg.of("fow.summary.tokens")
+                .with("tactic", header.tactics())
+                .with("fleet", header.fleet())
+                .with("strategy", header.strategy())
+                .with("bonus", header.extraFleetSupply() > 0 ? "shown" : "none")
+                .with("extra", header.extraFleetSupply())
+                .with("reserve", header.tokensInReinforcements())
+                .with("tg", MiscEmojis.getTGorNomadCoinEmoji(game).toString())
+                .with("goods", header.tradeGoods())
+                .with("comm", MiscEmojis.comm.toString())
+                .with("commodities", header.commodities())
+                .with("limit", header.commodityLimit())
+                .build(game);
+        StringBuilder hand = new StringBuilder(Msg.of("fow.summary.hand")
+                .with("secret", CardEmojis.SecretObjective.toString())
+                .with("secrets", header.secrets())
+                .with("ac", CardEmojis.getACEmoji(game).toString())
+                .with("actions", header.actionCards())
+                .build(game));
+        if (header.promissories() != Header.NOT_SHOWN)
             hand.append(SEPARATOR)
-                    .append(CardEmojis.PN)
-                    .append(" **")
-                    .append(header.promissories())
-                    .append("** promissories");
-        }
-        if (header.hydromorphicCards() != Header.NOT_SHOWN) {
+                    .append(Msg.of("fow.summary.notes")
+                            .with("pn", CardEmojis.PN.toString())
+                            .with("count", header.promissories())
+                            .build(game));
+        if (header.hydromorphicCards() != Header.NOT_SHOWN)
             hand.append(SEPARATOR)
                     .append(CardEmojis.HydromorphicCard)
                     .append(" **")
                     .append(header.hydromorphicCards())
                     .append("** hydromorphic");
-        }
-        if (!header.fragments().isEmpty()) {
-            hand.append(SEPARATOR).append(fragments(header.fragments())).append(" fragments");
-        }
+        if (!header.fragments().isEmpty())
+            hand.append(SEPARATOR)
+                    .append(Msg.of("fow.summary.fragments")
+                            .with("icons", fragments(header.fragments()))
+                            .build(game));
         return scoring + "\n" + tokens + "\n" + hand;
     }
 
@@ -161,9 +167,11 @@ class PlayerAreaText {
     }
 
     static String list(Game game, PlayerAreaFacts facts, Category category, List<Item> all, List<Item> page) {
-        StringBuilder text = new StringBuilder(intro(facts.header(), category, all));
+        StringBuilder text = new StringBuilder(intro(game, facts.header(), category, all));
         if (page.isEmpty()) {
-            return text.append("\n-# Nothing here yet.").toString();
+            return text.append("\n-# ")
+                    .append(Msg.of("fow.summary.empty").build(game))
+                    .toString();
         }
         for (Item item : page) {
             text.append('\n').append(line(game, facts, item));
@@ -171,29 +179,45 @@ class PlayerAreaText {
         return text.toString();
     }
 
-    private static String intro(Header header, Category category, List<Item> all) {
-        String intro = "**" + category.label() + "**";
+    private static String intro(Game game, Header header, Category category, List<Item> all) {
+        String intro = "**" + category.label(Lang.of(game)) + "**";
         if (category == Category.PLANETS) {
-            return intro + SEPARATOR + planetTotals(all);
+            return intro + SEPARATOR + planetTotals(game, all);
         }
         if (category == Category.UNITS) {
-            return intro + SEPARATOR + "left in supply" + SEPARATOR + header.tokensInReinforcements()
-                    + " command tokens in reinforcements\n-# Space " + fleet(header.space()) + "\n-# Ground "
-                    + fleet(header.ground());
+            return intro
+                    + SEPARATOR
+                    + Msg.of("fow.summary.supply")
+                            .with("tokens", header.tokensInReinforcements())
+                            .with("space", fleet(header.space()))
+                            .with("ground", fleet(header.ground()))
+                            .build(game);
         }
         long spent = all.stream().filter(Item::isSpent).count();
-        return spent == 0 ? intro : intro + SEPARATOR + spent + " exhausted or locked";
+        return spent == 0
+                ? intro
+                : intro
+                        + SEPARATOR
+                        + Msg.of("fow.summary.spent").with("count", spent).build(game);
     }
 
-    private static String fleet(PlayerAreaFacts.FleetStats stats) {
-        return decimal(stats.resources()) + " resources · " + stats.hitPoints() + " hit points · "
-                + decimal(stats.expectedHits()) + " expected hits";
+    private static Msg fleet(PlayerAreaFacts.FleetStats stats) {
+        return Msg.of("fow.summary.fleet")
+                .with("resources", decimal(stats.resources()))
+                .with("hits", stats.hitPoints())
+                .with("expected", decimal(stats.expectedHits()));
     }
 
     static String extras(List<Extra> extras) {
-        StringBuilder text = new StringBuilder("**" + Category.EXTRAS.label() + "**");
+        return extras(null, extras);
+    }
+
+    static String extras(Game game, List<Extra> extras) {
+        StringBuilder text = new StringBuilder("**" + Category.EXTRAS.label(Lang.of(game)) + "**");
         if (extras.isEmpty()) {
-            return text.append("\n-# Nothing here yet.").toString();
+            return text.append("\n-# ")
+                    .append(Msg.of("fow.summary.empty").build(game))
+                    .toString();
         }
         for (Extra extra : extras) {
             text.append("\n**")
@@ -235,7 +259,7 @@ class PlayerAreaText {
         return value == Math.floor(value) ? String.valueOf((int) value) : String.format(Locale.ROOT, "%.1f", value);
     }
 
-    private static String planetTotals(List<Item> planets) {
+    private static String planetTotals(Game game, List<Item> planets) {
         int readyResources = planets.stream()
                 .filter(planet -> !planet.isSpent())
                 .mapToInt(Item::resources)
@@ -246,8 +270,10 @@ class PlayerAreaText {
                 .sum();
         int resources = planets.stream().mapToInt(Item::resources).sum();
         int influence = planets.stream().mapToInt(Item::influence).sum();
-        return MiscEmojis.resources + " " + readyResources + "/" + resources + "  " + MiscEmojis.influence + " "
-                + readyInfluence + "/" + influence + " ready";
+        return Msg.of("fow.summary.ready")
+                .with("resources", MiscEmojis.resources + " " + readyResources + "/" + resources)
+                .with("influence", MiscEmojis.influence + " " + readyInfluence + "/" + influence)
+                .build(game);
     }
 
     static String line(Game game, Item item) {
@@ -259,7 +285,7 @@ class PlayerAreaText {
     }
 
     private static String line(Game game, PlanetDetails details, Item item) {
-        String text = icon(item) + " " + name(item);
+        String text = icon(item) + " " + name(game, item);
         if (item.kind() == PlayerAreaFacts.Kind.PLANET) {
             text += " " + MiscEmojis.getResourceEmoji(item.resources()) + MiscEmojis.getInfluenceEmoji(item.influence())
                     + techSkips(game, item.id()) + planetNotes(details);
@@ -308,14 +334,43 @@ class PlayerAreaText {
                 .collect(Collectors.joining());
     }
 
-    private static String name(Item item) {
+    static String itemName(Game game, Item item) {
+        var lang = Lang.of(game);
+        if (lang.isEnglish()) return item.name();
+        ModelType type = switch (item.kind()) {
+            case TECH, FACTION_TECH_NOT_RESEARCHED -> ModelType.TECHNOLOGY;
+            case BREAKTHROUGH -> ModelType.BREAKTHROUGH;
+            case SECRET -> ModelType.SECRET_OBJECTIVE;
+            case PLANET -> ModelType.PLANET;
+            case LEADER -> ModelType.LEADER;
+            case RELIC -> ModelType.RELIC;
+            case UNIT -> ModelType.UNIT;
+            case ABILITY -> ModelType.ABILITY;
+            case PROMISSORY, OWN_PROMISSORY -> PlayerAreaFacts.isAlliance(item.id()) ? null : ModelType.PROMISSORY_NOTE;
+            case BORROWED_COMMANDER -> null;
+        };
+        return type == null ? item.name() : Mapper.getLocalizedText().field(type, item.id(), "name", item.name(), lang);
+    }
+
+    private static String name(Game game, Item item) {
+        String name = itemName(game, item);
         return switch (item.kind()) {
-            case UNIT -> item.name() + " **" + item.amount() + "**";
-            case SECRET -> item.isSpent() ? item.name() + " (not scored)" : "(" + item.amount() + ") " + item.name();
-            case OWN_PROMISSORY -> item.name() + " (own note)";
-            case FACTION_TECH_NOT_RESEARCHED -> item.name() + " (not researched)";
-            case TECH -> item.state() == State.PURGED ? "~~" + item.name() + "~~ (purged)" : item.name();
-            default -> item.state() == State.ACTIVE ? "**" + item.name() + "** (active)" : item.name();
+            case UNIT -> name + " **" + item.amount() + "**";
+            case SECRET ->
+                item.isSpent()
+                        ? Msg.of("fow.area.heldSecret").with("name", name).build(game)
+                        : "(" + item.amount() + ") " + name;
+            case OWN_PROMISSORY -> Msg.of("fow.area.ownNote").with("name", name).build(game);
+            case FACTION_TECH_NOT_RESEARCHED ->
+                Msg.of("fow.area.unresearched").with("name", name).build(game);
+            case TECH ->
+                item.state() == State.PURGED
+                        ? Msg.of("fow.area.purged").with("name", name).build(game)
+                        : name;
+            default ->
+                item.state() == State.ACTIVE
+                        ? Msg.of("fow.area.active").with("name", name).build(game)
+                        : name;
         };
     }
 
@@ -407,21 +462,28 @@ class PlayerAreaText {
 
     @Nullable
     static String stateLabel(Item item) {
+        return stateLabel(null, item);
+    }
+
+    @Nullable
+    static String stateLabel(Game game, Item item) {
         if (item.kind() == PlayerAreaFacts.Kind.UNIT) {
-            return item.amount() + " left in supply";
+            return Msg.of("fow.area.remaining").with("count", item.amount()).build(game);
         }
         if (item.kind() == PlayerAreaFacts.Kind.SECRET) {
-            return item.isSpent() ? "Held, not scored (Search Warrant)" : "Scored";
+            return item.isSpent()
+                    ? Msg.of("fow.state.held").build(game)
+                    : Msg.of("fow.state.scored").build(game);
         }
         if (item.kind() == PlayerAreaFacts.Kind.FACTION_TECH_NOT_RESEARCHED) {
-            return "Not researched";
+            return Msg.of("fow.state.lockedTech").build(game);
         }
         return switch (item.state()) {
             case READY -> null;
-            case ACTIVE -> "Active";
-            case EXHAUSTED -> "Exhausted";
-            case LOCKED -> "Locked";
-            case PURGED -> "Purged";
+            case ACTIVE -> Msg.of("fow.state.active").build(game);
+            case EXHAUSTED -> Msg.of("fow.state.exhausted").build(game);
+            case LOCKED -> Msg.of("fow.state.locked").build(game);
+            case PURGED -> Msg.of("fow.state.purged").build(game);
         };
     }
 

@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.strategycard;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -20,7 +21,7 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -60,9 +61,9 @@ public class PickStrategyCardButtonHandler {
         if (number <= numQueued) {
             msg += "\n" + Msg.of("scs.queue.restart").build(game);
             buttons = new ArrayList<>();
-            buttons.add(Buttons.gray("restartSCQueue", Msg.of("status.actions.restart.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("restartSCQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         } else {
-            msg += "\n" + Msg.of("scs.queue.more").build(game);
+            msg += "\n" + Msg.of("common.twilightsFall.queue.another").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -90,29 +91,32 @@ public class PickStrategyCardButtonHandler {
             if (pdValue.contains(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged()
-                                + " preset for _Public Disgrace_ was removed due to you picking " + scpick
-                                + " yourself.");
+                        Msg.of("scs.pick.disgrace.presetRemoved")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .with("card", scpick)
+                                .build(player));
                 game.setStoredValue("Public Disgrace", "");
             } else if (pdOnly.isEmpty()
                     || (pdOnly.contains("_" + player.getFaction()) || pdOnly.contains("_" + player.getColor()))) {
                 for (Player p2 : game.getRealPlayers()) {
                     if (p2 == player) continue;
-                    if (pdValue.contains(p2.getFaction())
-                            && p2.getPlayableActionCards().contains("disgrace")) {
-                        ActionCardHelper.playAC(event, game, p2, "disgrace", game.getMainGameChannel());
+                    Optional<String> disgrace = p2.findPlayableActionCard("disgrace");
+                    if (pdValue.contains(p2.getFaction()) && disgrace.isPresent()) {
+                        ActionCardHelper.playAC(event, game, p2, disgrace.get(), game.getMainGameChannel());
                         ActionCardTargets.record(game, "Public Disgrace", p2, player);
                         game.setStoredValue("Public Disgrace", "");
-                        String msg = player.getRepresentationUnfogged() + " picked "
-                                + game.getSCEmojiWordRepresentation(scpick) + ".";
+                        String msg = Msg.of("scs.pick.chosen")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .with("card", game.getSCEmojiWordRepresentation(scpick))
+                                .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + " you have been _Public Disgrace_'d because someone preset it to occur when "
-                                        + game.getSCEmojiWordRepresentation(scpick)
-                                        + " was chosen. If this is a mistake or the _Public Disgrace_ is Sabo'd, feel free to pick the strategy card again. Otherwise, pick a different strategy card.");
+                                Msg.of("scs.pick.disgrace.hit")
+                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .with("card", game.getSCEmojiWordRepresentation(scpick))
+                                        .build(game));
                         return false;
                     }
                 }
@@ -121,8 +125,9 @@ public class PickStrategyCardButtonHandler {
         if (!applyDeflectionCostIfNeeded(game, player, scpick, event)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", you can't pick this strategy card because it has been targeted by _Deflection_, and you don't have a command token in your strategy pool to spend.");
+                    Msg.of("scs.pick.deflection.blocked")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
             return false;
         }
 
@@ -270,7 +275,10 @@ public class PickStrategyCardButtonHandler {
         for (Player playerStats : game.getRealPlayers()) {
             if (playerStats.getSCs().contains(scPicked)) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), Helper.getSCName(scPicked, game) + " is already picked.");
+                        player.getCorrectChannel(),
+                        Msg.of("scs.pick.busy")
+                                .with("card", Helper.getSCName(scPicked, game))
+                                .build(game));
                 return;
             }
         }
@@ -284,12 +292,17 @@ public class PickStrategyCardButtonHandler {
             tg += tgCount;
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " gained " + StringHelper.pluralize(tgCount, "trade good")
-                            + " from picking **" + Helper.getSCName(scPicked, game) + "**.");
+                    Msg.of("scs.pick.gain")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("count", tgCount)
+                            .with("card", Helper.getSCName(scPicked, game))
+                            .build(game));
             if (game.isFowMode()) {
-                String messageToSend = ColorEmojis.getColorEmojiWithName(player.getColor()) + " gained "
-                        + StringHelper.pluralize(tgCount, "trade good") + " from picking **"
-                        + Helper.getSCName(scPicked, game) + "**.";
+                String messageToSend = Msg.of("scs.pick.gain")
+                        .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                        .with("count", tgCount)
+                        .with("card", Helper.getSCName(scPicked, game))
+                        .build(game);
                 FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
             }
             player.setTg(tg);
@@ -304,7 +317,9 @@ public class PickStrategyCardButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " chose which player to give this strategy card to.",
+                Msg.of("scs.pick.checks.chooseRecipient")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

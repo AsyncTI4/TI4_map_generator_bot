@@ -59,7 +59,7 @@ class FactionPerformanceStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.factionPerformanceStatistics.factionPerformance"),
+                Msg.of("stats.factionPerformanceStatistics.factionPerformance"),
                 Lang.of(event, null),
                 sb.toString());
     }

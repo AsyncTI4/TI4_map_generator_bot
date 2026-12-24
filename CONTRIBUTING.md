@@ -252,11 +252,16 @@ Don't add anything to ButtonListener.java! The if/elseif startsWith chain and se
 The bot is being prepared for translation. Until a flow is migrated, keep writing English strings as before. When you add text to a migrated flow:
 
 - Put the English sentence in `src/main/resources/i18n/messages/<area>.properties` under a key `<area>.<flow>.<sentence>`. One whole sentence per key; English text is never a key.
+- Search the bundles for your English text first and reuse the key if it is there. `common` is for text used in several areas; otherwise pick the area it belongs to (`faction`, `leader`, `tech`, `planet`, `map`, `game`, `tf`, `homebrew`, `stats`, `command`, or a flow such as `combat` or `status`). Name the flow after the feature, not a Java class, and end button labels with `.button`. `MessageKeyHygieneTest` checks this.
+- Put the player inside the sentence: `{player}, please choose a planet.` with `msg.withPlayer(player, PlayerForm.UNFOGGED)`, or `Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)` for a second player. Do not join text onto `player.getRepresentation()`, because other languages order words differently. `PlayerForm.FACTION_EMOJI` shows the color emoji in Fog of War.
+- Put optional or alternative wording inside the message: `{player} moved the token{moved, select, yes{ from {origin}} other{}}.` Pick the branch with `Arg.yesNo(boolean)`, `Arg.spaceOrPlanet(boolean)` or a plain code such as `"queue"`. The codes are never shown and are not translated; `ChoiceArgsTest` checks them against the message.
+- If the same English really needs two translations, add the keys to `src/test/resources/i18n/duplicate_text_allowlist.txt`.
 - Build it with `Msg` and `Arg` from `ti4.i18n`, for example `Msg.of("turn.start.ping").with("player", Arg.player(player)).build(game)`. `build` also takes a `Player` or a `SupportedLanguage`. A `Msg` can be an argument of another `Msg`, and is built in the same language, so nested text needs no build call of its own; `Msg.EMPTY` stands for an absent optional part. Use `Plural` for counts.
 - Patterns use ICU MessageFormat: write a literal apostrophe as `''` (`Dok ''N Pic''s`), quote literal braces as `'{'`, and write a leading space as `\u0020`.
 - Only edit the English base file. Do not edit `*_ru` or other language files; missing keys fall back to English.
 - Never put display text into a button `custom_id` or select value, and keep channel and thread names English.
-- `BundleIntegrityTest` and `UsedKeysTest` check the bundles and every literal key.
+- Pass the `Msg` straight to a button or send when you can: `Buttons.green(id, Msg.of("common.done.button"), game)`, `MessageHelper.sendMessageToChannel(channel, msg, game)`, `MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons)`. `msg.withPlayer(player, PlayerForm.REPRESENTATION)` fills a `{player}` argument.
+- `BundleIntegrityTest`, `UsedKeysTest` and `DiscordLimitsI18nTest` check the bundles, every literal key and label lengths, and run in every build. Checks of the translated text itself are off by default; run them with `mvn test -Plocalization-tests`. If you change or remove an English key, `BundleIntegrityTest` prints the translations to update but does not fail.
 
 # Adding Homebrew Content
 

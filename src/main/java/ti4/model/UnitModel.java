@@ -274,14 +274,14 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         if (!dice.isEmpty()) eb.addField(Msg.of("common.embed.rolls").build(language), dice, true);
         String other = getOtherText(language);
         if (!other.isEmpty()) eb.addField(Msg.of("common.embed.traits").build(language), other, true);
+        String ability = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", this.ability, language);
         if (notes != null) {
             eb.addField(
                     Msg.of("common.embed.ability").build(language),
-                    getAbility().orElse("") + "\n-# [" + notes + "]",
+                    StringUtils.defaultString(ability) + "\n-# [" + notes + "]",
                     false);
-        } else if (getAbility().isPresent()) {
-            eb.addField(
-                    Msg.of("common.embed.ability").build(language), getAbility().get(), false);
+        } else if (ability != null) {
+            eb.addField(Msg.of("common.embed.ability").build(language), ability, false);
         }
         if (getUnlock().isPresent())
             eb.addField(
@@ -298,12 +298,20 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.UNIT, id, "name", name, language);
+    }
+
     public String getNameRepresentation() {
         return getNameRepresentation(null);
     }
 
     public String getNameRepresentation(UnitState state) {
-        String name = this.name == null ? "" : this.name;
+        return getNameRepresentation(state, SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(UnitState state, SupportedLanguage language) {
+        String name = this.name == null ? "" : localizedName(language);
         String stateStr =
                 (state == null || state == UnitState.none) ? "" : (state.stateEmoji() + " " + state.humanDescr());
         return stateStr + " " + getFactionEmoji() + " " + getUnitEmoji() + " _" + name + "_ " + getSourceEmoji();

@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -312,7 +313,7 @@ public class KairnLeadershandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.game.turnChoice").build(game),
+                Msg.of("homebrew.chooseWhetherEndTurnTake").build(game),
                 StartTurnService.getStartOfTurnButtons(player, game, true, event));
 
         ButtonHelper.deleteMessage(event);
@@ -350,7 +351,8 @@ public class KairnLeadershandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.planetName").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotResolvePlanetName").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -359,15 +361,19 @@ public class KairnLeadershandler {
         for (String trait : List.of("cultural", "hazardous", "industrial")) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    "Explore " + Helper.getPlanetRepresentation(planetName, game) + " As "
-                            + StringUtils.capitalize(trait),
+                    Msg.of("homebrew.kairnAbility.exploreAs.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .with("stringUtils", StringUtils.capitalize(trait))
+                            .build(game),
                     ExploreEmojis.getTraitEmoji(trait)));
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + ", please choose an exploration trait for "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".",
+                Msg.of("homebrew.kairnLeadershandler.pleaseChooseAnExplorationTraitFor")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

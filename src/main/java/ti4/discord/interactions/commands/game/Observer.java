@@ -45,16 +45,13 @@ class Observer extends Subcommand {
         if (!GameManager.isValid(gameName)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.observer.missing")
-                            .with("gameName", gameName)
-                            .build(Lang.of(event, null)));
+                    Msg.of("game.observer.missing").with("gameName", gameName).build(Lang.of(event, null)));
             return;
         }
 
         if (!"add".equals(addOrRemove) && !"remove".equals(addOrRemove)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.observer.operation").build(Lang.of(event, null)));
+                    event.getChannel(), Msg.of("game.observer.operation").build(Lang.of(event, null)));
             return;
         }
 
@@ -63,9 +60,7 @@ class Observer extends Subcommand {
         if (guild == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.observer.server")
-                            .with("gameName", gameName)
-                            .build(Lang.of(event, null)));
+                    Msg.of("game.observer.server").with("gameName", gameName).build(Lang.of(event, null)));
             return;
         }
 
@@ -81,9 +76,7 @@ class Observer extends Subcommand {
                         .isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.observer.join")
-                            .with("name", guild.getName())
-                            .build(Lang.of(event, null)));
+                    Msg.of("game.observer.join").with("name", guild.getName()).build(Lang.of(event, null)));
             return;
         }
 
@@ -127,7 +120,7 @@ class Observer extends Subcommand {
         if (!skipMessage) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.action.observer.grant")
+                    Msg.of("game.observer.grant")
                             .with("player", user.getAsMention())
                             .with("name", channel.getName())
                             .with("detail", channel.getJumpUrl())
@@ -150,7 +143,7 @@ class Observer extends Subcommand {
         if (!skipMessage) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.action.observer.revoke")
+                    Msg.of("game.observer.revoke")
                             .with("player", user.getAsMention())
                             .with("name", channel.getName())
                             .with("detail", channel.getJumpUrl())

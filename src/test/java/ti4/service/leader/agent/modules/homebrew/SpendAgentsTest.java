@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules.homebrew;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.modules.AgentModuleFixture;
 import ti4.testUtils.BaseTi4Test;
 
@@ -24,7 +25,9 @@ class SpendAgentsTest extends BaseTi4Test {
         AgentModuleFixture fixture = new AgentModuleFixture("gledge");
         GledgeAgent gledge = new GledgeAgent();
 
-        assertThat(gledge.exhaustAnnouncementAfterName(fixture.use(gledge, fixture.target)))
+        assertThat(gledge.exhaustAnnouncement(fixture.use(gledge, fixture.target))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("has exhausted Durran, the Gledge agent for use on")
                 .contains(fixture.target.getRepresentationNoPing());
     }

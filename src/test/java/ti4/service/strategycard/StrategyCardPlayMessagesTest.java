@@ -291,22 +291,22 @@ class StrategyCardPlayMessagesTest extends BaseTi4Test {
                 Map.entry("scs.followWith.nekroPropagation.button", "Get Command Tokens"),
                 Map.entry("scs.followWith.titansMech.button", "Deploy Titan Mech + Infantry"),
                 Map.entry("scs.politics.drawAgendas.button", "Draw 2 Agendas"),
-                Map.entry("scs.trade.sendTradeGood.button", "Send 1 Trade Good"),
+                Map.entry("common.send1TradeGood.button", "Send 1 Trade Good"),
                 Map.entry("scs.trade.sendDebt.button", "Send 1 Debt"),
                 Map.entry("scs.trade.replenishAndWash.button", "Replenish and Wash"),
                 Map.entry("scs.diplomacy.diploSystem.button", "Diplo A System"),
                 Map.entry("scs.construction.useProduction.button", "[Primary] Use Production"),
                 Map.entry("scs.warfare.primary.button", "Do Warfare Primary"),
-                Map.entry("scs.warfare.tacticalAction.button", "Warfare Tactical Action"),
-                Map.entry("scs.technology.getTechnology.button", "Get a Technology"),
+                Map.entry("common.warfareTacticalAction.button", "Warfare Tactical Action"),
+                Map.entry("common.getTechnology.button", "Get a Technology"),
                 Map.entry("scs.imperial.scoreImperial.button", "Score Imperial"),
                 Map.entry("scs.imperial.scorePublic.button", "Score A Public"),
                 Map.entry("scs.twilightsFall.startSplice.button", "Start Splice"),
                 Map.entry("scs.twilightsFall.participateInSplice.button", "Participate In Splice"),
-                Map.entry("scs.twilightsFall.ready2Planets.button", "Ready 2 Planets"),
+                Map.entry("common.ready2Planets.button", "Ready 2 Planets"),
                 Map.entry("scs.twilightsFall.resolveProduction.button", "Resolve PRODUCTION In A System"),
                 Map.entry("scs.twilightsFall.addSpliceCard.button", "Spend 3R And 3I To Add A Splice Card"),
-                Map.entry("scs.twilightsFall.drawParadigm.button", "Draw Paradigm"));
+                Map.entry("common.drawParadigm.button", "Draw Paradigm"));
         oldLabels.forEach((key, label) -> assertThat(en(Msg.of(key))).as(key).isEqualTo(label));
         assertThat(en(Msg.of("scs.followWith.emelpar.button").with("relic", "Scepter of Emelpar")))
                 .isEqualTo("Exhaust " + "Scepter of Emelpar");

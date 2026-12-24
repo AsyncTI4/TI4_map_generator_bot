@@ -173,6 +173,7 @@
         "bombardHitsOn": 5,
         "bombardDieCount": 1,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "ability": "During combat, when this unit is destroyed, you may use its BOMBARDMENT ability against a planet in its system."
     },
@@ -497,6 +498,7 @@
         "combatDieCount": 1,
         "productionValue": 5,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "ability": "This unit’s system is your home system. It cannot be captured and you cannot score public objectives if it is not on the game board."
     },
@@ -515,6 +517,7 @@
         "combatDieCount": 1,
         "productionValue": 7,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "ability": "The unit’s system is your home system. It cannot be captured and you cannot score public objectives if it is not on the game board. Abilities that refer to The Deep refer to this unit instead."
     },
@@ -617,6 +620,7 @@
         "combatDieCount": 1,
         "isShip": true,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "ability": "If the active system contains 1 or more of your coexisting units, this unit can move through systems that contain other players' ships."
     },
     {

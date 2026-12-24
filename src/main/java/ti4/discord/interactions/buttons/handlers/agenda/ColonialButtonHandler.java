@@ -30,10 +30,8 @@ class ColonialButtonHandler {
             // recipient learns their own placement; everyone else only needs to know it happened.
             MessageHelper.sendMessageToCorrectChannel(
                     p2,
-                    AgendaTexts.withRaw(
-                            Msg.of("agenda.colonial.ownInfantry"),
-                            "planet",
-                            AgendaHelper.getAgendaOutcomeName(game, planet, true)));
+                    Msg.of("agenda.colonial.ownInfantry")
+                            .with("planet", AgendaHelper.getAgendaOutcomeName(game, planet, true)));
             AgendaTexts.toGame(game, Msg.of("agenda.colonial.fogPublic"));
         } else {
             AgendaTexts.toGame(

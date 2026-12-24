@@ -14,6 +14,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.UnusedCommanderHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -36,13 +38,13 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.spend")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 paymentButtons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.reveal")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 List.of(Buttons.green(
                         player.factionButtonChecker() + "brokeredAllianceReveal",
@@ -80,7 +82,7 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.revealed")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game),
                 Mapper.getLeader(commander).getRepresentationEmbed(false, true, false, false, false, Lang.of(game)));
         if (buttons.isEmpty()) {
@@ -90,7 +92,7 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.permission")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game),
                 buttons);
     }
@@ -110,8 +112,8 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.allowed")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("acting", acting.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("acting", Arg.player(acting, PlayerForm.REPRESENTATION_NO_PING))
                         .with("leader", Mapper.getLeader(commander).getName())
                         .build(game));
     }
@@ -129,7 +131,7 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.refused")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
 
         boolean everyoneRefused = game.getRealPlayers().stream()
@@ -154,7 +156,7 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.tokens")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("tokens", player.getCCRepresentation())
                         .build(game),
                 ButtonHelper.getGainCCButtons(player));

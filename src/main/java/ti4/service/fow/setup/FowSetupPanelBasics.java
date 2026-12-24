@@ -79,8 +79,8 @@ final class FowSetupPanelBasics {
                 .with(
                         "mode",
                         game.isTacticalFogMode()
-                                ? Msg.of("fow.wizard.on").build(game)
-                                : Msg.of("fow.wizard.off").build(game))
+                                ? Msg.of("fow.panel.active").build(game)
+                                : Msg.of("fow.panel.disabled").build(game))
                 .build(game)));
         body.add(TextDisplay.of(Msg.of("fow.wizard.alternateInfo").build(game)));
 

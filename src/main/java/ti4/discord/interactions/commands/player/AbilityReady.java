@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -27,18 +28,18 @@ class AbilityReady extends GameStateSubcommand {
         String abilityId = event.getOption(Constants.ABILITY).getAsString();
         if (!player.hasAbility(abilityId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.abilityMissing").build(player.getGame()));
+                    event, Msg.of("command.doNotAbility").build(player.getGame()));
             return;
         }
         if (!player.removeExhaustedAbility(abilityId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.abilityReady").build(player.getGame()));
+                    event, Msg.of("command.abilityAlreadyReady").build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.abilityReady.ready")
-                        .with("player", player.getRepresentationNoPing())
+                Msg.of("common.abilityReady.ready")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", Mapper.getAbility(abilityId).getName())
                         .build(player.getGame()));
     }

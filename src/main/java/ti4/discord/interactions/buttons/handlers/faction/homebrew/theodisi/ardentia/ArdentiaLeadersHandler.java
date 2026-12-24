@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -43,13 +44,13 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                Msg.of("common.ardentiaLeaders.chooseWhereGain1Command").build(game),
+                Msg.of("homebrew.ardentiaLeaders.chooseWhereGain1Command").build(game),
                 ButtonHelper.getGainCCButtons(player));
 
         if (player.hasAbility("seize_command")) {
             MessageHelper.sendMessageToChannelWithButton(
                     game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                    Msg.of("common.game.seize").build(game),
+                    Msg.of("homebrew.seizeCommand").build(game),
                     ArdentiaAbilityHandler.getSeizeCommandButton(player));
         }
     }
@@ -93,7 +94,7 @@ public class ArdentiaLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetMissing").build(game));
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -139,20 +140,21 @@ public class ArdentiaLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.targetLookup").build(game));
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileLookup").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.commandAbsent").build(game));
+                    Msg.of("homebrew.selectedPlayerDoesNotCommand").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -162,9 +164,10 @@ public class ArdentiaLeadersHandler {
         tilePos.removeCC(ccId);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", your command token in "
-                        + tilePos.getRepresentationForButtons(game, target)
-                        + " was returned to your reinforcements by _Echo of Subjugation_.");
+                Msg.of("homebrew.ardentiaLeaders.yourCommandTokenInWasReturned")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("system", tilePos.getRepresentationForButtons(game, target))
+                        .build(game));
         String tgGain = player.gainTG(1, true);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
 
@@ -173,7 +176,7 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ardentiaLeaders.chooseWhereGain1CommandToken")
+                Msg.of("homebrew.ardentiaLeaders.chooseWhereGain1CommandToken")
                         .with("target", String.valueOf(target.getRepresentationNoPing()))
                         .build(game),
                 ButtonHelper.getGainCCButtons(player));

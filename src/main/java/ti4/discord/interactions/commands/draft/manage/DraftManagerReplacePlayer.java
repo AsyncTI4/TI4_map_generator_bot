@@ -38,7 +38,7 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
                     event.getOption(Constants.UNKNOWN_DRAFT_USER_ID_OPTION).getAsString();
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.removePlayer").build(game));
+                    event.getChannel(), Msg.of("setup.mustProvidePlayerRemove").build(game));
             return;
         }
         String newPlayerUserId = event.getOption(Constants.PLAYER2).getAsUser().getId();

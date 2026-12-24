@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.commodities.CommodityConversionService;
 
@@ -34,15 +36,18 @@ class TradeStationButtonHandler {
             return;
         } else if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), player.getRepresentation() + ", you have no readied space stations.");
+                    event.getChannel(),
+                    Msg.of("planet.tradeStation.none")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                player.getRepresentation()
-                        + ", please choose the space station you wish to exhaust to wash your commodit"
-                        + (player.getCommodities() == 1 ? "y" : "ies")
-                        + ". A reminder that the space station must be readied in order to exhaust it this way.",
+                Msg.of("planet.tradeStation.choose")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("count", player.getCommodities())
+                        .build(game),
                 buttons);
     }
 
@@ -53,7 +58,10 @@ class TradeStationButtonHandler {
         CommodityConversionService.convertAllComm(event, player, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " exhausted " + Helper.getPlanetRepresentation(planet, game)
-                        + ", washing their commodit" + (player.getCommodities() == 1 ? "y" : "ies") + ".");
+                Msg.of("planet.tradeStation.used")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("station", Helper.getPlanetRepresentation(planet, game))
+                        .with("count", player.getCommodities())
+                        .build(game));
     }
 }

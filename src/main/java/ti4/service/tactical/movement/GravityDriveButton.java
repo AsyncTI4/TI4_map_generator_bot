@@ -19,13 +19,13 @@ public final class GravityDriveButton implements MoveAbilityButton {
         if (ctx.player.hasTech("baldrick_gd")) {
             return List.of(Buttons.gray(
                     "exhaustTech_baldrick_gd",
-                    Msg.of("tactical.gravityDriveButton.exhaustGravityDrive.button"),
+                    Msg.of("tactical.gravityDrive.exhaustGravityDrive.button"),
                     Lang.of(ctx.game),
                     SourceEmojis.IgnisAurora));
         }
         return List.of(Buttons.gray(
                 "exhaustTech_gd_br",
-                Msg.of("tactical.gravityDriveButton.exhaustGravityDrive.button"),
+                Msg.of("tactical.gravityDrive.exhaustGravityDrive.button"),
                 Lang.of(ctx.game),
                 TechEmojis.PropulsionTech));
     }

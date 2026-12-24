@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -93,12 +95,11 @@ public class MyrrBreakthroughHandler {
         int production = Helper.getProductionValue(player, game, tile, false);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " is resolving _Remote Workforce_ in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ". Its total PRODUCTION is "
-                        + production
-                        + " (+2 from _Remote Workforce_).",
+                Msg.of("homebrew.myrrBreakthrough.isResolvingRemoteWorkforceInIts")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("production", production)
+                        .build(game),
                 buttons);
     }
 }

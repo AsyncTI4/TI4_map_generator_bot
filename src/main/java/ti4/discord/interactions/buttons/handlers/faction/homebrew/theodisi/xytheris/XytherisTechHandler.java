@@ -102,7 +102,7 @@ public class XytherisTechHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.xytherisTech.chooseShipPlaceSystem").build(game),
+                Msg.of("homebrew.xytherisTech.chooseShipPlaceSystem").build(game),
                 buttons);
 
         ButtonHelper.deleteMessage(event);

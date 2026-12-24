@@ -23,6 +23,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -229,8 +231,11 @@ public class XinUnitHandler {
         if (!game.isFowMode()) return;
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                target.getRepresentation() + ", hits were assigned to your ships in "
-                        + tile.getRepresentationForButtons(game, target) + ":\n" + summary);
+                Msg.of("homebrew.xinUnit.hitsWereAssignedToYourShips")
+                        .withPlayer(target, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .with("summary", summary)
+                        .build(game));
     }
 
     private static List<Button> getCelestialDragonHitButtons(Game game, Player player, Player target, Tile tile) {

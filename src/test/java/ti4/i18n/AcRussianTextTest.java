@@ -35,7 +35,7 @@ class AcRussianTextTest {
                         .with("player", Arg.raw("@Ann"))
                         .with("target", Arg.raw("@Bob"))
                         .with("count", Arg.count(count))))
-                .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Salvage»_.");
+                .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Трофеи»_.");
     }
 
     // The Target enum select keeps every branch; an unknown target falls back to a planet.
@@ -78,6 +78,6 @@ class AcRussianTextTest {
                         .with("method", Arg.raw("sabotage"))
                         .with("exhaust", Arg.raw("none"))))
                 .isEqualTo(
-                        "@game, карту действия _«Plague»_, которую разыграл кто-то, отменяет @Ann с помощью карты _«Sabotage»_!");
+                        "@game, карту действия _«Plague»_, которую разыграл кто-то, отменяет @Ann с помощью карты _«Саботаж»_!");
     }
 }

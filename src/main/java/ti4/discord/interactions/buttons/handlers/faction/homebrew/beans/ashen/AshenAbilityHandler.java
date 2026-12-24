@@ -11,6 +11,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -58,11 +60,10 @@ public class AshenAbilityHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + " removed 1 captured "
-                        + UnitEmojis.infantry
-                        + " and placed it on "
-                        + Helper.getPlanetRepresentationNoResInf(planet.getName(), game)
-                        + " using CINDERBORN II.");
+                Msg.of("homebrew.ashenAbility.removed1CapturedAndPlacedIt")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("emoji", UnitEmojis.infantry)
+                        .with("planet", Helper.getPlanetRepresentationNoResInf(planet.getName(), game))
+                        .build(game));
     }
 }

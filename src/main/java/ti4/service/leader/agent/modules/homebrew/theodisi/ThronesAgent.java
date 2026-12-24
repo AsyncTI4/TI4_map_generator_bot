@@ -16,6 +16,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -197,9 +201,13 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                 game,
                 target.getColor(),
                 "1 " + placement.ship().getAsyncId());
-        String message = owner.getRepresentation() + " exhausted " + use.agentNameFor(target) + " to place "
-                + target.getRepresentation() + "'s " + placement.ship().getName() + " in "
-                + placement.destination().getRepresentationForButtons(game, target) + ".";
+        String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
+                .withPlayer(owner, PlayerForm.REPRESENTATION)
+                .with("use", use.agentNameFor(target))
+                .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
+                .with("name", placement.ship().localizedName(Lang.of(game)))
+                .with("system", placement.destination().getRepresentationForButtons(game, target))
+                .build(game);
         return AgentOutcome.notifyInFog(game, target, message, owner);
     }
 
@@ -249,7 +257,10 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
         return eligibleDestinations(game, target).stream()
                 .map(tile -> Buttons.gray(
                         placePrefix(target, agentOwner, ship) + tile.getPosition(),
-                        "Place " + ship.getName() + " in " + tile.getRepresentationForButtons(game, target)))
+                        Msg.of("homebrew.ashenAgent.placeIn.button")
+                                .with("name", ship.localizedName(Lang.of(game)))
+                                .with("system", tile.getRepresentationForButtons(game, target))
+                                .build(game)))
                 .toList();
     }
 }

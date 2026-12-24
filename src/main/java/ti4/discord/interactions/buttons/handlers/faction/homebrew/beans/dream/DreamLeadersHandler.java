@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -57,20 +58,23 @@ public class DreamLeadersHandler {
                     && !getDreamHeroNexusDestinations(game, player).isEmpty()) {
                 buttons.add(Buttons.green(
                         "dream_hero_offer_add_nexus",
-                        Msg.of("common.game.nexusPlace.button"),
+                        Msg.of("homebrew.placeNexusToken.button"),
                         Lang.of(game),
                         FactionEmojis.dream));
             }
             if (!DreamUnitsHandler.getNexusTokenTiles(game).isEmpty()) {
                 buttons.add(Buttons.blue(
                         "dream_hero_offer_move_nexus",
-                        Msg.of("common.game.nexusMove.button"),
+                        Msg.of("homebrew.moveNexusToken.button"),
                         Lang.of(game),
                         FactionEmojis.dream));
             }
         }
         buttons.add(Buttons.gray(
-                "dream_hero_offer_units", Msg.of("common.game.placement.button"), Lang.of(game), FactionEmojis.dream));
+                "dream_hero_offer_units",
+                Msg.of("homebrew.continueUnitPlacement.button"),
+                Lang.of(game),
+                FactionEmojis.dream));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation() + ", resolve **Reality Unbound - Unknown Geometries**. You have used " + uses
@@ -88,7 +92,9 @@ public class DreamLeadersHandler {
             if (DreamAbilitiesHandler.hasNexusToken(tile)) continue;
             buttons.add(Buttons.green(
                     "dream_hero_add_nexus_" + tile.getPosition(),
-                    "Place in " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("homebrew.dreamLeaders.placeIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         String message = player.getRepresentation() + ", choose where to place a nexus token.";
         sendOrUpdateHeroPagedButtons(
@@ -107,26 +113,28 @@ public class DreamLeadersHandler {
         if (!isDreamHeroActive(game, player)) return;
         if (getDreamHeroNexusUses(game, player) >= 3) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusLimit").build(game));
+                    event, Msg.of("homebrew.alreadyPlacedMoved3Nexus").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
         Tile tile = game.getTileByPosition(buttonID.replace("dream_hero_add_nexus_", ""));
         if (!isDreamHeroNexusDestination(game, tile) || DreamAbilitiesHandler.hasNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusInvalidSystem").build(game));
+                    event, Msg.of("homebrew.notValidSystemNexusToken").build(game));
             return;
         }
         if (!DreamUnitsHandler.addNexusTokenToTile(game, tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusInvalidSystem").build(game));
+                    event, Msg.of("homebrew.notValidSystemNexusToken").build(game));
             return;
         }
         incrementDreamHeroNexusUses(game, player);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", placed a nexus token in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.dreamLeaders.placedANexusTokenIn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendDreamHeroNexusMenu(game, player);
     }
 
@@ -138,7 +146,9 @@ public class DreamLeadersHandler {
         for (Tile tile : DreamUnitsHandler.getNexusTokenTiles(game)) {
             buttons.add(Buttons.blue(
                     "dream_hero_move_nexus_from_" + tile.getPosition(),
-                    "Move from " + tile.getRepresentationForButtons(game, player)));
+                    Msg.of("homebrew.dreamLeaders.moveFrom.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         buttons.add(Buttons.gray("dream_hero_back_to_nexus", "Back"));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -157,7 +167,7 @@ public class DreamLeadersHandler {
         if (!DreamAbilitiesHandler.hasNexusToken(fromTile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.dreamLeaders.systemDoesNotContainNexus").build(game));
+                    Msg.of("homebrew.dreamLeaders.systemDoesNotContainNexus").build(game));
             return;
         }
         boolean pageButton = isHeroPageButton(buttonID);
@@ -167,7 +177,9 @@ public class DreamLeadersHandler {
             if (fromPosition.equals(toTile.getPosition()) || DreamAbilitiesHandler.hasNexusToken(toTile)) continue;
             buttons.add(Buttons.blue(
                     "dream_hero_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                    "Move to " + toTile.getRepresentationForButtons(game, player)));
+                    Msg.of("ac.tacticalRetreatLL.moveTo.button")
+                            .with("system", toTile.getRepresentationForButtons(game, player))
+                            .build(game)));
         }
         String message = player.getRepresentation() + ", choose where to move that nexus token.";
         sendOrUpdateHeroPagedButtons(
@@ -186,14 +198,14 @@ public class DreamLeadersHandler {
         if (!isDreamHeroActive(game, player)) return;
         if (getDreamHeroNexusUses(game, player) >= 3) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusLimit").build(game));
+                    event, Msg.of("homebrew.alreadyPlacedMoved3Nexus").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
         String[] parts = TO_.split(buttonID.replace("dream_hero_move_nexus_", ""));
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusMoveParse").build(game));
+                    event, Msg.of("homebrew.couldNotParseNexusToken").build(game));
             return;
         }
         Tile fromTile = game.getTileByPosition(parts[0]);
@@ -202,19 +214,21 @@ public class DreamLeadersHandler {
                 || !isDreamHeroNexusDestination(game, toTile)
                 || DreamAbilitiesHandler.hasNexusToken(toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusInvalidMove").build(game));
+                    event, Msg.of("homebrew.notValidNexusTokenMove").build(game));
             return;
         }
         if (!DreamUnitsHandler.moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.nexusRemove").build(game));
+                    event, Msg.of("homebrew.failedRemoveNexusTokenSystem").build(game));
             return;
         }
         incrementDreamHeroNexusUses(game, player);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", moved a nexus token to "
-                        + toTile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", toTile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendDreamHeroNexusMenu(game, player);
     }
 
@@ -246,7 +260,7 @@ public class DreamLeadersHandler {
                 message,
                 buttons,
                 List.of(Buttons.red(
-                        "dream_hero_skip_units", Msg.of("common.game.skipPlacement.button"), Lang.of(game))),
+                        "dream_hero_skip_units", Msg.of("homebrew.skipUnitPlacement.button"), Lang.of(game))),
                 "dream_hero_offer_units_",
                 page,
                 pageButton);
@@ -260,7 +274,8 @@ public class DreamLeadersHandler {
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !getDreamHeroUnitDestinations(game, player).contains(tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.dreamLeaders.notValidSystemHeroUnits").build(game));
+                    event,
+                    Msg.of("homebrew.dreamLeaders.notValidSystemHeroUnits").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -272,8 +287,10 @@ public class DreamLeadersHandler {
         buttons.add(Buttons.gray("dream_hero_offer_units", "Back"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose how many destroyers to place with your flagship in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("homebrew.dreamLeaders.chooseHowManyDestroyersToPlace")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -283,7 +300,7 @@ public class DreamLeadersHandler {
         String[] parts = buttonID.replace("dream_hero_place_units_", "").split("_");
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.placementInvalid").build(game));
+                    event, Msg.of("homebrew.couldNotParseUnitPlacement").build(game));
             return;
         }
         Tile tile = game.getTileByPosition(parts[0]);
@@ -293,7 +310,7 @@ public class DreamLeadersHandler {
                 || destroyers > 3
                 || !getDreamHeroUnitDestinations(game, player).contains(tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.heroInvalid").build(game));
+                    event, Msg.of("homebrew.notValidHeroUnitPlacement").build(game));
             return;
         }
         String units = "fs" + (destroyers == 0 ? "" : ", " + destroyers + " destroyer");
@@ -301,8 +318,11 @@ public class DreamLeadersHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", placed " + units + " in "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.dreamLeaders.placedIn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("units", units)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         game.removeStoredValue(HERO_NEXUS_USES_KEY + player.getFaction());
         if (FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {
             StartCombatService.combatCheck(game, event, tile);

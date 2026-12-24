@@ -87,7 +87,7 @@ class AddTileListRandom extends GameStateSubcommand {
                 if (availableTiles.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            Msg.of("common.addTileListRandom.notEnoughTilesDrawFrom")
+                            Msg.of("map.addTileListRandom.notEnoughTilesDrawFrom")
                                     .with("tileToken", String.valueOf(tileToken))
                                     .build(game));
                     return;

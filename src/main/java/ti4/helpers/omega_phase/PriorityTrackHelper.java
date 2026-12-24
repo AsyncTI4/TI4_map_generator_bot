@@ -39,7 +39,7 @@ public final class PriorityTrackHelper {
         var players = game.getPlayers().values();
         if (players.stream().noneMatch(p -> Objects.equals(p.getUserID(), player.getUserID()))) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), Msg.of("common.game.playerAbsent").build(game));
+                    game.getActionsChannel(), Msg.of("setup.playerNotFoundGame").build(game));
             return;
         }
 
@@ -48,14 +48,14 @@ public final class PriorityTrackHelper {
             if (priority < -1) {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        Msg.of("common.priorityTrack.priorityMustBeBetween1").build(game));
+                        Msg.of("setup.priorityTrack.priorityMustBeBetween1").build(game));
                 return;
             }
 
             if (priority > players.size()) {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        Msg.of("common.priorityTrack.priorityCannotExceedNumberPlayers")
+                        Msg.of("setup.priorityTrack.priorityCannotExceedNumberPlayers")
                                 .build(game));
                 return;
             }
@@ -128,7 +128,7 @@ public final class PriorityTrackHelper {
         }
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(), Msg.of("common.game.priority").build(game));
+                game.getActionsChannel(), Msg.of("setup.priorityTrackCleared").build(game));
     }
 
     public static List<Player> getPriorityTrack(Game game) {

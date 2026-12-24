@@ -50,8 +50,7 @@ public class ShowDistancesCommand extends GameStateCommand {
         OptionMapping tileOption = event.getOption(Constants.TILE_NAME);
         if (tileOption == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.showDistancesCommand.specifyTile").build(Lang.of(event, null)));
+                    event.getChannel(), Msg.of("command.specifyTile").build(Lang.of(event, null)));
             return;
         }
         Game game = getGame();

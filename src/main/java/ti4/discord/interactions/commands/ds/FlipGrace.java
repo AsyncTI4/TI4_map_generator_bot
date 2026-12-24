@@ -18,7 +18,7 @@ class FlipGrace extends GameStateSubcommand {
         Player player = getPlayer();
         if (!player.hasAbility("grace")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.flipGrace.playerDoesNotGraceEdyn").build(getGame()));
+                    event, Msg.of("homebrew.flipGrace.playerDoesNotGraceEdyn").build(getGame()));
             return;
         }
 

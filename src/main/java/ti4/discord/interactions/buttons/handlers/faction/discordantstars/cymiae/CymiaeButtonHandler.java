@@ -26,8 +26,9 @@ class CymiaeButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String msg2 = player.getRepresentationNoPing() + " is choosing to resolve their **Autonetic Memory** ability.";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
-        buttons.add(Buttons.green("autoneticMemoryStep3a", Msg.of("common.game.actionDiscard.button"), Lang.of(game)));
-        buttons.add(Buttons.blue("autoneticMemoryStep3b", Msg.of("common.game.drop.button"), Lang.of(game)));
+        buttons.add(
+                Buttons.green("autoneticMemoryStep3a", Msg.of("homebrew.pickActionCardDiscard.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("autoneticMemoryStep3b", Msg.of("common.drop1Infantry.button"), Lang.of(game)));
         String msg = player.getRepresentationUnfogged()
                 + ", you have the ability to either draw a card from the discard (and then discard a card) or place 1 infantry on a planet you control.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -101,7 +102,7 @@ class CymiaeButtonHandler {
         if (!picked) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.cymiae.noSuchActionCardId").build(game));
+                    Msg.of("homebrew.cymiae.noSuchActionCardId").build(game));
             return;
         }
         ActionCardHelper.sendActionCardInfo(game, p2, event);
@@ -119,7 +120,7 @@ class CymiaeButtonHandler {
         if (p2 != player && "action".equalsIgnoreCase(game.getPhaseOfGame())) {
             MessageHelper.sendMessageToChannel(
                     p2.getCardsInfoThread(),
-                    Msg.of("common.cymiae.voiceUnitedCymiaeHeroHas")
+                    Msg.of("homebrew.cymiae.voiceUnitedCymiaeHeroHas")
                             .with(
                                     "actioncard",
                                     String.valueOf(Mapper.getActionCard(acID).getName()))

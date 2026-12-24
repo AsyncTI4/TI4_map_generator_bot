@@ -14,6 +14,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -108,7 +109,7 @@ public abstract class BagDraft {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
                 Msg.of("setup.bag.received")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player.getGame()),
                 Buttons.gray(
                         FrankenDraftBagService.ACTION_NAME + "show_bag",

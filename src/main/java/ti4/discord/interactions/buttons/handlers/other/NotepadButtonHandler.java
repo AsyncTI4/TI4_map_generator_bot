@@ -56,6 +56,7 @@ class NotepadButtonHandler {
         String newNotes = event.getValue("notes").getAsString();
         saveNotes(player, newNotes);
         MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(), Msg.of("common.game.savedNotes").build(player.getGame()));
+                player.getCardsInfoThread(),
+                Msg.of("common.successfullySavedNotes").build(player.getGame()));
     }
 }

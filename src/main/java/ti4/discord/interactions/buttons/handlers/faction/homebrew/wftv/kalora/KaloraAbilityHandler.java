@@ -23,6 +23,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -221,7 +222,7 @@ public class KaloraAbilityHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kaloraAbility.couldNotFindPlayerResolve").build(game));
+                    Msg.of("homebrew.kaloraAbility.couldNotFindPlayerResolve").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -235,8 +236,10 @@ public class KaloraAbilityHandler {
         if (game.isFowMode() && activeTile != null) {
             MessageHelper.sendMessageToChannel(
                     opponent.getCorrectChannel(),
-                    opponent.getRepresentation() + ", 1 of your command tokens was placed in "
-                            + activeTile.getRepresentationForButtons(game, opponent) + ".");
+                    Msg.of("homebrew.kaloraAbility.1OfYourCommandTokensWas")
+                            .withPlayer(opponent, PlayerForm.REPRESENTATION)
+                            .with("system", activeTile.getRepresentationForButtons(game, opponent))
+                            .build(game));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

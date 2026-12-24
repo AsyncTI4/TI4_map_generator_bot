@@ -53,12 +53,13 @@ public final class GolgiAgent extends AgentModule<Player> {
         List<Button> buttons = targetButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.noOthers").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.thereNoOtherPlayersSelect").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("common.golgiAgent.choosePlayerGolgiMorphaAgent").build(game),
+                Msg.of("homebrew.golgiAgent.choosePlayerGolgiMorphaAgent").build(game),
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

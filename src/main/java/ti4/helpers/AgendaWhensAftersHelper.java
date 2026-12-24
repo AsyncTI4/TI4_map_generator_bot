@@ -71,48 +71,32 @@ public final class AgendaWhensAftersHelper {
         buttons.add(Buttons.green(
                 "resolvePreassignment_Pass On Shenanigans", Msg.of("agenda.whens.shenanigans.prePass.button"), lang));
         buttons.add(Buttons.declineDeleteButtons(lang));
-        sendToCardsInfo(
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
-                withPlayer(Msg.of("agenda.whens.shenanigans.offer"), player, PlayerForm.REPRESENTATION),
+                Msg.of("agenda.whens.shenanigans.offer").withPlayer(player, PlayerForm.REPRESENTATION),
                 buttons);
     }
 
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
-    }
-
     private static String correctChannelText(Msg msg, Player player) {
-        return text(msg, Lang.forCorrectChannel(player), player.getGame());
+        return msg.build(Lang.of(player));
     }
 
     private static Msg keleresHeroPurged(Player player, Leader leader) {
-        return withPlayer(Msg.of("agenda.afters.keleresHeroPurged"), player, PlayerForm.REPRESENTATION)
+        return Msg.of("agenda.afters.keleresHeroPurged")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("leader", Arg.raw(Helper.getLeaderFullRepresentation(leader)));
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static void sendToCardsInfo(Player player, Msg msg) {
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg, Lang.of(player), player.getGame());
-    }
-
-    private static void sendToCardsInfo(Player player, Msg msg, List<Button> buttons) {
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
     }
 
     private static void sendDeclinedWhen(Player player) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.playAWhen(Lang.of(player)));
-        sendToCardsInfo(player, Msg.of("agenda.whens.declined"), buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.whens.declined"), buttons);
     }
 
     private static void sendDeclinedAfter(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("queueAnAfter", Msg.of("agenda.afters.playAnAfter.button"), Lang.of(player)));
-        sendToCardsInfo(player, Msg.of("agenda.afters.declined"), buttons);
+        buttons.add(Buttons.red("queueAnAfter", Msg.of("common.playAfter.button"), Lang.of(player)));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.declined"), buttons);
     }
 
     private static String withPossibleList(
@@ -122,7 +106,7 @@ public final class AgendaWhensAftersHelper {
         }
         StringBuilder msg = new StringBuilder(intro)
                 .append('\n')
-                .append(text(Msg.of(listKey).with("count", Arg.count(names.size())), lang, game));
+                .append(Msg.of(listKey).with("count", Arg.count(names.size())).build(lang));
         for (String name : names) {
             msg.append('\n').append(name);
         }
@@ -174,12 +158,11 @@ public final class AgendaWhensAftersHelper {
         List<String> afters = getPossibleAfterNames(player);
         Game game = player.getGame();
         SupportedLanguage lang = Lang.of(player);
-        String msg = text(
-                withPlayer(Msg.of("agenda.whens.passAllOffer"), player, PlayerForm.REPRESENTATION)
-                        .with("whens", Arg.count(whens.size()))
-                        .with("afters", Arg.count(afters.size())),
-                lang,
-                game);
+        String msg = Msg.of("agenda.whens.passAllOffer")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("whens", Arg.count(whens.size()))
+                .with("afters", Arg.count(afters.size()))
+                .build(lang);
         msg = withPossibleList(msg, "agenda.whens.possibleList", whens, lang, game);
         msg = withPossibleList(msg, "agenda.afters.possibleList", afters, lang, game);
         List<Button> buttons = new ArrayList<>();
@@ -192,8 +175,8 @@ public final class AgendaWhensAftersHelper {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red("undoPassOnAllWhensNAfters", Msg.of("agenda.whens.undoPass.button"), Lang.of(player)));
-        sendToCardsInfo(
-                player, withPlayer(Msg.of("agenda.whens.passedAll"), player, PlayerForm.REPRESENTATION), buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("agenda.whens.passedAll").withPlayer(player, PlayerForm.REPRESENTATION), buttons);
         game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");
 
         if ("agendawaiting".equalsIgnoreCase(game.getPhaseOfGame())) {
@@ -215,7 +198,8 @@ public final class AgendaWhensAftersHelper {
     @ButtonHandler("undoPassOnAllWhensNAfters")
     public static void undoPassOnEverythingWhensNAfters(Game game, ButtonInteractionEvent event, Player player) {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        sendToCardsInfo(player, withPlayer(Msg.of("agenda.whens.undonePassAll"), player, PlayerForm.REPRESENTATION));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("agenda.whens.undonePassAll").withPlayer(player, PlayerForm.REPRESENTATION));
         game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "");
     }
 
@@ -265,13 +249,14 @@ public final class AgendaWhensAftersHelper {
     static List<Button> getPossibleWhenButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
         if (player.hasAbility("quash") && (player.getStrategicCC() > 0 || player.hasRelicReady("emelpar"))) {
-            buttons.add(Buttons.red("queueWhen_ability_quash", "Quash"));
+            buttons.add(Buttons.red(
+                    "queueWhen_ability_quash", Mapper.getAbility("quash").localizedName(Lang.of(player))));
         }
         for (String acId : player.getPlayableActionCards()) {
             ActionCardModel actionCard = Mapper.getActionCard(acId);
             String actionCardWindow = actionCard.getWindow();
             if (actionCardWindow.contains("When an agenda is revealed")) {
-                buttons.add(Buttons.green("queueWhen_ac_" + acId, actionCard.getName()));
+                buttons.add(Buttons.green("queueWhen_ac_" + acId, actionCard.localizedName(Lang.of(player))));
             }
         }
         for (var hydromorphicCard : player.getHydromorphicCards().entrySet()) {
@@ -310,7 +295,7 @@ public final class AgendaWhensAftersHelper {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.passOnWhens(Lang.of(player)));
         GMService.addForcePassWhenButtonForFowGM(game, player, buttons);
-        sendToCardsInfo(player, msg, buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons);
         resolveWhenQueue(event, game);
     }
 
@@ -329,7 +314,7 @@ public final class AgendaWhensAftersHelper {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.passOnAfters(lang));
         GMService.addForcePassAfterButtonForFowGM(game, player, buttons);
-        sendToCardsInfo(
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
                 Msg.of("agenda.afters.queued")
                         .with("label", Arg.raw(event.getButton().getLabel())),
@@ -337,7 +322,7 @@ public final class AgendaWhensAftersHelper {
 
         buttons = new ArrayList<>();
         buttons.add(Buttons.blue("lockAftersIn", Msg.of("agenda.afters.lockIn.button"), lang));
-        sendToCardsInfo(player, Msg.of("agenda.afters.lockOffer"), buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.lockOffer"), buttons);
         resolveAfterQueue(event, game);
     }
 
@@ -345,7 +330,7 @@ public final class AgendaWhensAftersHelper {
     public static void lockAftersIn(Game game, ButtonInteractionEvent event, Player player) {
         game.setStoredValue("queuedAftersLockedFor" + player.getFaction(), "Yes");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        sendToCardsInfo(player, Msg.of("agenda.afters.lockedIn"));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.lockedIn"));
     }
 
     public static List<String> getPossibleAfterNames(Player player) {
@@ -426,7 +411,7 @@ public final class AgendaWhensAftersHelper {
                 }
                 buttons.add(Buttons.red(
                         "queueAfter_ability_" + ability,
-                        Mapper.getAbility(ability).getName()));
+                        Mapper.getAbility(ability).localizedName(Lang.of(player))));
             }
         }
         for (String acId : player.getPlayableActionCards()) {
@@ -434,7 +419,7 @@ public final class AgendaWhensAftersHelper {
             String actionCardWindow = actionCard.getWindow();
             if (actionCardWindow.contains("After an agenda is revealed")
                     || actionCardWindow.contains("After the first agenda of this agenda phase is revealed")) {
-                buttons.add(Buttons.green("queueAfter_ac_" + acId, actionCard.getName()));
+                buttons.add(Buttons.green("queueAfter_ac_" + acId, actionCard.localizedName(Lang.of(player))));
             }
         }
         for (String pnId : player.getPromissoryNotes().keySet()) {
@@ -442,7 +427,7 @@ public final class AgendaWhensAftersHelper {
                 if (pnId.contains("rider") || pnId.contains("dspnedyn") || pnId.contains("dspnkyro")) {
                     buttons.add(Buttons.red(
                             "queueAfter_pn_" + pnId,
-                            Mapper.getPromissoryNote(pnId).getName()));
+                            Mapper.getPromissoryNote(pnId).localizedName(Lang.of(player))));
                 }
             }
         }
@@ -492,15 +477,14 @@ public final class AgendaWhensAftersHelper {
             }
             List<String> whens = getPossibleWhenNames(player);
             SupportedLanguage lang = Lang.of(player);
-            String msg = text(
-                    withPlayer(Msg.of("agenda.whens.decideNow"), player, PlayerForm.UNFOGGED)
-                            .with("count", Arg.count(whens.size())),
-                    lang,
-                    game);
+            String msg = Msg.of("agenda.whens.decideNow")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("count", Arg.count(whens.size()))
+                    .build(lang);
             msg = withPossibleList(msg, "agenda.whens.possibleList", whens, lang, game);
             List<Button> buttons = new ArrayList<>();
 
-            buttons.add(Buttons.gray("queueAWhen", Msg.of("agenda.whens.playAWhen.button"), lang));
+            buttons.add(Buttons.gray("queueAWhen", Msg.of("common.playWhen.button"), lang));
             buttons.add(Buttons.passOnWhens(lang));
             GMService.addForcePassWhenButtonForFowGM(game, player, buttons);
             buttons.add(Buttons.gray("explainQueue", Msg.of("agenda.whens.explain.button"), lang));
@@ -535,7 +519,7 @@ public final class AgendaWhensAftersHelper {
                 if (!factionsThatHavePassedOnWhens.contains(player.getFaction())) {
                     String factionsThatHaveQueuedAWhen = game.getStoredValue("queuedWhens");
                     if (!factionsThatHaveQueuedAWhen.contains(player.getFaction())) {
-                        sendToCardsInfo(player, Msg.of("agenda.whens.nudge"));
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.whens.nudge"));
                         int num = 0;
                         for (Player p2 : game.getRealPlayers()) {
                             if (game.getStoredValue("queuedWhens").contains(p2.getFaction())
@@ -638,7 +622,7 @@ public final class AgendaWhensAftersHelper {
                 if (!factionsThatHavePassedOnAfters.contains(player.getFaction())) {
                     String factionsThatHaveQueuedAnAfter = game.getStoredValue("queuedAfters");
                     if (!factionsThatHaveQueuedAnAfter.contains(player.getFaction())) {
-                        sendToCardsInfo(player, Msg.of("agenda.afters.nudge"));
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.nudge"));
                         int num = 0;
                         for (Player p2 : game.getRealPlayers()) {
                             if (game.getStoredValue("queuedAfters").contains(p2.getFaction())
@@ -687,10 +671,8 @@ public final class AgendaWhensAftersHelper {
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
                                             correctChannelText(
-                                                    withPlayer(
-                                                                    Msg.of("agenda.afters.chooseAbilityTarget"),
-                                                                    player,
-                                                                    PlayerForm.REPRESENTATION)
+                                                    Msg.of("agenda.afters.chooseAbilityTarget")
+                                                            .withPlayer(player, PlayerForm.REPRESENTATION)
                                                             .with("ability", Arg.raw(ability)),
                                                     player),
                                             game,
@@ -707,9 +689,9 @@ public final class AgendaWhensAftersHelper {
                                             "Edyn Unity Algorithm", game, player.factionButtonChecker());
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation()
-                                                    + Msg.of("agenda.responses.target")
-                                                            .build(game),
+                                            Msg.of("agenda.afters.chooseTarget")
+                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .build(game),
                                             game,
                                             player,
                                             riderButtons);
@@ -719,9 +701,9 @@ public final class AgendaWhensAftersHelper {
                                             "Veylor Kleptocratic Politics", game, player.factionButtonChecker());
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation()
-                                                    + Msg.of("agenda.responses.kleptoTarget")
-                                                            .build(game),
+                                            Msg.of("agenda.responses.kleptoTarget")
+                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .build(game),
                                             game,
                                             player,
                                             riderButtons);
@@ -752,10 +734,8 @@ public final class AgendaWhensAftersHelper {
                                 MessageHelper.sendMessageToChannelWithFactionReact(
                                         player.getCorrectChannel(),
                                         correctChannelText(
-                                                withPlayer(
-                                                        Msg.of("agenda.afters.chooseTarget"),
-                                                        player,
-                                                        PlayerForm.REPRESENTATION),
+                                                Msg.of("agenda.afters.chooseTarget")
+                                                        .withPlayer(player, PlayerForm.REPRESENTATION),
                                                 player),
                                         game,
                                         player,
@@ -791,16 +771,14 @@ public final class AgendaWhensAftersHelper {
                                 }
                                 List<String> afters = getPossibleAfterNames(p2);
                                 SupportedLanguage lang = Lang.of(p2);
-                                String msg = text(
-                                        withPlayer(Msg.of("agenda.afters.reask"), p2, PlayerForm.REPRESENTATION)
-                                                .with("count", Arg.count(afters.size())),
-                                        lang,
-                                        game);
+                                String msg = Msg.of("agenda.afters.reask")
+                                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                        .with("count", Arg.count(afters.size()))
+                                        .build(lang);
                                 msg = withPossibleList(msg, "agenda.afters.possibleList", afters, lang, game);
                                 List<Button> buttons = new ArrayList<>();
 
-                                buttons.add(
-                                        Buttons.gray("queueAnAfter", Msg.of("agenda.afters.playAnAfter.button"), lang));
+                                buttons.add(Buttons.gray("queueAnAfter", Msg.of("common.playAfter.button"), lang));
                                 buttons.add(Buttons.passOnAfters(lang));
                                 GMService.addForcePassAfterButtonForFowGM(game, p2, buttons);
                                 MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
@@ -827,12 +805,12 @@ public final class AgendaWhensAftersHelper {
                                             "count",
                                             Arg.count(AgendaHelper.getPlayersWhoNeedToPreVoted(game)
                                                     .size()))
-                                    .with("hidden", game.isHiddenAgendaMode() ? "yes" : "no"),
+                                    .with("hidden", Arg.yesNo(game.isHiddenAgendaMode())),
                             game);
                     for (Player p2 : AgendaHelper.getPlayersWhoNeedToPreVoted(game)) {
-                        sendToCardsInfo(
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(
                                 p2,
-                                withPlayer(Msg.of("agenda.afters.waitingOnYourVote"), p2, PlayerForm.REPRESENTATION));
+                                Msg.of("agenda.afters.waitingOnYourVote").withPlayer(p2, PlayerForm.REPRESENTATION));
                     }
                 }
             }
@@ -866,9 +844,10 @@ public final class AgendaWhensAftersHelper {
         int voters = voting ? AgendaHelper.getPlayersWhoNeedToPreVoted(game).size() : 0;
         MessageHelper.sendMessageToCorrectChannel(
                 player,
-                withPlayer(Msg.of("agenda.whens.pingedNonresponders"), player, PlayerForm.UNFOGGED_NO_PING)
+                Msg.of("agenda.whens.pingedNonresponders")
+                        .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                         .with("count", Arg.count(num))
-                        .with("voting", voting ? "yes" : "no")
+                        .with("voting", Arg.yesNo(voting))
                         .with("voters", Arg.count(voters)));
     }
 
@@ -876,7 +855,7 @@ public final class AgendaWhensAftersHelper {
     public static void queueAWhen(Game game, ButtonInteractionEvent event, Player player) {
         List<Button> buttons = getPossibleWhenButtons(player);
         if (buttons.isEmpty()) {
-            sendToCardsInfo(player, Msg.of("agenda.whens.noneKnown"));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.whens.noneKnown"));
             return;
         }
         buttons.add(Buttons.passOnWhens(Lang.of(player)));
@@ -884,7 +863,7 @@ public final class AgendaWhensAftersHelper {
         game.setStoredValue(
                 "declinedWhens", game.getStoredValue("declinedWhens").replace(player.getFaction() + "_", ""));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        sendToCardsInfo(player, Msg.of("agenda.whens.queueButtons"), buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.whens.queueButtons"), buttons);
     }
 
     @ButtonHandler("declineToQueueAWhen")
@@ -896,15 +875,14 @@ public final class AgendaWhensAftersHelper {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         List<String> afters = getPossibleAfterNames(player);
         SupportedLanguage lang = Lang.of(player);
-        String msg = text(
-                withPlayer(Msg.of("agenda.afters.decideNow"), player, PlayerForm.UNFOGGED)
-                        .with("count", Arg.count(afters.size())),
-                lang,
-                game);
+        String msg = Msg.of("agenda.afters.decideNow")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("count", Arg.count(afters.size()))
+                .build(lang);
         msg = withPossibleList(msg, "agenda.afters.possibleList", afters, lang, game);
         List<Button> buttons = new ArrayList<>();
 
-        buttons.add(Buttons.gray("queueAnAfter", Msg.of("agenda.afters.playAnAfter.button"), lang));
+        buttons.add(Buttons.gray("queueAnAfter", Msg.of("common.playAfter.button"), lang));
         buttons.add(Buttons.passOnAfters(lang));
         GMService.addForcePassAfterButtonForFowGM(game, player, buttons);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -914,7 +892,7 @@ public final class AgendaWhensAftersHelper {
     public static void queueAnAfter(Game game, ButtonInteractionEvent event, Player player) {
         List<Button> buttons = getPossibleAferButtons(player);
         if (buttons.isEmpty()) {
-            sendToCardsInfo(player, Msg.of("agenda.afters.noneKnown"));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.noneKnown"));
             return;
         }
         buttons.add(Buttons.passOnAfters(Lang.of(player)));
@@ -923,14 +901,14 @@ public final class AgendaWhensAftersHelper {
         game.setStoredValue(
                 "declinedAfters", game.getStoredValue("declinedAfters").replace(player.getFaction() + "_", ""));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        sendToCardsInfo(player, Msg.of("agenda.afters.queueButtons"), buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.queueButtons"), buttons);
     }
 
     @ButtonHandler("unlockQueuedAfters")
     public static void unlockQueuedAfters(Game game, ButtonInteractionEvent event, Player player) {
         game.setStoredValue("queuedAftersLockedFor" + player.getFaction(), "");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        sendToCardsInfo(player, Msg.of("agenda.afters.unlocked"));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.unlocked"));
     }
 
     @ButtonHandler("declineToQueueAnAfter")
@@ -943,7 +921,7 @@ public final class AgendaWhensAftersHelper {
             List<Button> buttons = new ArrayList<>();
             buttons.add(
                     Buttons.red("unlockQueuedAfters", Msg.of("agenda.afters.beAskedAgain.button"), Lang.of(player)));
-            sendToCardsInfo(player, Msg.of("agenda.afters.notAskedAgain"), buttons);
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.notAskedAgain"), buttons);
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         offerPreVote(player);
@@ -973,19 +951,21 @@ public final class AgendaWhensAftersHelper {
             return;
         }
         SupportedLanguage lang = Lang.of(player);
-        String msg = text(withPlayer(Msg.of("agenda.preVote.offer"), player, PlayerForm.REPRESENTATION), lang, game);
+        String msg = Msg.of("agenda.preVote.offer")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .build(lang);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.preVote(lang));
         if (player.hasAbility("future_sight")
                 && game.getStoredValue("executiveOrder").isEmpty()) {
-            msg += " " + text(Msg.of("agenda.preVote.futureSight"), lang, game);
+            msg += " " + Msg.of("agenda.preVote.futureSight").build(lang);
         }
 
         msg += CryypterHelper.argentEnvoyReminder(player, game);
 
         Msg modeMessage = preVoteModeMessage(player, game);
         if (modeMessage != null) {
-            msg = text(modeMessage, lang, game);
+            msg = modeMessage.build(lang);
         }
         if (!game.isOmegaPhaseMode()) {
             buttons.add(Buttons.preAbstain(lang));
@@ -993,7 +973,7 @@ public final class AgendaWhensAftersHelper {
         }
 
         if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
-            msg += " " + text(Msg.of("agenda.preVote.checksAndBalances"), lang, game);
+            msg += " " + Msg.of("agenda.preVote.checksAndBalances").build(lang);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -1006,21 +986,15 @@ public final class AgendaWhensAftersHelper {
         }
         Player argent = Helper.getPlayerFromAbility(game, "zeal");
         if (argent == null) {
-            return withPlayer(
-                    Msg.of(omega ? "agenda.preVote.omega" : "agenda.preVote.hidden"),
-                    player,
-                    PlayerForm.REPRESENTATION);
+            return Msg.of(omega ? "agenda.preVote.omega" : "agenda.preVote.hidden")
+                    .withPlayer(player, PlayerForm.REPRESENTATION);
         }
         if (argent == player) {
-            return withPlayer(
-                    Msg.of(omega ? "agenda.preVote.omega.zealSelf" : "agenda.preVote.hidden.zealSelf"),
-                    player,
-                    PlayerForm.REPRESENTATION);
+            return Msg.of(omega ? "agenda.preVote.omega.zealSelf" : "agenda.preVote.hidden.zealSelf")
+                    .withPlayer(player, PlayerForm.REPRESENTATION);
         }
-        return withPlayer(
-                        Msg.of(omega ? "agenda.preVote.omega.zealOther" : "agenda.preVote.hidden.zealOther"),
-                        player,
-                        PlayerForm.REPRESENTATION)
+        return Msg.of(omega ? "agenda.preVote.omega.zealOther" : "agenda.preVote.hidden.zealOther")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("zeal", "argent".equalsIgnoreCase(argent.getFaction()) ? "argent" : "other");
     }
 
@@ -1043,7 +1017,7 @@ public final class AgendaWhensAftersHelper {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannelWithButton(
                         quasher.getPrivateChannel(),
-                        text(Msg.of("agenda.whens.quashOffer"), quashLang, game),
+                        Msg.of("agenda.whens.quashOffer").build(quashLang),
                         quashButton);
             } else {
                 whenButtons.add(quashButton);
@@ -1256,9 +1230,8 @@ public final class AgendaWhensAftersHelper {
             if (!buttons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        withPlayer(Msg.of("agenda.afters.ownAfters"), player, PlayerForm.UNFOGGED),
+                        Msg.of("agenda.afters.ownAfters").withPlayer(player, PlayerForm.UNFOGGED),
                         Lang.of(player),
-                        game,
                         buttons);
             }
         }
@@ -1283,14 +1256,14 @@ public final class AgendaWhensAftersHelper {
                 if ("fin".equalsIgnoreCase(pnKey)) {
                     MessageHelper.sendMessageToChannel(
                             mainGameChannel,
-                            withPlayer(Msg.of("agenda.rider.noKeleresRider"), player, PlayerForm.REPRESENTATION),
+                            Msg.of("agenda.rider.noKeleresRider").withPlayer(player, PlayerForm.REPRESENTATION),
                             game);
                     return;
                 }
                 if (player.getFaction().contains("keleres")) {
                     MessageHelper.sendMessageToChannel(
                             mainGameChannel,
-                            withPlayer(Msg.of("agenda.rider.ownPromissoryNote"), player, PlayerForm.REPRESENTATION),
+                            Msg.of("agenda.rider.ownPromissoryNote").withPlayer(player, PlayerForm.REPRESENTATION),
                             game);
                     return;
                 }
@@ -1341,7 +1314,7 @@ public final class AgendaWhensAftersHelper {
             } else {
                 MessageHelper.sendMessageToChannelWithFactionReact(
                         mainGameChannel,
-                        text(Msg.of("agenda.rider.chooseTarget"), Lang.of(game), game),
+                        Msg.of("agenda.rider.chooseTarget").build(Lang.of(game)),
                         game,
                         player,
                         riderButtons);
@@ -1374,7 +1347,7 @@ public final class AgendaWhensAftersHelper {
         String message = fogReaction(game, player, "agenda.whens.noWhensLockedIn");
         game.addPlayersWhoHitPersistentNoWhen(player.getFaction());
         ReactionService.addReaction(event, game, player, message);
-        sendToCardsInfo(player, Msg.of("agenda.whens.persistentNoWhens"));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.whens.persistentNoWhens"));
     }
 
     @ButtonHandler("no_after_persistent")
@@ -1382,7 +1355,7 @@ public final class AgendaWhensAftersHelper {
         String message = fogReaction(game, player, "agenda.afters.noAftersLockedIn");
         game.addPlayersWhoHitPersistentNoAfter(player.getFaction());
         ReactionService.addReaction(event, game, player, message);
-        sendToCardsInfo(player, Msg.of("agenda.afters.persistentNoAfters"));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("agenda.afters.persistentNoAfters"));
     }
 
     @ButtonHandler("no_after")
@@ -1412,14 +1385,14 @@ public final class AgendaWhensAftersHelper {
         List<Button> whenButtons = getWhenButtons(game);
         MessageHelper.sendMessageToChannelWithPersistentReacts(
                 mainGameChannel,
-                text(Msg.of("agenda.whens.indicateAgain"), Lang.of(game), game),
+                Msg.of("agenda.whens.indicateAgain").build(Lang.of(game)),
                 game,
                 whenButtons,
                 GameMessageType.AGENDA_WHEN);
         List<Button> afterButtons = getAfterButtons(game);
         MessageHelper.sendMessageToChannelWithPersistentReacts(
                 mainGameChannel,
-                text(Msg.of("agenda.afters.indicateAgain"), Lang.of(game), game),
+                Msg.of("agenda.afters.indicateAgain").build(Lang.of(game)),
                 game,
                 afterButtons,
                 GameMessageType.AGENDA_AFTER);
@@ -1435,7 +1408,7 @@ public final class AgendaWhensAftersHelper {
         buttons.add(Buttons.preVote(lang));
         buttons.add(Buttons.preAbstain(lang));
         buttons.add(Buttons.dontDoAnything(lang));
-        sendToCardsInfo(
-                player, withPlayer(Msg.of("agenda.preVote.erased"), player, PlayerForm.REPRESENTATION), buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("agenda.preVote.erased").withPlayer(player, PlayerForm.REPRESENTATION), buttons);
     }
 }

@@ -35,10 +35,6 @@ public final class Lang {
         return player == null ? SupportedLanguage.EN : of(player.getGame());
     }
 
-    public static SupportedLanguage forCorrectChannel(@Nullable Player player) {
-        return of(player);
-    }
-
     public static SupportedLanguage of(GenericInteractionCreateEvent event, @Nullable Game game) {
         if (game != null) {
             return of(game);

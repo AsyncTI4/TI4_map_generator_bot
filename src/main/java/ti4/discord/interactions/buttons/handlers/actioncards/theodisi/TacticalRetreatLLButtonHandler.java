@@ -18,6 +18,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.MoveUnitService;
@@ -87,7 +89,9 @@ public class TacticalRetreatLLButtonHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "tacticalRetreatMoveTo_" + source.getPosition() + "|"
                                 + position,
-                        "Move to " + destination.getRepresentationForButtons(game, player)));
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
+                                .with("system", destination.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         MessageHelper.editMessageWithButtons(
@@ -150,8 +154,11 @@ public class TacticalRetreatLLButtonHandler {
         game.removeStoredValue(SELECTED_CARGO + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " resolved _Tactical Retreat_, moving " + unitList + " to "
-                        + destination.getRepresentationForButtons(game, player) + ".");
+                Msg.of("ac.tacticalRetreatLL.resolvedTacticalRetreatMovingTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("unitList", unitList)
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -205,8 +212,10 @@ public class TacticalRetreatLLButtonHandler {
                 "Finish Tactical Retreat"));
         MessageHelper.editMessageWithButtons(
                 event,
-                player.getRepresentation() + ", optionally select units in space to transport to "
-                        + destination.getRepresentationForButtons(game, player) + ".\n-# Capacity is player-enforced.",
+                Msg.of("ac.tacticalRetreatLL.optionallySelectUnitsInSpaceTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
