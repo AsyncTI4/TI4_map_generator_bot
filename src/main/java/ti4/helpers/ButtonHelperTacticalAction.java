@@ -177,6 +177,7 @@ public final class ButtonHelperTacticalAction {
 
     public static void endOfTacticalActionThings(Player player, Game game, ButtonInteractionEvent event) {
         TheodisiMonumentsHandler.clearThrone(game, player);
+        claimStationsInActiveSystem(game, event);
         logTacticalAction(game, player);
         ThurvialiUnitHandler.destroyBlockadedFlightStructures(event, game, player);
         ScrapyardAbilitiesHandler.resolveEndOfTacticalAction(game, player, event);
@@ -895,6 +896,12 @@ public final class ButtonHelperTacticalAction {
         for (Tile tile : game.getTileMap().values()) {
             TeHelperGeneral.addStationsToPlayArea(null, game, tile);
         }
+    }
+
+    private static void claimStationsInActiveSystem(Game game, ButtonInteractionEvent event) {
+        Tile activeSystem = game.getTileByPosition(game.getActiveSystem());
+        if (activeSystem == null) return;
+        TeHelperGeneral.addStationsToPlayArea(event, game, activeSystem);
     }
 
     public static void logTacticalAction(Game game, Player player) {
