@@ -171,30 +171,31 @@ public final class DiscordantStarsHelper {
         }
     }
 
-    public static void checkUltimateAuthority(Game activeMap) {
-        for (Player player : activeMap.getPlayers().values()) {
-            String tokenToAdd;
-            String tokenToRemove;
-            if (player.hasAbility("ultimate_authority")) {
-                tokenToAdd = Constants.OLRADIN_MECH_INF_PNG;
-                tokenToRemove = Constants.OLRADIN_MECH_INF_PNG;
-            } else {
-                continue;
-            }
-
-            for (Tile tile : activeMap.getTileMap().values()) {
+    public static void checkUltimateAuthority(Game game) {
+        for (Player player : game.getPlayers().values()) {
+            if (!player.hasAbility("ultimate_authority")) continue;
+            for (Tile tile : game.getTileMap().values()) {
                 for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
-                    if (unitHolder instanceof Planet planet) {
-                        if (planet.getUnitCount(player.getColorID()) > 2
-                                && player.getPlanetsAllianceMode().contains(planet.getName())) {
-                            planet.addToken(tokenToAdd);
-                        } else {
-                            planet.removeToken(tokenToRemove);
-                        }
+                    if (!(unitHolder instanceof Planet planet)) continue;
+                    removeTokenFromBeforeUltimateAuthorityHadItsOwn(player, planet);
+                    if (planet.getUnitCount(player.getColorID()) > 2
+                            && player.getPlanetsAllianceMode().contains(planet.getName())) {
+                        planet.addToken(Constants.ULTIMATE_AUTHORITY_INF_PNG);
+                    } else {
+                        planet.removeToken(Constants.ULTIMATE_AUTHORITY_INF_PNG);
                     }
                 }
             }
         }
+    }
+
+    private static void removeTokenFromBeforeUltimateAuthorityHadItsOwn(Player player, Planet planet) {
+        if (ownsOlradinMech(player) || !player.getPlanets().contains(planet.getName())) return;
+        planet.removeToken(Constants.OLRADIN_MECH_INF_PNG);
+    }
+
+    private static boolean ownsOlradinMech(Player player) {
+        return player.ownsUnit("olradin_mech_positive") || player.ownsUnit("olradin_mech_negative");
     }
 
     private static boolean oneMechCheck(String planetName, Game activeMap, Player player) {
