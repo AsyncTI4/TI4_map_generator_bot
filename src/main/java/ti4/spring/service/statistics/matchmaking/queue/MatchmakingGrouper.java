@@ -67,8 +67,9 @@ class MatchmakingGrouper {
             }
         }
 
-        candidates.sort(Comparator.comparingInt((NearMatchCandidate candidate) -> totalPlayers(candidate.parties()))
-                .reversed()
+        candidates.sort(Comparator.comparingInt(NearMatchCandidate::openSeats)
+                .thenComparing(
+                        Comparator.comparingInt(NearMatchCandidate::playerCount).reversed())
                 .thenComparing(candidate -> getEarliestExpiry(candidate.parties())));
         for (NearMatchCandidate candidate : candidates) {
             if (candidate.parties().stream().anyMatch(partiesAddedToGames::contains)) continue;
@@ -267,5 +268,14 @@ class MatchmakingGrouper {
         return parties.stream().mapToInt(QueuedParty::size).sum();
     }
 
-    private record NearMatchCandidate(GameConfig config, List<QueuedParty> parties) {}
+    private record NearMatchCandidate(GameConfig config, List<QueuedParty> parties) {
+
+        int playerCount() {
+            return totalPlayers(parties);
+        }
+
+        int openSeats() {
+            return config.playerCountValue() - playerCount();
+        }
+    }
 }

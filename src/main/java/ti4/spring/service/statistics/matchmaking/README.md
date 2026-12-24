@@ -212,8 +212,8 @@ back to 48 hours (both read `MatchmakingOptions.DEFAULT_MAX_QUEUE_TIME_OPTION`).
 4. A full game's restrictions are the union of its leaders' restrictions; its TIGL ranks are the shared ranks.
 5. **Near matches.** Leftover groups short of a full game but holding at least half the seats plus one (3 of 4,
    4 of 5 or 6) also become games when some party has waited 24 hours, or when some party is within 1 hour of
-   expiring. The fullest groups go first. They post with a standing search for the open seats. A 2-player game
-   has no near match.
+   expiring. The game with the fewest open seats goes first, then the one with more players. It posts with a
+   standing search for the open seats, on the one configuration it matched on. A 2-player game has no near match.
 
 **Compatibility** (`MatchmakingCompatibilityService.areIncompatible`), checked in this order:
 
@@ -298,9 +298,9 @@ sequenceDiagram
     end
 ```
 
-- A party is picked only if its player counts include the thread's size, its expansions, VP and pace overlap the
-  thread's, TIGL ranks still intersect, every pair is compatible with the players already in the thread, and it
-  doesn't avoid anyone added by hand.
+- A party is picked only if it queued for the same kind of game (TIGL or not), its player counts include the
+  thread's size, its expansions, VP and pace overlap the thread's, TIGL ranks still intersect, every
+  pair is compatible with the players already in the thread, and it doesn't avoid anyone added by hand.
 - **Manual joins** on a recruiting thread go through `QueuedGameJoinValidator`. A full roster or a TIGL rank above
   the player's always blocks; avoid lists don't apply. A pace or active-hours mismatch blocks a self-join, but a member
   can still add that player; added players are exempt from the hour checks.

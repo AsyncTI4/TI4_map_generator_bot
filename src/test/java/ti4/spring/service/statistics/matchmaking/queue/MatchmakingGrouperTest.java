@@ -186,6 +186,42 @@ class MatchmakingGrouperTest extends BaseTi4Test {
         assertThat(MatchmakingGrouper.formGames(parties)).isEmpty();
     }
 
+    // All five accept 6 or 8 players: one open seat beats three.
+    @Test
+    void nearMatchPicksTheGameWithTheFewestOpenSeats() {
+        addParty(
+                List.of("p1"), List.of(), List.of("6", "8"), Duration.ofHours(7).plusMinutes(30));
+        for (String id : List.of("p2", "p3", "p4", "p5")) {
+            addSolo(id, List.of("6", "8"));
+        }
+
+        assertThat(MatchmakingGrouper.formGames(parties)).singleElement().satisfies(game -> {
+            assertThat(game.playerCount()).isEqualTo("6");
+            assertThat(game.members()).hasSize(5);
+        });
+    }
+
+    // The thread and its search for the open seat stick to the one setup the group matched on.
+    @Test
+    void nearMatchSettlesOnOneSetupTheWholeGroupAccepts() {
+        String average = MatchmakingOptions.FAST_PACE_OPTION;
+        addWithOptions("p1", Duration.ofHours(7).plusMinutes(30), List.of("10", "12", "14"), List.of(PACE, average));
+        addWithOptions("p2", Duration.ZERO, List.of("10", "14"), List.of(PACE, average));
+        addWithOptions("p3", Duration.ZERO, List.of("10", "14"), List.of(average));
+
+        assertThat(MatchmakingGrouper.formGames(parties)).singleElement().satisfies(game -> {
+            assertThat(game.victoryPointGoal()).isIn("10", "14");
+            assertThat(game.pace()).isEqualTo(average);
+        });
+    }
+
+    private void addWithOptions(String userId, Duration queueWait, List<String> victoryPoints, List<String> paces) {
+        UserSettings settings = settings(List.of("4"), List.of(), "8 hours");
+        settings.setMatchmakingVictoryPointGoals(victoryPoints);
+        settings.setMatchmakingPaces(paces);
+        addPartyWithSettings(List.of(userId), queueWait, settings, false);
+    }
+
     private void addSolo(String userId) {
         addSolo(userId, List.of("3"));
     }
