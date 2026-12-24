@@ -6,8 +6,8 @@ record MatchedGame(
         List<MatchmakingQueueMember> members,
         List<MatchmakingQueueParty> parties,
         String playerCount,
-        String victoryPointGoal,
-        String expansion,
-        String pace,
+        List<String> victoryPointGoals,
+        List<String> expansions,
+        List<String> paces,
         List<String> restrictions,
         List<String> tiglRanks) {}

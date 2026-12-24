@@ -84,7 +84,7 @@ flowchart LR
 | [PendingMatchPosts](queue/PendingMatchPosts.java) | In-memory hold on the parties of a match whose post is in flight, so nothing matches them twice. |
 | [MatchmakingQueueLock](queue/MatchmakingQueueLock.java) | One process-wide lock over the load-match-delete sections. |
 | [MatchmakingQueueSearchService](queue/MatchmakingQueueSearchService.java), [MatchmakingQueueSearch](queue/MatchmakingQueueSearch.java) | Standing searches: a game thread that keeps recruiting queued players. |
-| [PlayerSearchService](queue/PlayerSearchService.java), [PlayerSearchCriteria](queue/PlayerSearchCriteria.java) | `searchAndAdd`: picks compatible queued parties for one game thread and removes them from the queue. |
+| [PlayerSearchService](queue/PlayerSearchService.java), [PlayerSearchCriteria](queue/PlayerSearchCriteria.java), [PlayerSearchResult](queue/PlayerSearchResult.java) | `searchAndAdd`: picks compatible queued parties for one game thread and removes them from the queue. |
 | [QueuedGameJoinValidator](queue/QueuedGameJoinValidator.java), [JoinBlocker](queue/JoinBlocker.java) | Checks a manual Join or Add on a recruiting thread. |
 | [ViewMatchmakingQueueService](queue/ViewMatchmakingQueueService.java) | The "View Queue" embeds. |
 | [GameConfig](queue/GameConfig.java), [MatchedGame](queue/MatchedGame.java), [QueuedParty](queue/QueuedParty.java), [GroupVerificationResult](queue/GroupVerificationResult.java) | Records passed between the classes above. |
@@ -98,7 +98,7 @@ Only the types that other packages call are public:
 - **Queue:** the services the Discord handlers and `MatchmakerCron` call (`MatchmakerService`,
   `MatchmakingQueueSearchService`, `PlayerSearchService`, `ViewMatchmakingQueueService`), `PartyValidator` (the
   modals' valid paces and restrictions), `MatchQualityCalculator` (used by the ratings package), and the records
-  they exchange (`PlayerSearchCriteria`, `JoinBlocker`, `GroupVerificationResult`).
+  they exchange (`PlayerSearchCriteria`, `PlayerSearchResult`, `JoinBlocker`, `GroupVerificationResult`).
 
 Everything else is package-private. The queue entities, repositories and `MatchmakingQueueStore` are only reached
 through the services, so all queue writes go through `MatchmakerService`, `MatchmakingQueueSearchService` and
@@ -212,8 +212,9 @@ back to 48 hours (both read `MatchmakingOptions.DEFAULT_MAX_QUEUE_TIME_OPTION`).
 4. A full game's restrictions are the union of its leaders' restrictions; its TIGL ranks are the shared ranks.
 5. **Near matches.** Leftover groups short of a full game but holding at least half the seats plus one (3 of 4,
    4 of 5 or 6) also become games when some party has waited 24 hours, or when some party is within 1 hour of
-   expiring. The fullest groups go first. They post with a standing search for the open seats. A 2-player game
-   has no near match.
+   expiring. The game with the fewest open seats goes first, then the one with more players. It posts with a
+   standing search for the open seats, which keeps every VP goal, expansion and pace the whole group accepts. A
+   2-player game has no near match.
 
 **Compatibility** (`MatchmakingCompatibilityService.areIncompatible`), checked in this order:
 
@@ -298,12 +299,15 @@ sequenceDiagram
     end
 ```
 
-- A party is picked only if its player counts include the thread's size, its expansions, VP and pace overlap the
-  thread's, TIGL ranks still intersect, every pair is compatible with the players already in the thread, and it
+- A party is picked only if it queued for the same kind of game (TIGL or not), its player counts include the
+  thread's size, its expansions, VP and pace overlap the thread's, TIGL ranks still intersect, every pair is compatible with the players already in the thread, and it
   doesn't avoid anyone added by hand.
 - **Manual joins** on a recruiting thread go through `QueuedGameJoinValidator`. A full roster or a TIGL rank above
   the player's always blocks; avoid lists don't apply. A pace or active-hours mismatch blocks a self-join, but a member
   can still add that player; added players are exempt from the hour checks.
+- A thread can accept several VP goals, expansions and paces. Each party added from the queue narrows them (and
+  the TIGL ranks) to what it also accepts, and the thread is told the new setup. A manual join narrows the paces
+  to those the player can play. Options don't come back when a player leaves.
 - Each roster change drops player counts the roster has outgrown and narrows the TIGL ranks.
 - Launch is refused until the roster size is one of the queued player counts.
 - **A search ends** when the game launches, the thread is deleted, archived or locked, the sign-up message is

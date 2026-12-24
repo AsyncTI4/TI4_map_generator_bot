@@ -163,9 +163,9 @@ class MatchmakingNotifier {
     private static PlayerSearchCriteria toSearchCriteria(MatchedGame game) {
         return new PlayerSearchCriteria(
                 List.of(game.playerCount()),
-                List.of(game.victoryPointGoal()),
-                List.of(game.expansion()),
-                List.of(game.pace()),
+                game.victoryPointGoals(),
+                game.expansions(),
+                game.paces(),
                 game.restrictions(),
                 !game.tiglRanks().isEmpty(),
                 game.tiglRanks());
