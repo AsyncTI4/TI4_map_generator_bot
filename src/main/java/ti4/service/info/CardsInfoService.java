@@ -10,6 +10,8 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.florzen.FlorzenTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -137,6 +139,9 @@ public class CardsInfoService {
 
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
+        if (player.hasTechReady("dsnokay")) {
+            buttons.add(NokarTechHandler.cardsInfoButton(player));
+        }
         Button cenotaphCircuitButton = ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player);
         if (cenotaphCircuitButton != null) {
             buttons.add(cenotaphCircuitButton);
@@ -628,6 +633,9 @@ public class CardsInfoService {
                     player.factionButtonChecker() + "axisBrokerageUse",
                     Msg.of("cardsinfo.axis.brokerage.button").build(player),
                     FactionEmojis.axis));
+        }
+        if (player.hasTechReady("dsflorg") && player.getStrategicCC() > 0) {
+            buttons.add(FlorzenTechHandler.presetButton(player));
         }
         if (player.hasRelicReady("superweapongrom")) {
             buttons.add(Buttons.gray(

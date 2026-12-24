@@ -101,6 +101,7 @@ public class AddPlanetService {
     public static void addPlanet(
             Player player, String planet, Game game, GenericInteractionCreateEvent event, boolean setup) {
         boolean setupRequested = setup;
+        boolean alreadyControlled = player.getPlanets().contains(planet);
         boolean doubleCheck = Helper.doesAllianceMemberOwnPlanet(game, planet, player);
         boolean fogSecretGain =
                 !setup && FogSecretHooks.inPlay(game) && !player.getPlanets().contains(planet);
@@ -440,6 +441,27 @@ public class AddPlanetService {
             if (!p.getFactionHomeworld().equalsIgnoreCase(player.getFaction())) {
                 unitHolder.addToken("attachment_threetraits.png");
             }
+        }
+        if (!setup
+                && !alreadyControlled
+                && tile != null
+                && tile.getPosition().equals(game.getCurrentActiveSystem())
+                && "action".equalsIgnoreCase(game.getPhaseOfGame())
+                && game.getActivePlayer() == player
+                && player.hasPlayablePromissoryInHand("dspnfree")
+                && game.getRealPlayersNDummies().stream()
+                        .noneMatch(other -> other != player && FoWHelper.playerHasActualShipsInSystem(other, tile))) {
+            List<Button> buttons = new ArrayList<>();
+            buttons.add(
+                    Buttons.green(player.factionButtonChecker() + "resolvePNPlay_dspnfree", "Play Broadcast Teams"));
+            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCardsInfoThread(),
+                    player.getRepresentation()
+                            + ", a reminder that you have _Broadcast Teams_ and now would be the time to play it after gaining "
+                            + Helper.getPlanetRepresentation(unitHolder.getName(), game) + ".",
+                    buttons);
         }
         if (!alreadyOwned
                 && game.isDangerousWildsMode()
