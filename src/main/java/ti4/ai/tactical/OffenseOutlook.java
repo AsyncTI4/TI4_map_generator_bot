@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.Hostility;
@@ -14,7 +15,6 @@ import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CustodiansRace;
 import ti4.ai.eval.FactionAggression;
 import ti4.ai.eval.FracturePrize;
-import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.MecatolStake;
 import ti4.ai.eval.ShardPrize;
 import ti4.ai.eval.Territory;
@@ -47,6 +47,7 @@ final class OffenseOutlook {
     private static final double PROGRESS_DENIAL_SHARE = 0.5;
     private static final double KILL_SHARE = 0.25;
     private static final double BLOCKADE_VALUE = 1.0;
+    private static final double REBUILD_TEMPO_SHARE = 1.0 / 3;
     private static final double HARM_CAP_BASE = 0.9;
     private static final double HARM_CAP_PER_THREAT = 2.0;
     private static final double ANGER_SHARE = 0.15;
@@ -72,6 +73,7 @@ final class OffenseOutlook {
     private final Player seat;
     private final DefenseOutlook defense;
     private final Standings standings;
+    private final LaterStrike laterStrike;
     private final Map<String, ObjectiveValue> publicViews = new HashMap<>();
     private final Map<String, Double> readyDenials = new HashMap<>();
     private final Map<String, Double> progressLosses = new HashMap<>();
@@ -85,6 +87,7 @@ final class OffenseOutlook {
         this.seat = seat;
         this.defense = defense;
         this.standings = defense.standings();
+        this.laterStrike = new LaterStrike(game, seat, defense);
     }
 
     StrikeValue evaluate(Strike strike, StrikeEstimate estimate, ContextTerms terms, boolean full) {
@@ -144,7 +147,7 @@ final class OffenseOutlook {
         double combatRewards = singularityCopies(strike, estimate) + norrSupremacyRewards(strike, estimate, landed);
         double assimilation = assimilation(estimate, landed);
         double defenseTerm = defenseRelief(strike, estimate, !full);
-        double existing = existing(estimate, terms, landed);
+        double existing = existing(strike, estimate, terms, landed);
         double harmCap = VP * (HARM_CAP_BASE + HARM_CAP_PER_THREAT * standings.winThreat(opponent));
         double harmTerms = heldPlanetValue
                 + economyDenial
@@ -561,16 +564,16 @@ final class OffenseOutlook {
 
     private double failedStrikeCost(StrikeEstimate estimate) {
         if (!AiExperiments.enabled(seat, Experiment.FAILED_STRIKE_COSTS)) return 0;
-        return (1 - estimate.spaceWin()) * CardValueScale.HELD_TOKEN;
+        double wastedToken = (1 - estimate.spaceWin()) * CardValueScale.HELD_TOKEN;
+        return REBUILD_TEMPO_SHARE * estimate.failedLoss() + wastedToken;
     }
 
-    private double existing(StrikeEstimate estimate, ContextTerms terms, List<Planet> landed) {
+    private double existing(Strike strike, StrikeEstimate estimate, ContextTerms terms, List<Planet> landed) {
         double w = estimate.spaceWin();
         double meanGround = landed.isEmpty() ? 0 : meanGroundWin(landed, estimate);
-        double spaceSecret = terms.spaceSecretBonus() * secretNowShare(w, terms.spaceSecretBonus());
-        double groundSecret = terms.groundSecretBonus() * secretNowShare(w * meanGround, terms.groundSecretBonus());
-        double total = w * (spaceSecret + terms.homeDefence() + terms.makeAnExample());
-        total += w * meanGround * groundSecret;
+        double total = w * (terms.homeDefence() + terms.makeAnExample());
+        total += secret(strike, w, terms.spaceSecretBonus(), LaterStrike.SPACE_WON);
+        total += secret(strike, w * meanGround, terms.groundSecretBonus(), LaterStrike.GROUND_WON);
         total += terms.retakeValue()
                 * w
                 * landed.stream()
@@ -579,9 +582,9 @@ final class OffenseOutlook {
         return total;
     }
 
-    private double secretNowShare(double success, double secret) {
-        if (secret <= 0 || !AiExperiments.enabled(seat, Experiment.FAILED_STRIKE_COSTS)) return 1;
-        return 1 - (1 - success) * GameHorizon.laterRoundsShare(game, seat, 1);
+    private double secret(Strike strike, double success, double secret, ToDoubleFunction<StrikeEstimate> succeeds) {
+        if (!AiExperiments.enabled(seat, Experiment.FAILED_STRIKE_COSTS)) return success * secret;
+        return laterStrike.secretValue(strike, success, secret, succeeds);
     }
 
     private double anger(

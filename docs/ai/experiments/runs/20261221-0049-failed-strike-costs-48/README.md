@@ -4,7 +4,7 @@
 
 **Question:** Does pricing failed strikes (rebuild time, wasted token, secrets that can wait) score more points? Includes Codex's Sardakk seed 20261127 (pair 6).
 
-**Verdict:** negative, not significant (-0.26, t -1.3; wins 0.38); too cautious for aggressive factions: Nekro -1.17, L1Z1X -0.89, Letnev -0.44, Sardakk -0.44, Sol +0.94; Sardakk seed 20261127 pair 6 went 6 -> 9 VP; follow-up: lighter cost (secret scaling + token only)
+**Verdict:** negative, not significant (-0.26, t -1.3; wins 0.38); too cautious for aggressive factions: Nekro -1.17, L1Z1X -0.89, Letnev -0.44, Sardakk -0.44, Sol +0.94; Sardakk seed 20261127 pair 6 went 6 -> 9 VP; follow-up: lighter cost (secret scaling + token only); its pairs drifted apart on their own (fixed in 69ffc8aa42), so read failed-strike-wait-paired-48 first
 
 ## Code
 

@@ -861,7 +861,8 @@ clamp(1 + 0.25 × (points − mean of others) + 0.25 if sole leader + 0.25 × gr
 
 **Algorithm:** see section 6 "Strike physics". Output `StrikeEstimate`: spaceWin, escaped (Naalu Foresight),
 spaceCombat, groundCombat, landings (planet → total after), groundWins, groundSent, our and their expected losses (in
-resource cost), loss if win, kill chances, survivors.
+resource cost), loss if win, kill chances, survivors, and the failed loss (the expected cost of the ships and cargo
+lost when the space combat is lost: `ourLoss − w × lossIfWin + (1 − w) × cargo`).
 
 Indoctrination (YIN_STYX, the invader's flag) is decided once per planet: `ti4.ai.yin.IndoctrinationOdds.offer` holds
 an offer when the invader has Indoctrination and can pay `IndoctrinationBudget.cost` (same payment check as
@@ -2526,9 +2527,11 @@ harm        = heldValue + 0.3·hurt·heldValue + objectiveDenial + homeBlock + 0
 cappedHarm  = min(harm, 8 × (0.9 + 2 × winThreat(opponent)))
 value       = ownObjective + (planets − heldValue) + territory + mecatolHold + cappedHarm + winBreak
               + imperial + combatRewards + assimilation + defenseRelief + existing(secrets, home defence 6.0, retake lock)
-secrets     = with FAILED_STRIKE_COSTS each combat secret is scaled by 1 − (1 − success) × P(another round), success
-              = w for a space secret, w × mean g for a ground one: a secret that can be tried again later is worth
-              only what scoring it now gains
+secrets     = Σ success × secret, success = w for a space secret, w × mean g for a ground one. With FAILED_STRIKE_COSTS
+              each also pays for the later chance a failed strike burns (LaterStrike.secretValue):
+              max(0, success × secret − (1 − success) × P(another round) × max(0, waiting − retry) × secret)
+              waiting = the odds of the same attack next round with everything the seat could bring by then, averaged
+              over the defenders as they are and fully reinforced; retry = the same without the units this strike sends
 combatRewards = singularity + norrSupremacy
 singularity = Technological Singularity holders vs a player: best copyable tech × P(kill in space) + second best ×
               P(kill on the ground) (only the best × P(kill on the ground) without a space combat)
@@ -2539,7 +2542,8 @@ assimilation= Σ_L w g_p (4 per foreign space dock + 3 per foreign PDS), Assimil
               only when the AI would press Assimilate there: reinforcements hold every swapped dock and PDS, since
               the engine swaps them all at once and has no Assimilate III move (AssimilateRules.gainedStructures)
 losses      = our expected loss (resource cost)
-              + with FAILED_STRIKE_COSTS: (1 − w) × held token (2.4, the activation wasted when the strike fails)
+              + with FAILED_STRIKE_COSTS: ⅓ × failed loss (rebuilding it and bringing it back)
+              + (1 − w) × held token (2.4, the activation wasted when the strike fails)
 extra       = 0.5 × (origins − 1)
 if full and value − losses − extra ≥ floor:
     anger, counter (= w × counterstrike), nekroFeed (2.0·P(we lose a unit)·hurt), capture (Vuil'raith 1.0·P·hurt),

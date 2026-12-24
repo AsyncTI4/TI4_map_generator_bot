@@ -354,7 +354,8 @@ class SharedSystemAttack {
                 estimate.spaceKillChance(),
                 estimate.groundKillChance(),
                 estimate.ourLossChance(),
-                estimate.survivors());
+                estimate.survivors(),
+                estimate.failedLoss());
     }
 
     private static Map<UnitType, Integer> firstUnits(Map<UnitType, Integer> units, int wanted) {

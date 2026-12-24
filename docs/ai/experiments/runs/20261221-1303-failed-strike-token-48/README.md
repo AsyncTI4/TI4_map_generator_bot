@@ -4,7 +4,7 @@
 
 **Question:** Does the lighter failed-strike price (wasted token + secrets that can wait, no rebuild cost) score more points? Same seeds as [failed-strike-costs-48](../20261221-0049-failed-strike-costs-48/README.md).
 
-**Verdict:** neutral (-0.13, t -0.8; wins 0.52); Nekro recovers (+0.33), L1Z1X -1.28 (t -2.5, one of 8 factions); Sardakk seed 20261127 pair 6 again 6 -> 9 VP; keep or switch off: not decided
+**Verdict:** neutral (-0.13, t -0.8; wins 0.52); Nekro recovers (+0.33), L1Z1X -1.28 (t -2.5, one of 8 factions); Sardakk seed 20261127 pair 6 again 6 -> 9 VP; keep or switch off: not decided; its pairs drifted apart on their own (fixed in 69ffc8aa42), so read failed-strike-wait-paired-48 first
 
 ## How it ran
 
