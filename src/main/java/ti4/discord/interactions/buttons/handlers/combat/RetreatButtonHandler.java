@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
@@ -16,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperModifyUnits;
+import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
@@ -124,6 +126,12 @@ class RetreatButtonHandler {
         ThirtyKExploreHooks.beforeRetreatInto(game, player, game.getTileByPosition(pos2));
         WftvMonumentsHandler.resolveQueensMemoryOnRetreat(event, game, player, pos1, pos2);
         ButtonHelperModifyUnits.retreatSpaceUnits(buttonID, event, game, player);
+        if (buttonID.contains(VaylerianPromissoryHandler.RETREAT_MARKER)) {
+            Tile destination = game.getTileByPosition(pos2);
+            if (destination != null && !CommandCounterHelper.hasCC(player, destination)) {
+                CommandCounterHelper.addCC(event, player, destination);
+            }
+        }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("combat.retreat.retreatedSpaceTo")

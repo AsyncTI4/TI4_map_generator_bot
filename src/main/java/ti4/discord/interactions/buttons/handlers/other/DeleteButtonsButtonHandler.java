@@ -17,6 +17,10 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PriorityRe
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.SharedResourcesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.WildlifePreservationLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.commandcounter.CommandTokenChangeMessage;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.AxisPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
@@ -103,6 +107,9 @@ class DeleteButtonsButtonHandler {
         DoneButtonKind kind = DoneButtonKind.resolve(buttonID, event.getButton().getLabel());
         buttonID = DoneButtonKind.toLegacyHandlerId(buttonID).replace("deleteButtons_", "");
         String editedMessage = event.getMessage().getContentRaw();
+        if (kind == DoneButtonKind.EXHAUSTING) {
+            GhotiTechHandler.offerSecondSystem(game, player, buttonID);
+        }
         Optional<CommandTokenChangeMessage.Change> ccChange = isCommandTokenKind(kind)
                 ? CommandTokenChangeMessage.find(game, player, event.getMessageId(), editedMessage)
                 : Optional.empty();
@@ -254,6 +261,7 @@ class DeleteButtonsButtonHandler {
                 ValdyrjurLeadersHandler.offerHeroProductionOrHallow(game, player);
             }
             if (kind == DoneButtonKind.PRODUCING) {
+                NokarTechHandler.finish(event, game, player, tile, buttonID);
                 CommanderUnlockCheckService.checkPlayer(player, "revenantponthous");
                 RevenantLeadersHandler.offerRevPonthousCommander(game, player, tile);
                 SvartalfheimLegendaryButtonHandler.offerAndvarisArtificing(event, game, player);
@@ -297,6 +305,10 @@ class DeleteButtonsButtonHandler {
                     String unitId = entry.getKey().split("_")[0];
                     unitsMap.merge(unitId, entry.getValue(), Integer::sum);
                 }
+                if (unitsMap.values().stream().anyMatch(count -> count > 0)) {
+                    GhotiTechHandler.offerParallelProduction(game, player);
+                    GhotiUnitHandler.offerMechPlacement(game, player, tile, unitsMap);
+                }
                 if (unitsMap.isEmpty()) {
                     ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, buttonID);
                 } else {
@@ -328,6 +340,8 @@ class DeleteButtonsButtonHandler {
                         .with("cost", String.valueOf(cost))
                         .build(lang);
                 boolean warM = player.getSpentThingsThisWindow().contains("warmachine");
+                boolean industrySecrets =
+                        player.getSpentThingsThisWindow().contains(AxisPromissoryHandler.PRODUCTION_MARKER);
 
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
 
@@ -459,6 +473,9 @@ class DeleteButtonsButtonHandler {
                 }
                 if (warM) {
                     player.addSpentThing("warmachine");
+                }
+                if (industrySecrets) {
+                    AxisPromissoryHandler.applyProduction(player);
                 }
                 if (!game.getStoredValue("manifestDiscount").isEmpty()) {
                     player.addSpentThing("manifest");
