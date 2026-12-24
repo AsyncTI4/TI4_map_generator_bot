@@ -24,6 +24,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.service.leader.CrimsonHeroFighters;
 import ti4.service.leader.PurgeHeroService;
 import ti4.service.leader.UydaiHeroService;
 import ti4.service.tactical.postmovement.AtokeraHeroButton;
@@ -212,18 +213,12 @@ class OtherHeroButtonHandler {
                 }
                 int amt = captureUnitHolder.getUnitCount(key);
                 if (player_.getUnitFromUnitKey(key).getUnitType() == UnitType.Fighter && game.isTwilightsFallMode()) {
-                    int count = 0;
-                    if (!player.getStoredValue("crimsonHeroFF").isEmpty()
-                            && (player.hasUnit("tf-vortexer") || player.hasTech("amalgamation"))) {
-                        count = Integer.parseInt(player.getStoredValue("crimsonHeroFF"));
-                    }
-                    if (count > 0) {
-                        amt = count;
-                    }
+                    amt = CrimsonHeroFighters.amountToRelease(player, amt);
                 }
                 var removed = captureUnitHolder.removeUnit(key, amt);
                 spaceUnitHolder.addUnitsWithStates(key, removed);
             }
+            CrimsonHeroFighters.clear(player);
         }
     }
 
