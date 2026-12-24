@@ -4994,7 +4994,7 @@ public class ButtonHelper {
             fleetCap += 1000;
         }
         if (doesPlayerHaveFSHere("blacktf_flagship", player, tile)) {
-            capacity += 100;
+            capacity += 1000;
         }
         if (doesPlayerHaveFSHere("tf-echoofascension", player, tile)) {
             capacity += 2;
