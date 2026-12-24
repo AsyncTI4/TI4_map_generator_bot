@@ -23,6 +23,15 @@ methods, and early returns rather than through prose explaining what the code do
 - Clear To-Do cases. Where there is a non critical bug or the suspicion of one.
   So it can be found at a later moment, or when someone wants to use similar code or wants to modify code touching the suspected code. Keep this information compact and condense.
 
+## Tests
+
+**Do not widen a method's visibility just so a test can call it.** A `private` method made package-private
+(or `public`) for a test is a smell: it exposes an implementation detail and ties the test to it.
+
+- Test through the entry point production code uses, such as the `@ButtonHandler` method, and assert on what it
+  does: game state, or the messages and buttons it sends (`mockStatic(MessageHelper.class)`).
+- If that is too awkward, the logic probably belongs in its own class with a real interface. Extract it and test that.
+
 ## Discord limits
 
 ### Slash commands

@@ -546,6 +546,7 @@
         "combatHitsOn": 6,
         "combatDieCount": 1,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "homebrewReplacesID": "titans_cruiser2",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/techs/faction/saturn_engine_2.jpg?raw=true"

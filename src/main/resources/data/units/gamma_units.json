@@ -580,6 +580,7 @@
         "combatHitsOn": 5,
         "combatDieCount": 1,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "bombardHitsOn": 4,
         "bombardDieCount": 1,
         "isShip": true,
