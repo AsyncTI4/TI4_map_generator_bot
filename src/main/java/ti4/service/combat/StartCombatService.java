@@ -381,18 +381,7 @@ public class StartCombatService {
                     && (unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) > 0
                             || unitHolder.getUnitCount(Units.UnitType.Spacedock, player2.getColor()) > 0
                             || unitHolder.getUnitCount(Units.UnitType.Monument, player2.getColor()) > 0)) {
-                SupportedLanguage lang = Lang.of(player2);
-                String msg2 = representation("combat.start.removeStructures", player2)
-                        .with("planet", Arg.raw(unitHolder.getName()))
-                        .build(lang);
-                List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red(
-                        player2.factionButtonChecker() + "removeAllStructures_" + unitHolder.getName(),
-                        Msg.of("combat.start.removeStructures.button"),
-                        lang));
-                MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, player, tile, (Planet) unitHolder);
-                buttons.add(Buttons.gray("deleteButtons", Msg.of("combat.start.keepStructures.button"), lang));
-                MessageHelper.sendMessageToChannelWithButtons(player2.getCorrectChannel(), msg2, buttons);
+                offerStructureRemoval(game, player, player2, tile, (Planet) unitHolder);
             }
         } else {
             findOrCreateCombatThread(
@@ -432,6 +421,21 @@ public class StartCombatService {
         for (Player p : List.of(player, player2)) {
             OnyxxaBreakthroughHandler.offerGroundCombatMechButtons(game, p, unitHolder, tile);
         }
+    }
+
+    public static void offerStructureRemoval(Game game, Player invader, Player defender, Tile tile, Planet planet) {
+        SupportedLanguage lang = Lang.of(defender);
+        String message = representation("combat.start.removeStructures", defender)
+                .with("planet", Arg.raw(planet.getName()))
+                .build(lang);
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.red(
+                defender.factionButtonChecker() + "removeAllStructures_" + planet.getName(),
+                Msg.of("combat.start.removeStructures.button"),
+                lang));
+        MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, invader, tile, planet);
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("combat.start.keepStructures.button"), lang));
+        MessageHelper.sendMessageToChannelWithButtons(defender.getCorrectChannel(), message, buttons);
     }
 
     private static void findOrCreateCombatThread(
