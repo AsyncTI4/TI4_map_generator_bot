@@ -11,6 +11,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.strategycard.StrategyCardCompletionService;
 
 class MarkFollowed extends GameStateSubcommand {
 
@@ -35,5 +36,6 @@ class MarkFollowed extends GameStateSubcommand {
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                         .with("card", Arg.raw(Helper.getSCName(sc, getGame()))),
                 getGame());
+        StrategyCardCompletionService.completeIfEveryoneFollowed(getGame(), sc);
     }
 }

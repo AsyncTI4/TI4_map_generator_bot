@@ -219,6 +219,7 @@ import ti4.service.milty.MiltyDraftTile;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
 import ti4.service.transaction.HubrisAllianceRule;
@@ -10103,7 +10104,7 @@ public class ButtonHelper {
                         .with("comma", Arg.yesNo(false))
                         .with("card", Arg.raw(Helper.getSCName(Integer.parseInt(sc), game))),
                 game);
-        game.setTemporaryPingDisable(true);
+        StrategyCardCompletionService.pausePingsUntilAllReact(game, Integer.parseInt(sc));
         game.setStoredValue("fleetLogWhenSCFinished", sc + player.getFaction());
         deleteButtonAndDeleteMessageIfEmpty(event);
         deleteButtonAndDeleteMessageIfEmpty(event, "endTurnWhenAllReactedTo_" + sc, true);
