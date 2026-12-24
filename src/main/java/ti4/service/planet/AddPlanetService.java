@@ -533,7 +533,13 @@ public class AddPlanetService {
                             .build(game));
         }
 
-        if (unitHolder.getTokenList().contains("token_relictoken.png") && player.isRealPlayer()) {
+        Tile tileFrac = game.getTileFromPlanet(unitHolder.getName());
+        if ((unitHolder.getTokenList().contains("token_relictoken.png")
+                        || (!alreadyOwned
+                                && tileFrac != null
+                                && tileFrac.isFracture()
+                                && !unitHolder.getName().equalsIgnoreCase("mirage")))
+                && player.isRealPlayer()) {
             unitHolder.removeToken("token_relictoken.png");
             if (!alreadyOwned) {
                 Button draw = Buttons.green(
