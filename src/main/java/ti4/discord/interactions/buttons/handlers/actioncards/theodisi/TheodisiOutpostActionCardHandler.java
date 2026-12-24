@@ -18,6 +18,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -40,7 +42,9 @@ public class TheodisiOutpostActionCardHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "placeTheodisiOutpost_" + outpost + "|" + planetName,
-                    "Attach to " + Helper.getPlanetRepresentation(planetName, game)));
+                    Msg.of("ac.theodisiOutpostActionCard.attachTo.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game)));
         }
 
         if (buttons.isEmpty()) {
@@ -82,12 +86,11 @@ public class TheodisiOutpostActionCardHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + " attached _"
-                        + outpost.replace('_', ' ')
-                        + "_ to "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + ".");
+                Msg.of("ac.theodisiOutpostActionCard.attachedTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("outpost", outpost.replace('_', ' '))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -145,7 +148,9 @@ public class TheodisiOutpostActionCardHandler {
                         if (planetModel != null && !planetModel.getPlanetTypes().isEmpty()) {
                             buttons.add(Buttons.green(
                                     player.factionButtonChecker() + "resolveExplorationOutpost_" + otherPlanet,
-                                    "Explore " + Helper.getPlanetRepresentation(otherPlanet, game)));
+                                    Msg.of("ac.archaeologistCoopLL.explore.button")
+                                            .with("planet", Helper.getPlanetRepresentation(otherPlanet, game))
+                                            .build(game)));
                         }
                     }
                 }
@@ -207,8 +212,10 @@ public class TheodisiOutpostActionCardHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose how to explore "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".",
+                Msg.of("common.chooseHowExplore")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -223,9 +230,10 @@ public class TheodisiOutpostActionCardHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", produce up to 1 unit in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " due to _Assembly Outpost_.",
+                Msg.of("ac.theodisiOutpostActionCard.produceUpTo1UnitIn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "assemblyOutpost", "place"));
         ButtonHelper.deleteMessage(event);
     }

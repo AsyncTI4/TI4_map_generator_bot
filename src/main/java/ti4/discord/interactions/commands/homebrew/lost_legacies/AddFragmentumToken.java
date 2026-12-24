@@ -26,7 +26,7 @@ class AddFragmentumToken extends GameStateSubcommand {
         String trait = event.getOption("color").getAsString();
         if (!StonebornAbilityHandler.addFragmentumToken(game, player, trait)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.fragmentum").build(game));
+                    event, Msg.of("homebrew.fragmentumTokenCannotAdded").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

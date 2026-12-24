@@ -52,20 +52,18 @@ public final class ExploreHelper {
             return "";
         }
         String planetName = Mapper.getPlanet(planetID) == null
-                ? "`error?`"
-                : Mapper.getPlanet(planetID).getName();
+                ? Msg.of("explore.command.unknownPlanet").build(lang)
+                : Mapper.getPlanet(planetID).localizedName(lang);
         String unitList = planet.getPlayersUnitListEmojisOnHolder(player);
         Msg units = unitList.isEmpty()
                 ? Msg.of("explore.units.none")
                 : Msg.of("explore.units.list").with("units", Arg.raw(unitList));
-        String message = build(units.with("planet", Arg.raw(planetName)), lang);
+        String message = units.with("planet", Arg.raw(planetName)).build(lang);
         if (message.length() > 100) {
-            return build(Msg.of("explore.units.many").with("planet", Arg.raw(planetName)), lang);
+            return Msg.of("explore.units.many")
+                    .with("planet", Arg.raw(planetName))
+                    .build(lang);
         }
         return message;
-    }
-
-    private static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
     }
 }

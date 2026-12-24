@@ -71,7 +71,7 @@ public class ArcanumAbilityHandler {
         if (hasChosenPrimordial(player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.arcanumAbility.primordialTechnologyHasAlreadyBeen")
+                    Msg.of("homebrew.arcanumAbility.primordialTechnologyHasAlreadyBeen")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -81,7 +81,7 @@ public class ArcanumAbilityHandler {
         if (!PRIMORDIAL_TECHS.contains(techId) || Mapper.getTech(techId) == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.arcanumAbility.primordialTechnologyNoLongerValid")
+                    Msg.of("homebrew.arcanumAbility.primordialTechnologyNoLongerValid")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -130,7 +130,7 @@ public class ArcanumAbilityHandler {
 
         List<Button> frags = getRitualFragmentButtons(player);
         List<Button> extraButtons = List.of(
-                Buttons.red("donePurgingRitualFrags", Msg.of("common.game.fragmentsDone.button"), Lang.of(game)));
+                Buttons.red("donePurgingRitualFrags", Msg.of("homebrew.donePurgingFragments.button"), Lang.of(game)));
         List<Button> displayedButtons = frags.size() <= 24
                 ? new ArrayList<>(frags)
                 : NewStuffHelper.buttonPagination(
@@ -153,7 +153,7 @@ public class ArcanumAbilityHandler {
 
         List<Button> frags = getRitualFragmentButtons(player);
         List<Button> extraButtons = List.of(
-                Buttons.red("donePurgingRitualFrags", Msg.of("common.game.fragmentsDone.button"), Lang.of(game)));
+                Buttons.red("donePurgingRitualFrags", Msg.of("homebrew.donePurgingFragments.button"), Lang.of(game)));
         String message = player.getRepresentation() + ", please choose 2 fragments to purge to research a technology.";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
@@ -243,7 +243,8 @@ public class ArcanumAbilityHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.arcanumAbility.technologyResearchButtonHasBeen").build(game));
+                Msg.of("homebrew.arcanumAbility.technologyResearchButtonHasBeen")
+                        .build(game));
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),

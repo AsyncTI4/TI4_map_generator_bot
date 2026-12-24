@@ -120,6 +120,10 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(synergy.get(1)).orElse(TechnologyType.NONE);
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "name", name, language);
     }
@@ -131,19 +135,27 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        return getFactionEmoji() + " _" + name + "_ " + getSynergyEmojis() + " " + source.emoji();
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        return getFactionEmoji() + " _" + localizedName(language) + "_ " + getSynergyEmojis() + " " + source.emoji();
     }
 
     public String getRepresentation(boolean includeCardText) {
-        StringBuilder sb = new StringBuilder(getNameRepresentation());
+        return getRepresentation(includeCardText, SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(boolean includeCardText, SupportedLanguage language) {
+        StringBuilder sb = new StringBuilder(getNameRepresentation(language));
         if (includeCardText) {
-            sb.append("\n> ").append(text);
+            sb.append("\n> ").append(localizedText(language));
             if (notes != null) {
                 sb.append("\n> -# [").append(notes).append("]");
             }
             getLinkedUnit()
                     .ifPresent(unit -> sb.append("\n> ")
-                            .append(unit.getNameRepresentation())
+                            .append(unit.getNameRepresentation(null, language))
                             .append(": ")
                             .append(unit.getRulesText().trim()));
         }
@@ -189,7 +201,7 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         // DESCRIPTION
         String description = Msg.of("common.embed.synergy")
                         .with("symbols", getSynergyEmojis())
-                        .build(language) + "\n" + text;
+                        .build(language) + "\n" + localizedText(language);
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }

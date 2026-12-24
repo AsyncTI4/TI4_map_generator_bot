@@ -183,6 +183,7 @@
         "phase": "Strategy",
         "window": "When another player chooses a strategy card during the strategy phase",
         "text": "That player must choose a different strategy card instead, if able.",
+        "automationID": "disgrace",
         "flavorText": "In the months that followed the report, the Council was quick to censure the Jol-Nar for their unethical practices.",
         "source": "asteroid"
     },
@@ -213,6 +214,7 @@
         "phase": "Action",
         "window": "After another player activates a system that contains 1 of your command tokens",
         "text": "Return that command token to your tactic pool.",
+        "automationID": "counterstroke",
         "flavorText": "\"That's the thing about loyalty - \" Viktor mused, turning one of the pieces backward, facing its own side. \"It can be bought.\"",
         "source": "asteroid"
     },

@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SendRandomPN extends GameStateSubcommand {
@@ -27,7 +28,8 @@ class SendRandomPN extends GameStateSubcommand {
         Game game = getGame();
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         PromissoryNoteHelper.sendRandom(event, game, getPlayer(), otherPlayer);

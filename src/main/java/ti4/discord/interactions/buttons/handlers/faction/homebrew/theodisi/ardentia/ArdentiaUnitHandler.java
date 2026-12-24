@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.emoji.FactionEmojis;
@@ -112,7 +114,9 @@ public class ArdentiaUnitHandler {
         for (var planet : tile.getPlanetUnitHolders()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + DEPLOY_IRON_CLAW_ON + tile.getPosition() + "|" + planet.getName(),
-                    "Deploy on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                    Msg.of("homebrew.tnelisUnit.deployOn.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game)));
         }
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -145,9 +149,10 @@ public class ArdentiaUnitHandler {
         paymentButtons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + " committed 1 mech to " + Helper.getPlanetRepresentation(planetName, game)
-                        + " using _Iron Claw Division's_ **DEPLOY** ability.\n\nPlease use the buttons below to pay 3 influence.",
+                Msg.of("homebrew.ardentiaUnit.committed1MechToUsingIron")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 paymentButtons);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mf " + planetName);
         ButtonHelper.deleteMessage(event);

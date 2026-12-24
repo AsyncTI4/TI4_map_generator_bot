@@ -31,6 +31,7 @@ import ti4.model.StrategyCardModel;
 import ti4.service.button.ReactionService;
 import ti4.service.fow.FowAutoDeclineService;
 import ti4.service.strategycard.ImperialDrawQueue;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.strategycard.StrategyCardMessageService;
 import ti4.service.turn.StartTurnService;
 import ti4.spring.service.deploy.ActiveLeaseService;
@@ -131,11 +132,12 @@ public class FastScFollowCron {
                     game.setStoredValue("scPlayPingCount" + sc + player.getFaction(), "2");
                     changed = true;
                     afterSave.accept(() -> {
-                        String message = notFollowing.build(Lang.forCorrectChannel(player));
+                        String message = notFollowing.build(Lang.of(player));
                         ButtonHelper.sendMessageToRightStratThread(
                                 player, game, message, ButtonHelper.getStratName(sc));
                         ReactionService.addReaction(player, true, "not following.", "", scMessage.messageId(), game);
                     });
+                    StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc, afterSave);
 
                     StrategyCardModel scModel =
                             game.getStrategyCardModelByInitiative(sc).orElse(null);

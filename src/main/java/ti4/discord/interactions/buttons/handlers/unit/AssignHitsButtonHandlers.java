@@ -39,7 +39,6 @@ import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.regex.RegexService;
-import ti4.service.tactical.TacticalMessages;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParseUnitService;
 import ti4.service.unit.ParsedUnit;
@@ -117,7 +116,7 @@ class AssignHitsButtonHandlers {
                     List<Button> systemButtons =
                             ButtonHelper.getButtonsForRemovingAllUnitsInSystem(player, game, tile, assignHitsType);
                     MessageHelper.editMessageButtons(event, systemButtons);
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), text(msg, player, game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg.build(player));
                     FOWCombatThreadMirroring.mirrorMessage(event, game, msg);
                 },
                 x -> {});
@@ -167,7 +166,7 @@ class AssignHitsButtonHandlers {
                     List<Button> systemButtons =
                             ButtonHelper.getButtonsForRemovingAllUnitsInSystem(player, game, tile, assignHitsType);
                     MessageHelper.editMessageButtons(event, systemButtons);
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), text(msg, player, game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg.build(player));
                     FOWCombatThreadMirroring.mirrorMessage(event, game, msg);
                 },
                 x -> {});
@@ -217,7 +216,7 @@ class AssignHitsButtonHandlers {
 
                     List<Button> repairButtons = ButtonHelper.getButtonsForRepairingUnitsInASystem(player, tile);
                     MessageHelper.editMessageButtons(event, repairButtons);
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), text(msg, player, game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg.build(player));
                     FOWCombatThreadMirroring.mirrorMessage(event, game, msg);
                 },
                 x -> {
@@ -337,10 +336,9 @@ class AssignHitsButtonHandlers {
                 player, game, game.getTileByPosition(pos), assignType);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                text(
-                        Msg.of("combat.hits.useButtons").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                        player,
-                        game),
+                Msg.of("combat.hits.useButtons")
+                        .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                        .build(player),
                 buttons);
     }
 
@@ -374,16 +372,12 @@ class AssignHitsButtonHandlers {
     }
 
     private static String sustainedText(Msg sustained, Msg cancelsTwo, Player reader, Game game) {
-        String text = text(sustained, reader, game);
-        return cancelsTwo == null ? text : text + "\n" + text(cancelsTwo, reader, game);
+        String text = sustained.build(reader);
+        return cancelsTwo == null ? text : text + "\n" + cancelsTwo.build(reader);
     }
 
     private static Msg noPing(Msg key, Player player) {
         return key.with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
-    }
-
-    private static String text(Msg msg, Player reader, Game game) {
-        return TacticalMessages.build(msg, reader);
     }
 
     private String getAssignHitsType(Game game, Player player) {

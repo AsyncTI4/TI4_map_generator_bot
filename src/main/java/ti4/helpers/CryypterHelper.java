@@ -28,6 +28,8 @@ import ti4.game.Space;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -78,7 +80,8 @@ public final class CryypterHelper {
         game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_cryypter"));
         // TODO: swap Xxcha and Keleres!Xxcha heroes
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("common.game.voices").build(game));
+                event.getMessageChannel(),
+                Msg.of("common.setGameVoicesCouncilMode").build(game));
     }
 
     // Envoys
@@ -503,11 +506,11 @@ public final class CryypterHelper {
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green(
                             "handleNaazEnvoy_Gain",
-                            Msg.of("common.game.purgeTwo.button"),
+                            Msg.of("common.purge2FragmentsGainRelic.button"),
                             Lang.of(game),
                             ExploreEmojis.Relic));
                     buttons2.add(Buttons.gray(
-                                    "handleNaazEnvoy_Bottom", Msg.of("common.game.relicBottom.button"), Lang.of(game))
+                                    "handleNaazEnvoy_Bottom", Msg.of("common.putRelicBottomDeck.button"), Lang.of(game))
                             .withEmoji(Emoji.fromUnicode("🔽")));
                     buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons2);
@@ -675,16 +678,23 @@ public final class CryypterHelper {
         String tokenName = "creuss" + type;
         Tile tile = game.getTileByPosition(tilePos);
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        String msg = player.getRepresentation() + " moved " + MiscEmojis.getCreussWormhole(tokenName) + " " + type
-                + " wormhole to " + tile.getRepresentationForButtons(game, player);
+        String origin = "";
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                msg += " (from " + tile_.getRepresentationForButtons(game, player) + ")";
+                origin = tile_.getRepresentationForButtons(game, player);
                 break;
             }
         }
-        msg += ".";
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("common.cryypter.movedWormholeTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
+                        .with("type", type)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("moved", Arg.yesNo(!origin.isEmpty()))
+                        .with("origin", origin)
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -730,7 +740,7 @@ public final class CryypterHelper {
         if (player.hasTechReady("cryypter_pi")) {
             planetButtons.add(Buttons.blue(
                     "exhaustForVotes_cryypterpi_4",
-                    Msg.of("common.game.predictive.button"),
+                    Msg.of("common.predictiveIntelligenceVotes4.button"),
                     Lang.of(player.getGame()),
                     TechEmojis.CyberneticTech));
         }

@@ -34,13 +34,14 @@ class ShowRandomSO extends GameStateSubcommand {
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         if (secrets.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.noSecrets").build(game));
+                    event, Msg.of("command.noSecretObjectivesReveal").build(game));
             return;
         }
 
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 

@@ -46,13 +46,13 @@ class MakeSecretIntoPO extends GameStateSubcommand {
 
         if (playerWithSO == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.notFound").build(game));
+                    event.getChannel(), Msg.of("command.playerNotFound").build(game));
             return;
         }
         if (soName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.makeSecretIntoPO.onlyScoredSecretObjectiveMay")
+                    Msg.of("command.makeSecretIntoPO.onlyScoredSecretObjectiveMay")
                             .build(game));
             return;
         }

@@ -12,6 +12,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -41,13 +43,13 @@ class AncientTradeRoutesAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.recipient")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.different")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -64,7 +66,7 @@ class AncientTradeRoutesAcd2ButtonHandler {
                 p2.getCorrectChannel(),
                 Msg.of("ac.effect.trade")
                         .with("player", p2.getFactionEmoji())
-                        .with("partner", player.getFactionEmojiOrColor())
+                        .with("partner", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

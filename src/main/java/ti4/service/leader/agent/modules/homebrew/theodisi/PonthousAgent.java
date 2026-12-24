@@ -12,6 +12,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -91,9 +94,12 @@ public final class PonthousAgent extends AgentModule<PonthousAgent.Reinforcement
         Player target = use.payload().target();
         Tile system = use.payload().system();
         AddUnitService.addUnits(use.event(), system, game, target.getColor(), "2 fighter, 2 infantry");
-        String message = use.user().getRepresentation() + " exhausted " + use.agentNameFor(target) + " to place 2 "
-                + "fighters and 2 infantry for " + target.getRepresentation() + " in the space area of "
-                + system.getRepresentationForButtons(game, target) + ".";
+        String message = Msg.of("homebrew.ponthousAgent.exhaustedToPlace2FightersAnd")
+                .with("player", use.user().getRepresentation())
+                .with("use", use.agentNameFor(target))
+                .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
+                .with("system", system.getRepresentationForButtons(game, target))
+                .build(game);
         return AgentOutcome.notifyInFog(game, target, message, use.user()).deletingPressedMessage();
     }
 }

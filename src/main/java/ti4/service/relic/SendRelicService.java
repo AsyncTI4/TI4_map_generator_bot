@@ -7,7 +7,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
-import ti4.helpers.RelicExploreTexts;
 import ti4.helpers.RelicHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
@@ -74,11 +73,9 @@ public class SendRelicService {
         }
 
         RelicModel relicModel = Mapper.getRelic(relicID);
-        Msg sent = RelicExploreTexts.withRaw(
-                        RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.send.sent"), player1, PlayerForm.REPRESENTATION),
-                        "receiver",
-                        player2.getRepresentation())
+        Msg sent = Msg.of("explore.relic.send.sent")
+                .withPlayer(player1, PlayerForm.REPRESENTATION)
+                .with("receiver", Arg.player(player2, PlayerForm.REPRESENTATION))
                 .with("relic", Arg.raw(relicModel.getSimpleRepresentation()));
         MessageHelper.sendMessageToCorrectChannel(player1, sent);
         if (game.isFowMode()) MessageHelper.sendMessageToCorrectChannel(player2, sent);

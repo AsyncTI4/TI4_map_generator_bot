@@ -40,11 +40,11 @@ public class StatsTrackingButtonHandler {
             String trackedName = replacementPlayer.getUser().getName();
             replacementPlayer.setStatsTrackedUserName(trackedName);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.stats").build(game));
+                    event.getMessageChannel(), Msg.of("stats.statsTracked").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.statsTracking.statsWillBeTrackedReplaced").build(game));
+                    Msg.of("stats.statsTracking.statsWillBeTrackedReplaced").build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

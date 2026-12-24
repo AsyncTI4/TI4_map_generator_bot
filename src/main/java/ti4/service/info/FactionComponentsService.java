@@ -24,6 +24,9 @@ import ti4.draft.DraftItem;
 import ti4.draft.items.FactionDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.BreakthroughModel;
@@ -41,10 +44,31 @@ public class FactionComponentsService {
             EnumSet.of(DraftCategory.UNIT, DraftCategory.MECH, DraftCategory.FLAGSHIP);
 
     public static void sendFactionComponents(MessageChannel channel, String factionAlias, boolean showMonument) {
+        sendFactionComponents(channel, factionAlias, showMonument, false, Lang.forChannel(channel));
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel, String factionAlias, boolean showMonument, boolean threadIfSplit) {
+        sendFactionComponents(channel, factionAlias, showMonument, threadIfSplit, Lang.forChannel(channel));
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel, String factionAlias, boolean showMonument, SupportedLanguage lang) {
+        sendFactionComponents(channel, factionAlias, showMonument, false, lang);
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel,
+            String factionAlias,
+            boolean showMonument,
+            boolean threadIfSplit,
+            SupportedLanguage lang) {
         String header = "## " + new FactionDraftItem(factionAlias).getTitle(null) + " Components";
         List<List<ContainerChildComponent>> cards = cards(factionAlias, showMonument);
         if (cards.isEmpty()) {
-            MessageHelper.sendMessageToChannel(channel, header + "\nNone.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    header + "\n" + Msg.of("cardsinfo.components.empty").build(lang));
             return;
         }
 
@@ -52,7 +76,11 @@ public class FactionComponentsService {
         MessageV2Builder builder = new MessageV2Builder(channel);
         builder.append(header);
         cards.forEach(card -> appendCard(builder, accents, card));
-        builder.send();
+        if (threadIfSplit) {
+            builder.sendToThreadIfSplit(factionAlias + " faction components");
+        } else {
+            builder.send();
+        }
     }
 
     static List<List<ContainerChildComponent>> cards(String factionAlias, boolean showMonument) {

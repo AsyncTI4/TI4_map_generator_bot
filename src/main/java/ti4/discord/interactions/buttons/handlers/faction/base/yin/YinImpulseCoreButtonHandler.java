@@ -17,6 +17,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -38,7 +39,7 @@ public class YinImpulseCoreButtonHandler {
                 || getSacrificeableShips(player, tile).isEmpty()) return null;
         return Buttons.gray(
                 player.factionButtonChecker() + START_IMPULSE_CORE + tile.getPosition(),
-                Msg.of("common.faction.yin.use.button"),
+                Msg.of("faction.yin.use.button"),
                 Lang.of(player),
                 FactionEmojis.Yin);
     }
@@ -64,7 +65,7 @@ public class YinImpulseCoreButtonHandler {
         List<UnitKey> ships = tile == null ? List.of() : getSacrificeableShips(player, tile);
         if (ships.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Msg.of("common.faction.yin.none").build(game));
+                    event, Msg.of("faction.yin.none").build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -72,16 +73,16 @@ public class YinImpulseCoreButtonHandler {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + RESOLVE_IMPULSE_CORE + tile.getPosition() + "_"
                             + ship.unitTypeVal(),
-                    Msg.of("common.faction.yin.destroy.button").with("ship", ship.humanReadableName()),
+                    Msg.of("faction.yin.destroy.button").with("ship", ship.humanReadableName()),
                     Lang.of(game),
                     ship.unitEmoji()));
         }
-        buttons.add(Buttons.CANCEL);
+        buttons.add(Buttons.cancel(Lang.of(game)));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.faction.yin.choose")
-                        .with("player", player.getRepresentation())
+                Msg.of("faction.yin.choose")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game),
                 buttons);
     }
@@ -93,15 +94,15 @@ public class YinImpulseCoreButtonHandler {
         UnitKey ship = Units.getUnitKey(parts[1], player.getColor());
         if (tile == null || ship == null || !getSacrificeableShips(player, tile).contains(ship)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Msg.of("common.faction.yin.missing").build(game));
+                    event, Msg.of("faction.yin.missing").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(ship), true);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.faction.yin.result")
-                        .with("player", player.getRepresentationNoPing())
+                Msg.of("faction.yin.result")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("ship", ship.unitEmoji())
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -109,8 +110,8 @@ public class YinImpulseCoreButtonHandler {
         if (player.hasTech(MILTYMOD_IMPULSE_CORE)) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("common.faction.yin.target")
-                            .with("player", player.getRepresentation())
+                    Msg.of("faction.yin.target")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game),
                     ButtonHelperModifyUnits.getOpposingUnitsToHit(player, game, tile, false));
             return;
@@ -119,14 +120,13 @@ public class YinImpulseCoreButtonHandler {
         Player opponent = findOpponent(game, player, tile);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("common.faction.yin.opponent").build(game));
+                    event.getMessageChannel(), Msg.of("faction.yin.opponent").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.faction.yin.hit")
-                        .with("player", opponent.getRepresentationUnfogged())
+                Msg.of("faction.yin.hit")
+                        .withPlayer(opponent, PlayerForm.UNFOGGED)
                         .build(game),
                 ButtonHelper.getButtonsForRemovingAllUnitsInSystem(opponent, game, tile, "spacecombat"));
     }

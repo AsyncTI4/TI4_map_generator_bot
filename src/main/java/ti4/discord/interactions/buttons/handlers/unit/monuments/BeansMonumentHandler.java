@@ -31,6 +31,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
@@ -411,8 +413,10 @@ public class BeansMonumentHandler {
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 captured infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Hearth-Home_.");
+                Msg.of("homebrew.beansMonument.placed1CapturedInfantryOnWith")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -471,8 +475,10 @@ public class BeansMonumentHandler {
         game.removeStoredValue(CRYSTELLUM_STATE + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _The Glassway_.");
+                Msg.of("homebrew.beansMonument.readiedWithTheGlassway")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
         ButtonHelper.deleteMessage(event);
     }
@@ -604,9 +610,11 @@ public class BeansMonumentHandler {
                             .toList());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " moved 1 PDS from "
-                            + Helper.getPlanetRepresentation(sourcePlanet.getName(), game) + " to "
-                            + Helper.getPlanetRepresentation(monumentPlanet.getName(), game) + " with _Himinbjörg_.");
+                    Msg.of("homebrew.beansMonument.moved1PdsFromToWith")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                            .with("planet2", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -713,8 +721,10 @@ public class BeansMonumentHandler {
         if (!exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", please explore "
-                            + Helper.getPlanetRepresentation(planetName, game) + " with _The Cyst_.",
+                    Msg.of("homebrew.beansMonument.pleaseExploreWithTheCyst")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     exploreButtons);
         }
         ButtonHelper.deleteMessage(event);
@@ -780,11 +790,15 @@ public class BeansMonumentHandler {
         placeBloomMonumentInfantry(event, game, monumentOwner, planetName);
         BloomAbilityHandler.syncCoexistingAbilities(game, monumentOwner);
         String message = game.isFowMode()
-                ? player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " and placed 1 infantry into coexistence there with _Symbiote_."
-                : player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " and " + monumentOwner.getRepresentationNoPing()
-                        + " placed 1 infantry into coexistence there with _Symbiote_.";
+                ? Msg.of("homebrew.beansMonument.readiedAndPlaced1InfantryInto")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game)
+                : Msg.of("homebrew.beansMonument.readiedAndPlaced1InfantryInto2")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("player2", Arg.player(monumentOwner, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         FoWHelper.notifyAffectedInFog(game, monumentOwner, monumentOwner.getRepresentation() + ", " + message);
         ButtonHelper.deleteMessage(event);
@@ -859,7 +873,7 @@ public class BeansMonumentHandler {
         if (repairButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.beansMonument.thereNoDamagedShipsCan").build(game));
+                    Msg.of("homebrew.beansMonument.thereNoDamagedShipsCan").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1109,9 +1123,12 @@ public class BeansMonumentHandler {
         clearTaMonumentAction(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved " + getAttachmentName(attachment) + " from "
-                        + Helper.getPlanetRepresentation(sourcePlanet.getName(), game) + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanetName, game) + " with _The Exchange_.");
+                Msg.of("homebrew.beansMonument.movedFromToWithTheExchange")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("getAttachmentName", getAttachmentName(attachment))
+                        .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                        .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
+                        .build(game));
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
         ButtonHelper.deleteMessage(event);
     }
@@ -1170,7 +1187,9 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + planet.getName() + "|"
                                 + monumentPlanet.getName() + "|" + activatedTile.getPosition(),
-                        "Move PDS From " + Helper.getPlanetRepresentation(planet.getName(), game)))
+                        Msg.of("homebrew.beansMonument.movePdsFrom.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)))
                 .toList();
     }
 
@@ -1187,7 +1206,9 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + USE_MIGO_MONUMENT_EXPLORE + planet.getName() + "|"
                                 + activeTile.getPosition(),
-                        "Use The Cyst: " + Helper.getPlanetRepresentation(planet.getName(), game)))
+                        Msg.of("homebrew.beansMonument.useTheCyst.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)))
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
@@ -1499,8 +1520,11 @@ public class BeansMonumentHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed _" + monumentName + "_ in the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.beansMonument.placedInTheSpaceAreaOf")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("monumentName", monumentName)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

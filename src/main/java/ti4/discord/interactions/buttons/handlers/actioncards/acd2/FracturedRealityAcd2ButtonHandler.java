@@ -13,6 +13,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -32,7 +35,10 @@ class FracturedRealityAcd2ButtonHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "fracturedRealityShip_" + tile.getPosition() + "_"
                                     + key.unitType().name(),
-                            unit.getName() + " in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("ac.fracturedRealityAcd2.in.button")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }
@@ -74,18 +80,15 @@ class FracturedRealityAcd2ButtonHandler {
         List<Button> buttons = getReplacementShips(player, tile, result).stream()
                 .map(replacement -> Buttons.green(
                         player.factionButtonChecker() + "fracturedRealityPlace_" + replacement.getAsyncId(),
-                        replacement.getName()))
+                        replacement.localizedName(Lang.of(game))))
                 .toList();
-        StringBuilder message = new StringBuilder(player.getRepresentationUnfogged())
-                .append(" rolled ")
-                .append(DiceHelper.formatDiceOutput(dice))
-                .append(" for _Fractured Reality_ and removed their ")
-                .append(unit.getName())
-                .append(" in ")
-                .append(tile.getRepresentationForButtons(game, player))
-                .append(". Choose 1 replacement ship with a cost of ")
-                .append(result)
-                .append(" or less.");
+        StringBuilder message = new StringBuilder(Msg.of("ac.fracturedReality.replacement")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("dice", DiceHelper.formatDiceOutput(dice))
+                .with("unit", unit.localizedName(Lang.of(game)))
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("cost", result)
+                .build(game));
         String loreQuip = getFracturedRealityLoreQuip(result);
         if (loreQuip != null) {
             message.append("\n").append(loreQuip);

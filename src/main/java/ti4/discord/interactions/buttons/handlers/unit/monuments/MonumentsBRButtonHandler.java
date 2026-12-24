@@ -451,7 +451,7 @@ public class MonumentsBRButtonHandler {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.monumentMissing").build(game));
+                    Msg.of("homebrew.unableLocateMonumentTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -24,13 +24,13 @@ class SCRemoveFromGame extends GameStateSubcommand {
         if (game.removeSC(sc)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("status.sCRemoveFromGame.removedStrategyCard")
+                    Msg.of("status.scRemoveFromGame.removedStrategyCard")
                             .with("sc", String.valueOf(sc))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("status.sCRemoveFromGame.strategyCardDidNotExist")
+                    Msg.of("status.scRemoveFromGame.strategyCardDidNotExist")
                             .with("sc", String.valueOf(sc))
                             .build(game));
         }

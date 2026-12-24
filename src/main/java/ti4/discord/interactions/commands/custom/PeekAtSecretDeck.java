@@ -46,7 +46,8 @@ class PeekAtSecretDeck extends GameStateSubcommand {
             peekedSoIndexToDraw -= 1;
             if (peekedSoIndexToDraw < 0) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("common.game.drawIndex").build(game));
+                        event.getChannel(),
+                        Msg.of("game.drawIndexMustGreaterThan").build(game));
                 return;
             } else if (peekedSoIndexToDraw >= peekedObjectives.size()) {
                 MessageHelper.sendMessageToChannel(

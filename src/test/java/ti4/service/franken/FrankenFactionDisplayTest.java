@@ -28,7 +28,7 @@ class FrankenFactionDisplayTest {
         assertEquals(List.of("factionEmbedRefresh", "frankenFactionPage_1", "finishedBuilding"), buttonIds(page));
         ActionRow controls = (ActionRow) page.getComponents().getLast();
         assertEquals(
-                List.of("Обновить сведения о фракции", "Далее", "Завершить создание фракции"),
+                List.of("Обновить информацию о фракции", "Далее", "Завершить создание фракции"),
                 controls.getButtons().stream().map(Button::getLabel).toList());
         assertDoesNotThrow(() -> buildEdit(page));
     }

@@ -185,19 +185,19 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
 
         // Send announcement of pick
         Player player = draftManager.getGame().getPlayer(playerUserId);
-        StringBuilder sb = new StringBuilder();
-        sb.append(player.getPing())
-                .append(" " + Msg.of("setup.draft.snake.picked").build(draftManager.getGame()) + " ");
-        if (source == CommandSource.DETERMINISTIC_PICK) {
-            sb.append(Msg.of("setup.draft.snake.auto").build(draftManager.getGame()) + " ");
-        } else if (source == CommandSource.SLASH_COMMAND) {
-            sb.append(Msg.of("setup.draft.snake.forced").build(draftManager.getGame()) + " ");
-        } else if (source == CommandSource.QUEUED_PICK) {
-            sb.append(Msg.of("setup.draft.snake.queued").build(draftManager.getGame()) + " ");
-        }
-
-        sb.append(DraftMessages.choice(draftManager.getGame(), choice)).append("!");
-        MessageHelper.sendMessageToChannel(draftManager.getGame().getMainGameChannel(), sb.toString());
+        String how = switch (source) {
+            case DETERMINISTIC_PICK -> "auto";
+            case SLASH_COMMAND -> "forced";
+            case QUEUED_PICK -> "queued";
+            default -> "other";
+        };
+        MessageHelper.sendMessageToChannel(
+                draftManager.getGame().getMainGameChannel(),
+                Msg.of("setup.draft.snake.announcePick")
+                        .with("player", player.getPing())
+                        .with("how", how)
+                        .with("pick", DraftMessages.choice(draftManager.getGame(), choice))
+                        .build(draftManager.getGame()));
 
         // Move the draft to the next player
         advanceToNextPlayer(playerOrder);

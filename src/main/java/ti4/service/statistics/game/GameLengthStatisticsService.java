@@ -53,7 +53,7 @@ class GameLengthStatisticsService {
         }
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.gameLengthStatistics.gameLengths"),
+                Msg.of("stats.gameLengthStatistics.gameLengths"),
                 Lang.of(event, null),
                 longMsg.toString());
     }

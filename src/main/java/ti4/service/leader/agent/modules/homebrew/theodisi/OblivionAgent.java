@@ -59,7 +59,7 @@ public final class OblivionAgent extends AgentModule<Player> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 holder.getCardsInfoThread(),
-                Msg.of("common.oblivionAgent.chooseTargetAvarisSeerOblivion").build(game),
+                Msg.of("homebrew.oblivionAgent.chooseTargetAvarisSeerOblivion").build(game),
                 targetButtons(game, holder));
     }
 
@@ -124,13 +124,14 @@ public final class OblivionAgent extends AgentModule<Player> {
         Tile tile = game.getTileByPosition(buttonID.replace(ADD_TOKEN, ""));
         if (tile == null || !canSeeNow(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileAbsent").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.unableLocateTile").build(game));
             return;
         }
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.oblivionAgent.frontierTokenHasBeenPlaced")
+                Msg.of("homebrew.oblivionAgent.frontierTokenHasBeenPlaced")
                         .with("tile", String.valueOf(tile.getRepresentation()))
                         .build(game));
         peekAtFrontierDeck(player, game);
@@ -141,7 +142,7 @@ public final class OblivionAgent extends AgentModule<Player> {
         if (frontierDeck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.frontierEmpty").build(game));
+                    Msg.of("homebrew.frontierDeckEmpty").build(game));
             return;
         }
         String cardId = frontierDeck.getFirst();

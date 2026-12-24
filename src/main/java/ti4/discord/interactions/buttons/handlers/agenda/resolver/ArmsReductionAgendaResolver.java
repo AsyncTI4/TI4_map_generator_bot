@@ -38,10 +38,8 @@ public class ArmsReductionAgendaResolver implements ForAgainstAgendaResolver {
             if (!removeButtons.isEmpty()) {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
-                        AgendaTexts.withPlayer(
-                                        Msg.of("agenda.resolve.armsReduction.remove"),
-                                        player,
-                                        PlayerForm.REPRESENTATION)
+                        Msg.of("agenda.resolve.armsReduction.remove")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("cruisers", Arg.count(Math.max(excessCruisers, 0)))
                                 .with("dreadnoughts", Arg.count(Math.max(excessDreadnoughts, 0))),
                         removeButtons);

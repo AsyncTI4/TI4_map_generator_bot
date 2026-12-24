@@ -85,7 +85,7 @@ public class ActionCardStatsService {
         if (options.weights().total() <= 0 || options.weights().hasNegative()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.actionCardStats.impactScoreWeightsCannotBe").build(Lang.of(event, null)));
+                    Msg.of("stats.actionCardStats.impactScoreWeightsCannotBe").build(Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> showActionCardStats(event, options));
@@ -145,7 +145,7 @@ public class ActionCardStatsService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.actionCardStats.actionCardPlayStatistics"),
+                Msg.of("stats.actionCardStats.actionCardPlayStatistics"),
                 Lang.of(event, null),
                 buildMessage(
                         acDeck,

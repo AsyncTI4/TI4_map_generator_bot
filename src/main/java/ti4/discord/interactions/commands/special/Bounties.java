@@ -6,6 +6,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -21,16 +22,16 @@ class Bounties extends GameStateSubcommand {
         Player player = getPlayer();
         if (game.getRealPlayers().stream().noneMatch(p -> p.hasAbility("marked_prey"))) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.bounties.noPlayerGameHasMarked").build(game));
+                    event, Msg.of("command.bounties.noPlayerGameHasMarked").build(game));
             return;
         }
         if (!player.hasAbility("marked_prey")) {
             String currentBounties = String.join(", ", ZephyrionBountyHandler.getBountyLabels(game));
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.bounties.currentBountiesOther")
+                    Msg.of("command.bounties.currentBountiesOther")
                             .with("bounties", String.valueOf(currentBounties))
-                            .with("empty", currentBounties.isEmpty() ? "yes" : "no")
+                            .with("empty", Arg.yesNo(currentBounties.isEmpty()))
                             .build(game));
             return;
         }

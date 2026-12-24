@@ -21,8 +21,7 @@ public class MinisterAntiquitiesAgendaResolver implements AgendaResolver {
         AgendaTexts.toChannel(
                 event.getChannel(),
                 game,
-                AgendaTexts.withPlayer(
-                        Msg.of("agenda.resolve.ministerAntiquities.drawing"), player2, PlayerForm.REPRESENTATION));
+                Msg.of("agenda.resolve.ministerAntiquities.drawing").withPlayer(player2, PlayerForm.REPRESENTATION));
         RelicHelper.drawRelicAndNotify(player2, event, game);
     }
 }

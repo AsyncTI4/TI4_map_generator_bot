@@ -23,6 +23,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -86,9 +87,10 @@ class ThirtyKRelicButtonHandler {
     }
 
     private static String rediscoveryCardMessage(Game game, Player player, String planet) {
-        return player.getRepresentationUnfogged()
-                + ", choose the exploration card from the discard pile to resolve on "
-                + Helper.getPlanetRepresentation(planet, game) + ".";
+        return Msg.of("homebrew.thirtyKRelic.chooseTheExplorationCardFromThe")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
     }
 
     private static String rediscoveryCardNav(Player player, String planet) {
@@ -217,7 +219,7 @@ class ThirtyKRelicButtonHandler {
         if (player.getTacticalCC() < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.tacticsEmpty").build(player.getGame()));
+                    Msg.of("homebrew.tacticPoolEmpty").build(player.getGame()));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -332,7 +334,7 @@ class ThirtyKRelicButtonHandler {
         RelicModel relic = Mapper.getRelic(relicID);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.thirtyKRelic.targetNoLongerValidSo")
+                Msg.of("homebrew.thirtyKRelic.targetNoLongerValidSo")
                         .with("relic", (relic == null ? relicID : relic.getName()))
                         .build(Lang.of(event, null)));
         ButtonHelper.deleteMessage(event);

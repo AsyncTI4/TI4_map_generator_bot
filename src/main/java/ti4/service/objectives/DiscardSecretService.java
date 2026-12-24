@@ -33,7 +33,7 @@ public class DiscardSecretService {
         }
         boolean removed = game.discardSecretObjective(player.getUserID(), soId);
         if (!removed) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.notFound"));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.noSuchSecretObjectiveId"));
             return false;
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.done"));
@@ -52,7 +52,6 @@ public class DiscardSecretService {
                     player.getCardsInfoThread(),
                     Msg.of("status.secret.discard.undo").with("objective", objective),
                     lang,
-                    game,
                     buttons);
         }
 

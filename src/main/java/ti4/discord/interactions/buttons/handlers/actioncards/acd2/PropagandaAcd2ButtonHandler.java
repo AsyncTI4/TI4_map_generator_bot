@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -61,8 +62,11 @@ class PropagandaAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " exhausted " + Helper.getPlanetRepresentation(planet, game)
-                        + " and placed " + influence + " infantry there for _Propaganda_.");
+                Msg.of("ac.propagandaAcd2.exhaustedAndPlacedInfantryThereFor")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("influence", influence)
+                        .build(game));
 
         if (remaining > 1) {
             sendPropagandaButtons(player, game, remaining - 1);
@@ -84,7 +88,10 @@ class PropagandaAcd2ButtonHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "propagandaTeChoose_" + remaining + "_" + planet,
-                    Helper.getPlanetRepresentation(planet, game) + " (" + uH.getInfluence() + " influence)"));
+                    Msg.of("ac.propagandaAcd2.influence.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .with("uH", uH.getInfluence())
+                            .build(game)));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(

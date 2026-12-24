@@ -116,7 +116,8 @@ public class RevenantAbilityHandler {
         if (hasChosenLeaderSet(player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.revenantAbility.revenantLeaderSetHasAlready").build(game));
+                    Msg.of("homebrew.revenantAbility.revenantLeaderSetHasAlready")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -133,7 +134,7 @@ public class RevenantAbilityHandler {
         if (chosenSet.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.revenantAbility.revenantLeaderSetNoLonger").build(game));
+                    Msg.of("homebrew.revenantAbility.revenantLeaderSetNoLonger").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

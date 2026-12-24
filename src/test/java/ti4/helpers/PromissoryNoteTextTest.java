@@ -55,7 +55,7 @@ class PromissoryNoteTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("transaction.pn.info.handHeader"))).isEqualTo("### __Promissory notes in your hand__:");
         assertThat(en(Msg.of("transaction.pn.info.playAreaHeader")))
                 .isEqualTo("### __Promissory notes in your play area__:");
-        assertThat(en(Msg.of("transaction.pn.info.playAreaEmpty"))).isEqualTo("> None");
+        assertThat(en(Msg.of("common.none"))).isEqualTo("> None");
         assertThat(en(Msg.of("transaction.pn.info.noOwner")
                         .with("player", Arg.raw(P))
                         .with("id", Arg.raw("red_ta"))
@@ -83,7 +83,7 @@ class PromissoryNoteTextTest extends BaseTi4Test {
         // The fragment purge prompt kept its trailing space.
         assertThat(en(Msg.of("transaction.pn.blackMarketForgery.prompt")))
                 .isEqualTo("Please choose the fragments you wish to purge. ");
-        assertThat(en(Msg.of("transaction.command.multipleMatchesFounds")))
+        assertThat(en(Msg.of("transaction.command.multipleMatches")))
                 .isEqualTo("More than one promissory note matches that name. Use the note ID.");
         assertThat(en(Msg.of("transaction.command.noSuchIdNoPeriod")))
                 .isEqualTo("No such promissory note ID found, please retry");

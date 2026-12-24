@@ -18,6 +18,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -52,8 +55,10 @@ class ReconstructionAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose a planet you control in "
-                        + activeSystem.getRepresentationForButtons(game, player) + " for _Reconstruction_.",
+                Msg.of("ac.reconstructionAcd2.chooseAPlanetYouControlIn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", activeSystem.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -75,17 +80,19 @@ class ReconstructionAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " readied "
-                            + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)
-                            + " with _Reconstruction_. It has no planet trait, so the exploration deck portion cannot occur.");
+                    Msg.of("ac.reconstructionAcd2.readiedWithReconstructionItHasNo")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " readied "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)
-                        + " with _Reconstruction_. Choose the matching exploration deck to reveal from.",
+                Msg.of("ac.reconstructionAcd2.readiedWithReconstructionChooseTheMatching")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                        .build(game),
                 buttons);
     }
 
@@ -110,18 +117,17 @@ class ReconstructionAcd2ButtonHandler {
             return;
         }
 
-        StringBuilder sb = new StringBuilder(player.getRepresentation())
-                .append(" revealed the top 3 cards of the ")
-                .append(StringUtils.capitalize(trait))
-                .append(" exploration deck for _Reconstruction_ on ")
-                .append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
-                .append(':');
+        StringBuilder sb = new StringBuilder(Msg.of("ac.reconstruction.reveal")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", StringUtils.capitalize(trait)))
+                .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                .build(game));
 
         int attachmentsResolved = 0;
         for (int x = 0; x < 3; x++) {
             String cardId = game.drawExplore(trait);
             if (cardId == null) {
-                sb.append("\n> No more cards were available in that deck.");
+                sb.append(Msg.of("ac.reconstruction.empty").build(game));
                 break;
             }
 
@@ -130,15 +136,21 @@ class ReconstructionAcd2ButtonHandler {
                 continue;
             }
 
-            sb.append("\n> Revealed ").append(explore.getNameRepresentation());
+            String cardName = explore.getNameRepresentation(Lang.of(game));
             if (Constants.ATTACH.equalsIgnoreCase(explore.getResolution())) {
-                sb.append(" and resolved the attachment.");
+                sb.append(Msg.of("ac.reconstruction.attach")
+                        .with("card", cardName)
+                        .build(game));
                 attachmentsResolved++;
-                String messageText = player.getRepresentation() + " resolved an attachment with _Reconstruction_ on "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game) + ":";
+                String messageText = Msg.of("ac.reconstructionAcd2.resolvedAnAttachmentWithReconstructionOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                        .build(game);
                 ExploreService.resolveExplore(event, cardId, tile, planet, messageText, player, game);
             } else {
-                sb.append(" and discarded it.");
+                sb.append(Msg.of("ac.reconstruction.discard")
+                        .with("card", cardName)
+                        .build(game));
             }
         }
 

@@ -306,7 +306,7 @@ class SearchSources extends Subcommand {
         // Send answer
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.searchSources.sourcesCheck"),
+                Msg.of("command.searchSources.sourcesCheck"),
                 Lang.of(event, null),
                 uniqueComponentSourcesTextList.toString());
     }

@@ -23,6 +23,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -128,8 +129,14 @@ public class ThirtyKCulturalExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DIRECT_IMPORT_MOVE + adjacent.getPosition() + "_"
                                 + tile.getPosition() + "_" + key.unitType().getValue(),
-                        "Move 1 " + key.unitType().humanReadableName() + " From "
-                                + adjacent.getRepresentationForButtons(game, player)));
+                        Msg.of("explore.thirtyKCulturalExplore.move1From.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", key.unitType().plainName())
+                                                .with("name", key.unitType().humanReadableName()))
+                                .with("system", adjacent.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         return buttons;
@@ -167,7 +174,8 @@ public class ThirtyKCulturalExploreHandler {
                 RemoveUnitService.removeUnit(event, from, game, player, from.getSpaceUnitHolder(), type, 1, false);
         if (removed.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.shipGone").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.shipNoLongerThere").build(game));
             return;
         }
         AddUnitService.addUnits(
@@ -178,8 +186,15 @@ public class ThirtyKCulturalExploreHandler {
                         .toList());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " escorts the import convoy in: 1 " + type.humanReadableName()
-                        + " moves into " + to.getRepresentationForButtons(game, player) + " (_Direct Import_).");
+                Msg.of("explore.thirtyKCulturalExplore.escortsTheImportConvoyIn1")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("system", to.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -204,8 +219,10 @@ public class ThirtyKCulturalExploreHandler {
         buttons.add(ThirtyKExploreSupport.decline(player));
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                player.getRepresentation() + ", you may spend 1 commodity or trade good to ready "
-                        + Helper.getPlanetRepresentation(planetID, game) + ".",
+                Msg.of("explore.thirtyKCulturalExplore.youMaySpend1CommodityOr")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game),
                 buttons);
     }
 
@@ -220,15 +237,20 @@ public class ThirtyKCulturalExploreHandler {
             player.setTg(player.getTg() - 1);
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.nothing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.nothingLeftSpend").build(game));
             return;
         }
         PlanetService.refreshPlanet(player, planetID);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " reinvests 1 " + (commodity ? "commodity" : "trade good")
-                        + " and " + Helper.getPlanetRepresentation(planetID, game)
-                        + " is back at work (_Initial Investment Surplus_).");
+                Msg.of("explore.thirtyKCulturalExplore.reinvests1AndIsBackAt")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "detail",
+                                (commodity ? Msg.of("homebrew.choice.commodity") : Msg.of("homebrew.choice.tradeGood")))
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

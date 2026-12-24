@@ -133,7 +133,7 @@ class TeActionCardTextTest extends BaseTi4Test {
                             .with("name", Arg.raw("Sol"))))
                     .isEqualTo("Unlock " + count + " Sol Breakthroughs");
         }
-        assertThat(en(Msg.of("ac.resolve.te.brilliance.ready.button").with("planet", Arg.raw(PLANET))))
+        assertThat(en(Msg.of("common.ready.button").with("planet", Arg.raw(PLANET))))
                 .isEqualTo("Ready " + PLANET);
     }
 

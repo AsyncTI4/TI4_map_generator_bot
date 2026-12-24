@@ -17,6 +17,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -76,8 +78,10 @@ public class RevenantUnitsHandler {
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 inf " + planetName);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " damaged 1 Grave Robber and placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("homebrew.revenantUnits.damaged1GraveRobberAndPlaced")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -91,7 +95,9 @@ public class RevenantUnitsHandler {
                 }
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DAMAGE_GRAVE_ROBBERS + planet.getName(),
-                        "Damage Grave Robber on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("homebrew.revenantUnits.damageGraveRobberOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
         }
         return buttons;

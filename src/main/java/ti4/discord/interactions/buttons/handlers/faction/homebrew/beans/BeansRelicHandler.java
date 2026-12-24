@@ -25,6 +25,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -131,8 +132,10 @@ public class BeansRelicHandler {
         AddPlanetService.addPlanet(player, LIBERTALIA, game, event, false);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed Libertalia in "
-                        + tile.getRepresentationForButtons(game, player) + " and gained control of it.");
+                Msg.of("homebrew.beansRelic.placedLibertaliaInAndGainedControl")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -202,9 +205,15 @@ public class BeansRelicHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " exhausted _River of Paradise_, readied "
-                        + Helper.getPlanetRepresentation(planet, game) + ", and "
-                        + (repairMechs ? "repaired all damaged mechs." : "placed 2 infantry there."));
+                Msg.of("homebrew.beansRelic.exhaustedRiverOfParadiseReadiedAnd")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with(
+                                "detail",
+                                (repairMechs
+                                        ? Msg.of("homebrew.choice.repairedAllDamagedMechs")
+                                        : Msg.of("homebrew.choice.placed2InfantryThere")))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -328,7 +337,7 @@ public class BeansRelicHandler {
             buttons.add(Buttons.red(owner.factionButtonChecker() + DECLINE_OUROBOROS_FRAGMENT, "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments")
+                    Msg.of("homebrew.beansRelic.anotherPlayerPurgedRelicFragments")
                             .build(game),
                     buttons);
         }
@@ -422,7 +431,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.beansRelic.thereNoEligibleStrategyCards").build(game));
+                    Msg.of("homebrew.beansRelic.thereNoEligibleStrategyCards").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -655,7 +664,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.beansRelic.thereNoLegalOutcomesHand").build(game));
+                    Msg.of("homebrew.beansRelic.thereNoLegalOutcomesHand").build(game));
             return true;
         }
         MessageHelper.sendMessageToChannelWithButtons(

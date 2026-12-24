@@ -6,6 +6,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentModule;
@@ -42,9 +45,11 @@ public final class DihmohnAgent extends AgentModule<String> {
                 use.event(), use.game().getTileFromPlanet(planet), use.game(), user.getColor(), "1 inf " + planet);
         return AgentOutcome.of(Message.plain(
                 user,
-                user.getFactionEmojiOrColor() + " landed 1 extra " + UnitEmojis.infantry + " on "
-                        + Helper.getPlanetRepresentation(planet, use.game()) + " using " + use.agentName() + ".\n"
-                        + "-# You must have committed another unit to this planet before you get this infantry."
-                        + " Please do this if you have not already done so."));
+                Msg.of("homebrew.dihmohnAgent.landed1ExtraOnUsingN")
+                        .with("faction", Arg.player(user, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .with("emoji", UnitEmojis.infantry)
+                        .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
+                        .with("use", use.agentName())
+                        .build(user)));
     }
 }

@@ -13,6 +13,9 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.AxisPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
@@ -82,7 +85,7 @@ public class PromissoryNoteHelper {
         checkAndAddPNs(game, player);
         game.checkPromissoryNotes();
         MessageHelper.sendMessageToPlayerCardsInfoThread(
-                player, withPlayer(Msg.of("transaction.pn.info.refreshed"), player, PlayerForm.REPRESENTATION_NO_PING));
+                player, Msg.of("transaction.pn.info.refreshed").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         sendPromissoryNoteInfo(game, player, longFormat);
     }
 
@@ -96,14 +99,14 @@ public class PromissoryNoteHelper {
         StringBuilder sb = new StringBuilder();
 
         // PROMISSORY NOTES
-        sb.append(text(Msg.of("transaction.pn.info.handHeader"), lang, game)).append('\n');
+        sb.append(Msg.of("transaction.pn.info.handHeader").build(lang)).append('\n');
         int index = 1;
         Map<String, Integer> promissoryNotes = player.getPromissoryNotes();
         List<String> promissoryNotesInPlayArea = player.getPromissoryNotesInPlayArea();
         List<String> genericPromissoryNotes = Mapper.getColorPromissoryNoteIDs(game, player.getColor());
 
         if (promissoryNotes.isEmpty()) {
-            return text(Msg.of("transaction.pn.info.empty"), lang, game);
+            return Msg.of("transaction.pn.info.empty").build(lang);
         } else {
             for (Map.Entry<String, Integer> pn : promissoryNotes.entrySet()) {
                 if (!promissoryNotesInPlayArea.contains(pn.getKey())) {
@@ -118,7 +121,7 @@ public class PromissoryNoteHelper {
                     Player pnOwner = game.getPNOwner(pn.getKey());
                     if (pnOwner == null) {
                         MessageHelper.sendMessageToChannel(
-                                player.getCardsInfoThread(), noOwnerMessage(player, pn), lang, game);
+                                player.getCardsInfoThread(), noOwnerMessage(player, pn), lang);
                         continue;
                     }
                     if (!game.isFowMode()) sb.append(pnOwner.getFactionEmoji());
@@ -133,10 +136,10 @@ public class PromissoryNoteHelper {
             if (!excludePlayArea) {
                 // PLAY AREA PROMISSORY NOTES
                 sb.append('\n')
-                        .append(text(Msg.of("transaction.pn.info.playAreaHeader"), lang, game))
+                        .append(Msg.of("transaction.pn.info.playAreaHeader").build(lang))
                         .append('\n');
                 if (promissoryNotesInPlayArea.isEmpty()) {
-                    sb.append(text(Msg.of("transaction.pn.info.playAreaEmpty"), lang, game));
+                    sb.append(Msg.of("common.none").build(lang));
                 } else {
                     for (Map.Entry<String, Integer> pn : promissoryNotes.entrySet()) {
                         if (promissoryNotesInPlayArea.contains(pn.getKey())) {
@@ -152,7 +155,7 @@ public class PromissoryNoteHelper {
                             Player pnOwner = game.getPNOwner(pn.getKey());
                             if (pnOwner == null) {
                                 MessageHelper.sendMessageToChannel(
-                                        player.getCardsInfoThread(), noOwnerMessage(player, pn), lang, game);
+                                        player.getCardsInfoThread(), noOwnerMessage(player, pn), lang);
                                 continue;
                             }
                             if (pnOwner == player) {
@@ -281,7 +284,8 @@ public class PromissoryNoteHelper {
         boolean keepingPromissoryNote = XinPnHandler.consumeReplacedReturn(game, player, id);
         keepingPromissoryNote |= KaltrimBreakthroughHandler.consumeEchoOperativesReturn(game, player, id);
 
-        boolean wouldReturnPromissoryNote = !pn.getPlayArea() || player.isPlayerMemberOfAlliance(owner);
+        boolean wouldReturnPromissoryNote = !pn.getPlayArea()
+                || (player.isPlayerMemberOfAlliance(owner) && !NivynPromissoryHandler.NOTE.equalsIgnoreCase(id));
 
         if (id.endsWith("_ta") && EscapeClauseActionCardHandler.triggerPreset(event, game, player, owner, id)) {
             return;
@@ -325,7 +329,8 @@ public class PromissoryNoteHelper {
             ButtonHelperFactionSpecific.startKaltrimAmbassadors(game, player);
             return;
         }
-        if (pn.getPlayArea() && !player.isPlayerMemberOfAlliance(owner)) {
+        if (pn.getPlayArea()
+                && (!player.isPlayerMemberOfAlliance(owner) || NivynPromissoryHandler.NOTE.equalsIgnoreCase(id))) {
             player.addPromissoryNoteToPlayArea(id);
         } else if (!keepingPromissoryNote) {
             if (!"malevolency".equalsIgnoreCase(id)) {
@@ -350,16 +355,17 @@ public class PromissoryNoteHelper {
         }
 
         String emojiToUse = game.isFowMode() ? "" : owner.getFactionEmoji();
-        Msg played = withPlayer(Msg.of("transaction.pn.played"), player, PlayerForm.REPRESENTATION)
+        Msg played = Msg.of("transaction.pn.played")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id));
-        SupportedLanguage language = Lang.forCorrectChannel(player);
+        SupportedLanguage language = Lang.of(player);
         MessageEmbed pnEmbed = pn.getRepresentationEmbed(language);
 
         // Send the message up top before "resolving" so that buttons are at the bottom
-        MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), text(played, language, game), pnEmbed);
+        MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), played.build(language), pnEmbed);
         if (game.isFowMode()) {
             // Fog of war ping for extra visibility
-            FoWHelper.pingAllPlayersWithFullStats(game, event, player, text(played, Lang.of(game), game));
+            FoWHelper.pingAllPlayersWithFullStats(game, event, player, played.build(Lang.of(game)));
         }
         // And refresh cards info
         sendPromissoryNoteInfo(game, player, false);
@@ -367,12 +373,38 @@ public class PromissoryNoteHelper {
             sendPromissoryNoteInfo(game, owner, false);
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    withPlayer(Msg.of("transaction.pn.played.ownerNotice"), owner, PlayerForm.UNFOGGED)
+                    Msg.of("transaction.pn.played.ownerNotice")
+                            .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id)),
-                    Lang.of(owner),
-                    game);
+                    Lang.of(owner));
         }
 
+        if (AxisPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            AxisPromissoryHandler.applyProduction(player);
+        }
+        if (GhotiPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            GhotiPromissoryHandler.offerSystems(game, player);
+        }
+        if (NivynPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing()
+                            + " may ignore the effects of each anomaly during this tactical action using _Nivyn Guidance_.");
+        }
+        if ("dspnfree".equalsIgnoreCase(id)) {
+            List<Button> buttons = Helper.getPlaceUnitButtons(
+                    event,
+                    player,
+                    game,
+                    game.getTileByPosition(game.getCurrentActiveSystem()),
+                    "freeSystemsPn",
+                    "place");
+
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    player.getRepresentation() + ", use the buttons to produce up to 2 ships using _Broadcast Teams_.",
+                    buttons);
+        }
         if ("bepncryst".equalsIgnoreCase(id)) {
             CrystellumPromissoryHandler.resolveFracture(game, player, event);
         }
@@ -422,20 +454,18 @@ public class PromissoryNoteHelper {
         if ("iff".equalsIgnoreCase(id)) {
             List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
-                    player,
-                    withPlayer(Msg.of("transaction.pn.creussIff.prompt"), player, PlayerForm.UNFOGGED),
-                    buttons);
+                    player, Msg.of("transaction.pn.creussIff.prompt").withPlayer(player, PlayerForm.UNFOGGED), buttons);
         }
 
         if ("sever".equalsIgnoreCase(id)) {
             List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getSeverLocationOptions(game, player));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
-                    player, withPlayer(Msg.of("transaction.pn.sever.prompt"), player, PlayerForm.UNFOGGED), buttons);
+                    player, Msg.of("transaction.pn.sever.prompt").withPlayer(player, PlayerForm.UNFOGGED), buttons);
         }
         if ("greyfire".equalsIgnoreCase(id)) {
             List<Button> buttons = ButtonHelperFactionSpecific.getGreyfireButtons(game);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
-                    player, withPlayer(Msg.of("transaction.pn.greyfire.prompt"), player, PlayerForm.UNFOGGED), buttons);
+                    player, Msg.of("transaction.pn.greyfire.prompt").withPlayer(player, PlayerForm.UNFOGGED), buttons);
         }
         if ("dspnlizh".equalsIgnoreCase(id) || "dspnchei".equalsIgnoreCase(id)) {
             Tile tile = game.getTileByPosition(game.getActiveSystem());
@@ -450,12 +480,12 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, Msg.of("common.game.removeCommand").build(game), buttons);
+                    channel, Msg.of("common.actionMenu.remove").build(game), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    withPlayer(Msg.of("transaction.pn.raghsCall.prompt"), player, PlayerForm.UNFOGGED),
+                    Msg.of("transaction.pn.raghsCall.prompt").withPlayer(player, PlayerForm.UNFOGGED),
                     ButtonHelperFactionSpecific.getRaghsCallButtons(
                             player, game, game.getTileByPosition(game.getActiveSystem())));
         }
@@ -505,22 +535,24 @@ public class PromissoryNoteHelper {
             ButtonHelperAgents.resolveArtunoCheck(player, 2);
             MessageHelper.sendMessageToCorrectChannel(
                     player,
-                    withPlayer(Msg.of("transaction.pn.blackOps.gained"), player, PlayerForm.UNFOGGED)
+                    Msg.of("transaction.pn.blackOps.gained")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("change", Arg.raw(ms)));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    withPlayer(Msg.of("transaction.pn.blackOps.gainTokens"), player, PlayerForm.UNFOGGED)
+                    Msg.of("common.currentCommandTokensGain2Command")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("tokens", Arg.raw(player.getCCRepresentation())),
                     buttons);
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             ActionCardHelper.sendPlotCardInfo(game, owner);
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
-                    withPlayer(Msg.of("transaction.pn.blackOps.ownerPlot"), owner, PlayerForm.REPRESENTATION)
+                    Msg.of("transaction.pn.blackOps.ownerPlot")
+                            .withPlayer(owner, PlayerForm.REPRESENTATION)
                             .with("actor", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
-                    Lang.of(owner),
-                    game);
+                    Lang.of(owner));
             owner.removeOwnedPromissoryNoteByID(id);
             player.removePromissoryNote(id);
             owner.removePromissoryNote(id);
@@ -541,15 +573,14 @@ public class PromissoryNoteHelper {
                 owner.setStrategicCC(owner.getStrategicCC() - 1);
                 MessageHelper.sendMessageToCorrectChannel(
                         owner,
-                        withPlayer(Msg.of("transaction.pn.militarySupport.lostToken"), owner, PlayerForm.UNFOGGED));
+                        Msg.of("transaction.pn.militarySupport.lostToken").withPlayer(owner, PlayerForm.UNFOGGED));
             } else {
                 MessageHelper.sendMessageToCorrectChannel(
-                        owner,
-                        withPlayer(Msg.of("transaction.pn.militarySupport.noToken"), owner, PlayerForm.UNFOGGED));
+                        owner, Msg.of("transaction.pn.militarySupport.noToken").withPlayer(owner, PlayerForm.UNFOGGED));
             }
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    withPlayer(Msg.of("transaction.pn.militarySupport.drop"), player, PlayerForm.UNFOGGED),
+                    Msg.of("transaction.pn.militarySupport.drop").withPlayer(player, PlayerForm.UNFOGGED),
                     buttons);
         }
         if ("malevolency".equalsIgnoreCase(id)) {
@@ -559,11 +590,10 @@ public class PromissoryNoteHelper {
             if (game.playerHasLeaderUnlockedOrAlliance(owner, "xxchacommander")) {
                 MessageHelper.sendMessageToCorrectChannel(
                         owner,
-                        withPlayer(
-                                Msg.of("transaction.pn.politicalSecret.xxchaCommander"), owner, PlayerForm.UNFOGGED));
+                        Msg.of("transaction.pn.politicalSecret.xxchaCommander").withPlayer(owner, PlayerForm.UNFOGGED));
             } else {
                 MessageHelper.sendMessageToCorrectChannel(
-                        owner, withPlayer(Msg.of("transaction.pn.politicalSecret.noVote"), owner, PlayerForm.UNFOGGED));
+                        owner, Msg.of("transaction.pn.politicalSecret.noVote").withPlayer(owner, PlayerForm.UNFOGGED));
             }
             game.setStoredValue(
                     "queuedWhens", game.getStoredValue("queuedWhens").replace(owner.getFaction() + "_", ""));
@@ -581,8 +611,12 @@ public class PromissoryNoteHelper {
             ButtonHelperCommanders.resolveNekroCommanderCheck(player, "ws", game);
             CommanderUnlockCheckService.checkPlayer(player, "mirveda");
             MessageHelper.sendMessageToCorrectChannel(
-                    player, withPlayer(Msg.of("transaction.pn.firesOfTheGashlai.warSun"), player, PlayerForm.UNFOGGED));
-            MahactTokenService.removeFleetCC(game, owner, "due to _Fires of the Gashlai_ being played");
+                    player, Msg.of("transaction.pn.firesOfTheGashlai.warSun").withPlayer(player, PlayerForm.UNFOGGED));
+            MahactTokenService.removeFleetCC(
+                    game,
+                    owner,
+                    Msg.of("common.mahactTokens.reason.firesOfTheGashlai")
+                            .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "fires")));
         }
         if ("sigma_fires".equalsIgnoreCase(id)) {
             player.addTech("ws");
@@ -601,12 +635,14 @@ public class PromissoryNoteHelper {
             int comms = owner.getCommodities();
             int oldTGs = player.getTg();
             owner.setCommodities(0);
-            Msg ownerNotice = withPlayer(Msg.of("transaction.pn.tradeAgreement.played"), owner, PlayerForm.UNFOGGED);
+            Msg ownerNotice = Msg.of("transaction.pn.tradeAgreement.played").withPlayer(owner, PlayerForm.UNFOGGED);
             Msg gained = game.isFowMode()
-                    ? withPlayer(Msg.of("transaction.pn.tradeAgreement.gainedFog"), player, PlayerForm.UNFOGGED)
+                    ? Msg.of("transaction.pn.tradeAgreement.gainedFog")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("oldTg", Arg.count(oldTGs))
                             .with("newTg", Arg.count(oldTGs + comms))
-                    : withPlayer(Msg.of("transaction.pn.tradeAgreement.gained"), player, PlayerForm.UNFOGGED)
+                    : Msg.of("transaction.pn.tradeAgreement.gained")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("owner", Arg.player(owner, PlayerForm.UNFOGGED))
                             .with("commodities", Arg.count(comms))
                             .with("oldTg", Arg.count(oldTGs))
@@ -621,9 +657,9 @@ public class PromissoryNoteHelper {
             if (owner.getStrategicCC() > 0) {
                 owner.setStrategicCC(owner.getStrategicCC() - 1);
                 Msg reducedMsg =
-                        withPlayer(Msg.of("transaction.pn.politicalFavor.tokenRemoved"), owner, PlayerForm.UNFOGGED);
+                        Msg.of("transaction.pn.politicalFavor.tokenRemoved").withPlayer(owner, PlayerForm.UNFOGGED);
                 if (game.isFowMode()) {
-                    MessageHelper.sendMessageToChannel(owner.getPrivateChannel(), reducedMsg, Lang.of(owner), game);
+                    MessageHelper.sendMessageToChannel(owner.getPrivateChannel(), reducedMsg, Lang.of(owner));
                 } else {
                     MessageHelper.sendMessageToChannel(game.getMainGameChannel(), reducedMsg, game);
                 }
@@ -634,14 +670,12 @@ public class PromissoryNoteHelper {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("transaction.pn.politicalFavor.xxchaNoToken"),
-                        Lang.forCorrectChannel(player),
-                        game);
+                        Lang.of(player));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("transaction.pn.politicalFavor.ownerNoToken"),
-                        Lang.forCorrectChannel(player),
-                        game);
+                        Lang.of(player));
             }
         }
         if (("viability_political_favor".equalsIgnoreCase(id))) {
@@ -655,7 +689,7 @@ public class PromissoryNoteHelper {
         if (("scepter".equalsIgnoreCase(id))) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    withPlayer(Msg.of("transaction.pn.scepterOfDominion.prompt"), player, PlayerForm.UNFOGGED),
+                    Msg.of("transaction.pn.scepterOfDominion.prompt").withPlayer(player, PlayerForm.UNFOGGED),
                     Helper.getPlanetSystemDiploButtons(player, game, false, owner));
         }
         if (("dspnkoll".equalsIgnoreCase(id))) {
@@ -669,10 +703,9 @@ public class PromissoryNoteHelper {
             List<Button> afterButtons = AgendaWhensAftersHelper.getAfterButtons(game);
             MessageHelper.sendMessageToChannelWithFactionReact(
                     player.getCorrectChannel(),
-                    text(
-                            withPlayer(Msg.of("transaction.pn.keleresRider.prompt"), player, PlayerForm.REPRESENTATION),
-                            Lang.forCorrectChannel(player),
-                            game),
+                    Msg.of("transaction.pn.keleresRider.prompt")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(Lang.of(player)),
                     game,
                     player,
                     riderButtons);
@@ -729,7 +762,7 @@ public class PromissoryNoteHelper {
         if ("bmf".equalsIgnoreCase(id)) {
             if (fromHand) {
                 String factionChecker = "";
-                SupportedLanguage lang = Lang.forCorrectChannel(player);
+                SupportedLanguage lang = Lang.of(player);
                 List<Button> purgeFragButtons = new ArrayList<>();
                 int culturalFragments = ButtonHelperExplore.getNormalFragmentCount(player, Constants.CULTURAL);
                 int industrialFragments = ButtonHelperExplore.getNormalFragmentCount(player, Constants.INDUSTRIAL);
@@ -751,7 +784,7 @@ public class PromissoryNoteHelper {
                             x++) {
                         Button transact = Buttons.blue(
                                 factionChecker + "purge_Frags_CRF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.cultural.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.cultural.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -762,7 +795,7 @@ public class PromissoryNoteHelper {
                             x++) {
                         Button transact = Buttons.green(
                                 factionChecker + "purge_Frags_IRF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.industrial.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.industrial.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -773,7 +806,7 @@ public class PromissoryNoteHelper {
                             x++) {
                         Button transact = Buttons.red(
                                 factionChecker + "purge_Frags_HRF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.hazardous.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.hazardous.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -783,7 +816,7 @@ public class PromissoryNoteHelper {
                     for (int x = 1; x < frontierFragments + 1; x++) {
                         Button transact = Buttons.gray(
                                 factionChecker + "purge_Frags_URF_" + x,
-                                fragmentLabel(Msg.of("transaction.pn.blackMarketForgery.frontier.button"), x),
+                                fragmentLabel(Msg.of("common.actionMenu.frontier.button"), x),
                                 lang);
                         purgeFragButtons.add(transact);
                     }
@@ -792,9 +825,7 @@ public class PromissoryNoteHelper {
                         ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(player, factionChecker));
                 TheodisiMonumentsHandler.addAsterithRelicPurgeButtons(game, player, purgeFragButtons);
                 Button transact2 = Buttons.red(
-                        factionChecker + "drawRelicFromFrag",
-                        Msg.of("transaction.pn.blackMarketForgery.drawRelic.button"),
-                        lang);
+                        factionChecker + "drawRelicFromFrag", Msg.of("common.finishPurgingDrawRelic.button"), lang);
                 if (player.hasAbility("a_new_edifice")) {
                     transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Explore");
                 }
@@ -803,7 +834,6 @@ public class PromissoryNoteHelper {
                         player.getCorrectChannel(),
                         Msg.of("transaction.pn.blackMarketForgery.prompt"),
                         lang,
-                        game,
                         purgeFragButtons);
             }
         }
@@ -815,7 +845,7 @@ public class PromissoryNoteHelper {
                     exploreButtons);
         }
         if ("sigma_primitivism".equalsIgnoreCase(id)) {
-            Button transact2 = Buttons.green("gain_CC", Msg.of("common.game.gainCommand.button"), Lang.of(game));
+            Button transact2 = Buttons.green("gain_CC", Msg.of("common.gain1CommandToken.button"), Lang.of(game));
             int oldTgs = player.getTg();
             player.setTg(oldTgs + 4);
             MessageHelper.sendMessageToChannelWithButton(
@@ -886,10 +916,7 @@ public class PromissoryNoteHelper {
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("transaction.pn.combatModifier"),
-                    Lang.forCorrectChannel(player),
-                    game);
+                    event.getMessageChannel(), Msg.of("common.combatModifierAppliedNextTime"), Lang.of(player));
         }
     }
 
@@ -904,27 +931,21 @@ public class PromissoryNoteHelper {
         }
         SupportedLanguage lang = Lang.of(targetPlayer);
         StringBuilder sb = new StringBuilder();
-        sb.append(text(
-                        Msg.of("transaction.pn.showAll.header")
-                                .with("game", Arg.raw(game.getName()))
-                                .with("name", Arg.raw(player.getUserName())),
-                        lang,
-                        game))
+        sb.append(Msg.of("transaction.pn.showAll.header")
+                        .with("game", Arg.raw(game.getName()))
+                        .with("name", Arg.raw(player.getUserName()))
+                        .build(lang))
                 .append('\n');
         List<String> promissoryNotes =
                 new ArrayList<>(player.getPromissoryNotes().keySet());
         Collections.shuffle(promissoryNotes, RandomHelper.current());
         int index = 1;
         for (String id : promissoryNotes) {
-            sb.append(text(
-                            Msg.of("transaction.pn.showAll.entry")
-                                    .with("index", Arg.raw(String.valueOf(index)))
-                                    .with(
-                                            "pn",
-                                            Arg.raw(Mapper.getPromissoryNote(id).getName()))
-                                    .with("owner", Arg.raw(game.getPNOwner(id).getFactionEmojiOrColor())),
-                            lang,
-                            game))
+            sb.append(Msg.of("transaction.pn.showAll.entry")
+                            .with("index", Arg.raw(String.valueOf(index)))
+                            .with("pn", Arg.raw(Mapper.getPromissoryNote(id).getName()))
+                            .with("owner", Arg.raw(game.getPNOwner(id).getFactionEmojiOrColor()))
+                            .build(lang))
                     .append('\n');
             index++;
         }
@@ -938,7 +959,7 @@ public class PromissoryNoteHelper {
         List<String> promissoryNotes = new ArrayList<>(promissoryNoteCounts.keySet());
         if (promissoryNotes.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("transaction.pn.sendRandom.empty"), Lang.of(event, game), game);
+                    event.getMessageChannel(), Msg.of("transaction.pn.sendRandom.empty"), Lang.of(event, game));
         }
         for (String pn : sourcePlayer.getPromissoryNotesInPlayArea()) {
             promissoryNotes.remove(pn);
@@ -952,8 +973,7 @@ public class PromissoryNoteHelper {
                 sourcePlayer.getCardsInfoThread(),
                 lostMessage(
                         sourcePlayer, Mapper.getPromissoryNote(promissoryNoteId).getName()),
-                Lang.of(sourcePlayer),
-                game);
+                Lang.of(sourcePlayer));
 
         targetPlayer.setPromissoryNote(promissoryNoteId);
         sendPromissoryNoteInfo(game, targetPlayer, false);
@@ -962,22 +982,24 @@ public class PromissoryNoteHelper {
                 targetPlayer.getCardsInfoThread(),
                 gainedMessage(
                         targetPlayer, Mapper.getPromissoryNote(promissoryNoteId).getName()),
-                Lang.of(targetPlayer),
-                game);
+                Lang.of(targetPlayer));
     }
 
     public static Msg lostMessage(Player player, String pnName) {
-        return withPlayer(Msg.of("transaction.pn.lost"), player, PlayerForm.REPRESENTATION)
+        return Msg.of("transaction.pn.lost")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("pn", Arg.raw(pnName));
     }
 
     public static Msg gainedMessage(Player player, String pnName) {
-        return withPlayer(Msg.of("transaction.pn.gained"), player, PlayerForm.REPRESENTATION)
+        return Msg.of("transaction.pn.gained")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("pn", Arg.raw(pnName));
     }
 
     private static Msg noOwnerMessage(Player player, Map.Entry<String, Integer> pn) {
-        return withPlayer(Msg.of("transaction.pn.info.noOwner"), player, PlayerForm.REPRESENTATION)
+        return Msg.of("transaction.pn.info.noOwner")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("id", Arg.raw(pn.getKey()))
                 .with("number", Arg.raw(String.valueOf(pn.getValue())));
     }
@@ -994,13 +1016,5 @@ public class PromissoryNoteHelper {
 
     private static Msg fragmentLabel(Msg label, int count) {
         return label.with("count", Arg.raw(String.valueOf(count)));
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
     }
 }

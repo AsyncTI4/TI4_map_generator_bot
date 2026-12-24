@@ -1,7 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
@@ -20,22 +19,16 @@ public record PoliticalCensureAgendaResolver(String agendaId) implements AgendaR
         }
         StringBuilder message = new StringBuilder();
         Integer poIndex = game.addCustomPO(CustomObjective.POLITICAL_CENSURE, 1);
-        message.append(AgendaTexts.text(
-                        AgendaTexts.withRaw(
-                                Msg.of("agenda.resolve.customObjective.added"), "objective", "Political Censure"),
-                        game))
+        message.append(Msg.of("agenda.resolve.customObjective.added")
+                        .with("objective", "Political Censure")
+                        .build(game))
                 .append("\n");
         game.scorePublicObjective(player2.getUserID(), poIndex);
         if (!game.isFowMode()) {
-            message.append(AgendaTexts.text(
-                            AgendaTexts.withRaw(
-                                    AgendaTexts.withPlayer(
-                                            Msg.of("agenda.resolve.customObjective.scored"),
-                                            player2,
-                                            PlayerForm.REPRESENTATION),
-                                    "objective",
-                                    "Political Censure"),
-                            game))
+            message.append(Msg.of("agenda.resolve.customObjective.scored")
+                            .withPlayer(player2, PlayerForm.REPRESENTATION)
+                            .with("objective", "Political Censure")
+                            .build(game))
                     .append("\n");
         }
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message.toString());

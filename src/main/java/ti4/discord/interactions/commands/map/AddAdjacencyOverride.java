@@ -44,7 +44,7 @@ class AddAdjacencyOverride extends GameStateSubcommand {
         if (primaryTile.isBlank() || secondaryTile.isBlank() || direction == -1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.addAdjacencyOverride.badDataTryAgain").build(getGame()));
+                    Msg.of("map.addAdjacencyOverride.badDataTryAgain").build(getGame()));
             return;
         }
         getGame().addAdjacentTileOverride(primaryTile, direction, secondaryTile);

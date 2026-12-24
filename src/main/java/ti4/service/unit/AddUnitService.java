@@ -90,7 +90,7 @@ public class AddUnitService {
             List<RemovedUnit> removed) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.crown").build(game));
+                    event, Msg.of("common.unitsCannotPlacedIntoCoexistence").build(game));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
@@ -113,7 +113,7 @@ public class AddUnitService {
             GenericInteractionCreateEvent event, Tile tile, Game game, String color, String unitList) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.crown").build(game));
+                    event, Msg.of("common.unitsCannotPlacedIntoCoexistence").build(game));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
@@ -297,6 +297,7 @@ public class AddUnitService {
         CommanderUnlockCheckService.checkPlayer(
                 player,
                 "dream",
+                "ghemina",
                 "myrr",
                 "oblivion",
                 "revenantxytheris",

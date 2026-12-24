@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -79,17 +80,26 @@ abstract class PlanetAddRemove extends GameStateSubcommand {
                         .toList();
                 if (possiblePlanets.isEmpty()) {
                     if (player.getPlanets().remove(planetID)) { // To remove an invalid planet from player
-                        MessageHelper.sendMessageToEventChannel(event, "> Invalid planet '" + planetID + "'' removed.");
+                        MessageHelper.sendMessageToEventChannel(
+                                event,
+                                Msg.of("planet.planets.invalid")
+                                        .with("planet", planetID)
+                                        .build(game));
                         return;
                     }
                     MessageHelper.sendMessageToEventChannel(
-                            event, "> No matching Planet '" + planetID + "'' found - please try again.");
+                            event,
+                            Msg.of("planet.planets.missing")
+                                    .with("planet", planetID)
+                                    .build(game));
                     return;
                 } else if (possiblePlanets.size() > 1) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            "> More than one Planet matching '" + planetID + "'' found: " + possiblePlanets
-                                    + " - please try again.");
+                            Msg.of("planet.planets.ambiguous")
+                                    .with("planet", planetID)
+                                    .with("matches", possiblePlanets.toString())
+                                    .build(game));
                     return;
                 }
                 String planet = possiblePlanets.getFirst();

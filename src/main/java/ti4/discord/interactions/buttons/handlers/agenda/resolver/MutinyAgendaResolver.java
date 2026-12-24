@@ -2,7 +2,6 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import java.util.List;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
@@ -33,9 +32,9 @@ public class MutinyAgendaResolver implements AgendaResolver {
         Integer poIndex = game.addCustomPO(objectiveName, agendaWentFor ? 1 : -1);
 
         StringBuilder message = new StringBuilder();
-        message.append(AgendaTexts.text(
-                        AgendaTexts.withRaw(Msg.of("agenda.resolve.customObjective.added"), "objective", objectiveName),
-                        game))
+        message.append(Msg.of("agenda.resolve.customObjective.added")
+                        .with("objective", objectiveName)
+                        .build(game))
                 .append("\n");
         for (var winningOrLosingPlayer : winningOrLosingPlayers) {
             if (winningOrLosingPlayer.getTotalVictoryPoints() < 1 && !agendaWentFor) {
@@ -43,15 +42,10 @@ public class MutinyAgendaResolver implements AgendaResolver {
             }
             game.scorePublicObjective(winningOrLosingPlayer.getUserID(), poIndex);
             if (!game.isFowMode()) {
-                message.append(AgendaTexts.text(
-                                AgendaTexts.withRaw(
-                                        AgendaTexts.withPlayer(
-                                                Msg.of("agenda.resolve.customObjective.scored"),
-                                                winningOrLosingPlayer,
-                                                PlayerForm.REPRESENTATION),
-                                        "objective",
-                                        objectiveName),
-                                game))
+                message.append(Msg.of("agenda.resolve.customObjective.scored")
+                                .withPlayer(winningOrLosingPlayer, PlayerForm.REPRESENTATION)
+                                .with("objective", objectiveName)
+                                .build(game))
                         .append("\n");
             }
             Helper.checkEndGame(game, winningOrLosingPlayer);

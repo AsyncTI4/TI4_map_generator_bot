@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.service.leader.agent.modules.AgentModuleFixture.assertOwnedAgentButton;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.LeaderAgents;
 import ti4.testUtils.BaseTi4Test;
 
@@ -44,8 +45,9 @@ class MahactNaaluTeKeleresAgentsTest extends BaseTi4Test {
         AgentModuleFixture fixture = new AgentModuleFixture("naalu");
         NaaluTeAgent naalu = new NaaluTeAgent();
 
-        assertThat(naalu.exhaustAnnouncementAfterName(
-                        fixture.use(naalu, new NaaluTeAgent.Removal(fixture.tile, fixture.target))))
+        assertThat(naalu.exhaustAnnouncement(fixture.use(naalu, new NaaluTeAgent.Removal(fixture.tile, fixture.target)))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("remove the just-placed command token");
     }
 
@@ -55,9 +57,13 @@ class MahactNaaluTeKeleresAgentsTest extends BaseTi4Test {
         KeleresAgent keleres = new KeleresAgent();
 
         assertThat(keleres.decode(fixture.game, fixture.user, "")).contains(fixture.user);
-        assertThat(keleres.exhaustAnnouncementAfterName(fixture.use(keleres, fixture.user)))
+        assertThat(keleres.exhaustAnnouncement(fixture.use(keleres, fixture.user))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .endsWith("to spend commodities as if they were trade goods.");
-        assertThat(keleres.exhaustAnnouncementAfterName(fixture.use(keleres, fixture.target)))
+        assertThat(keleres.exhaustAnnouncement(fixture.use(keleres, fixture.target))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("to target");
 
         keleres.resolve(fixture.use(keleres, fixture.user));

@@ -84,11 +84,11 @@ public class MatchmakingQueueSearchService {
 
     public Optional<JoinBlocker> findMemberAddBlocker(
             String threadId, String joiningUserId, List<String> existingMemberIds) {
-        Optional<MatchmakingQueueSearch> search =
-                DatabasePersistenceGate.isDisabled() ? Optional.empty() : repository.findByThreadId(threadId);
-        return search.map(found -> QueuedGameJoinValidator.findMemberAddBlocker(
-                        toCriteria(found), joiningUserId, existingMemberIds))
-                .orElseGet(() -> QueuedGameJoinValidator.findAvoidListBlocker(joiningUserId, existingMemberIds));
+        if (DatabasePersistenceGate.isDisabled()) return Optional.empty();
+        return repository
+                .findByThreadId(threadId)
+                .flatMap(found -> QueuedGameJoinValidator.findMemberAddBlocker(
+                        toCriteria(found), joiningUserId, existingMemberIds));
     }
 
     @Transactional

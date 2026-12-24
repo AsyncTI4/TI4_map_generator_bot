@@ -19,7 +19,7 @@ public class GameStatisticsService {
         if (statType == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.gameStatistics.couldNotDetermineStatType").build(Lang.of(event, null)));
+                    Msg.of("stats.gameStatistics.couldNotDetermineStatType").build(Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> getGameStatistics(event, statType));
@@ -54,7 +54,7 @@ public class GameStatisticsService {
                 default ->
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            Msg.of("common.gameStatistics.unknownStatistic")
+                            Msg.of("stats.gameStatistics.unknownStatistic")
                                     .with("statType", String.valueOf(statType))
                                     .build(Lang.of(event, null)));
             }

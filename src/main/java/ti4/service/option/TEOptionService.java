@@ -99,7 +99,7 @@ public class TEOptionService {
 
     @ButtonHandler(value = "editTFHomebrew", save = false)
     private static void postTwilightFallHomebrewOptions(ButtonInteractionEvent event, Game game) {
-        String msg = Msg.of("setup.twilight.homebrew").build(game);
+        String msg = Msg.of("common.weirdGameSetup.options").build(game);
         List<ContainerChildComponent> sections = getTFHomebrewInfo(game);
         MessageV2Builder builder = new MessageV2Builder(homebrewChannel(game));
         builder.append(msg);
@@ -331,7 +331,7 @@ public class TEOptionService {
     public static void offerTEOptionButtons(Game game, MessageChannel channel) {
         List<Button> galacticEventButtons = getGalacticEventButtons(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.events.prompt"), Lang.of(game), game, galacticEventButtons);
+                channel, Msg.of("setup.events.prompt"), game, galacticEventButtons);
 
         // String msg =
         //         "Thunder's Edge contains a new version of mecatol rex, which is legendary (it's ability allows you to
@@ -339,7 +339,7 @@ public class TEOptionService {
         // game, press this button and it will be added to the map when secrets are dealt.";
         // List<Button> buttons = new ArrayList<>();
         // buttons.add(Buttons.green("addLegendaryMecatol", "Use Legendary Mecatol Rex"));
-        // buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        // buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         // MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, msg, buttons);
 
         // msg =
@@ -348,7 +348,7 @@ public class TEOptionService {
         // (and other TE tiles), press this button.";
         // buttons = new ArrayList<>();
         // buttons.add(Buttons.green("addEntropicScar", "Use Entropic Scar & Other Tiles"));
-        // buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        // buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         // MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, msg, buttons);
 
         // msg =

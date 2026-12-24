@@ -127,6 +127,7 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
                 var dice = mockStatic(DiceHelper.class);
                 var units = mockStatic(AddUnitService.class)) {
             dice.when(() -> DiceHelper.rollDice(10, 1)).thenReturn(List.of(die));
+            dice.when(() -> DiceHelper.formatDiceOutput(List.of(die))).thenCallRealMethod();
             FracturedRealityAcd2ButtonHandler.resolveFracturedRealityShip(
                     player, game, event, "fracturedRealityShip_101_Cruiser");
             assertThat(tile.getSpaceUnitHolder().getUnitCount(UnitType.Cruiser, player))

@@ -17,6 +17,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.CombatModifierModel;
 import ti4.model.HydromorphicCardModel;
@@ -304,9 +306,15 @@ public class HydromorphicCardHandler {
         game.removeStoredValue(TIDAL_BOUNTY + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 neutral "
-                        + unit.type().humanReadableName() + " in " + tile.getRepresentationForButtons(game, player)
-                        + " with _Tidal Bounty_.");
+                Msg.of("homebrew.hydromorphicCard.placed1NeutralInWithTidal")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unit.type().plainName())
+                                        .with("name", unit.type().humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

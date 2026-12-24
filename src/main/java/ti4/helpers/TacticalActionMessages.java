@@ -11,23 +11,19 @@ import ti4.i18n.Msg;
 class TacticalActionMessages {
 
     static Msg representation(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.REPRESENTATION);
+        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION);
     }
 
     static Msg unfogged(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.UNFOGGED);
+        return Msg.of(key).withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg noPing(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.REPRESENTATION_NO_PING);
+        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     static Msg factionEmoji(String key, Player player) {
-        return withPlayer(key, player, PlayerForm.FACTION_EMOJI);
-    }
-
-    private static Msg withPlayer(String key, Player player, PlayerForm form) {
-        return Msg.of(key).with("player", Arg.player(player, form));
+        return Msg.of(key).withPlayer(player, PlayerForm.FACTION_EMOJI);
     }
 
     static Msg cabalCommander(String fighterEmoji, String infantryEmoji) {
@@ -67,7 +63,7 @@ class TacticalActionMessages {
 
     static Msg dummySpaceCannonCoverage(boolean neutral, String system, String position) {
         return Msg.of("tactical.spaceCannon.dummyCoverage")
-                .with("neutral", neutral ? "yes" : "no")
+                .with("neutral", Arg.yesNo(neutral))
                 .with("system", Arg.raw(system))
                 .with("position", Arg.raw(position));
     }
@@ -90,14 +86,11 @@ class TacticalActionMessages {
         return noPing("tactical.activation.spaceCannonDice", owner).with("count", Arg.count(dice));
     }
 
-    static Msg spaceCannonRange(Player player, String owners, String total) {
+    static Msg spaceCannonRange(Player player, String owners, int totalDice) {
         return noPing("tactical.activation.spaceCannonRange", player)
                 .with("owners", Arg.raw(owners))
-                .with("total", Arg.raw(total));
-    }
-
-    static Msg spaceCannonTotal(int dice) {
-        return Msg.of("tactical.activation.spaceCannonTotal").with("count", Arg.count(dice));
+                .with("showTotal", Arg.yesNo(totalDice > 0))
+                .with("count", Arg.count(totalDice));
     }
 
     static Msg l1z1xAgent(Player player, String agent) {
@@ -123,7 +116,7 @@ class TacticalActionMessages {
         return noPing("tactical.remove.removed", player)
                 .with("color", Arg.raw(color))
                 .with("unit", Arg.raw(unit))
-                .with("inSpace", "space".equals(holder) ? "yes" : "no")
+                .with("inSpace", Arg.yesNo("space".equals(holder)))
                 .with("holder", Arg.raw(StringUtils.capitalize(holder)))
                 .with("system", Arg.raw(system));
     }
@@ -138,7 +131,7 @@ class TacticalActionMessages {
     static Msg capturedUnit(Player player, String unit, String holder, String system, Player captor) {
         return noPing("tactical.capture.captured", player)
                 .with("unit", Arg.raw(unit))
-                .with("inSpace", "space".equals(holder) ? "yes" : "no")
+                .with("inSpace", Arg.yesNo("space".equals(holder)))
                 .with("holder", Arg.raw(StringUtils.capitalize(holder)))
                 .with("system", Arg.raw(system))
                 .with("captor", Arg.player(captor, PlayerForm.REPRESENTATION));
@@ -172,7 +165,8 @@ class TacticalActionMessages {
     }
 
     static Msg retreatedGround(Player player, int count, String unitType, String planet, String system) {
-        return withPlayer("tactical.retreat.groundUnits", player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+        return Msg.of("tactical.retreat.groundUnits")
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("count", String.valueOf(count))
                 .with("unitType", Arg.raw(unitType))
                 .with("planet", Arg.raw(planet))

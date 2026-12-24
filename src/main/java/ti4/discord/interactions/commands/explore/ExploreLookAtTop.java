@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -50,7 +51,8 @@ class ExploreLookAtTop extends GameStateSubcommand {
                 .with("trait", Arg.raw(traitNameWithEmoji))
                 .build(player);
 
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + explore.textRepresentation());
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, header + "\n" + explore.textRepresentation(Lang.of(game)));
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("explore.lookAtTop.sent")

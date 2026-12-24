@@ -57,7 +57,7 @@ class FactionCustodianPercentStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.factionCustodianPercentStatistics.factionCustodianPercent"),
+                Msg.of("stats.factionCustodianPercentStatistics.factionCustodianPercent"),
                 Lang.of(event, null),
                 sb.toString());
     }

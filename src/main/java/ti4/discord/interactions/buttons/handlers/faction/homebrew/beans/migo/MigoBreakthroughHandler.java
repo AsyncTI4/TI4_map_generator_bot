@@ -14,6 +14,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -69,10 +73,12 @@ public class MigoBreakthroughHandler {
         player.exhaustTech(context[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                committingPlayer.getRepresentation() + ", " + player.getRepresentationNoPing() + " exhausted _"
-                        + Mapper.getTech(context[1]).getName()
-                        + "_ to resolve _Ythic Symbiosis_ on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+                Msg.of("homebrew.migoBreakthrough.exhaustedToResolveYthicSymbiosisOn")
+                        .withPlayer(committingPlayer, PlayerForm.REPRESENTATION)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("name", Mapper.getTech(context[1]).localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -126,7 +132,9 @@ public class MigoBreakthroughHandler {
     }
 
     private static String getYthicSymbiosisMessage(Game game, Player player, String planetName) {
-        return player.getRepresentationNoPing() + ", choose a technology to exhaust to force units committed to "
-                + Helper.getPlanetRepresentation(planetName, game) + " into coexistence with _Ythic Symbiosis_.";
+        return Msg.of("homebrew.migoBreakthrough.chooseATechnologyToExhaustTo")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
     }
 }

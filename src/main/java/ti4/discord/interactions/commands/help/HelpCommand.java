@@ -48,7 +48,7 @@ public class HelpCommand implements ParentCommand {
         if (message == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.helpCommand.helpFileBlank")
+                    Msg.of("command.helpCommand.helpFileBlank")
                             .with("helpFileName", String.valueOf(helpFileName))
                             .build(Lang.of(event, null)));
             return;

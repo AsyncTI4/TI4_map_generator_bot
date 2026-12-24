@@ -29,7 +29,7 @@ class TacticalMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.build(msg, SupportedLanguage.EN);
+        return msg.build(SupportedLanguage.EN);
     }
 
     @Test
@@ -47,7 +47,7 @@ class TacticalMessagesTest extends BaseTi4Test {
                 Map.entry("tactical.move.chooseSystem", "Please choose a system to move from, or finalize movement."),
                 Map.entry("tactical.move.doneMoving.button", "Done moving"),
                 Map.entry("tactical.move.differentSystem.button", "Activate a different system"),
-                Map.entry("tactical.move.resetAll.button", "Reset all unit movement"),
+                Map.entry("common.resetAllUnitMovement.button", "Reset all unit movement"),
                 Map.entry("tactical.move.openMap.button", "Move on Map (Desktop Only, BETA)"),
                 Map.entry("tactical.move.conclude.button", "Conclude Tactical Action"),
                 Map.entry("tactical.move.gravityRift.button", "Units Travelled Through Gravity Rift"),
@@ -74,7 +74,7 @@ class TacticalMessagesTest extends BaseTi4Test {
                         " (has _Imperator_ for +1 movement for one ship when moving into a legendary planet's system)"),
                 Map.entry("tactical.ability.aetherstream.button", "Declare Aetherstream"),
                 Map.entry("tactical.ability.dominusOrb.button", "Purge Dominus Orb"),
-                Map.entry("tactical.ability.creussMech.button", "Use Creuss Mech"),
+                Map.entry("common.creussMech.button", "Use Creuss Mech"),
                 Map.entry("tactical.ability.moveAvernus.button", "Move Avernus Into This System"),
                 Map.entry("tactical.ability.moveCharon.button", "Move Charon Into This System"),
                 Map.entry("tactical.ability.muaatHero.button", "Nova Seed This Tile"),
@@ -141,11 +141,12 @@ class TacticalMessagesTest extends BaseTi4Test {
         String linePrefix = "> ";
         for (String owner : OWNERS) {
             for (String state : STATES) {
-                assertThat(en(TacticalMessages.moved(2, owner, state, "<:dd:1>")))
+                assertThat(en(TacticalMessages.moved(2, owner, state, "<:dd:1>", null)))
                         .isEqualTo(linePrefix + " moved " + 2 + owner + state + " " + "<:dd:1>");
             }
         }
-        assertThat(en(TacticalMessages.fromPlanet("Jord"))).isEqualTo(" from the planet " + "Jord");
+        assertThat(en(TacticalMessages.moved(2, "", "", "<:dd:1>", "Jord")))
+                .isEqualTo(linePrefix + " moved 2 <:dd:1>" + " from the planet " + "Jord");
         assertThat(en(TacticalMessages.fromElsewhere("<:dd:1>, <:fs:1>")))
                 .isEqualTo("-# Units from elsewhere: " + "<:dd:1>, <:fs:1>");
         assertThat(en(TacticalMessages.gravityRifts(2)))

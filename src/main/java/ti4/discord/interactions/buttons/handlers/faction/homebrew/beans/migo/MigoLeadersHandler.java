@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -55,7 +56,9 @@ public class MigoLeadersHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "heroTechReady_" + planet,
-                    "Ready " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("common.ready.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game)));
         }
         for (String techId : player.getExhaustedTechs()) {
             TechnologyModel tech = Mapper.getTech(techId);

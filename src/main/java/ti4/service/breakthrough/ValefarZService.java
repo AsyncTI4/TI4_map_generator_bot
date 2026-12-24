@@ -24,7 +24,8 @@ public class ValefarZService {
         UnitModel fs = victim.getUnitByBaseType("flagship");
         if (fs == null) {
             MessageHelper.sendMessageToChannel(
-                    nekro.getCorrectChannel(), Msg.of("common.game.flagship").build(game));
+                    nekro.getCorrectChannel(),
+                    Msg.of("faction.targetNoFlagship").build(game));
             return;
         }
         String ability = fs.getAbility().orElse("Cataclysmic Error: " + fs.getName() + " has no text ability.");

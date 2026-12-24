@@ -361,7 +361,8 @@ public class VeylorLeadersHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null || !FoWHelper.playerHasShipsInSystem(player, tile)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileMissing").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.verydithLeaders.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

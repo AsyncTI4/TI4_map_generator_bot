@@ -37,6 +37,7 @@ import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.helpers.adjacency.GridRule;
 import ti4.helpers.adjacency.WormholeRule;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -1033,8 +1034,12 @@ public final class FoWHelper {
                 continue; // skip pinging players if their color is mentioned in the message
             }
             if (getTilePositionsToShow(game, player_).contains(position)) {
-                String playerMessage = player_.getRepresentationUnfogged() + " - System "
-                        + tile.getRepresentationForButtons() + " has been pinged:\n>>> " + message;
+                var language = Lang.of(player_);
+                String playerMessage = Msg.of("fow.system.pinged")
+                        .withPlayer(player_, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(language))
+                        .with("message", message)
+                        .build(language);
                 List<Button> refreshButton = viewSystemButton
                         ? StartCombatService.getGeneralCombatButtons(game, position, player_, player_, "justPicture")
                         : new ArrayList<>();

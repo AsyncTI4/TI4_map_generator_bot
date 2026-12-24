@@ -23,7 +23,7 @@ public class ObjectiveHelper {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.objectiveMissing").build(game));
+                    Msg.of("common.couldNotFindObjectiveLocation").build(game));
         }
         report(game, player, "Stage 1", loc);
     }
@@ -38,7 +38,7 @@ public class ObjectiveHelper {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.objectiveMissing").build(game));
+                    Msg.of("common.couldNotFindObjectiveLocation").build(game));
         }
         report(game, player, "Stage 2", loc);
     }

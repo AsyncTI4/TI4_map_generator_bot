@@ -166,6 +166,10 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         return Mapper.getLocalizedText().field(ModelType.PLANET, id, "name", name, language);
     }
 
+    public String localizedNameNullSafe(SupportedLanguage language) {
+        return Optional.ofNullable(localizedName(language)).orElse("");
+    }
+
     public String localizedLegendaryAbilityName(SupportedLanguage language) {
         return Mapper.getLocalizedText()
                 .field(ModelType.PLANET, id, "legendaryAbilityName", legendaryAbilityName, language);

@@ -17,6 +17,11 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.cheiran.CheiranTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.florzen.FlorzenTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mykomentori.MykomentoriTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
@@ -73,6 +78,7 @@ import ti4.helpers.ignis_aurora.IgnisAuroraHelperTechs;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -126,8 +132,8 @@ public class PlayerTechService {
                 && !ArcanumPrimordialTechHandler.canGainPrimordialTechnology(player, resolvedTechId)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.techAction.primordial")
-                            .with("player", player.getRepresentationNoPing())
+                    Msg.of("tech.cannotGainPrimordialTechnologyUntil")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return;
         }
@@ -141,33 +147,33 @@ public class PlayerTechService {
         ButtonHelperCommanders.resolveNekroCommanderCheck(player, techID, game);
         NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);
         NetrunnersTechHandler.resolveDataMining(event, game, player, techID);
-        String message = Msg.of("common.techAction.added")
-                .with("player", player.getRepresentation())
+        String message = Msg.of("tech.addedTechnology")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("technology", Mapper.getTech(techID).getRepresentation(false, Lang.of(game)))
                 .build(game);
         if ("iihq".equalsIgnoreCase(AliasHandler.resolveTech(techID))) {
-            message += Msg.of("common.techAction.custodia").build(game);
+            message += Msg.of("tech.automaticallyAddedCustodiaVigiliaPlanet").build(game);
         }
         if ("cr2".equalsIgnoreCase(AliasHandler.resolveTech(techID))) {
             if (player.hasUnlockedBreakthrough("mentakbt")) {
-                message += Msg.of("common.techAction.corsair").build(game);
+                message += Msg.of("tech.automaticallyFlippedTablesGraceApplied").build(game);
             }
         }
         if ("dn2".equalsIgnoreCase(AliasHandler.resolveTech(techID))) {
             if (player.hasUnlockedBreakthrough("kortalibt")) {
-                message += Msg.of("common.techAction.tribune").build(game);
+                message += Msg.of("tech.automaticallyFlippedQueensWrathApplied").build(game);
             }
         }
         if ("thkairng".equalsIgnoreCase(AliasHandler.resolveTech(techID))) {
-            message += Msg.of("common.techAction.commodities")
+            message += Msg.of("tech.commoditiesNow")
                     .with("count", player.getCommoditiesTotal())
                     .build(game);
         }
         if ("thveylorg".equalsIgnoreCase(AliasHandler.resolveTech(techID))) {
-            message += Msg.of("common.techAction.sanctum").build(game);
+            message += Msg.of("tech.addedInnerSanctumPlanetCards").build(game);
         }
         if ("tharcanumpmy".equalsIgnoreCase(AliasHandler.resolveTech(techID))) {
-            message += Msg.of("common.techAction.station").build(game);
+            message += Msg.of("tech.addedFabricateStationPlanetCards").build(game);
         }
         CommanderUnlockCheckService.checkPlayer(
                 player, "mirveda", "jolnar", "nekro", "dihmohn", "kryxos", "arcanum", "revenantvanguard");
@@ -197,8 +203,8 @@ public class PlayerTechService {
         if (Mapper.getTech(componentID) != null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.techAction.removed")
-                            .with("player", player.getRepresentation(false, false))
+                    Msg.of("tech.removedTechnology")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with(
                                     "technology",
                                     Mapper.getTech(componentID).getRepresentation(false, Lang.of(player.getGame())))
@@ -206,8 +212,8 @@ public class PlayerTechService {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.techAction.removed")
-                            .with("player", player.getRepresentation(false, false))
+                    Msg.of("tech.removedTechnology")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("technology", componentID)
                             .build(player.getGame()));
         }
@@ -240,10 +246,10 @@ public class PlayerTechService {
                 player.exhaustTech(newestTech);
                 TechnologyModel techModel = Mapper.getTech(AliasHandler.resolveTech(newestTech));
                 String techName = techModel.getName() == null
-                        ? Msg.of("common.techAction.newTech").build(player.getGame())
+                        ? Msg.of("tech.newTechnology").build(player.getGame())
                         : "_" + techModel.localizedName(Lang.of(player)) + "_";
-                String message = Msg.of("common.techAction.move")
-                        .with("player", player.getRepresentation(false, false))
+                String message = Msg.of("tech.sinceRemovedTechnologyExhaustedThen")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("token", (singularity ? "Singularity" : "Valefar"))
                         .with("technology", techName)
                         .with("techName", techName)
@@ -258,8 +264,8 @@ public class PlayerTechService {
         player.purgeTech(techID);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.techAction.purged")
-                        .with("player", player.getRepresentation(false, false))
+                Msg.of("tech.purgedTechnology")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("technology", Mapper.getTech(techID).getRepresentation(false, Lang.of(player.getGame())))
                         .build(player.getGame()));
         DSHelperBreakthroughs.doLanefirBtCheck(player.getGame(), player);
@@ -269,8 +275,8 @@ public class PlayerTechService {
         player.unpurgeTech(techID);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.techAction.restored")
-                        .with("player", player.getRepresentation(false, false))
+                Msg.of("tech.unPurgedTechnology")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("technology", Mapper.getTech(techID).getRepresentation(false, Lang.of(player.getGame())))
                         .build(player.getGame()));
     }
@@ -279,8 +285,8 @@ public class PlayerTechService {
         player.refreshTech(techID);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.techAction.readied")
-                        .with("player", player.getRepresentation(false, false))
+                Msg.of("tech.readiedTechnology")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("technology", Mapper.getTech(techID).getRepresentation(false, Lang.of(player.getGame())))
                         .build(player.getGame()));
     }
@@ -292,6 +298,22 @@ public class PlayerTechService {
         String pos = "";
         String hyphalMigrationTarget = "";
         String wardstoneLatticeContext = "";
+        String blackmailContext = "";
+        String broodPodPosition = "";
+        String psychoactiveRoll = "";
+        String localContractsUnit = "";
+        if (tech.startsWith("dsnokay_")) {
+            localContractsUnit = tech.substring("dsnokay_".length());
+            tech = "dsnokay";
+        }
+        if (tech.startsWith("dsmykog_")) {
+            psychoactiveRoll = tech.substring("dsmykog_".length());
+            tech = "dsmykog";
+        }
+        if (tech.startsWith("dscheir_")) {
+            broodPodPosition = tech.substring("dscheir_".length());
+            tech = "dscheir";
+        }
         if (tech.contains("dskortg")) {
             String[] splitTech = tech.split("_");
             if (splitTech.length > 1) {
@@ -311,6 +333,16 @@ public class PlayerTechService {
             wardstoneLatticeContext = tech.substring("aojotunnwl_".length());
             tech = "aojotunnwl";
         }
+        if (tech.startsWith("dsflorg_")) {
+            blackmailContext = tech.substring("dsflorg_".length());
+            tech = "dsflorg";
+            if (!FlorzenTechHandler.canResolve(game, player, blackmailContext)) {
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(),
+                        "That strategy-card play is no longer available for _Blackmail Programs_.");
+                return;
+            }
+        }
         String inf = "";
         if (tech.contains("_inf") && tech.contains("absol_aida")) {
             tech = tech.replace("_inf", "");
@@ -328,8 +360,8 @@ public class PlayerTechService {
             if (!hasSub) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.missing")
-                                .with("player", player.getRepresentation())
+                        Msg.of("tech.doesNotOwnTechnology")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("technology", techModel.localizedName(Lang.of(game)))
                                 .with("alias", techModel.getAlias())
                                 .build(game));
@@ -339,18 +371,19 @@ public class PlayerTechService {
         if ("tharcanumbg".equals(tech) && !ArcanumTechHandler.canUseSealOfRevelation(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.exploreReturn").build(game));
+                    Msg.of("common.noEligiblePurgedExplorationCard").build(game));
             return;
         }
         if ("thobliviong".equals(tech) && !OblivionTechHandler.canUseMirroredMemories(game, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.playerTech.noEligibleComponentActionCard").build(game));
+                    Msg.of("tech.playerTech.noEligibleComponentActionCard").build(game));
             return;
         }
         if ("tharcanumpmb".equals(tech) && !ArcanumPrimordialTechHandler.canUsePowerWordPlaneShift(game, player)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.planeShift").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("common.noSystemWithoutPlanetsAvailable").build(game));
             return;
         }
         if ("bebloomg".equals(tech)
@@ -363,8 +396,8 @@ public class PlayerTechService {
         if ("frmiscxyrixg".equals(tech) && !player.hasTechReady(tech)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.techAction.loans")
-                            .with("player", player.getRepresentationNoPing())
+                    Msg.of("tech.alreadyExhaustedIntergalacticLibraryLoans")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return;
         }
@@ -372,17 +405,17 @@ public class PlayerTechService {
                 && (!"action".equalsIgnoreCase(game.getPhaseOfGame()) || !player.hasTechReady(tech))) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.techAction.messiah").build(game));
+                    Msg.of("tech.messiahProtocolsMustReadyCan").build(game));
             return;
         }
-        String exhaustMessage = Msg.of("common.techAction.exhausted")
-                .with("player", player.getRepresentation(false, false))
+        String exhaustMessage = Msg.of("tech.exhaustedTechnology")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("technology", techModel.getRepresentation(false, Lang.of(game)))
                 .build(game);
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
                 game.getStoredValue("currentActionSummary" + player.getFaction()) + " "
-                        + Msg.of("common.techAction.summary")
+                        + Msg.of("tech.playerTech.exhaustedTechnology")
                                 .with("name", techModel.localizedName(Lang.of(game)))
                                 .build(game));
         if (game.isShowFullComponentTextEmbeds()) {
@@ -411,6 +444,17 @@ public class PlayerTechService {
         }
 
         switch (tech) {
+            case "dsghemg" -> GheminaTechHandler.resolveWarSong(event, player, game);
+            case "dsnokay" -> {
+                if (!localContractsUnit.isEmpty()) NokarTechHandler.resolve(event, game, player, localContractsUnit);
+            }
+            case "dsmykog" -> {
+                if (!psychoactiveRoll.isEmpty()) MykomentoriTechHandler.resolve(event, game, player, psychoactiveRoll);
+            }
+            case "dscheir" -> {
+                if (!broodPodPosition.isEmpty()) CheiranTechHandler.chooseShip(game, player, broodPodPosition);
+            }
+            case "dsflorg" -> FlorzenTechHandler.resolve(game, player, blackmailContext, event);
             case "tf-armsbrokerage" -> {
                 DSHelperBreakthroughs.axisTechMoveShips(game, player);
                 deleteTheOneButtonIfButtonEvent(event);
@@ -437,8 +481,8 @@ public class PlayerTechService {
                 List<Button> buttons = ActionCardHelper.getDiscardActionCardButtonsWithSuffix(player, "hydromorphic");
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        Msg.of("common.techAction.discard")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("tech.discard1ActionCardDraw")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         buttons);
                 deleteTheOneButtonIfButtonEvent(event);
@@ -470,8 +514,8 @@ public class PlayerTechService {
             case "gls" -> { // Graviton
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.graviton")
-                                .with("player", player.getRepresentation())
+                        Msg.of("tech.exhaustedGravitonLaserSystemAuto")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
                 if (event instanceof ButtonInteractionEvent buttonEvent) {
                     SpringContext.getBean(CombatReplayService.class)
@@ -485,8 +529,8 @@ public class PlayerTechService {
             case "dsbenty" -> {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.replicators")
-                                .with("player", player.getRepresentation())
+                        Msg.of("tech.exhaustedMergedReplicatorsIncreaseProduction")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
                 deleteTheOneButtonIfButtonEvent(event);
             }
@@ -522,7 +566,7 @@ public class PlayerTechService {
             case "absol_dxa" -> { // Dacxive
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Msg.of("common.playerTech.useButtonsDrop2Infantry").build(game),
+                        Msg.of("tech.playerTech.useButtonsDrop2Infantry").build(game),
                         Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
                 deleteTheOneButtonIfButtonEvent(event);
             }
@@ -530,7 +574,7 @@ public class PlayerTechService {
                 deleteTheOneButtonIfButtonEvent(event);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.strike")
+                        Msg.of("tech.destroyingUnitSustainedDamageKrovoz")
                                 .with("player", player.getFactionEmoji())
                                 .build(game));
             }
@@ -538,7 +582,7 @@ public class PlayerTechService {
                 ButtonHelper.deleteTheOneButton(event);
                 Button draw2ACButton = Buttons.gray(
                         player.factionButtonChecker() + "draw2 AC",
-                        Msg.of("common.techAction.drawCards").build(game),
+                        Msg.of("common.draw2ActionCards.button").build(game),
                         CardEmojis.getACEmoji(game));
                 MessageHelper.sendMessageToChannelWithButton(event.getMessageChannel(), "", draw2ACButton);
                 // sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -553,7 +597,7 @@ public class PlayerTechService {
                 if (tile != null) {
                     String tileRep = tile.getRepresentationForButtons(game, player);
                     String ident = player.getFactionEmoji();
-                    String msg = Msg.of("common.techAction.token")
+                    String msg = Msg.of("tech.removedCommandToken")
                             .with("player", ident)
                             .with("system", tileRep)
                             .build(game);
@@ -571,11 +615,11 @@ public class PlayerTechService {
             case "miltymod_hm" -> { // MiltyMod Hyper Metabolism (Gain a CC)
                 Button gainCC = Buttons.green(
                         player.factionButtonChecker() + "gain_CCdeletethismessage",
-                        Msg.of("common.techAction.gainTokens").build(game));
+                        Msg.of("tech.gainCommandTokens.button").build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.gain")
-                                .with("player", player.getFactionEmojiOrColor())
+                        Msg.of("tech.gain1CommandToken")
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                                 .build(game),
                         List.of(gainCC));
             }
@@ -583,11 +627,11 @@ public class PlayerTechService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "gain_CCdeletethismessage",
-                        Msg.of("common.techAction.gainTokens").build(game)));
+                        Msg.of("tech.gainCommandTokens.button").build(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.gain")
-                                .with("player", player.getFactionEmojiOrColor())
+                        Msg.of("tech.gain1CommandToken")
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                                 .build(game),
                         buttons);
             }
@@ -631,8 +675,8 @@ public class PlayerTechService {
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.wound")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("tech.chooseSystemWherePlaceWound")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         buttons);
             }
@@ -642,8 +686,8 @@ public class PlayerTechService {
                         "FFCC_" + player.getFaction() + "_deleteButtons",
                         Msg.of("common.deleteTheseButtons.button"),
                         Lang.of(game));
-                String message = Msg.of("common.techAction.redistribute")
-                        .with("player", player.getRepresentation(false, true))
+                String message = Msg.of("tech.redistribute")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(), message, List.of(Buttons.REDISTRIBUTE_CCs, deleteButton));
@@ -654,14 +698,14 @@ public class PlayerTechService {
             case "tf-radiantsigils" ->
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.sigil")
-                                .with("player", player.getRepresentation())
+                        Msg.of("tech.unfortunatelyTimeIAmToo")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
             case "tf-oracularalgorithms" -> {
                 List<Button> buttons = new ArrayList<>();
                 for (int loc = 1; loc <= game.getPublicObjectives1Peekable().size(); loc++) {
                     String id = player.factionButtonChecker() + "foretellPeak_1_" + loc + "_oracular";
-                    String label = Msg.of("common.techAction.position")
+                    String label = Msg.of("tech.stagePosition")
                             .with("stage", 1)
                             .with("position", loc)
                             .build(game);
@@ -669,29 +713,29 @@ public class PlayerTechService {
                 }
                 for (int loc = 1; loc <= game.getPublicObjectives2Peekable().size(); loc++) {
                     String id = player.factionButtonChecker() + "foretellPeak_2_" + loc + "_oracular";
-                    String label = Msg.of("common.techAction.position")
+                    String label = Msg.of("tech.stagePosition")
                             .with("stage", 2)
                             .with("position", loc)
                             .build(game);
                     buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
                 }
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
-                        Msg.of("common.techAction.done").build(game)));
+                buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
+                        .withLabel(Msg.of("common.donePeeking").build(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.resolve")
-                                .with("player", player.getRepresentationNoPing())
+                        Msg.of("tech.resolve")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game),
                         buttons);
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Msg.of("common.techAction.speaker").build(game));
+                        Msg.of("tech.rulesNoteSpeakerCanChoose").build(game));
             }
             case "mi" -> { // Mageon
                 deleteIfButtonEvent(event);
                 List<Button> buttons = getMageonImplantsButtons(game, player);
-                String message = Msg.of("common.techAction.mageon")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.chooseWhoTargetMageonImplants")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -699,15 +743,15 @@ public class PlayerTechService {
             case "baarvag" -> { // Mageon
                 deleteIfButtonEvent(event);
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
+                buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        Msg.of("common.techAction.drop")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("common.discard")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ActionCardHelper.getDiscardActionCardButtons(player, false));
-                String message = Msg.of("common.techAction.draw")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.afterDiscardingActionCardDraw")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -716,15 +760,14 @@ public class PlayerTechService {
                 deleteIfButtonEvent(event);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.playerTech.purgingRelicFragmentOrSpending")
-                                .build(game));
+                        Msg.of("tech.playerTech.purgingRelicFragmentOrSpending").build(game));
                 ButtonHelperAgents.moveShipToAdjacentSystemStep1(game, player, null);
             }
             case "executiveorder", "executiveorder_br" -> TeHelperTechs.postExecutiveOrderButtons(event, game, player);
             case "nekroc4r", "nanomachines", "tf-nanomachines" -> {
                 List<Button> buttons = ButtonHelperFactionSpecific.getc4RedTechButtons(player);
-                String message = Msg.of("common.techAction.option")
-                        .with("player", player.getRepresentation())
+                String message = Msg.of("tech.chooseOneOptionsTechnology")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -735,15 +778,15 @@ public class PlayerTechService {
             case "dsuydab" -> {
                 game.setDominusOrb(true);
                 ButtonHelper.deleteMessage(event);
-                String message = Msg.of("common.techAction.origin").build(game);
+                String message = Msg.of("common.chooseSystemMove").build(game);
                 List<Button> systemButtons = TacticalActionService.getTilesToMoveFrom(player, game, event);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
             }
             case "dsaxisy" -> {
                 deleteIfButtonEvent(event);
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "sd", "placeOneNDone_skipbuild");
-                String message = Msg.of("common.techAction.dock")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.choosePlanetPlaceMoveSpace")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -757,12 +800,12 @@ public class PlayerTechService {
             }
             case "dsolrar", "tf-dsolrar" -> {
                 ButtonHelper.deleteTheOneButton(event);
-                String message = Msg.of("common.techAction.falseFlag")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.falseFlagOperationsExhaustPlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
-                message = Msg.of("common.techAction.readyPlanet")
-                        .with("player", player.getRepresentationUnfogged())
+                message = Msg.of("common.choosePlanetReady")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 List<Button> buttons = new ArrayList<>();
                 for (String planet : player.getExhaustedPlanets()) {
@@ -783,15 +826,15 @@ public class PlayerTechService {
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.exhaustPlanet")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("common.choosePlanetExhaust")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         buttons);
             }
             case "dskolug" -> {
                 deleteIfButtonEvent(event);
-                String message = Msg.of("common.techAction.stall")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.stalledAppliedBiothermics")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -799,8 +842,8 @@ public class PlayerTechService {
             case "vtx", "absol_vtx" -> { // Vortex
                 deleteIfButtonEvent(event);
                 List<Button> buttons = ButtonHelperFactionSpecific.getUnitButtonsForVortex(player, game);
-                String message = Msg.of("common.techAction.capture")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("common.cabal.chooseUnit")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -808,8 +851,8 @@ public class PlayerTechService {
             case "wg" -> { // Wormhole Generator
                 deleteIfButtonEvent(event);
                 List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
-                String message = Msg.of("common.techAction.wormhole")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.chooseTypeWormholeDrop")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -817,8 +860,8 @@ public class PlayerTechService {
             case "absol_wg" -> { // Absol's Wormhole Generator
                 deleteIfButtonEvent(event);
                 List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
-                String message = Msg.of("common.techAction.wormhole")
-                        .with("player", player.getRepresentationUnfogged())
+                String message = Msg.of("tech.chooseTypeWormholeDrop")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -835,15 +878,15 @@ public class PlayerTechService {
                     AddUnitService.addUnits(event, game.getMecatolTile(), game, player.getColor(), "inf mr");
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Msg.of("common.techAction.lazax")
+                            Msg.of("tech.added1InfantryMecatolRex")
                                     .with("player", player.getFactionEmoji())
                                     .build(game));
                     sendNextActionButtonsIfButtonEvent(event, game, player);
                 } else {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Msg.of("common.techAction.mecatol")
-                                    .with("player", player.getRepresentation())
+                            Msg.of("tech.doNotControlMecatolRex")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .build(game));
                     player.refreshTech("lgf");
                 }
@@ -858,15 +901,15 @@ public class PlayerTechService {
                 deleteIfButtonEvent(event);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.annihilate")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("common.actionMenu.annihilate")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ButtonHelper.getButtonsForConventions(player, game));
                 sendNextActionButtonsIfButtonEvent(event, game, player);
             }
             case "sr", "absol_sar" -> { // Sling Relay or Absol Self Assembley Routines
                 deleteIfButtonEvent(event);
-                String msg = Msg.of("common.techAction.produce").build(game);
+                String msg = Msg.of("tech.chooseSystemProduceShip").build(game);
                 List<Button> buttons = getSlingRelayButtons(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
@@ -875,7 +918,7 @@ public class PlayerTechService {
                 List<Button> buttons = ButtonHelper.getButtonsToExploreReadiedPlanets(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Msg.of("common.game.explorePlanet").build(game),
+                        Msg.of("tech.choosePlanetExplore").build(game),
                         buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
             }
@@ -904,19 +947,19 @@ public class PlayerTechService {
                         if (planet.getUnitCount(UnitType.Pds, player) > 0) {
                             pdsPlanets.add(Buttons.green(
                                     player.factionButtonChecker() + "refresh_" + planet.getName(),
-                                    Msg.of("common.techAction.ready")
+                                    Msg.of("common.ready.button")
                                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                             .build(game)));
                         }
                     }
                 }
                 pdsPlanets.add(
-                        Buttons.red("deleteButtons_spitItOut", Msg.of("common.game.readyDone.button"), Lang.of(game)));
+                        Buttons.red("deleteButtons_spitItOut", Msg.of("common.doneReadying.button"), Lang.of(game)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.volundr")
-                                .with("player", player.getRepresentation())
+                        Msg.of("tech.selectPlanetContainingPdsWould")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game),
                         pdsPlanets);
                 ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
@@ -928,23 +971,23 @@ public class PlayerTechService {
                 game.setStoredValue("hearthcallMoveBonus", player.getFaction());
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.techAction.speed")
-                                .with("player", player.getRepresentationNoPing())
+                        Msg.of("tech.applying1MoveValueEach")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                                 .build(game));
                 ButtonHelper.deleteMessage(event);
             }
             case "aobrynfolkrg" -> {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.shield")
-                                .with("player", player.getRepresentation())
+                        Msg.of("tech.ignoringPlanetaryShieldUntilEnd")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .build(game));
                 ButtonHelper.deleteTheOneButton(event);
             }
             default ->
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.techAction.manual").build(game));
+                        Msg.of("tech.technologyNotAutomatedResolveManually").build(game));
         }
     }
 
@@ -999,7 +1042,8 @@ public class PlayerTechService {
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.nextRoll").build(player.getGame()));
+                    event.getMessageChannel(),
+                    Msg.of("common.combatModifierAppliedNextTime").build(player.getGame()));
         }
     }
 
@@ -1073,13 +1117,13 @@ public class PlayerTechService {
                 && !ListTechService.isTechResearchable(techM, player)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.techAction.requirements")
-                            .with("player", player.getRepresentation())
+                    Msg.of("tech.doesNotMeetPrerequisites")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .with("technology", techM.getNameRepresentation(Lang.of(game)))
                             .build(game));
             return;
         }
-        StringBuilder message = new StringBuilder(Msg.of("common.techAction.acquired")
+        StringBuilder message = new StringBuilder(Msg.of("tech.acquiredTechnology")
                 .with("player", ident)
                 .with("technology", techM.getRepresentation(false, Lang.of(game)))
                 .build(game));
@@ -1104,8 +1148,8 @@ public class PlayerTechService {
             player.refreshTech("dxa_br");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.techAction.daxcive")
-                            .with("player", player.getRepresentation())
+                    Msg.of("tech.gainedTechnologyReadiedDaxciveAnimators")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game));
         }
         String researchSource = shareKnowledge
@@ -1132,16 +1176,16 @@ public class PlayerTechService {
                 if (player.hasRelic("beans_buried_supercomputer")) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            Msg.of("common.techAction.computer")
-                                    .with("player", player.getRepresentation())
+                            Msg.of("tech.purgeBuriedSupercomputerIgnore1")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
                                     .with("technology", techM.getNameRepresentation(Lang.of(game)))
                                     .build(game),
                             List.of(
                                     Buttons.gray(
                                             player.factionButtonChecker() + "beansUseSupercomputer",
-                                            Msg.of("common.techAction.supercomputer")
+                                            Msg.of("tech.buriedSupercomputer.button")
                                                     .build(game)),
-                                    Buttons.DECLINE_DELETE_BUTTONS));
+                                    Buttons.declineDeleteButtons(Lang.of(game))));
                 }
                 TheodisiMonumentsHandler.offerWarzoneLaboratory(game, player, techM);
                 UnitModel upgradedUnit = Mapper.getUnitModelByTechUpgrade(techID);
@@ -1157,8 +1201,8 @@ public class PlayerTechService {
                 buttons.add(MirvedaAgent.button(player));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        Msg.of("common.techAction.agent")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("tech.logicMachinaMirvedaAgentSpending")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("prefix", (player.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : ""))
                                 .with("faction", (player.hasUnexhaustedLeader("yssarilagent") ? "/Yssaril" : ""))
                                 .build(game),
@@ -1167,11 +1211,11 @@ public class PlayerTechService {
             if (player.hasAbility("obsessive_designs")
                     && paymentRequired
                     && "action".equalsIgnoreCase(game.getPhaseOfGame())) {
-                String msg = Msg.of("common.techAction.designs")
-                        .with("player", player.getRepresentation())
+                String msg = Msg.of("tech.obsessiveDesignsAbilityProductionAbility")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
-                String generalMsg = Msg.of("common.techAction.general")
-                        .with("player", player.getFactionEmojiOrColor())
+                String generalMsg = Msg.of("tech.opportunityObsessiveDesignsAbilityBuild")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("unit", techM.localizedName(Lang.of(game)))
                         .build(game);
                 List<Button> buttons;
@@ -1190,29 +1234,30 @@ public class PlayerTechService {
                 if (tile == null) {
                     MessageHelper.sendMessageToChannel(
                             player.getCardsInfoThread(),
-                            Msg.of("common.playerTech.couldNotFindHomeSystem").build(game));
+                            Msg.of("tech.playerTech.couldNotFindHomeSystem").build(game));
                     return;
                 }
                 buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "obsessivedesigns", "place");
                 int val = Helper.getProductionValue(player, game, tile, true);
-                String message2 = Msg.of("common.techAction.production")
+                String message2 = Msg.of("tech.productionValueSystem")
                         .with("message", msg)
                         .with("spending", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile))
                         .with("production", val)
                         .build(game);
                 if (val > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
-                    message2 = Msg.of("common.techAction.commander")
+                    message2 = Msg.of("tech.alsoMoldsFleshVuilraithCommander")
                             .with("message", message2)
                             .build(game);
                 }
                 if (val > 0 && IsPlayerElectedService.isPlayerElected(game, player, "prophecy")) {
-                    message2 += " " + Msg.of("common.techAction.prophecy").build(game);
+                    message2 += " "
+                            + Msg.of("tech.reminderProphecyIxthShouldProduce").build(game);
                 }
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), generalMsg);
                 MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message2);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        Msg.of("common.game.produce").build(game),
+                        Msg.of("common.produceUnits").build(game),
                         buttons);
             }
         }
@@ -1221,8 +1266,8 @@ public class PlayerTechService {
             ZealotsAgent.button(game, player)
                     .ifPresent(button -> MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            Msg.of("common.techAction.ship")
-                                    .with("player", player.getRepresentationUnfogged())
+                            Msg.of("tech.produce1ShipHomeSystem")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .with("agent", AgentLifecycle.agentNameForHolder(game, player, "zealotsagent"))
                                     .build(game),
                             List.of(button)));
@@ -1230,7 +1275,7 @@ public class PlayerTechService {
 
         if (shareKnowledge) {
             game.setStoredValue("ShareKnowledge_" + player.getFaction(), techID);
-            message.append(Msg.of("common.techAction.expires").build(game));
+            message.append(Msg.of("tech.techAutomaticallyRemovedEndNext").build(game));
         }
         if (isResearch) {
             if (techM.getFirstType() == TechnologyType.UNITUPGRADE) {
@@ -1240,7 +1285,8 @@ public class PlayerTechService {
         }
         ButtonHelperCommanders.resolveNekroCommanderCheck(player, techID, game);
         if ("iihq".equalsIgnoreCase(techID)) {
-            message.append(Msg.of("common.techAction.addedPlanet").build(game));
+            message.append(Msg.of("tech.playerTech.automaticallyAddedCustodiaVigiliaPlanet")
+                    .build(game));
         }
         if ("cm".equalsIgnoreCase(techID)
                 && game.getActivePlayer() != null
@@ -1252,8 +1298,8 @@ public class PlayerTechService {
                                 .deleteMessageById(messageId)
                                 .queue(Consumers.nop(), BotLogger::catchRestError));
             }
-            String text = Msg.of("common.techAction.turn")
-                    .with("player", player.getRepresentationUnfogged())
+            String text = Msg.of("tech.nowTurnTurnRound")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with(
                             "turn",
                             Lang.of(game) == SupportedLanguage.RU
@@ -1264,7 +1310,7 @@ public class PlayerTechService {
             Player nextPlayer = EndTurnService.findNextUnpassedPlayer(game, player);
             if (nextPlayer != null && !game.isFowMode()) {
                 if (nextPlayer == player) {
-                    text += Msg.of("common.techAction.passed").build(game);
+                    text += Msg.of("tech.allOtherPlayersPassedTake").build(game);
                 } else {
                     String ping =
                             UserSettingsManager.get(nextPlayer.getUserID()).isPingOnNextTurn()
@@ -1276,24 +1322,24 @@ public class PlayerTechService {
                         numUnpassed += p2.isPassed() || p2.isEliminated() ? 0 : 1;
                         anyPassed |= p2.isPassed() || p2.isEliminated();
                     }
-                    text += Msg.of("common.techAction.next")
+                    text += Msg.of("tech.startTurnOnceYouveEnded")
                                     .with("player", ping)
                                     .build(game) + " ";
                     if (!anyPassed) {
-                        text += Msg.of("common.techAction.noPass").build(game);
+                        text += Msg.of("tech.allPlayersYetPass").build(game);
                     } else if (numUnpassed == 0) {
-                        text += Msg.of("common.techAction.noMore").build(game);
+                        text += Msg.of("tech.noOtherPlayersUnpassed").build(game);
                     } else {
-                        text += Msg.of("common.techAction.remaining")
+                        text += Msg.of("tech.otherPlayerStillUnpassed")
                                 .with("count", numUnpassed)
                                 .build(game);
                     }
                 }
             }
-            String buttonText = Msg.of("common.techAction.turnButtons").build(game);
+            String buttonText = Msg.of("common.doTurn").build(game);
             if ("pbd1000".equalsIgnoreCase(game.getName()) || "pbd100two".equalsIgnoreCase(game.getName())) {
                 buttonText += " "
-                        + Msg.of("common.techAction.initiative")
+                        + Msg.of("tech.strategyCardInitiativeNumber")
                                 .with("number", player.getSCs().toArray()[0])
                                 .build(game);
             }
@@ -1339,8 +1385,8 @@ public class PlayerTechService {
                 }
                 game.setStoredValue(player.getFaction() + "singularityTechs", prev + techID);
                 if (player.getSingularityTechs().size() > player.getSingularities()) {
-                    String msg = Msg.of("common.techAction.copies")
-                            .with("player", player.getRepresentation())
+                    String msg = Msg.of("tech.moreCopiedAbilitiesThanSingularities")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game);
                     List<Button> buttons = new ArrayList<>();
                     for (String tech : player.getSingularityTechs()) {
@@ -1358,11 +1404,11 @@ public class PlayerTechService {
         if (player.hasUnit("augers_mech") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech") < 4) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.techAction.deploy")
+                    Msg.of("tech.opportunityDeployIledrithIlyxumMech")
                             .with("player", player.getFactionEmoji())
                             .build(game));
-            String message2 = Msg.of("common.techAction.mech")
-                    .with("player", player.getRepresentationUnfogged())
+            String message2 = Msg.of("tech.drop1MechLegendaryPlanet")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             List<Button> buttons2 =
                     new ArrayList<>(Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
@@ -1375,8 +1421,9 @@ public class PlayerTechService {
     private static void payForTech(
             Game game, Player player, ButtonInteractionEvent event, String tech, String payWith, boolean isResearch) {
         String trueIdentity = player.getRepresentationUnfogged();
-        String message2 =
-                Msg.of("common.techAction.planets").with("player", trueIdentity).build(game);
+        String message2 = Msg.of("common.choosePlanetsExhaust")
+                .with("player", trueIdentity)
+                .build(game);
         String payType = payWith != null ? payWith : "res";
         if (!"res".equals(payType) && !"inf".equals(payType) && !"tgsonly".equals(payType)) {
             payType = "res";
@@ -1394,26 +1441,26 @@ public class PlayerTechService {
         if (isResearch && !techM.isUnitUpgrade() && player.hasRelic("beans_research_grant") && "res".equals(payType)) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "beansResearchGrant_" + tech,
-                    Msg.of("common.techAction.grant").build(game)));
+                    Msg.of("tech.researchGrant.button").build(game)));
         }
         List<Button> dwsCommanders = game.getPlayers().values().stream()
                 .filter(p1 -> p1 != player)
                 .filter(p1 -> game.playerHasLeaderUnlockedOrAlliance(p1, "deepwroughtcommander"))
                 .map(p1 -> Buttons.gray(
                         "useDwsDiscount_" + p1.getFaction(),
-                        Msg.of("common.techAction.discount")
+                        Msg.of("tech.aelloDiscountGeneratingMoney.button")
                                 .with(
                                         "player",
                                         !game.isFowMode() || FoWHelper.canSeeStatsOfPlayer(game, p1, player)
                                                 ? p1.getFaction()
-                                                : Msg.of("common.techAction.someone")
-                                                        .build(game))
+                                                : Msg.of("tech.somebody.button").build(game))
                                 .build(game),
                         p1.getFactionEmoji()))
                 .toList();
         if (techM.isUnitUpgrade() && player.hasTechReady("aida")) {
             Button aiDEVButton = Buttons.red(
-                    ExhaustTechIds.plain("aida"), Msg.of("common.techAction.ai").build(game));
+                    ExhaustTechIds.plain("aida"),
+                    Msg.of("tech.exhaustAiDevelopmentAlgorithm.button").build(game));
             buttons.add(aiDEVButton);
         }
         if (techM.isUnitUpgrade() && player.hasTechReady("absol_aida")) {
@@ -1423,13 +1470,13 @@ public class PlayerTechService {
             }
             Button aiDEVButton = Buttons.red(
                     ExhaustTechIds.plain("absol_aida" + inf),
-                    Msg.of("common.techAction.ai").build(game));
+                    Msg.of("tech.exhaustAiDevelopmentAlgorithm.button").build(game));
             buttons.add(aiDEVButton);
         }
         if (NetrunnersPromissoryHandler.canUseSharedNetworkAccess(player, techM)) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "useSharedNetworkAccess_" + tech,
-                    Msg.of("common.techAction.network").build(game)));
+                    Msg.of("tech.sharedNetworkAccess.button").build(game)));
         }
         buttons.addAll(ArcanumUnitHandler.getRuneboundPrerequisiteSkipButtons(game, player, tech, payType));
         if ("res".equals(payType)) {
@@ -1443,7 +1490,7 @@ public class PlayerTechService {
             for (int x = 1; x < culturalFragments + 1; x++) {
                 Button transact = Buttons.blue(
                         "purge_Frags_CRF_" + x,
-                        Msg.of("common.techAction.purgeCultural")
+                        Msg.of("tech.purgeCulturalFragments.button")
                                 .with("count", x)
                                 .build(game),
                         ExploreEmojis.CFrag);
@@ -1453,7 +1500,7 @@ public class PlayerTechService {
             for (int x = 1; (x < industrialFragments + 1 && x < 4); x++) {
                 Button transact = Buttons.green(
                         "purge_Frags_IRF_" + x,
-                        Msg.of("common.techAction.purgeIndustrial")
+                        Msg.of("tech.purgeIndustrialFragments.button")
                                 .with("count", x)
                                 .build(game),
                         ExploreEmojis.IFrag);
@@ -1463,7 +1510,7 @@ public class PlayerTechService {
             for (int x = 1; (x < hazardousFragments + 1 && x < 4); x++) {
                 Button transact = Buttons.red(
                         "purge_Frags_HRF_" + x,
-                        Msg.of("common.techAction.purgeHazardous")
+                        Msg.of("tech.purgeHazardousFragments.button")
                                 .with("count", x)
                                 .build(game),
                         ExploreEmojis.HFrag);
@@ -1473,7 +1520,7 @@ public class PlayerTechService {
             for (int x = 1; x < frontierFragments + 1; x++) {
                 Button transact = Buttons.gray(
                         "purge_Frags_URF_" + x,
-                        Msg.of("common.techAction.purgeFrontier")
+                        Msg.of("tech.purgeFrontierFragments.button")
                                 .with("count", x)
                                 .build(game),
                         ExploreEmojis.UFrag);
@@ -1484,19 +1531,23 @@ public class PlayerTechService {
         }
         if (player.hasTechReady("is")) {
             Button inheritanceSystemsButton =
-                    Buttons.gray("exhaustTech_is", Msg.of("common.game.inheritance.button"), Lang.of(game));
+                    Buttons.gray("exhaustTech_is", Msg.of("tech.exhaustInheritanceSystems.button"), Lang.of(game));
             buttons.add(inheritanceSystemsButton);
         }
         if (player.hasTechReady("is_br")) {
             Button inheritanceSystemsButton = Buttons.gray(
-                    "exhaustTech_is_br", Msg.of("common.game.inheritance.button"), Lang.of(game), FactionEmojis.L1Z1X);
+                    "exhaustTech_is_br",
+                    Msg.of("tech.exhaustInheritanceSystems.button"),
+                    Lang.of(game),
+                    FactionEmojis.L1Z1X);
             buttons.add(inheritanceSystemsButton);
         }
         if (player.hasRelicReady("prophetstears")) {
-            buttons.add(Buttons.red("prophetsTears_AC", Msg.of("common.game.prophet.button"), Lang.of(game)));
+            buttons.add(Buttons.red(
+                    "prophetsTears_AC", Msg.of("tech.exhaustProphetsTearsActionCard.button"), Lang.of(game)));
             buttons.add(Buttons.red(
                     "prophetsTears_TechSkip",
-                    Msg.of("common.playerTech.exhaustProphetSTearsTechnology.button"),
+                    Msg.of("tech.playerTech.exhaustProphetSTearsTechnology.button"),
                     Lang.of(game)));
         }
         if (player.hasUnexhaustedLeader("jolnaragent")) {
@@ -1510,19 +1561,22 @@ public class PlayerTechService {
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "yincommander")) {
             buttons.add(Buttons.gray(
-                    "yinCommanderStep1_", Msg.of("common.game.yinCommander.button"), Lang.of(game), FactionEmojis.Yin));
+                    "yinCommanderStep1_",
+                    Msg.of("tech.removeInfantryViaYinCommander.button"),
+                    Lang.of(game),
+                    FactionEmojis.Yin));
         }
-        buttons.add(DoneButtonKind.EXHAUSTING.red("technology"));
+        buttons.add(DoneButtonKind.EXHAUSTING.red("technology", Lang.of(game)));
         if (!player.hasAbility("propagation")) {
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
         }
         if (ButtonHelper.isLawInPlay(game, "revolution")) {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    Msg.of("common.techAction.law")
-                            .with("player", player.getRepresentation())
+                    Msg.of("tech.antiIntellectualRevolutionLawNow")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
                             .build(game),
-                    Buttons.gray("getModifyTiles", Msg.of("common.game.modify.button"), Lang.of(game)));
+                    Buttons.gray("getModifyTiles", Msg.of("common.modifyUnits.button"), Lang.of(game)));
         }
     }
 
@@ -1543,8 +1597,8 @@ public class PlayerTechService {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.techAction.fractal")
-                        .with("player", player.getRepresentation())
+                Msg.of("tech.chooseUnitDestroyedPlacingVia")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(player.getGame()),
                 buttons);
     }

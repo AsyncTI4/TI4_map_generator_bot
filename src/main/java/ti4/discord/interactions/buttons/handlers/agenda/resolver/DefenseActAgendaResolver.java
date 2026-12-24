@@ -25,8 +25,8 @@ public class DefenseActAgendaResolver implements AgendaResolver {
                         .isEmpty()) {
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
-                            AgendaTexts.withPlayer(
-                                    Msg.of("agenda.resolve.defenseAct.destroyPds"), player, PlayerForm.REPRESENTATION),
+                            Msg.of("agenda.resolve.defenseAct.destroyPds")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION),
                             ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "pds", true));
                 }
             }

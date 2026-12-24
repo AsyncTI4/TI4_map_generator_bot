@@ -23,6 +23,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -107,7 +108,7 @@ class Stats extends GameStateSubcommand {
         OptionMapping optionS = event.getOption(Constants.STRATEGY);
         if (optionCC != null && (optionT != null || optionF != null || optionS != null)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.stats.useFormat333").build(game));
+                    event, Msg.of("command.stats.useFormat333").build(game));
         } else {
             String originalCCString =
                     player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
@@ -117,7 +118,7 @@ class Stats extends GameStateSubcommand {
                 if (tokenizer.countTokens() != 3) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.stats.wrongFormatTokensCountMust").build(game));
+                            Msg.of("command.stats.wrongFormatTokensCountMust").build(game));
                 } else {
                     try {
                         PlayerStatsService.setValue(
@@ -150,7 +151,7 @@ class Stats extends GameStateSubcommand {
                     } catch (Exception e) {
                         MessageHelper.sendMessageToEventChannel(
                                 event,
-                                Msg.of("common.stats.notNumberEnteredCheckCommand")
+                                Msg.of("command.stats.notNumberEnteredCheckCommand")
                                         .build(game));
                     }
                 }
@@ -171,8 +172,8 @@ class Stats extends GameStateSubcommand {
                 String newCCString = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.action.stats.tokens")
-                                .with("player", player.getRepresentation())
+                        Msg.of("command.stats.tokens")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
                                 .with("originalCCString", originalCCString)
                                 .with("newCCString", newCCString)
                                 .build(game));
@@ -189,8 +190,8 @@ class Stats extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.stats.changedStats")
-                        .with("player", player.getRepresentationUnfogged())
+                Msg.of("command.stats.changedStats")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game));
 
         OptionMapping optionTG = event.getOption(Constants.TG);
@@ -212,8 +213,8 @@ class Stats extends GameStateSubcommand {
                     && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.action.stats.orders")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("command.stats.orders")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
             }
@@ -240,9 +241,8 @@ class Stats extends GameStateSubcommand {
         Integer turnCount = event.getOption(Constants.TURN_COUNT, null, OptionMapping::getAsInt);
         if (turnCount != null) {
             player.setInRoundTurnCount(turnCount);
-            String message = Msg.of("common.action.stats.count")
-                    .with("turnCount", turnCount)
-                    .build(game);
+            String message =
+                    Msg.of("command.stats.count").with("turnCount", turnCount).build(game);
             MessageHelper.sendMessageToEventChannel(event, message);
         }
 
@@ -337,7 +337,7 @@ class Stats extends GameStateSubcommand {
             boolean value = optionNPC.getAsBoolean();
             if (game.isCompetitiveTIGLGame() && value) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.action.stats.league").build(game));
+                        event, Msg.of("command.stats.league").build(game));
                 return;
             }
             player.setNpc(value);
@@ -373,18 +373,18 @@ class Stats extends GameStateSubcommand {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
                         "Remove View Permissions For " + player.getUserName()));
-                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
-                String msg = Msg.of("common.action.stats.leave")
-                        .with("player", player.getRepresentation())
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.stayChannels.button"), Lang.of(game)));
+                String msg = Msg.of("command.stats.leave")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
-                msg = Msg.of("common.action.stats.warning")
-                        .with("player", player.getRepresentation())
+                msg = Msg.of("command.stats.warning")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = Msg.of("common.action.stats.notice")
+                msg = Msg.of("command.stats.notice")
                         .with("actor", game.getPing())
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

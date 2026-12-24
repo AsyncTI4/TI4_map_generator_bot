@@ -389,7 +389,7 @@ public class FrankenDrazDraft extends FrankenDraft {
             }
             Collections.rotate(accents, -1);
         }
-        builder.send();
+        builder.sendToThreadIfSplit(faction + " draftable components");
     }
 
     @ButtonHandler("frankenDrazCategory")

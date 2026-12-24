@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -35,11 +37,15 @@ class SetFactionDisplayName extends GameStateSubcommand {
         if ("none".equals(displayName)) {
             player.setDisplayName(null);
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.factionDisplay").build(player.getGame()));
+                    event, Msg.of("setup.factionDisplayNameRemoved").build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event, player.getFactionEmojiOrColor() + " Display Name set to: `" + displayName + "`");
+                event,
+                Msg.of("setup.setFactionDisplayName.displayNameSetTo")
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .with("displayName", displayName)
+                        .build(player));
         player.setDisplayName(displayName);
     }
 }

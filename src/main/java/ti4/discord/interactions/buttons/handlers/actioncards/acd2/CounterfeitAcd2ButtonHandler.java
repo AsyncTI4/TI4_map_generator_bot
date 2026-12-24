@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -44,13 +45,13 @@ public class CounterfeitAcd2ButtonHandler {
                     game.getMainGameChannel(),
                     withRelic(Msg.of("explore.relic.counterfeit.window"), relicId)
                             .with("ping", Arg.raw(game.getPing()))
-                            .with("player", Arg.raw(drawer.getRepresentationNoPing())),
+                            .withPlayer(drawer, PlayerForm.REPRESENTATION_NO_PING),
                     game);
         }
         Button resolve = Buttons.green(
                 drawer.factionButtonChecker() + RESUME + draw.id(),
                 Msg.of("explore.relic.counterfeit.resolve.button"),
-                Lang.forCorrectChannel(drawer));
+                drawer);
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 drawer, withRelic(Msg.of("explore.relic.counterfeit.resume"), relicId), List.of(resolve));
         return true;
@@ -95,7 +96,7 @@ public class CounterfeitAcd2ButtonHandler {
             MessageHelper.sendMessageToCorrectChannel(player, Msg.of("explore.relic.counterfeit.noDraw"));
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player, Msg.of("explore.relic.counterfeit.chooseDraw"), buttons);
     }
@@ -121,11 +122,11 @@ public class CounterfeitAcd2ButtonHandler {
         storeDraw(game, new PendingDraw(draw.id(), drawer, draw.relicId(), true));
         ButtonHelper.deleteMessage(event);
 
-        var lang = Lang.forCorrectChannel(drawer);
+        var lang = Lang.of(drawer);
         List<Button> buttons = List.of(
                 Buttons.green(
                         drawer.factionButtonChecker() + PURGE + draw.id(),
-                        withRelic(Msg.of("explore.relic.counterfeit.purge.button"), draw.relicId()),
+                        withRelic(Msg.of("common.purge.button"), draw.relicId()),
                         lang),
                 Buttons.red(
                         drawer.factionButtonChecker() + KEEP + draw.id(),
@@ -149,9 +150,7 @@ public class CounterfeitAcd2ButtonHandler {
                 withRelic(Msg.of("explore.relic.counterfeit.purged"), draw.relicId())
                         .with("player", Arg.player(player)),
                 List.of(Buttons.green(
-                        player.factionButtonChecker() + "drawRelic",
-                        Msg.of("explore.relic.counterfeit.replacement.button"),
-                        Lang.forCorrectChannel(player))));
+                        player.factionButtonChecker() + "drawRelic", Msg.of("common.drawRelic.button"), player)));
     }
 
     @ButtonHandler(KEEP)

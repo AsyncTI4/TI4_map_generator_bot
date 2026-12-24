@@ -112,7 +112,7 @@ Rules:
 - **Works without a Spring context.** Plain JUnit tests, static initializers and early startup run before the context exists (`SpringContext.getBean` throws `ApplicationContext not initialized`). `Texts.getBean()` returns the Spring `Texts` bean when `SpringContext.isInitialized()`. Otherwise it returns a single lazily built `Texts` around a source from `IcuMessageSources.create()`, the same factory the bean uses, so the two cannot drift apart. `TextsFallbackParityTest` checks that both render the same text. Tests need no Spring.
 - **The ICU4J jar is about 14 MB** (icu4j 74.2 is 14.3 MB; open question 9).
 - **Bundle files.** All are UTF-8 `.properties` files. Spring reads the message bundles with `setDefaultEncoding("UTF-8")`; JDA reads `commands*.properties` through `java.util.ResourceBundle`, which is UTF-8 by default on Java 9+.
-  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `button`. Each area is one basename (`i18n/messages/ac`, ...).
+  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `cardsinfo`, `faction`, `leader`, `tech`, `planet`, `map`, `game`, `tf`, `homebrew`, `stats`, `command`. Each area is one basename (`i18n/messages/ac`, ...).
   - `src/main/resources/i18n/image.properties` and `image_ru.properties` hold drawn labels (basename `i18n/image`).
   - `src/main/resources/i18n/data_vocab.properties` and `data_vocab_ru.properties` hold the phase, window, target and type vocabulary (basename `i18n/data_vocab`).
   - `src/main/resources/i18n/commands.properties` and `commands_ru.properties` hold slash-command metadata. JDA reads them directly (§3.8). They are **not** a `MessageSource` basename.
@@ -301,7 +301,7 @@ ac.played={player}: сыграна карта действия «{card}».
 // before
 Buttons.red("sabotage_ac_" + actionCardTitle + "_" + faction, "Cancel Action Card With Sabotage", MiscEmojis.Sabotage);
 // after: the id carries the model id, never the title; the label is a key
-Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("button.ac.cancelWithSabotage"), Lang.of(game), MiscEmojis.Sabotage);
+Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("ac.sabotage.cancelWithSabotage.button"), game, MiscEmojis.Sabotage);
 ```
 
 Static constants become factory methods: `Buttons.DONE_DELETE_BUTTONS` becomes `Buttons.doneDeleteButtons(lang)`. The old constant is `@Deprecated` until nothing uses it. When `makeButton` truncates, it logs the key and the language.
@@ -604,7 +604,7 @@ Exit criteria:
 ### Phase 3: Rules text and the long tail, by ratchet (ongoing)
 
 Tasks:
-1. Official rules-text overlays (base, PoK and codices, about 132k characters), subject to licensing.
+1. Official rules-text overlays (base, PoK and codices, about 132k characters). Permission recorded 2026-12-18; the text is imported from the Russian reference workbook into the overlays' text fields, matched by Russian name. Done: action cards (window and effect), public and secret objectives, agendas, promissory notes, exploration and relics, generic and unit upgrade technologies, strategy cards, and faction text (abilities, leaders, faction technologies, unit abilities, breakthroughs; Twilight's Fall leader text has no row and stays English).
 2. Migrate packages in order of the measured leak counter: faction handlers, draft and setup, Components V2 panels, the remaining cron messages, modals, and the remaining ephemerals.
 3. Optional per-language term lists for `RulesLinkInjector`.
 4. Website: `website/AsyncTi4WebsiteHelper.java` and `spring/api/webdata/FogWebDataService.java` export ids alongside or instead of names, and localized payloads follow.
@@ -644,6 +644,8 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Test | Enforces | Fails build? |
 |---|---|---|
 | `BundleIntegrityTest` | Every pattern parses as ICU. Every ru key exists in en (no stale or typo keys). Placeholder names match per key. Russian `plural` blocks contain `one`, `few` and `many`. No empty values. **Apostrophes and braces**: a lone `'` next to a letter is flagged, and each pattern rendered with sample args must contain no stray quote characters or lost text. **One area per key**: no key in more than one `MessageSource` base file, and each key's prefix matches its area. `commands*` keys are checked separately | yes |
+| `MessageKeyHygieneTest` | The same English text appears under one key per kind (label, sentence, modal title and so on) unless listed in `duplicate_text_allowlist.txt`; no key section is named after a Java class or a catch-all | every PR |
+| `TranslationIntegrityTest` | The translation half of the bundle checks: every ru key exists in en, placeholder names match, Russian plurals have every form. `BundleIntegrityTest` only prints these | only with `-Plocalization-tests` |
 | `UsedKeysTest` | Scans source for literal keys in `Msg.of`. Each must exist in the en bundle. Unused en keys are reported | yes for missing, report for unused |
 | `MessageSourceUsageTest` | No call in `src/main/java` to `MessageSource.getMessage`, `ApplicationContext.getMessage` or `MessageSourceAccessor`. All bot text goes through `IcuMessageSource.format` | yes |
 | `TextsFallbackParityTest` | The Spring `Texts` bean and the no-context `Texts.getBean()` fallback use the same basenames and settings, and render the same output for sample keys in every language | yes |
@@ -728,7 +730,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 ## 9. Open questions for the maintainer
 
 1. Do Russian players use the official Hobby World Russian component names at the table, or the English ones? This decides whether Phase 2 name overlays are wanted and how much pressure there is on label length.
-2. Component-name permission was recorded on 2026-12-09 (§7). Rules text belongs to Phase 3.
+2. Component-name permission was recorded on 2026-12-09 (§7), and rules-text permission on 2026-12-18 (Phase 3).
 3. Who are the first translators and the (at least two) reviewers? Is there a Russian community Discord server, and if so, is a guild default language wanted?
 4. Do official Russian editions of Thunder's Edge, Twilight's Fall and the codices exist? If not, where does that terminology come from?
 5. Who may set a game's language, and when? The proposal: the creator at setup, or anyone with game-options rights before round 1. After round 1, changes are only allowed once Phase 0A is done, and are announced. Is a permanent lock after round 1 preferred instead?

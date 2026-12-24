@@ -17,7 +17,7 @@ public final class LightWaveDeflectorButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "exhaustTech_baldrick_lwd",
-                Msg.of("tactical.lightWaveDeflectorButton.exhaustLightWaveDeflector.button"),
+                Msg.of("tactical.lightWaveDeflector.exhaustLightWaveDeflector.button"),
                 Lang.of(ctx.game),
                 SourceEmojis.IgnisAurora));
     }

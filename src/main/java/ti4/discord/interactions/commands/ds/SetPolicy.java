@@ -56,7 +56,7 @@ class SetPolicy extends GameStateSubcommand {
 
         if ((policy1 == null) && (policy2 == null) && (policy3 == null)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.setPolicy.mustSetAtLeastOne").build(getGame()));
+                    event, Msg.of("homebrew.setPolicy.mustSetAtLeastOne").build(getGame()));
             return;
         }
 
@@ -67,7 +67,7 @@ class SetPolicy extends GameStateSubcommand {
             if (pol1 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.receivedIncorrectInputPolicyPeople")
+                        Msg.of("homebrew.setPolicy.receivedIncorrectInputPolicyPeople")
                                 .build(getGame()));
             }
         }
@@ -77,7 +77,7 @@ class SetPolicy extends GameStateSubcommand {
             if (pol2 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.receivedIncorrectInputPolicyEnvironment")
+                        Msg.of("homebrew.setPolicy.receivedIncorrectInputPolicyEnvironment")
                                 .build(getGame()));
             }
         }
@@ -87,7 +87,7 @@ class SetPolicy extends GameStateSubcommand {
             if (pol3 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.receivedIncorrectInputPolicyEconomy")
+                        Msg.of("homebrew.setPolicy.receivedIncorrectInputPolicyEconomy")
                                 .build(getGame()));
             }
         }
@@ -95,7 +95,8 @@ class SetPolicy extends GameStateSubcommand {
         Player player = getPlayer();
         if (!player.hasOlradinPolicies()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.setPolicy.playerDoesNotPolicyOlradin").build(getGame()));
+                    event,
+                    Msg.of("homebrew.setPolicy.playerDoesNotPolicyOlradin").build(getGame()));
             return;
         }
 
@@ -103,25 +104,27 @@ class SetPolicy extends GameStateSubcommand {
         if (player.hasAbility("policies")) {
             player.removeAbility("policies");
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.policies").build(player.getGame()));
+                    event, Msg.of("homebrew.initiatingPoliciesOlradin").build(player.getGame()));
             if (pol1 == null) {
                 pol1 = "+";
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.needInitiallySetPolicyPeople").build(getGame()));
+                        Msg.of("homebrew.setPolicy.needInitiallySetPolicyPeople")
+                                .build(getGame()));
             }
             if (pol2 == null) {
                 pol2 = "+";
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.needInitiallySetPolicyEnvironment")
+                        Msg.of("homebrew.setPolicy.needInitiallySetPolicyEnvironment")
                                 .build(getGame()));
             }
             if (pol3 == null) {
                 pol3 = "+";
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.needInitiallySetPolicyEconomy").build(getGame()));
+                        Msg.of("homebrew.setPolicy.needInitiallySetPolicyEconomy")
+                                .build(getGame()));
             }
         }
         // MessageHelper.sendMessageToEventChannel(event, "debug finalset - pol1" + pol1 + " pol2 " + pol2 + " pol3 " +
@@ -137,27 +140,27 @@ class SetPolicy extends GameStateSubcommand {
                     player.removeAbility("policy_the_people_connect");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.removedPolicyPeopleConnect")
+                            Msg.of("homebrew.setPolicy.removedPolicyPeopleConnect")
                                     .build(getGame()));
                 }
                 player.addAbility("policy_the_people_control");
                 negativePolicies++;
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.addedPolicyPeopleControl").build(getGame()));
+                        Msg.of("homebrew.setPolicy.addedPolicyPeopleControl").build(getGame()));
             } else if ("+".equals(pol1)) {
                 if (player.hasAbility("policy_the_people_control")) {
                     player.removeAbility("policy_the_people_control");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.removedPolicyPeopleControl")
+                            Msg.of("homebrew.setPolicy.removedPolicyPeopleControl")
                                     .build(getGame()));
                 }
                 player.addAbility("policy_the_people_connect");
                 positivePolicies++;
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.addedPolicyPeopleConnect").build(getGame()));
+                        Msg.of("homebrew.setPolicy.addedPolicyPeopleConnect").build(getGame()));
             }
         }
         if (pol2 != null) {
@@ -166,27 +169,28 @@ class SetPolicy extends GameStateSubcommand {
                     player.removeAbility("policy_the_environment_preserve");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.removedPolicyEnvironmentPreserve")
+                            Msg.of("homebrew.setPolicy.removedPolicyEnvironmentPreserve")
                                     .build(getGame()));
                 }
                 player.addAbility("policy_the_environment_plunder");
                 negativePolicies++;
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.addedPolicyEnvironmentPlunder").build(getGame()));
+                        Msg.of("homebrew.setPolicy.addedPolicyEnvironmentPlunder")
+                                .build(getGame()));
             } else if ("+".equals(pol2)) {
                 if (player.hasAbility("policy_the_environment_plunder")) {
                     player.removeAbility("policy_the_environment_plunder");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.removedPolicyEnvironmentPlunder")
+                            Msg.of("homebrew.setPolicy.removedPolicyEnvironmentPlunder")
                                     .build(getGame()));
                 }
                 player.addAbility("policy_the_environment_preserve");
                 positivePolicies++;
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.addedPolicyEnvironmentPreserve")
+                        Msg.of("homebrew.setPolicy.addedPolicyEnvironmentPreserve")
                                 .build(getGame()));
             }
         }
@@ -196,20 +200,20 @@ class SetPolicy extends GameStateSubcommand {
                     player.removeAbility("policy_the_economy_empower");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.removedPolicyEconomyEmpower")
+                            Msg.of("homebrew.setPolicy.removedPolicyEconomyEmpower")
                                     .build(getGame()));
                 }
                 if (!player.hasAbility("policy_the_economy_exploit")) {
                     player.addAbility("policy_the_economy_exploit");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.addedPolicyEconomyExploitDecreased")
+                            Msg.of("homebrew.setPolicy.addedPolicyEconomyExploitDecreased")
                                     .build(getGame()));
                 } else if (player.hasAbility("policy_the_economy_exploit")) {
                     player.addAbility("policy_the_economy_exploit");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.addedPolicyEconomyExploitAlready")
+                            Msg.of("homebrew.setPolicy.addedPolicyEconomyExploitAlready")
                                     .build(getGame()));
                 }
                 negativePolicies++;
@@ -218,14 +222,14 @@ class SetPolicy extends GameStateSubcommand {
                     player.removeAbility("policy_the_economy_exploit");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.setPolicy.removedPolicyEconomyExploitIncreased")
+                            Msg.of("homebrew.setPolicy.removedPolicyEconomyExploitIncreased")
                                     .build(getGame()));
                 }
                 player.addAbility("policy_the_economy_empower");
                 positivePolicies++;
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.setPolicy.addedPolicyEconomyEmpower").build(getGame()));
+                        Msg.of("homebrew.setPolicy.addedPolicyEconomyEmpower").build(getGame()));
             }
         }
 

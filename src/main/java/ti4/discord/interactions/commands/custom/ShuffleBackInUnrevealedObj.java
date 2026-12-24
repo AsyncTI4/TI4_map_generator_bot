@@ -31,7 +31,7 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         int stage = event.getOption(Constants.STAGE_1_OR_2).getAsInt();
         if (stage != 1 && stage != 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.stage").build(game));
+                    event.getChannel(), Msg.of("game.stageMust12").build(game));
             return;
         }
         List<String> unrevealed =

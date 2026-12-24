@@ -38,7 +38,7 @@ class SetFactionIcon extends GameStateSubcommand {
 
         if (!game.isFrankenGame() && !"YES".equals(confirmOption == null ? "" : confirmOption.getAsString())) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.frankenOnly").build(game));
+                    event, Msg.of("setup.canOnlyRunFrankenGames").build(game));
             player.setFactionEmoji(null);
             return;
         }

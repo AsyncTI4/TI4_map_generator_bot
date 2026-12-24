@@ -1,6 +1,5 @@
 package ti4.helpers;
 
-import static ti4.helpers.ButtonHelperTexts.build;
 import static ti4.helpers.ButtonHelperTexts.nameArg;
 import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
 
@@ -38,6 +37,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -97,16 +97,14 @@ public final class ButtonHelperTwilightsFall {
             if (unpickedSpliceCard.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         privatePlayer.getCardsInfoThread(),
-                        Msg.of("common.buttonHelperTwilightsFall.triedPickQueuedSpliceCard")
-                                .build(game));
+                        Msg.of("tf.triedPickQueuedSpliceCard").build(game));
                 return false;
             } else {
                 MessageHelper.sendMessageToChannel(
                         privatePlayer.getCorrectChannel(),
-                        text(
-                                game,
-                                Msg.of("common.twilightsFall.queue.hadQueued")
-                                        .with("player", Arg.raw(privatePlayer.getRepresentation(false, false)))));
+                        Msg.of("tf.queue.hadQueued")
+                                .withPlayer(privatePlayer, PlayerForm.REPRESENTATION_NO_PING)
+                                .build(game));
                 selectASpliceCard(game, privatePlayer, "selectASpliceCard_" + unpickedSpliceCard, null);
                 return true;
             }
@@ -124,8 +122,8 @@ public final class ButtonHelperTwilightsFall {
         }
         List<Button> buttons = new ArrayList<>(getSpliceButtons(game, type, nCards, player, "queueSplicePick_"));
         if (alreadyQueued.isEmpty())
-            buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.declineQueue.button"), Lang.of(game)));
-        buttons.add(Buttons.gray("restartSpliceQueue", Msg.of("common.game.queueRestart.button"), Lang.of(game)));
+            buttons.add(Buttons.red("deleteButtons", Msg.of("common.declineQueue.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartSpliceQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         return buttons;
     }
 
@@ -136,16 +134,14 @@ public final class ButtonHelperTwilightsFall {
         if (alreadyQueued.isEmpty()) {
             numQueued = 0;
         }
-        StringBuilder msg = new StringBuilder(text(
-                game,
-                Msg.of("common.twilightsFall.queue.status")
-                        .with("player", Arg.raw(player.getRepresentationNoPing()))
-                        .with("ahead", number - 1)
-                        .with("limit", number)
-                        .with("queued", numQueued)));
+        StringBuilder msg = new StringBuilder(Msg.of("tf.queue.status")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("ahead", number - 1)
+                .with("limit", number)
+                .with("queued", numQueued)
+                .build(game));
         if (numQueued > 0) {
-            msg.append(text(game, Msg.of("common.twilightsFall.queue.listHeader")))
-                    .append('\n');
+            msg.append(Msg.of("tf.queue.listHeader").build(game)).append('\n');
             int count = 1;
             for (String cardID : alreadyQueued.split("_")) {
                 if (cardID.isEmpty()) {
@@ -155,12 +151,12 @@ public final class ButtonHelperTwilightsFall {
                 String spliceEmoji = null;
                 String name = "";
                 if ("wavelength".equalsIgnoreCase(cardID) || "antimatter".equalsIgnoreCase(cardID)) {
-                    name = Mapper.getTech(cardID).getName();
+                    name = Mapper.getTech(cardID).localizedName(Lang.of(game));
                     String faction = player.getFaction();
                     spliceEmoji = Mapper.getFaction(faction).getFactionEmoji();
                 } else {
                     if ("ability".equalsIgnoreCase(type)) {
-                        name = Mapper.getTech(cardID).getName();
+                        name = Mapper.getTech(cardID).localizedName(Lang.of(game));
                         String faction = Mapper.getTech(cardID).getFaction().orElse("neutral");
                         if (faction.contains("keleres")) {
                             faction = "keleresm";
@@ -168,7 +164,7 @@ public final class ButtonHelperTwilightsFall {
                         spliceEmoji = Mapper.getFaction(faction).getFactionEmoji();
                     }
                     if ("genome".equalsIgnoreCase(type)) {
-                        name = Mapper.getLeader(cardID).getTFNameIfAble();
+                        name = Mapper.getLeader(cardID).localizedTFName(Lang.of(game));
                         String faction = Mapper.getLeader(cardID).getFaction();
                         if (faction.contains("keleres")) {
                             faction = "keleresm";
@@ -176,7 +172,7 @@ public final class ButtonHelperTwilightsFall {
                         spliceEmoji = Mapper.getFaction(faction).getFactionEmoji();
                     }
                     if ("units".equalsIgnoreCase(type)) {
-                        name = Mapper.getUnit(cardID).getName();
+                        name = Mapper.getUnit(cardID).localizedName(Lang.of(game));
                         String faction = Mapper.getUnit(cardID).getFaction().orElse("neutral");
                         if (faction.contains("keleres")) {
                             faction = "keleresm";
@@ -203,8 +199,7 @@ public final class ButtonHelperTwilightsFall {
 
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.buttonHelperTwilightsFall.spliceQueuePromptNoLonger")
-                        .build(game));
+                Msg.of("tf.spliceQueuePromptNoLonger").build(game));
         return null;
     }
 
@@ -219,8 +214,7 @@ public final class ButtonHelperTwilightsFall {
         if (participants.getFirst() == player) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.buttonHelperTwilightsFall.currentlyUpPickSpliceCard")
-                            .build(game));
+                    Msg.of("tf.currentlyUpPickSpliceCard").build(game));
             return;
         }
         String spliceCard = buttonID.split("_")[1];
@@ -249,11 +243,11 @@ public final class ButtonHelperTwilightsFall {
         List<Button> buttons = getQueueSplicePickButtons(game, player);
         String msg = getQueueSpliceMessage(game, player);
         if (number <= numQueued || (alreadyQueued.contains("antimatter") || alreadyQueued.contains("wavelength"))) {
-            msg += text(game, Msg.of("common.twilightsFall.queue.full"));
+            msg += Msg.of("tf.queue.full").build(game);
             buttons = new ArrayList<>();
-            buttons.add(Buttons.gray("restartSpliceQueue", Msg.of("common.game.queueRestart.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("restartSpliceQueue", Msg.of("common.restartQueue.button"), Lang.of(game)));
         } else {
-            msg += text(game, Msg.of("common.twilightsFall.queue.another"));
+            msg += Msg.of("common.twilightsFall.queue.another").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -268,7 +262,7 @@ public final class ButtonHelperTwilightsFall {
         }
         List<Button> buttons = getQueueSplicePickButtons(game, player);
         String msg = getQueueSpliceMessage(game, player);
-        msg += text(game, Msg.of("common.twilightsFall.queue.first"));
+        msg += Msg.of("tf.queue.first").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 
@@ -382,7 +376,9 @@ public final class ButtonHelperTwilightsFall {
         if (bag == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    text(game, Msg.of("common.twilightsFall.mapBuild.noHand").with("player", unfoggedArg(player))));
+                    Msg.of("tf.mapBuild.noHand")
+                            .with("player", unfoggedArg(player))
+                            .build(game));
             return false;
         }
 
@@ -393,9 +389,9 @@ public final class ButtonHelperTwilightsFall {
         if (draftPositions.isEmpty() || homeSystems.isEmpty() || startingFleets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    text(
-                            game,
-                            Msg.of("common.twilightsFall.mapBuild.missingItems").with("player", unfoggedArg(player))));
+                    Msg.of("tf.mapBuild.missingItems")
+                            .with("player", unfoggedArg(player))
+                            .build(game));
             return false;
         }
         DraftItem draftPos = draftPositions.getFirst();
@@ -419,7 +415,7 @@ public final class ButtonHelperTwilightsFall {
         hsComps.addAll(ActionRow.partitionOf(hsButtons));
         MessageV2Builder hsMessageBuilder = new MessageV2Builder(player.getCardsInfoThread());
         hsMessageBuilder.append(
-                text(game, Msg.of("common.twilightsFall.homeSystem.choose").with("player", nameArg(player))));
+                Msg.of("tf.homeSystem.choose").with("player", nameArg(player)).build(game));
         hsMessageBuilder.append(Container.of(hsComps));
         hsMessageBuilder.send();
 
@@ -436,7 +432,7 @@ public final class ButtonHelperTwilightsFall {
         fleetComps.addAll(ActionRow.partitionOf(fleetButtons));
         MessageV2Builder fleetMessageBuilder = new MessageV2Builder(player.getCardsInfoThread());
         fleetMessageBuilder.append(
-                text(game, Msg.of("common.twilightsFall.fleet.choose").with("player", nameArg(player))));
+                Msg.of("tf.fleet.choose").with("player", nameArg(player)).build(game));
         fleetMessageBuilder.append(Container.of(fleetComps));
         fleetMessageBuilder.send();
         return true;
@@ -470,10 +466,11 @@ public final class ButtonHelperTwilightsFall {
             }
             AddUnitService.addUnitsToDefaultLocations(event, tile, game, player.getColor(), unitList);
 
-            String succ = text(game, Msg.of("common.twilightsFall.fleet.set").with("player", nameArg(player)));
+            String succ = Msg.of("tf.fleet.set").with("player", nameArg(player)).build(game);
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), succ);
         } else {
-            String fail = text(game, Msg.of("common.twilightsFall.fleet.failed").with("player", nameArg(player)));
+            String fail =
+                    Msg.of("tf.fleet.failed").with("player", nameArg(player)).build(game);
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), fail);
         }
 
@@ -554,20 +551,20 @@ public final class ButtonHelperTwilightsFall {
         }
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    startPlayer.getCorrectChannel(),
-                    Msg.of("common.game.spliceStarted").build(game));
+                    startPlayer.getCorrectChannel(), Msg.of("tf.spliceStarted").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     startPlayer.getCorrectChannel(),
-                    Msg.of("common.buttonHelperTwilightsFall.spliceHasStartedFollowingOrder")
+                    Msg.of("tf.spliceHasStartedFollowingOrder")
                             .with("getSpliceOrderString", String.valueOf(getSpliceOrderString(participants)))
                             .build(game));
         }
 
         if (game.isVeiledHeartMode()) {
             if (playPreSpliceAcs(event, game, participants)) {
-                String message = text(game, Msg.of("common.twilightsFall.spliceStart.confirm"));
-                Button button = Buttons.green("confirmSpliceStart", Msg.of("common.game.splice.button"), Lang.of(game));
+                String message = Msg.of("tf.spliceStart.confirm").build(game);
+                Button button =
+                        Buttons.green("confirmSpliceStart", Msg.of("tf.confirmSpliceStart.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(game.getMainGameChannel(), message, button);
             } else {
                 sendPlayerSpliceOptions(game, startPlayer);
@@ -579,9 +576,9 @@ public final class ButtonHelperTwilightsFall {
                     continue;
                 }
                 game.setStoredValue(player2.getFaction() + "splicequeue", "");
-                String msg = text(
-                        player2.getGame(),
-                        Msg.of("common.twilightsFall.queue.offer").with("player", unfoggedArg(player2)));
+                String msg = Msg.of("tf.queue.offer")
+                        .with("player", unfoggedArg(player2))
+                        .build(player2.getGame());
                 MessageHelper.sendMessageToChannel(player2.getCardsInfoThread(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player2.getCardsInfoThread(),
@@ -630,8 +627,7 @@ public final class ButtonHelperTwilightsFall {
         if (participants.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("common.buttonHelperTwilightsFall.thereNoSpliceProgressReverse")
-                            .build(game));
+                    Msg.of("tf.thereNoSpliceProgressReverse").build(game));
             return;
         }
         if (participants.size() > 1 && participants.get(0) == participants.get(1)) {
@@ -655,11 +651,11 @@ public final class ButtonHelperTwilightsFall {
         }
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), Msg.of("common.game.reverse").build(game));
+                    game.getMainGameChannel(), Msg.of("tf.spliceOrderReversed").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("common.buttonHelperTwilightsFall.spliceOrderHasBeenReversed")
+                    Msg.of("tf.spliceOrderHasBeenReversed")
                             .with("getSpliceOrderString", String.valueOf(getSpliceOrderString(participants)))
                             .build(game));
         }
@@ -706,15 +702,16 @@ public final class ButtonHelperTwilightsFall {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    text(game, Msg.of("common.twilightsFall.splice.noCards").with("player", nameArg(player))));
+                    Msg.of("tf.splice.noCards").with("player", nameArg(player)).build(game));
         } else {
             List<MessageEmbed> embeds = getSpliceEmbeds(game, type, cards, player);
-            String msg =
-                    text(game, Msg.of("common.twilightsFall.splice.chooseCard").with("player", unfoggedArg(player)));
+            String msg = Msg.of("tf.splice.chooseCard")
+                    .with("player", unfoggedArg(player))
+                    .build(game);
             if (game.getStoredValue("engineerACSplice").startsWith("remove")) {
-                msg = text(
-                        game,
-                        Msg.of("common.twilightsFall.splice.chooseRemoval").with("player", unfoggedArg(player)));
+                msg = Msg.of("tf.splice.chooseRemoval")
+                        .with("player", unfoggedArg(player))
+                        .build(game);
             }
             if (player.isNpc()) {
                 selectASpliceCard(
@@ -745,32 +742,32 @@ public final class ButtonHelperTwilightsFall {
 
         if (splice == 7) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    text(
-                            game,
-                            Msg.of("common.twilightsFall.pay.resourcesOrInfluence")
-                                    .with("player", nameArg(player))),
+                    Msg.of("tf.pay.resourcesOrInfluence")
+                            .with("player", nameArg(player))
+                            .build(game),
                     buttons);
         }
         if (splice == 6) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    text(game, Msg.of("common.twilightsFall.pay.fourResources").with("player", nameArg(player))),
+                    Msg.of("tf.pay.fourResources")
+                            .with("player", nameArg(player))
+                            .build(game),
                     buttons);
         }
         ButtonHelper.sendMessageToRightStratThread(
                 player,
                 game,
-                text(
-                        game,
-                        Msg.of("common.twilightsFall.splice.participating")
-                                .with("player", Arg.raw(player.getRepresentationNoPing()))),
+                Msg.of("tf.splice.participating")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 ButtonHelper.getStratName(splice));
 
         // Some message in SC thread to say they are participating?
@@ -798,10 +795,9 @@ public final class ButtonHelperTwilightsFall {
                 if (!p.getFollowedSCs().contains(splice) && !p.getFaction().equals(player.getFaction())) {
                     MessageHelper.sendEphemeralMessageToEventChannel(
                             event,
-                            text(
-                                    game,
-                                    Msg.of("common.twilightsFall.splice.undecided")
-                                            .with("player", nameArg(p))));
+                            Msg.of("tf.splice.undecided")
+                                    .with("player", nameArg(p))
+                                    .build(game));
                     return;
                 }
             }
@@ -820,8 +816,9 @@ public final class ButtonHelperTwilightsFall {
         if (player.hasUnit("yellowtf_flagship")
                 && !ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Mech, UnitType.Flagship)
                         .isEmpty()) {
-            String message = text(
-                    game, Msg.of("common.twilightsFall.yellow.mechAndFlagship").with("player", unfoggedArg(player)));
+            String message = Msg.of("tf.yellow.mechAndFlagship")
+                    .with("player", unfoggedArg(player))
+                    .build(game);
             List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(player, false);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
@@ -845,11 +842,10 @@ public final class ButtonHelperTwilightsFall {
                 AddUnitService.addUnits(null, player.getNomboxTile(), game, player.getColor(), numMechs + " infantry");
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        text(
-                                game,
-                                Msg.of("common.twilightsFall.black.captured")
-                                        .with("player", nameArg(player))
-                                        .with("count", numMechs)));
+                        Msg.of("tf.black.captured")
+                                .with("player", nameArg(player))
+                                .with("count", numMechs)
+                                .build(game));
             }
         }
     }
@@ -862,11 +858,11 @@ public final class ButtonHelperTwilightsFall {
                 player.getCorrectChannel(),
                 cardChange(
                         game,
-                        "common.twilightsFall.card.discarded",
+                        "tf.card.discarded",
                         player.getRepresentation(),
                         "ability",
-                        Mapper.getTech(cardID).getName()),
-                Mapper.getTech(cardID).getRepresentationEmbed());
+                        Mapper.getTech(cardID).localizedName(Lang.of(game))),
+                Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -878,11 +874,11 @@ public final class ButtonHelperTwilightsFall {
                 player.getCorrectChannel(),
                 cardChange(
                         game,
-                        "common.twilightsFall.card.discarded",
+                        "tf.card.discarded",
                         player.getRepresentation(),
                         "genome",
-                        Mapper.getLeader(cardID).getName()),
-                Mapper.getLeader(cardID).getRepresentationEmbed(true));
+                        Mapper.getLeader(cardID).localizedName(Lang.of(game))),
+                Mapper.getLeader(cardID).getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -926,12 +922,11 @@ public final class ButtonHelperTwilightsFall {
 
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
-                    text(
-                            game,
-                            Msg.of("common.twilightsFall.splice.genericAbility")
-                                    .with("player", nameArg(player))
-                                    .with("card", Arg.raw(Mapper.getTech(cardID).getName()))),
-                    Mapper.getTech(cardID).getRepresentationEmbed());
+                    Msg.of("tf.splice.genericAbility")
+                            .with("player", nameArg(player))
+                            .with("card", Arg.raw(Mapper.getTech(cardID).localizedName(Lang.of(game))))
+                            .build(game),
+                    Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
             triggerYellowUnits(game, player);
         } else {
             StringBuilder savedSpliceCards = new StringBuilder();
@@ -949,35 +944,34 @@ public final class ButtonHelperTwilightsFall {
             if (remove) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        text(game, Msg.of("common.twilightsFall.splice.removed").with("player", nameArg(player))));
+                        Msg.of("tf.splice.removed")
+                                .with("player", nameArg(player))
+                                .build(game));
             } else {
                 if (!game.isVeiledHeartMode()) {
                     if (player.hasTech("tf-forbiddenknowledge")) {
                         List<Button> buttons2 = new ArrayList<>();
                         buttons2.add(Buttons.red(
                                 "discardSpliceCard_" + type,
-                                Msg.of("common.twilightsFall.forbiddenKnowledge.discard.button")
-                                        .with("type", type),
+                                Msg.of("tf.forbiddenKnowledge.discard.button").with("type", type),
                                 Lang.of(game)));
                         buttons2.add(Buttons.green(
                                 "drawSingularNewSpliceCard_" + type,
-                                Msg.of("common.twilightsFall.forbiddenKnowledge.draw.button")
-                                        .with("type", type),
+                                Msg.of("tf.forbiddenKnowledge.draw.button").with("type", type),
                                 Lang.of(game)));
-                        buttons2.add(Buttons.DECLINE_DELETE_BUTTONS_GRAY);
+                        buttons2.add(Buttons.declineDeleteButtonsGray(Lang.of(game)));
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                text(
-                                        game,
-                                        Msg.of("common.twilightsFall.forbiddenKnowledge.reminder")
-                                                .with("player", nameArg(player))),
+                                Msg.of("tf.forbiddenKnowledge.reminder")
+                                        .with("player", nameArg(player))
+                                        .build(game),
                                 buttons2);
                     }
                     if ("ability".equalsIgnoreCase(type)) {
                         if (Mapper.getTech(cardID) == null) {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
-                                    Msg.of("common.buttonHelperTwilightsFall.cannotFindId")
+                                    Msg.of("tf.cannotFindId")
                                             .with("type", String.valueOf(type))
                                             .with("cardID", String.valueOf(cardID))
                                             .build(game));
@@ -990,15 +984,15 @@ public final class ButtonHelperTwilightsFall {
                                         game,
                                         player,
                                         "ability",
-                                        Mapper.getTech(cardID).getName()),
-                                Mapper.getTech(cardID).getRepresentationEmbed());
+                                        Mapper.getTech(cardID).localizedName(Lang.of(game))),
+                                Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
                         TwilightsFallMonumentsButtonHandler.offerYellowTfMonumentCommandToken(game, player);
                     }
                     if ("genome".equalsIgnoreCase(type)) {
                         if (Mapper.getLeader(cardID) == null) {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
-                                    Msg.of("common.buttonHelperTwilightsFall.cannotFindId")
+                                    Msg.of("tf.cannotFindId")
                                             .with("type", String.valueOf(type))
                                             .with("cardID", String.valueOf(cardID))
                                             .build(game));
@@ -1011,15 +1005,16 @@ public final class ButtonHelperTwilightsFall {
                                         game,
                                         player,
                                         "genome",
-                                        Mapper.getLeader(cardID).getTFNameIfAble()),
-                                Mapper.getLeader(cardID).getRepresentationEmbed(false, true, false, false, true));
+                                        Mapper.getLeader(cardID).localizedTFName(Lang.of(game))),
+                                Mapper.getLeader(cardID)
+                                        .getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
                         TwilightsFallMonumentsButtonHandler.offerYellowTfMonumentCommandToken(game, player);
                     }
                     if ("units".equalsIgnoreCase(type)) {
                         if (Mapper.getUnit(cardID) == null) {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
-                                    Msg.of("common.buttonHelperTwilightsFall.cannotFindId")
+                                    Msg.of("tf.cannotFindId")
                                             .with("type", String.valueOf(type))
                                             .with("cardID", String.valueOf(cardID))
                                             .build(game));
@@ -1037,7 +1032,7 @@ public final class ButtonHelperTwilightsFall {
                                     List<Button> buttons = new ArrayList<>();
                                     buttons.add(keepUnitButton(game, u));
                                     buttons.add(Buttons.red(
-                                            "deleteButtons", Msg.of("common.game.keepUnit.button"), Lang.of(game)));
+                                            "deleteButtons", Msg.of("common.keepNewUnit.button"), Lang.of(game)));
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             lostUpgrade(game, player.getRepresentation(), u),
@@ -1067,8 +1062,8 @@ public final class ButtonHelperTwilightsFall {
                                         game,
                                         player,
                                         "unitUpgrade",
-                                        Mapper.getUnit(cardID).getName()),
-                                Mapper.getUnit(cardID).getRepresentationEmbed());
+                                        Mapper.getUnit(cardID).localizedName(Lang.of(game))),
+                                Mapper.getUnit(cardID).getRepresentationEmbed(false, Lang.of(game)));
                         TwilightsFallMonumentsButtonHandler.offerYellowTfMonumentCommandToken(game, player);
                     }
                 } else {
@@ -1101,21 +1096,19 @@ public final class ButtonHelperTwilightsFall {
                 if (game.isVeiledHeartMode()) {
                     MessageHelper.sendMessageToChannel(
                             activeP.getCorrectChannel(),
-                            text(
-                                    game,
-                                    Msg.of("common.twilightsFall.splice.complete")
-                                            .with("player", nameArg(activeP))
-                                            .with("remaining", "no")));
+                            Msg.of("tf.splice.complete")
+                                    .with("player", nameArg(activeP))
+                                    .with("remaining", Arg.yesNo(false))
+                                    .build(game));
                 } else {
                     List<String> cards = getSpliceCards(game);
                     List<MessageEmbed> embeds = getSpliceEmbeds(game, type, cards, null);
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             activeP.getCorrectChannel(),
-                            text(
-                                    game,
-                                    Msg.of("common.twilightsFall.splice.complete")
-                                            .with("player", nameArg(activeP))
-                                            .with("remaining", "yes")),
+                            Msg.of("tf.splice.complete")
+                                    .with("player", nameArg(activeP))
+                                    .with("remaining", Arg.yesNo(true))
+                                    .build(game),
                             embeds);
                 }
                 if (!game.getStoredValue("endTurnWhenSpliceEnds").isEmpty()) {
@@ -1146,14 +1139,14 @@ public final class ButtonHelperTwilightsFall {
             if (Mapper.getTech(card) != null) {
                 buttons.add(Buttons.green(
                         "revealSpecificVeiledCard_ability_" + card,
-                        Mapper.getTech(card).getName()));
-                embeds.add(Mapper.getTech(card).getRepresentationEmbed());
+                        Mapper.getTech(card).localizedName(Lang.of(game))));
+                embeds.add(Mapper.getTech(card).getRepresentationEmbed(false, false, Lang.of(game)));
             }
             if (Mapper.getUnit(card) != null) {
                 buttons.add(Buttons.gray(
                         "revealSpecificVeiledCard_units_" + card,
-                        Mapper.getUnit(card).getName()));
-                embeds.add(Mapper.getUnit(card).getRepresentationEmbed());
+                        Mapper.getUnit(card).localizedName(Lang.of(game))));
+                embeds.add(Mapper.getUnit(card).getRepresentationEmbed(false, Lang.of(game)));
             }
             LeaderModel leaderModel = Mapper.getLeader(card);
             if (leaderModel != null) {
@@ -1173,15 +1166,13 @@ public final class ButtonHelperTwilightsFall {
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                     player.getCardsInfoThread(),
-                    build(
-                            Msg.of("common.twilightsFall.veiled.choose").with("player", nameArg(player)),
-                            Lang.of(player)),
+                    Msg.of("tf.veiled.choose").with("player", nameArg(player)).build(Lang.of(player)),
                     embeds,
                     buttons);
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    build(Msg.of("common.twilightsFall.veiled.none").with("player", nameArg(player)), Lang.of(player)));
+                    Msg.of("tf.veiled.none").with("player", nameArg(player)).build(Lang.of(player)));
         }
     }
 
@@ -1208,16 +1199,12 @@ public final class ButtonHelperTwilightsFall {
     public static void addMagusSpliceCard(Game game, Player player, ButtonInteractionEvent event) {
         game.setStoredValue("paid6ForSplice", "yes");
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("common.buttonHelperTwilightsFall.magusHolderHasChosenPay")
-                        .build(game));
+                player.getCorrectChannel(), Msg.of("tf.magusHolderHasChosenPay").build(game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
-        Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+        Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("common.buttonHelperTwilightsFall.pay3ResourcesAnd3").build(game),
-                buttons);
+                player.getCorrectChannel(), Msg.of("tf.pay3ResourcesAnd3").build(game), buttons);
     }
 
     public static void drawParadigm(Game game, Player player, ButtonInteractionEvent event, boolean scPara) {
@@ -1243,7 +1230,7 @@ public final class ButtonHelperTwilightsFall {
                 player.addFollowedSC(scNum, event);
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
                 if (player.getStrategicCC() > 0) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Aeterna**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Aeterna");
                 }
 
                 String message = ButtonHelperSCs.deductCC(game, player, scNum);
@@ -1287,12 +1274,11 @@ public final class ButtonHelperTwilightsFall {
 
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
-                text(
-                        game,
-                        Msg.of("common.twilightsFall.paradigm.drawn")
-                                .with("player", nameArg(player))
-                                .with("card", Arg.raw(Mapper.getLeader(paradigm).getName()))),
-                Mapper.getLeader(paradigm).getRepresentationEmbed(false, true, false, false, true));
+                Msg.of("tf.paradigm.drawn")
+                        .with("player", nameArg(player))
+                        .with("card", Arg.raw(Mapper.getLeader(paradigm).localizedName(Lang.of(game))))
+                        .build(game),
+                Mapper.getLeader(paradigm).getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
         if (game.isVeiledHeartMode()) {
             VeiledHeartService.doAction(
                     VeiledHeartService.VeiledCardAction.DRAW,
@@ -1315,7 +1301,7 @@ public final class ButtonHelperTwilightsFall {
         if (!cards.isEmpty()) {
             if ("ability".equalsIgnoreCase(type)) {
                 for (String card : cards) {
-                    String name = Mapper.getTech(card).getName();
+                    String name = Mapper.getTech(card).localizedName(Lang.of(game));
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + prefix + card,
                             name,
@@ -1324,7 +1310,7 @@ public final class ButtonHelperTwilightsFall {
             }
             if ("genome".equalsIgnoreCase(type)) {
                 for (String card : cards) {
-                    String name = Mapper.getLeader(card).getTFNameIfAble();
+                    String name = Mapper.getLeader(card).localizedTFName(Lang.of(game));
                     String faction = Mapper.getLeader(card).getFaction();
                     if (faction.contains("keleres")) {
                         faction = "keleresm";
@@ -1337,7 +1323,7 @@ public final class ButtonHelperTwilightsFall {
             if ("units".equalsIgnoreCase(type)) {
                 for (String card : cards) {
                     if (Mapper.getUnit(card) != null) {
-                        String name = Mapper.getUnit(card).getName();
+                        String name = Mapper.getUnit(card).localizedName(Lang.of(game));
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + prefix + card,
                                 name,
@@ -1372,12 +1358,13 @@ public final class ButtonHelperTwilightsFall {
         List<MessageEmbed> embeds = new ArrayList<>();
         if ("ability".equalsIgnoreCase(type)) {
             for (String card : cards) {
-                embeds.add(Mapper.getTech(card).getRepresentationEmbed());
+                embeds.add(Mapper.getTech(card).getRepresentationEmbed(false, false, Lang.of(game)));
             }
         }
         if ("genome".equalsIgnoreCase(type) || "paradigm".equalsIgnoreCase(type)) {
             for (String card : cards) {
-                embeds.add(Mapper.getLeader(card).getRepresentationEmbed(false, true, false, false, true));
+                embeds.add(
+                        Mapper.getLeader(card).getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
             }
         }
         if ("units".equalsIgnoreCase(type)) {
@@ -1388,34 +1375,30 @@ public final class ButtonHelperTwilightsFall {
                 }
             }
         }
-        String message = text(
-                game,
-                Msg.of("common.twilightsFall.deck.left")
-                        .with("count", cards.size())
-                        .with("type", type));
+        String message = Msg.of("tf.deck.left")
+                .with("count", cards.size())
+                .with("type", type)
+                .build(game);
         if (game.isVeiledHeartMode()) {
             int veiledCount = VeiledHeartService.countVeiledCards(game, type);
             if (veiledCount > 0) {
                 int deckCount = cards.size() - veiledCount;
                 if (deckCount > 0) {
-                    message = text(
-                            game,
-                            Msg.of("common.twilightsFall.deck.withVeiled")
-                                    .with("deck", deckCount)
-                                    .with("veiled", veiledCount)
-                                    .with("total", cards.size())
-                                    .with("type", type));
+                    message = Msg.of("tf.deck.withVeiled")
+                            .with("deck", deckCount)
+                            .with("veiled", veiledCount)
+                            .with("total", cards.size())
+                            .with("type", type)
+                            .build(game);
                 } else {
-                    message = text(
-                            game,
-                            Msg.of("common.twilightsFall.deck.onlyVeiled")
-                                    .with("veiled", veiledCount)
-                                    .with("type", type));
+                    message = Msg.of("tf.deck.onlyVeiled")
+                            .with("veiled", veiledCount)
+                            .with("type", type)
+                            .build(game);
                 }
             }
         }
-        String threadName =
-                text(game, Msg.of("common.twilightsFall.deck.threadName").with("type", type));
+        String threadName = "Remaining cards of type: " + type;
         MessageHelper.sendMessageToThread(event.getChannel(), threadName, message);
         MessageHelper.sendMessageEmbedsToThread(event.getChannel(), threadName, embeds);
     }
@@ -1424,12 +1407,13 @@ public final class ButtonHelperTwilightsFall {
         List<MessageEmbed> embeds = new ArrayList<>();
         if ("ability".equalsIgnoreCase(type)) {
             for (String card : cards) {
-                embeds.add(Mapper.getTech(card).getRepresentationEmbed());
+                embeds.add(Mapper.getTech(card).getRepresentationEmbed(false, false, Lang.of(game)));
             }
         }
         if ("genome".equalsIgnoreCase(type)) {
             for (String card : cards) {
-                embeds.add(Mapper.getLeader(card).getRepresentationEmbed(false, true, false, false, true));
+                embeds.add(
+                        Mapper.getLeader(card).getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
             }
         }
         if ("units".equalsIgnoreCase(type)) {
@@ -1458,10 +1442,11 @@ public final class ButtonHelperTwilightsFall {
                 continue;
             }
             buttons.add(discardButton(
-                    game, "radAdvancementStep2_" + tech, Mapper.getTech(tech).getName()));
+                    game, "radAdvancementStep2_" + tech, Mapper.getTech(tech).localizedName(Lang.of(game))));
         }
-        String msg = text(
-                game, Msg.of("common.twilightsFall.radicalAdvancement.choose").with("player", nameArg(player)));
+        String msg = Msg.of("tf.radicalAdvancement.choose")
+                .with("player", nameArg(player))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -1473,30 +1458,30 @@ public final class ButtonHelperTwilightsFall {
                 player.getCorrectChannel(),
                 cardChange(
                         game,
-                        "common.twilightsFall.card.lost",
+                        "tf.card.lost",
                         player.getRepresentation(),
                         "ability",
-                        Mapper.getTech(cardID).getName()),
-                Mapper.getTech(cardID).getRepresentationEmbed());
+                        Mapper.getTech(cardID).localizedName(Lang.of(game))),
+                Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
         TechnologyType type = Mapper.getTech(cardID).getFirstType();
 
         List<MessageEmbed> embeds = new ArrayList<>();
 
         List<String> allCards = game.getAbilitySpliceDeck(false);
-        Msg searched = Msg.of("common.twilightsFall.radicalAdvancement.searched")
+        Msg searched = Msg.of("tf.radicalAdvancement.searched")
                 .with("player", nameArg(player))
-                .with("found", "no")
+                .with("found", Arg.yesNo(false))
                 .with("card", Arg.raw(""));
         for (String card : allCards) {
-            embeds.add(Mapper.getTech(card).getRepresentationEmbed());
+            embeds.add(Mapper.getTech(card).getRepresentationEmbed(false, false, Lang.of(game)));
             if (Mapper.getTech(card).getFirstType() == type) {
                 player.addTech(card);
-                searched = searched.with("found", "yes")
+                searched = searched.with("found", Arg.yesNo(true))
                         .with("card", Arg.raw(Mapper.getTech(card).getRepresentation(false)));
                 break;
             }
         }
-        String msg = text(game, searched);
+        String msg = searched.build(game);
         MessageHelper.sendMessageToChannelWithEmbeds(player.getCorrectChannel(), msg, embeds);
         player.removeTech(cardID);
         ButtonHelper.deleteMessage(event);
@@ -1522,7 +1507,7 @@ public final class ButtonHelperTwilightsFall {
                 buttons.add(discardButton(
                         game,
                         "discardSpecificSpliceCard_" + type + "_" + tech,
-                        Mapper.getTech(tech).getName()));
+                        Mapper.getTech(tech).localizedName(Lang.of(game))));
             }
         }
         if ("genome".equalsIgnoreCase(type)) {
@@ -1533,7 +1518,7 @@ public final class ButtonHelperTwilightsFall {
                 buttons.add(discardButton(
                         game,
                         "discardSpecificSpliceCard_" + type + "_" + leader,
-                        Mapper.getLeader(leader).getTFNameIfAble()));
+                        Mapper.getLeader(leader).localizedTFName(Lang.of(game))));
             }
         }
         if ("units".equalsIgnoreCase(type)) {
@@ -1544,10 +1529,10 @@ public final class ButtonHelperTwilightsFall {
                 buttons.add(discardButton(
                         game,
                         "discardSpecificSpliceCard_" + type + "_" + unit,
-                        Mapper.getUnit(unit).getName()));
+                        Mapper.getUnit(unit).localizedName(Lang.of(game))));
             }
         }
-        String msg = text(game, Msg.of("common.twilightsFall.discard.choose").with("player", nameArg(player)));
+        String msg = Msg.of("tf.discard.choose").with("player", nameArg(player)).build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -1563,11 +1548,11 @@ public final class ButtonHelperTwilightsFall {
                     player.getCorrectChannel(),
                     cardChange(
                             game,
-                            "common.twilightsFall.card.lost",
+                            "tf.card.lost",
                             player.getRepresentation(),
                             "ability",
-                            Mapper.getTech(cardID).getName()),
-                    Mapper.getTech(cardID).getRepresentationEmbed());
+                            Mapper.getTech(cardID).localizedName(Lang.of(game))),
+                    Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
         }
         if ("genome".equalsIgnoreCase(type)) {
             player.removeLeader(cardID);
@@ -1575,11 +1560,11 @@ public final class ButtonHelperTwilightsFall {
                     player.getCorrectChannel(),
                     cardChange(
                             game,
-                            "common.twilightsFall.card.lost",
+                            "tf.card.lost",
                             player.getRepresentation(),
                             "genome",
-                            Mapper.getLeader(cardID).getTFNameIfAble()),
-                    Mapper.getLeader(cardID).getRepresentationEmbed(false, true, false, false, true));
+                            Mapper.getLeader(cardID).localizedTFName(Lang.of(game))),
+                    Mapper.getLeader(cardID).getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
         }
         if ("units".equalsIgnoreCase(type)) {
             player.removeOwnedUnitByID(cardID);
@@ -1592,11 +1577,11 @@ public final class ButtonHelperTwilightsFall {
                     player.getCorrectChannel(),
                     cardChange(
                             game,
-                            "common.twilightsFall.card.lost",
+                            "tf.card.lost",
                             player.getRepresentation(),
                             "unitUpgrade",
-                            Mapper.getUnit(cardID).getName()),
-                    Mapper.getUnit(cardID).getRepresentationEmbed());
+                            Mapper.getUnit(cardID).localizedName(Lang.of(game))),
+                    Mapper.getUnit(cardID).getRepresentationEmbed(false, Lang.of(game)));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -1611,26 +1596,25 @@ public final class ButtonHelperTwilightsFall {
         List<String> cards = getDeckForSplicing(game, type, 100, false);
         for (String card : cards) {
             String name = "ability".equalsIgnoreCase(type)
-                    ? Mapper.getTech(card).getName()
+                    ? Mapper.getTech(card).localizedName(Lang.of(game))
                     : "genome".equalsIgnoreCase(type)
-                            ? Mapper.getLeader(card).getName()
-                            : Mapper.getUnit(card).getName();
+                            ? Mapper.getLeader(card).localizedName(Lang.of(game))
+                            : Mapper.getUnit(card).localizedName(Lang.of(game));
             buttons.add(Buttons.green(
                     "drawSingularNewSpliceCard_" + type + "_" + card,
-                    Msg.of("common.twilightsFall.search.draw.button").with("card", Arg.raw(name)),
+                    Msg.of("tf.search.draw.button").with("card", Arg.raw(name)),
                     Lang.of(game)));
         }
         MessageChannel channel = player.getCorrectChannel();
         if (game.isVeiledHeartMode()) {
-            String msg = text(
-                    game,
-                    Msg.of("common.twilightsFall.search.searching")
-                            .with("player", Arg.raw(player.getRepresentationNoPing()))
-                            .with("type", type));
+            String msg = Msg.of("tf.search.searching")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("type", type)
+                    .build(game);
             MessageHelper.sendMessageToChannel(channel, msg);
             channel = player.getCardsInfoThread();
         }
-        String msg = text(game, Msg.of("common.twilightsFall.search.choose").with("player", nameArg(player)));
+        String msg = Msg.of("tf.search.choose").with("player", nameArg(player)).build(game);
         MessageHelper.sendMessageToChannelWithButtons(channel, msg, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -1654,11 +1638,11 @@ public final class ButtonHelperTwilightsFall {
                 player.getCorrectChannel(),
                 cardChange(
                         game,
-                        "common.twilightsFall.card.reacquired",
+                        "tf.card.reacquired",
                         player.getRepresentation(),
                         "unitUpgrade",
-                        Mapper.getUnit(cardID).getName()),
-                Mapper.getUnit(cardID).getRepresentationEmbed());
+                        Mapper.getUnit(cardID).localizedName(Lang.of(game))),
+                Mapper.getUnit(cardID).getRepresentationEmbed(false, Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1674,10 +1658,9 @@ public final class ButtonHelperTwilightsFall {
             ButtonHelper.deleteMessage(event);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    text(
-                            game,
-                            Msg.of("common.twilightsFall.sentientDatapool.paid")
-                                    .with("player", Arg.raw(player.getRepresentationNoPing()))));
+                    Msg.of("tf.sentientDatapool.paid")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
         }
         List<String> cardsToDraw = getDeckForSplicing(game, type, 1);
         if (cardsToDraw.isEmpty()) {
@@ -1697,11 +1680,11 @@ public final class ButtonHelperTwilightsFall {
                         player.getCorrectChannel(),
                         cardChange(
                                 game,
-                                "common.twilightsFall.card.acquired",
+                                "tf.card.acquired",
                                 player.getRepresentationNoPing(),
                                 "ability",
-                                Mapper.getTech(cardID).getName()),
-                        Mapper.getTech(cardID).getRepresentationEmbed());
+                                Mapper.getTech(cardID).localizedName(Lang.of(game))),
+                        Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
             }
             if ("genome".equalsIgnoreCase(type)) {
                 player.addLeader(cardID);
@@ -1709,11 +1692,12 @@ public final class ButtonHelperTwilightsFall {
                         player.getCorrectChannel(),
                         cardChange(
                                 game,
-                                "common.twilightsFall.card.acquired",
+                                "tf.card.acquired",
                                 player.getRepresentationNoPing(),
                                 "genome",
-                                Mapper.getLeader(cardID).getName()),
-                        Mapper.getLeader(cardID).getRepresentationEmbed(true));
+                                Mapper.getLeader(cardID).localizedName(Lang.of(game))),
+                        Mapper.getLeader(cardID)
+                                .getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
             }
             if ("units".equalsIgnoreCase(type)) {
                 UnitModel unitModel = Mapper.getUnit(cardID);
@@ -1728,7 +1712,7 @@ public final class ButtonHelperTwilightsFall {
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(keepUnitButton(game, u));
                             buttons.add(
-                                    Buttons.red("deleteButtons", Msg.of("common.game.keepUnit.button"), Lang.of(game)));
+                                    Buttons.red("deleteButtons", Msg.of("common.keepNewUnit.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
                                     lostUpgrade(game, player.getRepresentationNoPing(), u),
@@ -1756,11 +1740,11 @@ public final class ButtonHelperTwilightsFall {
                         player.getCorrectChannel(),
                         cardChange(
                                 game,
-                                "common.twilightsFall.card.acquired",
+                                "tf.card.acquired",
                                 player.getRepresentationNoPing(),
                                 "unitUpgrade",
-                                Mapper.getUnit(cardID).getName()),
-                        Mapper.getUnit(cardID).getRepresentationEmbed());
+                                Mapper.getUnit(cardID).localizedName(Lang.of(game))),
+                        Mapper.getUnit(cardID).getRepresentationEmbed(false, Lang.of(game)));
             }
         } else {
             VeiledHeartService.doAction(VeiledHeartService.VeiledCardAction.DRAW, type, player, cardID);
@@ -1768,9 +1752,9 @@ public final class ButtonHelperTwilightsFall {
         if (buttonID.contains("pinktfmech")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    text(
-                            game,
-                            Msg.of("common.twilightsFall.pinkMech.removeMech").with("player", nameArg(player))),
+                    Msg.of("tf.pinkMech.removeMech")
+                            .with("player", nameArg(player))
+                            .build(game),
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "mech", true));
         }
     }
@@ -1786,8 +1770,7 @@ public final class ButtonHelperTwilightsFall {
         if (!game.isVeiledHeartMode()) {
             player.addTech(drawnCard);
             TechnologyModel model = Mapper.getTech(drawnCard);
-            String msg = cardChange(
-                    game, "common.twilightsFall.card.acquired", player.getRepresentation(), "ability", model.getName());
+            String msg = cardChange(game, "tf.card.acquired", player.getRepresentation(), "ability", model.getName());
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(), msg, model.getRepresentationEmbed());
         } else {
@@ -1851,51 +1834,48 @@ public final class ButtonHelperTwilightsFall {
         return "nothing";
     }
 
-    private static String text(Game game, Msg msg) {
-        return build(msg, Lang.of(game));
-    }
-
     private static String cardChange(Game game, String key, String player, String kind, String card) {
-        return text(
-                game,
-                Msg.of(key).with("player", Arg.raw(player)).with("kind", kind).with("card", Arg.raw(card)));
+        return Msg.of(key)
+                .with("player", Arg.raw(player))
+                .with("kind", kind)
+                .with("card", Arg.raw(card))
+                .build(game);
     }
 
     private static String spliced(Game game, Player player, String kind, String card) {
-        return text(
-                game,
-                Msg.of("common.twilightsFall.splice.splicedIn")
-                        .with("player", nameArg(player))
-                        .with("kind", kind)
-                        .with("card", Arg.raw(card)));
+        return Msg.of("tf.splice.splicedIn")
+                .with("player", nameArg(player))
+                .with("kind", kind)
+                .with("card", Arg.raw(card))
+                .build(game);
     }
 
     private static String deckEmpty(Game game, String type) {
-        return text(game, Msg.of("common.twilightsFall.deck.empty").with("type", type));
+        return Msg.of("tf.deck.empty").with("type", type).build(game);
     }
 
     private static Button discardButton(Game game, String id, String card) {
-        return Buttons.red(
-                id, Msg.of("common.twilightsFall.discard.button").with("card", Arg.raw(card)), Lang.of(game));
+        return Buttons.red(id, Msg.of("tf.discard.button").with("card", Arg.raw(card)), Lang.of(game));
     }
 
     private static Button keepUnitButton(Game game, UnitModel unit) {
         return Buttons.green(
                 "keepUnit_" + unit.getAlias(),
-                Msg.of("common.twilightsFall.keepUnit.button").with("unit", Arg.raw(unit.getName())),
+                Msg.of("common.twilightsFall.keepUnit.button").with("unit", Arg.raw(unit.localizedName(Lang.of(game)))),
                 Lang.of(game));
     }
 
     private static String lostUpgrade(Game game, String player, UnitModel unit) {
-        return text(
-                game,
-                Msg.of("common.twilightsFall.unitUpgrade.autoLost")
-                        .with("player", Arg.raw(player))
-                        .with("unit", Arg.raw(unit.getNameRepresentation())));
+        return Msg.of("common.veiled.lostUpgrade")
+                .with("player", Arg.raw(player))
+                .with("unit", Arg.raw(unit.getNameRepresentation()))
+                .build(game);
     }
 
     private static String floatingFactories(Game game, Player player) {
-        return text(game, Msg.of("common.twilightsFall.floatingFactory.moved").with("player", nameArg(player)));
+        return Msg.of("common.twilightsFall.floatingFactory.moved")
+                .with("player", nameArg(player))
+                .build(game);
     }
 
     public static void startInauguralSplice(Game game) {
