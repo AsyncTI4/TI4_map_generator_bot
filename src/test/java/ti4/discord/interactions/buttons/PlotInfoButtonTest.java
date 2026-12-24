@@ -29,9 +29,19 @@ class PlotInfoButtonTest extends BaseTi4Test {
     }
 
     @Test
-    void frankenSeatWithOnlyBladesOrchestraGetsTheObsidianIcon() {
-        // A Franken seat can draft Obsidian's plot ability without being either faction.
-        Player franken = player("sol", "bladesorchestra");
+    void frankenSeatWithFirmamentAbilitiesGetsTheFirmamentIcon() {
+        // The plot abilities are undraftable in Franken, but drafting a Firmament component
+        // (home system, faction tech, commander, mech, breakthrough) brings them along.
+        Player franken = player("franken1", "plotsplots", "puppetsoftheblade");
+
+        assertThat(Buttons.refreshPlotInfo(franken).getEmoji()).isEqualTo(FactionEmojis.Firmament.asEmoji());
+    }
+
+    @Test
+    void frankenSeatFlippedToObsidianGetsTheObsidianIcon() {
+        // Flipping a Franken seat swaps Puppets of the Blade for The Blade's Orchestra but keeps
+        // the Franken faction, so only the ability tells the two sides apart.
+        Player franken = player("franken1", "marionettes", "bladesorchestra");
 
         assertThat(Buttons.refreshPlotInfo(franken).getEmoji()).isEqualTo(FactionEmojis.Obsidian.asEmoji());
     }
