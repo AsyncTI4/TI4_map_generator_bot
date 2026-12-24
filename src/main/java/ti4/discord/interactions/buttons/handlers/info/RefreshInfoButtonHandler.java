@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.ActionCardHelper;
 import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.service.game.MonumentsService;
@@ -30,10 +31,17 @@ class RefreshInfoButtonHandler {
         List<Button> buttons = new ArrayList<>(getBaseRefreshInfoButtons(game));
         if (player == null) return buttons;
         if (game.isMonumentsMode() && MonumentsService.hasMonument(player)) {
-            int factionDisplay = buttons.indexOf(Buttons.FACTION_EMBED);
-            buttons.add(factionDisplay < 0 ? buttons.size() : factionDisplay, Buttons.REFRESH_MONUMENT_INFO);
+            addBeforeFactionEmbed(buttons, Buttons.REFRESH_MONUMENT_INFO);
+        }
+        if (ActionCardHelper.usesPlots(player)) {
+            addBeforeFactionEmbed(buttons, Buttons.REFRESH_PLOT_INFO);
         }
         return buttons;
+    }
+
+    private static void addBeforeFactionEmbed(List<Button> buttons, Button button) {
+        int factionDisplay = buttons.indexOf(Buttons.FACTION_EMBED);
+        buttons.add(factionDisplay < 0 ? buttons.size() : factionDisplay, button);
     }
 
     private static List<Button> getBaseRefreshInfoButtons(Game game) {
