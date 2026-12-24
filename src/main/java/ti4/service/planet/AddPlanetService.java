@@ -538,7 +538,7 @@ public class AddPlanetService {
                         || (!alreadyOwned
                                 && tileFrac != null
                                 && tileFrac.isFracture()
-                                && !unitHolder.getName().equalsIgnoreCase("mirage")))
+                                && !"mirage".equalsIgnoreCase(unitHolder.getName())))
                 && player.isRealPlayer()) {
             unitHolder.removeToken("token_relictoken.png");
             if (!alreadyOwned) {
