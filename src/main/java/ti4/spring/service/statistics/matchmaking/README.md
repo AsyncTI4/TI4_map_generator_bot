@@ -74,12 +74,15 @@ flowchart LR
 | [MatchmakerService](queue/MatchmakerService.java) | Queue API: `formGroup`, `queue`, `leaveQueue`, `removePlayer`, `clearQueue`, `verifyGroups`, and the cron's `processQueue`. |
 | [MatchmakingQueueStore](queue/MatchmakingQueueStore.java) | Reads and writes parties and members; `loadQueuedParties` returns each queued party with its members and the leader's settings. |
 | [MatchmakingQueueParty](queue/MatchmakingQueueParty.java), [MatchmakingQueueMember](queue/MatchmakingQueueMember.java) | Entities. A party has a leader, `queued`, `tigl` and `queuedAt`; a member row is unique per user, so a player is in at most one party. |
-| [MatchmakingGrouper](queue/MatchmakingGrouper.java) | The matching algorithm (`formGames`): full games first, then near matches. |
+| [MatchmakingGrouper](queue/MatchmakingGrouper.java) | Entry point of the matching algorithm (`formGames`): full games first, then near matches. |
+| [MatchPlanner](queue/MatchPlanner.java) | Chooses the best set of full games. |
+| [CompatibleGroupFinder](queue/CompatibleGroupFinder.java), [MatchGroup](queue/MatchGroup.java) | Lists the groups of compatible parties that could play together. |
+| [MatchGroupScorer](queue/MatchGroupScorer.java) | Player counts, waits and match quality used to compare groups and plans. |
 | [MatchmakingCompatibilityService](queue/MatchmakingCompatibilityService.java) | Decides whether two players may share a game. |
 | [PlayerMatchmakingDataFactory](queue/PlayerMatchmakingDataFactory.java), [PlayerMatchmakingData](queue/PlayerMatchmakingData.java) | One player's matching inputs: rating, avoid list, active hours, roles, restrictions, TIGL ranks, wait time. |
 | [PartyValidator](queue/PartyValidator.java) | Valid paces and restrictions for a group, game limits. |
 | [MatchDescriber](queue/MatchDescriber.java) | Forum thread title and body for a matched game, plus the "Matchmade" log line. |
-| [MatchQualityCalculator](queue/MatchQualityCalculator.java) | TrueSkill match quality. Only logged and shown in `game_mmr`; it never decides a match. |
+| [MatchQualityCalculator](queue/MatchQualityCalculator.java) | TrueSkill match quality. The last tie-break between otherwise equal matches; also logged and shown in `game_mmr`. |
 | [MatchmakingNotifier](queue/MatchmakingNotifier.java) | Expiry DMs, forum posts, launch buttons, LFG and TIGL rank pings. Reports each post's outcome through `MatchPostOutcome`. |
 | [PendingMatchPosts](queue/PendingMatchPosts.java) | In-memory hold on the parties of a match whose post is in flight, so nothing matches them twice. |
 | [MatchmakingQueueLock](queue/MatchmakingQueueLock.java) | One process-wide lock over the load-match-delete sections. |
@@ -205,15 +208,24 @@ back to 48 hours (both read `MatchmakingOptions.DEFAULT_MAX_QUEUE_TIME_OPTION`).
 
 1. Each party offers every combination of its leader's player counts, VP goals, expansions and paces, skipping
    counts smaller than the party.
-2. Configurations are tried largest player count first, ties in random order.
-3. For each one, parties are ordered by longest max queue time, then oldest `queuedAt`. The first party seeds a
-   game and the others join while they fit and every pair of players is compatible. For TIGL the whole game must
-   still share a rank. If the game doesn't fill, the seed is dropped and the next party seeds.
+2. `CompatibleGroupFinder` lists the full groups that contain a given party: every pair is compatible, they share a
+   configuration, and for TIGL the whole game shares a rank. When several configurations fit, one is picked at random.
+3. `MatchPlanner` compares whole plans (sets of games), not one group at a time, so an early fit that blocks other
+   players is passed over. The best plan is, in this order:
+   1. the one that matches the most players;
+   2. the one with the longest-waiting players, comparing whole hours waited, longest first;
+   3. the one with fewer, larger games;
+   4. the one with the highest total TrueSkill match quality.
+
+   The search starts from the plan that serves the longest-waiting party first and then tries more and more changes
+   to it. It stops when nothing is left to try or at a fixed step limit, so a very long queue gets a good plan, not
+   always the best one. A player's max queue time doesn't affect their priority.
 4. A full game's restrictions are the union of its leaders' restrictions; its TIGL ranks are the shared ranks.
 5. **Near matches.** Leftover groups short of a full game but holding at least half the seats plus one (3 of 4,
    4 of 5 or 6) also become games when some party has waited 24 hours, or when some party is within 1 hour of
-   expiring. The game with the fewest open seats goes first, then the one with more players. It posts with a
-   standing search for the open seats, on the one configuration it matched on. A 2-player game has no near match.
+   expiring. The game with the fewest open seats goes first, then the one with more players, the earliest
+   expiry, the longest waits and the highest match quality. It posts with a standing search for the open seats, on
+   the one configuration it matched on. A 2-player game has no near match.
 
 **Compatibility** (`MatchmakingCompatibilityService.areIncompatible`), checked in this order:
 
