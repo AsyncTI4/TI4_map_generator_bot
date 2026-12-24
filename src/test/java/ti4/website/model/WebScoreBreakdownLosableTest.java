@@ -26,9 +26,9 @@ class WebScoreBreakdownLosableTest extends BaseTi4Test {
                 .extracting(WebScoreBreakdown.ScoreBreakdownEntry::getDescription)
                 .containsExactlyInAnyOrder("Political Censure");
     }
-    
+
     @Test
-    void mutinyIsNotLosable() {
+    void mutinyAndSeedOfAnEmpirePointsAreNotLosable() {
         Game game = new Game();
         game.setName("pbd1");
         var player = game.addPlayer("u1", "one");
@@ -43,6 +43,6 @@ class WebScoreBreakdownLosableTest extends BaseTi4Test {
         assertThat(entries)
                 .filteredOn(WebScoreBreakdown.ScoreBreakdownEntry::isLosable, false)
                 .extracting(WebScoreBreakdown.ScoreBreakdownEntry::getDescription)
-                .containsExactlyInAnyOrder("Mutiny 2");
+                .containsExactlyInAnyOrder("Mutiny 2", "Seed of an Empire");
     }
 }
