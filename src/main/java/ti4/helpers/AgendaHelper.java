@@ -2850,12 +2850,9 @@ public final class AgendaHelper {
         if (waitingForTightScheduling) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    game.getPing()
-                            + (game.isFowMode()
-                                    ? Msg.of("agenda.extra.noEffect").build(game)
-                                    : Msg.of("agenda.extra.noEffectWait").build(game)));
-            ButtonHelper.deleteMessage(event);
-            return;
+                    game.getPing() + " "
+                            + Msg.of(game.isFowMode() ? "agenda.extra.wait" : "agenda.extra.waitVeylor")
+                                    .build(game));
         }
         SupportedLanguage lang = Lang.of(game);
         if (canRevealNextAgenda) {
@@ -3071,11 +3068,9 @@ public final class AgendaHelper {
         if (aCount > 1 && VeylorAbilitiesHandler.offerTightSchedulingRevealChoice(game, revealFromBottom)) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    game.getPing()
-                            + (game.isFowMode()
-                                    ? Msg.of("agenda.extra.wait").build(game)
-                                    : Msg.of("agenda.extra.waitVeylor").build(game)));
-            return;
+                    game.getPing() + " "
+                            + Msg.of(game.isFowMode() ? "agenda.extra.wait" : "agenda.extra.waitVeylor")
+                                    .build(game));
         }
         game.setStoredValue("agendaCount", aCount + "");
         if (aCount == 1) {

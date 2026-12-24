@@ -41,28 +41,55 @@ public class VeylorAbilitiesHandler {
                 continue;
             }
 
-            List<String> agendaIds = new ArrayList<>();
-            List<MessageEmbed> agendaEmbeds = new ArrayList<>();
-            for (int i = 0; i < 3; i++) {
-                Entry<String, Integer> agenda = game.drawAgenda();
-                if (agenda == null) {
-                    break;
-                }
+            drawTightSchedulingAgendas(game, player);
+        }
+    }
 
-                agendaIds.add(agenda.getKey());
-                game.getAgendas().remove(agenda.getKey());
-                AgendaModel agendaModel = Mapper.getAgenda(agenda.getKey());
-                if (agendaModel != null) {
-                    agendaEmbeds.add(agendaModel.getRepresentationEmbed());
+    public static int resetTightScheduling(Game game, Player player) {
+        String key = TIGHT_SCHEDULING_AGENDAS + player.getFaction();
+        String storedAgendas = game.getStoredValue(key);
+        if (!storedAgendas.isEmpty()) {
+            for (String agendaId : storedAgendas.split(",")) {
+                Integer uniqueId = game.getSentAgendas().get(agendaId);
+                if (uniqueId != null) {
+                    game.putAgendaBottom(uniqueId);
+                } else if (game.getAgendas().contains(agendaId)) {
+                    game.putAgendaBottom(agendaId);
+                } else {
+                    MessageHelper.sendMessageToChannel(
+                            player.getCardsInfoThread(),
+                            "An old **Tight Scheduling** agenda could not be returned because it is no longer in the drawn agendas or deck: "
+                                    + agendaId);
                 }
             }
-
-            game.setStoredValue(TIGHT_SCHEDULING_AGENDAS + player.getFaction(), String.join(",", agendaIds));
-            MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                    player,
-                    player.getRepresentationUnfogged() + ", you drew these agendas with **Tight Scheduling**.",
-                    agendaEmbeds);
+            game.removeStoredValue(key);
         }
+        return drawTightSchedulingAgendas(game, player);
+    }
+
+    private static int drawTightSchedulingAgendas(Game game, Player player) {
+        List<String> agendaIds = new ArrayList<>();
+        List<MessageEmbed> agendaEmbeds = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            Entry<String, Integer> agenda = game.drawAgenda();
+            if (agenda == null) {
+                break;
+            }
+
+            agendaIds.add(agenda.getKey());
+            game.getAgendas().remove(agenda.getKey());
+            AgendaModel agendaModel = Mapper.getAgenda(agenda.getKey());
+            if (agendaModel != null) {
+                agendaEmbeds.add(agendaModel.getRepresentationEmbed());
+            }
+        }
+
+        game.setStoredValue(TIGHT_SCHEDULING_AGENDAS + player.getFaction(), String.join(",", agendaIds));
+        MessageHelper.sendMessageEmbedsToCardsInfoThread(
+                player,
+                player.getRepresentationUnfogged() + ", you drew these agendas with **Tight Scheduling**.",
+                agendaEmbeds);
+        return agendaIds.size();
     }
 
     public static boolean offerTightSchedulingRevealChoice(Game game, boolean revealFromBottom) {
@@ -181,20 +208,25 @@ public class VeylorAbilitiesHandler {
             List<String> agendasNotReturned = new ArrayList<>();
             for (String agendaId : agendaIds) {
                 Integer uniqueId = game.getSentAgendas().get(agendaId);
-                if (uniqueId == null || !game.putAgendaBottom(uniqueId)) {
+                if (uniqueId != null && game.putAgendaBottom(uniqueId)) {
+                    continue;
+                }
+                if (game.getAgendas().contains(agendaId)) {
+                    game.putAgendaBottom(agendaId);
+                } else {
                     agendasNotReturned.add(agendaId);
                 }
             }
 
-            if (agendasNotReturned.isEmpty()) {
-                game.removeStoredValue(key);
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        player.getRepresentation()
-                                + ", so as not to disrupt the next agenda phase, the remaining unassigned agendas you drew with **Tight Scheduling** have been placed on the bottom of the agenda deck in a random order.");
-            } else {
-                game.setStoredValue(key, String.join(",", agendasNotReturned));
-            }
+            game.removeStoredValue(key);
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    player.getRepresentation()
+                            + ", the available unassigned agendas from **Tight Scheduling** have been placed on the bottom of the agenda deck in a random order."
+                            + (agendasNotReturned.isEmpty()
+                                    ? ""
+                                    : " The following agendas could not be returned: "
+                                            + String.join(", ", agendasNotReturned) + "."));
         }
     }
 
