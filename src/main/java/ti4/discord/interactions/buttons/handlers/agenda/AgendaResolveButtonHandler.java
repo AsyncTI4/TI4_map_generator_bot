@@ -234,11 +234,11 @@ public class AgendaResolveButtonHandler {
             if (waitingForTightScheduling) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        resMes.build(game) + "\n" + game.getPing() + " "
-                                + Msg.of("agenda.outcome.wait").build(game));
-            } else {
-                sendNextStepUi(game, event, resMes, voteMessage, buttons);
+                        game.getPing() + " "
+                                + Msg.of(game.isFowMode() ? "agenda.extra.wait" : "agenda.extra.waitVeylor")
+                                        .build(game));
             }
+            sendNextStepUi(game, event, resMes, voteMessage, buttons);
         } else {
             handleMiscountRevote(game, winner, event);
         }
