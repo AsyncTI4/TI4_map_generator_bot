@@ -1460,7 +1460,7 @@
         "afbHitsOn": 9,
         "afbDieCount": 2,
         "isShip": true,
-        "ability": "After this unit is destroyed during combat, roll a die, on a result of 9 or 10, produce up to 1 hit against ships against your opponent's ships.",
+        "ability": "After this unit is destroyed during combat, roll a die, on a result of 9 or 10, produce up to 1 hit against your opponent's ships.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/units/ds/faction/sabre.png?raw=true"
     },
     {

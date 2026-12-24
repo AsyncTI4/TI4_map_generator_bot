@@ -20,6 +20,11 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.Retrofitti
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RiggedExplosivesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TacticalRetreatLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.celdauri.CeldauriUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.cheiran.CheiranTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mykomentori.MykomentoriTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
@@ -155,6 +160,7 @@ import ti4.service.relic.AlluringThroneService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.tactical.TacticalMessages;
 import ti4.service.tactical.movement.RealityFieldImpactorService;
+import ti4.service.tactical.planet.KyroFlagshipLandingButton;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -188,6 +194,7 @@ public final class ButtonHelperTacticalAction {
         DreamFactionTechHandler.clearNonEuclideanGeometries(game, player);
         NatauAgent.clearAgentAdjacency(game, player);
         NatauPromissoryHandler.returnRupture(event, game, player);
+        NivynPromissoryHandler.returnAtEndOfTacticalAction(event, game, player);
         CommanderUnlockCheckService.checkPlayer(player, "natau");
         UydaiHeroService.clear(game);
         XinCommanderHandler.clearCombat(game);
@@ -487,10 +494,16 @@ public final class ButtonHelperTacticalAction {
                                 .with(
                                         "value",
                                         String.valueOf(Helper.getProductionValue(
-                                                player, game, game.getTileByPosition(pos), false))),
+                                                        player, game, game.getTileByPosition(pos), false)
+                                                + CeldauriUnitHandler.getFlagshipProductionBonus(
+                                                        game, player, game.getTileByPosition(pos)))),
                         player,
                         game)
                 + "\n";
+        Tile buildTile = game.getTileByPosition(pos);
+        if (CeldauriUnitHandler.canUseFlagshipProduction(game, player, buildTile)) {
+            message3 += "-# _Supremacy_: Other players' space docks can only produce ships.\n";
+        }
         String fleetSummary = ButtonHelper.fleetAndCapacitySummary(player, game, game.getTileByPosition(pos));
         if (!fleetSummary.isEmpty()) {
             message3 += fleetSummary + "\n";
@@ -832,6 +845,9 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void resetStoredValuesForTacticalAction(Game game) {
+        VaylerianPromissoryHandler.clear(game);
+        MykomentoriTechHandler.clear(game);
+        KyroFlagshipLandingButton.clear(game);
         ValhavnAbilityHandler.clearReaveActionUse(game);
         ValhavnAbilityHandler.clearBloodlustActionUse(game);
         MigoTechHandler.clearLaghMetalAttractorsMovementBonus(game);
@@ -1062,6 +1078,7 @@ public final class ButtonHelperTacticalAction {
         }
         NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
+        CheiranTechHandler.offerBroodPod(game, player, tile);
         SpaceCannonOffenceWindow.open(game);
         ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
         XyrixTechHandler.offerCrepuscularCopy(game, player, tile);
@@ -1292,6 +1309,9 @@ public final class ButtonHelperTacticalAction {
         Player agentOwner = game.getPlayerFromLeader("scrapyardagent");
         if (agentOwner != null && agentOwner.hasUnexhaustedLeader("scrapyardagent")) {
             ScrapyardAgent.offer(player, agentOwner);
+        }
+        for (Player celdauriPlayer : game.getRealPlayers()) {
+            CeldauriUnitHandler.offerMinutemanDeploy(tile, celdauriPlayer, game);
         }
         DreamPromissoryHandler.returnVisionsOnSystemActivation(event, game, player, tile);
         AlluringThroneService.offerIllustrionLegendaryAbility(game, tile, player);
@@ -1660,6 +1680,7 @@ public final class ButtonHelperTacticalAction {
         }
         NatauAgent.offerAfterActivation(game, player);
         NatauPromissoryHandler.offerRupture(game, player);
+        NivynPromissoryHandler.offer(player);
         KairnPromissoryHandler.offerArchaeologicalOutpostExplore(game, tile);
 
         // Send buttons to move

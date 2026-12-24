@@ -19,6 +19,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AdministrativeExemptionLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.florzen.FlorzenTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
@@ -139,6 +140,10 @@ public class PlayStrategyCardService {
         if (game.getPlayedSCs().contains(scToPlay) && !winnuHero) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(turnCardName), turnLang, game);
+            return;
+        }
+
+        if (!winnuHero && !isOverrule && FlorzenTechHandler.interruptPreset(game, player, scToPlay, event)) {
             return;
         }
 
@@ -316,6 +321,9 @@ public class PlayStrategyCardService {
         }
         sendPingWithoutCuttingMentions(game.getMainGameChannel(), separatePing);
         sendAndHandleMessageResponse(baseMessageObject.build(), game, player, event, scToPlay, scModel, scButtons);
+        if (!winnuHero && !isOverrule) {
+            FlorzenTechHandler.offerReaction(game, player, scToPlay);
+        }
 
         // Trade Primary
         if (scModel.usesAutomationForSCID("pok5trade")

@@ -13,6 +13,9 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.AxisPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
@@ -281,7 +284,8 @@ public class PromissoryNoteHelper {
         boolean keepingPromissoryNote = XinPnHandler.consumeReplacedReturn(game, player, id);
         keepingPromissoryNote |= KaltrimBreakthroughHandler.consumeEchoOperativesReturn(game, player, id);
 
-        boolean wouldReturnPromissoryNote = !pn.getPlayArea() || player.isPlayerMemberOfAlliance(owner);
+        boolean wouldReturnPromissoryNote = !pn.getPlayArea()
+                || (player.isPlayerMemberOfAlliance(owner) && !NivynPromissoryHandler.NOTE.equalsIgnoreCase(id));
 
         if (id.endsWith("_ta") && EscapeClauseActionCardHandler.triggerPreset(event, game, player, owner, id)) {
             return;
@@ -325,7 +329,8 @@ public class PromissoryNoteHelper {
             ButtonHelperFactionSpecific.startKaltrimAmbassadors(game, player);
             return;
         }
-        if (pn.getPlayArea() && !player.isPlayerMemberOfAlliance(owner)) {
+        if (pn.getPlayArea()
+                && (!player.isPlayerMemberOfAlliance(owner) || NivynPromissoryHandler.NOTE.equalsIgnoreCase(id))) {
             player.addPromissoryNoteToPlayArea(id);
         } else if (!keepingPromissoryNote) {
             if (!"malevolency".equalsIgnoreCase(id)) {
@@ -373,6 +378,32 @@ public class PromissoryNoteHelper {
                     game);
         }
 
+        if (AxisPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            AxisPromissoryHandler.applyProduction(player);
+        }
+        if (GhotiPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            GhotiPromissoryHandler.offerSystems(game, player);
+        }
+        if (NivynPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing()
+                            + " may ignore the effects of each anomaly during this tactical action using _Nivyn Guidance_.");
+        }
+        if ("dspnfree".equalsIgnoreCase(id)) {
+            List<Button> buttons = Helper.getPlaceUnitButtons(
+                    event,
+                    player,
+                    game,
+                    game.getTileByPosition(game.getCurrentActiveSystem()),
+                    "freeSystemsPn",
+                    "place");
+
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    player.getRepresentation() + ", use the buttons to produce up to 2 ships using _Broadcast Teams_.",
+                    buttons);
+        }
         if ("bepncryst".equalsIgnoreCase(id)) {
             CrystellumPromissoryHandler.resolveFracture(game, player, event);
         }

@@ -297,6 +297,7 @@ public class AddUnitService {
         CommanderUnlockCheckService.checkPlayer(
                 player,
                 "dream",
+                "ghemina",
                 "myrr",
                 "oblivion",
                 "revenantxytheris",

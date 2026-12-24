@@ -2661,7 +2661,7 @@ public class ActionCardHelper {
                     withCard(Msg.of("ac.play.fogPlayedPrivate"), actionCardTitle)
                             .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
         }
-        if (player.hasUnexhaustedLeader("cymiaeagent") && player.getStrategicCC() > 0) {
+        if (player.hasUnexhaustedLeader("cymiaeagent")) {
             Button cymiaeButton = CymiaeAgent.button(player);
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),

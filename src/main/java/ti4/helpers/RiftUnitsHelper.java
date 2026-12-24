@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -460,6 +461,11 @@ public final class RiftUnitsHelper {
 
     @ButtonHandler("getRiftButtons_")
     public static void offerRiftButtons(Player player, String buttonID, Game game) {
+        if (NivynPromissoryHandler.ignoresAnomalies(player)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing() + " may ignore gravity-rift effects using _Nivyn Guidance_.");
+        }
         if (ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)
                 || AsgardLegendaryService.isBifrostBridgeActive(game, player)) {
             MessageHelper.sendMessageToChannel(
