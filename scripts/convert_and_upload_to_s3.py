@@ -14,6 +14,7 @@ import io
 from pathlib import Path, PurePosixPath
 import subprocess
 import tarfile
+import tempfile
 import boto3
 from botocore.exceptions import NoCredentialsError, ClientError
 import logging
@@ -142,7 +143,7 @@ def _build_s3_key(relative_path, prefix=""):
     return s3_key
 
 
-def stage_twemoji(source_dir, existing_s3_keys, prefix, recheck):
+def stage_twemoji(staging_dir, existing_s3_keys, prefix, recheck):
     destination_path = Path("emojis") / "twemoji" / TWEMOJI_VERSION
     key_prefix = _build_s3_key(destination_path, prefix) + "/"
     manifest = Path(__file__).with_name("twemoji-webp-files.txt")
@@ -154,11 +155,14 @@ def stage_twemoji(source_dir, existing_s3_keys, prefix, recheck):
         return
 
     logger.info("Downloading Twemoji %s source PNGs.", TWEMOJI_VERSION)
-    archive = subprocess.check_output([
+    archive_path = staging_dir / "twemoji.tar.gz"
+    subprocess.run([
         "curl", "-q", "--fail", "--silent", "--show-error", "--retry", "3",
         "--max-time", "45", "--retry-max-time", "120", "--proto", "=https",
+        "--output", str(archive_path),
         f"https://codeload.github.com/jdecked/twemoji/tar.gz/refs/tags/v{TWEMOJI_VERSION}",
-    ])
+    ], check=True)
+    archive = archive_path.read_bytes()
     if hashlib.sha256(archive).hexdigest() != TWEMOJI_ARCHIVE_SHA256:
         raise ValueError(f"Twemoji {TWEMOJI_VERSION} archive checksum did not match")
 
@@ -174,7 +178,7 @@ def stage_twemoji(source_dir, existing_s3_keys, prefix, recheck):
         if {path.with_suffix(".webp").name for path, _ in pngs} != expected_names:
             raise ValueError(f"Twemoji {TWEMOJI_VERSION} image filenames did not match")
 
-        destination = source_dir / destination_path
+        destination = staging_dir / destination_path
         destination.mkdir(parents=True, exist_ok=True)
         for path, member in pngs:
             with release.extractfile(member) as image, (destination / path.name).open("wb") as output:
@@ -582,15 +586,28 @@ def main():
         )
         logger.info(f"Found {len(existing_s3_keys)} existing objects in S3")
 
-        if args.include_twemoji:
-            stage_twemoji(source_dir, existing_s3_keys, args.prefix, args.check_hash or args.check_size)
-
         # Scan local images and convert only new ones
         files_to_upload, converted, copied, skipped_conv, conv_errors = (
             scan_and_convert_images(
                 source_dir, dest_dir, existing_s3_keys, args.prefix, args.check_hash, args.check_size
             )
         )
+
+        if args.include_twemoji:
+            try:
+                with tempfile.TemporaryDirectory() as staging:
+                    staging_dir = Path(staging)
+                    stage_twemoji(staging_dir, existing_s3_keys, args.prefix, args.check_hash or args.check_size)
+                    twemoji_files, twemoji_converted, _, twemoji_skipped, twemoji_errors = scan_and_convert_images(
+                        staging_dir, dest_dir, existing_s3_keys, args.prefix, args.check_hash, args.check_size
+                    )
+                files_to_upload += twemoji_files
+                converted += twemoji_converted
+                skipped_conv += twemoji_skipped
+                conv_errors += twemoji_errors
+            except Exception as e:
+                logger.error(f"Twemoji step failed, continuing with the other uploads: {e}")
+                conv_errors += 1
 
         if conv_errors > 0:
             logger.warning(f"Conversion completed with {conv_errors} errors")
