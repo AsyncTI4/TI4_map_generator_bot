@@ -31,6 +31,13 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PrecisionT
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RaisedMoraleLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.explore.theodisi.LostLegciesExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.base.yin.YinImpulseCoreButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.cymiae.CymiaeUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.freesystems.FreeSystemsTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.tnelis.TnelisTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.veldyr.VeldyrTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomStrainHandler;
@@ -146,7 +153,7 @@ import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.ExhaustOnlyAgents;
 import ti4.service.leader.agent.modules.YinAgent;
-import ti4.service.leader.agent.modules.homebrew.HomebrewExhaustOnlyAgents;
+import ti4.service.leader.agent.modules.homebrew.GheminaAgent;
 import ti4.service.leader.agent.modules.homebrew.KjalengardAgent;
 import ti4.service.leader.agent.modules.homebrew.KortaliAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.PonthousAgent;
@@ -381,18 +388,7 @@ public class StartCombatService {
                     && (unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) > 0
                             || unitHolder.getUnitCount(Units.UnitType.Spacedock, player2.getColor()) > 0
                             || unitHolder.getUnitCount(Units.UnitType.Monument, player2.getColor()) > 0)) {
-                SupportedLanguage lang = Lang.of(player2);
-                String msg2 = representation("combat.start.removeStructures", player2)
-                        .with("planet", Arg.raw(unitHolder.getName()))
-                        .build(lang);
-                List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red(
-                        player2.factionButtonChecker() + "removeAllStructures_" + unitHolder.getName(),
-                        Msg.of("combat.start.removeStructures.button"),
-                        lang));
-                MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, player, tile, (Planet) unitHolder);
-                buttons.add(Buttons.gray("deleteButtons", Msg.of("combat.start.keepStructures.button"), lang));
-                MessageHelper.sendMessageToChannelWithButtons(player2.getCorrectChannel(), msg2, buttons);
+                offerStructureRemoval(game, player, player2, tile, (Planet) unitHolder);
             }
         } else {
             findOrCreateCombatThread(
@@ -432,6 +428,21 @@ public class StartCombatService {
         for (Player p : List.of(player, player2)) {
             OnyxxaBreakthroughHandler.offerGroundCombatMechButtons(game, p, unitHolder, tile);
         }
+    }
+
+    public static void offerStructureRemoval(Game game, Player invader, Player defender, Tile tile, Planet planet) {
+        SupportedLanguage lang = Lang.of(defender);
+        String message = representation("combat.start.removeStructures", defender)
+                .with("planet", Arg.raw(planet.getName()))
+                .build(lang);
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.red(
+                defender.factionButtonChecker() + "removeAllStructures_" + planet.getName(),
+                Msg.of("combat.start.removeStructures.button"),
+                lang));
+        MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, invader, tile, planet);
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("combat.start.keepStructures.button"), lang));
+        MessageHelper.sendMessageToChannelWithButtons(defender.getCorrectChannel(), message, buttons);
     }
 
     private static void findOrCreateCombatThread(
@@ -591,6 +602,9 @@ public class StartCombatService {
 
         boolean isSpaceCombat = "space".equalsIgnoreCase(spaceOrGround);
         boolean isGroundCombat = "ground".equalsIgnoreCase(spaceOrGround);
+        if (isSpaceCombat) {
+            VaylerianPromissoryHandler.registerCombatThread(game, player1, player2, tile, threadChannel);
+        }
 
         StringBuilder message = new StringBuilder();
         message.append(Msg.of("combat.thread.resolveHere")
@@ -844,11 +858,65 @@ public class StartCombatService {
                                     .withPlayer(player1, PlayerForm.REPRESENTATION)
                                     .build(game));
                 }
+                if (isSpaceCombat
+                        && player2.hasUnit("vaylerian_cruiser")
+                        && ButtonHelperModifyUnits.getRetreatSystemButtons(
+                                        player1, game, tile.getPosition(), false, false)
+                                .isEmpty()
+                        && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser", player2, tile)) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player1.getRepresentation()
+                                    + ", your opponent has a _Raider I_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider I_ during this combat must be assigned to non-fighter ships, if able.");
+                }
+                if (isSpaceCombat
+                        && player1.hasUnit("vaylerian_cruiser")
+                        && ButtonHelperModifyUnits.getRetreatSystemButtons(
+                                        player2, game, tile.getPosition(), false, false)
+                                .isEmpty()
+                        && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser", player1, tile)) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player2.getRepresentation()
+                                    + ", your opponent has a _Raider I_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider I_ during this combat must be assigned to non-fighter ships, if able.");
+                }
+                if (player2.hasUnit("vaylerian_cruiser2")
+                        && ButtonHelperModifyUnits.getRetreatSystemButtons(
+                                        player1, game, tile.getPosition(), false, false)
+                                .isEmpty()
+                        && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser2", player2, tile)) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player1.getRepresentation()
+                                    + ", your opponent has a _Raider II_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider II_ during this combat cannot be canceled and must be assigned to non-fighter ships, if able.");
+                }
+                if (player1.hasUnit("vaylerian_cruiser2")
+                        && ButtonHelperModifyUnits.getRetreatSystemButtons(
+                                        player2, game, tile.getPosition(), false, false)
+                                .isEmpty()
+                        && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser2", player1, tile)) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player2.getRepresentation()
+                                    + ", your opponent has a _Raider II_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider II_ during this combat cannot be canceled and must be assigned to non-fighter ships, if able.");
+                }
             }
         }
 
         if (isGroundCombat) {
             UnitHolder combatPlanet = tile.getUnitHolders().get(unitHolderName);
+            if (!game.isFowMode() && ButtonHelper.doesPlayerHaveMechHere("khrask_mech", player2, tile)) {
+                MessageHelper.sendMessageToChannel(
+                        threadChannel,
+                        player1.getRepresentation()
+                                + ", your opponent has a _Megalith_ in this system, and as such only those mechs make combat rolls for the first round of combat on their planet.");
+            }
+            if (!game.isFowMode() && ButtonHelper.doesPlayerHaveMechHere("khrask_mech", player1, tile)) {
+                MessageHelper.sendMessageToChannel(
+                        threadChannel,
+                        player2.getRepresentation()
+                                + ", your opponent has a _Megalith_ in this system, and as such only those mechs make combat rolls for the first round of combat on their planet.");
+            }
             sendDaxciveAnimatorsStartGroundCombatButton(event, player1, unitHolderName, game);
             sendDaxciveAnimatorsStartGroundCombatButton(event, player2, unitHolderName, game);
             if (player1.hasUnit("ponthous_mech")
@@ -1271,6 +1339,9 @@ public class StartCombatService {
                 otherPlayer = p2;
             }
             String msg = player.getRepresentation();
+            if ("space".equalsIgnoreCase(type) && (!game.isFowMode() || player == p1)) {
+                VaylerianPromissoryHandler.sendCombatReminder(game, player, tile);
+            }
             if ("ground".equalsIgnoreCase(type) && (!game.isFowMode() || player == p1)) {
                 TnelisBreakthroughService.sendCombatReminder(game, player, unitHolderName);
             }
@@ -1313,6 +1384,10 @@ public class StartCombatService {
                         representation("combat.reminder.destroyTheirGreatestShip", player)
                                 .build(lang),
                         buttons2);
+            }
+            GheminaLeadersHandler.offerCommander(game, player, tile, type, unitHolderName);
+            if ("space".equalsIgnoreCase(type) && player.hasTechReady("dsghemg")) {
+                GheminaTechHandler.offerWarSong(player);
             }
             if (player.hasAbility("phoenixstandard")) {
                 MessageHelper.sendMessageToChannel(
@@ -2180,6 +2255,14 @@ public class StartCombatService {
             }
         }
         if (isGroundCombat) {
+            FreeSystemsTechHandler.addCovertStrikeButton(buttons, p1, p2, tile, combatHolder);
+            if (!game.isFowMode() && p2 != p1) {
+                FreeSystemsTechHandler.addCovertStrikeButton(buttons, p2, p1, tile, combatHolder);
+            }
+            CymiaeUnitHandler.addRevenantRepairButton(buttons, p1, tile, combatHolder);
+            if (!game.isFowMode() && p2 != p1) {
+                CymiaeUnitHandler.addRevenantRepairButton(buttons, p2, tile, combatHolder);
+            }
             TnelisBreakthroughService.addCombatButton(buttons, p1, pos);
             if (!game.isFowMode() && p2 != p1) {
                 TnelisBreakthroughService.addCombatButton(buttons, p2, pos);
@@ -2206,6 +2289,14 @@ public class StartCombatService {
         }
 
         if (isSpaceCombat) {
+            VeldyrTechHandler.addCombatButton(buttons, game, p1, p2, tile);
+            if (!game.isFowMode() && p2 != p1) {
+                VeldyrTechHandler.addCombatButton(buttons, game, p2, p1, tile);
+            }
+            TnelisTechHandler.addCombatButton(buttons, p1, tile);
+            if (!game.isFowMode() && p2 != p1) {
+                TnelisTechHandler.addCombatButton(buttons, p2, tile);
+            }
             BeansMonumentHandler.addPlateauOfLengCombatButton(buttons, game, p1);
             if (!game.isFowMode() && p2 != p1) {
                 BeansMonumentHandler.addPlateauOfLengCombatButton(buttons, game, p2);
@@ -2399,7 +2490,7 @@ public class StartCombatService {
                         agentHolder.getFactionEmoji()));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("gheminaagent")) {
-                buttons.add(HomebrewExhaustOnlyAgents.GHEMINA.button(agentHolder));
+                buttons.add(GheminaAgent.button(agentHolder, tile, groundOrSpace, p1, p2));
             }
 
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("kjalengardagent")) {
@@ -3060,41 +3151,6 @@ public class StartCombatService {
                 addGheminaButton.accept(p2);
             }
             addGheminaButton.accept(p1);
-        }
-
-        boolean gheminaCommanderApplicable = false;
-        if (tile.getPlanetUnitHolders().isEmpty()) {
-            gheminaCommanderApplicable = true;
-        } else {
-            for (Player p3 : game.getRealPlayers()) {
-                if (CheckUnitContainmentService.getTilesContainingPlayersUnits(
-                                game, p3, Units.UnitType.Pds, Units.UnitType.Spacedock, Units.UnitType.Monument)
-                        .contains(tile)) {
-                    gheminaCommanderApplicable = true;
-                    break;
-                }
-            }
-        }
-        if (isSpaceCombat
-                && game.playerHasLeaderUnlockedOrAlliance(p2, "gheminacommander")
-                && gheminaCommanderApplicable
-                && !game.isFowMode()) {
-            String factionChecker = "FFCC_" + p2.getFaction() + "_";
-            buttons.add(Buttons.red(
-                    factionChecker + "declareUse_Ghemina Commander",
-                    Msg.of("combat.extra.ghemina.button"),
-                    lang,
-                    FactionEmojis.ghemina));
-        }
-        if (isSpaceCombat
-                && game.playerHasLeaderUnlockedOrAlliance(p1, "gheminacommander")
-                && gheminaCommanderApplicable) {
-            String factionChecker = "FFCC_" + p1.getFaction() + "_";
-            buttons.add(Buttons.red(
-                    factionChecker + "declareUse_Ghemina Commander",
-                    Msg.of("combat.extra.ghemina.button"),
-                    lang,
-                    FactionEmojis.ghemina));
         }
         if (p1.hasLeaderUnlocked("keleresherokuuasi")
                 && isSpaceCombat

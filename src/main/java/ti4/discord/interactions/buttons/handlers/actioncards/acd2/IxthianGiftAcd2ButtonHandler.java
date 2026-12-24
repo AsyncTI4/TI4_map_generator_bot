@@ -149,6 +149,9 @@ class IxthianGiftAcd2ButtonHandler {
                             .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
+            if (unitHolder.hasStructures(target)) {
+                StartCombatService.offerStructureRemoval(game, player, target, tile, unitHolder);
+            }
         }
     }
 }

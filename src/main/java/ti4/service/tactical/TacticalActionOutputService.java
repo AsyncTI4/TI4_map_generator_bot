@@ -15,6 +15,8 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.FrameShiftBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.PirateHordeBrActionCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.olradin.OlradinUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamAbilitiesHandler;
@@ -307,6 +309,7 @@ public class TacticalActionOutputService {
                 IronSalvageRelicHandler.carrierIgnoresAnomalies(game, player, unit.unitType());
         boolean chainedIgnoresAnomalies = NatauAbilityHandler.chainedIgnoresAnomalies(player, unit);
         boolean ruptureIgnoresAnomalies = NatauPromissoryHandler.ignoresAnomalies(player);
+        boolean nivynGuidanceIgnoresAnomalies = NivynPromissoryHandler.ignoresAnomalies(player);
         boolean alluringThroneIgnoresAnomalies = unit.unitType() == UnitType.Flagship
                 && AlluringThroneService.illustrionFlagshipIgnoresAnomalies(game, player, tile);
         boolean ignoresAnomalies = planeShiftIgnoresAnomalies
@@ -314,6 +317,7 @@ public class TacticalActionOutputService {
                 || carrierIgnoresAnomalies
                 || chainedIgnoresAnomalies
                 || ruptureIgnoresAnomalies
+                || nivynGuidanceIgnoresAnomalies
                 || alluringThroneIgnoresAnomalies;
         if (distance > moveValue && distance < 90 && !game.isL1Hero()) {
             String bonus = "none";
@@ -370,23 +374,27 @@ public class TacticalActionOutputService {
             if (riftDistance < distance) {
                 if (ignoresAnomalies) {
                     output.append(
-                            planeShiftIgnoresAnomalies
-                                    ? " " + Msg.of("tactical.modifier.plane").build(game)
-                                    : bifrostBridgeIgnoresAnomalies
+                            nivynGuidanceIgnoresAnomalies
+                                    ? " _Nivyn Guidance_ ignores the gravity rift."
+                                    : planeShiftIgnoresAnomalies
                                             ? " "
-                                                    + Msg.of("tactical.modifier.bridge")
+                                                    + Msg.of("tactical.modifier.plane")
                                                             .build(game)
-                                            : carrierIgnoresAnomalies
+                                            : bifrostBridgeIgnoresAnomalies
                                                     ? " "
-                                                            + Msg.of("tactical.modifier.salvage")
+                                                            + Msg.of("tactical.modifier.bridge")
                                                                     .build(game)
-                                                    : chainedIgnoresAnomalies
+                                                    : carrierIgnoresAnomalies
                                                             ? " "
-                                                                    + Msg.of("tactical.modifier.chained")
+                                                                    + Msg.of("tactical.modifier.salvage")
                                                                             .build(game)
-                                                            : " "
-                                                                    + Msg.of("tactical.modifier.throne")
-                                                                            .build(game));
+                                                            : chainedIgnoresAnomalies
+                                                                    ? " "
+                                                                            + Msg.of("tactical.modifier.chained")
+                                                                                    .build(game)
+                                                                    : " "
+                                                                            + Msg.of("tactical.modifier.throne")
+                                                                                    .build(game));
                 } else {
                     // Don't automatically count rifts, allowing the player to verify the chosen path.
                     output.append(TacticalMessages.gravityRifts(distance - riftDistance)
@@ -415,6 +423,13 @@ public class TacticalActionOutputService {
             output.append(" " + Msg.of("tactical.modifier.jump").build(game));
         }
         UnitModel unitModel = player.getUnitFromUnitKey(unit);
+        if (unitModel != null
+                && unitModel.getIsShip()
+                && unit.unitType() != UnitType.Flagship
+                && player.unitBelongsToPlayer(unit)
+                && OlradinUnitHandler.rallypointIsMoving(game, player)) {
+            output.append(" (+1 move from _Rallypoint_.)");
+        }
         if (unitModel != null
                 && unitModel.getIsShip()
                 && MigoTechHandler.hasLaghMetalAttractorsMovementBonus(game, player)) {
@@ -519,6 +534,7 @@ public class TacticalActionOutputService {
                 && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                 && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
                 && !NatauPromissoryHandler.ignoresAnomalies(player)
+                && !NivynPromissoryHandler.ignoresAnomalies(player)
                 && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                 && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                 && !player.hasAbility("voidborn")
@@ -541,6 +557,12 @@ public class TacticalActionOutputService {
         }
         // Calculate bonus move value
         int bonusMoveValue = 0;
+        if (model.getIsShip()
+                && unit.unitType() != UnitType.Flagship
+                && player.unitBelongsToPlayer(unit)
+                && OlradinUnitHandler.rallypointIsMoving(game, player)) {
+            bonusMoveValue++;
+        }
         if (model.getIsShip() && MigoTechHandler.hasLaghMetalAttractorsMovementBonus(game, player)) {
             bonusMoveValue++;
         }

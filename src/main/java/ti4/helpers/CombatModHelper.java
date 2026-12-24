@@ -995,7 +995,7 @@ public class CombatModHelper {
                     }
                     scalingCount += round;
                 }
-
+                case "scored_secrets" -> scalingCount = player.getSoScored();
                 case "adjacent_mech" -> {
                     for (String pos :
                             FoWHelper.getAdjacentTiles(game, activeSystem.getPosition(), player, false, true)) {

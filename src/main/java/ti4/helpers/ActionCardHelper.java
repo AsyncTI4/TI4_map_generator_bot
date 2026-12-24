@@ -188,7 +188,6 @@ public class ActionCardHelper {
         }
 
         sendTrapCardInfo(player);
-        sendPlotCardInfo(game, player);
         sendGarboziaInfo(game, player);
         sendMetamorphicInfo(game, player);
         HydromorphicHelper.sendHydromorphicInfo(game, player);
@@ -277,6 +276,7 @@ public class ActionCardHelper {
             Map.entry("crisis", List.of("Crisis Target")),
             Map.entry("tf-stasis", List.of("Stasis Target")),
             Map.entry("disgrace", List.of("Public Disgrace", "Public Disgrace Only")),
+            Map.entry("disgrace2", List.of("Public Disgrace", "Public Disgrace Only")),
             Map.entry("summit", List.of("Summit")),
             Map.entry("bounty_contracts", List.of("BountyContracts")),
             Map.entry("tf-reverse", List.of("Reverse Splice")),
@@ -387,14 +387,18 @@ public class ActionCardHelper {
         return sb.toString();
     }
 
-    public static void sendPlotCardInfo(Game game, Player player) {
-        if (player.hasAbility("plotsplots")
+    public static boolean usesPlots(Player player) {
+        return player.hasAbility("plotsplots")
                 || player.hasAbility("bladesorchestra")
-                || player.hasAbility("puppetsoftheblade")) { // firmament/obsidian plot abilities
-            List<Button> buttons = getPlotCardButtons(player);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCardsInfoThread(), getPlotCardInfo(game, player), buttons);
-        }
+                || player.hasAbility("puppetsoftheblade");
+    }
+
+    @ButtonHandler(value = "refreshPlotInfo", save = false)
+    public static void sendPlotCardInfo(Game game, Player player) {
+        if (!usesPlots(player)) return;
+        List<Button> buttons = getPlotCardButtons(player);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(), getPlotCardInfo(game, player), buttons);
     }
 
     private static List<Button> getPlotCardButtons(Player player) {
@@ -574,6 +578,7 @@ public class ActionCardHelper {
                 "tf-stasis",
                 "extremeduress",
                 "disgrace",
+                "disgrace2",
                 "investments",
                 "tf-reverse",
                 "puppetsonastring",
@@ -1496,6 +1501,11 @@ public class ActionCardHelper {
 
             if ("syndicate".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSyndicate", buttonLabel));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+            }
+
+            if ("smuggler_routes".equals(automationID)) {
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSmugglerRoutes", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
@@ -2587,11 +2597,6 @@ public class ActionCardHelper {
                             Buttons.green(player.factionButtonChecker() + "resolveInsiderInformation", buttonLabel));
                     MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
                 }
-                if ("smuggler_routes".equals(automationID)) {
-                    codedButtons.add(Buttons.green(
-                            player.factionButtonChecker() + "moveShipToAdjacentSystemStep1", buttonLabel));
-                    MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
-                }
                 if ("assassin".equals(automationID)) {
                     codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveAssRepsStep1", buttonLabel));
                     MessageHelper.sendMessageToChannelWithButtons(
@@ -2652,7 +2657,7 @@ public class ActionCardHelper {
                     withCard(Msg.of("ac.play.fogPlayedPrivate"), actionCardTitle)
                             .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
         }
-        if (player.hasUnexhaustedLeader("cymiaeagent") && player.getStrategicCC() > 0) {
+        if (player.hasUnexhaustedLeader("cymiaeagent")) {
             Button cymiaeButton = CymiaeAgent.button(player);
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),

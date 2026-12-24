@@ -40,6 +40,7 @@ import ti4.service.regex.RegexService;
 import ti4.service.tactical.TacticalActionOutputService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.tactical.TacticalMessages;
+import ti4.service.tactical.planet.KyroFlagshipLandingButton;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
 import ti4.service.unit.RemoveUnitService.RemovedUnit;
@@ -316,6 +317,7 @@ class TacticalActionButtonHandlers {
                     if (!removed.isEmpty()) {
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), landingMsg);
                         AddUnitService.addUnits(event, game, toAdd);
+                        KyroFlagshipLandingButton.offer(game, owner, tile, planet);
                         CombatEventRecorder.recordLanding(game, player, tile, planet, type, amount);
                         BloomTechHandler.offerHyphalMigration(game, player, tile, planet);
                         BloomLeadersHandler.offerCommander(game, owner, tile, planet);

@@ -17,6 +17,11 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.cheiran.CheiranTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.florzen.FlorzenTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mykomentori.MykomentoriTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
@@ -293,6 +298,22 @@ public class PlayerTechService {
         String pos = "";
         String hyphalMigrationTarget = "";
         String wardstoneLatticeContext = "";
+        String blackmailContext = "";
+        String broodPodPosition = "";
+        String psychoactiveRoll = "";
+        String localContractsUnit = "";
+        if (tech.startsWith("dsnokay_")) {
+            localContractsUnit = tech.substring("dsnokay_".length());
+            tech = "dsnokay";
+        }
+        if (tech.startsWith("dsmykog_")) {
+            psychoactiveRoll = tech.substring("dsmykog_".length());
+            tech = "dsmykog";
+        }
+        if (tech.startsWith("dscheir_")) {
+            broodPodPosition = tech.substring("dscheir_".length());
+            tech = "dscheir";
+        }
         if (tech.contains("dskortg")) {
             String[] splitTech = tech.split("_");
             if (splitTech.length > 1) {
@@ -311,6 +332,16 @@ public class PlayerTechService {
         if (tech.startsWith("aojotunnwl_")) {
             wardstoneLatticeContext = tech.substring("aojotunnwl_".length());
             tech = "aojotunnwl";
+        }
+        if (tech.startsWith("dsflorg_")) {
+            blackmailContext = tech.substring("dsflorg_".length());
+            tech = "dsflorg";
+            if (!FlorzenTechHandler.canResolve(game, player, blackmailContext)) {
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(),
+                        "That strategy-card play is no longer available for _Blackmail Programs_.");
+                return;
+            }
         }
         String inf = "";
         if (tech.contains("_inf") && tech.contains("absol_aida")) {
@@ -413,6 +444,17 @@ public class PlayerTechService {
         }
 
         switch (tech) {
+            case "dsghemg" -> GheminaTechHandler.resolveWarSong(event, player, game);
+            case "dsnokay" -> {
+                if (!localContractsUnit.isEmpty()) NokarTechHandler.resolve(event, game, player, localContractsUnit);
+            }
+            case "dsmykog" -> {
+                if (!psychoactiveRoll.isEmpty()) MykomentoriTechHandler.resolve(event, game, player, psychoactiveRoll);
+            }
+            case "dscheir" -> {
+                if (!broodPodPosition.isEmpty()) CheiranTechHandler.chooseShip(game, player, broodPodPosition);
+            }
+            case "dsflorg" -> FlorzenTechHandler.resolve(game, player, blackmailContext, event);
             case "tf-armsbrokerage" -> {
                 DSHelperBreakthroughs.axisTechMoveShips(game, player);
                 deleteTheOneButtonIfButtonEvent(event);

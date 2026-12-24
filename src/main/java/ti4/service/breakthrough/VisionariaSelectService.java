@@ -24,6 +24,7 @@ import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
+import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -210,6 +211,8 @@ public class VisionariaSelectService {
                     .build(game);
             List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(activePlayer, game, true, event);
             MessageHelper.sendMessageToChannelWithButtons(activePlayer.getCorrectChannel(), message, systemButtons);
+            game.setTemporaryPingDisable(false);
+            AutoPingMetadataManager.setupAutoPing(game.getName());
         }
         game.removeStoredValue("endTurnAfterVisionaria");
         game.removeStoredValue("fleetLogAfterVisionaria");

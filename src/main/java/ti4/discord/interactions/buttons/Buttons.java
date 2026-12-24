@@ -156,6 +156,7 @@ public final class Buttons {
             green("refreshSOInfo", "Secret Objectives Info", CardEmojis.SecretObjective);
     private static final Button REFRESH_ABILITY_INFO = green("refreshAbilityInfo", "Ability Info");
     public static final Button REFRESH_MONUMENT_INFO = green("refreshMonumentInfo", "Monument Info");
+    public static final Button REFRESH_PLOT_INFO = green("refreshPlotInfo", "Plot Info");
     private static final Button REFRESH_BREAKTHROUGH_INFO =
             green(Constants.REFRESH_BREAKTHROUGH_INFO, "Breakthrough Info");
     public static final Button REFRESH_RELIC_INFO =
@@ -228,6 +229,7 @@ public final class Buttons {
             case Constants.REFRESH_PLANET_INFO -> Msg.of("cardsinfo.refresh.planet.button");
             case "factionEmbedRefresh" -> Msg.of("common.refreshFactionDisplay.button");
             case "refreshMonumentInfo" -> Msg.of("cardsinfo.refresh.monument.button");
+            case "refreshPlotInfo" -> Msg.of("cardsinfo.refresh.plot.button");
             default -> null;
         };
         return label == null ? button : button.withLabel(label.build(language));

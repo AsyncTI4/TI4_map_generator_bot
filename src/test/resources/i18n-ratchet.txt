@@ -56,7 +56,7 @@ ti4.service.planet.AddPlanetService 17
 ti4.helpers.ComponentActionHelper 33
 # ti4.discord.interactions.commands.planet.PlanetExhaustAbility: official legendary planet texts migrated; what is left is homebrew planets (Goose, Merford, Blue Reverie and the rest below the Homebrew case) and the slash command description.
 ti4.discord.interactions.commands.planet.PlanetExhaustAbility 2
-# ti4.helpers.ButtonHelperAgents: official agent texts migrated; what is left is homebrew (Absol Hypermetabolism, Synchrony Matrix, Pharadn, Florzen, Olradin, Ghoti, Axis, Glory, Smuggler Routes ship move).
+# ti4.helpers.ButtonHelperAgents: official agent texts migrated; what is left is homebrew (Absol Hypermetabolism, Synchrony Matrix, Pharadn, Florzen, Olradin, Ghoti, Axis, Glory, adjacent ship move).
 ti4.helpers.ButtonHelperAgents 8
 # ti4.service.VeiledHeartService: all texts migrated; the 3 left are the keep buttons passing the select values unveiled/veiled/new to keepLabel, not display text.
 ti4.service.VeiledHeartService 3

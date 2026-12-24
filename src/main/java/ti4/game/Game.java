@@ -133,6 +133,7 @@ import ti4.service.milty.MiltyDraftManager;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretObjectiveDeckService;
 import ti4.service.option.FOWOptionService.FOWOption;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.spring.service.gameevent.GameEventService;
 import ti4.spring.service.gameevent.GameEventType;
 import tools.jackson.databind.JsonNode;
@@ -1659,6 +1660,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         BeansRelicHandler.clearAshenHourglassTargets(this);
         setStoredValue("factionsInCombat", "");
         setTemporaryPingDisable(false);
+        StrategyCardCompletionService.forgetPausedPings(this);
         // reset timers for ping and stats
         setActivePlayerID(player == null ? null : player.getUserID());
         lastActivePlayerChange = newTime;
