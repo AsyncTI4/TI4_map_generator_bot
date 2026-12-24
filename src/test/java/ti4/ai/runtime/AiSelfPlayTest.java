@@ -188,6 +188,11 @@ class AiSelfPlayTest extends BaseTi4Test {
                 System.lineSeparator() + System.lineSeparator(),
                 unfinished.stream().map(SelfPlayGame.Outcome::report).toList());
         assertThat(unfinished).as(reports).isEmpty();
+        if (SelfPlayGame.changesNothing()) {
+            assertThat(AbSummary.divergedPairs(outcomes))
+                    .as("seeds of pairs whose two games differ although no experiment is under test")
+                    .isEmpty();
+        }
     }
 
     // How much each seat gets done per round, and what it starts each round with: the levers behind scoring speed.
@@ -1331,45 +1336,26 @@ class AiSelfPlayTest extends BaseTi4Test {
     // ai.selfplay.games and ai.selfplay.firstslot. Give both slots of a pair to have it counted in an A/B result.
     private static List<Integer> batchSlots() {
         String chosen = System.getProperty("ai.selfplay.slots", "");
-        if (chosen.isBlank()) return slotsFrom(FIRST_SLOT, Integer.getInteger("ai.selfplay.games", 1));
+        if (chosen.isBlank()) return SelfPlayBatch.slotsFrom(FIRST_SLOT, Integer.getInteger("ai.selfplay.games", 1));
         return java.util.Arrays.stream(chosen.split(","))
                 .map(String::trim)
                 .map(Integer::valueOf)
                 .distinct()
+                .sorted()
                 .toList();
     }
 
-    private static List<Integer> slotsFrom(int first, int games) {
-        return java.util.stream.IntStream.range(first, first + games).boxed().toList();
-    }
-
     // Every game gets its own thread, environment and fake Discord. Their virtual clocks start a millisecond apart and
-    // only ever move in whole steps, so no two games can stamp the same message id. With -Dai.selfplay.seed the clock
+    // only ever move in whole steps, so no two games that are up at once can stamp the same message id (the two games
+    // of an A/B pair share a clock start, and are played one after the other). With -Dai.selfplay.seed the clock
     // start and game names are fixed too, since message ids and names feed the AI: the same seed then replays the
     // batch.
     private static List<SelfPlayGame.Outcome> playAll(List<Integer> slots, int threads) throws Exception {
-        long clockStart = SelfPlayGame.CLOCK_START;
-        if (threads == 1) {
-            List<SelfPlayGame.Outcome> outcomes = new ArrayList<>();
-            for (int slot : slots)
-                outcomes.add(playFullGame(clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot), slot, slots));
-            return outcomes;
-        }
-        java.util.concurrent.atomic.AtomicInteger names = new java.util.concurrent.atomic.AtomicInteger();
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(
-                threads, task -> new Thread(task, "ai-self-play-" + names.incrementAndGet()));
-        try {
-            List<java.util.concurrent.Future<SelfPlayGame.Outcome>> futures = new ArrayList<>();
-            for (int slot : slots) {
-                long clock = clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot);
-                futures.add(pool.submit(() -> playFullGame(clock, slot, slots)));
-            }
-            List<SelfPlayGame.Outcome> outcomes = new ArrayList<>();
-            for (java.util.concurrent.Future<SelfPlayGame.Outcome> future : futures) outcomes.add(future.get());
-            return outcomes;
-        } finally {
-            pool.shutdownNow();
-        }
+        return SelfPlayBatch.play(
+                slots,
+                threads,
+                "ai-self-play",
+                slot -> playFullGame(SelfPlayGame.CLOCK_START + SelfPlayGame.pairSlot(slot), slot, slots));
     }
 
     // CPU time of the game's own thread next to its wall time shows how much of a game is computing and how much is
@@ -1397,7 +1383,7 @@ class AiSelfPlayTest extends BaseTi4Test {
             Predicate<Game> stopWhen, long maxVirtualMillis, int maxTicks, long clockStart, int slot) throws Exception {
         try (SelfPlayEnvironment env = new SelfPlayEnvironment(clockStart)) {
             String name = SelfPlayGame.AB.isPresent()
-                    ? "aiab" + Math.floorMod(SelfPlayGame.seedFor(slot), 1_000_000L) + (slot % 2 == 0 ? "a" : "b")
+                    ? SelfPlayGame.pairName(slot)
                     : SelfPlayGame.seededName("aiseed", SelfPlayGame.BASE_SEED + slot);
             SelfPlayGame game = new SelfPlayGame(env, name, slot).abSeating(AiSelfPlayTest::factions);
             GameRecorder recorder = GameRecorder.root().isPresent() ? record(env, name, slot, clockStart) : null;
@@ -1407,13 +1393,13 @@ class AiSelfPlayTest extends BaseTi4Test {
                 game.setUp(factions(SelfPlayGame.pairSlot(slot)));
                 SelfPlayGame.Outcome outcome = game.run(stopWhen, maxVirtualMillis, maxTicks);
                 System.out.println(outcome.report());
-                env.leaders.lines().forEach(line -> System.out.println("LEADERS " + game.name + " " + line));
+                env.leaders.lines().forEach(line -> System.out.println("LEADERS " + game.label + " " + line));
                 FactionComponentTracker.Summary components = env.factionComponents.summary(game.name);
                 FactionComponentTracker.BATCH.add(components);
-                components.lines().forEach(line -> System.out.println("FACTIONUSE " + game.name + " " + line));
+                components.lines().forEach(line -> System.out.println("FACTIONUSE " + game.label + " " + line));
                 SpendingTracker.Summary spend = env.spending.summary(game.name);
                 SpendingTracker.BATCH.add(spend);
-                spend.lines().forEach(line -> System.out.println("SPENDUSE " + game.name + " " + line));
+                spend.lines().forEach(line -> System.out.println("SPENDUSE " + game.label + " " + line));
                 // Every channel and thread in this game's fake Discord must be its own; anything else means a call was
                 // routed to the wrong game while several games ran at once.
                 List<String> foreign = env.discord.channels().stream()
@@ -1426,15 +1412,14 @@ class AiSelfPlayTest extends BaseTi4Test {
                 return outcome;
             } finally {
                 if (recorder != null) recorder.close();
-                AiRuntime.forget(game.name);
-                GameManager.delete(game.name);
+                game.forget();
             }
         }
     }
 
     private static GameRecorder record(SelfPlayEnvironment env, String name, int slot, long clockStart)
             throws java.io.IOException {
-        Path folder = GameRecorder.root().orElseThrow().resolve(name);
+        Path folder = GameRecorder.root().orElseThrow().resolve(SelfPlayGame.labelFor(name, slot));
         Properties manifest = new Properties();
         manifest.setProperty("name", name);
         manifest.setProperty("slot", String.valueOf(slot));

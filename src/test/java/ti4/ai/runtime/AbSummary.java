@@ -99,6 +99,46 @@ final class AbSummary {
                         .orElse(0));
     }
 
+    // The course of a game: two games that agree on all of this took the same turns to the same scores.
+    record Course(
+            long seed,
+            String ending,
+            int round,
+            int ticks,
+            Map<String, Integer> points,
+            Object pointsAfterRound,
+            Object actionsByRound,
+            Object stateAtRoundStart) {
+
+        static Course of(SelfPlayGame.Outcome outcome) {
+            return new Course(
+                    SelfPlayGame.seedFor(outcome.slot()),
+                    outcome.ending().name(),
+                    outcome.round(),
+                    outcome.ticks(),
+                    outcome.victoryPoints(),
+                    outcome.pointsAfterRound(),
+                    outcome.actionsByRound(),
+                    outcome.stateAtRoundStart());
+        }
+    }
+
+    // The seeds of the pairs whose two games took different courses: the experiment, or something the pair doesn't
+    // share, changed the game.
+    static List<Long> divergedPairs(List<SelfPlayGame.Outcome> outcomes) {
+        return diverged(outcomes.stream().map(Course::of).toList());
+    }
+
+    static List<Long> diverged(List<Course> games) {
+        Map<Long, List<Course>> pairs = new TreeMap<>();
+        for (Course game : games)
+            pairs.computeIfAbsent(game.seed(), seed -> new ArrayList<>()).add(game);
+        return pairs.entrySet().stream()
+                .filter(pair -> pair.getValue().stream().distinct().count() > 1)
+                .map(Map.Entry::getKey)
+                .toList();
+    }
+
     static GameResult result(SelfPlayGame.Outcome outcome, Predicate<SelfPlayGame.Ending> complete) {
         Map<String, Integer> points = outcome.victoryPoints();
         Set<String> control = outcome.controlSeats();
@@ -160,6 +200,10 @@ final class AbSummary {
         System.out.printf(
                 "A/B unfinished games: %d; their pairs are excluded from paired estimates%n",
                 estimate.unfinishedGames());
+        List<Long> diverged = divergedPairs(outcomes);
+        System.out.printf(
+                "A/B pairs whose two games differ: %d of %d, seeds %s; the others were never touched%n",
+                diverged.size(), (outcomes.size() + 1) / 2, diverged);
         System.out.printf(
                 "A/B %s: %d finished games in %d complete pairs; treatment minus control victory points %s; treatment win share"
                         + " %s (null 0.500); treatment %.2f vs control %.2f average points%n",

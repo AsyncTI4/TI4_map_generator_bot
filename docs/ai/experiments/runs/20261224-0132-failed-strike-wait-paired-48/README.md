@@ -4,7 +4,7 @@
 
 **Question:** With pairs that start identical, does the failed-strike price (a third of the lost units, the wasted token and the secret's lost later chance, each weighted by the chance of failing) score more points, and does L1Z1X still lose about 1.3 VP? Rerun of failed-strike-wait-48, whose pairs drifted apart on their own.
 
-**Verdict:** neutral (+0.02, t 0.1; wins 0.52), 95% range about -0.3 to +0.35 VP; L1Z1X -0.50 (t -1.2), not the -1.3 of the earlier runs; Sardakk seed 20261127 pair 9 vs 9 VP; replaces failed-strike-wait-48; keep or switch off: not decided
+**Verdict:** neutral (+0.02, t 0.1; wins 0.52), 95% range about -0.3 to +0.35 VP; L1Z1X -0.50 (t -1.2), not the -1.3 of the earlier runs; Sardakk seed 20261127 pair 9 vs 9 VP; replaces failed-strike-wait-48; kept on
 
 ## Code
 

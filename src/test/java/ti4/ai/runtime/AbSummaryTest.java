@@ -95,4 +95,22 @@ class AbSummaryTest {
 
         assertThat(lines).isEmpty();
     }
+
+    // The third seed has only one game, as when a batch starts or stops inside a pair: nothing to compare.
+    @Test
+    void namesThePairsWhoseTwoGamesTookDifferentCourses() {
+        assertThat(AbSummary.diverged(List.of(
+                        course(1, 900, Map.of("xxcha", 9)),
+                        course(1, 900, Map.of("xxcha", 9)),
+                        course(2, 900, Map.of("xxcha", 9)),
+                        course(2, 901, Map.of("xxcha", 9)),
+                        course(3, 900, Map.of("xxcha", 9)),
+                        course(4, 900, Map.of("xxcha", 9)),
+                        course(4, 900, Map.of("xxcha", 8)))))
+                .containsExactly(2L, 4L);
+    }
+
+    private static AbSummary.Course course(long seed, int ticks, Map<String, Integer> points) {
+        return new AbSummary.Course(seed, "VICTORY_POINTS", 5, ticks, points, List.of(), Map.of(), List.of());
+    }
 }

@@ -7,9 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -159,120 +156,117 @@ class RoundTwoSelfPlayTest extends BaseTi4Test {
     }
 
     private static List<GameResult> playAll(int games, int threads) throws Exception {
-        long clockStart = SelfPlayGame.CLOCK_START;
-        AtomicInteger names = new AtomicInteger();
-        ExecutorService pool = Executors.newFixedThreadPool(
-                threads, task -> new Thread(task, "ai-round-two-" + names.incrementAndGet()));
-        try {
-            List<Future<GameResult>> futures = new ArrayList<>();
-            for (int i = 0; i < games; i++) {
-                int slot = i;
-                futures.add(pool.submit(() -> playOne(clockStart + SelfPlayGame.pairSlot(slot), slot)));
-            }
-            List<GameResult> results = new ArrayList<>();
-            for (Future<GameResult> future : futures) results.add(future.get());
-            return results;
-        } finally {
-            pool.shutdownNow();
-        }
+        return SelfPlayBatch.play(
+                0,
+                games,
+                threads,
+                "ai-round-two",
+                slot -> playOne(SelfPlayGame.CLOCK_START + SelfPlayGame.pairSlot(slot), slot));
     }
 
     private static GameResult playOne(long clockStart, int slot) throws Exception {
         try (SelfPlayEnvironment env = new SelfPlayEnvironment(clockStart)) {
             String name = SelfPlayGame.AB.isPresent()
-                    ? "aiab" + Math.floorMod(SelfPlayGame.seedFor(slot), 1_000_000L) + (slot % 2 == 0 ? "a" : "b")
+                    ? SelfPlayGame.pairName(slot)
                     : SelfPlayGame.seededName("aiselfplay", SelfPlayGame.seedFor(slot));
             SelfPlayGame selfPlay = new SelfPlayGame(env, name, slot);
-            List<String> seating = new ArrayList<>(FACTIONS);
-            Collections.rotate(seating, SelfPlayGame.pairSlot(slot));
-            Game game = selfPlay.setUp(seating);
-            if (Boolean.getBoolean("ai.selfplay.roundtwo.sardakkleaders")) unlockSardakkLeaders(game);
-            if (PLAY_AGENDA || Boolean.getBoolean("ai.selfplay.roundtwo.forceagenda"))
-                selfPlay.force(game, RoundTwoSelfPlayTest::takeCustodians);
-            if (!TOP_AGENDAS.isEmpty()) selfPlay.force(game, RoundTwoSelfPlayTest::stackAgendas);
-            Map<String, Map<String, Double>> ownArea = new HashMap<>();
-            Map<String, Integer> planetsAtStart = new HashMap<>();
-            for (Player seat : game.getRealPlayers()) {
-                ownArea.put(seat.getFaction(), RoundOneSelfPlayTest.ownAreaWeights(game, seat));
-                planetsAtStart.put(seat.getFaction(), seat.getPlanets().size());
+            try {
+                return playOne(env, selfPlay, slot);
+            } finally {
+                selfPlay.forget();
             }
-            Map<String, List<String>> cards = new HashMap<>();
-            Map<String, Integer> pointsAfterRoundOne = new HashMap<>();
-            int[] cardsRecordedForRound = {0};
-            int[] agendasSkipped = {0};
-            AtomicReference<Game> live = new AtomicReference<>(game);
-            String[] probeState = {"", "", "", ""};
-            ScoringDiagnostic diagnostic = new ScoringDiagnostic();
-            env.decisionListener = (context, decision) -> {
-                diagnostic.onDecision(context, decision);
-                countSardakkLeaders(decision);
-            };
-            SelfPlayGame.Outcome outcome = selfPlay.run(
-                    current -> {
-                        live.set(current);
-                        diagnostic.observe(current);
-                        if (PICK_PROBE) pickProbe(name, current, probeState);
-                        int round = current.getRound();
-                        if (round > 1 && pointsAfterRoundOne.isEmpty()) {
-                            for (Player seat : current.getRealPlayers())
-                                pointsAfterRoundOne.put(seat.getFaction(), seat.getTotalVictoryPoints());
-                        }
-                        if (inActionPhase(current) && cardsRecordedForRound[0] < round) {
-                            cardsRecordedForRound[0] = round;
-                            recordCards(current, cards);
-                            if (KEEP_TOP) selfPlay.force(current, RoundTwoSelfPlayTest::stackAgendas);
-                        }
-                        if (round > LAST_ROUND) return true;
-                        if (!inAgendaPhase(current) || PLAY_AGENDA) return false;
-                        if (round >= LAST_ROUND) return true;
-                        skipAgenda(selfPlay, env, current);
-                        agendasSkipped[0]++;
-                        return false;
-                    },
-                    (2 + LAST_ROUND) * BUDGET_SCALE * VIRTUAL_DAY,
-                    40_000 * LAST_ROUND * BUDGET_SCALE);
-            if (Boolean.getBoolean("ai.selfplay.report") && slot == 0) System.out.println(outcome.report());
-            Game end = live.get();
-            diagnostic.finish(end);
-            List<SeatResult> seats = new ArrayList<>();
-            for (Player seat : end.getRealPlayers()) {
-                String faction = seat.getFaction();
-                Map<String, Double> weights = ownArea.get(faction);
-                List<String> publics = scoredPublics(end, seat);
-                int publicPoints = publics.stream()
-                        .mapToInt(RoundTwoSelfPlayTest::publicPoints)
-                        .sum();
-                int secretPoints = seat.getSecretsScored().size();
-                int points = seat.getTotalVictoryPoints();
-                seats.add(new SeatResult(
-                        faction,
-                        pointsAfterRoundOne.getOrDefault(faction, points),
-                        points,
-                        publicPoints,
-                        secretPoints,
-                        points - publicPoints - secretPoints,
-                        cards.getOrDefault(faction, List.of()),
-                        publics,
-                        new ArrayList<>(seat.getSecretsScored().keySet()),
-                        new ArrayList<>(seat.getSecretsUnscored().keySet()),
-                        weights.entrySet().stream()
-                                .filter(entry -> seat.getPlanets().contains(entry.getKey()))
-                                .mapToDouble(Map.Entry::getValue)
-                                .sum(),
-                        weights.values().stream()
-                                .mapToDouble(Double::doubleValue)
-                                .sum(),
-                        seat.getPlanets().size() - planetsAtStart.get(faction)));
-            }
-            return new GameResult(
-                    outcome.ending(),
-                    agendasSkipped[0],
-                    new ArrayList<>(end.getRevealedPublicObjectives().keySet()),
-                    seats,
-                    diagnostic.results,
-                    name,
-                    outcome);
         }
+    }
+
+    private static GameResult playOne(SelfPlayEnvironment env, SelfPlayGame selfPlay, int slot) throws Exception {
+        String name = selfPlay.label;
+        List<String> seating = new ArrayList<>(FACTIONS);
+        Collections.rotate(seating, SelfPlayGame.pairSlot(slot));
+        Game game = selfPlay.setUp(seating);
+        if (Boolean.getBoolean("ai.selfplay.roundtwo.sardakkleaders")) unlockSardakkLeaders(game);
+        if (PLAY_AGENDA || Boolean.getBoolean("ai.selfplay.roundtwo.forceagenda"))
+            selfPlay.force(game, RoundTwoSelfPlayTest::takeCustodians);
+        if (!TOP_AGENDAS.isEmpty()) selfPlay.force(game, RoundTwoSelfPlayTest::stackAgendas);
+        Map<String, Map<String, Double>> ownArea = new HashMap<>();
+        Map<String, Integer> planetsAtStart = new HashMap<>();
+        for (Player seat : game.getRealPlayers()) {
+            ownArea.put(seat.getFaction(), RoundOneSelfPlayTest.ownAreaWeights(game, seat));
+            planetsAtStart.put(seat.getFaction(), seat.getPlanets().size());
+        }
+        Map<String, List<String>> cards = new HashMap<>();
+        Map<String, Integer> pointsAfterRoundOne = new HashMap<>();
+        int[] cardsRecordedForRound = {0};
+        int[] agendasSkipped = {0};
+        AtomicReference<Game> live = new AtomicReference<>(game);
+        String[] probeState = {"", "", "", ""};
+        ScoringDiagnostic diagnostic = new ScoringDiagnostic();
+        env.decisionListener = (context, decision) -> {
+            diagnostic.onDecision(context, decision);
+            countSardakkLeaders(decision);
+        };
+        SelfPlayGame.Outcome outcome = selfPlay.run(
+                current -> {
+                    live.set(current);
+                    diagnostic.observe(current);
+                    if (PICK_PROBE) pickProbe(name, current, probeState);
+                    int round = current.getRound();
+                    if (round > 1 && pointsAfterRoundOne.isEmpty()) {
+                        for (Player seat : current.getRealPlayers())
+                            pointsAfterRoundOne.put(seat.getFaction(), seat.getTotalVictoryPoints());
+                    }
+                    if (inActionPhase(current) && cardsRecordedForRound[0] < round) {
+                        cardsRecordedForRound[0] = round;
+                        recordCards(current, cards);
+                        if (KEEP_TOP) selfPlay.force(current, RoundTwoSelfPlayTest::stackAgendas);
+                    }
+                    if (round > LAST_ROUND) return true;
+                    if (!inAgendaPhase(current) || PLAY_AGENDA) return false;
+                    if (round >= LAST_ROUND) return true;
+                    skipAgenda(selfPlay, env, current);
+                    agendasSkipped[0]++;
+                    return false;
+                },
+                (2 + LAST_ROUND) * BUDGET_SCALE * VIRTUAL_DAY,
+                40_000 * LAST_ROUND * BUDGET_SCALE);
+        if (Boolean.getBoolean("ai.selfplay.report") && slot == 0) System.out.println(outcome.report());
+        Game end = live.get();
+        diagnostic.finish(end);
+        List<SeatResult> seats = new ArrayList<>();
+        for (Player seat : end.getRealPlayers()) {
+            String faction = seat.getFaction();
+            Map<String, Double> weights = ownArea.get(faction);
+            List<String> publics = scoredPublics(end, seat);
+            int publicPoints = publics.stream()
+                    .mapToInt(RoundTwoSelfPlayTest::publicPoints)
+                    .sum();
+            int secretPoints = seat.getSecretsScored().size();
+            int points = seat.getTotalVictoryPoints();
+            seats.add(new SeatResult(
+                    faction,
+                    pointsAfterRoundOne.getOrDefault(faction, points),
+                    points,
+                    publicPoints,
+                    secretPoints,
+                    points - publicPoints - secretPoints,
+                    cards.getOrDefault(faction, List.of()),
+                    publics,
+                    new ArrayList<>(seat.getSecretsScored().keySet()),
+                    new ArrayList<>(seat.getSecretsUnscored().keySet()),
+                    weights.entrySet().stream()
+                            .filter(entry -> seat.getPlanets().contains(entry.getKey()))
+                            .mapToDouble(Map.Entry::getValue)
+                            .sum(),
+                    weights.values().stream().mapToDouble(Double::doubleValue).sum(),
+                    seat.getPlanets().size() - planetsAtStart.get(faction)));
+        }
+        return new GameResult(
+                outcome.ending(),
+                agendasSkipped[0],
+                new ArrayList<>(end.getRevealedPublicObjectives().keySet()),
+                seats,
+                diagnostic.results,
+                name,
+                outcome);
     }
 
     // -Dai.selfplay.roundtwo.picks=true prints every seat's pick values when it picks; each strategy card play with

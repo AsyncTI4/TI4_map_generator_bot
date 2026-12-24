@@ -9,7 +9,7 @@ to see, over months, whether the AI is getting stronger or weaker, and which cha
 | --- | --- | --- | --- |
 | **A/B** (`-Dai.selfplay.ab=X,...`) | Half the seats play with experiment X off, half with everything on. The paired game swaps the halves on the same seed. | The marginal value of X, at that commit, against the rest of the AI at that commit. | Growth over time: the control seats are "today's AI minus X", not an older AI. |
 | **Snapshot continuation** (`ContinuationAbExperimentTest`, kind `snapshot-continuation`) | Games are snapshotted at chosen rounds. From each snapshot, two arms play a short horizon on the same seed, each treating a different half of the seats. | The same marginal value of X as an A/B, but on VP gained over the horizon. It is cheaper, and pairs the experiments never touched score exactly 0. | Whole-game effects past the horizon. Its rows are not comparable with whole-game A/B rows. |
-| **A/A** (`-Dai.selfplay.ab=none`) | Same pairing, no difference between the halves. | The noise of the paired estimate: how big an effect has to be before an A/B can see it. | Anything about strength. |
+| **A/A** (`-Dai.selfplay.ab=none`) | Same pairing, no difference between the halves. | Whether the pairing holds: both games of a pair must be the same game, and the batch fails if they are not. | Anything about strength, or the noise of a real A/B. |
 | **Benchmark** (`-Dai.selfplay.record=true`, no A/B) | All seats run the same code on a fixed protocol. | Health over time: games that finish, stalls, final round, table points, speed. | Strength. When every seat plays the same AI, a better AI does not score more; it only changes the tempo of the table. |
 | **Ladder** (not built yet) | Some seats run the current build, some a frozen older build. | Real growth or decline: the current AI head to head against an anchor. | — |
 
@@ -46,6 +46,17 @@ faction's gain is its usual opponent's loss); only the table-wide estimate is so
 by the date: the fix reached the AI PR branch on 2026-12-14, and side branches have it only once they merge that
 branch. To check a run, use `git merge-base --is-ancestor 603cccfaae <commit>`. `-Dai.selfplay.ab.sides=alternate`
 restores the old split, to replay such a batch from its seed.
+
+## What the two games of a pair share
+
+Both games have the same seed, name, clock start, seats and seat ids, and one thread plays them one after the other.
+Until an experiment changes a decision they are the same game, so a pair it never touches scores exactly 0. The batch
+prints how many pairs differ ("A/B pairs whose two games differ"), which shows how often the experiment mattered. Once
+one decision differs, the two games drift apart and the pair is as noisy as before.
+
+Runs recorded before 2026-12-22 named the two games `…a` and `…b`. The AI seeds seat ids, agenda forecasts and combat
+delays from the name, so those pairs could differ even where the experiment did nothing: SCORING_WINDOWS changed no forecast in
+the 8 games checked, and its run still read -0.19 ± 0.13 VP.
 
 ## What a run folder holds
 
@@ -119,7 +130,7 @@ The script's tests run with `node --test scripts/ai-ab-queue.test.mjs`.
      batch. A `+dirty` commit in the index means the patch is the only way to rebuild that code.
 2. **Ask first.** Get the user's yes for the run, as for every long self-play run, then `approve` it.
 3. **Decide the bar in advance.** Write it in the question, e.g. "keep if points ≥ 0 and no harm in win share".
-   - A/A noise is about ±0.26 VP at 12 pairs, so 12 pairs only see big effects. About 35 pairs are needed for 0.3 VP.
+   - Pairs an experiment touches have a spread of about 0.8 VP, or ±0.23 VP at 12 pairs, so 12 pairs only see big effects. About 35 pairs are needed for 0.3 VP.
 4. **Fix the seed.** Pass `-Dai.selfplay.seed`, so a later run can repeat the same games. Confirm a surprising result
    on a second seed.
 5. **After the run:**

@@ -199,6 +199,10 @@ final class SelfPlayGame {
 
     private final SelfPlayEnvironment env;
     final String name;
+    // Names this game's printed lines and output files. Both games of an A/B pair have the same name, so theirs adds
+    // which of the two it is.
+    final String label;
+    private final List<String> seatIds = new ArrayList<>();
     private TextChannel actions;
     private final List<String> victoryPointsByRound = new ArrayList<>();
     private final List<Map<String, Integer>> pointsAfterRound = new ArrayList<>();
@@ -245,6 +249,11 @@ final class SelfPlayGame {
     static final java.util.Optional<java.util.Set<ti4.ai.AiExperiments.Experiment>> AB =
             ti4.ai.AiExperiments.abExperiments();
 
+    // -Dai.selfplay.ab=none: both games of a pair play the same AI in every seat, so they must be the same game.
+    static boolean changesNothing() {
+        return AB.isPresent() && AB.get().isEmpty() && AB_PERSONALITY.isBlank();
+    }
+
     // The game slot with A/B pairs folded together, so both games of a pair get the same objectives and seating.
     static int pairSlot(int slot) {
         return AB.isPresent() ? slot / 2 : slot;
@@ -254,6 +263,25 @@ final class SelfPlayGame {
         return BASE_SEED + pairSlot(slot);
     }
 
+    // Both games of a pair get this name. The AI seeds seat ids, agenda forecasts and combat delays from the game's
+    // name, so with a name of its own each game would take its own course even when the experiment changes nothing.
+    static String pairName(int slot) {
+        return "aiab" + Math.floorMod(seedFor(slot), 1_000_000L);
+    }
+
+    static String labelFor(String name, int slot) {
+        return AB.isPresent() ? name + (slot % 2 == 0 ? "a" : "b") : name;
+    }
+
+    // Clears everything kept outside the game, so the next game with this name (the other half of an A/B pair) draws
+    // the same seat ids and starts with no memory of this one.
+    void forget() {
+        AiRuntime.forget(name);
+        ti4.ai.Hostility.forget(name);
+        GameManager.delete(name);
+        ti4.game.persistence.ManagedPlayers.forgetWithoutGames(seatIds);
+    }
+
     SelfPlayGame(SelfPlayEnvironment env, String name, int slot) {
         this(env, name, slot, seedFor(slot));
     }
@@ -261,10 +289,11 @@ final class SelfPlayGame {
     SelfPlayGame(SelfPlayEnvironment env, String name, int slot, long seed) {
         this.env = env;
         this.name = name;
+        this.label = labelFor(name, slot);
         this.slot = slot;
         this.seed = seed;
         this.fracture = new FractureTracker(FRACTURE_SEED * 1009L + seed);
-        this.turnDurations = new TurnDurations(name, SelfPlayGame::printTurn);
+        this.turnDurations = new TurnDurations(label, SelfPlayGame::printTurn);
     }
 
     Game setUp(List<String> factions) throws Exception {
@@ -283,8 +312,9 @@ final class SelfPlayGame {
         // lane, so the runtime's registration is dropped again.
         Game game = SelfPlaySetup.setUp(
                 name, owner(), new SelfPlaySetup.Channels(actions, tableTalk, mapUpdates), table, false, setupEvent());
+        game.getRealPlayers().forEach(seat -> seatIds.add(seat.getUserID()));
         AiRuntime.forget(name);
-        env.trajectory = TrajectoryLog.openIfEnabled(name, () -> env.gameMessages.messages(name));
+        env.trajectory = TrajectoryLog.openIfEnabled(label, () -> env.gameMessages.messages(name));
         env.game = () -> {
             ManagedGame managed = GameManager.getManagedGame(name);
             return managed == null ? null : managed.getGame();
@@ -516,7 +546,7 @@ final class SelfPlayGame {
         long lastProgressAt = env.now();
         String lastProgress = "";
         int ticks = 0;
-        harness = new HarnessTiming(name);
+        harness = new HarnessTiming(label);
         harness.start();
         try {
             while (true) {
@@ -1319,7 +1349,7 @@ final class SelfPlayGame {
     // The report keeps only the tail of the watched trace; the whole game's trace goes to a file beside the build
     // output.
     private String writeWatchedTrace() {
-        java.nio.file.Path file = java.nio.file.Path.of("target", "selfplay-watched", name + ".log");
+        java.nio.file.Path file = java.nio.file.Path.of("target", "selfplay-watched", label + ".log");
         try {
             java.nio.file.Files.createDirectories(file.getParent());
             synchronized (env) {
