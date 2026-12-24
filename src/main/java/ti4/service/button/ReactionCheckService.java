@@ -2,12 +2,10 @@ package ti4.service.button;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageReaction;
-import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
@@ -24,6 +22,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
+import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.service.StatusCleanupService;
 import ti4.service.emoji.CardEmojis;
@@ -105,6 +104,10 @@ public class ReactionCheckService {
             }
             int numberOfPlayers = game.getRealPlayers().size();
             if (matchingFactionReactions >= numberOfPlayers) {
+                if (gameMessage.isPresent() && gameMessage.get().type() == GameMessageType.STRATEGY_CARD) {
+                    ReactionService.handleAllPlayersReactingToStrategyCard(gameMessage.get(), game);
+                    return;
+                }
                 respondAllPlayersReacted(event, game);
                 GameMessageManager.remove(game.getName(), messageId);
             }
@@ -222,8 +225,6 @@ public class ReactionCheckService {
                 || buttonID.contains("so_no_scoring")
                 || buttonID.contains("so_score_hand")) {
             buttonID = Constants.PO_SCORING;
-        } else if ((buttonID.startsWith(Constants.SC_FOLLOW) || buttonID.startsWith("sc_no_follow"))) {
-            buttonID = Constants.SC_FOLLOW;
         } else if (buttonID.startsWith(Constants.GENERIC_BUTTON_ID_PREFIX)) {
             String buttonText = event.getButton().getLabel();
             event.getInteraction()
@@ -234,21 +235,6 @@ public class ReactionCheckService {
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
         switch (buttonID) {
-            case Constants.SC_FOLLOW,
-                    "sc_refresh",
-                    "sc_refresh_and_wash",
-                    "trade_primary",
-                    "sc_ac_draw",
-                    "sc_draw_so",
-                    "sc_trade_follow" -> {
-                String message = Msg.of("common.allReacted").build(game);
-                if (game.isFowMode()) {
-                    event.getInteraction().getMessage().reply(message).queueAfter(1, TimeUnit.SECONDS);
-                } else {
-                    MessageChannel messageChannel = Helper.getThreadChannelIfExists(event);
-                    messageChannel.sendMessage(message).queueAfter(10, TimeUnit.SECONDS);
-                }
-            }
             case "no_when", "no_when_persistent" ->
                 ReactionService.handleAllPlayersReactingNoWhens(
                         event.getInteraction().getMessage(), game);

@@ -143,6 +143,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
 import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -2588,6 +2589,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                                     mainMessage.editMessage(followSummary).queue());
                 }
             }
+        }
+        if (game != null) {
+            StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc);
         }
         if (game != null && game.getActivePlayer() != null) {
 

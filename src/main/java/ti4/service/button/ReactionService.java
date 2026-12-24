@@ -14,7 +14,6 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
-import ti4.discord.utility.DiscordChannelUtility;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
@@ -28,13 +27,12 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 
 @UtilityClass
 public class ReactionService {
 
     private static final Pattern LEGACY_CARD_PATTERN = Pattern.compile("card\\s_(.+?)_");
-    private static final long STRATEGY_CARD_FALLBACK_REPLY_DELAY_SECONDS = 1;
-    private static final long STRATEGY_CARD_THREAD_REPLY_DELAY_SECONDS = 10;
     private static final String FOW_STATUS_DONE = "fowStatusDone";
 
     public static void addReaction(
@@ -215,6 +213,11 @@ public class ReactionService {
             return;
         }
 
+        if (gameMessage.type() == GameMessageType.STRATEGY_CARD) {
+            handleAllPlayersReactingToStrategyCard(gameMessage, game);
+            return;
+        }
+
         var message = game.getMainGameChannel()
                 .retrieveMessageById(gameMessage.messageId())
                 .complete();
@@ -222,8 +225,6 @@ public class ReactionService {
             handleAllPlayersReactingNoAfters(message, game);
         } else if (gameMessage.type() == GameMessageType.AGENDA_WHEN) {
             handleAllPlayersReactingNoWhens(message, game);
-        } else if (gameMessage.type() == GameMessageType.STRATEGY_CARD) {
-            handleAllPlayersReactingToStrategyCard(message, game);
         } else {
             handleAllPlayersReactingNoSabotage(message, game, gameMessage);
         }
@@ -246,15 +247,9 @@ public class ReactionService {
         handleAllPlayersReactingNoSabotage(message, game, gameMessage);
     }
 
-    public static void handleAllPlayersReactingToStrategyCard(Message message, Game game) {
-        String response = Msg.of("common.allReacted").build(Lang.of(game));
-        DiscordChannelUtility.retrieveThreadChannelById(message.getGuild(), message.getId())
-                .queue(
-                        thread -> thread.sendMessage(response)
-                                .queueAfter(STRATEGY_CARD_THREAD_REPLY_DELAY_SECONDS, TimeUnit.SECONDS),
-                        error -> message.reply(response)
-                                .queueAfter(STRATEGY_CARD_FALLBACK_REPLY_DELAY_SECONDS, TimeUnit.SECONDS));
-        GameMessageManager.remove(game.getName(), message.getId());
+    static void handleAllPlayersReactingToStrategyCard(GameMessage gameMessage, Game game) {
+        StrategyCardCompletionService.complete(game, gameMessage);
+        GameMessageManager.remove(game.getName(), gameMessage.messageId());
     }
 
     private static void handleAllPlayersReactingNoSabotage(Message message, Game game, GameMessage gameMessage) {
