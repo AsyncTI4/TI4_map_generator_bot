@@ -12,7 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
@@ -38,7 +37,7 @@ class MatchmakingGrouper {
             List<QueuedParty> available = ungrouped(partiesByConfig.get(config), partiesAddedToGames);
             for (List<QueuedParty> group :
                     formGroupsOfSize(available, config.playerCountValue(), playerMatchmakingData)) {
-                collectGames(group, GameSetup.of(config), playerMatchmakingData, gamesToCreate, partiesAddedToGames);
+                collectGames(group, config, playerMatchmakingData, gamesToCreate, partiesAddedToGames);
             }
         }
 
@@ -75,11 +74,7 @@ class MatchmakingGrouper {
         for (NearMatchCandidate candidate : candidates) {
             if (candidate.parties().stream().anyMatch(partiesAddedToGames::contains)) continue;
             collectGames(
-                    candidate.parties(),
-                    GameSetup.sharedBy(candidate.parties(), candidate.config()),
-                    playerMatchmakingData,
-                    gamesToCreate,
-                    partiesAddedToGames);
+                    candidate.parties(), candidate.config(), playerMatchmakingData, gamesToCreate, partiesAddedToGames);
         }
     }
 
@@ -162,7 +157,7 @@ class MatchmakingGrouper {
 
     private static void collectGames(
             List<QueuedParty> groupParties,
-            GameSetup setup,
+            GameConfig config,
             Map<MatchmakingQueueMember, PlayerMatchmakingData> playerMatchmakingData,
             List<MatchedGame> gamesToCreate,
             Set<QueuedParty> partiesAddedToGames) {
@@ -177,10 +172,10 @@ class MatchmakingGrouper {
         MatchedGame game = new MatchedGame(
                 members,
                 new ArrayList<>(groupParties.stream().map(QueuedParty::party).toList()),
-                setup.playerCount(),
-                setup.victoryPointGoals(),
-                setup.expansions(),
-                setup.paces(),
+                config.playerCount(),
+                config.victoryPointGoal(),
+                config.expansion(),
+                config.pace(),
                 restrictions,
                 tiglRanksForGame(members, playerMatchmakingData));
         gamesToCreate.add(game);
@@ -281,36 +276,6 @@ class MatchmakingGrouper {
 
         int openSeats() {
             return config.playerCountValue() - playerCount();
-        }
-    }
-
-    private record GameSetup(
-            String playerCount, List<String> victoryPointGoals, List<String> expansions, List<String> paces) {
-
-        static GameSetup of(GameConfig config) {
-            return new GameSetup(
-                    config.playerCount(),
-                    List.of(config.victoryPointGoal()),
-                    List.of(config.expansion()),
-                    List.of(config.pace()));
-        }
-
-        static GameSetup sharedBy(List<QueuedParty> parties, GameConfig config) {
-            return new GameSetup(
-                    config.playerCount(),
-                    optionsSharedBy(parties, UserSettings::getMatchmakingVictoryPointGoals),
-                    optionsSharedBy(parties, UserSettings::getMatchmakingExpansions),
-                    optionsSharedBy(parties, UserSettings::getMatchmakingPaces));
-        }
-
-        private static List<String> optionsSharedBy(
-                List<QueuedParty> parties, Function<UserSettings, List<String>> selectedOptions) {
-            return selectedOptions.apply(parties.getFirst().leaderSettings()).stream()
-                    .filter(option -> parties.stream()
-                            .allMatch(party -> selectedOptions
-                                    .apply(party.leaderSettings())
-                                    .contains(option)))
-                    .toList();
         }
     }
 }

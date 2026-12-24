@@ -5,10 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
-import net.dv8tion.jda.api.entities.channel.Channel;
-import org.apache.commons.lang3.StringUtils;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.logging.BotLogger;
@@ -24,53 +21,24 @@ class MatchDescriber {
         title.append("%sp, %svp, %s, %s pace"
                 .formatted(
                         game.playerCount(),
-                        String.join("/", game.victoryPointGoals()),
-                        game.expansions().stream()
-                                .map(MatchmakingOptions::shortExpansionName)
-                                .collect(Collectors.joining("/")),
-                        titlePaces(game.paces())));
+                        game.victoryPointGoal(),
+                        MatchmakingOptions.shortExpansionName(game.expansion()),
+                        game.pace().toLowerCase(Locale.ROOT)));
         String restrictions = titleRestrictions(game);
         if (!restrictions.isEmpty()) {
             title.append(", ").append(restrictions);
         }
-        return StringUtils.abbreviate(title.toString(), Channel.MAX_NAME_LENGTH);
-    }
-
-    private static String titlePaces(List<String> paces) {
-        if (paces.size() == 1) return paces.getFirst().toLowerCase(Locale.ROOT);
-        return paces.stream()
-                .map(pace -> MatchmakingOptions.shortPaceName(pace).toLowerCase(Locale.ROOT))
-                .collect(Collectors.joining("/"));
+        return title.toString();
     }
 
     static String setupBody(MatchedGame game) {
         String restrictionsText = game.restrictions().isEmpty() ? "None" : String.join(", ", game.restrictions());
         return "The players were matched on the following game setup:\n"
                 + "- **Player count:** " + game.playerCount() + "\n"
-                + describeSetupOptions(game.victoryPointGoals(), game.expansions(), game.paces()) + "\n"
-                + "- **Restrictions:** " + restrictionsText
-                + (hasOpenOptions(game)
-                        ? "\nEveryone matched accepts any of the options listed. They narrow as more players are added."
-                        : "");
-    }
-
-    static String narrowedSetup(PlayerSearchCriteria criteria) {
-        String setup = "The players signed up now share this game setup:\n"
-                + describeSetupOptions(criteria.victoryPointGoals(), criteria.expansions(), criteria.paces());
-        return criteria.tigl() ? setup + "\n- **Rank:** " + String.join(" or ", criteria.tiglRanks()) : setup;
-    }
-
-    private static String describeSetupOptions(
-            List<String> victoryPointGoals, List<String> expansions, List<String> paces) {
-        return "- **Victory point goal:** " + String.join(" or ", victoryPointGoals) + "\n"
-                + "- **Expansion:** " + String.join(" or ", expansions) + "\n"
-                + "- **Pace:** " + String.join(" or ", paces);
-    }
-
-    private static boolean hasOpenOptions(MatchedGame game) {
-        return game.victoryPointGoals().size() > 1
-                || game.expansions().size() > 1
-                || game.paces().size() > 1;
+                + "- **Victory point goal:** " + game.victoryPointGoal() + "\n"
+                + "- **Expansion:** " + game.expansion() + "\n"
+                + "- **Pace:** " + game.pace() + "\n"
+                + "- **Restrictions:** " + restrictionsText;
     }
 
     static void logFormedMatch(

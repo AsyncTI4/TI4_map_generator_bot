@@ -105,29 +105,6 @@ public class MatchmakingQueueSearchService {
     }
 
     @Transactional
-    public Optional<String> narrowSetup(String threadId, PlayerSearchCriteria narrowedCriteria) {
-        if (DatabasePersistenceGate.isDisabled()) return Optional.empty();
-        Optional<MatchmakingQueueSearch> found = repository.findByThreadId(threadId);
-        if (found.isEmpty()) return Optional.empty();
-
-        MatchmakingQueueSearch search = found.get();
-        PlayerSearchCriteria current = toCriteria(search);
-        PlayerSearchCriteria narrowed = current.keepingOnly(
-                narrowedCriteria.victoryPointGoals(),
-                narrowedCriteria.expansions(),
-                narrowedCriteria.paces(),
-                narrowedCriteria.tiglRanks());
-        if (narrowed.equals(current) || narrowed.hasNoPossibleSetup()) return Optional.empty();
-
-        search.setVictoryPointGoals(join(narrowed.victoryPointGoals()));
-        search.setExpansions(join(narrowed.expansions()));
-        search.setPaces(join(narrowed.paces()));
-        search.setTiglRanks(join(narrowed.tiglRanks()));
-        repository.save(search);
-        return Optional.of(MatchDescriber.narrowedSetup(narrowed));
-    }
-
-    @Transactional
     public void updateForRoster(String threadId, List<String> memberIds) {
         if (DatabasePersistenceGate.isDisabled()) return;
         Optional<MatchmakingQueueSearch> found = repository.findByThreadId(threadId);
@@ -146,7 +123,6 @@ public class MatchmakingQueueSearchService {
         search.setExemptUserIds(join(split(search.getExemptUserIds()).stream()
                 .filter(memberIds::contains)
                 .toList()));
-        search.setPaces(join(narrowPaces(split(search.getPaces()), memberIds, exemptUserIds(search))));
         if (search.isTigl()) {
             List<String> ranks = narrowTiglRanks(split(search.getTiglRanks()), memberIds);
             if (!ranks.isEmpty()) {
@@ -154,14 +130,6 @@ public class MatchmakingQueueSearchService {
             }
         }
         repository.save(search);
-    }
-
-    private static List<String> narrowPaces(List<String> paces, List<String> memberIds, Set<String> exemptUserIds) {
-        if (paces.size() <= 1) return paces;
-        List<String> playablePaces = PartyValidator.getValidPaces(
-                memberIds.stream().filter(id -> !exemptUserIds.contains(id)).toList());
-        List<String> narrowed = paces.stream().filter(playablePaces::contains).toList();
-        return narrowed.isEmpty() ? paces : narrowed;
     }
 
     private static List<String> narrowTiglRanks(List<String> ranks, List<String> memberIds) {

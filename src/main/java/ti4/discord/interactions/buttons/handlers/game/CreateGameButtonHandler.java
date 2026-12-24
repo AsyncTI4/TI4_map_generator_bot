@@ -45,7 +45,6 @@ import ti4.spring.service.statistics.matchmaking.queue.JoinBlocker;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakerService;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakingQueueSearchService;
 import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchCriteria;
-import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchResult;
 import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchService;
 
 @UtilityClass
@@ -369,11 +368,10 @@ public class CreateGameButtonHandler {
 
         Duration hostWait = Duration.between(message.getTimeCreated().toInstant(), Instant.now());
         if (hostWait.isNegative()) hostWait = Duration.ZERO;
-        PlayerSearchResult result =
-                PlayerSearchService.get().searchAndAdd(criteria, existingIds, exemptUserIds, hostWait);
+        List<String> addedIds = PlayerSearchService.get().searchAndAdd(criteria, existingIds, exemptUserIds, hostWait);
 
         List<Member> added = new ArrayList<>();
-        for (String id : result.addedUserIds()) {
+        for (String id : addedIds) {
             Member member = guild.getMemberById(id);
             if (member == null || members.contains(member)) continue;
             members.add(member);
@@ -384,14 +382,9 @@ public class CreateGameButtonHandler {
         message.editMessage(generateMemberListMessage(members, fetchSillyNameFromMessage(content)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         String mentions = added.stream().map(Member::getAsMention).collect(Collectors.joining(" & "));
-        String setupUpdate = MatchmakingQueueSearchService.get()
-                .narrowSetup(message.getChannelId(), result.narrowedCriteria())
-                .map(setup -> "\n" + setup)
-                .orElse("");
         MessageHelper.sendMessageToChannel(
                 message.getChannel(),
-                mentions + (added.size() == 1 ? " was" : " were") + " added to the game from the matchmaking queue."
-                        + setupUpdate);
+                mentions + (added.size() == 1 ? " was" : " were") + " added to the game from the matchmaking queue.");
         return added.size();
     }
 

@@ -2,6 +2,7 @@ package ti4.spring.service.statistics.matchmaking.queue;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -25,16 +26,16 @@ public class PlayerSearchService {
         return SpringContext.getBean(PlayerSearchService.class);
     }
 
-    public PlayerSearchResult searchAndAdd(
+    public List<String> searchAndAdd(
             PlayerSearchCriteria criteria,
             List<String> existingMemberIds,
             Set<String> exemptUserIds,
             Duration hostWait) {
-        if (DatabasePersistenceGate.isDisabled()) return new PlayerSearchResult(List.of(), criteria);
+        if (DatabasePersistenceGate.isDisabled()) return List.of();
 
         int targetSize = criteria.maxPlayerCount();
         int openSlots = targetSize - existingMemberIds.size();
-        if (openSlots <= 0) return new PlayerSearchResult(List.of(), criteria);
+        if (openSlots <= 0) return List.of();
 
         MatchmakingQueueLock.LOCK.lock();
         try {
@@ -44,7 +45,7 @@ public class PlayerSearchService {
         }
     }
 
-    private PlayerSearchResult searchAndAddLocked(
+    private List<String> searchAndAddLocked(
             PlayerSearchCriteria criteria,
             List<String> existingMemberIds,
             Set<String> exemptUserIds,
@@ -66,7 +67,7 @@ public class PlayerSearchService {
 
         Set<String> takenUserIds = new HashSet<>(existingMemberIds);
         List<PlayerMatchmakingData> selectedGroup = new ArrayList<>(hostData.values());
-        PlayerSearchCriteria narrowedCriteria = criteria;
+        Set<String> commonTiglRanks = criteria.tigl() ? new HashSet<>(criteria.tiglRanks()) : Set.of();
 
         List<String> addedUserIds = new ArrayList<>();
         List<Long> partiesToRemove = new ArrayList<>();
@@ -76,10 +77,15 @@ public class PlayerSearchService {
             if (party.size() > openSlots - addedUserIds.size()) continue;
             if (party.members().stream().anyMatch(member -> takenUserIds.contains(member.getUserId()))) continue;
             if (criteria.tigl() != party.party().isTigl()) continue;
-            if (!acceptsPlayerCount(party, targetSize)) continue;
+            if (!doesConfigMatch(criteria, party, targetSize)) continue;
 
-            PlayerSearchCriteria criteriaWithParty = narrowToParty(narrowedCriteria, party);
-            if (criteriaWithParty.hasNoPossibleSetup()) continue;
+            Set<String> partyRanks = partyRanks(party, partyData);
+            Set<String> narrowedRanks = null;
+            if (criteria.tigl()) {
+                narrowedRanks = new HashSet<>(commonTiglRanks);
+                narrowedRanks.retainAll(partyRanks);
+                if (narrowedRanks.isEmpty()) continue;
+            }
 
             if (!isPartyCompatible(party, partyData, selectedGroup)) continue;
             if (avoidsAnExemptMember(party, partyData, exemptMemberIds)) continue;
@@ -90,11 +96,11 @@ public class PlayerSearchService {
                 addedUserIds.add(member.getUserId());
             }
             partiesToRemove.add(party.party().getId());
-            narrowedCriteria = criteriaWithParty;
+            if (narrowedRanks != null) commonTiglRanks = narrowedRanks;
         }
 
         queueStore.deleteParties(partiesToRemove);
-        return new PlayerSearchResult(addedUserIds, narrowedCriteria);
+        return addedUserIds;
     }
 
     private static boolean isPartyCompatible(
@@ -129,17 +135,20 @@ public class PlayerSearchService {
         return false;
     }
 
-    private static boolean acceptsPlayerCount(QueuedParty party, int targetSize) {
-        return party.size() <= targetSize
-                && party.leaderSettings().getMatchmakingPlayerCounts().contains(String.valueOf(targetSize));
+    private static boolean doesConfigMatch(PlayerSearchCriteria criteria, QueuedParty party, int targetSize) {
+        UserSettings settings = party.leaderSettings();
+        if (party.size() > targetSize) return false;
+        if (!settings.getMatchmakingPlayerCounts().contains(String.valueOf(targetSize))) return false;
+        if (Collections.disjoint(criteria.expansions(), settings.getMatchmakingExpansions())) return false;
+        if (Collections.disjoint(criteria.victoryPointGoals(), settings.getMatchmakingVictoryPointGoals())) {
+            return false;
+        }
+        return !Collections.disjoint(criteria.paces(), settings.getMatchmakingPaces());
     }
 
-    private static PlayerSearchCriteria narrowToParty(PlayerSearchCriteria criteria, QueuedParty party) {
-        UserSettings settings = party.leaderSettings();
-        return criteria.keepingOnly(
-                settings.getMatchmakingVictoryPointGoals(),
-                settings.getMatchmakingExpansions(),
-                settings.getMatchmakingPaces(),
-                settings.getMatchmakingTiglRanks());
+    private static Set<String> partyRanks(
+            QueuedParty party, Map<MatchmakingQueueMember, PlayerMatchmakingData> partyData) {
+        PlayerMatchmakingData data = partyData.get(party.members().getFirst());
+        return data == null ? Set.of() : new HashSet<>(data.tiglRanks());
     }
 }

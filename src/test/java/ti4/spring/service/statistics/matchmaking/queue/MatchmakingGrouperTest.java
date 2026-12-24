@@ -201,29 +201,18 @@ class MatchmakingGrouperTest extends BaseTi4Test {
         });
     }
 
+    // The thread and its search for the open seat stick to the one setup the group matched on.
     @Test
-    void nearMatchKeepsEveryOptionTheWholeGroupAccepts() {
+    void nearMatchSettlesOnOneSetupTheWholeGroupAccepts() {
         String average = MatchmakingOptions.FAST_PACE_OPTION;
         addWithOptions("p1", Duration.ofHours(7).plusMinutes(30), List.of("10", "12", "14"), List.of(PACE, average));
         addWithOptions("p2", Duration.ZERO, List.of("10", "14"), List.of(PACE, average));
         addWithOptions("p3", Duration.ZERO, List.of("10", "14"), List.of(average));
 
         assertThat(MatchmakingGrouper.formGames(parties)).singleElement().satisfies(game -> {
-            assertThat(game.victoryPointGoals()).containsExactly("10", "14");
-            assertThat(game.paces()).containsExactly(average);
-            assertThat(game.expansions()).containsExactly(EXPANSION);
+            assertThat(game.victoryPointGoal()).isIn("10", "14");
+            assertThat(game.pace()).isEqualTo(average);
         });
-    }
-
-    @Test
-    void fullGameSettlesOnOneSetup() {
-        for (String id : List.of("p1", "p2", "p3", "p4")) {
-            addWithOptions(id, Duration.ZERO, List.of("10", "14"), List.of(PACE));
-        }
-
-        assertThat(MatchmakingGrouper.formGames(parties))
-                .singleElement()
-                .satisfies(game -> assertThat(game.victoryPointGoals()).hasSize(1));
     }
 
     private void addWithOptions(String userId, Duration queueWait, List<String> victoryPoints, List<String> paces) {
