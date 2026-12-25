@@ -17,7 +17,6 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
@@ -32,36 +31,8 @@ import ti4.service.unit.AddUnitService;
 @UtilityClass
 public class SettlementsAcd2ButtonHandler {
 
-    private static final String CARD_NAME = "Settlements";
-
     private static String winnerKey(Player player) {
         return "settlementsWinner" + player.getFaction();
-    }
-
-    @ButtonHandler("resolveSettlements")
-    public static void resolveSettlements(Player player, Game game, ButtonInteractionEvent event) {
-        List<Button> buttons;
-        try {
-            buttons = AgendaRiderHelper.getAgendaButtons(CARD_NAME, game, player.factionButtonChecker());
-        } catch (Exception e) {
-            buttons = new ArrayList<>();
-        }
-        ButtonHelper.deleteMessage(event);
-        if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", could not generate outcome buttons for _Settlements_. Predict an outcome aloud, then"
-                            + " place up to 2 infantry into coexistence on voters' non-home planets after the agenda"
-                            + " resolves.");
-            return;
-        }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", predict an outcome of this agenda for _Settlements_. If your prediction wins, you may"
-                        + " place up to 2 infantry into coexistence on voters' non-home planets.",
-                buttons);
     }
 
     public static void resolveWinningSettlements(Game game, Player winningR, String winningOutcome) {
