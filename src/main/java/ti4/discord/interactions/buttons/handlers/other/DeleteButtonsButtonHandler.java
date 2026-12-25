@@ -36,7 +36,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesThroneHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiLeadersHandler;
-import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.SvartalfheimLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
@@ -54,20 +53,17 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
-import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
-import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.SpendSummaries;
-import ti4.service.abilities.MahactTokenService;
 import ti4.service.breakthrough.AutoFactoriesService;
 import ti4.service.breakthrough.EidolonMaximumService;
 import ti4.service.breakthrough.ParticleSynthesisService;
@@ -86,6 +82,7 @@ import ti4.service.leader.agent.modules.homebrew.GledgeAgent;
 import ti4.service.leader.agent.modules.homebrew.LunariumAgent;
 import ti4.service.leader.agent.modules.homebrew.MortheusAgent;
 import ti4.service.leader.agent.modules.homebrew.RohDhnaAgent;
+import ti4.service.player.StatusTokenGainService;
 import ti4.service.turn.StartTurnService;
 import ti4.spring.service.gameevent.GameEventDraft;
 import ti4.spring.service.gameevent.GameEventService;
@@ -110,6 +107,9 @@ class DeleteButtonsButtonHandler {
         if (kind == DoneButtonKind.EXHAUSTING) {
             GhotiTechHandler.offerSecondSystem(game, player, buttonID);
         }
+        if (kind == DoneButtonKind.REDISTRIBUTING_CC && StatusTokenGainService.refusesToFinish(event, game, player)) {
+            return;
+        }
         Optional<CommandTokenChangeMessage.Change> ccChange = isCommandTokenKind(kind)
                 ? CommandTokenChangeMessage.find(game, player, event.getMessageId(), editedMessage)
                 : Optional.empty();
@@ -120,68 +120,8 @@ class DeleteButtonsButtonHandler {
             boolean showsNetGain = ccChange.get().showsNetGain();
             int netGain = 0;
             if (showsNetGain) {
-                boolean cyber = false;
-                boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
                 netGain = ButtonHelper.checkNetGain(player, shortCCs);
-                for (String pn : player.getPromissoryNotes().keySet()) {
-                    if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
-                        cyber = true;
-                    }
-                }
                 if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
-                    if (malevolency && !player.getMahactCC().isEmpty()) {
-                        malevolency = false;
-                        MahactTokenService.removeFleetCC(
-                                game,
-                                player,
-                                Msg.of("common.mahactTokens.reason.malevolency")
-                                        .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "malevolency")));
-                    }
-                    if (player.hasAbility("versatile")
-                            || player.hasTech("hm")
-                            || cyber
-                            || malevolency
-                            || player.hasTech("tf-inheritancesystems")) {
-                        int properGain = 2;
-                        String reasons = "";
-                        if (player.hasAbility("versatile")) {
-                            properGain += 1;
-                            reasons = "**Versatile**";
-                        }
-                        if (player.hasTech("hm")) {
-                            properGain += 1;
-                            reasons += (properGain == 3 ? "" : ", ") + "_Hyper Metabolism_";
-                        }
-                        if (player.hasTech("tf-inheritancesystems")) {
-                            properGain += 1;
-                            reasons += (properGain == 3 ? "" : ", ") + "_Inheritance Systems_";
-                        }
-                        if (game.playerHasLeaderUnlockedOrAlliance(player, "ardentiacommander")) {
-                            properGain += 1;
-                            reasons += (properGain == 3 ? "" : ", ") + "_Serisi Sithis_, the Ardentia Commander";
-                        }
-                        if (malevolency) {
-                            properGain -= 1;
-                            reasons += (properGain == 1 ? "" : ", ") + "_Malevolency_";
-                        }
-                        if (cyber) {
-                            properGain += 1;
-                            reasons += (properGain == 3 ? "" : ", ") + "_Cybernetic Enhancements_";
-                        }
-                        if (netGain != properGain) {
-                            MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(),
-                                    Msg.of("tactical.done.tokens.expectedGain")
-                                            .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                                            .with("count", Arg.count(properGain))
-                                            .with("reasons", Arg.raw(reasons))
-                                            .build(player));
-                        } else {
-                            if (netGain > 2 && cyber) {
-                                PromissoryNoteHelper.resolvePNPlay("ce", player, game, event);
-                            }
-                        }
-                    }
                     if (game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getPrivateChannel(),
@@ -214,6 +154,9 @@ class DeleteButtonsButtonHandler {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), allocation);
             }
             ButtonHelper.checkFleetInEveryTile(player, game);
+        }
+        if (kind == DoneButtonKind.REDISTRIBUTING_CC) {
+            StatusTokenGainService.finish(event, game, player);
         }
         if (kind == DoneButtonKind.GAINING_CC && "leadership".equalsIgnoreCase(buttonID)) {
             MonumentsDSButtonHandler.offerFreeSystemsMonumentPromissoryReveal(game, player);
