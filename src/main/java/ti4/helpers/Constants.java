@@ -1612,6 +1612,7 @@ public final class Constants {
 
     public static final String OLRADIN_MECH_RES_PNG = "attachment_olradin_mech_res.png";
     public static final String OLRADIN_MECH_INF_PNG = "attachment_olradin_mech_inf.png";
+    public static final String ULTIMATE_AUTHORITY_INF_PNG = "attachment_ultimate_authority_inf.png";
     public static final String VOX_SENTINELS_PNG = "attachment_vox_sentinels.png";
     public static final String VERYDITH_ATTACHMENT_PNG = "attachment_verydithposresinf.png";
     public static final String EXAMPLES_ONLY = "examples_only";
