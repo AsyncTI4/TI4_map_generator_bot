@@ -108,6 +108,7 @@ import ti4.service.map.SpinService;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameStrategyPhaseService;
 import ti4.service.planet.PlanetService;
+import ti4.service.player.StatusTokenGainService;
 import ti4.service.strategycard.PickStrategyCardService;
 import ti4.service.turn.StartTurnService;
 import ti4.settings.users.UserSettingsManager;
@@ -1059,6 +1060,7 @@ public class StartPhaseService {
     public static void startStatusHomework(GenericInteractionCreateEvent event, Game game) {
         StatusHelper.commitStatusScoringEvent(game);
         game.setPhaseOfGame("statusHomework");
+        StatusTokenGainService.startStatusHomework(game);
         VeylorAbilitiesHandler.returnUnassignedTightSchedulingAgendas(game);
         game.setStoredValue("startTimeOfRound" + game.getRound() + "StatusHomework", System.currentTimeMillis() + "");
         GMService.logActivity(

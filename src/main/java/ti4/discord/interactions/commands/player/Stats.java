@@ -32,6 +32,7 @@ import ti4.service.SusSlashCommandService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.player.PlayerStatsService;
+import ti4.service.player.StatusTokenGainService;
 import ti4.settings.users.UserSettingsManager;
 
 class Stats extends GameStateSubcommand {
@@ -169,6 +170,7 @@ class Stats extends GameStateSubcommand {
                         event, game, player, optionS, player::setStrategicCC, player::getStrategicCC, true);
             }
             if (optionT != null || optionF != null || optionS != null || optionCC != null) {
+                StatusTokenGainService.recordTokensSetByCommand(game, player);
                 String newCCString = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
                 MessageHelper.sendMessageToEventChannel(
                         event,

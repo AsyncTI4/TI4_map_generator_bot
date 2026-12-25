@@ -64,6 +64,7 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.DrawSecretService;
+import ti4.service.player.StatusTokenGainService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.unit.AddUnitService;
 import ti4.spring.service.gameevent.GameEventService;
@@ -341,6 +342,8 @@ public class PromissoryNoteHelper {
             }
             // PN Info is refreshed later
         }
+
+        StatusTokenGainService.recordPromissoryNotePlayed(game, player, id);
 
         if (owner.hasUnlockedBreakthrough("vadenbt")) {
             if (game.getDebtPoolIcon(Constants.VADEN_DEBT_POOL) == null) {
