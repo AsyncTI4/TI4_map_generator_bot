@@ -1,6 +1,7 @@
 package ti4.helpers;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -59,6 +60,21 @@ public class AgendaRiderHelper {
         rewriteVotes(game, piece -> !isRiderOf(piece, riderOwner, choice), null);
 
         MessageHelper.sendMessageToCorrectChannel(reversing, voteMessage);
+    }
+
+    public static void reverseCanceledCard(Game game, Player canceller, @Nullable Player cardPlayer, String cardName) {
+        boolean isRiderCard = cardName.contains("Rider") || cardName.contains("Sanction");
+        if (isRiderCard || hasPredictionFrom(game, cardPlayer, cardName)) {
+            reverseRider("reverse_" + cardName, game, canceller, cardPlayer);
+        }
+    }
+
+    private static boolean hasPredictionFrom(Game game, @Nullable Player cardPlayer, String cardName) {
+        if (cardName.isBlank()) return false;
+        return game.getCurrentAgendaVotes().values().stream()
+                .flatMap(votes -> Arrays.stream(votes.split(";")))
+                .filter(piece -> piece.substring(piece.indexOf('_') + 1).startsWith(cardName))
+                .anyMatch(piece -> isRiderOf(piece, cardPlayer, cardName));
     }
 
     private static boolean isRiderOf(String piece, @Nullable Player riderOwner, String rider) {
