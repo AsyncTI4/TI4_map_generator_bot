@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -34,18 +35,21 @@ class SwapSC extends GameStateSubcommand {
         Player player1 = getPlayer();
         Player player2 = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (player2 == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         if (player1.equals(player2)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Players provided are the same player");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("command.playersProvidedSamePlayer").build(game));
             return;
         }
 
         if (player1.getSCs().size() > 1 || player2.getSCs().size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Cannot swap strategy cards because a player has multiple strategy cards. Command not yet implemented for this scenario.");
+                    Msg.of("command.swapSC.cannotSwapStrategyCardsBecause").build(game));
             return;
         }
 
@@ -54,7 +58,9 @@ class SwapSC extends GameStateSubcommand {
 
         if (player1SC == 0 || player2SC == 0) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Cannot swap strategy cards because a player has zero strategy cards.");
+                    event.getChannel(),
+                    Msg.of("command.swapSC.cannotSwapStrategyCardsBecausePlayer")
+                            .build(game));
             return;
         }
 

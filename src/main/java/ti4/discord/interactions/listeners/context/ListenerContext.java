@@ -21,6 +21,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.metadata.AutoPingMetadataManager;
@@ -99,7 +102,9 @@ public abstract class ListenerContext {
             }
 
             if (player == null && !allowsNonPlayerInteraction()) {
-                String message = event.getUser().getAsMention() + " is not a player of the game";
+                String message = Msg.of("common.interaction.outside")
+                        .with("user", event.getUser().getAsMention())
+                        .build(game);
                 if (event instanceof IReplyCallback replyCallback) {
                     if (replyCallback.isAcknowledged()) {
                         replyCallback
@@ -129,7 +134,7 @@ public abstract class ListenerContext {
                 if (player != null && player.isRealPlayer() && player.getPrivateChannel() == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            "Private channels are not set up for this game. Messages will be suppressed.");
+                            Msg.of("common.interaction.private").build(game));
                     privateChannel = null;
                 } else if (player != null) {
                     privateChannel = player.getPrivateChannel();
@@ -180,12 +185,15 @@ public abstract class ListenerContext {
         Boolean prefersEphemeral = userSettings.getPrefersWrongButtonEphemeral();
         boolean shouldAskPreference = prefersEphemeral == null;
         boolean sendEphemeral = prefersEphemeral == null || prefersEphemeral;
-        String message = "To " + player.fogSafeEmoji() + ": these buttons are for someone else";
+        String message = Msg.of("common.interaction.wrong")
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                .build(game);
         List<Button> buttons = Collections.emptyList();
         if (shouldAskPreference) {
-            message += "\nWould you like this warning to be ephemeral in the future?";
+            message += Msg.of("common.interaction.preference").build(game);
             buttons = List.of(
-                    Buttons.green("wrongButtonEphemeral_true", "Yes"), Buttons.red("wrongButtonEphemeral_false", "No"));
+                    Buttons.green("wrongButtonEphemeral_true", Msg.of("common.yes.button"), Lang.of(game)),
+                    Buttons.red("wrongButtonEphemeral_false", Msg.of("common.no.button"), Lang.of(game)));
         }
         if (event instanceof IReplyCallback replyCallback) {
             if (replyCallback.isAcknowledged()) {

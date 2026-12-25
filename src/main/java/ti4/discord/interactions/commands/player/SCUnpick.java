@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SCUnpick extends GameStateSubcommand {
@@ -37,6 +39,10 @@ class SCUnpick extends GameStateSubcommand {
         game.updateActivePlayer(player);
         game.setPhaseOfGame("strategy");
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), player.getRepresentation() + ", please pick a strategy card.", scButtons);
+                player.getCorrectChannel(),
+                Msg.of("command.scUnpick.pick")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(game),
+                scButtons);
     }
 }

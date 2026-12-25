@@ -14,6 +14,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.Mapper;
@@ -87,10 +89,10 @@ public class ExtensionRefitLLButtonHandler {
         }
 
         List<Button> buttons = getAttachmentButtons(game, player, sourcePlanet);
-        String message = player.getRepresentationNoPing()
-                + ", choose the attachment to move from "
-                + Helper.getPlanetRepresentation(sourcePlanet.getName(), game)
-                + " with _Extension Refit_.";
+        String message = Msg.of("ac.extensionRefitLL.chooseTheAttachmentToMoveFrom")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                .build(game);
         String prefix = player.factionButtonChecker() + SELECT_ATTACHMENT;
 
         if (NewStuffHelper.checkAndHandlePaginationChange(
@@ -157,14 +159,12 @@ public class ExtensionRefitLLButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " moved "
-                        + getAttachmentName(attachment)
-                        + " from "
-                        + Helper.getPlanetRepresentation(sourcePlanet.getName(), game)
-                        + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanetName, game)
-                        + " with _Extension Refit_.");
+                Msg.of("ac.extensionRefitLL.movedFromToWithExtensionRefit")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("getAttachmentName", getAttachmentName(attachment))
+                        .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                        .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }
@@ -178,10 +178,10 @@ public class ExtensionRefitLLButtonHandler {
     private static void showAttachmentButtons(
             ButtonInteractionEvent event, Game game, Player player, Planet sourcePlanet) {
         List<Button> buttons = getAttachmentButtons(game, player, sourcePlanet);
-        String message = player.getRepresentationNoPing()
-                + ", choose the attachment to move from "
-                + Helper.getPlanetRepresentation(sourcePlanet.getName(), game)
-                + " with _Extension Refit_.";
+        String message = Msg.of("ac.extensionRefitLL.chooseTheAttachmentToMoveFrom")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
+                .build(game);
         String prefix = player.factionButtonChecker() + SELECT_ATTACHMENT;
 
         MessageHelper.sendMessageToChannelWithButtons(

@@ -106,6 +106,7 @@ public class CombatRollPayloadRenderer {
                         .append(" miss")
                         .append(count == 1 ? "" : "es")
                         .append(": ");
+            case COMBAT_TRANSPORT_REROLL -> message.append("Rerolling 1 miss with Combat Transport II:\n");
             default -> {}
         }
     }

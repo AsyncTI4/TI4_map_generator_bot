@@ -14,6 +14,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.planet.AddPlanetToPlayAreaService;
@@ -32,9 +34,15 @@ class UnitManagementButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "Removing units from " + game.getTileByPosition(pos).getRepresentationForButtons(game, player) + ".");
+                Msg.of("common.unitManagement.removingUnitsFrom")
+                        .with(
+                                "game",
+                                String.valueOf(game.getTileByPosition(pos).getRepresentationForButtons(game, player)))
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose the units you wish to remove.", systemButtons);
+                event.getMessageChannel(),
+                Msg.of("common.unitManagement.chooseUnitsWishRemove").build(game),
+                systemButtons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -80,8 +88,11 @@ class UnitManagementButtonHandler {
         String pos = buttonID.split("_")[0];
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
-        String message = player.getRepresentation() + ", use the buttons to produce 1 unit.\n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+        String message = Msg.of("common.explore.freelancers.produce")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(game)
+                        .stripTrailing()
+                + "\n> " + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -94,7 +105,10 @@ class UnitManagementButtonHandler {
         plan.removeAllUnits(player.getColor());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "Removed all units on " + planet + " for " + player.getRepresentation() + ".");
+                Msg.of("common.unitManagement.removedAllUnits")
+                        .with("planet", String.valueOf(planet))
+                        .with("player", String.valueOf(player.getRepresentation()))
+                        .build(game));
         AddPlanetToPlayAreaService.addPlanetToPlayArea(event, game.getTileFromPlanet(planet), planet, game);
     }
 

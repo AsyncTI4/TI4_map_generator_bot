@@ -8,7 +8,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.LanguageChangePolicy;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -19,30 +21,24 @@ final class GameOptionButtonHandler {
     @ButtonHandler("enableAidReacts_")
     public static void enableAidReact(ButtonInteractionEvent event, Game game, String buttonID) {
         String value = buttonID.replace("enableAidReacts_", "");
-        String message = "[Error]";
         switch (value) {
             case "faction":
                 game.setBotFactionReacts(true);
-                message = "Faction";
                 break;
             case "colour":
                 game.setBotColorReacts(true);
-                message = "Colour";
                 break;
             case "strategy":
                 game.setBotStratReacts(true);
-                message = "Strategy card";
                 break;
             case "all":
                 game.setBotFactionReacts(true);
                 game.setBotColorReacts(true);
                 game.setBotStratReacts(true);
-                message = "Faction, colour and strategy card";
                 break;
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                message + " reaction icons have been enabled. Use `/game options` to change this.");
+                event.getMessageChannel(), Msg.of("setup.options.reactionSet").with("kind", value), game);
     }
 
     @ButtonHandler("disableAidReacts")
@@ -50,8 +46,7 @@ final class GameOptionButtonHandler {
         game.setBotFactionReacts(false);
         game.setBotColorReacts(false);
         game.setBotStratReacts(false);
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "Reaction icons have been disabled. Use `/game options` to change this.");
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.options.reactionOff"), game);
     }
 
     @ButtonHandler("showHexBorders_")
@@ -59,8 +54,7 @@ final class GameOptionButtonHandler {
         String value = buttonID.replace("showHexBorders_", "");
         game.setHexBorderStyle(value);
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                "Updated Hex Border Style to `" + value + "`.\nUse `/game options` to change this.");
+                game.getMainGameChannel(), Msg.of("setup.options.borderSet").with("style", value), game);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -72,25 +66,25 @@ final class GameOptionButtonHandler {
     @ButtonHandler("showOwnedPNsInPlayerArea_turnON")
     public static void showOwnedPNsInPlayerArea_turnON(ButtonInteractionEvent event, Game game) {
         game.setShowOwnedPNsInPlayerArea(true);
-        event.editButton(GameOptionService.showOwnedPNs_ON).queue(Consumers.nop(), BotLogger::catchRestError);
+        event.editButton(GameOptionService.notesButton(game)).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler("showOwnedPNsInPlayerArea_turnOFF")
     public static void showOwnedPNsInPlayerArea_turnOFF(ButtonInteractionEvent event, Game game) {
         game.setShowOwnedPNsInPlayerArea(false);
-        event.editButton(GameOptionService.showOwnedPNs_OFF).queue(Consumers.nop(), BotLogger::catchRestError);
+        event.editButton(GameOptionService.notesButton(game)).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler("injectRulesLinks_turnON")
     public static void injectRulesLinks_turnON(ButtonInteractionEvent event, Game game) {
         game.setInjectRulesLinks(true);
-        event.editButton(GameOptionService.rulesLinks_ON).queue(Consumers.nop(), BotLogger::catchRestError);
+        event.editButton(GameOptionService.rulesButton(game)).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler("injectRulesLinks_turnOFF")
     public static void injectRulesLinks_turnOFF(ButtonInteractionEvent event, Game game) {
         game.setInjectRulesLinks(false);
-        event.editButton(GameOptionService.rulesLinks_OFF).queue(Consumers.nop(), BotLogger::catchRestError);
+        event.editButton(GameOptionService.rulesButton(game)).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler(GameOptionService.GAME_LANGUAGE_PREFIX)
@@ -101,9 +95,7 @@ final class GameOptionButtonHandler {
             return;
         }
         if (!LanguageChangePolicy.canChange(game)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(
-                    event,
-                    "The game language can only be changed in round 1, before anyone has picked a strategy card.");
+            MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("setup.options.locked"), game);
             return;
         }
         game.setLanguage(language.tag());
@@ -111,7 +103,17 @@ final class GameOptionButtonHandler {
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageChannel announceChannel =
                 game.getActionsChannel() != null ? game.getActionsChannel() : event.getMessageChannel();
-        MessageHelper.sendMessageToChannel(announceChannel, "Game language changed to " + language.englishName() + ".");
+        MessageHelper.sendMessageToChannel(
+                announceChannel,
+                Msg.of("setup.options.changed")
+                        .with(
+                                "language",
+                                language == SupportedLanguage.PSEUDO
+                                        ? language.englishName()
+                                        : language.locale()
+                                                .getDisplayLanguage(
+                                                        Lang.of(game).locale())),
+                game);
     }
 
     @ButtonHandler("anonDeclare_")
@@ -122,16 +124,24 @@ final class GameOptionButtonHandler {
         if (old.isEmpty()) {
             if (declaration.toLowerCase().contains("strong")) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Someone has said that they have \"" + declaration + "\"");
+                        event.getMessageChannel(),
+                        Msg.of("common.gameOption.someoneHasSaidThey")
+                                .with("declaration", String.valueOf(declaration))
+                                .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Someone has said that they prefer a \"" + declaration + "\" environment.");
+                        Msg.of("common.gameOption.someoneHasSaidTheyPrefer")
+                                .with("declaration", String.valueOf(declaration))
+                                .build(game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Someone has changed their preference from \"" + old + "\" to  \"" + declaration + "\" ");
+                    Msg.of("common.gameOption.someoneHasChangedTheirPreference")
+                            .with("old", String.valueOf(old))
+                            .with("declaration", String.valueOf(declaration))
+                            .build(game));
         }
         game.setStoredValue(player.getUserID() + "anonDeclare", declaration);
     }
@@ -140,17 +150,14 @@ final class GameOptionButtonHandler {
     public static void setupBaseGameMode(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                """
-                ## Base Game Setup Warning
-                This will start the base game setup flow.
-
-                - It is for **base game only**, with no PoK expansion content.
-                - It swaps the game over to the base game component setup path.
-                - If you were planning to use PoK, Discordant Stars, Blue Reverie, Thunder's Edge, or other homebrew content, do not continue.
-
-                Press **Continue Base Game Setup** ___only___ if that is what you want.""",
+                Msg.of("setup.options.baseWarning"),
+                game,
                 java.util.List.of(
-                        Buttons.red("setupBaseGameMode_confirm", "Continue Base Game Setup"), Buttons.CANCEL));
+                        Buttons.red(
+                                "setupBaseGameMode_confirm",
+                                Msg.of("common.continueBaseGameSetup.button"),
+                                Lang.of(game)),
+                        Buttons.cancel(Lang.of(game))));
     }
 
     @ButtonHandler("setupBaseGameMode_confirm")

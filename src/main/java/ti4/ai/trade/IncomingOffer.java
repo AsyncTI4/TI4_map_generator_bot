@@ -52,14 +52,16 @@ record IncomingOffer(
         String[] fields = plain(accept.get()).substring(ACCEPT.length()).split(SEPARATOR);
         if (fields.length != ACCEPT_FIELDS || !StringUtils.isNumeric(fields[1])) return Optional.empty();
         String color = fields[0];
-        Optional<PromptButton> reject = unownedPlain(prompt, REJECT + color);
-        Optional<PromptButton> counter = unownedPlain(prompt, BuilderPrompts.RESET + color);
+        Optional<PromptButton> reject = answerButton(prompt, REJECT + color, fields[1]);
+        Optional<PromptButton> counter = answerButton(prompt, BuilderPrompts.RESET + color, fields[1]);
         if (reject.isEmpty() || counter.isEmpty()) return Optional.empty();
         return Optional.of(new IncomingOffer(prompt, accept.get(), reject.get(), counter.get(), color, fields[1]));
     }
 
-    private static Optional<PromptButton> unownedPlain(AiPrompt prompt, String handlerId) {
-        return prompt.firstEnabled(button -> button.isUnowned() && handlerId.equals(plain(button)));
+    private static Optional<PromptButton> answerButton(AiPrompt prompt, String legacyUnnumberedId, String number) {
+        String numberedId = legacyUnnumberedId + SEPARATOR + number;
+        return prompt.firstEnabled(button ->
+                button.isUnowned() && (numberedId.equals(plain(button)) || legacyUnnumberedId.equals(plain(button))));
     }
 
     private static String plain(PromptButton button) {

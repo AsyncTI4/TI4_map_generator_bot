@@ -25,6 +25,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -90,15 +92,20 @@ public class AshenLeadersHandler {
         Tile bombardmentTile = createHeroBombardmentTile(game, player, targetTile);
         if (CombatRollService.getUnitsInBombardment(bombardmentTile, player, event)
                 .isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No units with BOMBARDMENT are available to roll.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.ashenLeaders.noUnitsBombardmentAvailableRoll")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " is resolving _Asera, the Ashen hero_ against "
-                        + targetTile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.ashenLeaders.isResolvingAseraTheAshenHero")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", targetTile.getRepresentationForButtons(game, player))
+                        .build(game));
         AshenUnitHandler.clearFlagshipBombardmentContexts(game);
         game.setStoredValue(getHeroBombardmentKey(player), "true");
         try {
@@ -171,7 +178,9 @@ public class AshenLeadersHandler {
         return targetTiles.stream()
                 .map(tile -> Buttons.red(
                         player.factionButtonChecker() + HERO_TARGET_SYSTEM_PREFIX + tile.getPosition(),
-                        "Bombard " + tile.getRepresentationForButtons(game, player),
+                        Msg.of("homebrew.ashenLeaders.bombard.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game),
                         FactionEmojis.ashen))
                 .toList();
     }

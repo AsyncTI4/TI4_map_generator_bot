@@ -7,6 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.draft.DraftCategory;
 import ti4.draft.FrankenDrazDraft;
 import ti4.game.Game;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class FrankenDrazFactionLimit extends GameStateSubcommand {
@@ -22,18 +23,23 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         Game game = getGame();
         if (game.getActiveBagDraft() != null && !(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "This command can only be used before a draft starts or in a FrankenDraz draft.");
+                    event,
+                    Msg.of("setup.frankenDrazFactionLimit.commandCanOnlyBeUsed").build(game));
             return;
         }
 
         int limit = event.getOption(LIMIT).getAsInt();
         if (limit < 1) {
-            MessageHelper.sendMessageToEventChannel(event, "Faction limit must be at least 1.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("homebrew.factionLimitMustLeast1").build(game));
             return;
         }
 
         game.setStoredValue("frankenLimit" + DraftCategory.FACTION, String.valueOf(limit));
         MessageHelper.sendMessageToEventChannel(
-                event, "FrankenDraz faction draft limit set to " + limit + " per player.");
+                event,
+                Msg.of("setup.frankenDrazFactionLimit.frankendrazFactionDraftLimitSet")
+                        .with("limit", String.valueOf(limit))
+                        .build(game));
     }
 }

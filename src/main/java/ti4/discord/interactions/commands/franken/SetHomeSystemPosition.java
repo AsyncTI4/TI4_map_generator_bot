@@ -9,6 +9,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SetHomeSystemPosition extends GameStateSubcommand {
@@ -31,19 +33,23 @@ class SetHomeSystemPosition extends GameStateSubcommand {
         String hsTileString = event.getOption(Constants.HS_TILE_POSITION, null, OptionMapping::getAsString);
         if ("none".equalsIgnoreCase(hsTileString)) {
             player.setHomeSystemPosition(null);
-            MessageHelper.sendMessageToEventChannel(event, "Home system reset");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("setup.homeSystemReset").build(player.getGame()));
         } else {
             Game game = getGame();
             Tile hsTile = game.getTileByPosition(hsTileString);
             if (hsTile == null) {
-                MessageHelper.sendMessageToEventChannel(event, "Invalid tile position.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Msg.of("setup.invalidTilePosition").build(game));
             } else {
                 player.setHomeSystemPosition(hsTileString);
                 player.setPlayerStatsAnchorPosition(hsTileString);
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        "Home system set to " + hsTile.getRepresentation() + " for " + player.getRepresentation()
-                                + ".");
+                        Msg.of("setup.setHomeSystemPosition.homeSystemSet")
+                                .with("hsTile", String.valueOf(hsTile.getRepresentation(Lang.of(game))))
+                                .with("player", String.valueOf(player.getRepresentation()))
+                                .build(game));
             }
         }
     }

@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -81,7 +83,9 @@ public class BlueReverieArtifactRelicHandler {
         List<Button> buttons = planets.stream()
                 .map(planet -> Buttons.red(
                         player.factionButtonChecker() + HAZARDOUS_PLANET + planet.getName(),
-                        "Use Hazardous Artifact on " + Helper.getPlanetRepresentation(planet.getName(), game)))
+                        Msg.of("homebrew.blueReverieArtifactRelic.useHazardousArtifactOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
@@ -126,8 +130,10 @@ public class BlueReverieArtifactRelicHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " discarded _Hazardous Artifact_; units are now coexisting on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("homebrew.blueReverieArtifactRelic.discardedHazardousArtifactUnitsAreNow")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -243,7 +249,8 @@ public class BlueReverieArtifactRelicHandler {
         if (player != activePlayer) {
             MessageHelper.sendMessageToChannel(
                     activePlayer.getCorrectChannel(),
-                    "Each of your ships has move value 1 until this tactical action ends.");
+                    Msg.of("homebrew.blueReverieArtifactRelic.eachShipsHasMoveValue")
+                            .build(game));
         }
         ButtonHelper.deleteTheOneButton(event);
     }

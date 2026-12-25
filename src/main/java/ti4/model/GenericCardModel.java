@@ -4,6 +4,8 @@ import java.util.Optional;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 
@@ -45,16 +47,32 @@ public class GenericCardModel implements ModelInterface, EmbeddableModel {
                 || cardType.toString().contains(searchString);
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GENERIC_CARD, alias, "name", name, language);
+    }
+
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GENERIC_CARD, alias, "text", text, language);
+    }
+
     public String getNameRepresentation() {
-        return cardTypeEmoji() + " _" + name + "_";
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        return cardTypeEmoji() + " _" + localizedName(language) + "_";
     }
 
     public String getRepresentation() {
+        return getRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         String cardEmojis = cardTypeEmoji();
 
-        sb.append(cardEmojis).append(" **__").append(name).append("__**");
-        sb.append("> ").append(text);
+        sb.append(cardEmojis).append(" **__").append(localizedName(language)).append("__**");
+        sb.append("> ").append(localizedText(language));
         if (notes != null) {
             sb.append("\n> -# [").append(notes).append("]");
         }
@@ -69,13 +87,17 @@ public class GenericCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed() {
+        return getRepresentationEmbed(SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
-        String title = cardTypeEmoji() + " " + name;
+        String title = cardTypeEmoji() + " " + localizedName(language);
         eb.setTitle(title);
         eb.setAuthor(cardType.toString());
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         eb.setFooter(alias);
         return eb.build();

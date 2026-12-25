@@ -14,6 +14,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.fow.BlindSelectionService;
@@ -57,10 +60,11 @@ class IxthianGiftAcd2ButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "No valid target for _Ixthian Gift_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.noTarget").with("card", "_Ixthian Gift_"), game);
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged()
@@ -74,7 +78,8 @@ class IxthianGiftAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("ixthianGiftPlayer_", ""));
         ButtonHelper.deleteMessage(event);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Ixthian Gift_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Ixthian Gift_"), game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -93,7 +98,7 @@ class IxthianGiftAcd2ButtonHandler {
                     target.getRepresentationNoPing() + " controls no non-home planet for _Ixthian Gift_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose a non-home planet " + target.getRepresentationNoPing()
@@ -126,22 +131,27 @@ class IxthianGiftAcd2ButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " committed 1 infantry to "
-                        + Helper.getPlanetRepresentation(planet, game) + " for _Ixthian Gift_.");
+                Msg.of("ac.ixthianGiftAcd2.committed1InfantryToForIxthian")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
 
         if (unitHolder.hasGroundForces(target)) {
             boolean combatStarted = StartCombatService.groundCombatCheck(game, unitHolder, tile, event);
             if (combatStarted) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        "Resolve the ground combat from _Ixthian Gift_. Reminder: this does not trigger PDS.");
+                        player.getCorrectChannel(), Msg.of("ac.effect.invasion").with("card", "_Ixthian Gift_"), game);
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no ground forces on "
-                            + Helper.getPlanetRepresentation(planet, game)
-                            + ", so no combat occurs for _Ixthian Gift_.");
+                    Msg.of("ac.ixthianGiftAcd2.hasNoGroundForcesOnSo")
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
+            if (unitHolder.hasStructures(target)) {
+                StartCombatService.offerStructureRemoval(game, player, target, tile, unitHolder);
+            }
         }
     }
 }

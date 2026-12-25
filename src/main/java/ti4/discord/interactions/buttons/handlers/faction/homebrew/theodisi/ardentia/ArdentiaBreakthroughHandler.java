@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -15,6 +16,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -61,7 +64,9 @@ public class ArdentiaBreakthroughHandler {
         Player target = game.getPlayerFromColorOrFaction(faction);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -102,18 +107,23 @@ public class ArdentiaBreakthroughHandler {
         Tile tilePos = game.getTileByPosition(tile);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not fint that player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.ardentiaBreakthrough.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not fint that tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The selected player does not have a command token in that system.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.selectedPlayerDoesNotCommand").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -143,17 +153,22 @@ public class ArdentiaBreakthroughHandler {
         Tile tile = game.getTileByPosition(parts[1]);
         if (target == null || tile == null || !tile.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That command token is no longer available to remove.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.ardentiaBreakthrough.commandTokenNoLongerAvailable")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
+        VerydithUnitHandler.offerMechChoice(game, player, target, tile);
         tile.removeCC(Mapper.getCCID(target.getColor()));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentation() + ", your command token in "
-                            + tile.getRepresentationForButtons(game, target) + " was removed.");
+                    Msg.of("homebrew.ardentiaBreakthrough.yourCommandTokenInWasRemoved")
+                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .with("system", tile.getRepresentationForButtons(game, target))
+                            .build(game));
         }
         ButtonHelperTacticalAction.resetStoredValuesForTacticalAction(game);
         game.removeStoredValue("fortuneSeekers");

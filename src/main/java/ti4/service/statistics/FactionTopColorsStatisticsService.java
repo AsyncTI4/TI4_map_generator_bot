@@ -11,6 +11,8 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -51,7 +53,11 @@ public class FactionTopColorsStatisticsService {
             message = "No faction color data matched the selected filters.";
         }
 
-        MessageHelper.sendMessageToThread(event.getChannel(), "Top 8 Colors by Faction", message);
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("stats.factionTopColorsStatistics.top8ColorsByFaction"),
+                Lang.of(event, null),
+                message);
     }
 
     private static String formatFactionLine(

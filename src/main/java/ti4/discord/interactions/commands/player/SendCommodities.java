@@ -12,8 +12,10 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.TransactionHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.LieInWaitService;
 
@@ -43,9 +45,9 @@ class SendCommodities extends GameStateSubcommand {
         if (player.hasAbility("military_industrial_complex")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", since you cannot send players commodities due to your **Military Industrial Complex** faction ability, sending commodities here seems likely an error."
-                            + " Nothing has been processed as a result. Try a different route if this correction is wrong.");
+                    Msg.of("command.sendCommodities.prevented")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
@@ -57,7 +59,8 @@ class SendCommodities extends GameStateSubcommand {
 
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         if (!player.isPlayerMemberOfAlliance(targetPlayer)) {
@@ -72,8 +75,13 @@ class SendCommodities extends GameStateSubcommand {
 
         String p1 = player.getRepresentation();
         String p2 = targetPlayer.getRepresentation();
-        String commString = sendCommodities + " commodit" + (sendCommodities == 1 ? "y" : "ies");
-        String message = p1 + " sent " + commString + " to " + p2 + ".";
+        String commString =
+                Msg.of("command.commodity").with("count", sendCommodities).build(game);
+        String message = Msg.of("command.sendCommodities.sent")
+                .with("p1", p1)
+                .with("commString", commString)
+                .with("p2", p2)
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelperFactionSpecific.resolveDarkPactCheck(game, player, targetPlayer, sendCommodities);
         ButtonHelperAbilities.pillageCheck(targetPlayer, game);
@@ -83,9 +91,11 @@ class SendCommodities extends GameStateSubcommand {
             targetPlayer.clearDebt(player, sendCommodities);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    targetPlayer.getRepresentation() + " cleared "
-                            + StringHelper.pluralize(sendCommodities, "debt token") + " owned by "
-                            + player.getRepresentation() + ", from their \"Debt Account\" pool.");
+                    Msg.of("command.sendCommodities.paid")
+                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
+                            .with("count", sendCommodities)
+                            .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .build(game));
         }
 
         if (game.isFowMode()) {

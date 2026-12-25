@@ -11,6 +11,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.strategycard.PlayStrategyCardService;
 
@@ -35,14 +36,14 @@ class SCPlay extends GameStateSubcommand {
         Player player = getPlayer();
         Set<Integer> playersSCs = player.getSCs();
         if (playersSCs.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No strategy card has been selected.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("command.noStrategyCardSelected").build(game));
             return;
         }
 
         if (playersSCs.size() != 1 && event.getOption(Constants.STRATEGY_CARD) == null) { // Only one SC selected
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    "Player has more than one strategy card. Please try again, using the `strategy_card` option.");
+                    event, Msg.of("command.playerMoreThanOneStrategy").build(game));
             return;
         }
 

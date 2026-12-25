@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.AddTileService;
@@ -60,7 +62,9 @@ public class OblivionBreakthroughHandler {
         List<String> drawnTiles = OblivionTileHelper.drawUnusedTiles(game, 1, null);
         if (drawnTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There are no unused red-backed tiles for _Cosmic Manifestations_.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.oblivionBreakthrough.thereNoUnusedRedBacked")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -77,11 +81,13 @@ public class OblivionBreakthroughHandler {
         }
         game.clearPlanetsCache();
 
-        message = player.getRepresentationNoPing() + " replaced "
-                + replacedTileRepresentation + " with "
-                + newTile.getRepresentationForButtons(game, player) + " using _Cosmic Manifestations_.";
+        message = Msg.of("homebrew.oblivionBreakthrough.replacedWithUsingCosmicManifestations")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("replacedTileRepresentation", replacedTileRepresentation)
+                .with("system", newTile.getRepresentationForButtons(game, player))
+                .build(game);
         if (newTile.getPlanetUnitHolders().isEmpty()) {
-            message += " A frontier token was placed in that system.";
+            message += Msg.of("homebrew.oblivionBreakthrough.frontier").build(game);
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteMessage(event);
@@ -92,7 +98,9 @@ public class OblivionBreakthroughHandler {
                 .filter(tile -> isCosmicManifestationsTarget(game, player, tile))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + COSMIC_MANIFESTATIONS_SYSTEM + tile.getPosition(),
-                        "Replace " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("homebrew.oblivionBreakthrough.replace.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
     }
 

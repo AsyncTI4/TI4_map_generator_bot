@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -117,10 +119,12 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         if (tile == null) {
             return;
         }
-        String messageText = player.getRepresentation() + " explored the planet "
-                + ExploreEmojis.getTraitEmoji(drawColor)
-                + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + " in tile "
-                + tile.getPosition() + ":";
+        String messageText = Msg.of("homebrew.lanefirAgent.exploredThePlanetInTile")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("emoji", ExploreEmojis.getTraitEmoji(drawColor))
+                .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                .with("position", tile.getPosition())
+                .build(game);
         ExploreService.resolveExplore(event, parts[1], tile, planetName, messageText, player, game);
         applyPlanetExploreFollowUps(game, player, planetName, event.getMessageChannel());
     }
@@ -149,22 +153,32 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         MessageChannel channel = event == null ? player.getCorrectChannel() : event.getMessageChannel();
         String cardID = game.drawExplore(exploration.trait());
         if (cardID == null) {
-            MessageHelper.sendMessageToChannel(channel, "There is no exploration card left to draw.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Msg.of("homebrew.lanefirAgent.thereNoExplorationCardLeft").build(game));
             return AgentOutcome.none();
         }
         if (exploration.isFrontier()) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    "Found a " + Mapper.getExplore(cardID).getName() + " in "
-                            + exploration.tile().getRepresentation());
+                    Msg.of("homebrew.lanefirAgent.found")
+                            .with(
+                                    "explore",
+                                    String.valueOf(Mapper.getExplore(cardID).getName()))
+                            .with(
+                                    "exploration",
+                                    String.valueOf(exploration.tile().getRepresentation()))
+                            .build(game));
             ExploreService.expFrontAlreadyDone(event, exploration.tile(), game, player, cardID);
             return AgentOutcome.none();
         }
         String planetName = exploration.planet();
-        String messageText = player.getRepresentation() + " explored "
-                + ExploreEmojis.getTraitEmoji(exploration.trait()) + "Planet "
-                + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + " *(tile "
-                + exploration.tile().getPosition() + ")*:";
+        String messageText = Msg.of("homebrew.lanefirAgent.exploredPlanetTile")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("emoji", ExploreEmojis.getTraitEmoji(exploration.trait()))
+                .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                .with("position", exploration.tile().getPosition())
+                .build(game);
         ExploreService.resolveExplore(event, cardID, exploration.tile(), planetName, messageText, player, game);
         applyPlanetExploreFollowUps(game, player, planetName, channel);
         return AgentOutcome.none();
@@ -176,14 +190,16 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
                 && game.getPhaseOfGame().contains("agenda")) {
             PlanetService.refreshPlanet(player, planetName);
             MessageHelper.sendMessageToChannel(
-                    channel, "Planet has been readied because of Quaxdol Junitas, the Florzen Commander.");
+                    channel,
+                    Msg.of("common.lanefirAgent.planetHasBeenReadiedBecause").build(game));
             AgendaHelper.listVoteCountIfUnfogged(game);
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "lanefircommander")) {
             UnitKey infKey = Mapper.getUnitKey("gf", player.getColor());
             game.getTileFromPlanet(planetName).getUnitHolders().get(planetName).addUnit(infKey, 1);
             MessageHelper.sendMessageToChannel(
-                    channel, "Added 1 infantry to planet because of Master Halbert, the Lanefir Commander.");
+                    channel,
+                    Msg.of("common.lanefirAgent.added1InfantryPlanetBecause").build(game));
         }
         if (player.hasTech("dslaner")) {
             player.setAtsCount(player.getAtsCount() + 1);

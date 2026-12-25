@@ -82,12 +82,19 @@ final class TradeButtons {
         return hidden(
                 id,
                 created,
-                List.of("acceptOffer_" + color + "_" + number, "rejectOffer_" + color, "resetOffer_" + color));
+                List.of(
+                        "acceptOffer_" + color + "_" + number,
+                        "rejectOffer_" + color + "_" + number,
+                        "resetOffer_" + color + "_" + number));
     }
 
-    /** The offerer's own copy of a sent offer, with its Rescind button. */
+    /** The offerer's own copy of its first offer to the receiver, with its Rescind button. */
     static AiPrompt sent(String id, long created, Player receiver) {
-        return hidden(id, created, List.of("rescindOffer_" + receiver.getColor()));
+        return sent(id, created, receiver, 1);
+    }
+
+    static AiPrompt sent(String id, long created, Player receiver, int number) {
+        return hidden(id, created, List.of("rescindOffer_" + receiver.getColor() + "_" + number));
     }
 
     static AiPrompt hidden(String id, long created, List<String> ids) {

@@ -10,6 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -33,7 +34,8 @@ class RemoveAllianceMember extends GameStateSubcommand {
         Player player = getPlayer();
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         if (targetPlayer.getAllianceMembers().contains(player.getFaction())) {
@@ -53,7 +55,9 @@ class RemoveAllianceMember extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "Removed " + targetPlayer.getFaction() + " as part of " + player.getFaction()
-                        + "'s alliance. This worked both ways. You will have to /franken leader_remove to remove the commanders");
+                Msg.of("command.removeAllianceMember.removed")
+                        .with("player", targetPlayer.getFaction())
+                        .with("target", player.getFaction())
+                        .build(game));
     }
 }

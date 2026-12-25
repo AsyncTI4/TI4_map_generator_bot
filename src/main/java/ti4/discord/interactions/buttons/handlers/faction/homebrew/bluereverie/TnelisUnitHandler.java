@@ -19,6 +19,9 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -74,14 +77,23 @@ public class TnelisUnitHandler {
         DestroyUnitService.destroyUnit(event, tile, game, unit, 1, planet, false);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 " + unit.humanReadableName() + " on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with _Stealth Corps_.");
+                Msg.of("homebrew.tnelisUnit.destroyed1OnWithStealthCorps")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unit.unitType().plainName())
+                                        .with("name", unit.humanReadableName()))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         if (target != player) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    "One of your " + unit.humanReadableName() + " on "
-                            + Helper.getPlanetRepresentation(planet.getName(), game)
-                            + " was destroyed by " + (game.isFowMode() ? "a unit ability" : "_Stealth Corps_") + ".");
+                    Msg.of("homebrew.tnelisUnit.oneWasDestroyedByOther")
+                            .with("unit", String.valueOf(unit.humanReadableName()))
+                            .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet.getName(), game)))
+                            .with("fog", Arg.yesNo(game.isFowMode()))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -110,7 +122,9 @@ public class TnelisUnitHandler {
                 .filter(planet -> canDeployOnPlanet(game, player, tile, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + DEPLOY_ON + tile.getPosition() + "|" + planet.getName(),
-                        "Deploy on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("homebrew.tnelisUnit.deployOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         FactionEmojis.tnelis))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
@@ -137,8 +151,10 @@ public class TnelisUnitHandler {
         ButtonHelperAbilities.resolveCoexistence(event, game, player, planet.getName());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " deployed 1 Daedalon into coexistence on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+                Msg.of("homebrew.tnelisUnit.deployed1DaedalonIntoCoexistenceOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -162,8 +178,14 @@ public class TnelisUnitHandler {
                         player.factionButtonChecker() + DESTROY_STEALTH_CORPS_GROUND_FORCE + tile.getPosition() + "|"
                                 + planet.getName() + "|" + FoWHelper.factionOrColorForButtonId(target) + "|"
                                 + unit.asyncID(),
-                        "Destroy " + unit.humanReadableName() + " on "
-                                + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("homebrew.tnelisUnit.destroyOn.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", unit.unitType().plainName())
+                                                .with("name", unit.humanReadableName()))
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         unit.unitEmoji()));
             }
         }

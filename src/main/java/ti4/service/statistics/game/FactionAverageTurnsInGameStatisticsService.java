@@ -11,6 +11,8 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.statistics.FactionStatisticsHelper;
@@ -55,7 +57,10 @@ class FactionAverageTurnsInGameStatisticsService {
                         .append('\n'));
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Average Turns per Faction", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("stats.factionAverageTurnsInGameStatistics.averageTurnsPerFaction"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void averageTurnsInAGameByFaction(

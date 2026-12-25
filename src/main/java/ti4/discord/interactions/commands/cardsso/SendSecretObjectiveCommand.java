@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.SecretObjectiveModel;
 import ti4.service.info.KnownCardsService;
@@ -39,13 +40,17 @@ class SendSecretObjectiveCommand extends GameStateSubcommand {
         Integer secretObjectiveId =
                 event.getOption(Constants.SECRET_OBJECTIVE_ID).getAsInt();
         if (!player.getSecrets().containsValue(secretObjectiveId)) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find a secret objective with that id.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("status.sendSecretObjectiveCommand.couldNotFindSecretObjective")
+                            .build(game));
             return;
         }
 
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 

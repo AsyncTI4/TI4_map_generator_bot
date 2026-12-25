@@ -8,6 +8,8 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
 import ti4.model.Mapper;
@@ -21,7 +23,8 @@ class EventInfo extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         sendEventInfo(getPlayer(), event);
-        MessageHelper.sendMessageToEventChannel(event, "Event Info Sent");
+        MessageHelper.sendMessageToEventChannel(
+                event, Msg.of("homebrew.eventInfo.eventInfoSent").build(getGame()));
     }
 
     public static void sendEventInfo(Player player, SlashCommandInteractionEvent event) {
@@ -38,7 +41,7 @@ class EventInfo extends GameStateSubcommand {
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         for (Entry<String, Integer> entry : player.getEvents().entrySet()) {
             EventModel model = Mapper.getEvent(entry.getKey());
-            MessageEmbed representationEmbed = model.getRepresentationEmbed(entry.getValue());
+            MessageEmbed representationEmbed = model.getRepresentationEmbed(false, entry.getValue(), Lang.of(player));
             messageEmbeds.add(representationEmbed);
         }
         return messageEmbeds;

@@ -30,6 +30,9 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -105,15 +108,12 @@ public final class RiftSetModeService {
         return isActive(game) ? game.getPlayerFromColorOrFaction("cabal") : null;
     }
 
-    public static String riftSetCabalEatsUnit(
-            String msg, Player player, Game game, String unit, GenericInteractionCreateEvent event) {
-        if (!isActive(game)) return msg;
+    public static void riftSetCabalEatsUnit(
+            Player player, Game game, String unit, GenericInteractionCreateEvent event) {
+        if (!isActive(game)) return;
 
         Player cabal = getCabalPlayer(game);
         ButtonHelperFactionSpecific.cabalEatsUnit(player, game, cabal, 1, unit, event);
-        msg = msg.replace("Condolences for your loss.", "");
-        msg += "Mysteriously, not even debris was left behind...";
-        return msg;
     }
 
     public static void includeCrucibleAgendaButton(List<Button> buttons, Game game) {
@@ -127,7 +127,11 @@ public final class RiftSetModeService {
         Map<String, Integer> discardAgendas = game.getDiscardAgendas();
         Integer uniqueID = discardAgendas.get(CRUCIBLE_AGENDA);
         if (uniqueID == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda `" + CRUCIBLE_AGENDA + "` not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("fow.riftSetMode.agendaNotFound")
+                            .with("cRUCIBLE", String.valueOf(CRUCIBLE_AGENDA))
+                            .build(game));
             return;
         }
         game.putAgendaBackIntoDeckOnTop(uniqueID);
@@ -241,7 +245,8 @@ public final class RiftSetModeService {
 
     public static void addCapturedUnitsButton(List<Button> buttons, Game game) {
         if (!isActive(game)) return;
-        buttons.add(Buttons.gray("riftsetshowcaptured", "Show captured units", SourceEmojis.Eronous));
+        buttons.add(Buttons.gray(
+                "riftsetshowcaptured", Msg.of("fow.showCapturedUnits.button"), Lang.of(game), SourceEmojis.Eronous));
     }
 
     @ButtonHandler(value = "riftsetshowcaptured", save = false)
@@ -251,8 +256,11 @@ public final class RiftSetModeService {
         String capturedUnits = getCapturedUnitsAsEmojis(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Following units of " + player.getRepresentation(false, false) + " are currently held captive:\n"
-                        + (capturedUnits.isEmpty() ? "None" : capturedUnits));
+                Msg.of("fow.riftSetMode.followingUnitsCurrentlyHeldCaptive")
+                        .with("player", String.valueOf(player.getRepresentation(false, false)))
+                        .with("capturedUnits", String.valueOf(capturedUnits))
+                        .with("empty", Arg.yesNo(capturedUnits.isEmpty()))
+                        .build(game));
     }
 
     private static String getCapturedUnitsAsEmojis(Game game, Player player) {
@@ -280,7 +288,7 @@ public final class RiftSetModeService {
             if (ButtonHelper.checkNumberNonFighterShips(player, tile) > 0) {
                 buttonsWithTilesWithShips.add(Buttons.red(
                         "rollSacrifice_" + tile.getPosition(),
-                        tile.getRepresentationForButtons(),
+                        tile.getRepresentationForButtons(Lang.of(game)),
                         FactionEmojis.Cabal));
             }
         }
@@ -323,19 +331,23 @@ public final class RiftSetModeService {
                         damagedUnits = unitHolder.getUnitDamage().get(key);
                     }
                     for (int x = 1; x < damagedUnits + 1; x++) {
-                        String msg = RiftUnitsHelper.riftUnit(unitAsyncID + "damaged", tile, game, event, player, null);
-                        if (msg.contains("failed")) {
+                        RiftUnitsHelper.RiftRoll roll =
+                                RiftUnitsHelper.riftUnit(unitAsyncID + "damaged", tile, game, event, player, null);
+                        if (roll.destroyed()) {
                             sacrificedUnits++;
                         }
-                        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "A " + ident + msg);
+                        MessageHelper.sendMessageToChannel(
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
                     }
                     totalUnits -= damagedUnits;
                     for (int x = 1; x < totalUnits + 1; x++) {
-                        String msg = RiftUnitsHelper.riftUnit(unitAsyncID, tile, game, event, player, null);
-                        if (msg.contains("failed")) {
+                        RiftUnitsHelper.RiftRoll roll =
+                                RiftUnitsHelper.riftUnit(unitAsyncID, tile, game, event, player, null);
+                        if (roll.destroyed()) {
                             sacrificedUnits++;
                         }
-                        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "A " + ident + msg);
+                        MessageHelper.sendMessageToChannel(
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
                     }
 
                     totalTGsGained += (int) (sacrificedUnits * unitModel.getCost());
@@ -376,7 +388,7 @@ public final class RiftSetModeService {
         buttonsToReleaseUnits.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Use buttons to release up to 3 of your non-fighter units from the Cabal.",
+                Msg.of("fow.riftSetMode.useButtonsReleaseUp3").build(game),
                 buttonsToReleaseUnits);
     }
 

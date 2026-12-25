@@ -125,7 +125,7 @@ class TransactionHelperTextTest extends BaseTi4Test {
                 .isEqualTo("A reminder that you cannot swap _Supports For The Thrones_ in this game");
         assertThat(en(Msg.of("transaction.item.unknown").with("item", Arg.raw("x"))))
                 .isEqualTo(" some odd thing: `x`");
-        assertThat(en(Msg.of("transaction.button.washComms"))).isEqualTo("Wash Both Players' Commodities");
+        assertThat(en(Msg.of("transaction.button.washComms.button"))).isEqualTo("Wash Both Players' Commodities");
         assertThat(en(Msg.of("transaction.details.valueOffer"))).isEqualTo("The deal is that I ");
     }
 
@@ -151,6 +151,6 @@ class TransactionHelperTextTest extends BaseTi4Test {
     }
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 }

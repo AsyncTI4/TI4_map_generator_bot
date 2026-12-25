@@ -11,12 +11,11 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DiceHelper.Die;
-import ti4.helpers.RelicExploreTexts;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
@@ -65,7 +64,7 @@ public class HeartOfIxthService {
             // add heart resolve buttons
             Button goodHeart = good.withCustomId(good.getCustomId() + "_heart");
             Button badHeart = bad.withCustomId(bad.getCustomId() + "_heart");
-            SupportedLanguage lang = RelicExploreTexts.lang(rollingPlayer);
+            SupportedLanguage lang = Lang.of(rollingPlayer);
             if (rollingPlayer.is(heart)) {
                 goodHeart = goodHeart.withLabel(withHeartSuffix(good.getLabel(), lang, game));
                 badHeart = badHeart.withLabel(withHeartSuffix(bad.getLabel(), lang, game));
@@ -90,10 +89,8 @@ public class HeartOfIxthService {
                     game.setStoredValue("heartWarnedThisTurn", "y");
                     MessageHelper.sendMessageToCorrectChannel(
                             rollingPlayer,
-                            RelicExploreTexts.withPlayer(
-                                            Msg.of("explore.relic.heartOfIxth.warning"),
-                                            rollingPlayer,
-                                            PlayerForm.REPRESENTATION)
+                            Msg.of("explore.relic.heartOfIxth.warning")
+                                    .withPlayer(rollingPlayer, PlayerForm.REPRESENTATION)
                                     .with("heart", Arg.player(heart, PlayerForm.REPRESENTATION)));
                 }
             }
@@ -112,15 +109,10 @@ public class HeartOfIxthService {
         if (wait && heart != null && !player.is(heart)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    RelicExploreTexts.withRaw(
-                            RelicExploreTexts.withPlayer(
-                                    Msg.of("explore.relic.heartOfIxth.stillDeciding"),
-                                    heart,
-                                    PlayerForm.REPRESENTATION),
-                            "relic",
-                            rep()),
-                    RelicExploreTexts.lang(player),
-                    game);
+                    Msg.of("explore.relic.heartOfIxth.stillDeciding")
+                            .withPlayer(heart, PlayerForm.REPRESENTATION)
+                            .with("relic", rep()),
+                    Lang.of(player));
             return true;
         }
 
@@ -154,16 +146,11 @@ public class HeartOfIxthService {
 
     public void exhaustHeartOfIxth(Game game, Player player, Boolean plus) {
         String use = plus == null ? "none" : plus ? "plus" : "minus";
-        String msg = RelicExploreTexts.text(
-                RelicExploreTexts.withRaw(
-                                RelicExploreTexts.withPlayer(
-                                        Msg.of("explore.relic.heartOfIxth.exhausted"),
-                                        player,
-                                        PlayerForm.REPRESENTATION),
-                                "relic",
-                                rep())
-                        .with("use", use),
-                player);
+        String msg = Msg.of("explore.relic.heartOfIxth.exhausted")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("relic", rep())
+                .with("use", use)
+                .build(player);
         player.addExhaustedRelic("heartofixth");
         MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), msg, embed());
     }
@@ -172,21 +159,16 @@ public class HeartOfIxthService {
     private void declineHeartOfIxth(ButtonInteractionEvent event, Game game, Player player) {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                RelicExploreTexts.withRaw(
-                        RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.heartOfIxth.declined"), player, PlayerForm.REPRESENTATION),
-                        "relic",
-                        rep()),
-                RelicExploreTexts.lang(player),
-                game);
+                Msg.of("explore.relic.heartOfIxth.declined")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("relic", rep()),
+                Lang.of(player));
         MessageHelper.editMessageButtons(event, getButtonsAfterUsingHeart(event, false));
     }
 
     private String withHeartSuffix(String label, SupportedLanguage lang, Game game) {
-        return Texts.getBean()
-                .render(
-                        Msg.of("explore.relic.heartOfIxth.exhaustSuffix.button").with("label", Arg.raw(label)),
-                        lang,
-                        game);
+        return Msg.of("explore.relic.heartOfIxth.exhaustSuffix.button")
+                .with("label", Arg.raw(label))
+                .build(lang);
     }
 }

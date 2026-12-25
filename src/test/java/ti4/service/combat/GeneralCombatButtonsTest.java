@@ -30,44 +30,44 @@ class GeneralCombatButtonsTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private String button(String key) {
-        return en(Msg.of("combat.buttons." + key + ".button"));
+        return en(Msg.of(key));
     }
 
     private String onPlanet(String key, String planet) {
-        return en(Msg.of("combat.buttons." + key + ".button").with("planet", Arg.raw(planet)));
+        return en(Msg.of(key).with("planet", Arg.raw(planet)));
     }
 
     @Test
     void fixedLabelsMatch() {
         Map<String, String> expected = new LinkedHashMap<>();
-        expected.put("refreshPicture", "Refresh Picture");
-        expected.put("assignHits", "Assign Hits");
-        expected.put("assignHitsForDummy", "Assign Hits For Dummy");
-        expected.put("checkActionCards", "Check Combat Action Cards");
-        expected.put("repairDamage", "Repair Damage");
-        expected.put("supercharge", "Use Supercharge");
-        expected.put("warFunding", "Play War Funding");
-        expected.put("empyreanFlagship", "Use Empyrean Flagship Ability");
-        expected.put("exotrireme", "Use Exotrireme II Ability");
-        expected.put("gravleash", "Assign Gravleash Maneuvers");
-        expected.put("sardakkBreakthrough", "Resolve Sardakk Breakthrough (Upon Win)");
-        expected.put("devotion", "Devotion");
-        expected.put("munitionsReserves", "Use Munitions Reserves");
-        expected.put("announceRetreat", "Announce A Retreat");
-        expected.put("retreat", "Retreat");
-        expected.put("readyForDice", "Declare Ready To Throw Dice");
-        expected.put("foresight", "Foresight");
-        expected.put("ralnelCommander", "Retreat With Ralnel Commander");
-        expected.put("keleresHero", "Purge Keleres (Argent) Hero");
-        expected.put("rebellionHero", "Purge Rebellion Hero");
-        expected.put("bastionHero", "Purge Bastion Hero");
-        expected.put("bombardment", "Roll Bombardment");
-        expected.put("rollSpaceCombat", "Roll Space Combat");
-        expected.put("rollSpaceCombatForDummy", "Roll Space Combat For Dummy");
+        expected.put("combat.buttons.refreshPicture.button", "Refresh Picture");
+        expected.put("common.assignHits.button", "Assign Hits");
+        expected.put("combat.buttons.assignHitsForDummy.button", "Assign Hits For Dummy");
+        expected.put("combat.buttons.checkActionCards.button", "Check Combat Action Cards");
+        expected.put("combat.buttons.repairDamage.button", "Repair Damage");
+        expected.put("combat.buttons.supercharge.button", "Use Supercharge");
+        expected.put("combat.buttons.warFunding.button", "Play War Funding");
+        expected.put("combat.buttons.empyreanFlagship.button", "Use Empyrean Flagship Ability");
+        expected.put("combat.buttons.exotrireme.button", "Use Exotrireme II Ability");
+        expected.put("combat.buttons.gravleash.button", "Assign Gravleash Maneuvers");
+        expected.put("combat.buttons.sardakkBreakthrough.button", "Resolve Sardakk Breakthrough (Upon Win)");
+        expected.put("combat.buttons.devotion.button", "Devotion");
+        expected.put("combat.buttons.munitionsReserves.button", "Use Munitions Reserves");
+        expected.put("combat.buttons.announceRetreat.button", "Announce A Retreat");
+        expected.put("combat.buttons.retreat.button", "Retreat");
+        expected.put("combat.buttons.readyForDice.button", "Declare Ready To Throw Dice");
+        expected.put("combat.buttons.foresight.button", "Foresight");
+        expected.put("combat.buttons.ralnelCommander.button", "Retreat With Ralnel Commander");
+        expected.put("combat.buttons.keleresHero.button", "Purge Keleres (Argent) Hero");
+        expected.put("combat.buttons.rebellionHero.button", "Purge Rebellion Hero");
+        expected.put("combat.buttons.bastionHero.button", "Purge Bastion Hero");
+        expected.put("combat.buttons.bombardment.button", "Roll Bombardment");
+        expected.put("combat.buttons.rollSpaceCombat.button", "Roll Space Combat");
+        expected.put("combat.buttons.rollSpaceCombatForDummy.button", "Roll Space Combat For Dummy");
         expected.forEach((key, label) -> assertThat(button(key)).as(key).isEqualTo(label));
     }
 
@@ -95,17 +95,25 @@ class GeneralCombatButtonsTest extends BaseTi4Test {
     @Test
     void planetLabelsMatch() {
         for (String holder : new String[] {PLANET, "Space"}) {
-            assertThat(onPlanet("solCommander", holder)).isEqualTo("Use Sol Commander on " + holder);
-            assertThat(onPlanet("ralnelMech", holder)).isEqualTo("Use Ralnel Mech Ability on " + holder);
-            assertThat(onPlanet("indoctrinate", holder)).isEqualTo("Indoctrinate on " + holder);
-            assertThat(onPlanet("magenDefenseGrid", holder)).isEqualTo("Use Magen Defense Grid on " + holder);
-            assertThat(onPlanet("stealthCorps", holder)).isEqualTo("Use Stealth Corps on " + holder);
-            assertThat(onPlanet("dunlainReaper", holder)).isEqualTo("Deploy Dunlain Reaper on " + holder);
-            assertThat(onPlanet("assimilate", holder)).isEqualTo("Assimilate Structures on " + holder);
-            assertThat(onPlanet("rollGroundCombat", holder)).isEqualTo("Roll Ground Combat For " + holder);
-            assertThat(onPlanet("rollGroundCombatForDummy", holder))
+            assertThat(onPlanet("combat.buttons.solCommander.button", holder))
+                    .isEqualTo("Use Sol Commander on " + holder);
+            assertThat(onPlanet("combat.buttons.ralnelMech.button", holder))
+                    .isEqualTo("Use Ralnel Mech Ability on " + holder);
+            assertThat(onPlanet("combat.buttons.indoctrinate.button", holder)).isEqualTo("Indoctrinate on " + holder);
+            assertThat(onPlanet("combat.buttons.magenDefenseGrid.button", holder))
+                    .isEqualTo("Use Magen Defense Grid on " + holder);
+            assertThat(onPlanet("combat.buttons.stealthCorps.button", holder))
+                    .isEqualTo("Use Stealth Corps on " + holder);
+            assertThat(onPlanet("combat.buttons.dunlainReaper.button", holder))
+                    .isEqualTo("Deploy Dunlain Reaper on " + holder);
+            assertThat(onPlanet("combat.buttons.assimilate.button", holder))
+                    .isEqualTo("Assimilate Structures on " + holder);
+            assertThat(onPlanet("combat.buttons.rollGroundCombat.button", holder))
+                    .isEqualTo("Roll Ground Combat For " + holder);
+            assertThat(onPlanet("combat.buttons.rollGroundCombatForDummy.button", holder))
                     .isEqualTo("Roll Ground Combat For " + holder + " For Dummy");
-            assertThat(onPlanet("spaceCannonDefence", holder)).isEqualTo("Roll SPACE CANNON Defence for " + holder);
+            assertThat(onPlanet("combat.buttons.spaceCannonDefence.button", holder))
+                    .isEqualTo("Roll SPACE CANNON Defence for " + holder);
             for (boolean neutral : new boolean[] {true, false}) {
                 String suffix = neutral ? " For Neutral" : " For Dummy";
                 assertThat(en(Msg.of("combat.buttons.spaceCannonDefenceForDummy.button")

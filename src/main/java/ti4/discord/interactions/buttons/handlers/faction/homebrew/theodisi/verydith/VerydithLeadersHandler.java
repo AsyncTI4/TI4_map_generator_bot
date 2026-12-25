@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -75,7 +76,9 @@ public class VerydithLeadersHandler {
         String payload = buttonID.replace(CHOOSE_PLAYER, "");
         Player targetPlayer = game.getPlayerFromColorOrFaction(payload);
         if (targetPlayer == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -119,12 +122,16 @@ public class VerydithLeadersHandler {
         Player target = game.getPlayerFromColorOrFaction(faction);
         Tile tile = game.getTileByPosition(tilePos);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.verydithLeaders.couldNotFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

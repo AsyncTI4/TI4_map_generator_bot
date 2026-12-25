@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.DeckConfigImportService;
 
@@ -40,14 +41,19 @@ class ImportDeckConfig extends GameStateSubcommand {
         if (fileOption != null) {
             Attachment attachment = fileOption.getAsAttachment();
             if (!"json".equalsIgnoreCase(attachment.getFileExtension())) {
-                MessageHelper.sendMessageToEventChannel(event, "Deck config must be a .json file.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Msg.of("command.importDeckConfig.deckConfigMustBeJson").build(game));
                 return;
             }
             url = attachment.getUrl();
         } else if (urlOption != null) {
             url = urlOption.getAsString();
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Provide either a `file` attachment or a `url`.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("command.importDeckConfig.provideEitherFileAttachmentOr")
+                            .build(game));
             return;
         }
 

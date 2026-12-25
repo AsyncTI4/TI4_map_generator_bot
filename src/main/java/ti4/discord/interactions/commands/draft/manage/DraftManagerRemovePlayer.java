@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -31,15 +32,23 @@ class DraftManagerRemovePlayer extends GameStateSubcommand {
             playerUserId =
                     event.getOption(Constants.UNKNOWN_DRAFT_USER_ID_OPTION).getAsString();
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must provide a player to remove");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("setup.mustProvidePlayerRemove").build(game));
             return;
         }
         try {
             draftManager.removePlayer(playerUserId);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Removed player from draft: " + playerUserId);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerRemovePlayer.removedPlayerFromDraft")
+                            .with("playerUserId", String.valueOf(playerUserId))
+                            .build(game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not remove player from draft: " + e.getMessage());
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerRemovePlayer.couldNotRemovePlayerFrom")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
         }
     }
 }

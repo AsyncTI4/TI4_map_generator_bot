@@ -16,6 +16,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -41,8 +44,10 @@ class SurveyAcd2ButtonHandler {
                 if (planet.getPlanetTypes().contains(trait)) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "surveySelect_" + planetName + "_" + trait,
-                            "Explore " + Helper.getPlanetRepresentation(planetName, game) + " ("
-                                    + StringUtils.capitalize(trait) + ")",
+                            Msg.of("ac.surveyAcd2.explore.button")
+                                    .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                    .with("stringUtils", StringUtils.capitalize(trait))
+                                    .build(game),
                             ExploreEmojis.getTraitEmoji(trait)));
                 }
             }
@@ -72,7 +77,7 @@ class SurveyAcd2ButtonHandler {
         String trait = parts[1];
         if (!player.getPlanetsAllianceMode().contains(planetName)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "You no longer control that planet for _Survey_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.lost").with("card", "_Survey_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -99,10 +104,14 @@ class SurveyAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " revealed _" + card.getName() + "_ exploring "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " for _Survey_. Resolve this card, or resolve any card from the " + trait
-                        + " discard pile instead.",
+                Msg.of("ac.surveyAcd2.revealedExploringForSurveyResolveThis")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("name", card.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with(
+                                "detail",
+                                Msg.of("homebrew.planet.traitName.button").with("trait", trait))
+                        .build(game),
                 List.of(card.getRepresentationEmbed()),
                 buttons);
     }
@@ -171,7 +180,7 @@ class SurveyAcd2ButtonHandler {
         String cardId = parts[0];
         if (!game.getExploreDiscard(parts[2]).contains(cardId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "That card is no longer in the discard pile for _Survey_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.discardGone").with("card", "_Survey_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -181,9 +190,11 @@ class SurveyAcd2ButtonHandler {
     private static void resolveCard(
             Player player, Game game, ButtonInteractionEvent event, String cardId, String planetName) {
         Tile tile = game.getTileFromPlanet(planetName);
-        String messageText = player.getRepresentation() + " resolved _"
-                + Mapper.getExplore(cardId).getName() + "_ on " + Helper.getPlanetRepresentation(planetName, game)
-                + " for _Survey_:";
+        String messageText = Msg.of("ac.surveyAcd2.resolvedOnForSurvey")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("name", Mapper.getExplore(cardId).localizedName(Lang.of(game)))
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         ExploreService.resolveExplore(event, cardId, tile, planetName, messageText, player, game);
         ButtonHelper.deleteMessage(event);
     }

@@ -12,6 +12,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -71,7 +73,7 @@ public class VerydithAbilitiesHandler {
         }
 
         List<Button> buttons = new ArrayList<>(Helper.getPlanetRefreshButtons(player, game));
-        buttons.add(Buttons.red("deleteButtons", "Done Readying Planets"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("common.doneReadyingPlanets.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation() + ", please choose up to 2 planets to ready.",

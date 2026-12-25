@@ -13,6 +13,8 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.AddUnitService;
@@ -27,15 +29,20 @@ class QhetButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 inf " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " produced 2 infantry on " + Helper.getPlanetRepresentation(planet, game));
+                Msg.of("homebrew.qhet.produced2InfantryOn")
+                        .with("faction", player.getFactionEmoji())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(DoneExhausting);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Please pay one resource.", buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(), Msg.of("homebrew.payOneResource").build(game), buttons);
         if (player.hasTech("yso")) {
             List<Button> unitButtons2 = new ArrayList<>();
-            unitButtons2.add(Buttons.gray("startYinSpinner", "Yin Spin 2 Duders", FactionEmojis.Yin));
+            unitButtons2.add(Buttons.gray(
+                    "startYinSpinner", Msg.of("common.yinSpin2Duders.button"), Lang.of(game), FactionEmojis.Yin));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged() + " you may use this to Yin Spin.",

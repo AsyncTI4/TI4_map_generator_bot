@@ -41,7 +41,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return StrategyCardFollowMessages.render(msg, SupportedLanguage.EN, game);
+        return msg.build(SupportedLanguage.EN);
     }
 
     private void inBothFogModes(Runnable check) {

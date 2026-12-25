@@ -16,6 +16,8 @@ import ti4.helpers.CryypterHelper;
 import ti4.helpers.omega_phase.OmegaPhaseModStatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.omega_phase.VoiceOfTheCouncilHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -64,32 +66,31 @@ public class HomebrewService {
     }
 
     @ButtonHandler(value = "offerGameHomebrewButtons", save = false)
-    public static void offerGameHomebrewButtons(MessageChannel channel) {
+    public static void offerGameHomebrewButtons(MessageChannel channel, Game game) {
         List<Button> homebrewButtons = new ArrayList<>();
-        homebrewButtons.add(Buttons.green("getHomebrewButtons", "Yes Homebrew"));
-        homebrewButtons.add(Buttons.red("deleteButtons", "No Homebrew"));
+        homebrewButtons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.homebrew.yes.button"), Lang.of(game)));
+        homebrewButtons.add(Buttons.red("deleteButtons", Msg.of("setup.homebrew.no.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel,
-                "If you plan to have a supported homebrew mode in this game, please indicate "
-                        + "so with these buttons. 4/4/4 is a type of homebrew btw",
-                homebrewButtons);
+                channel, Msg.of("setup.homebrew.ask"), game, homebrewButtons);
     }
 
     @ButtonHandler(value = "getHomebrewButtons", save = false)
     public static void offerHomeBrewButtons(Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
 
-        StringBuilder sb = new StringBuilder("### Choose the homebrew you'd like in the game\n");
+        StringBuilder sb = new StringBuilder(Msg.of("setup.homebrew.choose").build(game));
         for (Homebrew hb : Homebrew.values()) {
+            String key = "setup.homebrew." + hb.name();
+            String name = Msg.of(key + ".button").build(game);
             sb.append("**")
-                    .append(hb.name)
+                    .append(name)
                     .append("**: ")
-                    .append(hb.description)
+                    .append(Msg.of(key + ".description").build(game))
                     .append('\n');
-            buttons.add(Buttons.green("setupHomebrew_" + hb, hb.name));
+            buttons.add(Buttons.green("setupHomebrew_" + hb, name));
         }
-        buttons.add(Buttons.red("setupHomebrewNone", "Remove All Homebrews"));
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.red("setupHomebrewNone", Msg.of("setup.homebrew.reset.button"), Lang.of(game)));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
         // ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), sb.toString(), buttons);
@@ -112,9 +113,7 @@ public class HomebrewService {
         game.setOplusplusRegularMode(false);
         game.setOplusplusCouncilMode(false);
         game.setStoredValue("homebrewMode", "");
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                "Set all homebrew options off. You need manually check and fix decks, VPs, objectives etc. that might've been set.");
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.reset"), game);
     }
 
     @ButtonHandler("setupHomebrew_")
@@ -137,7 +136,8 @@ public class HomebrewService {
                 game.setUpPeekableObjectives(4, 1);
                 game.setUpPeekableObjectives(4, 2);
                 game.setVp(12);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set up 4/4/4.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.four"), game);
             }
             case HB456 -> {
                 game.setMaxSOCountPerPlayer(4);
@@ -145,7 +145,8 @@ public class HomebrewService {
                 game.setUpPeekableObjectives(6, 2);
                 game.setVp(14);
                 game.setStoredValue("homebrewMode", "456");
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set up 4/5/6/14VP.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.six"), game);
             }
             case HBREMOVESFTT -> {
                 for (Player p2 : game.getRealPlayers()) {
@@ -163,7 +164,7 @@ public class HomebrewService {
                     game.validateAndSetRelicDeck(Mapper.getDeck("relics_absol"));
                 }
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Set the relics and agendas to Absol stuff");
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.absol"), game);
             }
             case HBIGNISAURORA -> {
                 game.validateAndSetAgendaDeck(event, Mapper.getDeck("agendas_baldrick"));
@@ -172,15 +173,13 @@ public class HomebrewService {
                 game.setStrategyCardSet("ignis_aurora");
                 game.setEventDeckID("events_baldrick");
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        "Set the stuff (Relic, Agenda, SCs, Tech, Event) to Ignis Aurora stuff");
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.ignis"), game);
             }
             case HBMONUMENTS -> {
                 game.setMonumentsMode(true);
                 MonumentsService.applyMonuments(game);
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        "Added Monuments+ cards and strategy cards. Each player will receive their faction monument during setup.");
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.monuments"), game);
             }
             case HBABSOLTECHSMECHS -> {
                 game.setAbsolMode(true);
@@ -191,7 +190,8 @@ public class HomebrewService {
                 }
                 game.swapInVariantUnits("absol");
                 game.swapInVariantTechs();
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set the techs & mechs to Absol stuff.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.tech"), game);
             }
             case HBDSEXPLORES -> {
                 game.setUnchartedSpaceStuff(true);
@@ -210,16 +210,18 @@ public class HomebrewService {
                     game.setTechnologyDeckID("techs_ds");
                 }
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Set the explores/action cards/relics to Uncharted Space stuff.");
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.explores"), game);
             }
             case HBLOSTLEGACIESTILES -> {
                 game.setLostLegaciesTiles(true);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Added Lost Legacies tiles.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.legacy"), game);
             }
             case HBREFRACTURE -> {
                 game.setRefractureMode(true);
                 var reference = Mapper.getGalacticEvent("refracture_reference");
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Enabled Refracture.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.refracture"), game);
                 if (reference != null) {
                     event.getMessageChannel()
                             .sendMessageEmbeds(reference.getRepresentationEmbed(true))
@@ -232,8 +234,7 @@ public class HomebrewService {
                         ? "_pok_te"
                         : game.isThundersEdge() ? "_te" : game.isProphecyOfKings() ? "_pok" : "";
                 game.validateAndSetActionCardDeck(event, Mapper.getDeck(acd2 + suffix));
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Set the action card deck to Action Card Deck 2.");
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.ac"), game);
             }
             case HBDSFACTIONS -> {
                 game.setDiscordantStarsMode(true);
@@ -242,28 +243,25 @@ public class HomebrewService {
                 } else {
                     game.setTechnologyDeckID("techs_ds");
                 }
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        "Set game to Discordant Stars mode. Only includes factions and planets unless you also click/clicked the Discordant Stars Explores button.");
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.ds"), game);
             }
             case HBBRFACTIONS -> {
                 game.setBlueReverieMode(true);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set game to Blue Reverie faction mode.");
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.br"), game);
             }
             case HBHBSC -> {
                 game.setHomebrewSCMode(true);
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Set game to homebrew strategy card mode.");
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.sc"), game);
             }
             case HBREDTAPE -> {
                 game.setRedTapeMode(true);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set game to Red Tape mode.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), Msg.of("setup.homebrew.result.tape"), game);
             }
             case HBOMEGAPHASE -> {
                 if (game.getRevealedPublicObjectives().size() > 1) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            "You can't enable Omega Phase after revealing public objectives.");
+                            event.getMessageChannel(), Msg.of("setup.homebrew.result.omega"), game);
                     return;
                 }
                 game.setOmegaPhaseMode(true);
@@ -286,13 +284,12 @@ public class HomebrewService {
             case HBVOTC -> CryypterHelper.votcSetup(game, event);
             case HBOPLUSPLUS -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("oplusplusSetup_regular", "Regular O++"));
-                buttons.add(Buttons.green("oplusplusSetup_council", "Objective Council"));
+                buttons.add(Buttons.green(
+                        "oplusplusSetup_regular", Msg.of("setup.homebrew.regular.button"), Lang.of(game)));
+                buttons.add(Buttons.green(
+                        "oplusplusSetup_council", Msg.of("setup.homebrew.council.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        event.getMessageChannel(),
-                        "**Regular O++**: a standard game using the O++ objective decks.\n"
-                                + "**Objective Council**: deal each player 5 Stage I, 5 Stage II, and 8 secrets from the O++ pool; each player chooses which of each type they want to be in the game, discarding 3 of each type from their hand (2 if there are 3 players), then everyone's choices are pooled into the decks for the game.",
-                        buttons);
+                        event.getMessageChannel(), Msg.of("setup.homebrew.pool"), game, buttons);
             }
         }
     }
@@ -302,8 +299,7 @@ public class HomebrewService {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         String choice = buttonID.split("_")[1];
         if (game.getRevealedPublicObjectives().size() > 1) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Can't enable O++ after revealing public objectives.");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.late"), game);
             return;
         }
         if ("regular".equalsIgnoreCase(choice)) {
@@ -311,7 +307,7 @@ public class HomebrewService {
             game.validateAndSetPublicObjectivesStage1Deck(event, Mapper.getDeck("public_stage_1_objectives_oplusplus"));
             game.validateAndSetPublicObjectivesStage2Deck(event, Mapper.getDeck("public_stage_2_objectives_oplusplus"));
             game.validateAndSetSecretObjectiveDeck(event, Mapper.getDeck("secret_objectives_oplusplus"));
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set the O++ objective decks (Regular O++).");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.normal"), game);
         } else if ("council".equalsIgnoreCase(choice)) {
             game.setOplusplusCouncilMode(true);
             game.validateAndSetPublicObjectivesStage1Deck(event, Mapper.getDeck("public_stage_1_objectives_oplusplus"));

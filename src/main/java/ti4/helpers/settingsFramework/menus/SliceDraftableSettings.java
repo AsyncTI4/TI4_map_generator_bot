@@ -26,6 +26,8 @@ import ti4.helpers.MapTemplateHelper;
 import ti4.helpers.settingsFramework.settings.ChoiceSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -64,13 +66,18 @@ public class SliceDraftableSettings extends SettingsMenu {
     private static final String MENU_ID = "dsSlice";
 
     SliceDraftableSettings(Game game, JsonNode json, DraftSystemSettings parent) {
-        super(MENU_ID, "Slice Settings", "Basic Slice draft setup.", parent);
+        super(
+                MENU_ID,
+                Msg.of("setup.menu.slices.title"),
+                Msg.of("setup.menu.slices.description"),
+                parent,
+                Lang.of(game));
 
         // Initialize settings
         int players = game != null ? game.getPlayers().size() : 6;
-        numSlices = new IntegerSetting("#Slices", "Number of Slices", players + 1, 2, 13, 1);
-        mapTemplate = new ChoiceSetting<>("Template", "Map Template", "6pStandard");
-        mapGenerationMode = new ChoiceSetting<>("MapGenMode", "Map Generation Mode", "Milty");
+        numSlices = new IntegerSetting("#Slices", draftText("setup.setting.Slices"), players + 1, 2, 13, 1);
+        mapTemplate = new ChoiceSetting<>("Template", draftText("setup.setting.Template"), "6pStandard");
+        mapGenerationMode = new ChoiceSetting<>("MapGenMode", draftText("setup.setting.MapGenMode"), "Milty");
 
         MapTemplateModel initialDefault = getDefaultTemplateForMode(players);
         if (initialDefault != null) {
@@ -146,10 +153,13 @@ public class SliceDraftableSettings extends SettingsMenu {
             ls.add(b.withCustomId(proxyId));
         }
         if (!isNucleusMode()) {
-            ls.add(Buttons.blue(idPrefix + "presetSlices~MDL", "Use preset slices", MiltyDraftEmojis.sliceA));
+            ls.add(Buttons.blue(
+                    idPrefix + "presetSlices~MDL", draftText("setup.draft.slices.button"), MiltyDraftEmojis.sliceA));
         } else {
             ls.add(Buttons.blue(
-                    idPrefix + "nucleusPresetSlicesAndMap~MDL", "Use preset slices and map", MiltyDraftEmojis.sliceA));
+                    idPrefix + "nucleusPresetSlicesAndMap~MDL",
+                    draftText("setup.draft.map.button"),
+                    MiltyDraftEmojis.sliceA));
         }
         return ls;
     }
@@ -187,14 +197,16 @@ public class SliceDraftableSettings extends SettingsMenu {
             sb.append('\n');
         }
         if (presetSlices != null)
-            sb.append("> Using preset slices: ").append(presetSlices).append('\n');
+            sb.append(draftText("setup.preset.presetSlices") + " ")
+                    .append(presetSlices)
+                    .append('\n');
         if (isNucleusMode()) {
             if (nucleusSettings.getPresetSlices() != null)
-                sb.append("> Using preset slices: ")
+                sb.append(draftText("setup.preset.presetSlices") + " ")
                         .append(nucleusSettings.getPresetSlices())
                         .append('\n');
             if (nucleusSettings.getPresetMapString() != null)
-                sb.append("> Using preset map: ")
+                sb.append(draftText("setup.preset.presetMap") + " ")
                         .append(nucleusSettings.getPresetMapString())
                         .append('\n');
         }
@@ -223,7 +235,7 @@ public class SliceDraftableSettings extends SettingsMenu {
     public String shortSummaryString(boolean descrOnly) {
         StringBuilder sb = new StringBuilder("**__" + menuName + ":__**");
         if (presetSlices != null) {
-            sb.append("\n> Using preset slices: ").append(presetSlices);
+            sb.append("\n" + draftText("setup.preset.presetSlices") + " ").append(presetSlices);
             return sb.toString();
         }
         if (isNucleusMode()) {
@@ -231,9 +243,11 @@ public class SliceDraftableSettings extends SettingsMenu {
                     nucleusSettings.getPresetSlices() != null || nucleusSettings.getPresetMapString() != null;
             if (hasNucleusPresets) {
                 if (nucleusSettings.getPresetSlices() != null)
-                    sb.append("\n> Using preset slices: ").append(nucleusSettings.getPresetSlices());
+                    sb.append("\n" + draftText("setup.preset.presetSlices") + " ")
+                            .append(nucleusSettings.getPresetSlices());
                 if (nucleusSettings.getPresetMapString() != null)
-                    sb.append("\n> Using preset map: ").append(nucleusSettings.getPresetMapString());
+                    sb.append("\n" + draftText("setup.preset.presetMap") + " ")
+                            .append(nucleusSettings.getPresetMapString());
                 return sb.toString();
             }
         }
@@ -272,7 +286,7 @@ public class SliceDraftableSettings extends SettingsMenu {
             preview = MapTemplateHelper.generateTemplatePreviewImage(event, dsparent.getGame(), mapTemplate.getValue());
         if (preview != null)
             event.getHook()
-                    .sendMessage("Here is a preview of the selected map template:")
+                    .sendMessage(draftText("setup.draft.preview.help"))
                     .addFiles(preview)
                     .setEphemeral(true)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -307,7 +321,7 @@ public class SliceDraftableSettings extends SettingsMenu {
 
     private String getPresetSlicesFromUser(GenericInteractionCreateEvent event) {
         if (isNucleusMode()) {
-            return "Preset slices are only available in Milty mode.";
+            return draftText("setup.draft.presetError.help");
         }
         String modalId = menuAction + "_" + navId() + "_presetSlices";
         TextInput ttsString = TextInput.create("sliceStrings", TextInputStyle.PARAGRAPH)
@@ -315,8 +329,8 @@ public class SliceDraftableSettings extends SettingsMenu {
                 .setMinLength(1)
                 .setRequired(true)
                 .build();
-        Modal modal = Modal.create(modalId, "Enter some stuff")
-                .addComponents(Label.of("TTS String", ttsString))
+        Modal modal = Modal.create(modalId, draftText("setup.preset.slices"))
+                .addComponents(Label.of(draftText("setup.preset.tts"), ttsString))
                 .build();
         if (event instanceof ButtonInteractionEvent buttonEvent) {
             buttonEvent.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -327,7 +341,7 @@ public class SliceDraftableSettings extends SettingsMenu {
 
     private String setPresetSlices(GenericInteractionCreateEvent event) {
         if (isNucleusMode()) {
-            return "Preset slices are only available in Milty mode.";
+            return draftText("setup.draft.presetError.help");
         }
         if (event instanceof ModalInteractionEvent modalEvent) {
             String slices = modalEvent.getValue("sliceStrings").getAsString();
@@ -342,7 +356,7 @@ public class SliceDraftableSettings extends SettingsMenu {
         }
 
         if (isNucleusMode()) {
-            return "Preset slices are only available in Milty mode.";
+            return draftText("setup.draft.presetError.help");
         }
 
         List<ComponentSource> sources = new ArrayList<>();
@@ -362,11 +376,11 @@ public class SliceDraftableSettings extends SettingsMenu {
         if (parsedSlices == null || error != null) {
             presetSlices = null;
             if (error != null) return error;
-            return "Invalid slice string";
+            return draftText("setup.draft.invalid.help");
         } else if (parsedSlices.size() < players) {
             presetSlices = null;
             parsedSlices = null;
-            return "Not enough slices for the number of players.";
+            return draftText("setup.draft.few.help");
         }
         return null;
     }
@@ -383,10 +397,10 @@ public class SliceDraftableSettings extends SettingsMenu {
                 .setMinLength(1)
                 .setRequired(true)
                 .build();
-        Modal modal = Modal.create(modalId, "\"Enter preset slices and preset map string\"")
+        Modal modal = Modal.create(modalId, draftText("setup.preset.nucleus"))
                 .addComponents(
-                        Label.of("Slice String (pipe-separated, 3 tiles each)", sliceString),
-                        Label.of("Map String (use -1 for slice positions)", mapString))
+                        Label.of(draftText("setup.preset.triple"), sliceString),
+                        Label.of(draftText("setup.preset.map"), mapString))
                 .build();
         if (event instanceof ButtonInteractionEvent buttonEvent) {
             buttonEvent.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);

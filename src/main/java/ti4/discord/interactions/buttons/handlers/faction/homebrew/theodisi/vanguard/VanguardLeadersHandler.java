@@ -20,6 +20,8 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -95,7 +97,9 @@ public class VanguardLeadersHandler {
         if (planet == null
                 || (homeSystem != null && homeSystem.getPosition().equals(tile.getPosition()))
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.planetNoLongerEligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -130,7 +134,9 @@ public class VanguardLeadersHandler {
         if (planet == null
                 || (homeSystem != null && homeSystem.getPosition().equals(tile.getPosition()))
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.planetNoLongerEligible").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -249,7 +255,9 @@ public class VanguardLeadersHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is no eligible location in that system.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.vanguardLeaders.thereNoEligibleLocationSystem")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -368,8 +376,11 @@ public class VanguardLeadersHandler {
                             .collect(Collectors.joining(", "));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " resolved _Final Aegis - Last Line_ in "
-                            + tile.getRepresentationForButtons(game, player) + ", placing " + shipNames + ".");
+                    Msg.of("homebrew.vanguardLeaders.resolvedFinalAegisLastLineIn")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .with("shipNames", shipNames)
+                            .build(game));
             notifyPlayersInHeroSystemInFog(game, player, tile, shipNames);
             StartCombatService.combatCheck(game, event, tile);
         }
@@ -382,8 +393,11 @@ public class VanguardLeadersHandler {
             if (other == player || !other.isRealPlayer()) continue;
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
-                    other.getRepresentation() + ", neutral ships (" + shipNames + ") were placed in "
-                            + tile.getRepresentationForButtons(game, other) + ".");
+                    Msg.of("homebrew.vanguardLeaders.neutralShipsWerePlacedIn")
+                            .withPlayer(other, PlayerForm.REPRESENTATION)
+                            .with("shipNames", shipNames)
+                            .with("system", tile.getRepresentationForButtons(game, other))
+                            .build(game));
         }
     }
 

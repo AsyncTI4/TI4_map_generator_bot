@@ -26,6 +26,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -39,6 +40,7 @@ import ti4.service.regex.RegexService;
 import ti4.service.tactical.TacticalActionOutputService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.tactical.TacticalMessages;
+import ti4.service.tactical.planet.KyroFlagshipLandingButton;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
 import ti4.service.unit.RemoveUnitService.RemovedUnit;
@@ -137,10 +139,10 @@ class TacticalActionButtonHandlers {
         if (!game.getTacticalActionDisplacement().isEmpty()) {
             TacticalActionService.reverseAllUnitMovement(event, game, player);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("tactical.move.resetDone"), TacticalMessages.lang(player), game);
+                    event.getMessageChannel(), Msg.of("tactical.move.resetDone"), Lang.of(player));
         }
 
-        String message = TacticalMessages.render(Msg.of("tactical.move.chooseSystem"), player, game);
+        String message = Msg.of("tactical.move.chooseSystem").build(player);
         List<Button> systemButtons = TacticalActionService.getTilesToMoveFrom(player, game, event);
         MessageHelper.sendMessageToEventChannelWithButtons(event, message, systemButtons);
         ButtonHelper.deleteMessage(event);
@@ -160,13 +162,13 @@ class TacticalActionButtonHandlers {
                 && !TacticalActionService.shouldSkipPlacingAbilities(game, player)
                 && !DifferentDestinationIds.pressedBeforeActivation(
                         buttonID, event.getButton().getLabel())) {
-            RemoveCommandCounterService.fromTile(player.getColor(), activeTile, game);
+            RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), activeTile, game);
             player.setTacticalCC(player.getTacticalCC() + 1);
         }
         // TODO: revert all activation effects consistently, then wire this back up
-        String message = TacticalMessages.render(Msg.of("tactical.activate.chooseRing"), player, game);
+        String message = Msg.of("tactical.activate.chooseRing").build(player);
         if (!game.isFowMode()) {
-            message += " " + TacticalMessages.render(Msg.of("tactical.activate.ringReminder"), player, game);
+            message += " " + Msg.of("tactical.activate.ringReminder").build(player);
         }
         List<Button> ringButtons = ButtonHelper.getPossibleRings(player, game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, ringButtons);
@@ -249,16 +251,14 @@ class TacticalActionButtonHandlers {
                     List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
                             game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
 
-                    String planetName = Mapper.getPlanet(planet).getNameNullSafe();
-                    String undidMsg = TacticalMessages.render(
-                            TacticalMessages.undidLanding(
+                    String planetName = Mapper.getPlanet(planet).localizedNameNullSafe(Lang.of(game));
+                    String undidMsg = TacticalMessages.undidLanding(
                                     player.getFactionEmojiOrColor(),
                                     amount,
                                     colorMsg,
                                     type.humanReadableName(),
-                                    planetName),
-                            player,
-                            game);
+                                    planetName)
+                            .build(player);
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), undidMsg);
                     event.getMessage()
                             .editMessage(event.getMessage().getContentRaw())
@@ -310,15 +310,14 @@ class TacticalActionButtonHandlers {
                     List<RemovedUnit> toAdd = removed.stream()
                             .map(r -> r.onUnitHolder(addToHolder))
                             .toList();
-                    String planetName = Mapper.getPlanet(planet).getNameNullSafe();
-                    String landingMsg = TacticalMessages.render(
-                            TacticalMessages.landed(
-                                    player.fogSafeEmoji(), amount, colorMsg, type.humanReadableName(), planetName),
-                            player,
-                            game);
+                    String planetName = Mapper.getPlanet(planet).localizedNameNullSafe(Lang.of(game));
+                    String landingMsg = TacticalMessages.landed(
+                                    player.fogSafeEmoji(), amount, colorMsg, type.humanReadableName(), planetName)
+                            .build(player);
                     if (!removed.isEmpty()) {
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), landingMsg);
                         AddUnitService.addUnits(event, game, toAdd);
+                        KyroFlagshipLandingButton.offer(game, owner, tile, planet);
                         CombatEventRecorder.recordLanding(game, player, tile, planet, type, amount);
                         BloomTechHandler.offerHyphalMigration(game, player, tile, planet);
                         BloomLeadersHandler.offerCommander(game, owner, tile, planet);
@@ -349,10 +348,7 @@ class TacticalActionButtonHandlers {
                         }
                     } else {
                         MessageHelper.sendMessageToChannel(
-                                event.getMessageChannel(),
-                                Msg.of("tactical.landing.failedUnknown"),
-                                TacticalMessages.lang(player),
-                                game);
+                                event.getMessageChannel(), Msg.of("tactical.landing.failedUnknown"), Lang.of(player));
                     }
 
                     List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(

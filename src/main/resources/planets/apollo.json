@@ -1,0 +1,33 @@
+{
+    "id": "apollo",
+    "name": "Apollo",
+    "shortName": "apl",
+    "shrinkNamePNAttach": true,
+    "aliases": [
+        "apollo",
+        "aplloo",
+        "apple",
+        "appolo"
+    ],
+    "resources": 3,
+    "influence": 1,
+    "planetTypes": [
+        "HAZARDOUS"
+    ],
+    "legendaryAbilityName": "Recursive Hunger",
+    "legendaryAbilityText": "At the end of your turn, you may exhaust this card to perform an action.",
+    "legendaryAbilityFlavourText": "ERR_INTERGER_OVERFLOW \"0xFFFFFFF+1=0x0000000\"",
+    "planetLayout": {
+        "unitHolderName": "apollo",
+        "resourcesLocation": "BottomLeft",
+        "extraIcons": 1,
+        "centerPosition": {
+            "x": 89,
+            "y": 77
+        },
+        "planetRadius": 65.0
+    },
+    "contrastColor": "orange",
+    "flavourText": "*In his youth, the Master sought out dying stars for the sheer joy of rekindling them. He never wondered what else his engines might ignite*",
+    "source": "theodisi"
+}

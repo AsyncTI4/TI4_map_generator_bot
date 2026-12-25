@@ -1,6 +1,7 @@
 package ti4.i18n;
 
 import javax.annotation.Nullable;
+import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.ai.AiSeats;
 import ti4.game.Game;
@@ -31,22 +32,23 @@ public final class Lang {
         return player == null ? SupportedLanguage.EN : of(player.getGame());
     }
 
-    public static SupportedLanguage forCorrectChannel(@Nullable Player player) {
-        return of(player);
-    }
-
     public static SupportedLanguage of(GenericInteractionCreateEvent event, @Nullable Game game) {
         if (game != null) {
             return of(game);
         }
-        var channel = event.getChannel();
-        if (channel != null) {
-            String name = GameNameService.getGameNameFromChannel(channel);
-            ManagedGame managed = name == null ? null : GameManager.getManagedGame(name);
-            if (managed != null) {
-                return of(managed);
-            }
-        }
+        ManagedGame managed = gameForChannel(event.getChannel());
+        if (managed != null) return of(managed);
         return SupportedLanguage.fromDiscordLocale(event.getUserLocale()).orElse(SupportedLanguage.EN);
+    }
+
+    public static SupportedLanguage forChannel(@Nullable Channel channel) {
+        return of(gameForChannel(channel));
+    }
+
+    @Nullable
+    private static ManagedGame gameForChannel(@Nullable Channel channel) {
+        if (channel == null || channel.getName() == null) return null;
+        String name = GameNameService.getGameNameFromChannel(channel);
+        return name == null ? null : GameManager.getManagedGame(name);
     }
 }

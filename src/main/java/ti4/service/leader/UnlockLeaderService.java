@@ -10,6 +10,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.service.emoji.LeaderEmojis;
@@ -28,10 +31,15 @@ public class UnlockLeaderService {
         LeaderModel leaderModel = playerLeader.getLeaderModel().orElse(null);
         String message;
         if (leaderModel != null) {
-            message = player.getRepresentation() + " has unlocked their " + leaderModel.getType() + ".";
+            message = Msg.of("leader.unlockLeader.unlockedType")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .with("type", leaderModel.getType())
+                    .build(game);
         } else {
-            message =
-                    player.getRepresentation() + " unlocked " + Helper.getLeaderFullRepresentation(playerLeader) + ".";
+            message = Msg.of("leader.unlockLeader.unlocked")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
+                    .build(game);
         }
         unlockLeader(leaderID, game, player, message);
     }
@@ -84,24 +92,18 @@ public class UnlockLeaderService {
             CardsInfoService.sendVariousAdditionalButtons(game, player);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    player.getRepresentationUnfogged()
-                            + ", you may use M'aban, the Naalu Commander, via button in your `#cards-info` thread.");
+                    Msg.of("leader.unlockLeader.naaluCommander")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
         }
 
         if ("xxchahero".equals(leaderID)) {
-            if (game.getPhaseOfGame().contains("status")) {
-                MessageHelper.sendMessageToChannel(
-                        channel,
-                        "Reminder, " + player.getRepresentationUnfogged()
-                                + ", that officially Xxekir Grom remains locked until after both objectives have been scored;"
-                                + " you cannot use the ability to pay for any requirements of the unlocking objectives (if they're spendies).");
-            } else {
-                MessageHelper.sendMessageToChannel(
-                        channel,
-                        "Reminder, " + player.getRepresentationUnfogged()
-                                + ", that officially Xxekir Grom remains locked until after the objective has been scored;"
-                                + " you cannot use the ability to pay for any requirements of the unlocking objective (if it's a spendie).");
-            }
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Msg.of("leader.unlockLeader.xxchaHeroReminder")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("both", Arg.yesNo(game.getPhaseOfGame().contains("status")))
+                            .build(game));
         }
 
         if ("veylorhero".equals(leaderID)) {
@@ -120,7 +122,8 @@ public class UnlockLeaderService {
         }
 
         if (playerLeader.isExhausted()) {
-            MessageHelper.sendMessageToChannel(channel, "Leader is also exhausted");
+            MessageHelper.sendMessageToChannel(
+                    channel, Msg.of("leader.leaderAlsoExhausted").build(game));
         }
     }
 

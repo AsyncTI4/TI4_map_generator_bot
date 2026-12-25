@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
@@ -64,6 +65,10 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         return getText().contains("Action:") || getText().contains("ACTION:");
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "name", name, language);
     }
@@ -116,9 +121,9 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix, null);
 
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
         if (includeFlavourText && flavourText != null) eb.addField("", flavourText, false);
@@ -136,7 +141,10 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         // Footer
         StringBuilder footer = new StringBuilder();
         if (includeID) {
-            footer.append("ID: ").append(alias).append("  Source: ").append(source);
+            footer.append(Msg.of("common.embed.source")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         }
         if (isFakeRelic()) footer.append("\nNOTE: NOT ACTUALLY A RELIC");
         if (!footer.isEmpty()) eb.setFooter(footer.toString());

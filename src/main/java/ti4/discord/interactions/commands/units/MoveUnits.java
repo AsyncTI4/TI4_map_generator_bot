@@ -17,6 +17,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -89,7 +90,9 @@ public class MoveUnits extends GameStateCommand {
         Tile tileTo = CommandHelper.getTile(
                 event, game, event.getOption(Constants.TILE_NAME_TO).getAsString());
         if (tileTo == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not find the system you're moving to.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("command.couldNotFindSystemYoure").build(game));
             return;
         }
 
@@ -117,12 +120,15 @@ public class MoveUnits extends GameStateCommand {
                     || space.getUnitCount(UnitType.Infantry, getPlayer()) > 0;
             if (doesTileHaveFloatingGF) {
                 List<Button> buttons = TacticalActionService.getLandingUnitsButtons(game, getPlayer(), tileTo);
-                Button concludeMove =
-                        Buttons.red(getPlayer().factionButtonChecker() + "deleteButtons", "Done Landing Troops");
+                Button concludeMove = Buttons.red(
+                        getPlayer().factionButtonChecker() + "deleteButtons",
+                        Msg.of("tactical.landing.doneLanding.button").build(getPlayer()));
                 buttons.add(concludeMove);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
-                        getPlayer().getRepresentation() + " you can use these buttons to land troops if necessary",
+                        Msg.of("tactical.landing.optional")
+                                .with("player", getPlayer().getRepresentation())
+                                .build(getPlayer()),
                         buttons);
             }
         }

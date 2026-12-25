@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class ShowRandomSO extends GameStateSubcommand {
@@ -32,13 +33,15 @@ class ShowRandomSO extends GameStateSubcommand {
 
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         if (secrets.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No secret objectives to reveal");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("command.noSecretObjectivesReveal").build(game));
             return;
         }
 
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 

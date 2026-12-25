@@ -22,6 +22,9 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -58,26 +61,30 @@ public class PlotCardsService {
     }
 
     public static void offerWhenRevealedEffect(Player obsidian, String plotID, List<Player> puppets) {
-        if (SEETHE.equals(plotID)) offerWhenRevealedButtons(obsidian, puppets, "revealSeethe_", "Seethe");
-        if (EXTRACT.equals(plotID)) offerWhenRevealedButtons(obsidian, puppets, "revealExtract_", "Extract");
+        if (SEETHE.equals(plotID)) offerWhenRevealedButtons(obsidian, puppets, "revealSeethe_", SEETHE);
+        if (EXTRACT.equals(plotID)) offerWhenRevealedButtons(obsidian, puppets, "revealExtract_", EXTRACT);
     }
 
     private static void offerWhenRevealedButtons(
-            Player obsidian, List<Player> puppets, String buttonPrefix, String plotName) {
+            Player obsidian, List<Player> puppets, String buttonPrefix, String plotID) {
         List<Button> buttons = new ArrayList<>();
         String prefix = obsidian.factionButtonChecker() + buttonPrefix;
         for (Player p : puppets) {
             if (p == null) continue;
             buttons.add(Buttons.red(prefix + p.getFaction(), p.getFactionNameOrColor(), p.fogSafeEmoji()));
         }
-        String message = obsidian.getRepresentation() + " Resolve the " + plotName + " plot:";
+        String message = obsidian.getRepresentation() + " Resolve the " + plotName(obsidian, plotID) + " plot:";
         MessageHelper.sendMessageToChannelWithButtons(obsidian.getCorrectChannel(), message, buttons);
+    }
+
+    private static String plotName(Player player, String plotID) {
+        return Mapper.getPlot(plotID).localizedName(Lang.of(player));
     }
 
     public static void resolveSeetheAtStatusPhase(Game game, Player puppet) {
         findPuppeteer(game, puppet, SEETHE).ifPresent(obsidian -> {
             String seetheMsg = obsidian.getRepresentation() + ", please destroy one infantry belonging to "
-                    + puppet.getRepresentation() + ", using _Seethe_.";
+                    + puppet.getRepresentation() + ", using _" + plotName(obsidian, SEETHE) + "_.";
             List<Button> removeButtons = ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(puppet, game, "gf");
             MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), seetheMsg, removeButtons);
         });
@@ -88,7 +95,8 @@ public class PlotCardsService {
             String siphonMsg;
             if (game.isFowMode()) {
                 siphonMsg = obsidian.getRepresentation()
-                        + ", the puppeted player for _Siphon_ has gained commodities, so you gain " + realGain
+                        + ", the puppeted player for _" + plotName(obsidian, SIPHON)
+                        + "_ has gained commodities, so you gain " + realGain
                         + " trade goods. ";
             } else {
                 siphonMsg = obsidian.getRepresentation()
@@ -112,20 +120,23 @@ public class PlotCardsService {
         puppeteer.ifPresent(obsidian -> {
             String msg = obsidian.getRepresentation() + ", _"
                     + Mapper.getTech(techID).getName() + "_ has just been gained by " + puppet.getRepresentationNoPing()
-                    + ". Your _Extract_ plot card allows you to gain this technology for yourself by paying 4 resources.";
+                    + ". Your _" + plotName(obsidian, EXTRACT)
+                    + "_ plot card allows you to gain this technology for yourself by paying 4 resources.";
 
             List<Button> buttons2 = new ArrayList<>();
             buttons2.add(Buttons.green(
                     "getTech_" + Mapper.getTech(techID).getAlias() + "__noPay",
-                    Mapper.getTech(techID).getName()));
-            buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    Mapper.getTech(techID).localizedName(Lang.of(game))));
+            buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(obsidian.getCardsInfoThread(), msg, buttons2);
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, obsidian, "res");
-            Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(doneExhausting);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
-                    obsidian.getCardsInfoThread(), "You can use these buttons to pay the 4 resources.", buttons);
+                    obsidian.getCardsInfoThread(),
+                    Msg.of("faction.plotCards.canUseTheseButtonsPay").build(game),
+                    buttons);
         });
     }
 
@@ -135,12 +146,12 @@ public class PlotCardsService {
                 .filter(obsidian -> MegagameGroupService.allowsTarget(game, obsidian, puppet))
                 .ifPresent(obsidian -> {
                     if (scModel.usesAutomationForSCID("pok1leadership")) {
-                        String enervateMsg = obsidian.getRepresentation()
-                                + ", your _Enervate_ puppet has played **Leadership**, so you can resolve the primary instead of the secondary. ";
+                        String enervateMsg = obsidian.getRepresentation() + ", your _" + plotName(obsidian, ENERVATE)
+                                + "_ puppet has played **Leadership**, so you can resolve the primary instead of the secondary. ";
                         MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), enervateMsg);
                     } else {
-                        String enervateMsg = obsidian.getRepresentation()
-                                + ", your _Enervate_ puppet has played a strategy card, so you have been marked as following for free. ";
+                        String enervateMsg = obsidian.getRepresentation() + ", your _" + plotName(obsidian, ENERVATE)
+                                + "_ puppet has played a strategy card, so you have been marked as following for free. ";
                         MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), enervateMsg);
                         obsidian.addFollowedSC(scToPlay, event);
                     }
@@ -160,14 +171,19 @@ public class PlotCardsService {
             if (StringUtils.isBlank(faction)) {
                 List<Button> buttons =
                         ActionCardHelper.getFactionButtonsForPlot(game, player, plotID, "addFactionTokenToPlot_");
-                String msg = "Add a faction to _" + plot.getName() + "_.";
+                String msg = Msg.of("faction.plotCards.addAFactionTo")
+                        .with("name", plot.localizedName(Lang.of(player)))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             } else {
                 player.setPlotCardFaction(plotID, faction);
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
-                String msg = player.getRepresentation() + " added a " + player2 + " token to plot "
-                        + player.getPlotCards().get(plotID);
+                String msg = Msg.of("faction.plotCards.addToken")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("target", player2)
+                        .with("plot", player.getPlotCards().get(plotID))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
             }
@@ -188,14 +204,19 @@ public class PlotCardsService {
             if (StringUtils.isBlank(faction)) {
                 List<Button> buttons =
                         ActionCardHelper.getFactionButtonsForPlot(game, player, plotID, "removeFactionTokenFromPlot_");
-                String msg = "Remove a faction from _" + plot.getName() + "_.";
+                String msg = Msg.of("faction.plotCards.removeAFactionFrom")
+                        .with("name", plot.localizedName(Lang.of(player)))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             } else {
                 player.removePlotCardFaction(plotID);
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
-                String msg = player.getRepresentation() + " removed a " + player2 + " token from plot "
-                        + player.getPlotCards().get(plotID);
+                String msg = Msg.of("faction.plotCards.removeToken")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("target", player2)
+                        .with("plot", player.getPlotCards().get(plotID))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
             }
@@ -235,7 +256,10 @@ public class PlotCardsService {
                     if (p == null) continue;
 
                     String id = player.factionButtonChecker() + "resolveSeethe_" + planet;
-                    String label = Helper.getPlanetRepresentation(planet, game) + " [" + p.getUnitCount() + " units]";
+                    String label = Msg.of("faction.plotCards.units")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .with("p", p.getUnitCount())
+                            .build(game);
                     buttons.add(Buttons.red(id, label));
                 }
             }
@@ -303,8 +327,10 @@ public class PlotCardsService {
                 String disastermsg = "Moments before disaster in game " + game.getName() + ".";
                 DisasterWatchHelper.postTileInDisasterWatch(game, event, t, 0, disastermsg);
             }
-            String disastermsg =
-                    Helper.getPlanetRepresentation(planet.getName(), game) + " has been eradicated with _Seethe_.";
+            String disastermsg = Msg.of("faction.plotCards.hasBeenEradicatedWith")
+                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                    .with("plotName", plotName(player, SEETHE))
+                    .build(game);
 
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), disastermsg);
 

@@ -15,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
@@ -50,6 +51,7 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
     private String imageURL;
     private String imageBackURL;
     private String tfImageURL;
+    private String portraitPath;
     private ComponentSource source;
     private List<String> searchTags = new ArrayList<>();
     private String homebrewReplacesID;
@@ -99,8 +101,18 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         return name;
     }
 
+    public String localizedTFName(SupportedLanguage language) {
+        return tfName == null
+                ? localizedName(language)
+                : Mapper.getLocalizedText().field(ModelType.LEADER, id, "tfName", tfName, language);
+    }
+
     public String getTFShortName() {
         return Optional.ofNullable(tfShortName).orElse(getTFNameIfAble());
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "name", name, language);
     }
 
     public String localizedShortName(boolean useTwilightsFallText, SupportedLanguage language) {
@@ -261,7 +273,9 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         boolean alternateName = useTwilightsFallText && StringUtils.isNotBlank(tfName);
         String displayName = localized.field(
                 ModelType.LEADER, id, alternateName ? "tfName" : "name", alternateName ? tfName : name, language);
-        String subtitle = useTwilightsFallText && StringUtils.isNotBlank(tfTitle) ? tfTitle : title;
+        String subtitle = useTwilightsFallText && StringUtils.isNotBlank(tfTitle)
+                ? tfTitle
+                : localized.field(ModelType.LEADER, id, "title", title, language);
         String prefix = factionEmoji + " __**";
         String suffix = "**__ " + LeaderEmojis.getLeaderTypeEmoji(type) + " " + subtitle + source.emoji();
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
@@ -287,15 +301,33 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
             description.append(' ').append(StringUtils.capitalize(type));
         }
         if (showUnlockConditions && !"agent".equals(type))
-            description.append("\n*Unlock: ").append(unlockCondition).append("*");
+            description
+                    .append(Msg.of("cardsinfo.leader.unlock").build(language) + " ")
+                    .append(localized.field(ModelType.LEADER, id, "unlock", unlockCondition, language))
+                    .append("*");
         eb.setDescription(description.toString());
 
         // FIELDS
-        String abilityName = useTwilightsFallText ? " " : getAbilityName().orElse(" ");
-        String abilityWindow = useTwilightsFallText ? getTFAbilityWindowIfAble() : this.abilityWindow;
+        String translatedText =
+                useTwilightsFallText ? null : localized.field(ModelType.LEADER, id, "text", null, language);
+        String abilityName = useTwilightsFallText
+                ? " "
+                : localized.field(
+                        ModelType.LEADER, id, "abilityName", getAbilityName().orElse(" "), language);
+        String abilityWindow;
+        if (translatedText != null) {
+            abilityWindow = null;
+        } else {
+            abilityWindow = useTwilightsFallText ? getTFAbilityWindowIfAble() : this.abilityWindow;
+        }
         String fieldTitle =
                 abilityName + (abilityWindow == null || abilityWindow.isBlank() ? "" : "\n**" + abilityWindow + "**");
-        String fieldContent = useTwilightsFallText ? getTFAbilityTextIfAble() : abilityText;
+        String fieldContent;
+        if (translatedText != null) {
+            fieldContent = translatedText;
+        } else {
+            fieldContent = useTwilightsFallText ? getTFAbilityTextIfAble() : abilityText;
+        }
         if (useTwilightsFallText && (tfNotes != null)) {
             fieldContent += "\n-# [" + tfNotes + "]";
         } else if (notes != null) {
@@ -308,7 +340,11 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
-        if (includeID) footer.append("ID: ").append(id).append("    Source: ").append(source);
+        if (includeID)
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(id))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);

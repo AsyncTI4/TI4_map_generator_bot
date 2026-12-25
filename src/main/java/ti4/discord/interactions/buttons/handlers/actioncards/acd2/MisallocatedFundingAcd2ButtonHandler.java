@@ -11,6 +11,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -38,14 +42,19 @@ class MisallocatedFundingAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", no other player owns a non-faction, non-unit upgrade technology for " + CARD + ".");
+                    Msg.of("ac.effect.noTech")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("card", CARD)
+                            .build(game));
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which player must return a technology for " + CARD + ".",
+                Msg.of("ac.effect.returnWho")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("card", CARD)
+                        .build(game),
                 buttons);
     }
 
@@ -54,7 +63,8 @@ class MisallocatedFundingAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("misallocatedFundingPlayer_", ""));
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve " + CARD + ".");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", CARD), game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -68,15 +78,20 @@ class MisallocatedFundingAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " no longer owns a non-faction, non-unit upgrade technology for "
-                            + CARD + ".");
+                    Msg.of("ac.effect.techGone")
+                            .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("card", CARD)
+                            .build(game));
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which of " + target.getRepresentationNoPing()
-                        + "'s technologies they must return for " + CARD + ".",
+                Msg.of("ac.effect.returnTech")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("card", CARD)
+                        .build(game),
                 buttons);
     }
 
@@ -87,15 +102,20 @@ class MisallocatedFundingAcd2ButtonHandler {
         Player target = parts.length < 2 ? null : game.getPlayerFromColorOrFaction(parts[0]);
         TechnologyModel returned = parts.length < 2 ? null : Mapper.getTech(parts[1]);
         if (target == null || returned == null || !returnableTechs(target).contains(returned)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve " + CARD + ".");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", CARD), game);
             return;
         }
 
         PlayerTechService.removeTech(event, target, returned.getAlias());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " made " + target.getRepresentationNoPing() + " return "
-                        + returned.getNameRepresentation() + " to the technology deck using " + CARD + ".");
+                Msg.of("ac.effect.returned")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("tech", returned.getNameRepresentation())
+                        .with("card", CARD)
+                        .build(game));
         offerReplacementResearch(game, target, returned);
     }
 
@@ -109,15 +129,20 @@ class MisallocatedFundingAcd2ButtonHandler {
         if (options.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentationUnfogged()
-                            + " has no researchable non-unit upgrade technology of a different color than "
-                            + returned.getNameRepresentation() + " for " + CARD + ".");
+                    Msg.of("ac.effect.noColor")
+                            .withPlayer(target, PlayerForm.UNFOGGED)
+                            .with("tech", returned.getNameRepresentation())
+                            .with("card", CARD)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", you must research a technology of a different color than "
-                        + returned.getNameRepresentation() + " for " + CARD + ".",
+                Msg.of("ac.effect.research")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("tech", returned.getNameRepresentation())
+                        .with("card", CARD)
+                        .build(game),
                 ListTechService.getTechButtons(options, target, "free"));
     }
 

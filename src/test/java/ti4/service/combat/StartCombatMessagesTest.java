@@ -41,7 +41,7 @@ class StartCombatMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private Msg rep(String key) {
@@ -67,7 +67,7 @@ class StartCombatMessagesTest extends BaseTi4Test {
                             player.getRepresentation() + ", you may wish to remove structures on " + "jord"
                                     + " if your opponent is not playing _Infiltrate_ or using **Assimilate**. Use buttons to resolve.");
         });
-        assertThat(en(Msg.of("combat.start.engage.button"))).isEqualTo("Engage in Combat");
+        assertThat(en(Msg.of("common.engageCombat.button"))).isEqualTo("Engage in Combat");
         assertThat(en(Msg.of("combat.start.coexisting.button"))).isEqualTo("They Are Coexisting");
         assertThat(en(Msg.of("combat.start.removeStructures.button"))).isEqualTo("Remove Structures");
         assertThat(en(Msg.of("combat.start.keepStructures.button"))).isEqualTo("Don't Remove Structures");
@@ -218,10 +218,9 @@ class StartCombatMessagesTest extends BaseTi4Test {
         assertThat(en(naalu))
                 .isEqualTo("Reminder that you cannot use ANTI-FIGHTER BARRAGE against "
                         + player.getFactionEmojiOrColor() + " due to their mech power.");
-        assertThat(en(Msg.of("combat.spaceCannon.roll.button"))).isEqualTo("Roll Space Cannon Offense");
+        assertThat(en(Msg.of("common.rollSpaceCannonOffense.button"))).isEqualTo("Roll Space Cannon Offense");
         assertThat(en(Msg.of("combat.spaceCannon.decline.button"))).isEqualTo("Decline SPACE CANNON");
-        assertThat(en(Msg.of("combat.spaceCannon.gravitonLaserSystem.button")))
-                .isEqualTo("Exhaust Graviton Laser System");
+        assertThat(en(Msg.of("common.exhaustGravitonLaserSystem.button"))).isEqualTo("Exhaust Graviton Laser System");
         assertThat(en(Msg.of("combat.afb.roll.button"))).isEqualTo("Roll ANTI-FIGHTER BARRAGE");
         assertThat(en(Msg.of("combat.afb.rollForDummy.button"))).isEqualTo("Roll ANTI-FIGHTER BARRAGE For Dummy");
         assertThat(en(Msg.of("combat.afb.prompt"))).isEqualTo("Buttons to roll ANTI-FIGHTER BARRAGE (if applicable).");
@@ -304,7 +303,7 @@ class StartCombatMessagesTest extends BaseTi4Test {
                     .isEqualTo(msg + ", a reminder that if you win the combat, "
                             + "you may use the button to resolve S'ula Mentarion, the Mentak commander.");
         });
-        assertThat(en(Msg.of("combat.reminder.scoreSecret.button"))).isEqualTo("Score A Secret Objective");
+        assertThat(en(Msg.of("common.scoreSecretObjective.button"))).isEqualTo("Score A Secret Objective");
         assertThat(en(Msg.of("combat.reminder.norrSupremacy.button"))).isEqualTo("Resolve N'orr Supremacy (Upon Win)");
         assertThat(en(Msg.of("combat.reminder.copyTechnology.button")
                         .with("color", Arg.raw(StringUtils.capitalize("yellow")))))

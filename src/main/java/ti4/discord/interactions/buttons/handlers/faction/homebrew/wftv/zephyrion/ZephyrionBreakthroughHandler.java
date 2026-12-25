@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.UnusedAgentHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -27,7 +28,88 @@ import ti4.service.leader.ExhaustLeaderService;
 @UtilityClass
 public class ZephyrionBreakthroughHandler {
 
+    public static final String TAKEN_ALIVE = "zephyrionbt";
+    public static final String SUBDUE_CHANCELLOR_LEGACY = "zephyrionbt_legacy";
+
+    public static boolean hasUnlockedBreakthrough(Player player) {
+        return player.hasUnlockedBreakthrough(TAKEN_ALIVE) || player.hasUnlockedBreakthrough(SUBDUE_CHANCELLOR_LEGACY);
+    }
+
     public static void offerBtCombatButtons(Player player, Player otherPlayer, Game game, String msg) {
+        if (player.hasUnlockedBreakthrough(SUBDUE_CHANCELLOR_LEGACY)) {
+            offerLegacyBtCombatButtons(player, otherPlayer, msg);
+            return;
+        }
+        List<Button> buttons = List.of(Buttons.gray(
+                player.factionButtonChecker() + "zephyrionbtDraw_", "Resolve Taken Alive", FactionEmojis.zephyrion));
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                msg
+                        + ", a reminder that if the last of "
+                        + otherPlayer.getRepresentationNoPing()
+                        + "'s ships here are destroyed or removed during your tactical action, you may resolve"
+                        + " _Taken Alive_ to draw 2 unused agents and attach 1 of them.",
+                buttons);
+    }
+
+    @ButtonHandler("zephyrionbtDraw_")
+    public static void drawTakenAliveAgents(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        ButtonHelper.deleteMessage(event);
+        String first = UnusedAgentHelper.getUnusedAgent(game, Set.of(ComponentSource.wftv));
+        String second = first == null
+                ? null
+                : UnusedAgentHelper.getUnusedAgent(game, Set.of(ComponentSource.wftv), Set.of(first));
+        List<String> drawn = new ArrayList<>();
+        if (first != null) drawn.add(first);
+        if (second != null) drawn.add(second);
+        if (drawn.isEmpty()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    player.getRepresentation() + " has no unused agents available to draw via _Taken Alive_.");
+            return;
+        }
+
+        List<Button> buttons = new ArrayList<>();
+        for (String agentID : drawn) {
+            LeaderModel agentModel = Mapper.getLeader(agentID);
+            if (agentModel != null) {
+                MessageHelper.sendMessageToChannelWithEmbed(
+                        player.getCardsInfoThread(),
+                        player.getRepresentation() + " drew this agent via _Taken Alive_:",
+                        agentModel.getRepresentationEmbed());
+            }
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "zephyrionbtKeep_" + agentID,
+                    "Attach " + (agentModel != null ? agentModel.getName() : agentID)));
+        }
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                player.getRepresentation() + ", choose the agent to attach to _Taken Alive_; the other is returned.",
+                buttons);
+    }
+
+    @ButtonHandler("zephyrionbtKeep_")
+    static void keepTakenAliveAgent(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        attachAgent(event, game, player, buttonID.replace("zephyrionbtKeep_", ""), "Taken Alive");
+    }
+
+    private static void attachAgent(
+            ButtonInteractionEvent event, Game game, Player player, String agentID, String cardName) {
+        player.addLeader(agentID);
+        game.addFakeAgent(agentID);
+
+        LeaderModel attachedModel = Mapper.getLeader(agentID);
+        String agentName = attachedModel != null ? attachedModel.getName() : agentID;
+        String factionLabel =
+                attachedModel != null ? ", the " + capitalize(attachedModel.getFaction()) + " agent," : "";
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentation() + " attached _" + agentName + "_" + factionLabel + " to _" + cardName
+                        + "_ and may now treat it as their own agent.");
+        ButtonHelper.deleteMessage(event);
+    }
+
+    private static void offerLegacyBtCombatButtons(Player player, Player otherPlayer, String msg) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "zephyrionbtRes_" + FoWHelper.factionOrColorForButtonId(otherPlayer),
@@ -84,20 +166,7 @@ public class ZephyrionBreakthroughHandler {
     @ButtonHandler("zephyrionbtAttach_")
     static void zephyrionbtAttach(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         buttonID = buttonID.replace("zephyrionbtAttach_", "");
-        String agentID = buttonID.split("_")[0];
-
-        player.addLeader(agentID);
-        game.addFakeAgent(agentID);
-
-        LeaderModel attachedModel = Mapper.getLeader(agentID);
-        String agentName = attachedModel != null ? attachedModel.getName() : agentID;
-        String factionLabel =
-                attachedModel != null ? ", the " + capitalize(attachedModel.getFaction()) + " agent," : "";
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentation() + " attached _" + agentName + "_" + factionLabel
-                        + " to _Subdue Chancellor_ and may now treat it as their own agent.");
-        ButtonHelper.deleteMessage(event);
+        attachAgent(event, game, player, buttonID.split("_")[0], "Subdue Chancellor");
     }
 
     @ButtonHandler("zephyrionbtPurge_")
@@ -129,7 +198,8 @@ public class ZephyrionBreakthroughHandler {
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find opponent, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.couldNotFindOpponentResolve").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -199,7 +269,8 @@ public class ZephyrionBreakthroughHandler {
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find opponent, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.couldNotFindOpponentResolve").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -207,7 +278,9 @@ public class ZephyrionBreakthroughHandler {
         Leader agent = agentFromIdSegment(opponent, agentID);
         if (agent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find agent, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.zephyrionBreakthrough.couldNotFindAgentResolve")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

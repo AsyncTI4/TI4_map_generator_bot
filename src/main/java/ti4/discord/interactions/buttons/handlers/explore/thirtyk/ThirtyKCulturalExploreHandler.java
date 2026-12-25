@@ -23,6 +23,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -44,13 +46,15 @@ public class ThirtyKCulturalExploreHandler {
         List<Player> eligible = playersWithUnitsInOrAdjacent(game, tile);
         if (eligible.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "The colony opens its stores, but no player has units adjacent to this planet.");
+                    event,
+                    Msg.of("explore.thirtyKCulturalExplore.colonyOpensItsStoresBut")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "The colony throws its stores open: each player with units adjacent to this planet may draw 1 action"
-                        + " card (_Shared Wealth_).");
+                Msg.of("explore.thirtyKCulturalExplore.colonyThrowsItsStoresOpen")
+                        .build(game));
         for (Player other : eligible) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
@@ -102,7 +106,9 @@ public class ThirtyKCulturalExploreHandler {
         List<Button> buttons = directImportButtons(game, player, tile);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "The shipment arrives unescorted: you have no ships in adjacent systems to move.");
+                    event,
+                    Msg.of("explore.thirtyKCulturalExplore.shipmentArrivesUnescortedNoShips")
+                            .build(game));
             return;
         }
         NewStuffHelper.sendPaginated(
@@ -123,8 +129,14 @@ public class ThirtyKCulturalExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DIRECT_IMPORT_MOVE + adjacent.getPosition() + "_"
                                 + tile.getPosition() + "_" + key.unitType().getValue(),
-                        "Move 1 " + key.unitType().humanReadableName() + " From "
-                                + adjacent.getRepresentationForButtons(game, player)));
+                        Msg.of("explore.thirtyKCulturalExplore.move1From.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", key.unitType().plainName())
+                                                .with("name", key.unitType().humanReadableName()))
+                                .with("system", adjacent.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         return buttons;
@@ -161,7 +173,9 @@ public class ThirtyKCulturalExploreHandler {
         List<RemovedUnit> removed =
                 RemoveUnitService.removeUnit(event, from, game, player, from.getSpaceUnitHolder(), type, 1, false);
         if (removed.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That ship is no longer there.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.shipNoLongerThere").build(game));
             return;
         }
         AddUnitService.addUnits(
@@ -172,8 +186,15 @@ public class ThirtyKCulturalExploreHandler {
                         .toList());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " escorts the import convoy in: 1 " + type.humanReadableName()
-                        + " moves into " + to.getRepresentationForButtons(game, player) + " (_Direct Import_).");
+                Msg.of("explore.thirtyKCulturalExplore.escortsTheImportConvoyIn1")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("system", to.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -191,15 +212,17 @@ public class ThirtyKCulturalExploreHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The investors are willing, but you have no commodities or trade goods to spend (_Initial"
-                            + " Investment Surplus_).");
+                    Msg.of("explore.thirtyKCulturalExplore.investorsWillingButNoCommodities")
+                            .build(game));
             return;
         }
         buttons.add(ThirtyKExploreSupport.decline(player));
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                player.getRepresentation() + ", you may spend 1 commodity or trade good to ready "
-                        + Helper.getPlanetRepresentation(planetID, game) + ".",
+                Msg.of("explore.thirtyKCulturalExplore.youMaySpend1CommodityOr")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game),
                 buttons);
     }
 
@@ -213,15 +236,21 @@ public class ThirtyKCulturalExploreHandler {
         } else if (!commodity && player.getTg() > 0) {
             player.setTg(player.getTg() - 1);
         } else {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You have nothing left to spend.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.nothingLeftSpend").build(game));
             return;
         }
         PlanetService.refreshPlanet(player, planetID);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " reinvests 1 " + (commodity ? "commodity" : "trade good")
-                        + " and " + Helper.getPlanetRepresentation(planetID, game)
-                        + " is back at work (_Initial Investment Surplus_).");
+                Msg.of("explore.thirtyKCulturalExplore.reinvests1AndIsBackAt")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "detail",
+                                (commodity ? Msg.of("homebrew.choice.commodity") : Msg.of("homebrew.choice.tradeGood")))
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -238,9 +267,11 @@ public class ThirtyKCulturalExploreHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), infantry + " inf " + planetID);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "Settlers of many species join the colony: " + player.getRepresentationNoPing() + " places "
-                        + infantry + " infantry on " + Helper.getPlanetRepresentation(planetID, game)
-                        + " (_Cross-species Mingling_).");
+                Msg.of("explore.thirtyKCulturalExplore.settlersManySpeciesJoinColony")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .with("infantry", String.valueOf(infantry))
+                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
+                        .build(game));
     }
 
     private static String tourismMessage(int count) {
@@ -285,9 +316,9 @@ public class ThirtyKCulturalExploreHandler {
         ActionCardHelper.drawActionCards(player, 1);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "The festival opens to great fanfare: " + player.getRepresentationNoPing()
-                        + " draws 1 action card, and each neighbor may bring a promissory note as a gift (_Faux"
-                        + " Altruistic Festivals_).");
+                Msg.of("explore.thirtyKCulturalExplore.festivalOpensGreatFanfareDraws")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .build(game));
     }
 
     @ButtonHandler(FAUX_GIVE)
@@ -301,7 +332,10 @@ public class ThirtyKCulturalExploreHandler {
                 .findFirst()
                 .orElse(null);
         if (explorer == null || noteID == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That promissory note is no longer in hand.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("explore.thirtyKCulturalExplore.promissoryNoteNoLongerHand")
+                            .build(game));
             return;
         }
         SendPromissoryService.sendPromissoryToPlayer(event, game, player, explorer, noteID);

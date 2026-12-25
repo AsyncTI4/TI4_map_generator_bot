@@ -13,6 +13,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -32,7 +35,9 @@ class ArmsDealAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", please choose which neighbor gets 1 cruiser and 1 destroyer.",
+                Msg.of("ac.effect.neighbor")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -43,17 +48,21 @@ class ArmsDealAcd2ButtonHandler {
         if (p2 == null) return;
         List<Button> buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "cruiser", "placeOneNDone_skipbuild"));
-        buttons.add(Buttons.red("deleteButtons", "Don't Place"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
-                p2.getRepresentation() + ", please choose where you wish to place the _Arms Deal_ cruiser.",
+                Msg.of("ac.effect.cruiser")
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                        .build(game),
                 buttons);
         buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "destroyer", "placeOneNDone_skipbuild"));
-        buttons.add(Buttons.red("deleteButtons", "Don't Place"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
-                p2.getRepresentation() + ", please choose where you wish to place the _Arms Deal_ destroyer.",
+                Msg.of("ac.effect.destroyer")
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                        .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

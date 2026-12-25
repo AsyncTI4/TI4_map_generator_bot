@@ -3,6 +3,7 @@ package ti4.discord.interactions.commands.draft.seat;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -19,25 +20,32 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         SeatDraftable draftable = SeatDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Seats aren't draftable; you may need `/draft manage add_draftable Seat`.");
+                    event.getChannel(), Msg.of("setup.seatsArentDraftableNeed").build(getGame()));
             return;
         }
         String mapTemplateId = getGame().getMapTemplateID();
         if (mapTemplateId == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Map template ID is not set for the game.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("setup.mapTemplateIdNotSet").build(getGame()));
             return;
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);
         if (mapTemplate == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown map template: " + mapTemplateId);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.seatDraftableSetSeatsForMapTemplate.unknownMapTemplate")
+                            .with("mapTemplateId", String.valueOf(mapTemplateId))
+                            .build(getGame()));
             return;
         }
         int numSeats = mapTemplate.getPlayerCount();
         draftable.setNumSeats(numSeats);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Set the number of seats in the draft to " + draftable.getNumSeats() + " based on the map template "
-                        + mapTemplate.getAlias() + ".");
+                Msg.of("setup.seatDraftableSetSeatsForMapTemplate.setNumberSeatsDraftBased")
+                        .with("draftable", String.valueOf(draftable.getNumSeats()))
+                        .with("mapTemplate", String.valueOf(mapTemplate.getAlias()))
+                        .build(getGame()));
         draftable.validateState(getGame().getDraftManager());
     }
 }

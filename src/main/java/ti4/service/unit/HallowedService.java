@@ -19,6 +19,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -60,7 +63,9 @@ public class HallowedService {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", please choose a system to Hallow a unit.",
+                Msg.of("common.hallow.chooseSystem")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
     }
 
@@ -72,16 +77,33 @@ public class HallowedService {
         String factionChecker = player.factionButtonChecker();
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             String holderName = unitHolder.getName();
-            String holderRepresentation = unitHolder instanceof Planet
-                    ? " on " + Helper.getPlanetRepresentation(holderName, game)
-                    : " in space";
+
             for (UnitKey unit : unitHolder.getUnitKeysForPlayer(player)) {
                 if (unitHolder.getUnitCount(unit) <= unitHolder.getHallowedUnitCount(unit)) {
                     continue;
                 }
                 buttons.add(Buttons.green(
                         factionChecker + "hallow_" + tile.getPosition() + "_" + unit.asyncID() + "_" + holderName,
-                        "Hallow 1 " + unit.unitName() + holderRepresentation,
+                        unitHolder instanceof Planet
+                                ? Msg.of("common.hallow.onPlanet.button")
+                                        .with(
+                                                "unit",
+                                                Msg.of("common.unitType.name")
+                                                        .with(
+                                                                "unit",
+                                                                unit.unitType().plainName())
+                                                        .with("name", unit.unitName()))
+                                        .with("planet", Helper.getPlanetRepresentation(holderName, game))
+                                        .build(game)
+                                : Msg.of("common.hallow.inSpace")
+                                        .with(
+                                                "unit",
+                                                Msg.of("common.unitType.name")
+                                                        .with(
+                                                                "unit",
+                                                                unit.unitType().plainName())
+                                                        .with("name", unit.unitName()))
+                                        .build(game),
                         unit.unitEmoji()));
             }
         }
@@ -163,7 +185,9 @@ public class HallowedService {
         }
         buttons.add(Buttons.red("deleteButtons", "Done"));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Choose a Hallowed unit to remove its token.", buttons);
+                event.getMessageChannel(),
+                Msg.of("common.hallowed.chooseHallowedUnitRemoveIts").build(game),
+                buttons);
     }
 
     @ButtonHandler("removeHallowedUnit_")
@@ -181,8 +205,9 @@ public class HallowedService {
             ButtonHelper.deleteTheOneButton(event);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "A HALLOWED token was removed from 1 " + unit.unitName().toLowerCase()
-                            + ". Please press the Cancel Hit button.");
+                    Msg.of("common.hallowed.hallowedTokenWasRemovedFrom")
+                            .with("unit", String.valueOf(unit.unitName().toLowerCase()))
+                            .build(game));
             game.getRealPlayers()
                     .forEach(player -> ValdyrjurBreakthroughHandler.offerSejdFateWeaving(event, game, player));
         });
@@ -262,7 +287,7 @@ public class HallowedService {
 
     private static void addHallowSystemCompletionButton(List<Button> buttons, Game game, Player player) {
         if (!isHeroHallowing(game, player)) {
-            buttons.add(Buttons.blue("deleteButtons", "Done Hallowing Units"));
+            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.doneHallowingUnits.button"), Lang.of(game)));
             return;
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "valdyrjurHeroFinishHallow", "Done Hallowing Units"));
@@ -270,7 +295,7 @@ public class HallowedService {
 
     private static void addHallowUnitCompletionButton(List<Button> buttons, Game game, Player player) {
         if (!isHeroHallowing(game, player)) {
-            buttons.add(Buttons.blue("deleteButtons", "Done Hallowing Units"));
+            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.doneHallowingUnits.button"), Lang.of(game)));
             return;
         }
         buttons.add(

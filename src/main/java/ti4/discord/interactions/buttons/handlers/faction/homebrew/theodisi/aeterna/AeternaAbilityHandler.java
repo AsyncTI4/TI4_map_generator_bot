@@ -23,6 +23,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -188,7 +190,10 @@ public class AeternaAbilityHandler {
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose a planet on which to place the structure.", buttons);
+                event.getMessageChannel(),
+                Msg.of("homebrew.aeternaAbility.choosePlanetWhichPlaceStructure")
+                        .build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -258,8 +263,15 @@ public class AeternaAbilityHandler {
         game.setStoredValue(getHalfMoonPlacementKey(player), placement.position() + "|" + placedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " placed 1 neutral " + unitKey.humanReadableName() + " in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Half Moon_.");
+                Msg.of("homebrew.aeternaAbility.placed1NeutralInWithHalf")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitKey.unitType().plainName())
+                                        .with("name", unitKey.humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         sendHalfMoonUnitButtons(event, game, player, tile, placedUnits);
         ButtonHelper.deleteMessage(event);
     }
@@ -315,7 +327,7 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose the system in which to place captured neutral units with _Half Moon_.",
+                Msg.of("homebrew.aeternaAbility.chooseSystemWhichPlaceCaptured").build(game),
                 NewStuffHelper.buttonPagination(buttons, player.factionButtonChecker() + HALF_MOON_SYSTEM, page));
     }
 
@@ -333,8 +345,9 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose captured neutral units to place in " + tile.getRepresentationForButtons(game, player)
-                        + " with _Half Moon_.",
+                Msg.of("homebrew.aeternaAbility.chooseCapturedNeutralUnitsPlace")
+                        .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player)))
+                        .build(game),
                 buttons);
     }
 

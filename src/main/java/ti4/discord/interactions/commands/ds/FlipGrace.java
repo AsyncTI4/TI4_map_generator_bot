@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class FlipGrace extends GameStateSubcommand {
@@ -16,7 +17,8 @@ class FlipGrace extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Player player = getPlayer();
         if (!player.hasAbility("grace")) {
-            MessageHelper.sendMessageToEventChannel(event, "Player does not have **Grace** (Edyn faction ability).");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("homebrew.flipGrace.playerDoesNotGraceEdyn").build(getGame()));
             return;
         }
 

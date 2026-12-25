@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ibm.icu.text.MessagePattern;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -13,6 +15,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -27,47 +31,7 @@ class DiscordLimitsI18nTest {
     private static final Path MAIN_RESOURCES = Path.of("src", "main", "resources");
     private static final Path TEST_RESOURCES = Path.of("src", "test", "resources");
     private static final String LONG_TEXT = "W".repeat(40);
-    // Labels built from several short game names (count, an ally's colour, a unit state, a unit type, a system, a
-    // planet), as
-    // they were before localization. Several 40-character samples can never fit 80, so these are checked with
-    // 12-character
-    // samples instead; a longer planet name is still cut by Buttons.of at runtime, as it always was.
-    private static final Map<String, Integer> SHORT_SAMPLE_KEYS = Map.ofEntries(
-            Map.entry("tactical.landing.land.button", 12),
-            Map.entry("tactical.landing.unland.button", 12),
-            Map.entry("tactical.remove.fromSpace.button", 12),
-            Map.entry("tactical.remove.fromPlanet.button", 12),
-            Map.entry("tactical.capture.fromSpace.button", 12),
-            Map.entry("tactical.capture.fromPlanet.button", 12),
-            Map.entry("tactical.retreat.infantry.button", 12),
-            Map.entry("combat.hitOpponent.sustain.button", 12),
-            Map.entry("combat.hitOpponent.destroy.button", 12),
-            Map.entry("combat.hitOpponentGround.sustain.button", 12),
-            Map.entry("combat.hitOpponentGround.destroy.button", 12),
-            Map.entry("combat.bombard.assign.button", 12),
-            Map.entry("combat.bombard.assignGalvanized.button", 12),
-            Map.entry("combat.bombard.unassign.button", 12),
-            Map.entry("combat.bombard.unassignGalvanized.button", 12),
-            Map.entry("tactical.unitPick.move.button", 12),
-            Map.entry("tactical.unitPick.unmove.button", 12),
-            Map.entry("combat.unitPick.repair.button", 12),
-            Map.entry("combat.unitPick.sustain.button", 12),
-            Map.entry("combat.unitPick.destroy.button", 12),
-            Map.entry("combat.unitPick.remove.button", 12),
-            Map.entry("ac.resolve.strategyCard.button", 12),
-            Map.entry("ac.hand.card.button", 30),
-            Map.entry("transaction.pn.blackMarketForgery.frontier.button", 12),
-            Map.entry("transaction.pn.play.colored.button", 30),
-            Map.entry("agenda.vote.planet.button", 30),
-            Map.entry("ac.play.numberedStrategyCard.button", 30),
-            Map.entry("ac.resolve.explorationRider.exploreBreakthrough.button", 12),
-            Map.entry("ac.resolve.courageous.choose.button", 12),
-            Map.entry("ac.resolve.directHit.destroy.button", 12),
-            Map.entry("ac.resolve.luckyShot.destroy.button", 12),
-            Map.entry("ac.resolve.scuttle.remove.button", 12),
-            Map.entry("explore.localFabricators.mech.button", 30),
-            Map.entry("explore.coreMine.infantry.button", 30),
-            Map.entry("explore.volatileFuelSource.infantry.button", 30));
+    private static final Map<String, Integer> SHORT_SAMPLE_KEYS = shortSampleKeys();
     private static final long[] COUNTS = {1, 2, 5, 21, 1000};
     private static final List<SupportedLanguage> LANGUAGES = List.of(SupportedLanguage.EN, SupportedLanguage.RU);
 
@@ -232,5 +196,16 @@ class DiscordLimitsI18nTest {
         MessagePattern.Part typePart = pattern.getPart(index + 2);
         return typePart.getType() == MessagePattern.Part.Type.ARG_TYPE
                 && "number".equals(pattern.getSubstring(typePart));
+    }
+
+    private static Map<String, Integer> shortSampleKeys() {
+        Path file = TEST_RESOURCES.resolve(Path.of("i18n", "short_label_samples.txt"));
+        try (Stream<String> lines = Files.lines(file)) {
+            return lines.filter(line -> !line.isBlank() && !line.startsWith("#"))
+                    .map(line -> line.split("="))
+                    .collect(Collectors.toMap(parts -> parts[0], parts -> Integer.parseInt(parts[1])));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

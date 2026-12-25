@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -38,7 +39,7 @@ class PersonalCleanup extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("status.command.confirmYes")
-                            .with("caseOnly", Arg.raw("YES".equalsIgnoreCase(option.getAsString()) ? "yes" : "no")),
+                            .with("caseOnly", Arg.yesNo("YES".equalsIgnoreCase(option.getAsString()))),
                     getGame());
             return;
         }
@@ -54,6 +55,9 @@ class PersonalCleanup extends GameStateSubcommand {
         String ccID = Mapper.getCCID(color);
 
         for (Tile tile : tileMap.values()) {
+            if (tile.hasCC(ccID)) {
+                VerydithUnitHandler.offerMechChoice(game, player, tile);
+            }
             tile.removeCC(ccID);
             String ccPath = ImageResources.commandToken(ccID);
 

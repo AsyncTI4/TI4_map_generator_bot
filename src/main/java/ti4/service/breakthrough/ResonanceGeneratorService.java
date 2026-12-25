@@ -17,6 +17,10 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.StartCombatService;
@@ -44,6 +48,11 @@ public class ResonanceGeneratorService {
         }
     }
 
+    private static Button deleteButton(Game game, Player player) {
+        return Buttons.red(
+                player.factionButtonChecker() + "deleteButtons", Msg.of("common.deleteThese.button"), Lang.of(game));
+    }
+
     public void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {
         // not having a breach is not *technically* required, but like, why would you place an active breach if you can
         // instead flip the one there ??
@@ -57,16 +66,22 @@ public class ResonanceGeneratorService {
 
         List<Button> buttons = new ArrayList<>();
         place.stream()
-                .map(button -> button.withLabel("Place in " + button.getLabel()))
+                .map(button -> button.withLabel(Msg.of("faction.resonanceGenerator.place.button")
+                        .with("tile", button.getLabel())
+                        .build(game)))
                 .forEach(buttons::add);
         flip.stream()
-                .map(button -> button.withLabel("Flip in " + button.getLabel()))
+                .map(button -> button.withLabel(Msg.of("faction.resonanceGenerator.flip.button")
+                        .with("tile", button.getLabel())
+                        .build(game)))
                 .map(button -> button.withStyle(ButtonStyle.PRIMARY))
                 .forEach(buttons::add);
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
+        buttons.add(deleteButton(game, player));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Choose a tile to place or flip a breach.", buttons);
+                player.getCorrectChannel(),
+                Msg.of("faction.chooseTilePlaceFlipBreach").build(game),
+                buttons);
     }
 
     @ButtonHandler("flipBreach_")
@@ -90,8 +105,12 @@ public class ResonanceGeneratorService {
             newState = "inactive";
         }
 
-        String msg = player.getRepresentationNoPing() + " flipped " + oldState + " breach to " + newState + " in the "
-                + tile.getRepresentationForButtons(game, player) + " system.";
+        String msg = Msg.of("faction.resonanceGenerator.flipped")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("from", oldState)
+                .with("to", newState)
+                .with("tile", tile.getRepresentationForButtons(game, player))
+                .build(game);
         // msg += " using " + resonanceRep() + ".";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         if (Constants.TOKEN_BREACH_ACTIVE.equals(newState)) {
@@ -109,8 +128,9 @@ public class ResonanceGeneratorService {
         if (totalBreaches > 7) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " There are more than 7 breaches on the board. You will need to remove an inactive one or the one you just placed.");
+                    Msg.of("faction.resonanceGenerator.tooMany")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game));
             sendRemoveBreachButtons(player, game);
         }
     }
@@ -122,20 +142,23 @@ public class ResonanceGeneratorService {
                 String pos = tile.getPosition();
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + "removeBreach_" + pos,
-                        "Remove from " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("common.resonanceGenerator.remove.button")
+                                .with("tile", tile.getRepresentationForButtons(game, player)),
+                        Lang.of(game)));
             }
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
+        buttons.add(deleteButton(game, player));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please select an inactive breach to remove.", buttons);
+                player.getCorrectChannel(),
+                Msg.of("faction.resonanceGenerator.selectInactiveBreachRemove").build(game),
+                buttons);
     }
 
     @ButtonHandler("placeBreach_")
     private static void resolvePlaceBreach(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.replace("placeBreach_", "");
-        String source = resonanceRep();
-        if (pos.contains("_")) {
-            source = "an Exile destroyer";
+        boolean exile = pos.contains("_");
+        if (exile) {
             pos = pos.split("_")[0];
         }
         Tile tile = game.getTileByPosition(pos);
@@ -147,8 +170,11 @@ public class ResonanceGeneratorService {
             space.addToken(Constants.TOKEN_BREACH_ACTIVE);
         }
 
-        String msg = "Placed active breach in " + tile.getDetailedDescription();
-        msg += " using " + source + ".";
+        String msg = Msg.of("faction.resonanceGenerator.placedActive")
+                .with("tile", tile.getDetailedDescription())
+                .with("exile", Arg.yesNo(exile))
+                .with("name", exile ? "" : resonanceRep())
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         checkCrimsonCommanderUnlock(game, player, tile);
         if (placedActive) {
@@ -170,8 +196,9 @@ public class ResonanceGeneratorService {
             space.addToken(Constants.TOKEN_BREACH_INACTIVE);
         }
 
-        String msg = "Placed inactive breach in the " + tile.getRepresentation();
-        msg += " system using an Exile destroyer.";
+        String msg = Msg.of("faction.resonanceGenerator.placedInactive")
+                .with("tile", tile.getRepresentation(Lang.of(game)))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         checkCrimsonCommanderUnlock(game, player, tile);
         ButtonHelper.deleteMessage(event);

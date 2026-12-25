@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -36,7 +37,9 @@ public class TyrisLeaderHandler {
                 Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuildcomponent"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose the planet you wish to place 1 " + UnitEmojis.mech + " mech on.",
+                Msg.of("homebrew.tyrisLeader.choosePlanetWishPlace1")
+                        .with("unitEmojis", String.valueOf(UnitEmojis.mech))
+                        .build(game),
                 buttons);
     }
 

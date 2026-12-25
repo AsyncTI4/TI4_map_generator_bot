@@ -16,6 +16,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -72,7 +73,8 @@ public class ZelianHeroService {
                         event.getMessageChannel(), message + " - Zelian R, the Zelian heRo, has been purged.");
             } else {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Zelian R, the Zelian heRo, was not purged - something went wrong.");
+                        event.getMessageChannel(),
+                        Msg.of("leader.zelianHero.zelianRZelianHeroWas").build(game));
             }
         }
     }

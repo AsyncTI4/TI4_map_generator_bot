@@ -22,6 +22,7 @@ import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
 import ti4.service.actioncard.LieInWaitService;
 import ti4.service.emoji.CardEmojis;
+import ti4.service.emoji.MiscEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.transaction.SendDebtService;
 
@@ -66,7 +67,7 @@ class SendPN extends GameStateSubcommand {
                     if (pnName.contains(value) || pn.getKey().contains(value)) {
                         if (foundSimilarName && !cardName.equals(pnName)) {
                             MessageHelper.sendMessageToEventChannel(
-                                    event, Msg.of("transaction.command.multipleMatchesFounds"), getGame());
+                                    event, Msg.of("transaction.command.multipleMatches"), getGame());
                             return;
                         }
                         id = pn.getKey();
@@ -90,7 +91,8 @@ class SendPN extends GameStateSubcommand {
         Game game = getGame();
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 
@@ -126,13 +128,16 @@ class SendPN extends GameStateSubcommand {
                 && !targetPlayer.isPlayerMemberOfAlliance(pnOwner)) {
             targetPlayer.addPromissoryNoteToPlayArea(id);
             if (pnOwner.hasUnlockedBreakthrough("vadenbt")) {
-                SendDebtService.sendDebt(targetPlayer, pnOwner, 1);
+                if (game.getDebtPoolIcon(Constants.VADEN_DEBT_POOL) == null) {
+                    game.setDebtPoolIcon(Constants.VADEN_DEBT_POOL, MiscEmojis.SharkLoan.toString());
+                }
+                SendDebtService.sendDebt(targetPlayer, pnOwner, 1, Constants.VADEN_DEBT_POOL);
                 CommanderUnlockCheckService.checkPlayer(pnOwner, "vaden");
                 MessageHelper.sendMessageToChannel(
                         targetPlayer.getCorrectChannel(),
-                        targetPlayer.getRepresentationUnfogged() + " you sent 1 debt token to "
+                        targetPlayer.getRepresentationUnfogged() + ", you sent 1 debt token to "
                                 + pnOwner.getFactionEmojiOrColor()
-                                + ", for their \"Shark Loans\" pool, due to _Arms Brokerage_.");
+                                + ", for their \"Shark Loans\" pool, due to _High Security Vault_.");
             }
         }
 
@@ -147,7 +152,7 @@ class SendPN extends GameStateSubcommand {
                 .with("pnEmoji", Arg.emoji(CardEmojis.PN))
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer), game);
+            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer));
             MessageHelper.sendMessageToCorrectChannel(player, Msg.of("transaction.command.sent"));
         } else {
             MessageHelper.sendMessageToCorrectChannel(player, message);

@@ -20,8 +20,11 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.Ar
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.breakthrough.CymiaeBreakthroughService;
 import ti4.service.breakthrough.DeorbitBarrageService;
+import ti4.service.breakthrough.GledgeBreakthroughService;
 import ti4.service.breakthrough.PsychosporeService;
 import ti4.service.breakthrough.ResonanceGeneratorService;
 import ti4.service.breakthrough.TheIconService;
@@ -55,8 +58,9 @@ public class TeHelperBreakthroughs {
             case "bentorbt" -> DSHelperBreakthroughs.bentorBTStep1(game, player);
             case "kolumebt" -> DSHelperBreakthroughs.kolumeBTStep1(game, player);
             case "nokarbt" -> TeHelperActionCards.beginPirates(game, player, "resolveNokarBt", 0, false);
-            case "dihmohnbt" -> DSHelperBreakthroughs.dihmohnBTExhaust(game, player);
             case "cheiranbt" -> DSHelperBreakthroughs.cheiranBTExhaust(game, player);
+            case "cymiaebt" -> CymiaeBreakthroughService.discardActionCards(game, player);
+            case "gledgebt" -> GledgeBreakthroughService.offerPlanets(game, player);
             case "ashenbt" -> AshenBreakthroughHandler.postInitialButtons(event, game, player);
             case "dreambt" -> DreamBreakthroughHandler.postDreamBtMoveNexusButtons(event, game, player);
             case "ironbt" -> IronBreakthroughHandler.offerHyperstaticRelaySystems(game, player);
@@ -70,7 +74,7 @@ public class TeHelperBreakthroughs {
             default -> {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "This breakthrough either does not have an exhaust effect, or is not automated. Please resolve manually.");
+                        Msg.of("faction.breakthroughEitherDoesNotExhaust").build(game));
                 return false;
             }
         }

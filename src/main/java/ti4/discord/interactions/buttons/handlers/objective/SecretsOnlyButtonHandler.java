@@ -7,10 +7,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.objectives.SecretsOnlyService;
@@ -24,7 +24,7 @@ class SecretsOnlyButtonHandler {
                 .split("_", 2);
         if (tagAndSecret.length != 2 || !SecretsOnlyService.keep(game, player, tagAndSecret[0], tagAndSecret[1])) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("status.secretsOnly.offerGone"), Lang.of(player), game);
+                    player.getCardsInfoThread(), Msg.of("status.secretsOnly.offerGone"), Lang.of(player));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -34,22 +34,18 @@ class SecretsOnlyButtonHandler {
             SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("status.secretsOnly.kept"), lang, game)
+                    Msg.of("status.secretsOnly.kept").build(lang)
                             + " "
-                            + Texts.getBean()
-                                    .render(
-                                            Msg.of("status.secretsOnly.chooseMore")
-                                                    .with("count", Arg.count(picksLeft)),
-                                            lang,
-                                            game));
+                            + Msg.of("status.secretsOnly.chooseMore")
+                                    .with("count", Arg.count(picksLeft))
+                                    .build(lang));
         } else {
             ButtonHelper.deleteMessage(event);
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("status.secretsOnly.keptOne").with("player", Arg.raw(player.getRepresentationNoPing())),
-                Lang.forCorrectChannel(player),
-                game);
+                Msg.of("status.secretsOnly.keptOne").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                Lang.of(player));
         Game.checkSOLimit(player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (SecretsOnlyService.STARTING_OFFER_TAG.equals(tagAndSecret[0]) && !game.isFowMode()) {

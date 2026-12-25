@@ -25,12 +25,13 @@ import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
 @UtilityClass
 public class PublicDraftInfoService {
-    private static final String SUMMARY_START = "# **__Draft Picks So Far__**:";
 
     public static void send(
             DraftManager draftManager,
@@ -60,7 +61,7 @@ public class PublicDraftInfoService {
         List<String> clearOldHeaders = new ArrayList<>();
 
         for (Draftable d : draftManager.getDraftables()) {
-            String draftableHeader = getSectionHeader(d.getDisplayName());
+            String draftableHeader = getSectionHeader(DraftMessages.category(game, d));
             List<Button> buttons = new ArrayList<>(getDraftButtons(draftManager, d));
 
             clearOldHeaders.add(draftableHeader);
@@ -97,9 +98,8 @@ public class PublicDraftInfoService {
             List<String> clearAttachments,
             List<Button> extraButtons) {
         Game game = draftManager.getGame();
-        String msg = "Nobody is up to draft...";
         Player p = game.getPlayer(currentPlayerUserID);
-        if (p != null) msg = "### " + p.getPing() + " is up to draft!";
+        String msg = DraftMessages.prompt(game, p);
 
         List<Button> buttons = new ArrayList<>(extraButtons != null ? extraButtons : List.of());
         buttons = MessageHelper.addUndoButtonToList(buttons, game.getName());
@@ -123,11 +123,11 @@ public class PublicDraftInfoService {
                 continue;
             }
 
-            buttons.add(choice.button());
+            buttons.add(DraftMessages.choiceButton(draftManager.getGame(), choice));
         }
 
         // Append custom buttons
-        buttons.addAll(draftable.getCustomChoiceButtons(null));
+        buttons.addAll(draftable.getCustomChoiceButtons(null, Lang.of(draftManager.getGame())));
 
         return buttons;
     }
@@ -144,7 +144,7 @@ public class PublicDraftInfoService {
         Map<DraftableType, DraftChoice> defaultChoices = draftables.stream()
                 .collect(HashMap::new, (m, d) -> m.put(d.getType(), d.getNothingPickedChoice()), Map::putAll);
 
-        StringBuilder sb = new StringBuilder(SUMMARY_START);
+        StringBuilder sb = new StringBuilder(DraftMessages.Heading.SUMMARY.text(game));
         int pickNum = 1;
         for (String userId : playerOrder) {
             Player player = game.getPlayer(userId);
@@ -164,7 +164,7 @@ public class PublicDraftInfoService {
                         if (choice.identifyingEmoji() != null) {
                             sb.append(choice.identifyingEmoji());
                         } else {
-                            longChoiceNames.add(choice.formattedName());
+                            longChoiceNames.add(DraftMessages.choice(game, choice));
                         }
                     }
                 } else if (defaultChoices.containsKey(draftable.getType())) {
@@ -178,7 +178,7 @@ public class PublicDraftInfoService {
                 if (!longChoiceNames.isEmpty()) {
                     bulletSummary
                             .append("- ")
-                            .append(draftable.getDisplayName())
+                            .append(DraftMessages.category(game, draftable))
                             .append(": ")
                             .append(System.lineSeparator())
                             .append("  - ");
@@ -189,8 +189,10 @@ public class PublicDraftInfoService {
             if (userId.equals(nextPlayer)) sb.append("*");
             if (userId.equals(currentPlayer)) sb.append("**__");
             sb.append(player.getUserName());
-            if (userId.equals(currentPlayer)) sb.append("   <- CURRENTLY DRAFTING");
-            if (userId.equals(nextPlayer)) sb.append("   <- on deck");
+            if (userId.equals(currentPlayer))
+                sb.append("   <- " + Msg.of("setup.draft.current").build(game));
+            if (userId.equals(nextPlayer))
+                sb.append("   <- " + Msg.of("setup.draft.next").build(game));
             if (userId.equals(currentPlayer)) sb.append("__**");
             if (userId.equals(nextPlayer)) sb.append("*");
 
@@ -207,7 +209,7 @@ public class PublicDraftInfoService {
     }
 
     private static String getSectionHeader(String displayName) {
-        return "__**" + displayName.toUpperCase() + ":**__";
+        return "__**" + displayName.toUpperCase(java.util.Locale.ROOT) + ":**__";
     }
 
     // Edit previous messages
@@ -225,7 +227,7 @@ public class PublicDraftInfoService {
         Map<String, List<Button>> buttonsByHeader = new HashMap<>();
         for (Draftable draftable : draftablesToRefresh(draftManager, draftableType)) {
             buttonsByHeader.put(
-                    getSectionHeader(draftable.getDisplayName()),
+                    getSectionHeader(DraftMessages.category(draftManager.getGame(), draftable)),
                     new ArrayList<>(getDraftButtons(draftManager, draftable)));
         }
 
@@ -247,7 +249,7 @@ public class PublicDraftInfoService {
                 if (!msg.getAuthor().getId().equals(JdaService.getBotId())) continue;
                 String txt = msg.getContentRaw();
 
-                if (!summaryDone && txt.startsWith(SUMMARY_START)) {
+                if (!summaryDone && DraftMessages.Heading.SUMMARY.matches(txt)) {
                     summaryDone = true;
                     editMessage(msg, newSummary, null);
                 }
@@ -322,8 +324,10 @@ public class PublicDraftInfoService {
         Set<String> seenHeader = new HashSet<>();
         Set<String> seenAttachment = new HashSet<>();
         for (Message msg : hist.getRetrievedHistory()) {
+            if (!msg.getAuthor().getId().equals(JdaService.getBotId())) continue;
             String msgTxt = msg.getContentRaw();
-            if (msgTxt.contains("is up to draft")) {
+            if (msg.getComponentTree().findAll(Button.class).stream()
+                    .anyMatch(button -> "jwds_psd_reprintdraft".equals(button.getCustomId()))) {
                 if (removePings) msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 removePings = true;
             }
@@ -339,11 +343,11 @@ public class PublicDraftInfoService {
                 }
             }
 
-            if (msgTxt.contains(SUMMARY_START)) {
-                if (seenHeader.contains(SUMMARY_START)) {
+            if (DraftMessages.Heading.SUMMARY.matches(msgTxt)) {
+                if (seenHeader.contains(DraftMessages.Heading.SUMMARY.name())) {
                     msg.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                 } else {
-                    seenHeader.add(SUMMARY_START);
+                    seenHeader.add(DraftMessages.Heading.SUMMARY.name());
                 }
             }
 

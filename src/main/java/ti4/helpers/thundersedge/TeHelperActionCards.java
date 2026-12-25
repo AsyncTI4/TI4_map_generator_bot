@@ -36,6 +36,8 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -51,7 +53,6 @@ import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.planet.FlipTileService;
 import ti4.service.regex.RegexService;
-import ti4.service.tactical.TacticalMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
 
@@ -77,11 +78,13 @@ public class TeHelperActionCards {
 
         switch (DIGIT_PATTERN.matcher(card.getAlias()).replaceAll("")) {
             case "blackmarketdealing" ->
-                buttons.add(Buttons.green(ffcc + "transaction_BMD", "Start Black Market Transaction"));
+                buttons.add(Buttons.green(
+                        ffcc + "transaction_BMD", Msg.of("ac.resolve.te.blackMarket.button"), Lang.of(player)));
             case "brilliance" -> buttons.add(Buttons.green(ffcc + "brilliance", resolve));
             case "crashlanding" ->
                 buttons.add(Buttons.green(
-                        ffcc + "crashLandingStart", text(Msg.of("ac.resolve.te.crashLanding.start.button"), player)));
+                        ffcc + "crashLandingStart",
+                        Msg.of("ac.resolve.te.crashLanding.start.button").build(player)));
             case "crisis" -> nop(); // preset
             case "extremeduress" -> {
                 if (!isAutoResolvingExtremeDuress(player.getGame())) {
@@ -91,20 +94,23 @@ public class TeHelperActionCards {
             case "exchangeprogram" ->
                 buttons.add(Buttons.green(
                         ffcc + "exchangeProgramStart",
-                        text(Msg.of("ac.resolve.te.exchangeProgram.start.button"), player)));
+                        Msg.of("ac.resolve.te.exchangeProgram.start.button").build(player)));
             case "lieinwait" -> buttons.add(Buttons.green(ffcc + "lieInWait", resolve));
             case "mercenarycontract" -> buttons.add(Buttons.green(ffcc + "teMercenaryContract_page0", resolve));
             case "piratecontract" -> buttons.add(Buttons.green(ffcc + "pirateContract", resolve));
             case "piratefleet" -> buttons.add(Buttons.green(ffcc + "pirateFleet", resolve));
             case "puppetsonastring" ->
                 buttons.add(Buttons.green(
-                        ffcc + "startAction", text(Msg.of("ac.resolve.te.puppets.start.button"), player))); // preset
+                        ffcc + "startAction",
+                        Msg.of("ac.resolve.te.puppets.start.button").build(player))); // preset
             case "rescue" ->
-                buttons.add(
-                        Buttons.green(ffcc + "startRescue", text(Msg.of("ac.resolve.te.rescue.start.button"), player)));
+                buttons.add(Buttons.green(
+                        ffcc + "startRescue",
+                        Msg.of("ac.resolve.te.rescue.start.button").build(player)));
             case "overrule" ->
                 buttons.add(Buttons.green(
-                        ffcc + "overruleStart", text(Msg.of("ac.resolve.te.overrule.start.button"), player)));
+                        ffcc + "overruleStart",
+                        Msg.of("ac.resolve.te.overrule.start.button").build(player)));
             case "overrule_br" -> buttons.add(Buttons.green(ffcc + "overruleBrStart", "Start Overrule"));
             case "strategize" -> buttons.add(Buttons.green(ffcc + "strategize", resolve));
         }
@@ -117,16 +123,8 @@ public class TeHelperActionCards {
         return false;
     }
 
-    private static String text(Msg msg, Player player) {
-        return TacticalMessages.render(msg, player, player.getGame());
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
     private static String playerText(Msg msg, Player player) {
-        return text(withPlayer(msg, player, PlayerForm.REPRESENTATION), player);
+        return msg.withPlayer(player, PlayerForm.REPRESENTATION).build(player);
     }
 
     private static String systemText(Msg msg, Tile tile, Player player) {
@@ -135,7 +133,8 @@ public class TeHelperActionCards {
     }
 
     private static String planetText(Msg msg, String planet, Player player) {
-        return text(msg.with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, player.getGame()))), player);
+        return msg.with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, player.getGame())))
+                .build(player);
     }
 
     public static List<Button> getOverrulePrimaryButtons(Game game, Player player, boolean blueReverie) {
@@ -168,7 +167,7 @@ public class TeHelperActionCards {
             }
             buttons.add(Buttons.gray("exchangeProgramPart2_" + p2.getFaction(), p2.getFactionNameOrColor()));
         }
-        String message = text(Msg.of("ac.resolve.te.exchangeProgram.choosePlayer"), player);
+        String message = Msg.of("ac.resolve.te.exchangeProgram.choosePlayer").build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -188,7 +187,7 @@ public class TeHelperActionCards {
                     player.getCorrectChannel(), playerText(Msg.of("ac.resolve.te.extremeDuress.noTarget"), player));
             return;
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 playerText(Msg.of("ac.resolve.te.extremeDuress.chooseTarget"), player),
@@ -202,7 +201,8 @@ public class TeHelperActionCards {
         Player target = game.getPlayerFromColorOrFaction(color);
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), text(Msg.of("ac.resolve.te.extremeDuress.targetNotFound"), player));
+                    player.getCorrectChannel(),
+                    Msg.of("ac.resolve.te.extremeDuress.targetNotFound").build(player));
             return;
         }
         game.removeStoredValue(EXTREME_DURESS);
@@ -237,7 +237,8 @@ public class TeHelperActionCards {
         ActionCardTargets.record(game, "Crisis", crisisPlayer, player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + "turnEnd", text(Msg.of("turn.end.endTurn.button"), player)));
+                player.factionButtonChecker() + "turnEnd",
+                Msg.of("turn.end.endTurn.button").build(player)));
         buttons.add(Buttons.green("crisisSabotaged_" + player.getColor(), deleteIfSabodLabel(CRISIS_NAME, player)));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), pleaseResolve(CRISIS_NAME, player), buttons);
         return true;
@@ -248,7 +249,9 @@ public class TeHelperActionCards {
     }
 
     private static String deleteIfSabodLabel(String cardName, Player player) {
-        return text(Msg.of("ac.resolve.te.deleteIfSabod.button").with("card", Arg.raw(cardName)), player);
+        return Msg.of("ac.resolve.te.deleteIfSabod.button")
+                .with("card", Arg.raw(cardName))
+                .build(player);
     }
 
     @ButtonHandler("crisisSabotaged_")
@@ -321,8 +324,10 @@ public class TeHelperActionCards {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
                 target.factionButtonChecker() + "concedeToED_" + duressPlayer.getFaction(),
-                text(Msg.of("ac.resolve.te.extremeDuress.concede.button"), target)));
-        buttons.add(Buttons.green("deleteButtons", text(Msg.of("ac.resolve.te.extremeDuress.giveIn.button"), target)));
+                Msg.of("ac.resolve.te.extremeDuress.concede.button").build(target)));
+        buttons.add(Buttons.green(
+                "deleteButtons",
+                Msg.of("ac.resolve.te.extremeDuress.giveIn.button").build(target)));
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(), pleaseResolve(EXTREME_DURESS_NAME, target), buttons);
     }
@@ -363,8 +368,9 @@ public class TeHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton(
                     player.factionButtonChecker() + "getACFrom_" + p2.getFaction() + LIE_IN_WAIT_SUFFIX, "gray", p2));
         }
-        String message = text(
-                withPlayer(Msg.of("ac.resolve.te.lieInWait.chooseNeighbors"), player, PlayerForm.UNFOGGED), player);
+        String message = Msg.of("ac.resolve.te.lieInWait.chooseNeighbors")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
@@ -391,7 +397,7 @@ public class TeHelperActionCards {
                         UnitEmojis.infantry));
             }
         }
-        String message = text(Msg.of("ac.resolve.te.crashLanding.choose"), player);
+        String message = Msg.of("ac.resolve.te.crashLanding.choose").build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -417,7 +423,8 @@ public class TeHelperActionCards {
         game.removeStoredValue("coexistFlag");
 
         String message = planetText(
-                withPlayer(Msg.of("ac.resolve.te.crashLanding.crashed"), player, PlayerForm.REPRESENTATION)
+                Msg.of("ac.resolve.te.crashLanding.crashed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
                         .with("unit", "infantry".equals(unit) ? "infantry" : "mech"),
                 planet,
                 player);
@@ -447,7 +454,7 @@ public class TeHelperActionCards {
         }
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "loseAFleetCultural",
-                text(Msg.of("ac.resolve.te.exchangeProgram.loseFleetToken.button"), player)));
+                Msg.of("ac.resolve.te.exchangeProgram.loseFleetToken.button").build(player)));
         String message = playerText(Msg.of("ac.resolve.te.exchangeProgram.choosePlanet"), player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
 
@@ -462,7 +469,8 @@ public class TeHelperActionCards {
         }
         buttons.add(Buttons.red(
                 p2.factionButtonChecker() + "loseAFleetCultural",
-                text(Msg.of("ac.resolve.te.exchangeProgram.loseFleetTokenPartner.button"), p2)));
+                Msg.of("ac.resolve.te.exchangeProgram.loseFleetTokenPartner.button")
+                        .build(p2)));
         message = playerText(Msg.of("ac.resolve.te.exchangeProgram.choosePlanetPartner"), p2);
         MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), message, buttons);
 
@@ -496,8 +504,9 @@ public class TeHelperActionCards {
             }
         }
         boolean pingOwner = owner != null && !game.isFowMode();
-        Msg placed = withPlayer(Msg.of("ac.resolve.te.exchangeProgram.placed"), player, PlayerForm.REPRESENTATION)
-                .with("ownerPing", pingOwner ? "yes" : "no")
+        Msg placed = Msg.of("ac.resolve.te.exchangeProgram.placed")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("ownerPing", Arg.yesNo(pingOwner))
                 .with("owner", pingOwner ? Arg.player(owner, PlayerForm.REPRESENTATION) : Arg.raw(""));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), planetText(placed, planet, player));
         ButtonHelper.deleteMessage(event);
@@ -506,15 +515,18 @@ public class TeHelperActionCards {
 
     @ButtonHandler("loseAFleetCultural")
     private static void loseAFleetCultural(Game game, Player player, ButtonInteractionEvent event) {
-        String mahactReason = "due to failing to reach an agreement on _Exchange Program_";
-        MahactTokenService.removeFleetCC(game, player, mahactReason);
+        MahactTokenService.removeFleetCC(
+                game,
+                player,
+                Msg.of("common.mahactTokens.reason.exchangeProgram")
+                        .with("card", Arg.model(ModelType.ACTION_CARD, "exchangeprogram")));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler("overruleStart")
     private static void resolveOverrule(Game game, Player player, ButtonInteractionEvent event) {
         List<Button> buttons = getOverrulePrimaryButtons(game, player, false);
-        String message = text(Msg.of("ac.resolve.te.overrule.chooseStrategyCard"), player);
+        String message = Msg.of("ac.resolve.te.overrule.chooseStrategyCard").build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -533,45 +545,46 @@ public class TeHelperActionCards {
         if (isReadiedForStrategize(game, player, 1)) {
             buttons.add(Buttons.green(
                     "leadershipGenerateCCButtons",
-                    text(Msg.of("ac.resolve.te.strategize.leadership.button"), player),
+                    Msg.of("common.spendGainCommandTokens.button").build(player),
                     CardEmojis.SC1));
         }
         if (isReadiedForStrategize(game, player, 2)) {
             buttons.add(Buttons.green(
-                    "diploRefresh2",
-                    text(Msg.of("ac.resolve.te.strategize.diplomacy.button"), player),
-                    CardEmojis.SC2));
+                    "diploRefresh2", Msg.of("common.ready2Planets.button").build(player), CardEmojis.SC2));
         }
         if (isReadiedForStrategize(game, player, 3)) {
             buttons.add(Buttons.green(
-                    "draw2 AC",
-                    text(Msg.of("ac.resolve.te.strategize.politics.button"), player),
-                    CardEmojis.getACEmoji(game)));
+                    "draw2 AC", Msg.of("common.draw2ActionCards.button").build(player), CardEmojis.getACEmoji(game)));
         }
         if (isReadiedForStrategize(game, player, 4)) {
-            buttons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK);
-            buttons.add(Buttons.CONSTRUCTION_PLACE_1_PDS);
+            buttons.add(Buttons.green(
+                    "construction_spacedock", Msg.of("scs.controls.dock.button"), Lang.of(game), UnitEmojis.spacedock));
+            buttons.add(Buttons.green(
+                    "construction_pds", Msg.of("common.place1Pds.button"), Lang.of(game), UnitEmojis.pds));
         }
         if (isReadiedForStrategize(game, player, 5)) {
             buttons.add(Buttons.green(
-                    "non_sc_refresh", text(Msg.of("ac.resolve.te.strategize.trade.button"), player), MiscEmojis.comm));
+                    "non_sc_refresh",
+                    Msg.of("common.replenishCommodities.button").build(player),
+                    MiscEmojis.comm));
         }
         if (isReadiedForStrategize(game, player, 6)) {
             buttons.add(Buttons.green(
-                    "warfareBuild", text(Msg.of("ac.resolve.te.strategize.warfare.button"), player), CardEmojis.SC6));
+                    "warfareBuild", Msg.of("common.buildHome.button").build(player), CardEmojis.SC6));
         }
         if (isReadiedForStrategize(game, player, 7)) {
             if (player.hasAbility("propagation")) {
                 buttons.add(Buttons.green(
-                        "leadershipGenerateCCButtons_", text(Msg.of("ac.resolve.te.strategize.nekro.button"), player)));
+                        "leadershipGenerateCCButtons_",
+                        Msg.of("common.gain3CommandTokensNekro.button").build(player)));
             } else {
-                buttons.add(Buttons.GET_A_TECH.withEmoji(CardEmojis.SC7.asEmoji()));
+                buttons.add(Buttons.getATech(Lang.of(game)).withEmoji(CardEmojis.SC7.asEmoji()));
             }
         }
         if (isReadiedForStrategize(game, player, 8)) {
             buttons.add(Buttons.green(
                     "non_sc_draw_so",
-                    text(Msg.of("ac.resolve.te.strategize.imperial.button"), player),
+                    Msg.of("common.drawSecretObjective.button").build(player),
                     CardEmojis.SecretObjective));
         }
 
@@ -598,8 +611,9 @@ public class TeHelperActionCards {
         List<Button> buttons = getReadiedStrategyCardSecondaryButtons(game, player);
         buttons.addAll(OnyxxaAbilityHandler.getStrategicFluidityPrimaryButtons(game, player));
 
-        String message =
-                text(withPlayer(Msg.of("ac.resolve.te.strategize.prompt"), player, PlayerForm.UNFOGGED), player);
+        String message = Msg.of("ac.resolve.te.strategize.prompt")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(player);
         String msg2 = playerText(Msg.of("ac.resolve.te.strategize.tokenDeducted"), player);
         if (player.getStrategicCC() > 0) {
 
@@ -610,7 +624,7 @@ public class TeHelperActionCards {
         } else {
             msg2 = playerText(Msg.of("ac.resolve.te.strategize.noToken"), player);
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
         ButtonHelper.deleteMessage(event);
@@ -663,7 +677,7 @@ public class TeHelperActionCards {
             resolvePiratesGeneric(event, game, player, tile, "2 inf " + planet);
             player.setTg(player.getTg() - 2);
             String message = planetText(
-                    withPlayer(Msg.of("ac.resolve.te.mercenaryContract.paid"), player, PlayerForm.REPRESENTATION),
+                    Msg.of("ac.resolve.te.mercenaryContract.paid").withPlayer(player, PlayerForm.REPRESENTATION),
                     planet,
                     player);
             if (tile != null && tile.isFracture()) {
@@ -688,11 +702,13 @@ public class TeHelperActionCards {
             }
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "rescuePart2_" + pos + "_" + tile.getPosition(),
-                    tile.getRepresentationForButtons()));
+                    tile.getRepresentationForButtons(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                text(withPlayer(Msg.of("ac.resolve.te.rescue.chooseSystem"), player, PlayerForm.UNFOGGED), player),
+                Msg.of("ac.resolve.te.rescue.chooseSystem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -703,11 +719,12 @@ public class TeHelperActionCards {
         Tile tile = game.getTileByPosition(pos);
         String pos2 = buttonID.split("_")[1];
         Tile tile2 = game.getTileByPosition(pos2);
-        Msg message = withPlayer(Msg.of("ac.resolve.te.rescue.chooseShip"), player, PlayerForm.UNFOGGED)
-                .with("from", Arg.raw(tile.getRepresentation()))
-                .with("to", Arg.raw(tile2.getRepresentation()));
+        Msg message = Msg.of("ac.resolve.te.rescue.chooseShip")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("from", Arg.raw(tile.getRepresentation(Lang.of(game))))
+                .with("to", Arg.raw(tile2.getRepresentation(Lang.of(game))));
         List<Button> buttons = ButtonHelperHeroes.getArgentHeroStep3Buttons(game, player, "spoof_" + pos2 + "_" + pos);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), text(message, player), buttons);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message.build(player), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -724,17 +741,20 @@ public class TeHelperActionCards {
     }
 
     public static void beginPirates(Game game, Player player, String prefix, int cost, boolean allowRes) {
-        Msg chooseSystem = withPlayer(Msg.of("ac.resolve.te.pirates.chooseSystem"), player, PlayerForm.REPRESENTATION)
+        Msg chooseSystem = Msg.of("ac.resolve.te.pirates.chooseSystem")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("note", "none")
                 .with("cost", Arg.count(cost))
                 .with("old", Arg.raw(String.valueOf(player.getTg())))
                 .with("new", Arg.raw(String.valueOf(player.getTg() - cost)));
         if (allowRes) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), text(Msg.of("ac.resolve.te.pirates.pay"), player), buttons);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.resolve.te.pirates.pay").build(player),
+                    buttons);
         } else if (cost == 0) {
             chooseSystem = chooseSystem.with("note", "free");
         } else if (player.getTg() < cost) {
@@ -743,7 +763,7 @@ public class TeHelperActionCards {
             chooseSystem = chooseSystem.with("note", "deducted");
             player.setTg(player.getTg() - cost);
         }
-        String message = text(chooseSystem, player);
+        String message = chooseSystem.build(player);
 
         Predicate<Tile> emptyTile = Tile.tileHasNoPlayerShips(game)
                 .and(tile -> !tile.getTileModel().isHyperlane())
@@ -834,7 +854,7 @@ public class TeHelperActionCards {
         for (String planet : player.getExhaustedPlanets()) {
             if (ButtonHelper.checkForTechSkips(game, planet)) {
                 String id = "biostimsReady_planet_" + planet;
-                String label = planetText(Msg.of("ac.resolve.te.brilliance.ready.button"), planet, player);
+                String label = planetText(Msg.of("common.ready.button"), planet, player);
                 buttons.add(Buttons.green(id, label));
             }
         }
@@ -851,27 +871,22 @@ public class TeHelperActionCards {
                 if (game.isFowMode()) {
                     buttons.add(Buttons.gray(
                             id,
-                            text(
-                                    Msg.of("ac.resolve.te.brilliance.unlockOneFog.button")
-                                            .with("color", Arg.raw(p.getColor())),
-                                    player)));
+                            Msg.of("ac.resolve.te.brilliance.unlockOneFog.button")
+                                    .with("color", Arg.raw(p.getColor()))
+                                    .build(player)));
                 } else {
-                    String label = text(
-                            Msg.of("ac.resolve.te.brilliance.unlockNamed.button")
-                                    .with(
-                                            "name",
-                                            Arg.raw(p.getBreakthroughModel().getName())),
-                            player);
+                    String label = Msg.of("ac.resolve.te.brilliance.unlockNamed.button")
+                            .with("name", Arg.raw(p.getBreakthroughModel().getName()))
+                            .build(player);
                     buttons.add(Buttons.gray(id, label, p.getFactionEmoji()));
                 }
             } else if (lockedCount > 1) {
                 String owner =
                         game.isFowMode() ? p.getColor() : p.getFactionModel().getShortName();
-                String label = text(
-                        Msg.of("ac.resolve.te.brilliance.unlockMany.button")
-                                .with("count", Arg.count(lockedCount))
-                                .with("name", Arg.raw(owner)),
-                        player);
+                String label = Msg.of("ac.resolve.te.brilliance.unlockMany.button")
+                        .with("count", Arg.count(lockedCount))
+                        .with("name", Arg.raw(owner))
+                        .build(player);
                 if (game.isFowMode()) {
                     buttons.add(Buttons.gray(id, label));
                 } else {

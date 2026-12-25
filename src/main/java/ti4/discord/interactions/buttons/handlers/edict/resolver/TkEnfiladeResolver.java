@@ -21,6 +21,10 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.UnitEmojis;
@@ -35,16 +39,18 @@ public class TkEnfiladeResolver implements EdictResolver {
 
     private static List<Button> tyrantButtons(Player player) {
         String id = player.factionButtonChecker() + "enfilade_";
-        List<Button> buttons = new ArrayList<>(placeButtons(player));
-        buttons.add(Buttons.red(id + "destroy", "Destroy 1 Structure", "💥"));
+        List<Button> buttons = new ArrayList<>(placeButtons(player.getGame(), player));
+        buttons.add(
+                Buttons.red(id + "destroy", Msg.of("agenda.edict.destroy.button"), Lang.of(player.getGame()), "💥"));
         return buttons;
     }
 
-    private static List<Button> placeButtons(Player player) {
+    private static List<Button> placeButtons(Game game, Player player) {
         String id = (player != null ? player.factionButtonChecker() : "") + "enfilade_";
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(id + "sd", "Place 1 Space Dock", UnitEmojis.spacedock));
-        buttons.add(Buttons.green(id + "pds", "Place 1 PDS", UnitEmojis.pds));
+        buttons.add(
+                Buttons.green(id + "sd", Msg.of("common.place1SpaceDock.button"), Lang.of(game), UnitEmojis.spacedock));
+        buttons.add(Buttons.green(id + "pds", Msg.of("common.place1Pds.button"), Lang.of(game), UnitEmojis.pds));
         return buttons;
     }
 
@@ -52,10 +58,9 @@ public class TkEnfiladeResolver implements EdictResolver {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), playerPing(player), tyrantButtons(player));
 
-        String addl = "-# Note this happens after the tyrant would choose to destroy a stucture,";
-        addl += " so you may choose to wait until they resolve that step";
+        String addl = Msg.of("agenda.edict.after").build(game);
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getMainGameChannel(), gamePing(game, addl), placeButtons(null));
+                game.getMainGameChannel(), gamePing(game, addl), placeButtons(game, null));
     }
 
     @ButtonHandler("enfilade_")
@@ -69,23 +74,26 @@ public class TkEnfiladeResolver implements EdictResolver {
         switch (buttonID) {
             case "enfilade_sd" -> {
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "sd", "placeOneNDone_skipbuild");
-                String message = ident + ", choose the planet you wish to place a Space Dock on:";
+                String message =
+                        Msg.of("agenda.edict.dock").with("player", ident).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
             case "enfilade_pds" -> {
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "pds", "placeOneNDone_skipbuild");
-                String message = ident + ", choose the planet you wish to place a PDS on:";
+                String message =
+                        Msg.of("agenda.edict.pds").with("player", ident).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             }
             case "enfilade_destroy" -> {
                 List<Button> buttons = getTargetButtonsForEnfiladeDestroy(game, player);
-                String message = ident + ", choose the player whose structure you wish to destroy:";
+                String message =
+                        Msg.of("agenda.edict.target").with("player", ident).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 primaryResolved = false;
             }
         }
         if (primaryResolved && game.isFowMode()) {
-            String msg = "The tyrant has resolved _Enfilade_, if anyone was waiting on that.";
+            String msg = Msg.of("agenda.edict.resolvedEnfilade").build(game);
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
         }
     }
@@ -109,7 +117,10 @@ public class TkEnfiladeResolver implements EdictResolver {
             if (targets == 0) continue;
 
             String id = player.factionButtonChecker() + "enfiladeTarget_" + p2.getFaction();
-            String label = "Target " + targets + " " + p2.getFactionNameOrColor() + " structures";
+            String label = Msg.of("agenda.edict.structures")
+                    .with("count", targets)
+                    .with("player", p2.getFactionNameOrColor())
+                    .build(game);
             buttons.add(Buttons.red(id, label, p2.fogSafeEmoji()));
         }
         return buttons;
@@ -137,19 +148,26 @@ public class TkEnfiladeResolver implements EdictResolver {
                         String stateDescr = state.humanDescr() + (state == UnitState.none ? "" : " ");
 
                         String id = partialID + key.unitType().getValue() + "_" + state.name();
-                        String label = "Destroy " + stateDescr + key.humanReadableName();
-                        if (uh instanceof Space) {
-                            label += " in tile " + t.getPosition();
-                        } else {
-                            label += " on " + uh.getRepresentation(game);
-                        }
+                        String label = uh instanceof Space
+                                ? Msg.of("agenda.edict.space")
+                                        .with("state", stateDescr)
+                                        .with("unit", key.humanReadableName())
+                                        .with("tile", t.getPosition())
+                                        .build(game)
+                                : Msg.of("agenda.edict.planet")
+                                        .with("state", stateDescr)
+                                        .with("unit", key.humanReadableName())
+                                        .with("planet", uh.getRepresentation(game))
+                                        .build(game);
                         buttons.add(Buttons.red(id, label, key.unitEmoji()));
                     }
                 }
             }
         }
-        String msg = player.getRepresentationUnfogged() + ", choose one of " + victim.fogSafeEmoji()
-                + "'s structures to destroy:";
+        String msg = Msg.of("agenda.edict.whichStructure")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("victim", Arg.player(victim, PlayerForm.FACTION_EMOJI))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -169,19 +187,22 @@ public class TkEnfiladeResolver implements EdictResolver {
             var unit = ParseUnitService.simpleParsedUnit(target, type, uh, 1);
             DestroyUnitService.destroyUnit(event, tile, game, unit, false, state);
 
-            String msgFormat = "%s destroyed the " + type.getUnitTypeEmoji() + " belonging to %s ";
-            if (uh instanceof Space) {
-                msgFormat += " in tile " + tile.getPosition();
-            } else {
-                msgFormat += " on " + uh.getRepresentation(game);
-            }
+            Msg destroyed = uh instanceof Space
+                    ? Msg.of("agenda.edict.spaceDestroyed").with("tile", tile.getPosition())
+                    : Msg.of("agenda.edict.planetDestroyed").with("planet", uh.getRepresentation(game));
 
             if (game.isFowMode()) {
-                String msg = String.format(msgFormat, player.getRepresentationUnfogged(), target.getRepresentation());
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+                Msg msg = destroyed
+                        .with("unit", type.getUnitTypeEmoji())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("owner", Arg.player(target, PlayerForm.REPRESENTATION));
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, game);
             }
-            String msg = String.format(msgFormat, player.getRepresentationNoPing(), target.getRepresentationUnfogged());
-            MessageHelper.sendMessageToChannel(target.getCorrectChannel(), msg);
+            Msg msg = destroyed
+                    .with("unit", type.getUnitTypeEmoji())
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("owner", Arg.player(target, PlayerForm.UNFOGGED));
+            MessageHelper.sendMessageToChannel(target.getCorrectChannel(), msg, game);
 
             ButtonHelper.deleteMessage(event);
         });

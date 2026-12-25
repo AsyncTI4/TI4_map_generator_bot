@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -65,7 +67,7 @@ public class OrbitalEvacuationLLButtonHandler {
         List<Button> buttons = getDestinationButtons(game, player, source);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You control no other planet for _Orbital Evacuation_.");
+                    event.getMessageChannel(), Msg.of("ac.effect.noPlanet").with("card", "_Orbital Evacuation_"), game);
             return;
         }
         MessageHelper.editMessageWithButtons(
@@ -116,9 +118,16 @@ public class OrbitalEvacuationLLButtonHandler {
         game.removeStoredValue(STATE + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 "
-                        + type.humanReadableName() + " from " + Helper.getPlanetRepresentation(state[1], game) + " to "
-                        + Helper.getPlanetRepresentation(destination, game) + " with _Orbital Evacuation_.");
+                Msg.of("ac.orbitalEvacuationLL.moved1FromToWithOrbital")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("planet", Helper.getPlanetRepresentation(state[1], game))
+                        .with("planet2", Helper.getPlanetRepresentation(destination, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         sendSourceButtons(game, player, event.getMessageChannel());
     }
@@ -150,8 +159,14 @@ public class OrbitalEvacuationLLButtonHandler {
                 if (planet.getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + SOURCE + type.name() + "|" + planet.getName(),
-                            "Move 1 " + type.humanReadableName() + " from "
-                                    + Helper.getPlanetRepresentation(planet.getName(), game)));
+                            Msg.of("ac.orbitalEvacuationLL.move1From.button")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", type.plainName())
+                                                    .with("name", type.humanReadableName()))
+                                    .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                    .build(game)));
                 }
             }
         }
@@ -164,7 +179,9 @@ public class OrbitalEvacuationLLButtonHandler {
             if (!planet.equals(source) && game.getTileFromPlanet(planet) != null) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DESTINATION + planet,
-                        "Move to " + Helper.getPlanetRepresentation(planet, game)));
+                        Msg.of("ac.orbitalEvacuationLL.moveTo.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)));
             }
         }
         return buttons;

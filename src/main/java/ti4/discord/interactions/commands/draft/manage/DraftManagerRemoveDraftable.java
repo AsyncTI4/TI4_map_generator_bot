@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 import ti4.service.draft.DraftableType;
@@ -27,10 +28,17 @@ class DraftManagerRemoveDraftable extends GameStateSubcommand {
         boolean removed = draftManager.getDraftables().removeIf(d -> d.getType().equals(draftableType));
 
         if (removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Removed draftable of type: " + draftableTypeStr);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerRemoveDraftable.removedDraftableType")
+                            .with("draftableTypeStr", String.valueOf(draftableTypeStr))
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "No draftable of type: " + draftableTypeStr + " found to remove.");
+                    event.getChannel(),
+                    Msg.of("setup.draftManagerRemoveDraftable.noDraftableTypeFoundRemove")
+                            .with("draftableTypeStr", String.valueOf(draftableTypeStr))
+                            .build(game));
         }
     }
 }

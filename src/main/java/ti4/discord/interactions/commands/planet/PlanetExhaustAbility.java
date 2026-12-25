@@ -28,7 +28,10 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -92,8 +95,11 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
         PlanetModel model = Mapper.getPlanet(planet);
         MessageChannel channel = player.getCorrectChannel();
 
-        SupportedLanguage language = Lang.forCorrectChannel(player);
-        String exhaustMsg = player.getFactionEmoji() + " used the " + model.localizedName(language) + " ability:";
+        SupportedLanguage language = Lang.of(player);
+        String exhaustMsg = Msg.of("planet.planetAbility.used")
+                .with("emoji", player.getFactionEmoji())
+                .with("planet", model.localizedName(language))
+                .build(language);
         MessageHelper.sendMessageToChannelWithEmbed(channel, exhaustMsg, model.getLegendaryEmbed(language));
 
         String output = "blank";
@@ -105,18 +111,20 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                 int commCount = player.getCommodities();
                 if (commCount == 0) {
                     output =
-                            "Use buttons to gain 2 trade goods. You have no commodities, but you may pretend to convert them to trade goods if you wish to futilely exhaust Mallice.";
+                            Msg.of("planet.planetAbility.mallice.noCommodities").build(language);
                 } else {
-                    output = "Use buttons to gain 2 trade goods or to convert all " + commCount
-                            + " of your commodities to trade goods.";
+                    output = Msg.of("planet.planetAbility.mallice.convert")
+                            .with("count", String.valueOf(commCount))
+                            .build(language);
                 }
-                buttons.add(Buttons.green("mallice_2_tg", "Gain 2 Trade Goods"));
-                buttons.add(Buttons.green("mallice_convert_comm", "Convert Commodities"));
+                buttons.add(Buttons.green("mallice_2_tg", Msg.of("planet.gain2TradeGoods.button"), Lang.of(game)));
+                buttons.add(Buttons.green(
+                        "mallice_convert_comm", Msg.of("planet.convertCommodities.button"), Lang.of(game)));
             }
             case "hopesend" -> {
-                output = "Use buttons to drop 1 mech on a planet or to draw 1 action card.";
+                output = Msg.of("planet.planetAbility.hopesEnd").build(language);
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.DRAW_1_ACTION_CARD_DELETE);
+                buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
             }
             case "alfheim" -> {
                 channel = player.getCardsInfoThread();
@@ -139,49 +147,59 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                         + " exhausted _Hrungnir's Husk_. Other players cannot use **SPACE CANNON** against their ships during this tactical action's Movement step.";
             }
             case "primor" -> {
-                output = "Use buttons to drop 2 infantry on a planet.";
+                output = Msg.of("planet.planetAbility.primor").build(language);
                 buttons.addAll(Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
             }
-            case "thundersedge" -> {
-                output = "Use buttons to do another action.";
+            case "thundersedge", "apollo" -> {
+                output = Msg.of("planet.planetAbility.thundersEdge").build(language);
                 buttons.addAll(StartTurnService.getStartOfTurnButtons(player, game, true, null, true));
             }
+            case "minerva", "terminus" -> output = "blank";
             case "garbozia" -> {
                 NewStuffHelper.resolveGarboziaTE(event, game, player, "garbozia_page0");
                 output = "blank";
             }
             case "mrte", "mc" -> {
                 channel = player.getCardsInfoThread();
-                output = player.getRepresentation()
-                        + ", please choose a secret objective to discard - the bot will automatically draw a replacement:";
+                output = Msg.of("planet.planetAbility.mecatol.discardSecret")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(language);
                 buttons.addAll(SecretObjectiveHelper.getSODiscardButtonsWithSuffix(player, "redraw"));
             }
             case "ordinianc4", "ordinian" -> {
                 ActionCardHelper.drawActionCards(player, 1);
-                String msg = "Your current command tokens are " + player.getCCRepresentation()
-                        + ". Use buttons to gain 1 command token.";
+                String msg = Msg.of("planet.planetAbility.ordinian")
+                        .with("tokens", player.getCCRepresentation())
+                        .build(language);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(), msg, ButtonHelper.getGainCCButtons(player));
             }
             case "faunus" -> {
-                output = player.getRepresentationUnfogged()
-                        + ", please choose a planet to gain control of, that is non-home, non-legendary planet, with no units, and has no attachments.";
-                if (game.isFowMode()) output += " Additionally, in Fog of War, you need vision of the planet.";
+                output = Msg.of("planet.planetAbility.faunus")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("fog", Arg.yesNo(game.isFowMode()))
+                        .build(language);
                 buttons = FaunusService.getFaunusButtons(game, player);
             }
             case "emelpar" -> {
-                output = player.getRepresentationUnfogged() + " please choose a component to ready.";
+                output = Msg.of("planet.planetAbility.emelpar")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(language);
                 buttons = EmelparService.getReadyComponentButtons(game, player);
             }
 
             case "industrex" -> {
-                output = player.getRepresentationUnfogged() + " please choose a ship type to place.";
+                output = Msg.of("planet.planetAbility.industrex")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(language);
                 buttons.addAll(IndustrexService.getIndustrexButtonsPart1(game, player));
             }
             case "tempesta" -> {
                 PlanetModel tempesta = Mapper.getPlanet("tempesta");
-                output = player.getFactionEmojiOrColor() + " is using _" + tempesta.getLegendaryAbilityName()
-                        + "_ to apply +1 movement to one ship.";
+                output = Msg.of("planet.planetAbility.tempesta")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .with("ability", tempesta.localizedLegendaryAbilityName(language))
+                        .build(language);
                 game.setStoredValue("tempestaUsed", player.getFaction());
             }
             case "fenrir" -> {
@@ -203,7 +221,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                                 + " that were on the card).");
             }
             case "mirage", "illusion", "phantasm" -> {
-                output = "Use buttons to put 2 fighters with your ships.";
+                output = Msg.of("planet.planetAbility.flightAcademy").build(language);
                 buttons.addAll(Helper.getTileWithShipsPlaceUnitButtons(player, game, "2ff", "placeOneNDone_skipbuild"));
             }
             // Homebrew
@@ -337,7 +355,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             }
         }
 
-        if (!buttons.isEmpty()) buttons.add(Buttons.DELETE_BUTTONS);
+        if (!buttons.isEmpty()) buttons.add(Buttons.deleteButtons(Lang.of(game)));
         if (!"blank".equalsIgnoreCase(output)) {
             MessageHelper.sendMessageToChannelWithButtons(channel, output, buttons);
         }
@@ -351,7 +369,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             if (!techM.isUnitUpgrade()
                     && (techM.getFaction().isEmpty()
                             || techM.getFaction().orElse("").isEmpty())) {
-                buttons.add(Buttons.gray(factionChecker + "newPrism@" + tech, techM.getName()));
+                buttons.add(Buttons.gray(factionChecker + "newPrism@" + tech, techM.localizedName(Lang.of(player))));
             }
         }
         return buttons;

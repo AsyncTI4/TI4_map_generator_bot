@@ -20,6 +20,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -344,16 +346,18 @@ public class AeternaLeadersHandler {
                         .from(sourceTile.getPosition())
                         .contains(destination.getPosition())
                 || destination.getTileModel().isHyperlane()
-                || hasOtherPlayersShips(game, player, destination)) {
+                || hasNonNeutralShips(game, destination)) {
             return;
         }
 
         AddUnitService.addUnits(event, destination, game, game.getNeutral().getColor(), "1 " + payload[1]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 neutral " + payload[1] + " in "
-                        + destination.getRepresentationForButtons(game, player)
-                        + " with Morwen Deyth, the Aeterna agent.");
+                Msg.of("homebrew.aeternaLeaders.placed1NeutralInWithMorwen")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("payload", payload[1])
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -372,8 +376,14 @@ public class AeternaLeadersHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + SELECT_AGENT_SHIP + tile.getPosition() + "|"
                                 + unitKey.asyncID(),
-                        "Destroy 1 " + unitKey.humanReadableName() + " in "
-                                + tile.getRepresentationForButtons(game, player),
+                        Msg.of("homebrew.aeternaLeaders.destroy1In.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", unitKey.unitType().plainName())
+                                                .with("name", unitKey.humanReadableName()))
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game),
                         unitKey.unitEmoji()));
             }
         }
@@ -386,7 +396,7 @@ public class AeternaLeadersHandler {
         List<Button> buttons = new ArrayList<>();
         for (String position : Adjacency.of(game, player).forEffects().from(sourceTile.getPosition())) {
             Tile tile = game.getTileByPosition(position);
-            if (tile == null || tile.getTileModel().isHyperlane() || hasOtherPlayersShips(game, player, tile)) {
+            if (tile == null || tile.getTileModel().isHyperlane() || hasNonNeutralShips(game, tile)) {
                 continue;
             }
             buttons.add(Buttons.green(
@@ -397,9 +407,9 @@ public class AeternaLeadersHandler {
         return buttons;
     }
 
-    private static boolean hasOtherPlayersShips(Game game, Player player, Tile tile) {
-        return game.getRealPlayersNDummies().stream()
-                .anyMatch(otherPlayer ->
-                        otherPlayer != player && FoWHelper.playerHasActualShipsInSystem(otherPlayer, tile));
+    private static boolean hasNonNeutralShips(Game game, Tile tile) {
+        return game.getPlayers().values().stream()
+                .filter(otherPlayer -> !otherPlayer.isNeutral())
+                .anyMatch(otherPlayer -> FoWHelper.playerHasActualShipsInSystem(otherPlayer, tile));
     }
 }

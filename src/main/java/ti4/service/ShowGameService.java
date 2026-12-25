@@ -24,6 +24,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -59,8 +61,7 @@ public class ShowGameService {
             return true;
         }
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event,
-                "Until this Fog of War game ends, its map can only be viewed in your private channel or the GM room.");
+                event, Msg.of("fow.map.private").build(game));
         return false;
     }
 
@@ -300,13 +301,20 @@ public class ShowGameService {
             channel = game.getBotMapUpdatesThread();
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Map Image sent to " + game.getBotMapUpdatesThread().getJumpUrl());
+                    Msg.of("game.showGame.mapImageSent")
+                            .with(
+                                    "game",
+                                    String.valueOf(game.getBotMapUpdatesThread().getJumpUrl()))
+                            .build(game));
         } else {
             Optional<MessageChannel> privateChannel = redirectedPrivateChannel(game, event);
             if (privateChannel.isPresent()) {
                 channel = privateChannel.get();
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Map Image sent to " + channel.getJumpUrl());
+                        event.getMessageChannel(),
+                        Msg.of("game.showGame.mapImageSentByChannel")
+                                .with("channel", String.valueOf(channel.getJumpUrl()))
+                                .build(game));
             }
         }
         return channel;
@@ -334,7 +342,7 @@ public class ShowGameService {
             return true;
         }
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Could not find a game to show. Please use this from a current game channel.");
+                event, Msg.of("fow.map.noGame").build(Lang.of(event, game)));
         return false;
     }
 }

@@ -67,6 +67,19 @@ class SystemPickerServiceTest extends BaseTi4Test {
     }
 
     @Test
+    void russianRingsKeepTheirNumbersAndTargetIds() {
+        List<Button> en = SystemPickerService.firstStepButtons(player, game);
+        game.setLanguage("ru");
+        List<Button> ru = SystemPickerService.firstStepButtons(player, game);
+        assertEquals(
+                List.of("Центр (1)", "Кольцо №1 (6)", "Кольцо №11 (1)", "Кольцо №12 (3)", "Кольцо №13 (3)"),
+                labels(ru));
+        assertEquals(
+                en.stream().map(Button::getCustomId).toList(),
+                ru.stream().map(Button::getCustomId).toList());
+    }
+
+    @Test
     void withoutSectorsRingsCountFromTheCentreAndEmptyRingsAreSkipped() {
         assertEquals(
                 List.of("Centre (1)", "Ring #1 (6)", "Ring #11 (1)", "Ring #12 (3)", "Ring #13 (3)"),

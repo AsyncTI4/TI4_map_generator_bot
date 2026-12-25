@@ -8,35 +8,54 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.NaaluCommanderService;
 import ti4.service.leader.PlayHeroService;
+import ti4.service.transaction.CardSendTracker;
 
 @UtilityClass
 class NaaluButtonHandler {
 
+    private static final String ORACLE_SEND_PREFIX = "naaluOracleSend_";
+    private static final CardSendTracker HERO_TRACKER = new CardSendTracker(
+            "heroCardsNaalu_",
+            Msg.of("faction.heroCards.status"),
+            Msg.of("faction.heroCards.finished").with("faction", "Naalu"));
+
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
         Leader playerLeader = player.unsafeGetLeader("naaluhero");
-        StringBuilder message2 = new StringBuilder(player.getRepresentation())
-                .append(" played ")
-                .append(Helper.getLeaderFullRepresentation(playerLeader));
+        String leader = Helper.getLeaderFullRepresentation(playerLeader);
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    message2
-                            + " - The Oracle, the Naalu hero, has been purged. \n\n Sent buttons to resolve to everyone's channels");
+                    Msg.of("faction.naalu.hero.purged")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .with("leader", leader)
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The Oracle, the Naalu hero, was not purged - something went wrong");
+                    event.getMessageChannel(),
+                    Msg.of("faction.naalu.oracleNaaluHeroWasNot").build(game));
+            return;
         }
-        ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
-                game,
-                player,
-                "The Oracle, the Naalu hero, has been played and you must send a promissory note. Please choose the promissory note you wish to send.");
+        var pending = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
+                game, player, Msg.of("faction.naalu.hero.sendNote").build(game), ORACLE_SEND_PREFIX);
+        HERO_TRACKER.start(game, player, pending);
         ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler(ORACLE_SEND_PREFIX)
+    public static void sendOracleNote(Player player, Game game, String buttonID, ButtonInteractionEvent event) {
+        String receiverAndNote = buttonID.substring(ORACLE_SEND_PREFIX.length());
+        if (!ButtonHelperHeroes.sendChosenPromissoryNote(player, game, receiverAndNote, event)) return;
+        String receiverFaction = receiverAndNote.substring(0, receiverAndNote.indexOf('_'));
+        HERO_TRACKER.sent(game, game.getPlayerFromColorOrFaction(receiverFaction), player);
     }
 
     @ButtonHandler("naaluCommander")

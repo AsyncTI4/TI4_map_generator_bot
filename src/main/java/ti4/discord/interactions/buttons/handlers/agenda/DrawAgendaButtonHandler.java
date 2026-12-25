@@ -18,12 +18,12 @@ class DrawAgendaButtonHandler {
     public static void drawAgenda2(ButtonInteractionEvent event, Game game, Player player) {
         if (!game.getStoredValue("hasntSetSpeaker").isEmpty() && !game.isHomebrewSCMode()) {
             MessageHelper.sendMessageToCorrectChannel(
-                    player, AgendaTexts.withPlayer(Msg.of("agenda.draw.speakerFirst"), player, PlayerForm.UNFOGGED));
+                    player, Msg.of("agenda.draw.speakerFirst").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         AgendaHelper.drawAgenda(2, game, player);
         MessageHelper.sendMessageToCorrectChannel(
-                player, AgendaTexts.withPlayer(Msg.of("agenda.draw.drew"), player, PlayerForm.UNFOGGED_NO_PING));
+                player, Msg.of("agenda.draw.drew").withPlayer(player, PlayerForm.UNFOGGED_NO_PING));
         ButtonHelper.deleteMessage(event);
     }
 }

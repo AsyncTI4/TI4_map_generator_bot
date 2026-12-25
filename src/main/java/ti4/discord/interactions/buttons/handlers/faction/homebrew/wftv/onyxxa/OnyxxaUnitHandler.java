@@ -14,6 +14,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -44,8 +46,10 @@ public class OnyxxaUnitHandler {
             if (!isFlagshipInOrAdjacentSystem(game, player, tile)) continue;
             offerFlagshipButton(
                     player,
-                    player.getRepresentationUnfogged() + ", a space combat is starting in "
-                            + tile.getRepresentationForButtons(game, player));
+                    Msg.of("homebrew.onyxxaUnit.aSpaceCombatIsStartingIn")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
         }
     }
 
@@ -68,7 +72,7 @@ public class OnyxxaUnitHandler {
     public static void onyxxaFlagshipWin(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please spend 1 influence.", spendButtons);
+                player.getCorrectChannel(), Msg.of("common.spend1Influence").build(game), spendButtons);
         List<Button> ccButtons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

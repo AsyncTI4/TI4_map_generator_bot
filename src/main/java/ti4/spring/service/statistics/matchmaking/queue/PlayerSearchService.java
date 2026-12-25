@@ -76,6 +76,7 @@ public class PlayerSearchService {
             if (addedUserIds.size() >= openSlots) break;
             if (party.size() > openSlots - addedUserIds.size()) continue;
             if (party.members().stream().anyMatch(member -> takenUserIds.contains(member.getUserId()))) continue;
+            if (criteria.tigl() != party.party().isTigl()) continue;
             if (!doesConfigMatch(criteria, party, targetSize)) continue;
 
             Set<String> partyRanks = partyRanks(party, partyData);

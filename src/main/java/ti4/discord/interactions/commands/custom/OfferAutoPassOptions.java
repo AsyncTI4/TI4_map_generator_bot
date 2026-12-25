@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
 import ti4.helpers.PlayerPreferenceHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class OfferAutoPassOptions extends GameStateSubcommand {
@@ -19,6 +20,7 @@ class OfferAutoPassOptions extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         PlayerPreferenceHelper.offerSetAutoPassOnSaboButtons(getGame(), null);
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Offered options");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(), Msg.of("game.offeredOptions").build(getGame()));
     }
 }

@@ -21,6 +21,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -50,7 +52,7 @@ public final class TeHelperPromissories {
         List<Button> buttons = ListTechService.getTechButtons(techsToAdd, player, "shareKnowledge");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Please choose the technology you wish to copy until the end of Status Phase.",
+                Msg.of("faction.chooseTechnologyWishCopyUntil").build(game),
                 buttons);
     }
 
@@ -61,7 +63,7 @@ public final class TeHelperPromissories {
         if (matcher.matches()) {
             String destination = matcher.group("pos");
             List<Button> buttons = getCourierTransportButtons(game, player, destination);
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
             String msg = player.getRepresentation() + ", please choose which structures you wish to move.";
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);

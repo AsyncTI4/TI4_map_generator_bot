@@ -17,6 +17,8 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.service.statistics.matchmaking.MatchmakingRatingEventService;
 
@@ -99,7 +101,10 @@ class PlayerAverageOpponentMmrStatisticsService {
         }
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Player Average Opponent MMR", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("stats.playerAverageOpponentMmrStatistics.playerAverageOpponentMmr"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private record GamePlayers(List<String> ratingUserIds, List<String> participantIds) {}

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -59,8 +60,25 @@ class OfferResponderTest extends BaseTi4Test {
         return table.test.contextFor(table.nekro, Set.of(), NOW, prompts);
     }
 
+    /** The pressed button; Reject and Counter without the offer number, which these tests do not depend on. */
     private static String pressed(Optional<AiDecision> decision) {
-        return decision.map(AiTestGame::pressedId).orElse("");
+        return decision.map(AiTestGame::pressedId)
+                .orElse("")
+                .replaceFirst("^((?:reject|reset)Offer_[a-z]+)_\\d+$", "$1");
+    }
+
+    // Offers sent before the bot put the offer number in every id have Reject and Counter buttons without one.
+    @Test
+    void answersALegacyOfferWithUnnumberedRejectAndCounter() {
+        TradeTable table = TradeTable.withAiSol();
+        table.nekroAndSolNeighbour();
+        table.stock(table.nekro, 3, 0);
+        table.stock(table.sol, 3, 0);
+        offer(table, "wash", 1, WASH);
+        AiPrompt legacy = TradeButtons.hidden(
+                "legacy", NOW, List.of("acceptOffer_blue_1", "rejectOffer_blue", "resetOffer_blue"));
+
+        assertThat(pressed(answer(table, legacy))).isEqualTo("acceptOffer_blue_1");
     }
 
     private static Deal counterTarget(TradeTable table) {

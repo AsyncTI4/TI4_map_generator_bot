@@ -159,8 +159,8 @@ class PseudoLocalizerTest extends BaseTi4Test {
         Texts texts = new Texts(IcuMessageSources.create(List.of("i18n/test/sample")));
         Msg msg = Msg.of("sample.braces").with("name", Arg.raw("Jol-Nar Ordinance"));
 
-        String pseudo = texts.render(msg, SupportedLanguage.PSEUDO, null);
-        String english = texts.render(msg, SupportedLanguage.EN, null);
+        String pseudo = texts.build(msg, SupportedLanguage.PSEUDO);
+        String english = texts.build(msg, SupportedLanguage.EN);
 
         assertThat(english).isEqualTo("Literal {braces} around Jol-Nar Ordinance");
         assertThat(pseudo)

@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.async.DieRollSequenceService;
 import ti4.service.emoji.ExploreEmojis;
@@ -94,11 +96,11 @@ class PlunderAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (planet == null || !player.hasPlanet(planetName)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Plunder_ for that planet.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Plunder_"), game);
             return;
         }
 
-        rollUntilTen(player, game, planetName, getDiceCount(planet), "is rolling");
+        rollUntilTen(player, game, planetName, getDiceCount(planet), false);
     }
 
     @ButtonHandler("plunderKeepRolling_")
@@ -107,19 +109,25 @@ class PlunderAcd2ButtonHandler {
         int separator = payload.indexOf('_');
         ButtonHelper.deleteMessage(event);
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resume _Plunder_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.resume").with("card", "_Plunder_"), game);
             return;
         }
         int remainingDice = Integer.parseInt(payload.substring(0, separator));
-        rollUntilTen(player, game, payload.substring(separator + 1), remainingDice, "keeps rolling");
+        rollUntilTen(player, game, payload.substring(separator + 1), remainingDice, true);
     }
 
-    private static void rollUntilTen(Player player, Game game, String planetName, int diceCount, String verb) {
+    private static void rollUntilTen(Player player, Game game, String planetName, int diceCount, boolean continuing) {
         List<DiceHelper.Die> shownRolls = untilFirstSuccess(DiceHelper.rollDice(RELIC_THRESHOLD, diceCount));
         MessageChannel channel = player.getCorrectChannel();
-        String header = player.getRepresentation() + " " + verb + " up to " + diceCount + " "
-                + (diceCount == 1 ? "die" : "dice") + " for _Plunder_ on "
-                + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + ".";
+        String header = Msg.of("ac.plunderAcd2.roll")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with(
+                        "detail",
+                        continuing ? Msg.of("homebrew.plunder.continueRoll") : Msg.of("homebrew.plunder.startRoll"))
+                .with("diceCount", diceCount)
+                .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                .build(game);
         String relicButtonId = player.factionButtonChecker() + "drawRelic";
         String keepRollingButtonId = player.factionButtonChecker() + "plunderKeepRolling_"
                 + (diceCount - shownRolls.size()) + "_" + planetName;

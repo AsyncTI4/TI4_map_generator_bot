@@ -10,6 +10,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelperTwilightsFallActionCards;
 import ti4.helpers.DiceHelper.Die;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.agenda.IxthianArtifactService;
 import ti4.service.emoji.MiscEmojis;
@@ -20,17 +22,31 @@ public class TfLegacyOfIxthResolver implements EdictResolver {
     @Getter
     public String edict = "tf-legacy_of_ixth";
 
-    private static final List<Button> buttons = List.of(
-            Buttons.green("drawSingularNewSpliceCard_ability", "Draw 1 Ability", MiscEmojis.tf_ability),
-            Buttons.green("drawSingularNewSpliceCard_units", "Draw 1 Unit Upgrade", TechEmojis.UnitUpgradeTech),
-            Buttons.green("drawSingularNewSpliceCard_genome", "Draw 1 Genome", MiscEmojis.tf_genome));
+    private static List<Button> buttons(Game game) {
+        return List.of(
+                Buttons.green(
+                        "drawSingularNewSpliceCard_ability",
+                        Msg.of("common.draw1Ability.button"),
+                        Lang.of(game),
+                        MiscEmojis.tf_ability),
+                Buttons.green(
+                        "drawSingularNewSpliceCard_units",
+                        Msg.of("common.draw1UnitUpgrade.button"),
+                        Lang.of(game),
+                        TechEmojis.UnitUpgradeTech),
+                Buttons.green(
+                        "drawSingularNewSpliceCard_genome",
+                        Msg.of("common.draw1Genome.button"),
+                        Lang.of(game),
+                        MiscEmojis.tf_genome));
+    }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
         Die d10 = new Die(6);
 
         IxthianArtifactService.informGameAndWatchPartyAndExhaustHeart(game, d10, false, true);
         if (d10.isSuccess()) {
-            MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), gamePing(game), buttons);
+            MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), gamePing(game), buttons(game));
         } else {
             Tile tile = game.getMecatolTile();
             ButtonHelperTwilightsFallActionCards.sendDestroyButtonsForSpecificTileAndSurrounding(game, tile);

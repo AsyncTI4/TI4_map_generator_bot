@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
-import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +27,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -88,7 +86,7 @@ class EndTurnPromptTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     @Test
@@ -157,19 +155,6 @@ class EndTurnPromptTest extends BaseTi4Test {
     }
 
     @Test
-    void cardsInfoThreadUsesThePlayerLanguageAndOtherChannelsTheCorrectChannelLanguage() {
-        ThreadChannel thread =
-                channel.createThreadChannel("Cards Info-promptgame-sol", true).complete();
-        try (MockedStatic<Lang> lang = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
-            lang.when(() -> Lang.of(player)).thenReturn(SupportedLanguage.PSEUDO);
-            lang.when(() -> Lang.forCorrectChannel(player)).thenReturn(SupportedLanguage.EN);
-
-            assertThat(TurnMessages.promptLanguage(thread, player)).isEqualTo(SupportedLanguage.PSEUDO);
-            assertThat(TurnMessages.promptLanguage(channel, player)).isEqualTo(SupportedLanguage.EN);
-        }
-    }
-
-    @Test
     void nullChannelIsASilentNoOpLikeTheOldStringSend() {
         // player.getCorrectChannel() / getPrivateChannel() / getMainGameChannel() can be null; the old String path
         // returned early in MessageHelper, so the migrated helper must not throw either.
@@ -179,7 +164,6 @@ class EndTurnPromptTest extends BaseTi4Test {
         TurnMessages.sendEndTurnPrompt(null, player, TurnMessages.endTurnPromptEndTurn(), buttons());
 
         assertThat(discord.allMessages()).hasSize(before);
-        assertThat(TurnMessages.promptLanguage(null, player)).isEqualTo(Lang.forCorrectChannel(player));
     }
 
     /** The String send the call sites used before the migration, as the reference for content and tagging. */

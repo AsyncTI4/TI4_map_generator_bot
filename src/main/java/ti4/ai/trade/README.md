@@ -162,10 +162,12 @@ all own-turn deals (and the wait for an extortion answer) run before the tactica
 - **Invoked when:** `PendingOffers.observe` (in `TradeRules.observe`), `TradeRules.rescindStale` (rule order 3);
   `record` from `OfferBuilder.send`.
 - **Inputs:** AI memory `tradePending|<partner>` = `(offerNumber, sentAt, purpose, expiresAt, openKey,
-  rescindTarget)`; the engine stored value `offerFrom<AI>To<partner>` (offer counter).
+  rescindTarget)`; the engine stored value `offerFrom<AI>To<partner>` (offer counter). The engine raises the counter
+  by 1 when an offer opens and by 1 when it closes (accepted, rejected, countered, rescinded, or replaced by a new
+  draft), so a first offer is number 1 and a later one lands at the stored counter + 2.
 - **Algorithm:**
-  - `follow`: engine counter below the record for more than 60 s → the send never landed, drop it. Counter above the
-    record → superseded, drop it. Items with the partner gone → **accepted**: extortion `accepted` hook, trust
+  - `follow`: engine counter below the record for more than 60 s → the send never landed, drop it. Counter 1 above the record →
+    the partner answered it; more than 1 above → superseded, drop it. Items with the partner gone → **accepted**: extortion `accepted` hook, trust
     `ACCEPTED_OFFER` (+0.1), window used, technology hold granted, settlement marked accepted and the follower stamped
     as paid (except `FACILITATION_SETTLE`). It also remembers the Rescind button once seen.
   - Reply timeouts (`replyTimeout`): extortion 5 min (AI) / 15 min (human); other offers to an AI 5 min; to a human
@@ -179,8 +181,10 @@ all own-turn deals (and the wait for an extortion answer) run before the tactica
   - `rescind`: penalise trust only when the reason is `EXPIRED`, or `WINDOW_CLOSED` with a human, and only if the
     partner could have covered its side: unpaid settlement → `FREE_FOLLOW_UNPAID` or `EXCLUDED_REPLENISH_UNPAID`
     (−0.3), unpaid collection → `COLLECTION_UNPAID` (−0.2). Extortion not crossed → `Extortion.refused`. Crossed
-    settlement → `TradeCardRules.countered`. Press the newest `rescindOffer_<color>` (also the `_BMD_` black-market
-    variant) or the remembered one; with none and no draft, start a cleanup draft. With no Rescind button while a
+    settlement → `TradeCardRules.countered`. Press the newest `rescindOffer_<color>_<number>` whose number is still the counter (or an older button without a
+    number; also the `_BMD_` black-market
+    variant) or the remembered one; with none and no draft, start a cleanup draft (an offer the partner rejected or countered is
+    always cleared this way, because its Rescind button no longer does anything). With no Rescind button while a
     draft is open it returns empty and keeps the record (it retries on a later tick).
   - `adoptOrphan`: items with a partner but no record (after restart or undo): if an unanswered Rescind button newer
     than the last build exists, adopt it as `ADOPTED`; otherwise queue a cleanup draft.
@@ -223,8 +227,8 @@ flowchart TD
 - **Role:** decides.
 - **Purpose:** answer offers made to the AI: accept, counter or reject.
 - **Invoked when:** `TradeRules.answerOffers` (rule order 3), every tick.
-- **Inputs:** AI-thread prompts with an unowned `acceptOffer_<color>_<number>`, `rejectOffer_<color>` and
-  `resetOffer_<color>` ("Reject and CounterOffer"); the deal from `Deal.between(offerer, seat)`.
+- **Inputs:** AI-thread prompts with an unowned `acceptOffer_<color>_<number>`, `rejectOffer_<color>_<number>` and
+  `resetOffer_<color>_<number>` ("Reject and CounterOffer"); the deal from `Deal.between(offerer, seat)`.
 - **Outputs / decisions:** press Accept, press Reject, or start a counter draft via `OfferBuilder.startCounter`
   (which presses the counter button).
 - **Algorithm:** returns nothing while a payment is pending (`PaymentRules.isPending`). Per visible offer, newest
@@ -867,8 +871,8 @@ components (section 4).
 
 #### Answering an incoming offer
 
-- **Trigger:** a prompt in the AI's private thread with an unowned `acceptOffer_<color>_<n>`, `rejectOffer_<color>`
-  and `resetOffer_<color>`, where `n` equals the game's stored `offerFrom<offerer>To<AI>` and items exist.
+- **Trigger:** a prompt in the AI's private thread with an unowned `acceptOffer_<color>_<n>`, `rejectOffer_<color>_<number>`
+  and `resetOffer_<color>_<number>`, where `n` equals the game's stored `offerFrom<offerer>To<AI>` and items exist.
 - **Responsible:** `OfferResponder.answer`, rule order 3 (before any own deal).
 - **Choices:** Accept, Counter (via `OfferBuilder.startCounter`), Reject, or no answer (stale, changed, waiting).
 - **Selection:** the ordered `verdict` list in [section 4](#incomingoffer-and-offerresponder). Special

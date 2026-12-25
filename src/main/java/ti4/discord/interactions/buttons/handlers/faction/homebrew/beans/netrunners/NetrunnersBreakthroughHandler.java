@@ -18,6 +18,9 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -45,7 +48,9 @@ public class NetrunnersBreakthroughHandler {
         List<Button> buttons = getTargetButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "There is no player to select for _Emotet_.");
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.netrunnersBreakthrough.thereNoPlayerSelectEmotet")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -277,14 +282,18 @@ public class NetrunnersBreakthroughHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet, game) + " with _Emotet_.");
+                Msg.of("homebrew.netrunnersBreakthrough.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentation() + ", " + owner.getRepresentationNoPing()
-                            + " placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(planet, game) + ".");
+                    Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

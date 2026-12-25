@@ -21,7 +21,7 @@ class CombatRollNotesTextTest extends BaseTi4Test {
     private static final int[] COUNTS = {0, 1, 2, 3, 12};
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private static String en(String key, int count) {
@@ -40,7 +40,7 @@ class CombatRollNotesTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("combat.notes.noBombardmentTarget")))
                 .isEqualTo(
                         "No valid bombardment target found. Please assign bombardment to a planet using the buttons and try again.");
-        assertThat(en(Msg.of("combat.notes.cannotFindPlanet")
+        assertThat(en(Msg.of("common.cannotFindPlanetTile")
                         .with("planet", Arg.raw("jord"))
                         .with("tile", Arg.raw("101"))))
                 .isEqualTo("Cannot find the planet " + "jord" + " on tile " + "101" + ".");

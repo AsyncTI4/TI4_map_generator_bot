@@ -28,6 +28,11 @@ import ti4.game.Space;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -46,10 +51,11 @@ import ti4.service.unit.CheckUnitContainmentService;
 
 public final class CryypterHelper {
     // Revised Politics SC
-    public static List<Button> getCryypterSC3Buttons(int sc) {
-        Button followButton = Buttons.green("sc_follow_" + sc, "Spend A Strategy Token");
-        Button noFollowButton = Buttons.blue("sc_no_follow_" + sc, "Not Following");
-        Button drawCards = Buttons.gray("cryypterSC3Draw", "Draw Action Cards", CardEmojis.ActionCard);
+    public static List<Button> getCryypterSC3Buttons(int sc, SupportedLanguage lang) {
+        Button followButton = Buttons.green("sc_follow_" + sc, Msg.of("scs.follow.spendToken.button"), lang);
+        Button noFollowButton = Buttons.blue("sc_no_follow_" + sc, Msg.of("scs.follow.notFollowing.button"), lang);
+        Button drawCards = Buttons.gray(
+                "cryypterSC3Draw", Msg.of("common.cryypter.drawActionCards.button"), lang, CardEmojis.ActionCard);
         return List.of(drawCards, followButton, noFollowButton);
     }
 
@@ -73,7 +79,9 @@ public final class CryypterHelper {
         // TODO: Implement swap function to only replace specific ACs?
         game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_cryypter"));
         // TODO: swap Xxcha and Keleres!Xxcha heroes
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Set game to Voices of the Council mode.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Msg.of("common.setGameVoicesCouncilMode").build(game));
     }
 
     // Envoys
@@ -497,8 +505,12 @@ public final class CryypterHelper {
 
                     List<Button> buttons2 = new ArrayList<>();
                     buttons2.add(Buttons.green(
-                            "handleNaazEnvoy_Gain", "Purge 2 fragments to gain relic", ExploreEmojis.Relic));
-                    buttons2.add(Buttons.gray("handleNaazEnvoy_Bottom", "Put relic on the bottom of the deck")
+                            "handleNaazEnvoy_Gain",
+                            Msg.of("common.purge2FragmentsGainRelic.button"),
+                            Lang.of(game),
+                            ExploreEmojis.Relic));
+                    buttons2.add(Buttons.gray(
+                                    "handleNaazEnvoy_Bottom", Msg.of("common.putRelicBottomDeck.button"), Lang.of(game))
                             .withEmoji(Emoji.fromUnicode("🔽")));
                     buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons2);
@@ -666,16 +678,23 @@ public final class CryypterHelper {
         String tokenName = "creuss" + type;
         Tile tile = game.getTileByPosition(tilePos);
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        String msg = player.getRepresentation() + " moved " + MiscEmojis.getCreussWormhole(tokenName) + " " + type
-                + " wormhole to " + tile.getRepresentationForButtons(game, player);
+        String origin = "";
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                msg += " (from " + tile_.getRepresentationForButtons(game, player) + ")";
+                origin = tile_.getRepresentationForButtons(game, player);
                 break;
             }
         }
-        msg += ".";
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("common.cryypter.movedWormholeTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
+                        .with("type", type)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("moved", Arg.yesNo(!origin.isEmpty()))
+                        .with("origin", origin)
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -721,7 +740,8 @@ public final class CryypterHelper {
         if (player.hasTechReady("cryypter_pi")) {
             planetButtons.add(Buttons.blue(
                     "exhaustForVotes_cryypterpi_4",
-                    "Use Predictive Intelligence Votes (4)",
+                    Msg.of("common.predictiveIntelligenceVotes4.button"),
+                    Lang.of(player.getGame()),
                     TechEmojis.CyberneticTech));
         }
     }

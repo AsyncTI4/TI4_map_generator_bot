@@ -19,9 +19,11 @@ class AgendaModelTest extends BaseTi4Test {
         agendaModel = new AgendaModel();
     }
 
+    // Works on a copy: Mapper's models are shared by every test in the run, and changing the real Ixthian Artifact's
+    // alias here made DataOverlayTest reject the Russian "artifact" overlay whenever this test ran first.
     @Test
     void testIsValid() {
-        AgendaModel ixthian = Mapper.getAgenda("artifact");
+        AgendaModel ixthian = copyOf(Mapper.getAgenda("artifact"));
         assertTrue(ixthian.isValid());
 
         ixthian.setAlias("testAlias");
@@ -73,5 +75,23 @@ class AgendaModelTest extends BaseTi4Test {
         searchTags.add("testTag2");
         agendaModel.setSearchTags(searchTags);
         assertEquals(searchTags, agendaModel.getSearchTags());
+    }
+
+    private static AgendaModel copyOf(AgendaModel original) {
+        AgendaModel copy = new AgendaModel();
+        copy.setAlias(original.getAlias());
+        copy.setName(original.getName());
+        copy.setType(original.getType());
+        copy.setTarget(original.getTarget());
+        copy.setText1(original.getText1());
+        copy.setText2(original.getText2());
+        copy.setNotes(original.getNotes());
+        copy.setForEmoji(original.getForEmoji());
+        copy.setAgainstEmoji(original.getAgainstEmoji());
+        copy.setMapText(original.getMapText());
+        copy.setImageURL(original.getImageURL());
+        copy.setSource(original.getSource());
+        copy.setSearchTags(new ArrayList<>(original.getSearchTags()));
+        return copy;
     }
 }

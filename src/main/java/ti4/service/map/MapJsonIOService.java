@@ -24,6 +24,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
@@ -49,7 +51,9 @@ public class MapJsonIOService {
         String url = event.getValue("url").getAsString();
         String jsonString = URLReaderHelper.readFromURL(url, event.getChannel());
         if (jsonString == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Failed to read JSON from URL.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("map.mapJsonIO.failedReadJsonFromUrl").build(game));
             return;
         }
         importMapFromJson(game, jsonString, event.getChannel());
@@ -255,21 +259,31 @@ public class MapJsonIOService {
             }
 
             imported = true;
-            MessageHelper.sendMessageToChannel(feedbackChannel, "Map imported from JSON.");
+            MessageHelper.sendMessageToChannel(
+                    feedbackChannel, Msg.of("map.mapImportedJson").build(game));
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
-                    "Add frontier tokens?",
-                    Arrays.asList(Buttons.green("addFrontierTokens", "Yes"), Buttons.DONE_DELETE_BUTTONS));
+                    Msg.of("map.addFrontierTokens").build(game),
+                    Arrays.asList(
+                            Buttons.green(
+                                    "addFrontierTokens",
+                                    Msg.of("common.yes.button").build(game)),
+                            Buttons.doneDeleteButtons(Lang.of(game))));
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(game), "Failed to import map from JSON " + Constants.solaxPing(), e);
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    "Failed to import map from JSON: " + e.getMessage() + "\n-# Solax has been pinged");
+                    Msg.of("map.mapJsonIO.failedImportMapFromJson")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
         }
 
         if (!errorSb.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    feedbackChannel, "Some parts of the map did not import cleanly:\n" + errorSb);
+                    feedbackChannel,
+                    Msg.of("map.mapJsonIO.somePartsMapDidNot")
+                            .with("errorSb", String.valueOf(errorSb))
+                            .build(game));
         }
         return imported;
     }

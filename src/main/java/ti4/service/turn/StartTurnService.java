@@ -19,6 +19,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.WarGamesBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.BorrowedTimeLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PoliticalMarriageLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -63,10 +65,10 @@ import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -205,14 +207,16 @@ public class StartTurnService {
             initiative = player.getSCs().toArray()[0];
         }
         Msg buttonText = TurnMessages.turnButtonsPrompt(initiative);
-        List<Button> buttons = getStartOfTurnButtons(player, game, false, event, Lang.forCorrectChannel(player));
+        List<Button> buttons = getStartOfTurnButtons(player, game, false, event, Lang.of(player));
         MessageChannel gameChannel =
                 game.getMainGameChannel() == null ? event.getMessageChannel() : game.getMainGameChannel();
 
         game.updateActivePlayer(player);
         game.setPhaseOfGame("action");
+        BeansExploreHandler.offerEnigmaAtTurnStart(game, player);
         PlayerAreaWarningService.warnPlayer(game, player);
         AeternaPromissoryHandler.offerStasisFighterPlacement(event, game, player);
+        GhotiPromissoryHandler.offerAtTurnStart(player);
         ThirtyKSecretHooks.onTurnStart(game, player);
         ThirtyKRelicHooks.onTurnStart(game, player);
         VisionOfElepharHandler.offerAtStartOfTurn(game, player);
@@ -238,9 +242,9 @@ public class StartTurnService {
             boolean finalGoingToPass = goingToPass;
             Runnable sendTurnPrompt = () -> {
                 SupportedLanguage lang = Lang.of(player);
-                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), TurnMessages.render(text, lang, game));
+                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), TurnMessages.build(text, lang));
                 if (!finalGoingToPass) {
-                    MessageHelper.sendTurnButtonsToChannel(player.getPrivateChannel(), buttonText, lang, game, buttons);
+                    MessageHelper.sendTurnButtonsToChannel(player.getPrivateChannel(), buttonText, lang, buttons);
                 }
             };
             if (!postFogMapThen(event, game, player, sendTurnPrompt)) {
@@ -255,11 +259,11 @@ public class StartTurnService {
 
         } else {
             SupportedLanguage lang = Lang.of(game);
-            MessageHelper.sendMessageToChannel(gameChannel, TurnMessages.render(text, lang, game));
+            MessageHelper.sendMessageToChannel(gameChannel, TurnMessages.build(text, lang));
             sendMissedSCFollows(gameChannel, game, player, lang);
             reviveInfantryII(player);
             if (!goingToPass) {
-                MessageHelper.sendTurnButtonsToChannel(gameChannel, buttonText, lang, game, buttons);
+                MessageHelper.sendTurnButtonsToChannel(gameChannel, buttonText, lang, buttons);
             }
         }
         if (player.hasUnit("ashen_mech")) {
@@ -288,12 +292,9 @@ public class StartTurnService {
         for (Player p2 : game.getRealPlayers()) {
             if (!game.getStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction())
                     .isEmpty()) {
-                String msg2 = Texts.getBean()
-                        .render(
-                                StartTurnMessages.futureMessageFromThePast(game.getStoredValue(
-                                        "futureMessageFor_" + player.getFaction() + "_" + p2.getFaction())),
-                                Lang.of(player),
-                                game);
+                String msg2 = StartTurnMessages.futureMessageFromThePast(
+                                game.getStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction()))
+                        .build(player);
                 MessageHelper.sendMessageToPlayerCardsInfoThread(p2, StartTurnMessages.futureMessageDelivered(p2));
                 WhisperService.sendWhisper(game, p2, player, msg2, "n", p2.getCardsInfoThread(), event.getGuild());
                 game.setStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction(), "");
@@ -311,7 +312,7 @@ public class StartTurnService {
                                 || game.playerHasLeaderUnlockedOrAlliance(p2, "crimsoncommander"))
                         && p2.getCommodities() > 0
                         && player.getNeighbouringPlayers(true).contains(p2)) {
-                    SupportedLanguage washLang = Lang.forCorrectChannel(player);
+                    SupportedLanguage washLang = Lang.of(player);
                     List<Button> buttonsRedCreuss = new ArrayList<>();
                     buttonsRedCreuss.add(Buttons.green(
                             player.factionButtonChecker() + "redCreussWashFull_" + p2.getUserID(),
@@ -361,7 +362,7 @@ public class StartTurnService {
         }
 
         if (!game.getStoredValue("pathOf" + player.getFaction()).isEmpty()) {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToCorrectChannel(
                     player,
                     StartTurnMessages.pathPointsTowards(player, game.getStoredValue("pathOf" + player.getFaction())));
@@ -383,7 +384,7 @@ public class StartTurnService {
     }
 
     public static String getMissedSCFollowsText(Game game, Player player) {
-        return getMissedSCFollowsText(game, player, Lang.forCorrectChannel(player));
+        return getMissedSCFollowsText(game, player, Lang.of(player));
     }
 
     public static String getMissedSCFollowsText(Game game, Player player, SupportedLanguage lang) {
@@ -393,7 +394,7 @@ public class StartTurnService {
         if (!player.isRealPlayer()) return "";
 
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().render(StartTurnMessages.missedFollowsHeader(player), lang, game));
+        sb.append(StartTurnMessages.missedFollowsHeader(player).build(lang));
         sb.append('\n');
 
         Map<Long, String> thingsToFollow = new LinkedHashMap<>();
@@ -479,7 +480,7 @@ public class StartTurnService {
                 CardEmojis.SecretObjectiveAlt));
         buttons.add(Buttons.red("autoProveEndurance_no", StartTurnMessages.proveEnduranceDeclineButton(), lang, "🙅"));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), StartTurnMessages.proveEnduranceQueuePrompt(player), lang, game, buttons);
+                player.getCardsInfoThread(), StartTurnMessages.proveEnduranceQueuePrompt(player), lang, buttons);
     }
 
     private static boolean postFogMapThen(
@@ -522,8 +523,8 @@ public class StartTurnService {
                 game.setStoredValue(FOW_FOLLOW_REMINDERS, sent);
 
                 SupportedLanguage lang = Lang.of(p2);
-                StringBuilder sb = new StringBuilder(
-                        render(StartTurnMessages.followReminder(p2, Helper.getSCName(sc, game)), lang, game));
+                StringBuilder sb = new StringBuilder(StartTurnMessages.followReminder(p2, Helper.getSCName(sc, game))
+                        .build(lang));
                 appendMessageLink(sb, game, sc, lang);
                 appendStrategyPoolReminderIfHelpful(sb, game, p2, lang);
                 MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
@@ -538,13 +539,9 @@ public class StartTurnService {
 
     private static void appendMessageLink(StringBuilder sb, Game game, GameMessage message, SupportedLanguage lang) {
         sb.append(' ')
-                .append(render(
-                        StartTurnMessages.messageLink(message.asJumpLink(game.getMainGameChannel())), lang, game))
+                .append(StartTurnMessages.messageLink(message.asJumpLink(game.getMainGameChannel()))
+                        .build(lang))
                 .append('\n');
-    }
-
-    private static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
     }
 
     public static void appendStrategyPoolReminderIfHelpful(StringBuilder sb, Game game, Player player) {
@@ -556,7 +553,8 @@ public class StartTurnService {
         if (shouldSkipStrategyPoolReminder(game, player)) {
             return;
         }
-        sb.append(render(StartTurnMessages.strategyPoolReminder(player.getStrategicCC()), lang, game));
+        sb.append(
+                StartTurnMessages.strategyPoolReminder(player.getStrategicCC()).build(lang));
     }
 
     private static boolean shouldSkipStrategyPoolReminder(Game game, Player player) {
@@ -570,7 +568,7 @@ public class StartTurnService {
 
     public static List<Button> getStartOfTurnButtons(
             Player player, Game game, boolean doneActionThisTurn, GenericInteractionCreateEvent event) {
-        return getStartOfTurnButtons(player, game, doneActionThisTurn, event, false, Lang.forCorrectChannel(player));
+        return getStartOfTurnButtons(player, game, doneActionThisTurn, event, false, Lang.of(player));
     }
 
     public static List<Button> getStartOfTurnButtons(
@@ -588,8 +586,7 @@ public class StartTurnService {
             boolean doneActionThisTurn,
             GenericInteractionCreateEvent event,
             boolean confirmed2ndAction) {
-        return getStartOfTurnButtons(
-                player, game, doneActionThisTurn, event, confirmed2ndAction, Lang.forCorrectChannel(player));
+        return getStartOfTurnButtons(player, game, doneActionThisTurn, event, confirmed2ndAction, Lang.of(player));
     }
 
     public static List<Button> getStartOfTurnButtons(
@@ -623,15 +620,24 @@ public class StartTurnService {
         }
         if (!doneActionThisTurn && RefractureRulesService.canDoubleDemeterCapacity(game, player)) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "refractureDemeterDoubleCapacity", "Use Demeter II", MiscEmojis.LegendaryPlanet));
+                    factionChecker + "refractureDemeterDoubleCapacity",
+                    Msg.of("turn.options.demeter.button"),
+                    lang,
+                    MiscEmojis.LegendaryPlanet));
         }
         if (RefractureRulesService.canOfferMaahes(game, player)) {
-            startButtons.add(
-                    Buttons.gray(factionChecker + "refractureMaahesStart", "Use Maahes", MiscEmojis.LegendaryPlanet));
+            startButtons.add(Buttons.gray(
+                    factionChecker + "refractureMaahesStart",
+                    Msg.of("turn.options.maahes.button"),
+                    lang,
+                    MiscEmojis.LegendaryPlanet));
         }
         if (RefractureRulesService.canUseExperiment(game, player)) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "refractureExperimentStart", "Use Experiment", MiscEmojis.LegendaryPlanet));
+                    factionChecker + "refractureExperimentStart",
+                    Msg.of("common.experiment.button"),
+                    lang,
+                    MiscEmojis.LegendaryPlanet));
         }
         Button economicBoonButton = LostLegaciesRelicHandler.getEconomicBoonStartTurnButton(game, player);
         if (economicBoonButton != null) startButtons.add(economicBoonButton);
@@ -703,7 +709,10 @@ public class StartTurnService {
         }
         if (!doneActionThisTurn && player.hasTech("beironmf")) {
             startButtons.add(Buttons.gray(
-                    player.factionButtonChecker() + "ironUseModularFleet", "Use Modular Fleet", FactionEmojis.iron));
+                    player.factionButtonChecker() + "ironUseModularFleet",
+                    Msg.of("turn.options.modular.button"),
+                    lang,
+                    FactionEmojis.iron));
         }
         if (player.hasAbility("sting_of_the_hive") && XytherisAbilityHandler.hasStingOfTheHiveMines(game)) {
             startButtons.add(XytherisAbilityHandler.getStingOfTheHiveMineLedgerButton(player));
@@ -724,28 +733,36 @@ public class StartTurnService {
         }
         if (player.hasTechReady("dsbelky")) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "exhaustTech_dsbelky", "Use Synchrony Matrix", TechEmojis.CyberneticTech));
+                    factionChecker + "exhaustTech_dsbelky",
+                    Msg.of("common.synchronyMatrix.button"),
+                    lang,
+                    TechEmojis.CyberneticTech));
         }
         if (!doneActionThisTurn
                 && player.hasPlanet("alfheim")
                 && !player.getExhaustedPlanetsAbilities().contains("alfheim")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "planetAbilityExhaust_alfheim",
-                    "Use Spritely Subterfuge",
+                    Msg.of("turn.options.spritely.button"),
+                    lang,
                     MiscEmojis.LegendaryPlanet));
         }
         if (!doneActionThisTurn
                 && player.hasPlanet("asgard")
                 && !player.getExhaustedPlanetsAbilities().contains("asgard")) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "planetAbilityExhaust_asgard", "Use Bifrost Bridge", MiscEmojis.LegendaryPlanet));
+                    factionChecker + "planetAbilityExhaust_asgard",
+                    Msg.of("turn.options.bifrost.button"),
+                    lang,
+                    MiscEmojis.LegendaryPlanet));
         }
         if (!doneActionThisTurn
                 && player.hasPlanet("vanaheim")
                 && !player.getExhaustedPlanetsAbilities().contains("vanaheim")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "planetAbilityExhaust_vanaheim",
-                    "Use Freyr's Fortifications",
+                    Msg.of("turn.options.freyr.button"),
+                    lang,
                     MiscEmojis.LegendaryPlanet));
         }
         if (MonumentsService.isMonumentReady(game, player, "l1z1x_monument")) {
@@ -819,7 +836,8 @@ public class StartTurnService {
             if (player.hasReadyBreakthrough("dreambt") && DreamBreakthroughHandler.hasDreamBtNexusMove(game, player)) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "componentActionRes_exhaustBT_dreambt",
-                        "Exhaust Dream-Space Convergence",
+                        Msg.of("turn.options.dream.button"),
+                        lang,
                         FactionEmojis.dream));
             }
             String prefix = "componentActionRes_";
@@ -882,7 +900,6 @@ public class StartTurnService {
                             player.getCardsInfoThread(),
                             StartTurnMessages.ralNelHeroPrompt(),
                             cardsInfoLang,
-                            game,
                             ralnelHeroButtons);
                 }
             }
@@ -896,11 +913,7 @@ public class StartTurnService {
                         cardsInfoLang));
                 buttons.add(Buttons.declineDeleteButtons(cardsInfoLang));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(),
-                        StartTurnMessages.puppetsPrePlayPrompt(),
-                        cardsInfoLang,
-                        game,
-                        buttons);
+                        player.getCardsInfoThread(), StartTurnMessages.puppetsPrePlayPrompt(), cardsInfoLang, buttons);
             }
 
             startButtons.add(ButtonHelper.getPassButton(game, player));
@@ -913,23 +926,22 @@ public class StartTurnService {
                     if (!player.getExhaustedSCs().contains(sc) || p2.hasFollowedSC(sc)) continue;
 
                     SupportedLanguage pingLang = Lang.of(p2);
-                    StringBuilder sb = new StringBuilder(render(
-                            StartTurnMessages.exhaustedStrategyCardPing(p2, Helper.getSCName(sc, game)),
-                            pingLang,
-                            game));
+                    StringBuilder sb = new StringBuilder(
+                            StartTurnMessages.exhaustedStrategyCardPing(p2, Helper.getSCName(sc, game))
+                                    .build(pingLang));
                     appendMessageLink(sb, game, sc, pingLang);
                     appendStrategyPoolReminderIfHelpful(sb, game, p2, pingLang);
                     MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
                 }
                 if (player.hasBreakthrough("deepwroughtbt") && player.isBreakthroughExhausted("deepwroughtbt")) {
                     SupportedLanguage pingLang = Lang.of(p2);
-                    StringBuilder sb = new StringBuilder(render(
-                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep()),
-                            pingLang,
-                            game));
+                    StringBuilder sb = new StringBuilder(
+                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep())
+                                    .build(pingLang));
                     GameMessageManager.getOne(game.getName(), GameMessageType.VISIONARIA)
                             .ifPresent(gm -> appendMessageLink(sb, game, gm, pingLang));
-                    sb.append(render(StartTurnMessages.visionariaPingTradeGoods(p2.getTg()), pingLang, game));
+                    sb.append(StartTurnMessages.visionariaPingTradeGoods(p2.getTg())
+                            .build(pingLang));
                     if (!VisionariaSelectService.hasRespondedToVisionaria(game, p2)) {
                         MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
                     }
@@ -937,10 +949,12 @@ public class StartTurnService {
             }
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "uydaicommander")) {
-            startButtons.add(Buttons.gray("uydaiCommander", "Pay 1tg For Uydai Commander", FactionEmojis.uydai));
+            startButtons.add(
+                    Buttons.gray("uydaiCommander", Msg.of("turn.options.uydai.button"), lang, FactionEmojis.uydai));
         }
         if (player.getPathTokenCounter() > 0) {
-            startButtons.add(Buttons.gray("redistributePath", "Redistribute 1 CC With Path", FactionEmojis.uydai));
+            startButtons.add(
+                    Buttons.gray("redistributePath", Msg.of("turn.options.path.button"), lang, FactionEmojis.uydai));
         }
         if (doneActionThisTurn) {
             ButtonHelperFactionSpecific.checkBlockadeStatusOfEverything(player, game, event);
@@ -953,7 +967,9 @@ public class StartTurnService {
                 AutoPingMetadataManager.setupQuickPing(game.getName());
             }
             if (player.hasAbility("matters_of_state")) {
-                String message2 = player.getRepresentationUnfogged() + " please gain or flip 1 balance token.";
+                String message2 = Msg.of("scs.reminder.balance")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(lang);
                 List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
             }
@@ -1002,13 +1018,16 @@ public class StartTurnService {
                     && !ButtonHelper.isCoatlHealed(game)
                     && player == ButtonHelper.getPlayerWhoControlsCoatl(game)) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "healCoatl", "Heal Coatl (Costs 6 Resources)", FactionEmojis.Argent));
+                        factionChecker + "healCoatl", Msg.of("turn.options.heal.button"), lang, FactionEmojis.Argent));
             }
             if (player.hasTech("dspharinf")
                     && !ButtonHelperFactionSpecific.getPharadnInf2ReleaseButtons(player, game)
                             .isEmpty()) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "startPharadnInfRevive", "DEPLOY 1 Infantry", FactionEmojis.pharadn));
+                        factionChecker + "startPharadnInfRevive",
+                        Msg.of("turn.options.deploy.button"),
+                        lang,
+                        FactionEmojis.pharadn));
             }
             if (player.hasUnit("tf-vortexer")
                     && !ButtonHelperFactionSpecific.getVortexerReleaseButtons(player, game)
@@ -1021,7 +1040,10 @@ public class StartTurnService {
             }
             if (player.hasTech("dscymiy") && !player.getExhaustedTechs().contains("dscymiy")) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "exhaustTech_dscymiy", "Exhaust Recursive Worm", FactionEmojis.cymiae));
+                        factionChecker + "exhaustTech_dscymiy",
+                        Msg.of("turn.options.worm.button"),
+                        lang,
+                        FactionEmojis.cymiae));
             }
             if (player.hasUnexhaustedLeader("florzenagent")) {
                 FlorzenAgent.button(game, player).ifPresent(startButtons::add);
@@ -1048,7 +1070,8 @@ public class StartTurnService {
             if (player.hasTech("batyriy") && !player.getExhaustedTechs().contains("batyriy")) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "exhaustTech_batyriy",
-                        "Exhaust Temporal Displacement",
+                        Msg.of("turn.options.temporal.button"),
+                        lang,
                         TechEmojis.CyberneticTech));
             }
             if (player.hasTech("dsolrar")
@@ -1056,13 +1079,15 @@ public class StartTurnService {
                     && !game.isTwilightsFallMode()) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "exhaustTech_dsolrar",
-                        "Exhaust False Flag Operations",
+                        Msg.of("turn.options.flag.button"),
+                        lang,
                         FactionEmojis.olradin));
             }
             if (player.hasTech("tf-dsolrar") && !player.getExhaustedTechs().contains("tf-dsolrar")) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "exhaustTech_tf-dsolrar",
-                        "Exhaust False Flag Operations",
+                        Msg.of("turn.options.flag.button"),
+                        lang,
                         FactionEmojis.olradin));
             }
             if (player.hasUnexhaustedLeader("kolleccagent")) {
@@ -1086,16 +1111,23 @@ public class StartTurnService {
                 && !player.getExhaustedTechs().contains("tf-predictivecommand")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustTech_tf-predictivecommand",
-                    "Exhaust Predictive Command",
+                    Msg.of("common.exhaustPredictiveCommand.button"),
+                    lang,
                     FactionEmojis.mykomentori));
         }
         if (player.hasTech("tf-radiantsigils") && !player.getExhaustedTechs().contains("tf-radiantsigils")) {
-            startButtons.add(
-                    Buttons.gray("exhaustTech_tf-radiantsigils", "Exhaust Radiant Sigils", FactionEmojis.edyn));
+            startButtons.add(Buttons.gray(
+                    "exhaustTech_tf-radiantsigils",
+                    Msg.of("common.exhaustRadiantSigils.button"),
+                    lang,
+                    FactionEmojis.edyn));
         }
         if (player.hasTechReady("dsuydag")) {
             startButtons.add(Buttons.green(
-                    factionChecker + "exhaustTech_dsuydag", "Exhaust Messiah Protocols", TechEmojis.BioticTech));
+                    factionChecker + "exhaustTech_dsuydag",
+                    Msg.of("common.exhaustMessiahProtocols.button"),
+                    lang,
+                    TechEmojis.BioticTech));
         }
 
         Button transaction = Buttons.transaction(lang);
@@ -1112,7 +1144,8 @@ public class StartTurnService {
         if (player.hasRelicReady("superweaponavailyn")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustSuperweapon_availyn",
-                    "Produce 3 Fighters With Availyn",
+                    Msg.of("common.produce3FightersAvailyn.button"),
+                    lang,
                     FactionEmojis.belkosea));
         }
         if (player.hasUnexhaustedLeader("pharadnagent")) {
@@ -1120,11 +1153,14 @@ public class StartTurnService {
         }
         if (player.hasReadyBreakthrough("pharadnbt")) {
             startButtons.add(Buttons.gray(
-                    player.factionButtonChecker() + "hiddenVaultsDestroy", "Destroy Units", FactionEmojis.pharadn));
+                    player.factionButtonChecker() + "hiddenVaultsDestroy",
+                    Msg.of("common.destroyUnits.button"),
+                    lang,
+                    FactionEmojis.pharadn));
         }
         if (player.hasRelicReady("e6-g0_network")) {
-            startButtons.add(Buttons.green(
-                    factionChecker + "exhauste6g0network", "Exhaust E6-G0 Network Relic to Draw 1 Acton Card"));
+            startButtons.add(
+                    Buttons.green(factionChecker + "exhauste6g0network", Msg.of("turn.options.relic.button"), lang));
         }
         if (player.hasUnexhaustedLeader("nekroagent") && player.getAcCount() > 0) {
             startButtons.add(NekroAgent.button(player));
@@ -1133,19 +1169,21 @@ public class StartTurnService {
             startButtons.add(RecursiveGenome.button(player));
         }
         if (player.hasReadyBreakthrough("lanefirbt")) {
-            startButtons.add(Buttons.gray("useLanefirBt", "Use Lanefir Breakthrough", FactionEmojis.lanefir));
+            startButtons.add(Buttons.gray(
+                    "useLanefirBt", Msg.of("common.lanefirBreakthrough.button"), lang, FactionEmojis.lanefir));
         }
         if (player.hasUnexhaustedLeader("hyperagent")) {
             startButtons.add(Buttons.gray(
                     "getAgentSelection_hyperagent", StartTurnMessages.hyperGenomeButton(), lang, FactionEmojis.Mentak));
         }
         if (player.hasTechReady("l4_br")) {
-            startButtons.add(Buttons.gray("repairUnitsL4", "Repair All Your Damaged Units", FactionEmojis.Letnev));
+            startButtons.add(Buttons.gray(
+                    "repairUnitsL4", Msg.of("common.repairAllDamagedUnits.button"), lang, FactionEmojis.Letnev));
         }
 
         if (game.isVeiledHeartMode()
                 && !game.getStoredValue("veiledCards" + player.getFaction()).isEmpty()) {
-            startButtons.add(Buttons.green("revealVeiledCards", "Reveal Veiled Cards"));
+            startButtons.add(Buttons.green("revealVeiledCards", Msg.of("common.revealVeiledCards.button"), lang));
         }
 
         GameMessageManager.remove(game.getName(), GameMessageType.TURN)

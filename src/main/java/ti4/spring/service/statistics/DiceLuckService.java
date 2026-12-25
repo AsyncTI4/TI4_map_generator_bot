@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.persistence.PlayerEntity;
@@ -47,7 +49,11 @@ public class DiceLuckService {
                 .limit(topLimit)
                 .toList();
 
-        MessageHelper.sendMessageToThread(event.getChannel(), "Dice Luck Record", toResultString(sortedResults));
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("stats.diceLuck.diceLuckRecord"),
+                Lang.of(event, null),
+                toResultString(sortedResults));
     }
 
     @NotNull

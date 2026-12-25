@@ -14,6 +14,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -30,9 +33,9 @@ class AgendaDocketButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentation() + ", please "
-                        + "choose how much influence you wish to spend bidding on being one of the two people who propose agendas. You will be"
-                        + " prompted to exhaust planets later. Please ensure the value you submit is one that your planets can add up to.",
+                Msg.of("agenda.ballot.offer")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(game),
                 buttons);
     }
 
@@ -61,11 +64,13 @@ class AgendaDocketButtonHandler {
             }
         }
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray("reviseBid", "Revise Bid"));
+        buttons.add(Buttons.gray("reviseBid", Msg.of("agenda.ballot.revise.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentation() + ", you successfully " + "bid " + influence
-                        + " influence. Use this button to revise your bid if necessary.",
+                Msg.of("agenda.ballot.bid")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("amount", influence)
+                        .build(game),
                 buttons);
 
         if (amount == game.getRealPlayers().size()) {
@@ -85,7 +90,9 @@ class AgendaDocketButtonHandler {
                                 game.getSpeaker().factionButtonChecker() + "breakDocketTie_2_" + player2.getFaction(),
                                 player2.getDisplayName()));
                     }
-                    String msg = game.getSpeaker() + ", please break the tie for second place using these buttons.";
+                    String msg = Msg.of("agenda.ballot.second")
+                            .with("speaker", game.getSpeaker())
+                            .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             game.getSpeaker().getCorrectChannel(), msg, buttons);
                 }
@@ -98,7 +105,9 @@ class AgendaDocketButtonHandler {
                             game.getSpeaker().factionButtonChecker() + "breakDocketTie_1_" + player2.getFaction(),
                             player2.getDisplayName()));
                 }
-                String msg = game.getSpeaker() + ", please break the tie for first place using these buttons.";
+                String msg = Msg.of("agenda.ballot.first")
+                        .with("speaker", game.getSpeaker())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
                 buttons = new ArrayList<>();
                 for (Player player2 : second) {
@@ -106,7 +115,9 @@ class AgendaDocketButtonHandler {
                             game.getSpeaker().factionButtonChecker() + "breakDocketTie_2_" + player2.getFaction(),
                             player2.getDisplayName()));
                 }
-                msg = game.getSpeaker() + ", please break the tie for second place using these buttons.";
+                msg = Msg.of("agenda.ballot.second")
+                        .with("speaker", game.getSpeaker())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
             }
 
@@ -123,8 +134,12 @@ class AgendaDocketButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                "The Speaker broke the tie for place #" + pos + " in favor of "
-                        + game.getPlayerFromColorOrFaction(faction).getRepresentation() + ".");
+                Msg.of("agenda.ballot.winner")
+                        .with("position", pos)
+                        .with(
+                                "player",
+                                game.getPlayerFromColorOrFaction(faction).getRepresentation())
+                        .build(game));
 
         if (!game.getStoredValue("docketSpace1").isEmpty()
                 && !game.getStoredValue("docketSpace2").isEmpty()) {

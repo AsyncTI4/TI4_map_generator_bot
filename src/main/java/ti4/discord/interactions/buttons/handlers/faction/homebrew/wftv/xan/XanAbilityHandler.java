@@ -19,6 +19,9 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -28,9 +31,10 @@ public class XanAbilityHandler {
 
     public static void offerQuantumFabrication(
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile) {
-        String msg = player.getRepresentationUnfogged()
-                + ", if you placed this space dock via **Construction**, you may use its PRODUCTION ability immediately in "
-                + tile.getRepresentationForButtons(game, player) + " via **Quantum Fabrication**.";
+        String msg = Msg.of("homebrew.xanAbility.ifYouPlacedThisSpaceDock")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 msg,
@@ -43,7 +47,10 @@ public class XanAbilityHandler {
             return null;
         }
         return Buttons.gray(
-                "exhaustForVotes_xanTransform", "Sustain up to 2 Ships for 4 Votes Each", FactionEmojis.xan);
+                "exhaustForVotes_xanTransform",
+                Msg.of("homebrew.sustainUp2Ships4.button"),
+                Lang.of(game),
+                FactionEmojis.xan);
     }
 
     public static List<Button> getTransformationProtocolButtons(Player player, Game game) {
@@ -68,7 +75,10 @@ public class XanAbilityHandler {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "transformationProtocolDamage_"
                                 + key.unitType().name() + "_" + tile.getPosition(),
-                        "Damage " + model.getName() + " in " + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("homebrew.xanAbility.damageIn.button")
+                                .with("name", model.localizedName(Lang.of(game)))
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         return buttons;
@@ -92,9 +102,10 @@ public class XanAbilityHandler {
         player.increaseSpentThingCount("xanships", 4);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " damaged a ship in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " for 4 votes via _Transformation Protocol_.");
+                Msg.of("homebrew.xanAbility.damagedAShipInFor4")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         List<Button> remaining = getTransformationProtocolButtons(player, game);
         if (remaining.isEmpty()) {
             ButtonHelper.deleteMessage(event);

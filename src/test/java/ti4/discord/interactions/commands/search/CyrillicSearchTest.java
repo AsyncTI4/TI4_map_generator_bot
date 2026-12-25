@@ -25,8 +25,13 @@ class CyrillicSearchTest extends BaseTi4Test {
         var russian = breakthrough.getRepresentationEmbed(true, SupportedLanguage.RU);
         assertThat(english.getTitle()).contains("The Icon");
         assertThat(russian.getTitle()).contains("Икона");
-        assertThat(russian.getDescription()).isEqualTo(english.getDescription());
-        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
+        assertThat(english.getDescription()).startsWith("SYNERGY: ");
+        assertThat(russian.getDescription())
+                .isEqualTo(english.getDescription()
+                        .replaceFirst("^SYNERGY:", "СИНЕРГИЯ:")
+                        .replace(breakthrough.getText(), breakthrough.localizedText(SupportedLanguage.RU)));
+        assertThat(russian.getFooter().getText())
+                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
     }
 
     @Test
@@ -129,6 +134,9 @@ class CyrillicSearchTest extends BaseTi4Test {
         assertThat(AliasHandler.resolvePlanet("Станция Олуз")).isEqualTo("oluzstation");
         assertThat(AliasHandler.resolveTech("ПРОЛЕТНЫЕ ДИОДЫ")).isEqualTo("td");
         assertThat(AliasHandler.resolveTech("пролётные")).isEqualTo("пролётные");
+        // Twilight's Fall reprints share the base card's name; the base card keeps it.
+        assertThat(AliasHandler.resolveTech("Квантовый Информационный Центр")).isEqualTo("qdn");
+        assertThat(AliasHandler.resolveTech("Длина волны")).isEqualTo("wavelength");
         assertThat(AliasHandler.resolveActionCard("Саботаж")).isEqualTo("Саботаж");
     }
 }

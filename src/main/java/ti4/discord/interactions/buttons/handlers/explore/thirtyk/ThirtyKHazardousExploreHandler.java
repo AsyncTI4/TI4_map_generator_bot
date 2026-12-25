@@ -20,6 +20,9 @@ import ti4.helpers.ExploreHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -68,7 +71,10 @@ public class ThirtyKHazardousExploreHandler {
         if (ExploreHelper.checkForMech(planetID, game, player)) {
             buttons.add(Buttons.green(
                             player.factionButtonChecker() + MECH_OR_INFANTRY + effect + "_" + MECH + "_" + planetID,
-                            effectLabel + " With A Mech On " + planetName)
+                            Msg.of("explore.thirtyKHazardousExplore.withAMechOn.button")
+                                    .with("effectLabel", effectLabel)
+                                    .with("planetName", planetName)
+                                    .build(game))
                     .withEmoji(UnitEmojis.mech.asEmoji()));
         }
         if (ExploreHelper.checkForInf(planetID, game, player)) {
@@ -79,7 +85,10 @@ public class ThirtyKHazardousExploreHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "You have no mech or infantry on " + planetName + ", so this exploration does nothing.");
+                    event,
+                    Msg.of("explore.thirtyKHazardousExplore.noMechOrInfantrySo")
+                            .with("planetName", String.valueOf(planetName))
+                            .build(game));
             return;
         }
         buttons.add(ThirtyKExploreSupport.decline(player));
@@ -101,7 +110,9 @@ public class ThirtyKHazardousExploreHandler {
         if (tile == null) return;
         if (removeInfantry) {
             if (!ExploreHelper.checkForInf(planetID, game, player)) {
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You have no infantry left there.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Msg.of("homebrew.noInfantryLeftThere").build(game));
                 return;
             }
             RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 inf " + planetID);
@@ -109,8 +120,9 @@ public class ThirtyKHazardousExploreHandler {
         String outcome = switch (effect) {
             case EMERGENT_DEFENSES -> {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + planetID);
-                yield "brought a buried defense battery online: 1 PDS placed on "
-                        + Helper.getPlanetRepresentation(planetID, game) + " (_Emergent Defenses_)";
+                yield Msg.of("explore.thirtyKHazardousExplore.broughtABuriedDefenseBatteryOnline")
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .build(game);
             }
             case PILOT_RECOVERY -> {
                 player.setFleetCC(player.getFleetCC() + 1);
@@ -143,8 +155,8 @@ public class ThirtyKHazardousExploreHandler {
             game.purgeExplore(cardID);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The factories find nothing in the hazardous discard pile to copy and shut down for good"
-                            + " (_Imitation Factories_ purged).");
+                    Msg.of("explore.thirtyKHazardousExplore.factoriesFindNothingHazardousDiscard")
+                            .build(game));
             return;
         }
         game.setStoredValue(IMITATION_CARD_KEY + player.getFaction(), cardID);
@@ -173,9 +185,10 @@ public class ThirtyKHazardousExploreHandler {
     }
 
     private static String imitationMessage(Game game, Player player, String planetID) {
-        return player.getRepresentation()
-                + ", choose a hazardous exploration card from the discard pile to resolve on "
-                + Helper.getPlanetRepresentation(planetID, game) + ". _Imitation Factories_ is then purged.";
+        return Msg.of("explore.thirtyKHazardousExplore.chooseAHazardousExplorationCardFrom")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
     }
 
     private static List<Button> imitationDecline(Player player, String planetID) {
@@ -209,14 +222,16 @@ public class ThirtyKHazardousExploreHandler {
         if ("none".equals(chosen) || !game.getExploreDiscard("hazardous").contains(chosen)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "The factories shut down without copying anything (_Imitation Factories_ purged).");
+                    Msg.of("explore.thirtyKHazardousExplore.factoriesShutDownWithoutCopying")
+                            .build(game));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);
-        String message = "The factories churn out a perfect copy of _"
-                + Mapper.getExplore(withoutDeckCopy(chosen)).getName()
-                + "_ for " + player.getRepresentationNoPing() + " on " + Helper.getPlanetRepresentation(planetID, game)
-                + " (_Imitation Factories_):";
+        String message = Msg.of("explore.thirtyKHazardousExplore.theFactoriesChurnOutAPerfect")
+                .with("name", Mapper.getExplore(withoutDeckCopy(chosen)).localizedName(Lang.of(game)))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game);
         ExploreService.resolveExplore(event, chosen, tile, planetID, message, player, game);
     }
 
@@ -226,20 +241,13 @@ public class ThirtyKHazardousExploreHandler {
         List<Integer> results = dice.stream().map(Die::getResult).toList();
         int tradeGoods = DiceHelper.countSuccesses(dice);
         int hits = (int) results.stream().filter(result -> result <= 2).count();
-        StringBuilder message = new StringBuilder(player.getRepresentationNoPing())
-                .append("'s prospectors brave the acid for _Corrosive Discovery_: ")
-                .append(results)
-                .append(". ")
-                .append(tradeGoods)
-                .append(" trade good")
-                .append(tradeGoods == 1 ? "" : "s")
-                .append(", ")
-                .append(hits)
-                .append(" hit")
-                .append(hits == 1 ? "" : "s")
-                .append(" against your ground forces on ")
-                .append(Helper.getPlanetRepresentation(planetID, game))
-                .append('.');
+        StringBuilder message = new StringBuilder(Msg.of("explore.corrosive.results")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("results", results)
+                .with("goods", tradeGoods)
+                .with("hits", hits)
+                .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                .build(game));
         if (hits > 0 && tile != null) {
             // TODO: groundcombat hit buttons fire ground-combat-end hooks (secret objective checks).
             MessageHelper.sendMessageToEventChannelWithButtons(

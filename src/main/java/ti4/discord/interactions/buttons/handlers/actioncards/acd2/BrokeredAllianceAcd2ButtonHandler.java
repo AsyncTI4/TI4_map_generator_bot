@@ -13,8 +13,11 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Helper;
 import ti4.helpers.UnusedCommanderHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -30,17 +33,23 @@ class BrokeredAllianceAcd2ButtonHandler {
     @ButtonHandler("resolveBrokeredAlliance")
     public static void resolveBrokeredAlliance(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
-        List<Button> paymentButtons = new ArrayList<>(Helper.getPlanetExhaustButtons(player, game, "inf"));
-        paymentButtons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
+        List<Button> paymentButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
+        paymentButtons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", spend 3 influence for _Brokered Alliance_.",
+                Msg.of("ac.effect.spend")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 paymentButtons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", once you have paid, reveal the alliance ability.",
+                Msg.of("ac.effect.reveal")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 List.of(Buttons.green(
-                        player.factionButtonChecker() + "brokeredAllianceReveal", "Reveal Alliance Ability")));
+                        player.factionButtonChecker() + "brokeredAllianceReveal",
+                        Msg.of("ac.effect.reveal.button"),
+                        Lang.of(game))));
     }
 
     @ButtonHandler("brokeredAllianceReveal")
@@ -50,7 +59,8 @@ class BrokeredAllianceAcd2ButtonHandler {
         if (commander.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "There are no unused alliance abilities to reveal for _Brokered Alliance_.");
+                    Msg.of("ac.effect.noAlliance").with("card", "_Brokered Alliance_"),
+                    game);
             return;
         }
         game.setStoredValue(REVEALED_KEY_PREFIX + player.getFaction(), commander);
@@ -62,24 +72,28 @@ class BrokeredAllianceAcd2ButtonHandler {
             String suffix = "_" + player.getFaction();
             buttons.add(Buttons.green(
                     other.factionButtonChecker() + "brokeredAllianceAllow" + suffix,
-                    "Allow (" + other.getFlexibleDisplayName() + ")"));
+                    Msg.of("ac.effect.allow.button").with("name", other.getFlexibleDisplayName()),
+                    Lang.of(game)));
             buttons.add(Buttons.red(
                     other.factionButtonChecker() + "brokeredAllianceRefuse" + suffix,
-                    "Refuse (" + other.getFlexibleDisplayName() + ")"));
+                    Msg.of("ac.effect.refuse.button").with("name", other.getFlexibleDisplayName()),
+                    Lang.of(game)));
         }
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getActionsChannel(),
-                player.getRepresentationNoPing() + " revealed this alliance ability with _Brokered Alliance_.",
-                Mapper.getLeader(commander).getRepresentationEmbed());
+                Msg.of("ac.effect.revealed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
+                Mapper.getLeader(commander).getRepresentationEmbed(false, true, false, false, false, Lang.of(game)));
         if (buttons.isEmpty()) {
             purgeAndGainTokens(player, game, commander);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getActionsChannel(),
-                "Any other player may allow " + player.getRepresentationNoPing()
-                        + " to gain this alliance ability. If no player does, it is purged and "
-                        + player.getRepresentationNoPing() + " gains 2 command tokens.",
+                Msg.of("ac.effect.permission")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
     }
 
@@ -97,10 +111,11 @@ class BrokeredAllianceAcd2ButtonHandler {
         acting.getLeader(commander).ifPresent(leader -> leader.setLocked(false));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getRepresentationNoPing() + " allowed it: " + acting.getRepresentationNoPing()
-                        + " gained the alliance ability of "
-                        + Mapper.getLeader(commander).getName()
-                        + " through _Brokered Alliance_.");
+                Msg.of("ac.effect.allowed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("acting", Arg.player(acting, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("leader", Mapper.getLeader(commander).getName())
+                        .build(game));
     }
 
     @ButtonHandler("brokeredAllianceRefuse_")
@@ -115,7 +130,9 @@ class BrokeredAllianceAcd2ButtonHandler {
         game.setStoredValue(REFUSED_KEY_PREFIX + acting.getFaction(), String.join(",", refused));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getRepresentationNoPing() + " refused the alliance ability from _Brokered Alliance_.");
+                Msg.of("ac.effect.refused")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game));
 
         boolean everyoneRefused = game.getRealPlayers().stream()
                 .filter(other -> other != acting)
@@ -133,11 +150,15 @@ class BrokeredAllianceAcd2ButtonHandler {
         game.setStoredValue(PURGED_ALLIES_KEY, String.join(",", purged));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                "No player allowed it, so " + Mapper.getLeader(commander).getName() + " is purged.");
+                Msg.of("ac.effect.purged")
+                        .with("leader", Mapper.getLeader(commander).getName())
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", gain 2 command tokens from _Brokered Alliance_. Your current"
-                        + " command tokens are " + player.getCCRepresentation() + ".",
+                Msg.of("ac.effect.tokens")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("tokens", player.getCCRepresentation())
+                        .build(game),
                 ButtonHelper.getGainCCButtons(player));
     }
 

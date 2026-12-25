@@ -13,6 +13,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -23,13 +26,16 @@ class DerelictStationAcd2ButtonHandler {
     @ButtonHandler("resolveDerelictStation")
     public static void resolveDerelictStation(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("derelictStationFrontier", "Explore a Frontier Token"));
-        buttons.add(Buttons.blue("derelictStationComms", "Gain 2 Commodities", MiscEmojis.comm));
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.green("derelictStationFrontier", Msg.of("ac.effect.frontier.button"), Lang.of(game)));
+        buttons.add(Buttons.blue(
+                "derelictStationComms", Msg.of("common.gain2Commodities.button"), Lang.of(game), MiscEmojis.comm));
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose how to resolve _Derelict Station_.",
+                Msg.of("ac.effect.station")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -57,15 +63,17 @@ class DerelictStationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no planetless systems with a frontier token to explore for _Derelict"
-                            + " Station_.");
+                    Msg.of("ac.effect.noFrontier")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the system whose frontier token you want to explore.",
+                Msg.of("ac.effect.frontier")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -77,13 +85,15 @@ class DerelictStationAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Derelict Station_ for that system.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.system").with("card", "_Derelict Station_"), game);
             return;
         }
         ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " explored the frontier token in " + tile.getRepresentation()
-                        + " via _Derelict Station_.");
+                Msg.of("ac.effect.explored")
+                        .with("player", player.getFactionEmoji())
+                        .with("system", tile.getRepresentation())
+                        .build(game));
     }
 }

@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -33,7 +34,9 @@ public final class OlradinAgent extends TargetedAgent {
         List<Button> planets = target.getExhaustedPlanets().stream()
                 .map(planet -> Buttons.green(
                         ownedStepId(target, READY_PREFIX + planet, use.viaYssaril()),
-                        "Ready " + Helper.getPlanetRepresentation(planet, use.game())))
+                        Msg.of("common.ready.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
+                                .build(target)))
                 .toList();
         return AgentOutcome.offer(
                 Message.addressedTo(

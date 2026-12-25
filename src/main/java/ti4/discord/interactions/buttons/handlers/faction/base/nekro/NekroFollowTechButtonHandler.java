@@ -11,6 +11,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -18,7 +21,9 @@ class NekroFollowTechButtonHandler {
 
     @ButtonHandler("nekroTechExhaust")
     public static void nekroTechExhaust(ButtonInteractionEvent event, Player player, Game game) {
-        String message = player.getRepresentationUnfogged() + ", please choose the planets you wish to exhaust.";
+        String message = Msg.of("common.choosePlanetsExhaust")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(player);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         List<Button> dwsCommanders = game.getPlayers().values().stream()
                 .filter(p1 -> p1 != player)
@@ -33,7 +38,7 @@ class NekroFollowTechButtonHandler {
                 })
                 .toList();
         buttons.addAll(dwsCommanders);
-        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("technology");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("technology", Lang.of(player));
         buttons.add(doneExhausting);
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);

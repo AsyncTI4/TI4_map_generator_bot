@@ -286,13 +286,13 @@ flowchart TD
     `nekroAgentCost|<messageId>`). Records the action-card count at first sight; it counts as paid when the stored state is
     `paid`, the hand shrank, or `netGainSoFar < 0`.
   - Unpaid: when an action card can be spared, presses the lowest-value discard (`ActionCardValue.worstDiscard`) in a
-    hidden prompt ending with `NekroAgent.DISCARD_PROMPT` (", please choose the action card to discard.") created since the
+    hidden prompt ending with `NekroAgent.discardPrompt()` (", please choose the action card to discard.") created since the
     token prompt; if that prompt is not there yet, waits
     up to 60 s from the token prompt. Otherwise presses the first `CommandTokenPolicy.poolsToShrink` pool that has an
     enabled `decrease_*` button; with neither, it tries the same discard prompt again even without a spare card. Then
     presses its "Done Losing" button, which it also does when nothing could be paid.
   - The rule and [NekroAgent](/src/main/java/ti4/service/leader/agent/modules/NekroAgent.java) share the prompt text
-    through `NekroAgent.DISCARD_PROMPT`, and `NekroLeaderRulesTest` builds its prompt from it. Until 2026-11-17 the
+    through `NekroAgent.discardPrompt()`, and `NekroLeaderRulesTest` builds its prompt from it. Until 2026-11-17 the
     rule looked for the pre-module text " use buttons to discard", so in live games it always waited 60 s and lost a
     token instead of discarding.
 - **Hero (`startHero` → `continueHero`):**
@@ -1261,7 +1261,7 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   rules for that tick.
 - **Outcome / fallback:** after 60 s without a discard prompt it loses a token; with no usable token button it looks for
   the discard prompt once more; then presses "Done Losing", paid or not.
-- **Prompt text:** the rule matches the engine's discard prompt through the shared `NekroAgent.DISCARD_PROMPT`, so the
+- **Prompt text:** the rule matches the engine's discard prompt through the shared `NekroAgent.discardPrompt()`, so the
   60 s wait only covers the token prompt arriving before the thread message.
 
 #### Yin hero landing sequence
@@ -1465,7 +1465,7 @@ obvious from the code; `redistributionAlwaysSettles` in
 | Component | Waits for | Timeout | On timeout |
 | --- | --- | --- | --- |
 | `NekroLeaderRules.chooseAgentTarget` | Nekro Malleon target prompt | 60 s from start | marks `done`, returns empty |
-| `NekroLeaderRules.pay` | hidden discard prompt ending with `NekroAgent.DISCARD_PROMPT` | 60 s from the token prompt | loses a token instead; with no usable `decrease_*` button presses "Done Losing" unpaid |
+| `NekroLeaderRules.pay` | hidden discard prompt ending with `NekroAgent.discardPrompt()` | 60 s from the token prompt | loses a token instead; with no usable `decrease_*` button presses "Done Losing" unpaid |
 | `NekroLeaderRules.continueHero` | next hero button | 60 s per stage | stage DONE |
 | `BrotherMilorRules.continueFlow` | owner / placement button | 30 s per stage | flow removed |
 | `BrotherOmarRules.returnInfantry` | step-one / removal buttons | 10 min from `expect` | memory removed |

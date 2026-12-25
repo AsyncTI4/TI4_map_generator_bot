@@ -52,6 +52,8 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AliasHandler;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ColorEmojis;
@@ -75,7 +77,7 @@ public class AnonymousCommsService {
     static final String REPLY_GRANT_KEY_PREFIX = "anonCommsGuildReply_";
     static final int REPING_HOURS = 12;
     private static final String INBOX_MARKER = "📨 ";
-    private static final String HUB_HEADER = "📇 **Comms** · 🟢 open · 🔴 closed, read back only";
+
     private static final String MODAL_SUFFIX = "~MDL";
     private static final String REPLY_RESOLVE_PREFIX = "anonCommsReplyResolve_";
     private static final String SETTINGS_RESOLVE = "anonCommsSettingsResolve";
@@ -161,7 +163,7 @@ public class AnonymousCommsService {
         }
         Player partner = playerWithColor(game, target);
         if (partner == null) {
-            post(thread, "No player plays " + target + " in this game anymore.");
+            post(thread, Msg.of("fow.conversation.gone").with("color", target).build(game));
             return false;
         }
         return relay(game, sender, partner, text, attachments, thread);
@@ -179,15 +181,16 @@ public class AnonymousCommsService {
 
         Matcher to = TO_PREFIX.matcher(text.trim());
         if (!to.matches()) {
-            post(
-                    inbox,
-                    "Start your message with `to<color>`, e.g. `tored want to trade?`, or reply to a 📨 message to"
-                            + " answer its sender.");
+            post(inbox, Msg.of("fow.conversation.howTo").build(game));
             return false;
         }
         Player receiver = playerWithColor(game, to.group(1));
         if (receiver == null) {
-            post(inbox, "No player plays `" + to.group(1) + "`. Address comms by color, e.g. `tored hello`.");
+            post(
+                    inbox,
+                    Msg.of("fow.conversation.noColor")
+                            .with("color", to.group(1))
+                            .build(game));
             return false;
         }
         return relay(game, sender, receiver, to.group(2), attachments, inbox);
@@ -300,7 +303,7 @@ public class AnonymousCommsService {
     static boolean relay(
             Game game, Player sender, Player receiver, String text, List<String> attachments, MessageChannel source) {
         if (receiver.equals(sender)) {
-            post(source, "You cannot send comms to yourself.");
+            post(source, Msg.of("fow.conversation.self").build(game));
             return false;
         }
         if (!canTalk(game, sender, receiver)) {
@@ -314,20 +317,36 @@ public class AnonymousCommsService {
         ThreadChannel receiverThread = partnerThread(game, receiver, sender);
         ThreadChannel receiverInbox = inbox(game, receiver);
         if (senderThread == null || receiverThread == null || receiverInbox == null) {
-            post(source, "Your message could not be delivered to " + colorName(receiver) + ". Please ping the GM.");
+            post(
+                    source,
+                    Msg.of("fow.conversation.failGM")
+                            .with("color", colorName(receiver))
+                            .build(game));
             return true;
         }
 
         Message delivered = post(receiverThread, ColorEmojis.getColorEmoji(sender.getColor()) + " " + body);
         if (delivered == null) {
-            post(source, "Your message could not be delivered to " + colorName(receiver) + ". Please try again.");
+            post(
+                    source,
+                    Msg.of("fow.conversation.retry")
+                            .with("color", colorName(receiver))
+                            .build(game));
             return false;
         }
         boolean typedInConversation = senderThread.getId().equals(source.getId());
-        if (!typedInConversation) post(senderThread, "📤 **You:** " + body);
+        if (!typedInConversation)
+            post(
+                    senderThread,
+                    Msg.of("fow.conversation.copy").with("body", body).build(game));
         notifyInbox(game, receiver, receiverInbox, sender, body, delivered);
         if (!typedInConversation) {
-            post(source, "📤 Sent to " + colorName(receiver) + " · " + senderThread.getAsMention());
+            post(
+                    source,
+                    Msg.of("fow.conversation.sent")
+                            .with("color", colorName(receiver))
+                            .with("thread", senderThread.getAsMention())
+                            .build(game));
         }
         grantReplyIfOneWay(game, sender, receiver);
         touch(game, senderThread);
@@ -337,22 +356,24 @@ public class AnonymousCommsService {
 
     private static String noCommsNotice(Game game, Player sender, Player receiver) {
         List<String> partners = partnerColors(game, sender);
-        String reachable = partners.isEmpty()
-                ? "You have no comms with anyone right now."
-                : "You can reach: "
-                        + String.join(
-                                ", ",
-                                partners.stream()
-                                        .map(AnonymousCommsService::colorName)
-                                        .toList())
-                        + ".";
-        return "You do not have comms with " + colorName(receiver) + " right now. " + reachable;
+        return Msg.of("fow.conversation.noComms")
+                .with("color", colorName(receiver))
+                .with(
+                        "reachable",
+                        partners.isEmpty()
+                                ? Msg.of("fow.conversation.none")
+                                : Msg.of("fow.conversation.reachable").with("colors", colorList(partners)))
+                .build(game);
     }
 
     private static void notifyInbox(
             Game game, Player receiver, ThreadChannel inbox, Player sender, String body, @Nullable Message delivered) {
         String preview = StringUtils.abbreviate(body.replace('\n', ' '), PREVIEW_LENGTH);
-        String link = delivered == null ? "" : "\n-# [Open conversation](" + delivered.getJumpUrl() + ")";
+        String link = delivered == null
+                ? ""
+                : Msg.of("fow.conversation.link")
+                        .with("url", delivered.getJumpUrl())
+                        .build(game);
         String content = notificationMarker(sender.getColor()) + " " + preview + link;
         Instant now = Instant.now();
         boolean ping = shouldPing(lastPing(game, receiver), now);
@@ -410,7 +431,9 @@ public class AnonymousCommsService {
         List<Button> buttons = styles.entrySet().stream()
                 .map(entry -> hubButton(entry.getKey(), entry.getValue()))
                 .toList();
-        String text = buttons.isEmpty() ? HUB_HEADER + "\nNo colors encountered yet." : HUB_HEADER;
+        String text = Msg.of("fow.conversation.hub")
+                .with("empty", Arg.yesNo(buttons.isEmpty()))
+                .build(game);
         Message hub = send(inbox, text, buttons, true);
         if (hub != null) game.setStoredValue(hubKey(owner), hub.getId());
     }
@@ -492,24 +515,18 @@ public class AnonymousCommsService {
     @Nullable
     public static ThreadChannel partnerThread(Game game, Player owner, Player partner) {
         String name = partnerThreadName(partner.getColor());
-        String intro = "## Comms with " + colorName(partner) + "\nType here to talk to " + colorName(partner)
-                + ". Your messages are relayed by the bot, so neither of you sees who is behind the other color.";
+        String intro = Msg.of("fow.conversation.intro")
+                .with("color", colorName(partner))
+                .build(game);
         return findOrCreateThread(
                 game, owner, threadKey(owner, partner), name, AutoArchiveDuration.TIME_24_HOURS, intro);
     }
 
     private static String inboxIntro(Game game) {
-        return "## Comms inbox\n"
-                + "Messages from the colors you have comms with arrive here. The bot relays every message, so nobody"
-                + " can see which Discord user plays which color.\n"
-                + "- **Send:** `to<color> message`, e.g. `tored want to trade?`\n"
-                + "- **Reply:** use Discord's reply on a 📨 message\n"
-                + "- **Conversations:** each color gets its own thread in this channel, where you type without a"
-                + " prefix. Quiet threads hide after " + hideHours(game) + " hours and come back with the next"
-                + " message. The 📇 buttons at the bottom open them: green while you have comms, red when you"
-                + " can only read back.\n"
-                + "- **Pings:** only the first new message pings you. The next ones arrive silently until you"
-                + " send a message or press a comms button, or " + REPING_HOURS + " hours have passed.";
+        return Msg.of("fow.conversation.inbox")
+                .with("hide", String.valueOf(hideHours(game)))
+                .with("ping", String.valueOf(REPING_HOURS))
+                .build(game);
     }
 
     @Nullable
@@ -614,7 +631,7 @@ public class AnonymousCommsService {
             if (hasInbox && partners.equals(previous)) continue;
             ThreadChannel inbox = inbox(game, player);
             if (inbox == null) continue;
-            announcePartnerChanges(inbox, previous, partners);
+            announcePartnerChanges(game, inbox, previous, partners);
             refreshHub(game, player, inbox, partners);
             game.setStoredValue(PARTNERS_KEY_PREFIX + player.getColor(), String.join(PARTNER_SEPARATOR, partners));
         }
@@ -640,20 +657,29 @@ public class AnonymousCommsService {
                 .toList();
     }
 
-    private static void announcePartnerChanges(ThreadChannel inbox, List<String> previous, List<String> partners) {
+    private static void announcePartnerChanges(
+            Game game, ThreadChannel inbox, List<String> previous, List<String> partners) {
         List<String> gained =
                 partners.stream().filter(color -> !previous.contains(color)).toList();
         List<String> lost =
                 previous.stream().filter(color -> !partners.contains(color)).toList();
         StringBuilder message = new StringBuilder();
         if (!gained.isEmpty())
-            message.append("📡 Comms opened with ").append(colorList(gained)).append(".\n");
+            message.append(Msg.of("fow.conversation.gained")
+                            .with("colors", colorList(gained))
+                            .build(game))
+                    .append('\n');
         if (!lost.isEmpty())
-            message.append("📴 Comms lost with ").append(colorList(lost)).append(".\n");
+            message.append(Msg.of("fow.conversation.lost")
+                            .with("colors", colorList(lost))
+                            .build(game))
+                    .append('\n');
         if (partners.isEmpty()) {
-            message.append("You have no comms with anyone right now.");
+            message.append(Msg.of("fow.conversation.none").build(game));
         } else {
-            message.append("You can reach ").append(colorList(partners)).append('.');
+            message.append(Msg.of("fow.conversation.partners")
+                    .with("colors", colorList(partners))
+                    .build(game));
         }
         post(inbox, message.toString());
     }
@@ -693,9 +719,10 @@ public class AnonymousCommsService {
     public static void offerManagedThreadCleanup(Game game) {
         MessageHelper.sendMessageToChannelWithButton(
                 GMService.getGMChannel(game),
-                "Anonymous comms is on. Any managed comm threads from before still show which Discord user plays"
-                        + " which color to the players in them.",
-                Buttons.red(DELETE_MANAGED_BUTTON, "Delete Managed Comm Threads"));
+                Msg.of("fow.anonymousComms.anonymousCommsAnyManagedComm").build(game),
+                Buttons.red(
+                        DELETE_MANAGED_BUTTON,
+                        Msg.of("fow.conversation.cleanup.button").build(game)));
     }
 
     @ButtonHandler(value = DELETE_MANAGED_BUTTON, save = false)
@@ -788,32 +815,40 @@ public class AnonymousCommsService {
     public static void openConversation(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Player partner = playerWithColor(game, buttonID.replace(OPEN_PREFIX, ""));
         if (partner == null) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That color is no longer in this game.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("fow.conversation.colorGone").build(game));
             return;
         }
         ThreadChannel thread = partnerThread(game, player, partner);
         if (thread == null) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "Could not open that conversation.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("fow.conversation.unavailable").build(game));
             return;
         }
         acknowledge(game, player);
         unarchive(thread);
         touch(game, thread);
-        String closedNotice = canTalk(game, player, partner)
-                ? ""
-                : "\nComms are closed right now: you can read back, but your messages will not be relayed.";
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Conversation with " + colorName(partner) + ": " + thread.getAsMention() + closedNotice);
+                event,
+                Msg.of("fow.conversation.open")
+                        .with("color", colorName(partner))
+                        .with("thread", thread.getAsMention())
+                        .with("closed", Arg.yesNo(!canTalk(game, player, partner)))
+                        .build(game));
     }
 
     @ButtonHandler(value = REPLY_PREFIX, save = false)
-    public static void openReplyModal(ButtonInteractionEvent event, String buttonID) {
+    public static void openReplyModal(ButtonInteractionEvent event, String buttonID, Game game) {
         String color = colorFromReplyButton(buttonID);
         TextInput input = TextInput.create(MESSAGE_INPUT, TextInputStyle.PARAGRAPH)
                 .setRequiredRange(1, MODAL_MESSAGE_LIMIT)
                 .build();
-        Modal modal = Modal.create(REPLY_RESOLVE_PREFIX + color, "Reply to " + StringUtils.capitalize(color))
-                .addComponents(Label.of("Message", input))
+        Modal modal = Modal.create(
+                        REPLY_RESOLVE_PREFIX + color,
+                        Msg.of("fow.conversation.reply")
+                                .with("color", StringUtils.capitalize(color))
+                                .build(game))
+                .addComponents(Label.of(Msg.of("fow.conversation.message").build(game), input))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -825,7 +860,7 @@ public class AnonymousCommsService {
         if (receiver == null) {
             event.getHook()
                     .setEphemeral(true)
-                    .sendMessage("That color is no longer in this game.")
+                    .sendMessage(Msg.of("fow.conversation.colorGone").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -838,8 +873,9 @@ public class AnonymousCommsService {
                 .setValue(String.valueOf(hideHours(game)))
                 .setRequiredRange(1, 2)
                 .build();
-        Modal modal = Modal.create(SETTINGS_RESOLVE, "Anonymous comms settings")
-                .addComponents(Label.of("Hide quiet threads after (hours, 1-12)", hours))
+        Modal modal = Modal.create(
+                        SETTINGS_RESOLVE, Msg.of("fow.conversation.settings").build(game))
+                .addComponents(Label.of(Msg.of("fow.conversation.hide").build(game), hours))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -849,6 +885,9 @@ public class AnonymousCommsService {
         int hours = clampHours(parseHours(event.getValue(HOURS_INPUT).getAsString()), 1);
         game.setStoredValue(HIDE_HOURS_KEY, String.valueOf(hours));
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Anonymous comms conversation threads now hide after " + hours + " quiet hours.");
+                event.getChannel(),
+                Msg.of("fow.anonymousComms.anonymousCommsConversationThreadsNow")
+                        .with("hours", String.valueOf(hours))
+                        .build(game));
     }
 }

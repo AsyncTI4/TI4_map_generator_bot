@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.TechEmojis;
@@ -16,18 +18,45 @@ public class TfArbitrateResolver implements EdictResolver {
     @Getter
     String edict = "tf-arbitrate";
 
-    private static final List<Button> buttons = List.of(
-            Buttons.red("discardSpliceCard_ability", "Discard 1 Ability", MiscEmojis.tf_ability),
-            Buttons.red("discardSpliceCard_units", "Discard 1 Unit Upgrade", TechEmojis.UnitUpgradeTech),
-            Buttons.red("discardSpliceCard_genome", "Discard 1 Genome", MiscEmojis.tf_genome),
-            Buttons.green("drawSingularNewSpliceCard_ability", "Draw 1 Ability", MiscEmojis.tf_ability),
-            Buttons.green("drawSingularNewSpliceCard_units", "Draw 1 Unit Upgrade", TechEmojis.UnitUpgradeTech),
-            Buttons.green("drawSingularNewSpliceCard_genome", "Draw 1 Genome", MiscEmojis.tf_genome));
+    private static List<Button> buttons(Game game) {
+        return List.of(
+                Buttons.red(
+                        "discardSpliceCard_ability",
+                        Msg.of("common.discard1Ability.button"),
+                        Lang.of(game),
+                        MiscEmojis.tf_ability),
+                Buttons.red(
+                        "discardSpliceCard_units",
+                        Msg.of("agenda.edict.discardUpgrade.button"),
+                        Lang.of(game),
+                        TechEmojis.UnitUpgradeTech),
+                Buttons.red(
+                        "discardSpliceCard_genome",
+                        Msg.of("common.discard1Genome.button"),
+                        Lang.of(game),
+                        MiscEmojis.tf_genome),
+                Buttons.green(
+                        "drawSingularNewSpliceCard_ability",
+                        Msg.of("common.draw1Ability.button"),
+                        Lang.of(game),
+                        MiscEmojis.tf_ability),
+                Buttons.green(
+                        "drawSingularNewSpliceCard_units",
+                        Msg.of("common.draw1UnitUpgrade.button"),
+                        Lang.of(game),
+                        TechEmojis.UnitUpgradeTech),
+                Buttons.green(
+                        "drawSingularNewSpliceCard_genome",
+                        Msg.of("common.draw1Genome.button"),
+                        Lang.of(game),
+                        MiscEmojis.tf_genome));
+    }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
-        String resolverRep = game.isFowMode() ? "the player resolving it" : player.getRepresentation();
-        String msg =
-                gamePing(game, "-# You must get permission from " + resolverRep + " in order to resolve this edict.");
-        MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, buttons);
+        String resolverRep = game.isFowMode() ? Msg.of("agenda.edict.hidden").build(game) : player.getRepresentation();
+        String msg = gamePing(
+                game,
+                Msg.of("agenda.edict.permission").with("player", resolverRep).build(game));
+        MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, buttons(game));
     }
 }

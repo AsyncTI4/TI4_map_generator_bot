@@ -6,6 +6,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.FactionComponentsService;
@@ -25,10 +27,12 @@ class SearchFactionComponentsSubcommand extends Subcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String faction = event.getOption(Constants.FACTION, OptionMapping::getAsString);
         if (!Mapper.isValidFaction(faction)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid faction.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("setup.showFactionDraftables.notValidFaction").build(Lang.of(event, null)));
             return;
         }
         boolean showMonument = event.getOption(Constants.SHOW_MONUMENT, false, OptionMapping::getAsBoolean);
-        FactionComponentsService.sendFactionComponents(event.getMessageChannel(), faction, showMonument);
+        FactionComponentsService.sendFactionComponents(
+                event.getMessageChannel(), faction, showMonument, true, Lang.of(event, null));
     }
 }

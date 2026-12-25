@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.planet.PlanetService;
 import ti4.service.unit.AddUnitService;
@@ -51,7 +53,7 @@ class LiberationAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null || !player.hasPlanet(planet)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Liberation_ for that planet.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Liberation_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -64,16 +66,19 @@ class LiberationAcd2ButtonHandler {
         if (buttons != null && !buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + ", please press the button to explore "
-                            + Helper.getPlanetRepresentation(planet, game) + ".",
+                    Msg.of("ac.brutalOccupationAcd2.pleasePressTheButtonToExplore")
+                            .with("faction", player.getFactionEmoji())
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game),
                     buttons);
         }
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 2 infantry on and readied "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)
-                        + " via _Liberation_.");
+                Msg.of("ac.liberationAcd2.placed2InfantryOnAndReadied")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                        .build(game));
     }
 }

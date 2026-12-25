@@ -19,6 +19,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AdministrativeExemptionLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.florzen.FlorzenTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
@@ -28,6 +29,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veryd
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
+import ti4.discord.interactions.buttons.handlers.planet.ArtificialGodsLegendaryHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -47,6 +49,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -132,12 +135,16 @@ public class PlayStrategyCardService {
                 game.getStrategyCardModelByInitiative(scToPlay).orElse(null);
         boolean scGroups = MegagameGroupService.isActive(game);
         SupportedLanguage lang = Lang.of(game);
-        SupportedLanguage turnLang = Lang.forCorrectChannel(player);
+        SupportedLanguage turnLang = Lang.of(player);
         String turnCardName = scModel == null ? stratCardName : scModel.localizedName(turnLang);
         Texts texts = Texts.getBean();
         if (game.getPlayedSCs().contains(scToPlay) && !winnuHero) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(turnCardName), turnLang, game);
+                    event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(turnCardName), turnLang);
+            return;
+        }
+
+        if (!winnuHero && !isOverrule && FlorzenTechHandler.interruptPreset(game, player, scToPlay, event)) {
             return;
         }
 
@@ -157,7 +164,6 @@ public class PlayStrategyCardService {
                             event.getMessageChannel(),
                             StrategyCardPlayMessages.coupEndTurnPrompt(turnCardName),
                             turnLang,
-                            game,
                             systemButtons);
                     game.setStoredValue("Coup", "");
                     MessageHelper.sendMessageToCorrectChannel(
@@ -179,10 +185,8 @@ public class PlayStrategyCardService {
         String cardRepresentation = scModel == null
                 ? game.getSCEmojiWordRepresentation(scToPlay)
                 : scModel.getEmojiWordRepresentation(lang);
-        StringBuilder message = new StringBuilder(texts.render(
-                        StrategyCardPlayMessages.header(cardRepresentation, playKind, player, game.isFowMode()),
-                        lang,
-                        game))
+        StringBuilder message = new StringBuilder(texts.build(
+                        StrategyCardPlayMessages.header(cardRepresentation, playKind, player, game.isFowMode()), lang))
                 .append("\n\n");
 
         MessageCreateBuilder baseMessageObject = new MessageCreateBuilder();
@@ -214,9 +218,8 @@ public class PlayStrategyCardService {
                 gamePing = new StringBuilder(MegagameFactionRoles.ping(game, playersToFollow));
             }
 
-            String pingRequest =
-                    texts.render(StrategyCardPlayMessages.chooseWithButtons(gamePing.toString()), lang, game);
-            String plainRequest = texts.render(StrategyCardPlayMessages.chooseWithButtons(), lang, game);
+            String pingRequest = texts.build(StrategyCardPlayMessages.chooseWithButtons(gamePing.toString()), lang);
+            String plainRequest = texts.build(StrategyCardPlayMessages.chooseWithButtons(), lang);
             if (winnuHero || gamePing.isEmpty()) {
                 message.append(plainRequest);
             } else if (message.length() + pingRequest.length() <= Message.MAX_CONTENT_LENGTH) {
@@ -241,10 +244,8 @@ public class PlayStrategyCardService {
                 if (scGroups) {
                     MegagameScOverviewService.update(
                             game,
-                            texts.render(
-                                    StrategyCardPlayMessages.groupOverview(scModel.localizedName(lang), player),
-                                    lang,
-                                    game));
+                            texts.build(
+                                    StrategyCardPlayMessages.groupOverview(scModel.localizedName(lang), player), lang));
                 }
                 if (game.getPhaseOfGame().contains("action")) {
                     TurnActionLog.record(game, TurnActionLog.STRATEGIC);
@@ -292,7 +293,8 @@ public class PlayStrategyCardService {
             if (zealousPlayer != null && scModel.usesAutomationForSCID("tf6") && !game.isFowMode()) {
                 scButtons.add(Buttons.gray(
                         zealousPlayer.factionButtonChecker() + "primaryOfWarfare",
-                        "Do Zealous",
+                        Msg.of("scs.actions.zealous.button"),
+                        lang,
                         zealousPlayer.getFactionEmoji()));
             }
 
@@ -319,6 +321,9 @@ public class PlayStrategyCardService {
         }
         sendPingWithoutCuttingMentions(game.getMainGameChannel(), separatePing);
         sendAndHandleMessageResponse(baseMessageObject.build(), game, player, event, scToPlay, scModel, scButtons);
+        if (!winnuHero && !isOverrule) {
+            FlorzenTechHandler.offerReaction(game, player, scToPlay);
+        }
 
         // Trade Primary
         if (scModel.usesAutomationForSCID("pok5trade")
@@ -356,13 +361,14 @@ public class PlayStrategyCardService {
                 && !player.getFaction().equalsIgnoreCase(game.getStoredValue("kyroHeroPlayer"))) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " this is a reminder that this strategy card is Kyro Cursed and therefore you should only do 1 of its clauses. ");
+                    Msg.of("scs.reminder.kyro")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(lang));
         }
 
         // Politics Agenda Draw Buttons
         if (scModel.usesAutomationForSCID("pok3politics") || scModel.usesAutomationForSCID("cryypter_3")) {
-            SupportedLanguage playerChannelLang = Lang.forCorrectChannel(player);
+            SupportedLanguage playerChannelLang = Lang.of(player);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "drawAgenda_2",
                     Msg.of("scs.politics.drawAgendas.button"),
@@ -376,11 +382,13 @@ public class PlayStrategyCardService {
 
         // Cryypter's Additional Look at Top Agenda Buttons
         if (scModel.usesAutomationForSCID("cryypter_3")) {
-            String lookAtTopMessage = player.getRepresentation()
-                    + " after placing the drawn agendas on top/bottom, you must look a the top two cards of the agenda deck.";
+            String lookAtTopMessage = Msg.of("scs.reminder.agendas")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .build(lang);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "agendaLookAt[count:2][lookAtBottom:false]",
-                    "Look at top 2 Agendas",
+                    Msg.of("scs.actions.agendas.button"),
+                    lang,
                     CardEmojis.Agenda);
             MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), lookAtTopMessage, draw2Agenda);
         }
@@ -421,10 +429,7 @@ public class PlayStrategyCardService {
 
         if (scModel.usesAutomationForSCID("tf6")) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    StrategyCardPlayMessages.twilightsFallWarfareNote(game.getPing()),
-                    lang,
-                    game);
+                    game.getMainGameChannel(), StrategyCardPlayMessages.twilightsFallWarfareNote(game.getPing()), lang);
         }
 
         PlotCardsService.resolveEnervate(event, game, player, scModel, scToPlay);
@@ -445,8 +450,9 @@ public class PlayStrategyCardService {
             }
             String sillySpelling = RelicHelper.sillySpelling();
             Button cognitiveParallax =
-                    Buttons.green("thardentiag_follow_" + scToPlay, "Exhaust Cognitive Parallax Engine");
-            Button alexandria = Buttons.green("alexandria_follow_" + scToPlay, "Exhaust Iterative Indexing");
+                    Buttons.green("thardentiag_follow_" + scToPlay, Msg.of("scs.actions.parallax.button"), lang);
+            Button alexandria =
+                    Buttons.green("alexandria_follow_" + scToPlay, Msg.of("scs.actions.indexing.button"), lang);
             for (Player player3 : playersToFollow) {
                 if (player3 == player) {
                     continue;
@@ -454,8 +460,10 @@ public class PlayStrategyCardService {
                 if (IsPlayerElectedService.isPlayerElected(game, player3, "tk-endorse")) {
                     MessageHelper.sendMessageToChannel(
                             player3.getCardsInfoThread(),
-                            player3.getRepresentationUnfogged() + ", you may follow **" + stratCardName
-                                    + "** without spending a token because of _Endorse_.");
+                            Msg.of("scs.follow.offer.endorse")
+                                    .withPlayer(player3, PlayerForm.UNFOGGED)
+                                    .with("card", stratCardName)
+                                    .build(player3));
                     continue;
                 }
 
@@ -463,7 +471,7 @@ public class PlayStrategyCardService {
                 StoneEmbraceService.serveStoneEmbraceButtons(game, player3, scToPlay);
                 SupportedLanguage followerLang = Lang.of(player3);
                 List<Button> empNMahButtons = new ArrayList<>();
-                Button deleteB = Buttons.DELETE_BUTTONS;
+                Button deleteB = Buttons.deleteButtons(lang);
                 empNMahButtons.add(deleteB);
                 if (player3.hasRelic("emelpar") && !player3.getExhaustedRelics().contains("emelpar")) {
                     empNMahButtons.addFirst(Buttons.red(
@@ -474,15 +482,16 @@ public class PlayStrategyCardService {
                             player3.getCardsInfoThread(),
                             StrategyCardPlayMessages.followWithEmelpar(player3, stratCardName, sillySpelling),
                             followerLang,
-                            game,
                             empNMahButtons);
                 }
                 if (player3.hasTechReady("thardentiag")) {
                     empNMahButtons.addFirst(cognitiveParallax);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
-                            player3.getRepresentationUnfogged() + ", you may follow **" + stratCardName
-                                    + "** with _Cognitive Parallax Engine_",
+                            Msg.of("scs.follow.offer.cognitive")
+                                    .withPlayer(player3, PlayerForm.UNFOGGED)
+                                    .with("card", stratCardName)
+                                    .build(player3),
                             empNMahButtons);
                 }
                 if (player3.hasPlanet("alexandria")
@@ -490,8 +499,10 @@ public class PlayStrategyCardService {
                         && player3.getTacticalCC() + player3.getFleetCC() + player3.getStrategicCC() > 0) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
-                            player3.getRepresentationUnfogged() + ", you may follow **" + stratCardName
-                                    + "** with _Iterative Indexing_.",
+                            Msg.of("scs.follow.offer.iterative")
+                                    .withPlayer(player3, PlayerForm.UNFOGGED)
+                                    .with("card", stratCardName)
+                                    .build(player3),
                             List.of(alexandria, deleteB));
                 }
                 if (player3.hasUnexhaustedLeader("mahactagent")) {
@@ -512,7 +523,6 @@ public class PlayStrategyCardService {
                                     player3.hasUnexhaustedLeader("yssarilagent"),
                                     player.hasUnexhaustedLeader("yssarilagent")),
                             followerLang,
-                            game,
                             empNMahButtons);
                 }
             }
@@ -557,8 +567,10 @@ public class PlayStrategyCardService {
                     }
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentation() + " choose whose command counter should go in "
-                                    + tile.getRepresentationForButtons(),
+                            Msg.of("scs.reminder.counter")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .with("system", tile.getRepresentationForButtons(Lang.of(game))),
+                            game,
                             buttons);
                 }
             }
@@ -567,8 +579,9 @@ public class PlayStrategyCardService {
         if (scToPlay == 4
                 && "evenfall_sc".equalsIgnoreCase(game.getScSetID())
                 && ButtonHelper.doesPlayerControlRexOrOpponentHS(player, game)) {
-            String warfareDone2 = player.getRepresentationUnfogged()
-                    + ", a mech and 3 infantry have been added to every home system planet you own and rex.";
+            String warfareDone2 = Msg.of("scs.follow.evenfall")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), warfareDone2);
             for (Tile tile : game.getTileMap().values()) {
                 if (tile.isHomeSystem(game)) {
@@ -602,34 +615,37 @@ public class PlayStrategyCardService {
                 event.getMessageChannel(),
                 StrategyCardPlayMessages.endTurnOrAnotherAction(),
                 turnLang,
-                game,
                 conclusionButtons);
         if (!game.isHomebrewSCMode()
                 && player.hasAbility("grace")
                 && !player.getExhaustedAbilities().contains("grace")
                 && ButtonHelperAbilities.getGraceButtons(game, player, scToPlay).size() > 2) {
             List<Button> graceButtons = new ArrayList<>();
-            graceButtons.add(
-                    Buttons.green(player.factionButtonChecker() + "resolveGrace_" + scToPlay, "Resolve Grace Ability"));
-            graceButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            graceButtons.add(Buttons.green(
+                    player.factionButtonChecker() + "resolveGrace_" + scToPlay,
+                    Msg.of("scs.actions.grace.button"),
+                    lang));
+            graceButtons.add(Buttons.declineDeleteButtons(lang));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " you may resolve **Grace** with the buttons.",
+                    Msg.of("scs.reminder.grace")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(lang),
                     graceButtons);
         }
         OnyxxaAbilityHandler.onStrategyCardPlayed(game, player, scToPlay);
         if (player.hasAbility("matters_of_state")) {
-            String message2 = player.getRepresentationUnfogged() + " please gain or flip 1 balance token.";
+            String message2 = Msg.of("scs.reminder.balance")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(lang);
             List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
         }
         if (scModel.usesAutomationForSCID("anarchy8")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " to resolve the 3rd primary effect, "
-                            + "a tactical action, we advise you just click the \"Do Another Action\" button, and when you do the primary of **Warfare**, gain an extra command token "
-                            + "into your tactic pool, to account for the tactical action spending from reinforcements.");
+                    Msg.of("scs.reminder.warfare").withPlayer(player, PlayerForm.REPRESENTATION),
+                    game);
         }
         if (player.ownsPromissoryNote("acq")
                 && !scModel.usesAutomationForSCID("pok1leadership")
@@ -650,7 +666,6 @@ public class PlayStrategyCardService {
                                     player2.getCardsInfoThread(),
                                     StrategyCardPlayMessages.followWithAcquiescence(player2),
                                     holderLang,
-                                    game,
                                     buttons);
                         }
                     }
@@ -660,8 +675,13 @@ public class PlayStrategyCardService {
         if (player.hasRelicReady("new_moonphase")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " may use _New Moon_ after performing this strategic action.",
-                    List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.DECLINE_DELETE_BUTTONS));
+                    Msg.of("scs.reminder.moon")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(lang),
+                    List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.declineDeleteButtons(lang)));
+        }
+        if (!winnuHero && !isOverrule) {
+            ArtificialGodsLegendaryHandler.offerMinerva(game, player, scToPlay);
         }
         if (player.hasPlayablePromissoryInHand("thpnverydith")) {
             VerydithPromissoryHandler.usePactRenewed(player);
@@ -692,9 +712,8 @@ public class PlayStrategyCardService {
     public static String getSCFollowSummary(Game game, int scID, boolean ping) {
         SupportedLanguage lang = Lang.of(game);
         Texts texts = Texts.getBean();
-        StringBuilder followSummary = new StringBuilder(
-                        texts.render(StrategyCardPlayMessages.followSummaryHeader(), lang, game))
-                .append('\n');
+        StringBuilder followSummary =
+                new StringBuilder(texts.build(StrategyCardPlayMessages.followSummaryHeader(), lang)).append('\n');
         if (ping) {
             if (!game.getStoredValue("pingedSC" + scID + "_" + game.getRound()).isEmpty()) {
                 ping = false;
@@ -717,8 +736,8 @@ public class PlayStrategyCardService {
             }
             if (p.hasFollowedSC(scID)) {
                 if (p.getSCs().contains(scID)) {
-                    followSummary.append(texts.render(
-                            StrategyCardPlayMessages.followSummaryPlayedTheCard(representation), lang, game));
+                    followSummary.append(
+                            texts.build(StrategyCardPlayMessages.followSummaryPlayedTheCard(representation), lang));
                 } else {
                     if (game.getStoredValue("followedSC" + scID + "_" + game.getRound())
                             .contains(p.getFaction())) {
@@ -900,7 +919,7 @@ public class PlayStrategyCardService {
                 if (ShouldPrintFollowOrder(game, scModel)) {
                     List<Player> playersInOrder = getPlayersInFollowOrder(game, player);
                     StringBuilder playerOrder = new StringBuilder(
-                                    texts.render(StrategyCardPlayMessages.secondaryOrderHeader(), lang, game))
+                                    texts.build(StrategyCardPlayMessages.secondaryOrderHeader(), lang))
                             .append('\n');
                     for (int i = 0; i < playersInOrder.size(); i++) {
                         playerOrder.append('`').append(i + 1).append(".` ");
@@ -923,29 +942,29 @@ public class PlayStrategyCardService {
                 Button transaction = Buttons.transaction(lang);
                 scButtons.add(transaction);
                 scButtons.add(Buttons.green(
-                        "sendTradeHolder_tg_" + player.getFaction(), Msg.of("scs.trade.sendTradeGood.button"), lang));
+                        "sendTradeHolder_tg_" + player.getFaction(), Msg.of("common.send1TradeGood.button"), lang));
                 scButtons.add(Buttons.gray(
                         "sendTradeHolder_debt_" + player.getFaction(), Msg.of("scs.trade.sendDebt.button"), lang));
             }
 
             MessageHelper.sendMessageToChannelWithButtons(
-                    m5, StrategyCardPlayMessages.buttonsWorkInThread(), lang, game, scButtons);
+                    m5, StrategyCardPlayMessages.buttonsWorkInThread(), lang, scButtons);
             MessageHelper.sendSCFollowMessageToChannel(m5, getSCFollowSummary(game, scToPlay, false), game, scToPlay);
 
             if (scModel.usesAutomationForSCID("pok5trade")) {
                 if (player.hasAbility("guild_ships")) {
-                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeGuildShips(), lang, game);
+                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeGuildShips(), lang);
                 } else if (player.getPromissoryNotesInPlayArea().contains("convoys")
                         || player.getPromissoryNotesInPlayArea().contains("sigma_trade_convoys")
                         || player.getPromissoryNotesInPlayArea().contains("viability_trade_convoys")) {
-                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeConvoys(), lang, game);
+                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeConvoys(), lang);
                 } else if (game.isAgeOfCommerceMode()) {
-                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeAgeOfCommerce(), lang, game);
+                    MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeAgeOfCommerce(), lang);
                 } else {
-                    StringBuilder neighborsMsg = new StringBuilder(
-                            texts.render(StrategyCardPlayMessages.tradeNeighborsHeader(), lang, game));
-                    StringBuilder notNeighborsMsg = new StringBuilder(
-                            texts.render(StrategyCardPlayMessages.tradeNotNeighborsHeader(), lang, game));
+                    StringBuilder neighborsMsg =
+                            new StringBuilder(texts.build(StrategyCardPlayMessages.tradeNeighborsHeader(), lang));
+                    StringBuilder notNeighborsMsg =
+                            new StringBuilder(texts.build(StrategyCardPlayMessages.tradeNotNeighborsHeader(), lang));
                     boolean anyNeighbours = false;
                     boolean allNeighbours = true;
                     StringBuilder spaceStation = new StringBuilder();
@@ -964,17 +983,15 @@ public class PlayStrategyCardService {
                         }
                     }
                     if (allNeighbours) {
-                        MessageHelper.sendMessageToChannel(
-                                m5, StrategyCardPlayMessages.tradeNeighborsWithAll(), lang, game);
+                        MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeNeighborsWithAll(), lang);
                     } else if (!anyNeighbours) {
-                        MessageHelper.sendMessageToChannel(
-                                m5, StrategyCardPlayMessages.tradeNeighborsWithNone(), lang, game);
+                        MessageHelper.sendMessageToChannel(m5, StrategyCardPlayMessages.tradeNeighborsWithNone(), lang);
                     } else {
                         MessageHelper.sendMessageToChannel(m5, neighborsMsg + "\n" + notNeighborsMsg);
                     }
                     if (player.hasSpaceStation() && !allNeighbours) {
                         MessageHelper.sendMessageToChannel(
-                                m5, StrategyCardPlayMessages.tradeSpaceStation(spaceStation.toString()), lang, game);
+                                m5, StrategyCardPlayMessages.tradeSpaceStation(spaceStation.toString()), lang);
                     }
                 }
             }
@@ -998,7 +1015,8 @@ public class PlayStrategyCardService {
                     scModel,
                     Buttons.gray(
                             zealousPlayer.factionButtonChecker() + "primaryOfWarfare",
-                            "Do Zealous",
+                            Msg.of("scs.actions.zealous.button"),
+                            Lang.of(game),
                             zealousPlayer.getFactionEmoji()));
         }
         Player titansMechPlayer = Helper.getPlayerFromUnit(game, "titans_mech");
@@ -1023,7 +1041,6 @@ public class PlayStrategyCardService {
                 player.getPrivateChannel(),
                 StrategyCardPlayMessages.privateFollowOffer(player, scModel.localizedName(lang)),
                 lang,
-                player.getGame(),
                 List.of(button, Buttons.doneDeleteButtons(lang)));
     }
 
@@ -1081,6 +1098,7 @@ public class PlayStrategyCardService {
 
         String key = "factionsThatAreNotDiscardingSOs";
         game.setStoredValue(key, game.getStoredValue(key) + player.getFaction() + "*");
+        ImperialDrawQueue.recordResponse(game, player);
     }
 
     private static void removeFollowButtons(List<Button> scButtons) {
@@ -1154,7 +1172,7 @@ public class PlayStrategyCardService {
             case "ignisaurora2" -> getIgnisAuroraSC8Buttons(sc, lang);
 
             // cryypter
-            case "cryypter_3" -> CryypterHelper.getCryypterSC3Buttons(sc);
+            case "cryypter_3" -> CryypterHelper.getCryypterSC3Buttons(sc, lang);
 
             case "evenfall3" -> getEvenFall3Buttons(sc, lang);
 
@@ -1174,20 +1192,22 @@ public class PlayStrategyCardService {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button buildButton =
                 Buttons.green("constructionPrimary_produce", Msg.of("scs.construction.useProduction.button"), lang);
-        Button sdButton = Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK;
-        Button pdsButton = Buttons.CONSTRUCTION_PLACE_1_PDS;
+        Button sdButton =
+                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         if (game.isMonumentToTheAgesMode()) {
-            Button facilityButton = Buttons.CONSTRUCTION_PLACE_A_MONUMENT;
+            Button facilityButton =
+                    Buttons.green("construction_agesmonument", Msg.of("scs.controls.monument.button"), lang);
             return List.of(followButton, buildButton, sdButton, pdsButton, facilityButton, noFollowButton);
         }
         return List.of(followButton, buildButton, sdButton, pdsButton, noFollowButton);
     }
 
     private static List<Button> getThundersEdgeWarfareButtons(int sc, SupportedLanguage lang) {
-        Button warfarePrimary = Buttons.blue("primaryOfTeWarfare", Msg.of("scs.warfare.tacticalAction.button"), lang);
+        Button warfarePrimary = Buttons.blue("primaryOfTeWarfare", Msg.of("common.warfareTacticalAction.button"), lang);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button homeBuild = Buttons.WARFARE_TE_BUILD_AT_HOME;
+        Button homeBuild = Buttons.green("warfareTeBuild", Msg.of("common.buildHome.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(warfarePrimary, followButton, homeBuild, noFollowButton);
     }
@@ -1208,14 +1228,21 @@ public class PlayStrategyCardService {
         game.setStoredValue(key, "");
         game.setStoredValue(key2, "");
         game.setStoredValue(key3, "");
+        ImperialDrawQueue.clearAwaitedResponses(game);
         List<Player> players = getPlayersInFollowOrder(game, imperialHolder);
         if (game.isQueueSO()) {
             for (Player player : players) {
+                boolean scoresInsteadOfDrawing = player == imperialHolder
+                        && player.controlsMecatol(true)
+                        && !game.getPhaseOfGame().contains("agenda");
+                boolean cannotKeepADrawnSecret =
+                        player.getSoScored() == player.getMaxSOCount() && !game.isSecretsOnlyMode();
+                if (!scoresInsteadOfDrawing && !cannotKeepADrawnSecret) {
+                    ImperialDrawQueue.awaitResponseFrom(game, player);
+                }
                 if (player.getSecretsCountedTowardLimit() < player.getMaxSOCount()
-                        || (player.getSoScored() == player.getMaxSOCount() && !game.isSecretsOnlyMode())
-                        || (player == imperialHolder
-                                && player.controlsMecatol(true)
-                                && !game.getPhaseOfGame().contains("agenda"))) {
+                        || cannotKeepADrawnSecret
+                        || scoresInsteadOfDrawing) {
                     game.setStoredValue(key, game.getStoredValue(key) + player.getFaction() + "*");
                 } else {
                     game.setStoredValue(key3, game.getStoredValue(key3) + player.getFaction() + "*");
@@ -1255,15 +1282,17 @@ public class PlayStrategyCardService {
     }
 
     private static List<Button> getLeadershipButtons(int sc, SupportedLanguage lang) {
-        Button leadershipGenerateCCButtons = Buttons.SPEND_AND_GAIN_COMMAND_TOKENS;
+        Button leadershipGenerateCCButtons =
+                Buttons.green("leadershipGenerateCCButtons", Msg.of("common.spendGainCommandTokens.button"), lang);
         // Button exhaust = Buttons.red("leadershipExhaust", "Spend");
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(leadershipGenerateCCButtons, noFollowButton);
     }
 
     private static List<Button> getAnarchy1Buttons(int sc, SupportedLanguage lang) {
-        Button leadershipGenerateCCButtons = Buttons.SPEND_AND_GAIN_COMMAND_TOKENS;
-        Button an1 = Buttons.green("primaryOfAnarchy1", "Resolve A Chosen And Unexhausted Secondary");
+        Button leadershipGenerateCCButtons =
+                Buttons.green("leadershipGenerateCCButtons", Msg.of("common.spendGainCommandTokens.button"), lang);
+        Button an1 = Buttons.green("primaryOfAnarchy1", Msg.of("scs.actions.chosen.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(leadershipGenerateCCButtons, an1, noFollowButton);
     }
@@ -1272,7 +1301,7 @@ public class PlayStrategyCardService {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button diploSystemButton = Buttons.blue(
                 player.factionButtonChecker() + "diploSystem", Msg.of("scs.diplomacy.diploSystem.button"), lang);
-        Button refreshButton = Buttons.DIPLO_READY_2_PLANETS;
+        Button refreshButton = Buttons.green("diploRefresh2", Msg.of("common.ready2Planets.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(followButton, diploSystemButton, refreshButton, noFollowButton);
     }
@@ -1281,9 +1310,7 @@ public class PlayStrategyCardService {
         Button start = Buttons.red(
                 player.factionButtonChecker() + "startSplice_2", Msg.of("scs.twilightsFall.startSplice.button"), lang);
         Button refreshButton = Buttons.green(
-                player.factionButtonChecker() + "diploRefresh2",
-                Msg.of("scs.twilightsFall.ready2Planets.button"),
-                lang);
+                player.factionButtonChecker() + "diploRefresh2", Msg.of("common.ready2Planets.button"), lang);
         Button participate =
                 Buttons.blue("participateInSplice_2", Msg.of("scs.twilightsFall.participateInSplice.button"), lang);
 
@@ -1300,7 +1327,7 @@ public class PlayStrategyCardService {
                 lang);
         Button participate =
                 Buttons.blue("participateInSplice_6", Msg.of("scs.twilightsFall.participateInSplice.button"), lang);
-        Button homeBuild = Buttons.WARFARE_TE_BUILD_AT_HOME;
+        Button homeBuild = Buttons.green("warfareTeBuild", Msg.of("common.buildHome.button"), lang);
 
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(start, refreshButton, homeBuild, participate, noFollowButton);
@@ -1321,8 +1348,8 @@ public class PlayStrategyCardService {
 
     private static List<Button> getAnarchy2Buttons(int sc, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button diploSystemButton = Buttons.READY_A_COMPONENT;
-        Button refreshButton = Buttons.DIPLO_READY_PLANETS;
+        Button diploSystemButton = Buttons.gray("anarchy2secondary", Msg.of("common.readyComponent.button"), lang);
+        Button refreshButton = Buttons.green("diploRefresh2", Msg.of("common.readyPlanets.button"), lang);
 
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(followButton, diploSystemButton, refreshButton, noFollowButton);
@@ -1330,17 +1357,18 @@ public class PlayStrategyCardService {
 
     private static List<Button> getLuminous1Buttons(int sc, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button diploSystemButton = Buttons.gray("anarchy2secondary", "Ready A Relic, Technology, Or Agent.");
-        Button refreshButton = Buttons.DIPLO_READY_PLANETS;
-        Button redi = Buttons.green("redistributeCCButtons", "Redistribute Command Tokens");
+        Button diploSystemButton = Buttons.gray("anarchy2secondary", Msg.of("scs.actions.ready.button"), lang);
+        Button refreshButton = Buttons.green("diploRefresh2", Msg.of("common.readyPlanets.button"), lang);
+        Button redi = Buttons.green("redistributeCCButtons", Msg.of("common.redistributeCommandTokens.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(followButton, redi, diploSystemButton, refreshButton, noFollowButton);
     }
 
     private static List<Button> getAnarchy3Buttons(int sc, Player player, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button diploSystemButton = Buttons.blue(player.factionButtonChecker() + "diploSystem", "Diplo A System");
-        Button refreshButton = Buttons.gray("anarchy3secondary", "Perform Unchosen Or Exhausted Secondary");
+        Button diploSystemButton = Buttons.blue(
+                player.factionButtonChecker() + "diploSystem", Msg.of("scs.diplomacy.diploSystem.button"), lang);
+        Button refreshButton = Buttons.gray("anarchy3secondary", Msg.of("scs.actions.unchosen.button"), lang);
 
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(followButton, diploSystemButton, refreshButton, noFollowButton);
@@ -1348,18 +1376,23 @@ public class PlayStrategyCardService {
 
     private static List<Button> getLuminous2Buttons(int sc, Player player, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button diploSystemButton = Buttons.blue(player.factionButtonChecker() + "diploSystem", "Diplo A System");
-        Button draw1AC = Buttons.gray("lumiACdraw", "Draw 1 Action Card", CardEmojis.getACEmoji(player));
-        Button refreshButton = Buttons.gray("exploreAPlanet", "Explore a planet");
+        Button diploSystemButton = Buttons.blue(
+                player.factionButtonChecker() + "diploSystem", Msg.of("scs.diplomacy.diploSystem.button"), lang);
+        Button draw1AC = Buttons.gray(
+                "lumiACdraw", Msg.of("common.draw1ActionCard.button"), lang, CardEmojis.getACEmoji(player));
+        Button refreshButton = Buttons.gray("exploreAPlanet", Msg.of("scs.actions.explore.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(followButton, diploSystemButton, draw1AC, refreshButton, noFollowButton);
     }
 
     private static List<Button> getLuminous9Buttons(int sc, Player player, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button scoreAnObjective =
-                Buttons.gray(player.factionButtonChecker() + "scoreAnObjective", "Score A Public", CardEmojis.Public1);
-        Button refreshButton = Buttons.gray("anarchy3secondary", "Perform Exhausted Secondary");
+        Button scoreAnObjective = Buttons.gray(
+                player.factionButtonChecker() + "scoreAnObjective",
+                Msg.of("scs.imperial.scorePublic.button"),
+                lang,
+                CardEmojis.Public1);
+        Button refreshButton = Buttons.gray("anarchy3secondary", Msg.of("scs.actions.exhausted.button"), lang);
 
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonRed(sc, lang);
         return List.of(followButton, scoreAnObjective, refreshButton, noFollowButton);
@@ -1368,15 +1401,18 @@ public class PlayStrategyCardService {
     private static List<Button> getPoliticsButtons(int sc, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button draw2AC = Buttons.SC_DRAW_2_ACTION_CARDS;
+        Button draw2AC =
+                Buttons.gray("sc_ac_draw", Msg.of("common.draw2ActionCards.button"), lang, CardEmojis.ActionCard);
         return List.of(followButton, noFollowButton, draw2AC);
     }
 
     private static List<Button> getEvenFall3Buttons(int sc, SupportedLanguage lang) {
-        Button primaryButton = Buttons.green("resolveEvenFall3Primary", "Resolve Primary", ExploreEmojis.Relic);
+        Button primaryButton = Buttons.green(
+                "resolveEvenFall3Primary", Msg.of("scs.actions.primary.button"), lang, ExploreEmojis.Relic);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button draw2AC = Buttons.SC_DRAW_2_ACTION_CARDS;
+        Button draw2AC =
+                Buttons.gray("sc_ac_draw", Msg.of("common.draw2ActionCards.button"), lang, CardEmojis.ActionCard);
         return List.of(primaryButton, followButton, noFollowButton, draw2AC);
     }
 
@@ -1416,15 +1452,17 @@ public class PlayStrategyCardService {
      */
     private static List<Button> getConstructionButtons(int sc, Game game, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button sdButton = Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK;
-        Button pdsButton = Buttons.CONSTRUCTION_PLACE_1_PDS;
+        Button sdButton =
+                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         if (game.isFacilitiesMode()) {
-            Button facilityButton = Buttons.green("construction_facility", "Place A Facility");
+            Button facilityButton = Buttons.green("construction_facility", Msg.of("scs.actions.facility.button"), lang);
             return List.of(followButton, sdButton, pdsButton, facilityButton, noFollowButton);
         }
         if (game.isMonumentToTheAgesMode()) {
-            Button facilityButton = Buttons.CONSTRUCTION_PLACE_A_MONUMENT;
+            Button facilityButton =
+                    Buttons.green("construction_agesmonument", Msg.of("scs.controls.monument.button"), lang);
             return List.of(followButton, sdButton, pdsButton, facilityButton, noFollowButton);
         }
         return List.of(followButton, sdButton, pdsButton, noFollowButton);
@@ -1436,39 +1474,40 @@ public class PlayStrategyCardService {
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         Button refreshAndWash =
                 Buttons.gray("sc_refresh_and_wash", Msg.of("scs.trade.replenishAndWash.button"), lang, MiscEmojis.Wash);
-        Button refresh = Buttons.REPLENISH_COMMODITIES;
+        Button refresh =
+                Buttons.gray("sc_refresh", Msg.of("common.replenishCommodities.button"), lang, MiscEmojis.comm);
         return List.of(followButton, noFollowButton, refresh, refreshAndWash);
     }
 
     private static List<Button> getWarfareButtons(int sc, SupportedLanguage lang) {
         Button warfarePrimary = Buttons.blue("primaryOfWarfare", Msg.of("scs.warfare.primary.button"), lang);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button homeBuild = Buttons.WARFARE_BUILD_AT_HOME;
+        Button homeBuild = Buttons.green("warfareBuild", Msg.of("common.buildHome.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(warfarePrimary, followButton, homeBuild, noFollowButton);
     }
 
     private static List<Button> getAnarchy8Buttons(int sc, SupportedLanguage lang) {
-        Button warfarePrimary = Buttons.blue("primaryOfWarfare", "Do Warfare Primary");
+        Button warfarePrimary = Buttons.blue("primaryOfWarfare", Msg.of("scs.warfare.primary.button"), lang);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button homeBuild = Buttons.green("resolveAnarchy8Secondary", "Lift a token");
+        Button homeBuild = Buttons.green("resolveAnarchy8Secondary", Msg.of("scs.actions.token.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(warfarePrimary, followButton, homeBuild, noFollowButton);
     }
 
     private static List<Button> getAnarchy7Buttons(int sc, SupportedLanguage lang) {
-        Button warfarePrimary = Buttons.blue("primaryOfAnarchy7", "Resolve PRODUCTION in a system");
+        Button warfarePrimary = Buttons.blue("primaryOfAnarchy7", Msg.of("scs.actions.production.button"), lang);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button homeBuild = Buttons.WARFARE_BUILD_AT_HOME;
+        Button homeBuild = Buttons.green("warfareBuild", Msg.of("common.buildHome.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(warfarePrimary, followButton, homeBuild, noFollowButton);
     }
 
     private static List<Button> getLuminous7Buttons(int sc, SupportedLanguage lang) {
-        Button warfarePrimary = Buttons.blue("primaryOfWarfare", "Do Warfare Primary");
-        Button warfarePrimary2 = Buttons.blue("primaryOfLumi7", "Resolve PRODUCTION in a system");
+        Button warfarePrimary = Buttons.blue("primaryOfWarfare", Msg.of("scs.warfare.primary.button"), lang);
+        Button warfarePrimary2 = Buttons.blue("primaryOfLumi7", Msg.of("scs.actions.production.button"), lang);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button homeBuild = Buttons.WARFARE_BUILD_AT_HOME;
+        Button homeBuild = Buttons.green("warfareBuild", Msg.of("common.buildHome.button"), lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(warfarePrimary, warfarePrimary2, followButton, homeBuild, noFollowButton);
     }
@@ -1476,18 +1515,19 @@ public class PlayStrategyCardService {
     private static List<Button> getTechnologyButtons(int sc, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button getTech = Buttons.green("acquireATechWithSC_first", Msg.of("scs.technology.getTechnology.button"), lang);
+        Button getTech = Buttons.green("acquireATechWithSC_first", Msg.of("common.getTechnology.button"), lang);
         return List.of(followButton, getTech, noFollowButton);
     }
 
     private static List<Button> getImperialButtons(int sc, Game game, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button drawSo = Buttons.SC_DRAW_SECRET_OBJECTIVE;
+        Button drawSo = Buttons.gray(
+                "sc_draw_so", Msg.of("common.drawSecretObjective.button"), lang, CardEmojis.SecretObjective);
         Button scoreImperial =
                 Buttons.gray("score_imperial", Msg.of("scs.imperial.scoreImperial.button"), lang, PlanetEmojis.Mecatol);
         if ("evenfall_sc".equalsIgnoreCase(game.getScSetID())) {
-            scoreImperial = Buttons.gray("drawRelic_sc", "Draw Relic", ExploreEmojis.Relic);
+            scoreImperial = Buttons.gray("drawRelic_sc", Msg.of("common.drawRelic.button"), lang, ExploreEmojis.Relic);
         }
         Button scoreAnObjective =
                 Buttons.gray("scoreAnObjective", Msg.of("scs.imperial.scorePublic.button"), lang, CardEmojis.Public1);
@@ -1497,8 +1537,9 @@ public class PlayStrategyCardService {
     private static List<Button> getTF8Buttons(int sc, Player player, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button drawSo = Buttons.SC_DRAW_SECRET_OBJECTIVE;
-        Button drawP = Buttons.gray("drawParadigm", Msg.of("scs.twilightsFall.drawParadigm.button"), lang);
+        Button drawSo = Buttons.gray(
+                "sc_draw_so", Msg.of("common.drawSecretObjective.button"), lang, CardEmojis.SecretObjective);
+        Button drawP = Buttons.gray("drawParadigm", Msg.of("common.drawParadigm.button"), lang);
         Button scoreImperial = Buttons.gray(
                 player.factionButtonChecker() + "score_imperial",
                 Msg.of("scs.imperial.scoreImperial.button"),
@@ -1515,18 +1556,23 @@ public class PlayStrategyCardService {
     private static List<Button> getAnarchy10Buttons(int sc, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button drawSo = Buttons.gray("anarchy10PeekStart", "Peek at Public", CardEmojis.Public1);
-        Button scoreAnObjective = Buttons.gray("scoreAnObjective", "Score A Public", CardEmojis.Public1);
+        Button drawSo = Buttons.gray("anarchy10PeekStart", Msg.of("scs.actions.peek.button"), lang, CardEmojis.Public1);
+        Button scoreAnObjective =
+                Buttons.gray("scoreAnObjective", Msg.of("scs.imperial.scorePublic.button"), lang, CardEmojis.Public1);
         return List.of(followButton, noFollowButton, drawSo, scoreAnObjective);
     }
 
     private static List<Button> getAnarchy11Buttons(int sc, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
-        Button drawSo = Buttons.SC_DRAW_SECRET_OBJECTIVE;
-        Button scoreImperial = Buttons.gray("score_imperial", "Score Imperial", PlanetEmojis.Mecatol);
-        Button scoreAnObjective = Buttons.blue("get_so_score_buttons", "Score A Secret Objective");
-        Button reverseOrder = Buttons.gray("reverseSpeakerOrder", "Reverse Speaker Order", MiscEmojis.SpeakerToken);
+        Button drawSo = Buttons.gray(
+                "sc_draw_so", Msg.of("common.drawSecretObjective.button"), lang, CardEmojis.SecretObjective);
+        Button scoreImperial =
+                Buttons.gray("score_imperial", Msg.of("scs.imperial.scoreImperial.button"), lang, PlanetEmojis.Mecatol);
+        Button scoreAnObjective =
+                Buttons.blue("get_so_score_buttons", Msg.of("common.scoreSecretObjective.button"), lang);
+        Button reverseOrder = Buttons.gray(
+                "reverseSpeakerOrder", Msg.of("scs.actions.reverse.button"), lang, MiscEmojis.SpeakerToken);
         return List.of(followButton, noFollowButton, drawSo, scoreImperial, scoreAnObjective, reverseOrder);
     }
 
@@ -1537,9 +1583,10 @@ public class PlayStrategyCardService {
     }
 
     private static List<Button> getIgnisAuroraSC8Buttons(int sc, SupportedLanguage lang) {
-        Button primary = Buttons.blue("ignisAuroraSC8Primary", "[Primary] Gain Relic & Reveal Event");
+        Button primary = Buttons.blue("ignisAuroraSC8Primary", Msg.of("scs.actions.event.button"), lang);
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button secondary = Buttons.green("ignisAuroraSC8Secondary", "Draw Unknown Relic Fragment", ExploreEmojis.UFrag);
+        Button secondary = Buttons.green(
+                "ignisAuroraSC8Secondary", Msg.of("scs.actions.fragment.button"), lang, ExploreEmojis.UFrag);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         return List.of(primary, followButton, secondary, noFollowButton);
     }
@@ -1549,17 +1596,20 @@ public class PlayStrategyCardService {
      */
     private static List<Button> getMonumentsConstructionButtons(int sc, Game game, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button buildButton = Buttons.green("constructionPrimary_produce", "[Primary] Use Production");
-        Button sdButton = Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK;
-        Button pdsButton = Buttons.CONSTRUCTION_PLACE_1_PDS;
-        Button monumentButton = Buttons.green("construction_monument", "Place 1 Monument", UnitEmojis.Monument);
+        Button buildButton =
+                Buttons.green("constructionPrimary_produce", Msg.of("scs.construction.useProduction.button"), lang);
+        Button sdButton =
+                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
+        Button monumentButton = Buttons.green(
+                "construction_monument", Msg.of("common.place1Monument.button"), lang, UnitEmojis.Monument);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         List<Button> buttons = new ArrayList<>(List.of(followButton, buildButton, sdButton, pdsButton, monumentButton));
         if (game.isFacilitiesMode()) {
-            buttons.add(Buttons.green("construction_facility", "Place A Facility"));
+            buttons.add(Buttons.green("construction_facility", Msg.of("scs.actions.facility.button"), lang));
         }
         if (game.isMonumentToTheAgesMode()) {
-            buttons.add(Buttons.CONSTRUCTION_PLACE_A_MONUMENT);
+            buttons.add(Buttons.green("construction_agesmonument", Msg.of("scs.controls.monument.button"), lang));
         }
         buttons.add(noFollowButton);
         return buttons;

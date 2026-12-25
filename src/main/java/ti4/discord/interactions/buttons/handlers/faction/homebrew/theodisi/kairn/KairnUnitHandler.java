@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.explore.ExploreService;
@@ -41,14 +42,17 @@ public class KairnUnitHandler {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve the selected planet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotResolveSelectedPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         if (planet.getUnitCount(UnitType.Mech, player) != 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "This planet does not have exactly 2 Excavators (Kairn mechs).");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.kairnUnit.planetDoesNotExactly2").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -56,7 +60,8 @@ public class KairnUnitHandler {
         Set<String> traits = planet.getPlanetTypes();
         if (traits.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "This planet does not have an exploration trait.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.kairnUnit.planetDoesNotExplorationTrait").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -65,8 +70,10 @@ public class KairnUnitHandler {
         for (String trait : traits) {
             multiType.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    "Explore " + Helper.getPlanetRepresentation(planetName, game) + " As "
-                            + StringUtils.capitalize(trait),
+                    Msg.of("homebrew.kairnAbility.exploreAs.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .with("stringUtils", StringUtils.capitalize(trait))
+                            .build(game),
                     ExploreEmojis.getTraitEmoji(trait)));
         }
 

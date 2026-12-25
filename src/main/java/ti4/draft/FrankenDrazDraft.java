@@ -34,6 +34,7 @@ import ti4.game.Player;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -284,7 +285,8 @@ public class FrankenDrazDraft extends FrankenDraft {
         expandFactionPackages(player.getGame());
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                "Choose a drafted component category to view. Additional components are added automatically. Optional Swaps will appear in their respective categories when expanded.\n\nHome systems and starting fleet adds/swaps must be handled manually, however the mantis/random map build will give you buttons to select your hs and starting fleet. Category buttons are present for your convenience.",
+                Msg.of("setup.frankenDrazDraft.chooseDraftedComponentCategoryView")
+                        .build(player.getGame()),
                 getPostDraftCategoryButtons(player));
     }
 
@@ -321,7 +323,7 @@ public class FrankenDrazDraft extends FrankenDraft {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                "Please close this viewer when you are finished.",
+                Msg.of("setup.frankenDrazDraft.closeViewerWhenFinished").build(player.getGame()),
                 List.of(Buttons.red(
                         player.factionButtonChecker()
                                 + "frankenDrazCloseFactionComponents;"
@@ -387,7 +389,7 @@ public class FrankenDrazDraft extends FrankenDraft {
             }
             Collections.rotate(accents, -1);
         }
-        builder.send();
+        builder.sendToThreadIfSplit(faction + " draftable components");
     }
 
     @ButtonHandler("frankenDrazCategory")
@@ -407,7 +409,11 @@ public class FrankenDrazDraft extends FrankenDraft {
         ThreadChannel cardsInfoThread = player.getCardsInfoThread();
         List<Container> containers = buildPostDraftCategoryContainers(player, category);
         if (containers.isEmpty()) {
-            MessageHelper.sendMessageToChannel(cardsInfoThread, "You have no drafted " + categoryLabel(category) + ".");
+            MessageHelper.sendMessageToChannel(
+                    cardsInfoThread,
+                    Msg.of("setup.frankenDrazDraft.noDrafted")
+                            .with("categoryLabel", String.valueOf(categoryLabel(category)))
+                            .build(player.getGame()));
             return;
         }
 
@@ -501,7 +507,7 @@ public class FrankenDrazDraft extends FrankenDraft {
     }
 
     private List<Container> buildPostDraftCategoryContainers(Player player, DraftCategory category) {
-        List<DraftItem> all = player.getDraftHand().getDistinctCategory(category);
+        List<DraftItem> all = getAvailablePostDraftItems(player, category);
         if (all.isEmpty()) {
             return List.of();
         }
@@ -561,9 +567,7 @@ public class FrankenDrazDraft extends FrankenDraft {
         List<ContainerChildComponent> components = new ArrayList<>(List.of(TextDisplay.of(title)));
         components.addAll(itemComponents);
 
-        if (!isManualSetupCategory(category)) {
-            components.addAll(ActionRow.partitionOf(getApplyButtons(player, category, items)));
-        }
+        components.addAll(ActionRow.partitionOf(getApplyButtons(player, category, items)));
         components.add(ActionRow.of(Buttons.red(
                 player.factionButtonChecker() + "frankenDrazCloseCategory;" + category.name(), "Close Category")));
         return Container.of(components);
@@ -616,9 +620,22 @@ public class FrankenDrazDraft extends FrankenDraft {
 
     private List<Button> getApplyButtons(Player player, DraftCategory category, List<DraftItem> items) {
         List<Button> buttons = new ArrayList<>();
+        if (isManualSetupCategory(category)) {
+            String selected = player.getStoredValue("frankenDrazSetup." + category.name());
+            for (DraftItem item : items) {
+                buttons.add(Buttons.green(
+                                player.factionButtonChecker() + "frankenDrazSelectSetup;" + item.getAlias(),
+                                "Select " + item.getShortDescription(),
+                                item.getItemEmoji())
+                        .withDisabled(item.getAlias().equals(selected)));
+            }
+            return buttons;
+        }
         List<String> appliedItems = player.getStoredList("appliedFrankenItems");
         int limit = getKeptItemLimitForCategory(category);
-        int taken = player.getDraftHand().getCategoryAppliedCount(appliedItems, category);
+        int taken = (int) getAvailablePostDraftItems(player, category).stream()
+                .filter(item -> appliedItems.contains(item.getAlias()))
+                .count();
         boolean atLimit = taken >= limit;
 
         for (DraftItem item : items) {
@@ -628,6 +645,22 @@ public class FrankenDrazDraft extends FrankenDraft {
             buttons.add(button);
         }
         return buttons;
+    }
+
+    public List<DraftItem> getAvailablePostDraftItems(Player player, DraftCategory category) {
+        Map<String, DraftItem> items = new LinkedHashMap<>();
+        for (DraftItem item : player.getDraftHand().Contents) {
+            if (item.getItemCategory() == category) {
+                items.putIfAbsent(item.getAlias(), item);
+            }
+            for (DraftErrataModel swap : item.getAvailableOptionalSwaps(player.getGame())) {
+                if (swap.getItemCategory() == category) {
+                    DraftItem optional = DraftItem.generate(swap.getItemCategory(), swap.getItemId());
+                    items.putIfAbsent(optional.getAlias(), optional);
+                }
+            }
+        }
+        return new ArrayList<>(items.values());
     }
 
     private static boolean isOversized(Container container) {

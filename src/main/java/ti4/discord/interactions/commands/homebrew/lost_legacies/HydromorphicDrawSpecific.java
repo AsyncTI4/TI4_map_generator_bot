@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -27,12 +28,18 @@ class HydromorphicDrawSpecific extends GameStateSubcommand {
         String cardId =
                 event.getOption(Constants.HYDROMORPHIC_CARD).getAsString().toLowerCase();
         if (Mapper.getHydromorphicCard(cardId) == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No Hydromorphic card with that alias exists.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.hydromorphicDrawSpecific.noHydromorphicCardAliasExists")
+                            .build(game));
             return;
         }
         game.initializeHydromorphicDeck();
         if (!game.getHydromorphicCards().remove(cardId)) {
-            MessageHelper.sendMessageToEventChannel(event, "That Hydromorphic card is not in the shared deck.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.hydromorphicDrawSpecific.hydromorphicCardNotSharedDeck")
+                            .build(game));
             return;
         }
         player.setHydromorphicCard(cardId);

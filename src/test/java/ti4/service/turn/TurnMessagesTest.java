@@ -62,7 +62,7 @@ class TurnMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     /** Runs the check with Fog of War off, then on (a private game, so getRepresentation hides the faction). */
@@ -132,7 +132,7 @@ class TurnMessagesTest extends BaseTi4Test {
                 + 2 + " other player" + "s are" + " still unpassed.";
         List<Msg> lines =
                 List.of(TurnMessages.turnStartHeader(player, 2, 3), TurnMessages.nextPlayerNote(next, false, true, 2));
-        assertThat(TurnMessages.render(lines, SupportedLanguage.EN, game)).isEqualTo(old);
+        assertThat(TurnMessages.build(lines, SupportedLanguage.EN)).isEqualTo(old);
     }
 
     @Test
@@ -248,7 +248,7 @@ class TurnMessagesTest extends BaseTi4Test {
                         text += "\n# They did not use the Ordinian ability. If this was a mistake, let them do so now.";
                         lines.add(TurnMessages.ordinianUnused());
                     }
-                    assertThat(TurnMessages.render(lines, SupportedLanguage.EN, game))
+                    assertThat(TurnMessages.build(lines, SupportedLanguage.EN))
                             .as("autoPass %s ordinian %s", autoPass, ordinianUnused)
                             .isEqualTo(text);
                 }
@@ -317,7 +317,7 @@ class TurnMessagesTest extends BaseTi4Test {
         // The Msg overload must hand the rendered English text to the String overload, which tags the message TURN.
         try (MockedStatic<MessageHelper> helper = mockStatic(MessageHelper.class, CALLS_REAL_METHODS)) {
             MessageHelper.sendTurnButtonsToChannel(
-                    channel, TurnMessages.turnButtonsPrompt(null), SupportedLanguage.EN, game, buttons);
+                    channel, TurnMessages.turnButtonsPrompt(null), SupportedLanguage.EN, buttons);
             helper.verify(
                     () -> MessageHelper.sendTurnButtonsToChannel(channel, "Use buttons to do your turn. ", buttons));
         }

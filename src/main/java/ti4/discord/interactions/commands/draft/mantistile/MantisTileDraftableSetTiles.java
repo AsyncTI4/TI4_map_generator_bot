@@ -10,6 +10,7 @@ import ti4.draft.DraftItem;
 import ti4.draft.items.BlueTileDraftItem;
 import ti4.draft.items.RedTileDraftItem;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -28,7 +29,7 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Mantis tile isn't draftable; you may need `/draft manage add_draftable MantisTile`.");
+                    Msg.of("setup.mantisTileIsntDraftableNeed").build(getGame()));
             return;
         }
         if (event.getOption("tiles") == null) {
@@ -49,12 +50,19 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         for (String tileID : tileIDs) {
             TileModel tile = TileHelper.getTileById(tileID);
             if (tile == null) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown tile ID: " + tileID + ".");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Msg.of("setup.mantisTileDraftableSetTiles.unknownTileId")
+                                .with("tileID", String.valueOf(tileID))
+                                .build(getGame()));
                 return;
             }
             if (tile.getTileBack() != TileBack.BLUE && tile.getTileBack() != TileBack.RED) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), "Tile ID " + tileID + " is not a blue or red tile.");
+                        event.getChannel(),
+                        Msg.of("setup.mantisTileDraftableSetTiles.tileIdNotBlueOr")
+                                .with("tileID", String.valueOf(tileID))
+                                .build(getGame()));
                 return;
             }
             if (tile.getTileBack() == TileBack.BLUE) {
@@ -65,6 +73,9 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Set the draft to use the provided " + tileIDs.size() + " tiles.");
+                event.getChannel(),
+                Msg.of("setup.mantisTileDraftableSetTiles.setDraftUseProvidedTiles")
+                        .with("tileIDs", String.valueOf(tileIDs.size()))
+                        .build(getGame()));
     }
 }

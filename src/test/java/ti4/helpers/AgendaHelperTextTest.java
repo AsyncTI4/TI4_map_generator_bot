@@ -154,12 +154,16 @@ class AgendaHelperTextTest extends BaseTi4Test {
 
     @Test
     void voteCountPiecesMatch() {
-        assertThat(en(Msg.of("agenda.voteCount.count").with("emoji", raw("<I>")).with("count", raw(5))) + "**")
-                .isEqualTo("vote count: **<I> 5**");
-        assertThat(en(Msg.of("agenda.voteCount.additional")
-                        .with("count", raw(3))
-                        .with("sources", raw("(+3 for X)"))))
-                .isEqualTo(" + 3** additional votes from: " + "  " + "(+3 for X)");
+        Msg count = Msg.of("agenda.voteCount.count")
+                .with("emoji", raw("<I>"))
+                .with("count", raw(5))
+                .with("additional", raw(3))
+                .with("sources", raw("(+3 for X)"));
+        assertThat(en(count.with("extra", "none"))).isEqualTo("vote count: **<I> 5" + "**");
+        assertThat(en(count.with("extra", "votes")))
+                .isEqualTo("vote count: **<I> 5" + " + 3** additional votes from: " + "  " + "(+3 for X)");
+        assertThat(en(count.with("extra", "notes").with("sources", raw("(X)"))))
+                .isEqualTo("vote count: **<I> 5" + "**  " + "(X)");
         assertThat(en(Msg.of("agenda.voteCount.cannotVote").with("text", raw("vote count: **<I> 0**"))))
                 .isEqualTo("~~vote count: **<I> 0**~~ (can't vote)");
         assertThat(en(Msg.of("agenda.voteCount.representativeGovernment").with("count", raw(1))))
@@ -189,6 +193,6 @@ class AgendaHelperTextTest extends BaseTi4Test {
     }
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 }

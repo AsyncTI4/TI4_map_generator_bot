@@ -32,6 +32,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
@@ -483,7 +485,10 @@ public class RevenantLeadersHandler {
                 .filter(planet -> planet.getUnitCount(UnitType.Spacedock, player) > 0)
                 .map(Planet::getName)
                 .map(planetName -> Buttons.green(
-                        prefix + planetName, "Place 1 Infantry on " + Helper.getPlanetRepresentation(planetName, game)))
+                        prefix + planetName,
+                        Msg.of("explore.beansExplore.place1InfantryOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)))
                 .forEach(buttons::add);
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
@@ -527,9 +532,15 @@ public class RevenantLeadersHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + unit + " " + location);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 " + ("ff".equals(unit) ? "fighter" : "infantry") + " in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " due to Melloh Terras, the Revenant of Ponthous commander.");
+                Msg.of("homebrew.revenantLeaders.placed1InDueToMelloh")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "detail",
+                                ("ff".equals(unit)
+                                        ? Msg.of("homebrew.choice.fighter")
+                                        : Msg.of("homebrew.choice.infantry")))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -803,7 +814,9 @@ public class RevenantLeadersHandler {
             List<TechnologyModel> techs = getRevKryxosTechs(game, player, opponent, tile);
             if (techs.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "No eligible technology remains for the second research.");
+                        event.getMessageChannel(),
+                        Msg.of("homebrew.revenantLeaders.noEligibleTechnologyRemainsSecond")
+                                .build(game));
                 return;
             }
             ButtonHelper.deleteMessage(event);
@@ -1487,14 +1500,18 @@ public class RevenantLeadersHandler {
         String targetColor = buttonID.replace(SELECT_LICH_TARGET, "");
         Player target = game.getPlayerFromColorOrFaction(targetColor);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not find player.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         List<Leader> commanders = commandersOf(target);
         if (commanders.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "That player has no commander.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.playerNoCommander").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -154,12 +156,15 @@ public final class DreamAgent extends AgentModule<Player> {
                         .getLeader(ID)
                         .map(leader -> !leader.isExhausted())
                         .orElse(true)) {
-            MessageHelper.sendMessageToEventChannel(event, "Only the chosen active player may choose that anomaly.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.dreamAgent.onlyChosenActivePlayerMay").build(game));
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
         if (tile == null || tile.isHomeSystem(game) || !tile.isAnomaly(game, player)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid non-home anomaly.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("homebrew.notValidNonHomeAnomaly").build(game));
             return;
         }
         game.setStoredValue(IGNORED_ANOMALY_TILE_KEY, tile.getPosition());
@@ -169,8 +174,10 @@ public final class DreamAgent extends AgentModule<Player> {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", will ignore the movement effects of "
-                        + tile.getRepresentationForButtons(game, player) + " during this tactical action.");
+                Msg.of("homebrew.dreamAgent.willIgnoreTheMovementEffectsOf")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     @ButtonHandler(DECLINE)

@@ -22,6 +22,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -112,11 +114,15 @@ public class UydaiUnitHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                player.getRepresentationNoPing() + " destroyed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet, game) + " with **Death Commandos**.",
+                Msg.of("homebrew.uydaiUnit.destroyed1InfantryOnWithDeath")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game),
                 target,
-                target.getRepresentation() + ", 1 of your infantry on " + Helper.getPlanetRepresentation(planet, game)
-                        + " was destroyed.");
+                Msg.of("homebrew.uydaiUnit.1OfYourInfantryOnWas")
+                        .withPlayer(target, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -141,8 +147,10 @@ public class UydaiUnitHandler {
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 infantry " + planet);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 **Death Commando** on "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("homebrew.uydaiUnit.placed1DeathCommandoOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -155,9 +163,10 @@ public class UydaiUnitHandler {
                 Buttons.red(player.factionButtonChecker() + DECLINE_DESTROY_INFANTRY, "Do Not Destroy An Infantry"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + ", a **Death Commando** failed its roll. You may destroy up to 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                Msg.of("homebrew.uydaiUnit.aDeathCommandoFailedItsRoll")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
     }
 
@@ -199,7 +208,9 @@ public class UydaiUnitHandler {
             if (unitHolder instanceof Planet planetHolder && planetHolder.isLegendary()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + PLACE_DEATH_COMMANDO + planet,
-                        "Place on " + Helper.getPlanetRepresentation(planet, game),
+                        Msg.of("homebrew.dreamUnits.placeOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game),
                         FactionEmojis.uydai));
             }
         }

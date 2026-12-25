@@ -19,7 +19,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.CombatModifierModel;
 import ti4.model.Mapper;
@@ -42,7 +41,9 @@ public final class CombatMessageHelper {
         if (dupes.isEmpty() || event == null) return;
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                text(Msg.of("combat.roll.duplicateUnits").with("units", Arg.raw(dupes.toString())), lang));
+                Msg.of("combat.roll.duplicateUnits")
+                        .with("units", Arg.raw(dupes.toString()))
+                        .build(lang));
     }
 
     public static void displayMissingUnits(
@@ -50,7 +51,9 @@ public final class CombatMessageHelper {
         if (missing.isEmpty() || event == null) return;
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                text(Msg.of("combat.roll.missingUnits").with("units", Arg.raw(missing.toString())), lang) + "\n");
+                Msg.of("combat.roll.missingUnits")
+                                .with("units", Arg.raw(missing.toString()))
+                                .build(lang) + "\n");
     }
 
     public static String displayUnitRoll(
@@ -167,7 +170,7 @@ public final class CombatMessageHelper {
         if (resultRolls.size() == 2
                 && resultRolls.get(0).getResult() == 6
                 && resultRolls.get(1).getResult() == 9) {
-            nice = " " + text(Msg.of("combat.roll.unit.nice"), lang);
+            nice = " " + Msg.of("combat.roll.unit.nice").build(lang);
         }
 
         String winnu_sigma = "";
@@ -176,7 +179,8 @@ public final class CombatMessageHelper {
                     "-# The number of dice may not be correct; if so, you will need to manually roll the extra.\n";
         }
 
-        String hits = text(Msg.of("combat.roll.unit.hits").with("hits", Arg.count(numHit)), lang);
+        String hits =
+                Msg.of("combat.roll.unit.hits").with("hits", Arg.count(numHit)).build(lang);
         return String.format(
                 "> `%sx`%s %s %s - %s%s\n%s",
                 unitQuantity, unitEmoji, optionalText, resultRollsString, hits, nice, winnu_sigma);
@@ -188,16 +192,19 @@ public final class CombatMessageHelper {
             return "";
         }
         if (extraRolls > 0 && numRollsPerUnit > 1) {
-            return text(
-                    Msg.of("combat.roll.unit.rollsWithExtra")
-                            .with("rolls", Arg.count(numRollsPerUnit))
-                            .with("extra", Arg.count(extraRolls)),
-                    lang);
+            return Msg.of("combat.roll.unit.rollsWithExtra")
+                    .with("rolls", Arg.count(numRollsPerUnit))
+                    .with("extra", Arg.count(extraRolls))
+                    .build(lang);
         }
         if (extraRolls > 0) {
-            return text(Msg.of("combat.roll.unit.extraRolls").with("extra", Arg.count(extraRolls)), lang);
+            return Msg.of("combat.roll.unit.extraRolls")
+                    .with("extra", Arg.count(extraRolls))
+                    .build(lang);
         }
-        return text(Msg.of("combat.roll.unit.rolls").with("rolls", Arg.count(numRollsPerUnit)), lang);
+        return Msg.of("combat.roll.unit.rolls")
+                .with("rolls", Arg.count(numRollsPerUnit))
+                .build(lang);
     }
 
     private static String hitsInfo(
@@ -206,19 +213,17 @@ public final class CombatMessageHelper {
             return hitsInfoPerDieGroup(toHit, modifiersByDie, lang);
         }
         if (modifier == 0) {
-            return text(
-                    Msg.of("combat.roll.unit.hitsOn")
-                            .with("always", toHit <= 1 ? "yes" : "no")
-                            .with("target", Arg.raw(String.valueOf(toHit))),
-                    lang);
+            return Msg.of("combat.roll.unit.hitsOn")
+                    .with("always", Arg.yesNo(toHit <= 1))
+                    .with("target", Arg.raw(String.valueOf(toHit)))
+                    .build(lang);
         }
         int target = toHit - modifier;
-        return text(
-                Msg.of("combat.roll.unit.hitsOnWithMods")
-                        .with("always", target <= 1 ? "yes" : "no")
-                        .with("target", Arg.raw(String.valueOf(target)))
-                        .with("mods", Arg.raw(signed(modifier))),
-                lang);
+        return Msg.of("combat.roll.unit.hitsOnWithMods")
+                .with("always", Arg.yesNo(target <= 1))
+                .with("target", Arg.raw(String.valueOf(target)))
+                .with("mods", Arg.raw(signed(modifier)))
+                .build(lang);
     }
 
     private static String hitsInfoPerDieGroup(int toHit, List<Integer> modifiersByDie, SupportedLanguage lang) {
@@ -231,14 +236,13 @@ public final class CombatMessageHelper {
                 groupEnd++;
             }
             int threshold = Math.max(1, toHit - groupModifier);
-            groups.add(text(
-                    Msg.of("combat.roll.unit.hitsForDice")
-                            .with("always", threshold == 1 ? "yes" : "no")
-                            .with("target", Arg.raw(String.valueOf(threshold)))
-                            .with("position", groupStart == 0 ? "first" : "remaining")
-                            .with("dice", Arg.count(groupEnd - groupStart))
-                            .with("mods", Arg.raw(signed(groupModifier))),
-                    lang));
+            groups.add(Msg.of("combat.roll.unit.hitsForDice")
+                    .with("always", Arg.yesNo(threshold == 1))
+                    .with("target", Arg.raw(String.valueOf(threshold)))
+                    .with("position", groupStart == 0 ? "first" : "remaining")
+                    .with("dice", Arg.count(groupEnd - groupStart))
+                    .with("mods", Arg.raw(signed(groupModifier)))
+                    .build(lang));
             groupStart = groupEnd;
         }
         return String.join("; ", groups);
@@ -280,7 +284,7 @@ public final class CombatMessageHelper {
     private static String unitScope(CombatModifierModel mod, Map<UnitModel, Integer> units, SupportedLanguage lang) {
         String unitScope = mod.getScope();
         if (StringUtils.isBlank(unitScope)) {
-            return text(Msg.of("combat.roll.modifier.allUnits"), lang);
+            return Msg.of("combat.roll.modifier.allUnits").build(lang);
         }
         Optional<UnitModel> unitScopeModel = units.keySet().stream()
                 .filter(unit -> unit.getAsyncId().equals(mod.getScope()))
@@ -298,17 +302,16 @@ public final class CombatMessageHelper {
             if (named) {
                 return modifierName;
             }
-            return text(
-                    Msg.of("combat.roll.modifier.forUnits")
-                            .with("value", Arg.raw(value))
-                            .with("scope", Arg.raw(unitScope)),
-                    lang);
+            return Msg.of("combat.roll.modifier.forUnits")
+                    .with("value", Arg.raw(value))
+                    .with("scope", Arg.raw(unitScope))
+                    .build(lang);
         }
         Msg capped = Msg.of(named ? "combat.roll.modifier.cappedFrom" : "combat.roll.modifier.cappedFor")
                 .with("value", Arg.raw(value))
                 .with("max", Arg.count(mod.getMaxDice()))
                 .with("source", Arg.raw(named ? modifierName : unitScope));
-        return text(capped, lang);
+        return capped.build(lang);
     }
 
     public static String withExtraDiceNotice(
@@ -328,11 +331,11 @@ public final class CombatMessageHelper {
                 .with("value", Arg.raw(String.format("%+d", value)))
                 .with("dice", Arg.count(Math.abs(value)))
                 .with("scaling", Arg.raw(scales ? valueScalingType.replace('_', ' ') : ""));
-        return text(notice, lang);
+        return notice.build(lang);
     }
 
     public static String modifiersHeader(SupportedLanguage lang) {
-        return text(Msg.of("combat.roll.withModifiers"), lang) + " \n";
+        return Msg.of("combat.roll.withModifiers").build(lang) + " \n";
     }
 
     public static String displayHitResults(int totalHits) {
@@ -350,7 +353,9 @@ public final class CombatMessageHelper {
     public static String displayHitResults(int totalHits, boolean x89, SupportedLanguage lang) {
         String emoji = x89 ? MiscEmojis.DoubleBoom.emojiString() : ":boom:";
         int hits = Math.max(0, x89 ? totalHits / 2 : totalHits);
-        String total = text(Msg.of("combat.roll.totalHits").with("hits", Arg.raw(String.valueOf(totalHits))), lang);
+        String total = Msg.of("combat.roll.totalHits")
+                .with("hits", Arg.raw(String.valueOf(totalHits)))
+                .build(lang);
         return "\n" + total + " " + emoji.repeat(hits) + "\n";
     }
 
@@ -358,12 +363,20 @@ public final class CombatMessageHelper {
 
     private record RollTitle(
             CombatRollType rollType,
-            String holderName,
-            boolean onPlanet,
-            String system,
+            PlanetModel planet,
+            Tile tile,
             int round,
             boolean thalnosReroll,
-            String bombardTarget) {}
+            String bombardTarget,
+            Game game) {
+        boolean onPlanet() {
+            return planet != null;
+        }
+
+        String holderName(SupportedLanguage lang) {
+            return planet == null ? tile.getRepresentation(lang) : planet.localizedName(lang);
+        }
+    }
 
     public static String displayCombatSummary(
             Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
@@ -373,24 +386,19 @@ public final class CombatMessageHelper {
     public static RollHeading rollHeading(
             Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
         RollTitle title = rollTitle(player, tile, combatOnHolder, rollType);
-        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        SupportedLanguage lang = Lang.of(player);
         String subject = combatName(title, lang) + " " + MiscEmojis.RollDice;
-        String line = text(
-                        Msg.of("combat.roll.heading")
-                                .with("actor", Arg.raw(player.getFactionEmoji()))
-                                .with("subject", Arg.raw(subject)),
-                        lang)
+        String line = Msg.of("combat.roll.heading")
+                        .with("actor", Arg.raw(player.getFactionEmoji()))
+                        .with("subject", Arg.raw(subject))
+                        .build(lang)
                 + "\n";
         return new RollHeading(combatName(title, SupportedLanguage.EN), subject, line);
     }
 
     private static RollTitle rollTitle(Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
-        String holderName = tile.getRepresentation();
-        boolean onPlanet = combatOnHolder instanceof Planet;
-        if (combatOnHolder instanceof Planet holderPlanet) {
-            PlanetModel planetModel = Mapper.getPlanet(holderPlanet.getName());
-            holderName = planetModel.getName();
-        }
+        PlanetModel planet =
+                combatOnHolder instanceof Planet holderPlanet ? Mapper.getPlanet(holderPlanet.getName()) : null;
         int round = 0;
         boolean thalnosReroll = false;
         if (rollType == CombatRollType.combatround) {
@@ -404,10 +412,9 @@ public final class CombatMessageHelper {
         String bombardTarget = null;
         String storedTarget = player.getGame().getStoredValue("bombardmentTarget" + player.getFaction());
         if (rollType == CombatRollType.bombardment && !storedTarget.isEmpty()) {
-            bombardTarget = Helper.getPlanetRepresentationNoResInf(storedTarget, player.getGame());
+            bombardTarget = storedTarget;
         }
-        return new RollTitle(
-                rollType, holderName, onPlanet, tile.getRepresentation(), round, thalnosReroll, bombardTarget);
+        return new RollTitle(rollType, planet, tile, round, thalnosReroll, bombardTarget, player.getGame());
     }
 
     private static int advanceCombatRound(Player player, Tile tile, UnitHolder combatOnHolder, boolean thalnosReroll) {
@@ -448,21 +455,21 @@ public final class CombatMessageHelper {
         if (title.bombardTarget() == null) {
             return name;
         }
-        return text(
-                Msg.of("combat.roll.name.onPlanet")
-                        .with("type", Arg.raw(name))
-                        .with("planet", Arg.raw(title.bombardTarget())),
-                lang);
+        return Msg.of("combat.roll.name.onPlanet")
+                .with("type", Arg.raw(name))
+                .with(
+                        "planet",
+                        Arg.raw(Helper.getPlanetRepresentationNoResInf(title.bombardTarget(), title.game(), lang)))
+                .build(lang);
     }
 
     private static String baseCombatName(RollTitle title, SupportedLanguage lang) {
-        String holder = StringUtils.capitalize(title.holderName());
+        String holder = StringUtils.capitalize(title.holderName(lang));
         if (title.rollType() == CombatRollType.combatround) {
-            return text(
-                    Msg.of(title.thalnosReroll() ? "combat.roll.name.thalnosReroll" : "combat.roll.name.combatRound")
-                            .with("holder", Arg.raw(holder))
-                            .with("round", Arg.raw(String.valueOf(title.round()))),
-                    lang);
+            return Msg.of(title.thalnosReroll() ? "combat.roll.name.thalnosReroll" : "combat.roll.name.combatRound")
+                    .with("holder", Arg.raw(holder))
+                    .with("round", Arg.raw(String.valueOf(title.round())))
+                    .build(lang);
         }
         boolean atSystem = title.rollType() == CombatRollType.SpaceCannonOffence;
         String key;
@@ -471,12 +478,11 @@ public final class CombatMessageHelper {
         } else {
             key = atSystem ? "combat.roll.name.atSystem" : "combat.roll.name.plain";
         }
-        return text(
-                Msg.of(key)
-                        .with("type", Arg.raw(text(rollTypeName(title.rollType()), lang)))
-                        .with("planet", Arg.raw(holder))
-                        .with("system", Arg.raw(title.system())),
-                lang);
+        return Msg.of(key)
+                .with("type", Arg.raw(rollTypeName(title.rollType()).build(lang)))
+                .with("planet", Arg.raw(holder))
+                .with("system", Arg.raw(title.tile().getRepresentation(lang)))
+                .build(lang);
     }
 
     private static Msg rollTypeName(CombatRollType rollType) {
@@ -487,9 +493,5 @@ public final class CombatMessageHelper {
             case SpaceCannonOffence -> Msg.of("combat.roll.type.spaceCannonOffence");
             case SpaceCannonDefence -> Msg.of("combat.roll.type.spaceCannonDefence");
         };
-    }
-
-    private static String text(Msg msg, SupportedLanguage lang) {
-        return Texts.getBean().render(msg, lang, null);
     }
 }

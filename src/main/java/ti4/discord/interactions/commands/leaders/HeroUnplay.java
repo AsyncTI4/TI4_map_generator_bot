@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class HeroUnplay extends GameStateSubcommand {
@@ -29,9 +30,11 @@ class HeroUnplay extends GameStateSubcommand {
         Leader playerLeader = player.unsafeGetLeader(leaderID);
         if (playerLeader != null) {
             playerLeader.setActive(false);
-            MessageHelper.sendMessageToEventChannel(event, "Leader deactivated/unplayed");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("leader.leaderDeactivatedUnplayed").build(player.getGame()));
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Leader not found");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("leader.leaderNotFound").build(player.getGame()));
         }
     }
 }

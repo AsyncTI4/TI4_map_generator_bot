@@ -28,6 +28,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.UnusedCommanderHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
@@ -148,8 +151,10 @@ public class BlueReverieRelicHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", you may exhaust _Aend's Torch_ to place a neutral ship in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("homebrew.blueReverieRelic.youMayExhaustAendSTorch")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -198,8 +203,11 @@ public class BlueReverieRelicHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), "1 " + ship.getAsyncId());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " exhausted _Aend's Torch_ and placed 1 neutral " + ship.getName()
-                        + " in " + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.blueReverieRelic.exhaustedAendSTorchAndPlaced")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("name", ship.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         StartCombatService.startSpaceCombat(game, player, game.getNeutral(), tile, event, "-aends-torch");
         ButtonHelper.deleteMessage(event);
     }
@@ -280,16 +288,19 @@ public class BlueReverieRelicHandler {
                 .toList();
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " destroyed and captured all units on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Matjek's Dragon Cage_.");
+                Msg.of("homebrew.blueReverieRelic.destroyedAndCapturedAllUnitsOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         capturedPlayers.stream()
                 .filter(captured -> captured != player)
                 .forEach(captured -> FoWHelper.notifyAffectedInFog(
                         game,
                         captured,
-                        captured.getRepresentation() + ", your units on "
-                                + Helper.getPlanetRepresentation(planetName, game)
-                                + " were destroyed and captured with _Matjek's Dragon Cage_."));
+                        Msg.of("homebrew.blueReverieRelic.yourUnitsOnWereDestroyedAnd")
+                                .withPlayer(captured, PlayerForm.REPRESENTATION)
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
         ButtonHelper.deleteMessage(event);
         if (techButtons.isEmpty()) return;
         techButtons = new ArrayList<>(techButtons);
@@ -372,7 +383,9 @@ public class BlueReverieRelicHandler {
         String targetFaction = buttonID.substring(SELECT_KADLIN_TARGET.length());
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unable to find selected player.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.unableFindSelectedPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

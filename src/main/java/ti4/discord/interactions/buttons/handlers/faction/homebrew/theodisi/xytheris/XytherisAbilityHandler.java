@@ -7,7 +7,9 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 import ti4.discord.interactions.buttons.Buttons;
@@ -24,6 +26,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -38,6 +41,13 @@ public class XytherisAbilityHandler {
     private static final String STING_ROLL = "stingOfTheHiveRoll_";
     private static final String STING_ROLL_COUNTER = "stingOfTheHiveRollCounter_";
     private static final String REPLACE_HIT = "stingHiveReplaceHit_";
+    private static final String CHOOSE_MOVE_MINE = "stingHiveChooseMove_";
+    private static final String MOVE_MINE = "stingHiveMoveMine_";
+    private static final String FINISH_MOVE_MINE = "stingHiveFinishMove_";
+    private static final String RESET_MOVE_MINE = "stingHiveResetMove_";
+    private static final String CANCEL_MOVE_MINE = "stingHiveCancelMove_";
+    private static final String MOVED_MINES = "stingHiveMovedMines_";
+    private static final String SELECTED_MINES = "stingHiveSelectedMines_";
     private static final String RESOLVE_MINES = "resolveStingHiveMines_";
     private static final String PRODUCE_HITS = "stingHiveProduceHits_";
     private static final String GAIN_COMMODITY = "stingHiveGainCommodity_";
@@ -115,7 +125,231 @@ public class XytherisAbilityHandler {
                             + (amount == 1 ? "" : "s"),
                     FactionEmojis.xytheris));
         }
+        if (game.getTileMap().values().stream()
+                .anyMatch(source -> source != tile && getStingOfTheHiveMineCount(game, source) > 0)) {
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + CHOOSE_MOVE_MINE + payloadPrefix,
+                    "Cancel Hits: Move Mines",
+                    FactionEmojis.xytheris));
+        }
         return buttons;
+    }
+
+    @ButtonHandler(CHOOSE_MOVE_MINE)
+    public static void chooseMineToMove(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String payload = buttonID.substring(CHOOSE_MOVE_MINE.length());
+        String[] values = payload.split("\\|", 6);
+        Tile destination = values.length == 6 ? game.getTileByPosition(values[0]) : null;
+        int hits;
+        try {
+            hits = values.length == 6 ? Integer.parseInt(values[3]) : 0;
+        } catch (NumberFormatException e) {
+            hits = 0;
+        }
+        if (destination == null
+                || hits < 1
+                || !player.hasAbility(STING_OF_THE_HIVE)
+                || !game.getStoredValue(STING_ROLL + player.getFaction()).equals("available|" + values[4])) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        showMineMoveButtons(event, game, player, destination, payload, hits);
+    }
+
+    private static void showMineMoveButtons(
+            ButtonInteractionEvent event, Game game, Player player, Tile destination, String payload, int hits) {
+        int moved = NumberUtils.toInt(game.getStoredValue(MOVED_MINES + player.getFaction()));
+        List<Button> buttons = new ArrayList<>();
+        for (Tile source : game.getTileMap().values()) {
+            if (source == destination) continue;
+            int selected = selectedMineCount(game, player, source);
+            int available = Math.min(hits - moved, getStingOfTheHiveMineCount(game, source) - selected);
+            for (int amount = 1; amount <= available; amount++) {
+                buttons.add(Buttons.gray(
+                        player.factionButtonChecker() + MOVE_MINE + payload + amount + "|" + source.getPosition(),
+                        "Move " + amount + " Mine" + (amount == 1 ? "" : "s") + " from " + source.getPosition()));
+            }
+        }
+        if (moved > 0) {
+            buttons.add(Buttons.green(player.factionButtonChecker() + FINISH_MOVE_MINE + payload, "Done Moving Mines"));
+            buttons.add(Buttons.red(player.factionButtonChecker() + RESET_MOVE_MINE + payload, "Reset Mine Selection"));
+        }
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + CANCEL_MOVE_MINE + payload, "Do Not Use Sting of the Hive"));
+        if (buttons.isEmpty()) {
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There are no mines available to move.");
+            return;
+        }
+        if (!game.isFowMode()) {
+            MessageHelper.editMessageButtons(event, buttons);
+            return;
+        }
+        MessageChannel privateChannel = player.getPrivateChannel();
+        if (privateChannel == null) privateChannel = player.getCardsInfoThread();
+        if (privateChannel == null) {
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "No private channel is available for choosing mines.");
+        } else if (!event.getMessageChannel().equals(privateChannel)) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    privateChannel,
+                    player.getRepresentationNoPing() + ", please choose mines to move with **Sting of the Hive**.",
+                    buttons);
+            ButtonHelper.deleteMessage(event);
+        } else {
+            MessageHelper.editMessageButtons(event, buttons);
+        }
+    }
+
+    @ButtonHandler(CANCEL_MOVE_MINE)
+    public static void cancelMineSelection(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] values = buttonID.substring(CANCEL_MOVE_MINE.length()).split("\\|", 6);
+        if (values.length != 6) return;
+        Tile destination = game.getTileByPosition(values[0]);
+        Player target = game.getPlayerFromColorOrFaction(values[2]);
+        int hits = NumberUtils.toInt(values[3]);
+        CombatRollType rollType;
+        try {
+            rollType = CombatRollType.valueOf(values[1]);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        if (destination == null
+                || target == null
+                || hits < 1
+                || !game.getStoredValue(STING_ROLL + player.getFaction()).equals("available|" + values[4])) return;
+        game.removeStoredValue(MOVED_MINES + player.getFaction());
+        game.removeStoredValue(MOVED_MINES + player.getFaction() + "Empty");
+        game.removeStoredValue(SELECTED_MINES + player.getFaction());
+        resolveStingOfTheHiveHitReplacement(
+                event, game, player, values, destination, rollType, target, hits, 0, false, true);
+    }
+
+    @ButtonHandler(RESET_MOVE_MINE)
+    public static void resetMineSelection(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String payload = buttonID.substring(RESET_MOVE_MINE.length());
+        String[] values = payload.split("\\|", 6);
+        Tile destination = values.length == 6 ? game.getTileByPosition(values[0]) : null;
+        int hits = values.length == 6 ? NumberUtils.toInt(values[3]) : 0;
+        if (destination == null
+                || hits < 1
+                || !player.hasAbility(STING_OF_THE_HIVE)
+                || !game.getStoredValue(STING_ROLL + player.getFaction()).equals("available|" + values[4])) return;
+        game.removeStoredValue(MOVED_MINES + player.getFaction());
+        game.removeStoredValue(MOVED_MINES + player.getFaction() + "Empty");
+        game.removeStoredValue(SELECTED_MINES + player.getFaction());
+        showMineMoveButtons(event, game, player, destination, payload, hits);
+    }
+
+    @ButtonHandler(MOVE_MINE)
+    public static void moveMineForHit(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] values = buttonID.substring(MOVE_MINE.length()).split("\\|", 7);
+        if (values.length != 7) return;
+        Tile destination = game.getTileByPosition(values[0]);
+        Tile source = game.getTileByPosition(values[6]);
+        Player target = game.getPlayerFromColorOrFaction(values[2]);
+        int hits;
+        int amount;
+        CombatRollType rollType;
+        try {
+            hits = Integer.parseInt(values[3]);
+            amount = Integer.parseInt(values[5]);
+            rollType = CombatRollType.valueOf(values[1]);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        int moved = NumberUtils.toInt(game.getStoredValue(MOVED_MINES + player.getFaction()));
+        if (destination == null
+                || source == null
+                || destination == source
+                || target == null
+                || amount < 1
+                || amount > hits - moved
+                || !player.hasAbility(STING_OF_THE_HIVE)
+                || !game.getStoredValue(STING_ROLL + player.getFaction()).equals("available|" + values[4])
+                || amount + selectedMineCount(game, player, source) > getStingOfTheHiveMineCount(game, source)) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        boolean hadNoMines = getStingOfTheHiveMineCount(game, destination) == 0;
+        if (moved == 0) {
+            game.setStoredValue(MOVED_MINES + player.getFaction() + "Empty", Boolean.toString(hadNoMines));
+        }
+        String selectionKey = SELECTED_MINES + player.getFaction();
+        game.setStoredValue(
+                selectionKey, game.getStoredValue(selectionKey) + source.getPosition() + ":" + amount + ",");
+        moved += amount;
+        game.setStoredValue(MOVED_MINES + player.getFaction(), Integer.toString(moved));
+        String payload = String.join("|", values[0], values[1], values[2], values[3], values[4], "");
+        showMineMoveButtons(event, game, player, destination, payload, hits);
+    }
+
+    @ButtonHandler(FINISH_MOVE_MINE)
+    public static void finishMovingMines(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] values = buttonID.substring(FINISH_MOVE_MINE.length()).split("\\|", 6);
+        if (values.length != 6) return;
+        Tile destination = game.getTileByPosition(values[0]);
+        Player target = game.getPlayerFromColorOrFaction(values[2]);
+        int hits;
+        CombatRollType rollType;
+        try {
+            hits = Integer.parseInt(values[3]);
+            rollType = CombatRollType.valueOf(values[1]);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        int moved = NumberUtils.toInt(game.getStoredValue(MOVED_MINES + player.getFaction()));
+        if (destination == null
+                || target == null
+                || moved < 1
+                || moved > hits
+                || !player.hasAbility(STING_OF_THE_HIVE)
+                || !game.getStoredValue(STING_ROLL + player.getFaction()).equals("available|" + values[4])) return;
+        finishMineMoves(event, game, player, values, destination, rollType, target, hits, moved);
+    }
+
+    private static void finishMineMoves(
+            ButtonInteractionEvent event,
+            Game game,
+            Player player,
+            String[] values,
+            Tile destination,
+            CombatRollType rollType,
+            Player target,
+            int hits,
+            int moved) {
+        String selectionKey = SELECTED_MINES + player.getFaction();
+        for (String selection : game.getStoredValue(selectionKey).split(",")) {
+            String[] parts = selection.split(":", 2);
+            Tile source = parts.length == 2 ? game.getTileByPosition(parts[0]) : null;
+            if (source == null || selectedMineCount(game, player, source) > getStingOfTheHiveMineCount(game, source)) {
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(), "The selected mines are no longer available.");
+                return;
+            }
+        }
+        for (String selection : game.getStoredValue(selectionKey).split(",")) {
+            String[] parts = selection.split(":", 2);
+            removeMines(game, game.getTileByPosition(parts[0]), NumberUtils.toInt(parts[1]));
+        }
+        int destinationCount = getStingOfTheHiveMineCount(game, destination);
+        if (destinationCount == 0) destination.addToken(MINE_TOKEN, Constants.SPACE);
+        game.setStoredValue(MINE_COUNT + destination.getPosition(), Integer.toString(destinationCount + moved));
+        boolean hadNoMines = Boolean.parseBoolean(game.getStoredValue(MOVED_MINES + player.getFaction() + "Empty"));
+        game.removeStoredValue(MOVED_MINES + player.getFaction());
+        game.removeStoredValue(MOVED_MINES + player.getFaction() + "Empty");
+        game.removeStoredValue(selectionKey);
+        resolveStingOfTheHiveHitReplacement(
+                event, game, player, values, destination, rollType, target, hits, moved, hadNoMines, true);
+    }
+
+    private static int selectedMineCount(Game game, Player player, Tile source) {
+        int count = 0;
+        for (String selection :
+                game.getStoredValue(SELECTED_MINES + player.getFaction()).split(",")) {
+            String[] parts = selection.split(":", 2);
+            if (parts.length == 2 && source.getPosition().equals(parts[0])) count += NumberUtils.toInt(parts[1]);
+        }
+        return count;
     }
 
     public static void beginStingOfTheHiveRoll(Game game, Player player, Tile tile, CombatRollType rollType, int hits) {
@@ -134,6 +368,9 @@ public class XytherisAbilityHandler {
             counter = 0;
         }
         counter++;
+        game.removeStoredValue(MOVED_MINES + player.getFaction());
+        game.removeStoredValue(MOVED_MINES + player.getFaction() + "Empty");
+        game.removeStoredValue(SELECTED_MINES + player.getFaction());
         game.setStoredValue(STING_ROLL_COUNTER + player.getFaction(), Integer.toString(counter));
         game.setStoredValue(STING_ROLL + player.getFaction(), "available|" + counter);
     }
@@ -178,7 +415,17 @@ public class XytherisAbilityHandler {
             addMine(game, tile);
         }
         resolveStingOfTheHiveHitReplacement(
-                event, game, player, values, tile, rollType, target, hits, cancelledHits, activeSystemHadNoMines);
+                event,
+                game,
+                player,
+                values,
+                tile,
+                rollType,
+                target,
+                hits,
+                cancelledHits,
+                activeSystemHadNoMines,
+                false);
     }
 
     private static void resolveStingOfTheHiveHitReplacement(
@@ -191,7 +438,8 @@ public class XytherisAbilityHandler {
             Player target,
             int hits,
             int cancelledHits,
-            boolean offerMineRemoval) {
+            boolean offerMineRemoval,
+            boolean moved) {
         int mineCount = getStingOfTheHiveMineCount(game, tile);
         game.setStoredValue(STING_ROLL + player.getFaction(), "used|" + values[4]);
         int remainingHits = hits - cancelledHits;
@@ -200,7 +448,8 @@ public class XytherisAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentation() + " used **Sting of the Hive** to cancel " + cancelledHits + " hit"
-                            + (cancelledHits == 1 ? "" : "s") + " and place " + cancelledHits + " mine"
+                            + (cancelledHits == 1 ? "" : "s") + (moved ? " and move " : " and place ") + cancelledHits
+                            + " mine"
                             + (cancelledHits == 1 ? "" : "s") + " in " + tile.getRepresentation()
                             + ". No hits remain to assign.\n-# This system now contains "
                             + mineCount + " mine token" + (mineCount == 1 ? "." : "s.")
@@ -277,16 +526,21 @@ public class XytherisAbilityHandler {
             message = target.getRepresentation() + ", please assign the remaining " + remainingHits + " BOMBARDMENT hit"
                     + (remainingHits == 1 ? "" : "s") + ".";
         }
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                player.getRepresentation() + " used **Sting of the Hive** to cancel " + cancelledHits + " hit"
-                        + (cancelledHits == 1 ? "" : "s") + " and place " + cancelledHits + " mine"
-                        + (cancelledHits == 1 ? "" : "s") + " in " + tile.getRepresentation()
-                        + ".\n-# This system now contains "
-                        + mineCount
-                        + " mine token"
-                        + (mineCount == 1 ? "." : "s.")
-                        + " Multiple mine tokens use a single map marker with their count displayed on it.");
+        if (cancelledHits > 0)
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    player.getRepresentation() + " used **Sting of the Hive** to cancel " + cancelledHits + " hit"
+                            + (cancelledHits == 1 ? "" : "s") + (moved ? " and move " : " and place ") + cancelledHits
+                            + " mine"
+                            + (cancelledHits == 1 ? "" : "s") + " in " + tile.getRepresentation()
+                            + ".\n-# This system now contains "
+                            + mineCount
+                            + " mine token"
+                            + (mineCount == 1 ? "." : "s.")
+                            + " Multiple mine tokens use a single map marker with their count displayed on it.");
+        if (game.isFowMode()) {
+            message = "Please assign the remaining " + remainingHits + " hit" + (remainingHits == 1 ? "." : "s.");
+        }
         FoWHelper.sendButtonsToAffected(game, event.getMessageChannel(), target, message, assignmentButtons);
         if (offerMineRemoval) {
             offerStingOfTheHiveAfterMovement(event, game, tile);
@@ -530,9 +784,11 @@ public class XytherisAbilityHandler {
         List<String> mineSystems = game.getTileMap().values().stream()
                 .filter(tile -> getStingOfTheHiveMineCount(game, tile) > 0)
                 .sorted(Comparator.comparing(Tile::getPosition))
-                .map(tile -> "- " + tile.getRepresentationForButtons(game, player) + " (" + tile.getPosition() + "): **"
-                        + getStingOfTheHiveMineCount(game, tile) + " mine token"
-                        + (getStingOfTheHiveMineCount(game, tile) == 1 ? "" : "s") + "**")
+                .map(tile -> Msg.of("homebrew.xytherisAbility.mines")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("position", tile.getPosition())
+                        .with("getStingOfTheHiveMineCount", getStingOfTheHiveMineCount(game, tile))
+                        .build(game))
                 .toList();
         String message = mineSystems.isEmpty()
                 ? player.getRepresentationUnfogged() + ", there are no mine tokens on the map."
@@ -547,6 +803,9 @@ public class XytherisAbilityHandler {
         for (Player player : game.getRealPlayers()) {
             game.removeStoredValue(STING_ROLL + player.getFaction());
             game.removeStoredValue(STING_ROLL_COUNTER + player.getFaction());
+            game.removeStoredValue(MOVED_MINES + player.getFaction());
+            game.removeStoredValue(MOVED_MINES + player.getFaction() + "Empty");
+            game.removeStoredValue(SELECTED_MINES + player.getFaction());
         }
     }
 }

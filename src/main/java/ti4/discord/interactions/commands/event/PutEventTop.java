@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class PutEventTop extends GameStateSubcommand {
@@ -29,9 +30,12 @@ class PutEventTop extends GameStateSubcommand {
     private static void putTop(int eventID, Game game, Player player) {
         boolean success = game.putEventTop(eventID, player);
         if (success) {
-            MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Event put on top of deck.");
+            MessageHelper.sendMessageToChannel(
+                    game.getActionsChannel(), Msg.of("homebrew.eventPutTopDeck").build(game));
         } else {
-            MessageHelper.sendMessageToChannel(game.getActionsChannel(), "No event ID found.");
+            MessageHelper.sendMessageToChannel(
+                    game.getActionsChannel(),
+                    Msg.of("homebrew.putEventTop.noEventIdFound").build(game));
         }
     }
 }

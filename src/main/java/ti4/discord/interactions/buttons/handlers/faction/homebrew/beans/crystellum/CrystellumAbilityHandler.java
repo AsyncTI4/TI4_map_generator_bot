@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -75,10 +77,10 @@ public class CrystellumAbilityHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", return up to 2 captured fighters to place that many fighters in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with **Pieces of a Whole**.",
+                Msg.of("homebrew.crystellumAbility.returnUpTo2CapturedFighters")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -114,18 +116,11 @@ public class CrystellumAbilityHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " returned "
-                        + amount
-                        + " captured fighter"
-                        + (amount == 1 ? "" : "s")
-                        + " and placed "
-                        + amount
-                        + " fighter"
-                        + (amount == 1 ? "" : "s")
-                        + " in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " with **Pieces of a Whole**.");
+                Msg.of("homebrew.crystellumAbility.returnFighters")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("amount", amount)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void resolveFragmentation(

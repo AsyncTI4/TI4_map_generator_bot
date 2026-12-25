@@ -18,6 +18,9 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
@@ -120,7 +123,7 @@ public class BloomPromissoryHandler {
         addInfantryIntoCoexistence(event, game, holder, partnerPlanet);
         NewStuffHelper.sendPaginated(
                 partner.getCorrectChannel(),
-                partner.getRepresentationNoPing() + ", choose a planet controlled by "
+                partner.getRepresentationUnfogged() + ", choose a planet controlled by "
                         + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
                         + " that contains their ground forces for _Starter Culture_.",
                 holderPlanetButtons,
@@ -140,7 +143,7 @@ public class BloomPromissoryHandler {
                 && NewStuffHelper.turnPage(
                         event,
                         buttonID,
-                        partner.getRepresentationNoPing() + ", choose a planet controlled by "
+                        partner.getRepresentationUnfogged() + ", choose a planet controlled by "
                                 + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
                                 + " that contains their ground forces for _Starter Culture_.",
                         () -> getFinalHolderPlanetButtons(game, holder, partner),
@@ -178,10 +181,10 @@ public class BloomPromissoryHandler {
         addInfantryIntoCoexistence(event, game, holder, target.planetId());
         MessageHelper.sendMessageToChannelWithButtons(
                 partner.getCorrectChannel(),
-                partner.getRepresentation() + ", another player placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(target.planetId(), game)
-                        + " with _Starter Culture_. Choose a planet controlled by that player"
-                        + " that contains their ground forces.",
+                Msg.of("homebrew.bloomPromissory.anotherPlayerPlaced1InfantryInto")
+                        .withPlayer(partner, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
+                        .build(game),
                 PlanetTargetService.targetButtons(
                         game, partner, targetSpec(game, partner, holder, FINAL_TARGET), List.of()));
         ButtonHelper.deleteMessage(event);
@@ -231,16 +234,18 @@ public class BloomPromissoryHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, partner);
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                partner.getRepresentationNoPing() + " and "
-                        + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
+                partner.getCorrectChannel(),
+                partner.getRepresentationUnfogged() + " and "
+                        + (game.isFowMode() ? "another player" : holder.getRepresentation())
                         + " placed 1 infantry each into coexistence with _Starter Culture_.");
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     holder.getCorrectChannel(),
-                    holder.getRepresentation() + ", " + partner.getRepresentationNoPing() + " placed 1 infantry into"
-                            + " coexistence on " + Helper.getPlanetRepresentation(holderPlanet, game)
-                            + " with _Starter Culture_.");
+                    Msg.of("homebrew.bloomPromissory.placed1InfantryIntoCoexistenceOn")
+                            .withPlayer(holder, PlayerForm.UNFOGGED)
+                            .with("player2", Arg.player(partner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("planet", Helper.getPlanetRepresentation(holderPlanet, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -365,11 +370,11 @@ public class BloomPromissoryHandler {
     }
 
     private static String getPartnerPrompt(Player holder) {
-        return holder.getRepresentationNoPing() + ", choose another player for _Starter Culture_.";
+        return holder.getRepresentationUnfogged() + ", choose another player for _Starter Culture_.";
     }
 
     private static String getPartnerPlanetPrompt(Game game, Player holder, Player partner) {
-        return holder.getRepresentationNoPing() + ", choose a planet controlled by "
+        return holder.getRepresentationUnfogged() + ", choose a planet controlled by "
                 + (game.isFowMode() ? "another player" : partner.getRepresentationNoPing())
                 + " that contains their ground forces for _Starter Culture_.";
     }

@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 
@@ -34,9 +35,13 @@ class DrawSpecificSO extends GameStateSubcommand {
         OptionMapping optionPurge = event.getOption(Constants.PURGE_SO);
         if (optionPurge != null && "YES".equals(optionPurge.getAsString())) {
             if (game.removeSOFromGame(soId)) {
-                MessageHelper.sendMessageToEventChannel(event, "Purged specified secret objective.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Msg.of("command.purgedSpecifiedSecretObjective").build(game));
             } else {
-                MessageHelper.sendMessageToEventChannel(event, "Failed to purge specified secret objective.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Msg.of("status.drawSpecificSO.failedPurgeSpecifiedSecretObjective")
+                                .build(game));
             }
             return;
         }
@@ -44,10 +49,12 @@ class DrawSpecificSO extends GameStateSubcommand {
         Player player = getPlayer();
         Map<String, Integer> secrets = game.drawSpecificSecretObjective(soId, player.getUserID());
         if (secrets == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Secret objective not retrieved");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("command.secretObjectiveNotRetrieved").build(game));
             return;
         }
-        MessageHelper.sendMessageToEventChannel(event, "Secret objective sent to player's hand");
+        MessageHelper.sendMessageToEventChannel(
+                event, Msg.of("command.secretObjectiveSentPlayersHand").build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
     }
 

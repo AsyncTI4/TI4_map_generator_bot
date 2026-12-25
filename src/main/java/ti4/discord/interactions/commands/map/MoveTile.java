@@ -8,6 +8,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.service.map.CustomHyperlaneService;
@@ -29,7 +31,9 @@ public class MoveTile extends GameStateSubcommand {
 
         Tile movingTile = CommandHelper.getTile(event, game);
         if (movingTile == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not find the system you're trying to move.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("map.moveTile.couldNotFindSystemRe").build(game));
             return;
         }
 
@@ -38,11 +42,18 @@ public class MoveTile extends GameStateSubcommand {
 
         if (game.getTileMap().containsKey(tileToPosition)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Oops, a tile already exists here: " + tileToPosition);
+                    event.getChannel(),
+                    Msg.of("map.moveTile.oopsTileAlreadyExistsHere")
+                            .with("tileToPosition", String.valueOf(tileToPosition))
+                            .build(game));
             return;
         }
         if (!MapPositionMapper.isTilePositionValid(getGame(), tileToPosition)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Invalid position: " + tileToPosition);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("map.moveTile.invalidPosition")
+                            .with("tileToPosition", String.valueOf(tileToPosition))
+                            .build(game));
             return;
         }
 
@@ -53,7 +64,11 @@ public class MoveTile extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "Moved tile " + movingTile.getRepresentation() + " from " + tileFromPosition + " to " + tileToPosition);
+                Msg.of("map.moveTile.movedTileFrom")
+                        .with("movingTile", String.valueOf(movingTile.getRepresentation(Lang.of(game))))
+                        .with("tileFromPosition", String.valueOf(tileFromPosition))
+                        .with("tileToPosition", String.valueOf(tileToPosition))
+                        .build(game));
 
         game.rebuildTilePositionAutoCompleteList();
     }

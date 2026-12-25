@@ -37,10 +37,10 @@ import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.helpers.adjacency.GridRule;
 import ti4.helpers.adjacency.WormholeRule;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -1034,8 +1034,12 @@ public final class FoWHelper {
                 continue; // skip pinging players if their color is mentioned in the message
             }
             if (getTilePositionsToShow(game, player_).contains(position)) {
-                String playerMessage = player_.getRepresentationUnfogged() + " - System "
-                        + tile.getRepresentationForButtons() + " has been pinged:\n>>> " + message;
+                var language = Lang.of(player_);
+                String playerMessage = Msg.of("fow.system.pinged")
+                        .withPlayer(player_, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(language))
+                        .with("message", message)
+                        .build(language);
                 List<Button> refreshButton = viewSystemButton
                         ? StartCombatService.getGeneralCombatButtons(game, position, player_, player_, "justPicture")
                         : new ArrayList<>();
@@ -1134,8 +1138,8 @@ public final class FoWHelper {
                 game,
                 sendingPlayer,
                 receivingPlayer,
-                lang -> Texts.getBean().render(transactedObject, lang, game),
-                lang -> noVisibilityMessage == null ? null : Texts.getBean().render(noVisibilityMessage, lang, game));
+                lang -> transactedObject.build(lang),
+                lang -> noVisibilityMessage == null ? null : noVisibilityMessage.build(lang));
     }
 
     private static void pingPlayersTransaction(
@@ -1159,20 +1163,11 @@ public final class FoWHelper {
             boolean receiverVisible = canSeeStatsOfPlayer(game, receivingPlayer, player_);
 
             SupportedLanguage lang = Lang.of(player_);
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("transaction.fow.sent")
-                                    .with(
-                                            "sender",
-                                            transactionSide(
-                                                    sendingPlayer, senderVisible, Arg.FOG_SOMEONE_CAPITAL, lang, game))
-                                    .with("object", Arg.raw(transactedObject.apply(lang)))
-                                    .with(
-                                            "receiver",
-                                            transactionSide(
-                                                    receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game)),
-                            lang,
-                            game);
+            String message = Msg.of("transaction.fow.sent")
+                    .with("sender", transactionSide(sendingPlayer, senderVisible, Arg.FOG_SOMEONE_CAPITAL, lang, game))
+                    .with("object", Arg.raw(transactedObject.apply(lang)))
+                    .with("receiver", transactionSide(receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game))
+                    .build(lang);
             if (!senderVisible && !receiverVisible) {
                 message = noVisibilityMessage.apply(lang);
             }
@@ -1182,7 +1177,7 @@ public final class FoWHelper {
 
     private static Arg.Value transactionSide(
             Player player, boolean visible, String fogKey, SupportedLanguage lang, Game game) {
-        return Arg.raw(visible ? player.getRepresentation() : Texts.getBean().render(Msg.of(fogKey), lang, game));
+        return Arg.raw(visible ? player.getRepresentation() : Msg.of(fogKey).build(lang));
     }
 
     private static boolean initializeAndCheckStatVisibility(Game game, Player player, Player viewer) {

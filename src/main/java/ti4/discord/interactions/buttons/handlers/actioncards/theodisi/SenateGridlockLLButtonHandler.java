@@ -15,6 +15,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaSummaryHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -142,7 +144,7 @@ public class SenateGridlockLLButtonHandler {
                 buttons.add(Buttons.blue("agendaResolution_" + leader.getKey(), "Resolve " + leader.getKey()));
             }
         }
-        buttons.add(Buttons.red("autoresolve_manual", "Resolve it Manually"));
+        buttons.add(Buttons.red("autoresolve_manual", Msg.of("common.resolveManually.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
                 "_Senate Gridlock_ changed the vote result. Use these updated resolution buttons.",

@@ -258,8 +258,8 @@ class StandardBrainTest extends BaseTi4Test {
                 PromptSource.AI_THREAD,
                 created,
                 "acceptOffer_blue_" + number,
-                "rejectOffer_blue",
-                "resetOffer_blue");
+                "rejectOffer_blue_" + number,
+                "resetOffer_blue_" + number);
     }
 
     private static final String[] EVEN_WASH = {"sendingsol_receivingnekro_Comms_3", "sendingnekro_receivingsol_Comms_3"
@@ -287,7 +287,7 @@ class StandardBrainTest extends BaseTi4Test {
         AiPrompt ask = solOffers(
                 table, "ask", NOW - 500, 1, "sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2");
         long now = NOW;
-        assertPressed(brain.decide(table.contextAt(now, ask, spy, end)), "resetOffer_blue");
+        assertPressed(brain.decide(table.contextAt(now, ask, spy, end)), "resetOffer_blue_1");
         table.nekro.getActionCards().clear();
 
         String[] steps = {
@@ -317,9 +317,9 @@ class StandardBrainTest extends BaseTi4Test {
         table.game.setStoredValue("offerFromnekroTosol", "1");
 
         now += 3_000L;
-        AiPrompt mine = hiddenPrompt("mine", now - 2_000L, "rescindOffer_blue");
+        AiPrompt mine = hiddenPrompt("mine", now - 2_000L, "rescindOffer_blue_1");
         AiPrompt another = solOffers(table, "another", now - 1_000L, 2, EVEN_WASH);
-        assertPressed(brain.decide(table.contextAt(now, mine, another, end)), "rescindOffer_blue");
+        assertPressed(brain.decide(table.contextAt(now, mine, another, end)), "rescindOffer_blue_1");
     }
 
     // Nekro played Trade and Hacan followed it, and Nekro could also wash with Sol at the start of its turn. The Trade
@@ -350,7 +350,7 @@ class StandardBrainTest extends BaseTi4Test {
         AiPrompt wash = solOffers(table, "wash", NOW, 1, EVEN_WASH);
         System.setProperty(AiSettings.TRADING_PROPERTY, "false");
         try {
-            assertPressed(brain.decide(table.context(wash)), "rejectOffer_blue");
+            assertPressed(brain.decide(table.context(wash)), "rejectOffer_blue_1");
         } finally {
             System.clearProperty(AiSettings.TRADING_PROPERTY);
         }

@@ -16,6 +16,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.DestroyUnitService;
 
@@ -45,7 +48,7 @@ class ScorchedEarthAcd2ButtonHandler {
                             + " another player's units on it for _Scorched Earth_. Please resolve it manually.");
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose the planet to target with _Scorched Earth_.",
@@ -66,7 +69,8 @@ class ScorchedEarthAcd2ButtonHandler {
         String[] parts = buttonID.replace("scorchedEarthDestroy_", "").split("_", 4);
         ButtonHelper.deleteMessage(event);
         if (parts.length < 4) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Scorched Earth_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Scorched Earth_"), game);
             return;
         }
         int destroyedSoFar = Integer.parseInt(parts[0]);
@@ -76,7 +80,7 @@ class ScorchedEarthAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (unitKey == null || planet == null || tile == null || planet.getUnitCount(unitKey) < 1) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find that unit to destroy for _Scorched Earth_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.destroy").with("card", "_Scorched Earth_"), game);
             sendDestroyButtons(player, game, planetName, destroyedSoFar);
             return;
         }
@@ -84,8 +88,11 @@ class ScorchedEarthAcd2ButtonHandler {
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, planet, true);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 " + describeUnit(game, unitKey) + " on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Scorched Earth_.");
+                Msg.of("ac.scorchedEarthAcd2.destroyed1OnWithScorchedEarth")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("describeUnit", describeUnit(game, unitKey))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
 
         int destroyed = destroyedSoFar + 1;
         if (destroyed >= MAX_UNITS_DESTROYED || !hasOtherPlayersUnits(player, planet)) {
@@ -105,7 +112,8 @@ class ScorchedEarthAcd2ButtonHandler {
     private static void sendDestroyButtons(Player player, Game game, String planetName, int destroyedSoFar) {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         if (planet == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Scorched Earth_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Scorched Earth_"), game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -125,9 +133,12 @@ class ScorchedEarthAcd2ButtonHandler {
         int remaining = MAX_UNITS_DESTROYED - destroyedSoFar;
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a unit on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " to destroy with _Scorched Earth_ ("
-                        + remaining + " of " + MAX_UNITS_DESTROYED + " remaining).",
+                Msg.of("ac.scorchedEarthAcd2.chooseAUnitOnToDestroy")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("remaining", remaining)
+                        .with("mAX", MAX_UNITS_DESTROYED)
+                        .build(game),
                 buttons);
     }
 
@@ -144,8 +155,9 @@ class ScorchedEarthAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Helper.getPlanetRepresentation(planetName, game) + " contains no units, so its planet card has been"
-                        + " returned to the planet card deck by _Scorched Earth_.");
+                Msg.of("ac.scorchedEarthAcd2.containsNoUnitsSoItsPlanet")
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     private static boolean hasOtherPlayersUnits(Player player, Planet planet) {

@@ -15,6 +15,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -30,6 +31,7 @@ public class SarcosaHeroHandler {
     private static final String SELECT_SYSTEM = "selectSarcosaHeroSystem_";
     private static final String BEGIN_NEUTRAL_TACTICAL = "beginSarcosaHeroNeutralTactical";
     private static final String DECLINE = "declineSarcosaHero";
+    private static final String END_CONTROL = "endSarcosaNeutralControl";
 
     public static void offerPassAbility(Game game, Player player) {
         if (!player.hasLeaderUnlocked("sarcosahero")) {
@@ -66,7 +68,9 @@ public class SarcosaHeroHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + SELECT_SYSTEM + tile.getPosition(),
-                    "Place neutral war sun in " + tile.getRepresentationForButtons(game, player),
+                    Msg.of("homebrew.sarcosaHero.placeNeutralWarSunIn.button")
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game),
                     UnitType.Warsun.getUnitTypeEmoji()));
         }
         if (buttons.isEmpty()) {
@@ -91,6 +95,10 @@ public class SarcosaHeroHandler {
         }
         AddUnitService.addUnits(event, tile, game, neutral.getColor(), "ws");
         game.setStoredValue(REMAINING_ACTIONS + player.getFaction(), Integer.toString(player.getSoScored()));
+        MessageHelper.sendMessageToChannelWithButton(
+                player.getCorrectChannel(),
+                player.getRepresentation() + ", you may end control of neutral units when finished.",
+                Buttons.red(player.factionButtonChecker() + END_CONTROL, "End Neutral Control"));
         ButtonHelper.deleteMessage(event);
         offerNeutralTacticalAction(game, player);
     }
@@ -131,9 +139,24 @@ public class SarcosaHeroHandler {
         return true;
     }
 
+    @ButtonHandler(END_CONTROL)
+    public static void endNeutralControl(ButtonInteractionEvent event, Game game, Player player) {
+        if (getRemainingActions(game, player) > 0 && isControllingNeutralUnits(game, player)) {
+            completeNeutralTacticalAction(game, player);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), player.getRepresentation() + " ended control of neutral units.");
+        } else {
+            MessageHelper.sendEphemeralMessageToEventChannel(event, "You are not controlling neutral units.");
+        }
+    }
+
     @ButtonHandler(DECLINE)
     public static void decline(ButtonInteractionEvent event, Game game, Player player) {
+        if (getRemainingActions(game, player) > 0 && isControllingNeutralUnits(game, player)) {
+            game.removeStoredValue(NEUTRAL_CONTROL);
+        }
         game.removeStoredValue(REMAINING_ACTIONS + player.getFaction());
+        game.removeStoredValue(CONTINUE_ACTIONS + player.getFaction());
         ButtonHelper.deleteMessage(event);
     }
 

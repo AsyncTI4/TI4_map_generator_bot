@@ -10,6 +10,8 @@ import ti4.discord.JdaService;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.LeaderEmojis;
@@ -46,6 +48,10 @@ class ShowHeroes extends Subcommand {
             sb.append('\n');
         }
 
-        MessageHelper.sendMessageToThread(event.getMessageChannel(), "Async Rank - Reigning Heroes", sb.toString());
+        MessageHelper.sendMessageToThread(
+                event.getMessageChannel(),
+                Msg.of("command.showHeroes.asyncRankReigningHeroes"),
+                Lang.of(event, null),
+                sb.toString());
     }
 }

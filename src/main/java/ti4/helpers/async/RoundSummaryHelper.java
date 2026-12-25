@@ -21,6 +21,9 @@ import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
@@ -38,16 +41,20 @@ public class RoundSummaryHelper {
         for (int x = 1; x <= game.getRound(); x++) buttons.add(editSummaryButton(game, player, x));
         MessageChannel playerChannel = player.isRealPlayer() ? player.getCardsInfoThread() : eventChannel;
         MessageHelper.sendMessageToChannelWithButtons(
-                playerChannel, "Choose a round summary to view/edit/create:", buttons);
+                playerChannel,
+                Msg.of("game.roundSummary.chooseRoundSummaryViewEdit").build(game),
+                buttons);
     }
 
     public static Button editSummaryButton(Game game, Player player, int round) {
         String roundSummary = game.getStoredValue(resolveRoundSummaryKey(player, String.valueOf(round)));
         String buttonID = "editRoundSummary_" + round + "~MDL";
         if (roundSummary.isEmpty()) {
-            return Buttons.green(buttonID, "Create round " + round + " summary");
+            return Buttons.green(
+                    buttonID, Msg.of("game.roundSummary.create.button").with("round", round), Lang.of(game));
         } else {
-            return Buttons.blue(buttonID, "Edit round " + round + " summary");
+            return Buttons.blue(
+                    buttonID, Msg.of("game.roundSummary.edit.button").with("round", round), Lang.of(game));
         }
     }
 
@@ -61,11 +68,15 @@ public class RoundSummaryHelper {
 
         String fieldID = "summary";
         TextInput summary = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
-                .setPlaceholder("Edit your round summary here. Or, leave blank to delete it")
+                .setPlaceholder(Msg.of("game.roundSummary.modal.placeholder").build(game))
                 .setValue(currentSummary)
                 .build();
-        Modal modal = Modal.create(modalId, "End of Round " + roundNum + " Summary")
-                .addComponents(Label.of("Edit summary", summary))
+        Modal modal = Modal.create(
+                        modalId,
+                        Msg.of("game.roundSummary.modal.title")
+                                .with("round", roundNum)
+                                .build(game))
+                .addComponents(Label.of(Msg.of("game.roundSummary.modal.label").build(game), summary))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
         // ButtonHelper.deleteMessage(event); Breaks submiting the summary for some reason
@@ -97,10 +108,16 @@ public class RoundSummaryHelper {
 
         MessageChannel playerChannel = player.isRealPlayer() ? player.getCardsInfoThread() : eventChannel;
         MessageHelper.sendMessageToChannelWithButton(
-                playerChannel, resolvePlayerEmoji(player) + " stored a round summary.", Buttons.EDIT_SUMMARIES);
+                playerChannel,
+                Msg.of("game.roundSummary.stored")
+                        .with("player", resolvePlayerEmoji(player))
+                        .build(game),
+                Buttons.editSummaries(Lang.of(game)));
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                (game.getPlayersWithGMRole().contains(player) ? "GM" : "A player") + " has stored a round summary.");
+                Msg.of("game.roundSummary.storedNotice")
+                        .with("gm", Arg.yesNo(game.getPlayersWithGMRole().contains(player)))
+                        .build(game));
     }
 
     public static String resolveRoundSummaryKey(Player player, String roundNum) {

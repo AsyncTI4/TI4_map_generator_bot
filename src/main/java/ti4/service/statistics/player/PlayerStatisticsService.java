@@ -4,6 +4,8 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.PlayerStatTypes;
 import ti4.service.statistics.StatisticsPipeline;
@@ -15,7 +17,11 @@ public class PlayerStatisticsService {
         String statisticToShow = event.getOption(Constants.PLAYER_STATISTIC, null, OptionMapping::getAsString);
         PlayerStatTypes statType = PlayerStatTypes.fromString(statisticToShow);
         if (statType == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown Statistic: " + statisticToShow);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("stats.playerStatistics.unknownStatistic")
+                            .with("statisticToShow", String.valueOf(statisticToShow))
+                            .build(Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> getPlayerStatistics(event, statType));
@@ -28,7 +34,12 @@ public class PlayerStatisticsService {
             case PLAYER_GAME_COUNT -> PlayerGameCountStatisticsService.showPlayerGameCount(event);
             case PLAYER_AVERAGE_OPPONENT_MMR ->
                 PlayerAverageOpponentMmrStatisticsService.showPlayerAverageOpponentMmr(event);
-            default -> MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown Statistic: " + statType);
+            default ->
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Msg.of("stats.gameStatistics.unknownStatistic")
+                                .with("statType", String.valueOf(statType))
+                                .build(Lang.of(event, null)));
         }
     }
 }

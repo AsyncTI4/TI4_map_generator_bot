@@ -22,6 +22,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -106,7 +108,13 @@ public class StonebornUnitHandler {
             return;
         }
         String selectedCard = cards.remove(selectedCardIndex);
-        cards.forEach(game::addExplore);
+        cards.forEach(card -> {
+            if (game.getAllExploreDiscard().contains(card)) game.addExplore(card);
+        });
+        if (!game.getAllExploreDiscard().contains(selectedCard)
+                && game.getAllExplores().contains(selectedCard)) {
+            game.discardExplore(selectedCard);
+        }
         game.shuffleExplores();
         game.removeStoredValue(getGolemExploreCardsKey(player));
         Tile tile = game.getTileFromPlanet(state[0]);
@@ -140,8 +148,15 @@ public class StonebornUnitHandler {
             Game game, Player player, ButtonInteractionEvent event, String planetName, String trait, int exploreCount) {
         List<String> cards = new ArrayList<>();
         for (int i = 0; i < exploreCount; i++) {
+            int retries = 2
+                            * (game.getExploreDeck(trait).size()
+                                    + game.getExploreDiscard(trait).size())
+                    + 1;
             String card = game.drawExplore(trait);
-            if (card == null) {
+            while (card != null && cards.contains(card) && retries-- > 0) {
+                card = game.drawExplore(trait);
+            }
+            if (card == null || cards.contains(card)) {
                 break;
             }
             cards.add(card);
@@ -164,8 +179,11 @@ public class StonebornUnitHandler {
                 .collect(java.util.stream.Collectors.joining(", "));
         MessageHelper.sendMessageToChannel(
                 getOutputChannel(game, player, event),
-                player.getRepresentationNoPing() + " used Golems and found " + foundCards + " on "
-                        + Helper.getPlanetRepresentationPlusEmoji(planetName) + ".");
+                Msg.of("homebrew.stonebornUnit.usedGolemsAndFoundOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("foundCards", foundCards)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName))
+                        .build(game));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 getOutputChannel(game, player, event),
                 player.getRepresentation() + " please choose 1 exploration card to resolve.",
@@ -180,7 +198,9 @@ public class StonebornUnitHandler {
     public static void resetGolemExplore(Game game, Player player) {
         String[] state = game.getStoredValue(getGolemExploreCardsKey(player)).split("\\|", 2);
         if (state.length == 2 && !state[1].isEmpty()) {
-            List.of(state[1].split(",")).forEach(game::addExplore);
+            List.of(state[1].split(",")).forEach(card -> {
+                if (game.getAllExploreDiscard().contains(card)) game.addExplore(card);
+            });
             game.shuffleExplores();
         }
         game.removeStoredValue(getGolemExploreCardsKey(player));
@@ -277,7 +297,9 @@ public class StonebornUnitHandler {
         List<Button> buttons = tiles.stream()
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_STALACTIUM_SYSTEM + cost + "|" + tile.getPosition(),
-                        "Place Dreadnought in " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("homebrew.stonebornUnit.placeDreadnoughtIn.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 getOutputChannel(game, player, event),

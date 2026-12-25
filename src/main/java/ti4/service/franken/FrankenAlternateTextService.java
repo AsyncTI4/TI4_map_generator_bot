@@ -6,6 +6,8 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
@@ -94,7 +96,7 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getBreakthroughEmbed(Game game, BreakthroughModel model, boolean includeID) {
-        return getBreakthroughEmbed(game, model, includeID, SupportedLanguage.EN);
+        return getBreakthroughEmbed(game, model, includeID, Lang.of(game));
     }
 
     public static MessageEmbed getBreakthroughEmbed(
@@ -106,13 +108,14 @@ public class FrankenAlternateTextService {
 
         EmbedBuilder eb = new EmbedBuilder();
         eb.copyFrom(embed);
-        eb.setDescription("SYNERGY: " + model.getSynergyEmojis() + "\n"
-                + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
+        eb.setDescription(Msg.of("common.embed.synergy")
+                        .with("symbols", model.getSynergyEmojis())
+                        .build(language) + "\n" + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
         return eb.build();
     }
 
     public static MessageEmbed getUnitEmbed(Game game, UnitModel model, boolean includeAliases) {
-        return getUnitEmbed(game, model, includeAliases, SupportedLanguage.EN);
+        return getUnitEmbed(game, model, includeAliases, Lang.of(game));
     }
 
     public static MessageEmbed getUnitEmbed(
@@ -139,7 +142,10 @@ public class FrankenAlternateTextService {
         }
 
         if (abilityFieldIndex < 0) {
-            eb.addField("Ability:", getAlternateText(category, model.getAlias()), false);
+            eb.addField(
+                    Msg.of("common.embed.ability").build(language),
+                    getAlternateText(category, model.getAlias()),
+                    false);
         }
         return eb.build();
     }
@@ -229,7 +235,17 @@ public class FrankenAlternateTextService {
 
     public static MessageEmbed getPromissoryNoteEmbed(
             Game game, PromissoryNoteModel model, boolean justShowName, boolean includeID, boolean includeHelpfulText) {
-        MessageEmbed embed = model.getRepresentationEmbed(justShowName, includeID, includeHelpfulText);
+        return getPromissoryNoteEmbed(game, model, justShowName, includeID, includeHelpfulText, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getPromissoryNoteEmbed(
+            Game game,
+            PromissoryNoteModel model,
+            boolean justShowName,
+            boolean includeID,
+            boolean includeHelpfulText,
+            SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(justShowName, includeID, includeHelpfulText, language);
         if (justShowName || !hasAlternateText(game, DraftCategory.PN, model.getAlias())) {
             return embed;
         }

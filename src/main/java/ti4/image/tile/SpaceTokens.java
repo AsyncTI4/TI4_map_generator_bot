@@ -48,7 +48,7 @@ final class SpaceTokens {
 
     static void draw(Tile tile, Graphics2D g, UnitHolder unitHolder, Game game) {
         List<String> tokenList = new ArrayList<>(unitHolder.getTokenList());
-        tokenList.sort(Comparator.comparing(token -> !Constants.TOKEN_PLANETS.contains(Mapper.getTokenKey(token))));
+        tokenList.sort(Comparator.comparing(token -> Constants.TOKEN_PLANETS.contains(Mapper.getTokenKey(token))));
 
         Point centerPosition = TokenPlanetPlacement.holderCenter(unitHolder, tile);
         int x = 0;

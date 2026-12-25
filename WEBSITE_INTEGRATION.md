@@ -39,6 +39,25 @@ When changes are pushed to the `master` branch:
 3. After merging to master, images are automatically converted and uploaded
 4. Website can access them at `https://images.asyncti4.com/{path}/{filename}.webp`
 
+### Unicode Faction Emoji
+
+The image workflow compares `scripts/twemoji-webp-files.txt` with its existing S3
+listing. A complete version skips the Twemoji download and conversion. For a
+missing or incomplete version, the uploader verifies the pinned archive and
+stages its 72×72 PNGs. Normal runs convert and upload only the missing files.
+An explicit `--check-size` or `--check-hash` run stages the PNGs for comparison.
+
+The site uses `/emojis/twemoji/17.0.3/{codepoints}.webp` for Unicode faction emoji.
+When updating Twemoji, update the version and archive checksum in the uploader,
+and refresh the manifest from the archive's `assets/72x72` filenames with `.webp`
+extensions. Keep the CDN path versioned so older web builds continue to load
+their icons.
+
+[Twemoji graphics](https://github.com/jdecked/twemoji/tree/v17.0.3) by Twitter,
+Inc. and other contributors are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The pipeline converts
+the original PNGs to WebP.
+
 ### Manual Upload
 
 For testing or one-off uploads:

@@ -29,6 +29,9 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -207,12 +210,11 @@ public class LostLegaciesRelicHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " used _Horn of the Abyss_ and placed 1 "
-                        + payload[1]
-                        + " in "
-                        + tile.getRepresentationForButtons(game, player)
-                        + ".");
+                Msg.of("homebrew.lostLegaciesRelic.usedHornOfTheAbyssAnd")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("payload", payload[1])
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }
@@ -308,9 +310,12 @@ public class LostLegaciesRelicHandler {
         if (!shipList.isEmpty() && tile != null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " exhausted _Horn of the Abyss_ and placed " + shipList + " in "
-                            + tile.getRepresentationForButtons(game, player) + " (combined cost "
-                            + formatHornCost(totalCost) + ").");
+                    Msg.of("homebrew.lostLegaciesRelic.exhaustedHornOfTheAbyssAnd")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("shipList", shipList)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .with("formatHornCost", formatHornCost(totalCost))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
@@ -478,7 +483,9 @@ public class LostLegaciesRelicHandler {
         String planetName = buttonID.replace(CHOOSE_DBOON_PLANET, "");
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         if (planet == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find planet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -522,7 +529,9 @@ public class LostLegaciesRelicHandler {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null || (!"infantry".equals(unit) && !"fighter".equals(unit))) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find planet or tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.couldNotFindPlanetTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -535,7 +544,9 @@ public class LostLegaciesRelicHandler {
                     || !player.getPlanets().contains(destination)
                     || !tile.getPosition().equals(destinationTile.getPosition())) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Could not find an eligible destination planet.");
+                        event.getMessageChannel(),
+                        Msg.of("homebrew.lostLegaciesRelic.couldNotFindEligibleDestination")
+                                .build(game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
@@ -615,7 +626,7 @@ public class LostLegaciesRelicHandler {
             return;
         }
         player.addExhaustedRelic("economicboon");
-        buttons.add(Buttons.red("deleteButtons_spitItOut", "Done Readying"));
+        buttons.add(Buttons.red("deleteButtons_spitItOut", Msg.of("common.doneReadying.button"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -683,8 +694,10 @@ public class LostLegaciesRelicHandler {
         player.addSpentThing("naturesboon_" + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " exhausted _Nature's Boon_ for "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("homebrew.lostLegaciesRelic.exhaustedNatureSBoonFor")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         event.getChannel()
                 .retrieveMessageById(paymentMessageId)
                 .queue(
@@ -943,8 +956,10 @@ public class LostLegaciesRelicHandler {
                     && !tile.getSpaceUnitHolder().getUnitKeysForPlayer(player).isEmpty()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DIPLOMATIC_PLACE + amount + "|fighter|" + tile.getPosition(),
-                        "Place " + amount + " Fighter" + (amount == 1 ? "" : "s") + " In "
-                                + tile.getRepresentationForButtons(game, player)));
+                        Msg.of("homebrew.lostLegaciesRelic.placeFighters.button")
+                                .with("amount", amount)
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)));
             }
         }
         for (String planetName : player.getPlanets()) {

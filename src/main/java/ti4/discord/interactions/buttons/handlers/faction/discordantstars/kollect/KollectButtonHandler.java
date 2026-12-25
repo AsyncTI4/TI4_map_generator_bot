@@ -7,6 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -17,7 +18,7 @@ class KollectButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Select up to 2 ships and 2 ground forces to place in the space area.",
+                Msg.of("homebrew.kollect.selectUp2ShipsAnd").build(game),
                 ButtonHelperFactionSpecific.getKolleccReleaseButtons(player, game));
     }
 }

@@ -12,6 +12,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.PirateHordeBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.CombatInitiativeLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.celdauri.CeldauriUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkBreakthroughHandler;
@@ -43,6 +44,8 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -71,11 +74,11 @@ public class TacticalActionService {
 
         // Handle output
         MessageHelper.sendMessageToEventChannel(
-                event, TacticalMessages.render(TacticalMessages.reversedAll(player.fogSafeEmoji()), player, game));
+                event, TacticalMessages.reversedAll(player.fogSafeEmoji()).build(player));
         if (unkEncountered)
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    TacticalMessages.render(TacticalMessages.reverseIncomplete(player.fogSafeEmoji()), player, game));
+                    TacticalMessages.reverseIncomplete(player.fogSafeEmoji()).build(player));
         TacticalActionOutputService.refreshButtonsAndMessageForChoosingTile(event, game, player);
     }
 
@@ -172,22 +175,26 @@ public class TacticalActionService {
                         borrowedFrom == null ? borrowedAuthorityColor : borrowedFrom.getFactionNameOrColor();
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " returned " + borrowedFromName
-                                + "'s command token from their **Seize Command** debt pool to use _Borrowed Authority_.");
+                        Msg.of("tactical.authority.returned")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .with("owner", borrowedFromName)
+                                .build(game));
                 if (borrowedFrom != null) {
                     MessageHelper.sendMessageToChannel(
                             borrowedFrom.getCorrectChannel(),
-                            borrowedFrom.getRepresentationUnfogged() + ", your command token was placed in "
-                                    + tile.getRepresentationForButtons(game, borrowedFrom)
-                                    + " for _Borrowed Authority_.");
+                            Msg.of("tactical.authority.placed")
+                                    .withPlayer(borrowedFrom, PlayerForm.UNFOGGED)
+                                    .with("system", tile.getRepresentationForButtons(game, borrowedFrom))
+                                    .build(game));
                 }
                 if (game.isFowMode()) {
                     FoWHelper.pingSystem(
                             game,
                             tile.getPosition(),
-                            player.getFactionEmojiOrColor() + " activated a system using _Borrowed Authority_.");
+                            Msg.of("tactical.authority.fog")
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                    .build(game));
                 }
-                ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
             }
             game.removeStoredValue("borrowedAuthorityColor");
             return true;
@@ -201,7 +208,6 @@ public class TacticalActionService {
         if (!skipPlacingAbilities) {
             CommandCounterHelper.addCC(
                     event, player, tile, true, game.getStoredValue("absolLux").isEmpty());
-            ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
             return true;
         }
         return false;
@@ -238,7 +244,7 @@ public class TacticalActionService {
             Button conclude = concludeButton(player);
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    TacticalMessages.render(Msg.of("tactical.move.lostToTheVoid"), player, game),
+                    Msg.of("tactical.move.lostToTheVoid").build(player),
                     conclude);
             ButtonHelper.deleteAllButtons(event);
             return;
@@ -306,6 +312,7 @@ public class TacticalActionService {
                 || updatedTile.getSpaceUnitHolder().getUnitCount(UnitType.Mech, player) > 0
                 || ValhavnUnitHandler.hasBilrostPds(player)
                 || NatauDeployButton.canDeploy(game, player, updatedTile.getPosition())
+                || ArdentiaUnitHandler.canDeployIronClaw(game, player, updatedTile)
                 || (player.hasUnit("crimson_mech")
                         && tile.getSpaceUnitHolder().getTokenList().contains(Constants.TOKEN_BREACH_ACTIVE));
 
@@ -313,11 +320,13 @@ public class TacticalActionService {
             ButtonHelperTacticalAction.resolveAfterMovementEffects(event, game, player, updatedTile, true);
             game.setStoredValue(
                     "currentActionSummary" + player.getFaction(),
-                    game.getStoredValue("currentActionSummary" + player.getFaction()) + " Moved ships there.");
+                    game.getStoredValue("currentActionSummary" + player.getFaction()) + " "
+                            + Msg.of("tactical.travel.moved").build(game));
         } else if (!hasGfsInRange) {
             game.setStoredValue(
                     "currentActionSummary" + player.getFaction(),
-                    game.getStoredValue("currentActionSummary" + player.getFaction()) + " Did not move units.");
+                    game.getStoredValue("currentActionSummary" + player.getFaction()) + " "
+                            + Msg.of("tactical.travel.stayed").build(game));
         }
         if (game.isErwansGambitMode()) {
             if (tile == player.getHomeSystemTile()
@@ -325,7 +334,10 @@ public class TacticalActionService {
                 Die d1 = new Die(10);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " rolled " + d1.getResult() + " for their defense roll.");
+                        Msg.of("tactical.travel.defense")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .with("result", d1.getResult())
+                                .build(game));
                 if (d1.isSuccess()) {
                     game.setStoredValue(
                             "unclaimedRelicLocations",
@@ -339,7 +351,7 @@ public class TacticalActionService {
     }
 
     private String buildFinishMovementMessage(Game game, Player player, FinishMovementContext ctx) {
-        return TacticalMessages.render(finishMovementMessage(movedAllUnits(ctx)), player, game);
+        return finishMovementMessage(movedAllUnits(ctx)).build(player);
     }
 
     static Msg finishMovementMessage(boolean movedAllUnits) {
@@ -350,7 +362,7 @@ public class TacticalActionService {
         return Buttons.red(
                 player.factionButtonChecker() + "doneWithTacticalAction",
                 Msg.of("tactical.move.conclude.button"),
-                TacticalMessages.lang(player));
+                Lang.of(player));
     }
 
     private static boolean movedAllUnits(FinishMovementContext ctx) {
@@ -387,12 +399,10 @@ public class TacticalActionService {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + DoneLandingIds.of(tile.getPosition(), onMovedAllUnitsPrompt),
                     Msg.of("tactical.landing.doneLanding.button"),
-                    TacticalMessages.lang(player)));
+                    Lang.of(player)));
         } else {
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "deleteButtons",
-                    Msg.of("common.done.button"),
-                    TacticalMessages.lang(player)));
+                    player.factionButtonChecker() + "deleteButtons", Msg.of("common.done.button"), Lang.of(player)));
         }
         return buttons;
     }
@@ -400,8 +410,10 @@ public class TacticalActionService {
     public List<Button> getBuildButtons(ButtonInteractionEvent event, Game game, Player player, Tile tile) {
         List<Button> buttons = new ArrayList<>();
 
-        int productionVal = Helper.getProductionValue(player, game, tile, false);
+        int productionVal = Helper.getProductionValue(player, game, tile, false)
+                + CeldauriUnitHandler.getFlagshipProductionBonus(game, player, tile);
         if (productionVal > 0
+                || CeldauriUnitHandler.canUseFlagshipProduction(game, player, tile)
                 || (("18".equalsIgnoreCase(tile.getTileID()) || "112".equalsIgnoreCase(tile.getTileID()))
                         && player.hasIIHQ())
                 || (player.hasUnit("tf-morphwing") && player.hasUnit("tf-lataniwarrior"))) {
@@ -411,13 +423,14 @@ public class TacticalActionService {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "getRiftButtons_" + tile.getPosition(),
                     Msg.of("tactical.move.gravityRift.button"),
-                    TacticalMessages.lang(player),
+                    Lang.of(player),
                     MiscEmojis.GravityRift));
         }
         if (game.isWeirdWormholesMode()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "getWeirdWormholeButtons_" + tile.getPosition(),
-                    "Units Travelled Through Weird Wormhole",
+                    Msg.of("common.wormhole.moved.button"),
+                    Lang.of(game),
                     MiscEmojis.WHalpha));
         }
 
@@ -428,7 +441,8 @@ public class TacticalActionService {
                 && ButtonHelperFactionSpecific.getKolleccReleaseButtons(player, game)
                                 .size()
                         > 1) {
-            buttons.add(Buttons.blue("shroudOfLithStart", "Use Shroud of Lith", FactionEmojis.kollecc));
+            buttons.add(Buttons.blue(
+                    "shroudOfLithStart", Msg.of("common.shroudLith.button"), Lang.of(game), FactionEmojis.kollecc));
         }
         buttons.add(concludeButton(player));
         return buttons;
@@ -445,7 +459,7 @@ public class TacticalActionService {
             if (ability.enabled(pubCtx)) buttons.addAll(ability.build(pubCtx));
         }
         // Finish movement controls
-        SupportedLanguage lang = TacticalMessages.lang(player);
+        SupportedLanguage lang = Lang.of(player);
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "concludeMove_" + game.getActiveSystem(),
                 Msg.of("tactical.move.doneMoving.button"),
@@ -456,7 +470,7 @@ public class TacticalActionService {
                 lang));
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "resetTacticalMovement",
-                Msg.of("tactical.move.resetAll.button"),
+                Msg.of("common.resetAllUnitMovement.button"),
                 lang));
 
         // Open desktop web UI at the active system (BETA)
@@ -467,7 +481,7 @@ public class TacticalActionService {
             if (target != null && !target.isEmpty()) {
                 url += "?targetPositionId=" + target;
             }
-            buttons.add(Button.link(url, TacticalMessages.render(Msg.of("tactical.move.openMap.button"), lang, game)));
+            buttons.add(Button.link(url, Msg.of("tactical.move.openMap.button").build(lang)));
         }
 
         return buttons;
@@ -562,7 +576,7 @@ public class TacticalActionService {
 
     private Button createBuildButton(Player player, Tile tile, int productionVal) {
         String id = player.factionButtonChecker() + "tacticalActionBuild_" + tile.getPosition();
-        return Buttons.green(id, TacticalMessages.buildButton(productionVal), TacticalMessages.lang(player));
+        return Buttons.green(id, TacticalMessages.buildButton(productionVal), Lang.of(player));
     }
 
     private boolean hasUnitsOrAlliedUnitsWithoutCC(
@@ -624,7 +638,7 @@ public class TacticalActionService {
         if (!ctx.hasSpaceUnits(unitOwner, unitType, state, count)) return;
         String id = ctx.buildLandButtonId(count, unitType, unitOwner);
         Msg label = ctx.buildLandLabel(count, unitOwner, state, unitType);
-        buttons.add(Buttons.red(id, label, TacticalMessages.lang(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
+        buttons.add(Buttons.red(id, label, Lang.of(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
     }
 
     private void maybeAddUnlandButton(
@@ -632,6 +646,6 @@ public class TacticalActionService {
         if (!ctx.hasPlanetUnits(unitOwner, unitType, state, count)) return;
         String id = ctx.buildUnlandButtonId(count, unitType, unitOwner);
         Msg label = ctx.buildUnlandLabel(count, unitOwner, state, unitType);
-        unland.add(Buttons.gray(id, label, TacticalMessages.lang(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
+        unland.add(Buttons.gray(id, label, Lang.of(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
     }
 }

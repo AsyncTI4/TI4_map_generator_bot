@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SoRemoveFromGame extends GameStateSubcommand {
@@ -22,9 +23,13 @@ class SoRemoveFromGame extends GameStateSubcommand {
         Game game = getGame();
         boolean removed = game.removeSOFromGame(event.getOption(Constants.SO_ID).getAsString());
         if (removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Secret objective removed from game deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("game.secretObjectiveRemovedGameDeck").build(game));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Secret objective not found in game deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("game.secretObjectiveNotFoundGame").build(game));
         }
     }
 

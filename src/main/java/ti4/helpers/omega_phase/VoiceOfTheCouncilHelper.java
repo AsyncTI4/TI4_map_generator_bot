@@ -6,6 +6,7 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.objectives.CustomObjective;
 
@@ -30,7 +31,8 @@ public final class VoiceOfTheCouncilHelper {
         if (lawID == null || poID == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    "Cannot elect _Voice of the Council_; missing agenda or custom public objective. Consider running `/homebrew omegaphase reset_voice_of_the_council`.");
+                    Msg.of("setup.voiceOfTheCouncil.cannotElectVoiceCouncilMissing")
+                            .build(game));
             return;
         }
 

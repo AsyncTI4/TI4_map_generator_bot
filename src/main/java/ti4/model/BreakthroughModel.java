@@ -19,6 +19,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TechnologyModel.TechnologyType;
@@ -119,6 +120,10 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(synergy.get(1)).orElse(TechnologyType.NONE);
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "name", name, language);
     }
@@ -130,19 +135,27 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        return getFactionEmoji() + " _" + name + "_ " + getSynergyEmojis() + " " + source.emoji();
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        return getFactionEmoji() + " _" + localizedName(language) + "_ " + getSynergyEmojis() + " " + source.emoji();
     }
 
     public String getRepresentation(boolean includeCardText) {
-        StringBuilder sb = new StringBuilder(getNameRepresentation());
+        return getRepresentation(includeCardText, SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(boolean includeCardText, SupportedLanguage language) {
+        StringBuilder sb = new StringBuilder(getNameRepresentation(language));
         if (includeCardText) {
-            sb.append("\n> ").append(text);
+            sb.append("\n> ").append(localizedText(language));
             if (notes != null) {
                 sb.append("\n> -# [").append(notes).append("]");
             }
             getLinkedUnit()
                     .ifPresent(unit -> sb.append("\n> ")
-                            .append(unit.getNameRepresentation())
+                            .append(unit.getNameRepresentation(null, language))
                             .append(": ")
                             .append(unit.getRulesText().trim()));
         }
@@ -186,7 +199,9 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(localizedName(language), titleLimit) + suffix);
 
         // DESCRIPTION
-        String description = "SYNERGY: " + getSynergyEmojis() + "\n" + text;
+        String description = Msg.of("common.embed.synergy")
+                        .with("symbols", getSynergyEmojis())
+                        .build(language) + "\n" + localizedText(language);
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }
@@ -195,7 +210,10 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append("ID: ").append(alias).append("    Source: ").append(source);
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());

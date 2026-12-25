@@ -10,6 +10,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ColorEmojis;
@@ -28,15 +31,19 @@ public class SpeakerService {
             return;
         }
         if (newSpeaker.isSpeaker()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "That player is already speaker.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("game.playerAlreadySpeaker").build(game));
             return;
         }
         game.setStoredValue("hasntSetSpeaker", "");
         for (Player player_ : game.getPlayers().values()) {
             if (player_.getFaction().equals(faction)) {
                 game.setSpeakerUserID(player_.getUserID());
-                String message = MiscEmojis.SpeakerToken + " Speaker has been assigned to "
-                        + player_.getRepresentation(false, true) + ".";
+                String message = Msg.of("game.speaker.assigned")
+                        .with("emoji", Arg.emoji(MiscEmojis.SpeakerToken))
+                        .withPlayer(player_, PlayerForm.REPRESENTATION)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 if (game.isFowMode() && player != player_) {
                     MessageHelper.sendMessageToChannel(player_.getPrivateChannel(), message);
@@ -62,7 +69,8 @@ public class SpeakerService {
         String group = MegagameGroupService.groupOf(game, newSpeaker);
         if (MegagameGroupService.isGroupSpeaker(game, newSpeaker)) {
             MessageHelper.sendMessageToChannel(
-                    politicsHolder.getCorrectChannel(), "That player is already the speaker of their group.");
+                    politicsHolder.getCorrectChannel(),
+                    Msg.of("game.speaker.playerAlreadySpeakerTheirGroup").build(game));
             return;
         }
         MegagameGroupService.setGroupSpeaker(game, group, newSpeaker);

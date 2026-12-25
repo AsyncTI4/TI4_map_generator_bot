@@ -30,6 +30,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -294,12 +296,16 @@ public class BlueReverieTechHelper {
             if (hasReinforcement(game, player, UnitType.Pds)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "ncBrPlace_" + tilePosition + "~" + planet.getName() + "~pds",
-                        "Place 1 PDS on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("common.blueReverieTech.place1PdsOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
             if (hasReinforcement(game, player, UnitType.Spacedock)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "ncBrPlace_" + tilePosition + "~" + planet.getName() + "~sd",
-                        "Place 1 Space Dock on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                        Msg.of("common.blueReverieTech.place1SpaceDock.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game)));
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -337,9 +343,15 @@ public class BlueReverieTechHelper {
         game.removeStoredValue(NETWORKED_CONSTRUCTORS_PENDING + player.getFaction());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 " + (unitType == UnitType.Pds ? "PDS" : "space dock")
-                        + " on " + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " with _Networked Constructors_.");
+                Msg.of("homebrew.blueReverieTech.placed1OnWithNetworkedConstructors")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "detail",
+                                (unitType == UnitType.Pds
+                                        ? Msg.of("homebrew.choice.pds")
+                                        : Msg.of("homebrew.choice.spaceDock")))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -701,7 +713,9 @@ public class BlueReverieTechHelper {
         List<Button> buttons = planets.stream()
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + "awsBrResolvePlanet_" + planet.getName(),
-                        "Use Atman-Weave Suppressors on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                        Msg.of("homebrew.blueReverieTech.useAtmanWeaveSuppressorsOn.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         TechEmojis.BioticTech))
                 .toList();
         if (!buttons.isEmpty()) {
@@ -748,8 +762,10 @@ public class BlueReverieTechHelper {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " used _Atman-Weave Suppressors_ on "
-                        + Helper.getPlanetRepresentation(planetName, game) + "; units are now coexisting.");
+                Msg.of("homebrew.blueReverieTech.usedAtmanWeaveSuppressorsOnUnits")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         deleteAtmanWeaveSuppressorsButton(event, deleteMessage);
     }
 
@@ -944,10 +960,10 @@ public class BlueReverieTechHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose how many infantry to move from "
-                        + Helper.getPlanetRepresentation(source, game)
-                        + ".",
+                Msg.of("homebrew.blueReverieTech.chooseHowManyInfantryToMove")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(source, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -983,18 +999,19 @@ public class BlueReverieTechHelper {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible destination is available for _Bioplasmosis_.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.noEligibleDestinationAvailableBioplasmosis")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose a destination for "
-                        + amount
-                        + " infantry from "
-                        + Helper.getPlanetRepresentation(parts[0], game)
-                        + ".",
+                Msg.of("homebrew.blueReverieTech.chooseADestinationForInfantryFrom")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("amount", amount)
+                        .with("planet", Helper.getPlanetRepresentation(parts[0], game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -1029,14 +1046,12 @@ public class BlueReverieTechHelper {
                 event, destinationTile, game, player.getColor(), count + " infantry " + parts[1], removedUnits);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation(false, false)
-                        + " moved "
-                        + count
-                        + " infantry from "
-                        + Helper.getPlanetRepresentation(parts[0], game)
-                        + " to "
-                        + Helper.getPlanetRepresentation(parts[1], game)
-                        + " with _Bioplasmosis_.");
+                Msg.of("homebrew.blueReverieTech.movedInfantryFromToWithBioplasmosis")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("count", count)
+                        .with("planet", Helper.getPlanetRepresentation(parts[0], game))
+                        .with("planet2", Helper.getPlanetRepresentation(parts[1], game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1051,7 +1066,8 @@ public class BlueReverieTechHelper {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible infantry can be moved with _Bioplasmosis_.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.noEligibleInfantryCanBe").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1150,7 +1166,9 @@ public class BlueReverieTechHelper {
                 || !parts[1].equals(combat.unitHolderName())
                 || !combat.factions().contains(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Self-Assembly Routines cannot be resolved here.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.selfAssemblyRoutinesCannotBe")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1200,7 +1218,8 @@ public class BlueReverieTechHelper {
         Tile tile = game.getTileByPosition(parts[1]);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That system cannot be used for Self-Assembly Routines.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.systemCannotBeUsedSelf").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1209,12 +1228,16 @@ public class BlueReverieTechHelper {
             if (player.getPlanetsAllianceMode().contains(unitHolder.getName())) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "sarBRPlaceMech_" + unitHolder.getName() + "~" + parts[2],
-                        "Place Mech on " + Helper.getPlanetRepresentation(unitHolder.getName(), game)));
+                        Msg.of("common.placeMech.button")
+                                .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
+                                .build(game)));
             }
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible planet is available for Self-Assembly Routines.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.noEligiblePlanetAvailableSelf")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1239,12 +1262,15 @@ public class BlueReverieTechHelper {
                 || !(tile.getUnitHolders().get(planet) instanceof Planet)
                 || !player.getPlanetsAllianceMode().contains(planet)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That planet cannot be used for Self-Assembly Routines.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.planetCannotBeUsedSelf").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String msg1 = player.getFactionEmoji() + " used _Self-Assembly Routines_ to place 1 mech on "
-                + Helper.getPlanetRepresentation(planet, game) + ".";
+        String msg1 = Msg.of("homebrew.blueReverieTech.usedSelfAssemblyRoutinesToPlace")
+                .with("faction", player.getFactionEmoji())
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .build(game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planet);
         ButtonHelper.deleteMessage(event);
         if (game.isFowMode()) {
@@ -1319,13 +1345,17 @@ public class BlueReverieTechHelper {
         }
         if (tile == null || opponent == null || hits < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The SPACE CANNON assignment could not be found.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.blueReverieTech.spaceCannonAssignmentCouldNot")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if ("exhaust".equals(parts[3])) {
             if (!player.hasTechReady("gls_br")) {
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Graviton Laser System is not ready.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Msg.of("homebrew.gravitonLaserSystemNotReady").build(game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
@@ -1360,11 +1390,11 @@ public class BlueReverieTechHelper {
         player.setDacxiveCounter(player.getDacxiveCounter() + 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation(false, false) + " exhausted _Daxcive Animators_ and placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + "."
-                        + "\n-# _Daxcive Animators_ has placed " + player.getDacxiveCounter()
-                        + " infantry this game so far.");
+                Msg.of("homebrew.blueReverieTech.exhaustedDaxciveAnimatorsAndPlaced1")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("player2", player.getDacxiveCounter())
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

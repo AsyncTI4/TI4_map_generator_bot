@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BorderAnomalyModel;
 import ti4.model.Mapper;
@@ -73,6 +74,10 @@ class RemoveBorderAnomaly extends GameStateSubcommand {
                 }
             }
         }
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Anomalies removed: " + amountRemoved);
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(),
+                Msg.of("map.removeBorderAnomaly.anomaliesRemoved")
+                        .with("amountRemoved", String.valueOf(amountRemoved))
+                        .build(game));
     }
 }

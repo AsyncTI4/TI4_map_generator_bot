@@ -4,6 +4,7 @@ import java.util.List;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.ButtonHelperExplore;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -15,7 +16,10 @@ class ViewPurgedStonebornFragments extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         if (!getPlayer().hasAbility("trovantous")) {
-            MessageHelper.sendMessageToChannel(getPlayer().getCardsInfoThread(), "You do not have Trovantous.");
+            MessageHelper.sendMessageToChannel(
+                    getPlayer().getCardsInfoThread(),
+                    Msg.of("homebrew.viewPurgedStonebornFragments.doNotTrovantous")
+                            .build(getGame()));
             return;
         }
         List<String> fragments = ButtonHelperExplore.getPurgedFragments(getGame()).stream()

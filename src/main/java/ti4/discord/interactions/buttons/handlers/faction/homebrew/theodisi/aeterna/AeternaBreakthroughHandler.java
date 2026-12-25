@@ -11,6 +11,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.model.UnitModel;
 
 @UtilityClass
@@ -60,7 +61,9 @@ public class AeternaBreakthroughHandler {
         cannon.setSpaceCannonDieCount(1);
         cannon.setSpaceCannonHitsOn(6);
         cannon.setDeepSpaceCannon(deepSpaceCannon);
-        cannon.setName(Helper.getPlanetRepresentationPlusEmoji(planet.getName()) + "space cannon");
+        cannon.setName(Msg.of("homebrew.aeternaBreakthrough.spaceCannon")
+                .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet.getName()))
+                .build(player));
         cannon.setAsyncId(planet.getName() + "aeternabt");
         cannon.setId(planet.getName() + "aeternabt");
         cannon.setBaseType("pds");

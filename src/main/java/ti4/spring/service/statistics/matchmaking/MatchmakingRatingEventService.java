@@ -23,6 +23,8 @@ import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.springframework.stereotype.Service;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.persistence.PlayerEntity;
@@ -75,13 +77,17 @@ public class MatchmakingRatingEventService {
             SlashCommandInteractionEvent event, String username, List<MatchmakingRatingHistoryEntry> history) {
         if (history.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No completed non-alliance games found for " + username + ".");
+                    event.getMessageChannel(),
+                    Msg.of("stats.matchmakingRatingEvent.noCompletedNonAllianceGames")
+                            .with("username", String.valueOf(username))
+                            .build(Lang.of(event, null)));
             return;
         }
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                "MMR history: " + username,
+                Msg.of("stats.matchmakingRatingEvent.mmrHistory").with("username", String.valueOf(username)),
+                Lang.of(event, null),
                 ratingHistoryBlocks(username, history));
     }
 
@@ -337,7 +343,8 @@ public class MatchmakingRatingEventService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                "Player Matchmaking Ratings",
+                Msg.of("stats.matchmakingRatingEvent.playerMatchmakingRatings"),
+                Lang.of(event, null),
                 stringBuilder.toString());
     }
 

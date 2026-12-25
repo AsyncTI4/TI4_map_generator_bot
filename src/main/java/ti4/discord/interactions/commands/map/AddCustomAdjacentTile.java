@@ -11,6 +11,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.OneWayAdjacencyHintService;
 
@@ -34,7 +35,8 @@ class AddCustomAdjacentTile extends GameStateSubcommand {
                 event.getOption(Constants.ADJACENT_TILES).getAsString().toLowerCase();
         if (primaryTile.isBlank() || adjacentTiles.isBlank()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Bad data, try again. Example: primary:0a adjacent:1a,1b,1c,1d");
+                    event.getChannel(),
+                    Msg.of("map.addCustomAdjacentTile.badDataTryAgainExample").build(getGame()));
             return;
         }
 

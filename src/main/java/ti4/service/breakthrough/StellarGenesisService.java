@@ -19,6 +19,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.map.TokenPlanetService;
@@ -41,7 +43,7 @@ public class StellarGenesisService {
         Predicate<Tile> nonHomeAndAdj = nonHome.and(adjToPlanetTiles::contains);
         List<Button> avernusLocations =
                 ButtonHelper.getTilesWithPredicateForAction(player, game, "placeAvernus", nonHomeAndAdj, false);
-        String message = "Please choose which system you wish to place Avernus in.";
+        String message = Msg.of("faction.stellarGenesis.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, avernusLocations);
     }
 
@@ -57,8 +59,10 @@ public class StellarGenesisService {
 
             AddPlanetService.addPlanet(player, Constants.AVERNUS, game, event, false);
             player.getExhaustedPlanets().remove(Constants.AVERNUS);
-            String message = player.getRepresentation() + " placed Avernus in "
-                    + tile.getRepresentationForButtons(game, player) + ".";
+            String message = Msg.of("faction.stellarGenesis.placed")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .with("tile", tile.getRepresentationForButtons(game, player))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);
         }
@@ -74,8 +78,9 @@ public class StellarGenesisService {
             if (tile.isHomeSystem(game)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getRepresentation()
-                                + " the Muaat breakthrough text says that Avernus cannot be moved into a home system, so Avernus has not been moved.");
+                        Msg.of("faction.stellarGenesis.home")
+                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .build(game));
                 return;
             }
             TokenPlanetService.moveTokenPlanet(game, player, tile, Constants.AVERNUS);
@@ -85,7 +90,7 @@ public class StellarGenesisService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "If Avernus had PDS on it, you may fire the PDS with this button if this is the appropriate time to do so.",
+                        Msg.of("faction.stellarGenesis.ifAvernusHadPdsMay").build(game),
                         spaceCannonButtons);
             }
         }

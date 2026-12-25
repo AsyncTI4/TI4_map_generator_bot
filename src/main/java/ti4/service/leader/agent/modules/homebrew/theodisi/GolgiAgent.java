@@ -14,6 +14,7 @@ import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -51,11 +52,15 @@ public final class GolgiAgent extends AgentModule<Player> {
         }
         List<Button> buttons = targetButtons(game, player);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There are no other players to select.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.thereNoOtherPlayersSelect").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), "Choose a player for Golgi, the Morpha agent.", buttons);
+                player.getCardsInfoThread(),
+                Msg.of("homebrew.golgiAgent.choosePlayerGolgiMorphaAgent").build(game),
+                buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 

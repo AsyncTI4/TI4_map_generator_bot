@@ -57,6 +57,11 @@ class PendingOffersTest extends BaseTi4Test {
         table.game.setStoredValue("offerFromnekroTosol", "1");
     }
 
+    /** Sol pressed Accept, Reject or Counter on offer number 1: the bot closes it by moving the number on. */
+    private static void answered(TradeTable table) {
+        table.game.setStoredValue("offerFromnekroTosol", "2");
+    }
+
     /** Sol's own offer to Nekro, as Nekro's thread shows it. */
     private static AiPrompt solOffers(TradeTable table, long created) {
         table.sol.addTransactionItem("sendingsol_receivingnekro_Comms_2");
@@ -77,6 +82,7 @@ class PendingOffersTest extends BaseTi4Test {
     void anEmptiedOfferWasAccepted() {
         TradeTable table = table(false);
         sent(table, Purpose.WASH);
+        answered(table);
         table.nekro.clearTransactionItemsWithPlayer(table.sol);
 
         PendingOffers.observe(at(table, NOW + 10_000L));
@@ -105,7 +111,7 @@ class PendingOffersTest extends BaseTi4Test {
     void forgetsASupersededOffer() {
         TradeTable table = table(true);
         sent(table, Purpose.WASH);
-        table.game.setStoredValue("offerFromnekroTosol", "2");
+        table.game.setStoredValue("offerFromnekroTosol", "3");
 
         PendingOffers.observe(at(table, NOW + 10_000L));
 
@@ -122,7 +128,7 @@ class PendingOffersTest extends BaseTi4Test {
         assertThat(PendingOffers.rescindStale(at(table, NOW + AI_TIMEOUT - 1, mine)))
                 .isEmpty();
         assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + AI_TIMEOUT + 1, mine))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
         assertThat(PendingOffers.with(at(table, NOW), table.sol)).isFalse();
     }
 
@@ -137,13 +143,13 @@ class PendingOffersTest extends BaseTi4Test {
         assertThat(PendingOffers.rescindStale(at(table, NOW + AI_TIMEOUT + 1, mine)))
                 .isEmpty();
         assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + HUMAN_SETTLEMENT_TIMEOUT + 1, mine))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
 
         TradeTable agenda = table(false);
         sent(agenda, Purpose.SETTLEMENT);
         agenda.game.setPhaseOfGame("agendawaiting");
         assertThat(pressed(PendingOffers.rescindStale(at(agenda, NOW + 60_000L, mine))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
     }
 
     // An unpaid settlement for a free Trade follow costs trust, but only if the follower could have paid.
@@ -177,7 +183,7 @@ class PendingOffersTest extends BaseTi4Test {
         settlement.game.setPhaseOfGame("agendawaiting");
         AiPrompt bill = TradeButtons.sent("bill", NOW + 1_000L, settlement.sol);
         assertThat(pressed(PendingOffers.rescindStale(at(settlement, anHourIn, bill))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
         assertThat(Trust.of(at(settlement, anHourIn), settlement.sol)).isCloseTo(0.5, within(CLOSE));
 
         TradeTable collection = table(false);
@@ -185,7 +191,7 @@ class PendingOffersTest extends BaseTi4Test {
         collection.game.setPhaseOfGame("agendawaiting");
         AiPrompt request = TradeButtons.sent("request", NOW + 1_000L, collection.sol);
         assertThat(pressed(PendingOffers.rescindStale(at(collection, anHourIn, request))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
         assertThat(Trust.of(at(collection, anHourIn), collection.sol)).isCloseTo(0.6, within(CLOSE));
 
         TradeTable broke = table(false);
@@ -209,7 +215,7 @@ class PendingOffersTest extends BaseTi4Test {
         table.stock(table.nekro, 1, 0);
 
         assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + 10_000L, mine))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
     }
 
     // Offers crossed: a human's offer always wins, so the AI withdraws its own and answers theirs next.
@@ -221,7 +227,7 @@ class PendingOffersTest extends BaseTi4Test {
         AiPrompt theirs = solOffers(table, NOW - 2_000L);
 
         assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + 3_000L, mine, theirs))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
     }
 
     // Two AI seats whose offers crossed: the one whose faction sorts first keeps its offer and the other withdraws.
@@ -240,7 +246,7 @@ class PendingOffersTest extends BaseTi4Test {
         PendingOffers.record(table.test.contextFor(sol, Set.of(), NOW), table.nekro, Purpose.WASH, deal(theirs(table)));
         AiPrompt nekroOffer = TradeButtons.incoming("nekro-offer", NOW - 2_000L, table.nekro, 1);
         AiTurnContext later = table.test.contextFor(sol, Set.of(), NOW + 3_000L, solCopy, nekroOffer);
-        assertThat(pressed(PendingOffers.rescindStale(later))).isEqualTo("rescindOffer_black");
+        assertThat(pressed(PendingOffers.rescindStale(later))).isEqualTo("rescindOffer_black_1");
     }
 
     // An offer from the partner that arrived after ours is its counter-offer (its "Reject and CounterOffer" already
@@ -250,9 +256,43 @@ class PendingOffersTest extends BaseTi4Test {
         TradeTable table = table(true);
         sent(table, Purpose.WASH);
         AiPrompt mine = TradeButtons.sent("mine", NOW + 1_000L, table.sol);
+        answered(table);
         AiPrompt counter = solOffers(table, NOW + 30_000L);
+        AiTurnContext context = at(table, NOW + 33_000L, mine, counter, TradeButtons.entry("various", NOW));
 
-        assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + 33_000L, mine, counter))))
+        assertThat(pressed(PendingOffers.rescindStale(context))).isEqualTo("transaction");
+        assertThat(PendingOffers.with(context, table.sol)).isFalse();
+        assertThat(OfferBuilder.partner(context)).contains("sol");
+    }
+
+    // Every send after the first closes the previous offer number before it takes its own, so it lands 2 later.
+    @Test
+    void followsALaterOfferUntilItIsAccepted() {
+        TradeTable table = table(true);
+        table.game.setStoredValue("offerFromnekroTosol", "5");
+        for (String item : WASH) table.nekro.addTransactionItem(item);
+        PendingOffers.record(at(table, NOW), table.sol, Purpose.SETTLEMENT, deal(WASH));
+        String settled = TradeCardRules.settledKey(table.game, table.sol);
+
+        table.game.setStoredValue("offerFromnekroTosol", "7");
+        PendingOffers.observe(at(table, NOW + 3_000L));
+        assertThat(PendingOffers.with(at(table, NOW), table.sol)).isTrue();
+
+        table.game.setStoredValue("offerFromnekroTosol", "8");
+        table.nekro.clearTransactionItemsWithPlayer(table.sol);
+        PendingOffers.observe(at(table, NOW + 6_000L));
+        assertThat(PendingOffers.with(at(table, NOW), table.sol)).isFalse();
+        assertThat(table.test.memory.get(settled)).contains("accepted");
+    }
+
+    // Offers sent before the bot put the offer number in every id have a Rescind button without one; it still works.
+    @Test
+    void pressesALegacyRescindButtonWithoutAnOfferNumber() {
+        TradeTable table = table(true);
+        sent(table, Purpose.SETTLEMENT);
+        AiPrompt legacy = TradeButtons.hidden("legacy", NOW + 1_000L, List.of("rescindOffer_blue"));
+
+        assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + AI_TIMEOUT + 1_000L, legacy))))
                 .isEqualTo("rescindOffer_blue");
     }
 
@@ -265,7 +305,7 @@ class PendingOffersTest extends BaseTi4Test {
 
         Optional<AiDecision> decision = PendingOffers.rescindStale(at(table, NOW + AI_TIMEOUT + 1));
 
-        assertThat(pressed(decision)).isEqualTo("rescindOffer_blue");
+        assertThat(pressed(decision)).isEqualTo("rescindOffer_blue_1");
         assertThat(((AiDecision.Press) decision.orElseThrow()).prompt().messageId())
                 .isEqualTo("mine");
     }
@@ -278,7 +318,7 @@ class PendingOffersTest extends BaseTi4Test {
         for (String item : WASH) adopting.nekro.addTransactionItem(item);
         adopting.game.setStoredValue("offerFromnekroTosol", "4");
 
-        PendingOffers.observe(at(adopting, NOW, TradeButtons.sent("mine", NOW - 1_000L, adopting.sol)));
+        PendingOffers.observe(at(adopting, NOW, TradeButtons.sent("mine", NOW - 1_000L, adopting.sol, 4)));
 
         assertThat(PendingOffers.with(at(adopting, NOW), adopting.sol)).isTrue();
         assertThat(OfferBuilder.active(at(adopting, NOW))).isFalse();
@@ -301,7 +341,7 @@ class PendingOffersTest extends BaseTi4Test {
         TradeTable table = table(true);
         for (String item : WASH) table.nekro.addTransactionItem(item);
         table.game.setStoredValue("offerFromnekroTosol", "4");
-        AiPrompt mine = TradeButtons.sent("mine", NOW - Duration.ofMinutes(4).toMillis(), table.sol);
+        AiPrompt mine = TradeButtons.sent("mine", NOW - Duration.ofMinutes(4).toMillis(), table.sol, 4);
 
         PendingOffers.observe(at(table, NOW, mine));
         assertThat(PendingOffers.with(at(table, NOW), table.sol)).isTrue();
@@ -310,7 +350,7 @@ class PendingOffersTest extends BaseTi4Test {
         assertThat(PendingOffers.rescindStale(at(table, NOW + minuteLeft - 1_000L, mine)))
                 .isEmpty();
         assertThat(pressed(PendingOffers.rescindStale(at(table, NOW + minuteLeft + 1_000L, mine))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_4");
     }
 
     // The bot never deletes the offerer's copy (and its Rescind button) once an offer is accepted, rejected or
@@ -321,6 +361,7 @@ class PendingOffersTest extends BaseTi4Test {
         TradeTable table = table(true);
         sent(table, Purpose.WASH);
         AiPrompt answered = TradeButtons.sent("answered", NOW + 1_000L, table.sol);
+        answered(table);
         table.nekro.clearTransactionItemsWithPlayer(table.sol);
         PendingOffers.observe(at(table, NOW + 10_000L, answered));
         assertThat(PendingOffers.with(at(table, NOW), table.sol)).isFalse();
@@ -378,8 +419,8 @@ class PendingOffersTest extends BaseTi4Test {
         TradeTable table = table(true);
         sent(table, Purpose.WASH);
         AiPrompt first = TradeButtons.sent("first", NOW + 1_000L, table.sol);
-        AiPrompt second = TradeButtons.sent("second", NOW + 5_000L, table.sol);
-        table.game.setStoredValue("offerFromnekroTosol", "2");
+        AiPrompt second = TradeButtons.sent("second", NOW + 5_000L, table.sol, 3);
+        table.game.setStoredValue("offerFromnekroTosol", "3");
 
         PendingOffers.observe(at(table, NOW + 10_000L, first, second));
         assertThat(PendingOffers.with(at(table, NOW), table.sol)).isFalse();
@@ -390,22 +431,25 @@ class PendingOffersTest extends BaseTi4Test {
     }
 
     // Sol pressed Reject: its notice lands in the AI's thread, so the AI withdraws the dead offer at once (it does not
-    // sit out the reply time) and Sol loses no trust for staying silent.
+    // sit out the reply time) and Sol loses no trust for staying silent. Its Rescind button no longer does anything, so
+    // the AI clears the items through a fresh transaction instead.
     @Test
-    void rescindsARejectedOfferAtOnceWithoutPenalty() {
+    void clearsARejectedOfferAtOnceWithoutPenalty() {
         TradeTable table = table(false);
         sent(table, Purpose.SETTLEMENT);
+        answered(table);
         table.test.memory.put("tradeFollow|3|sol", "free");
         AiPrompt mine = TradeButtons.sent("mine", NOW + 1_000L, table.sol);
         String content = table.nekro.getRepresentation() + " your offer to " + table.sol.getRepresentation(false, false)
                 + " has been rejected.";
         AiPrompt notice = new AiPrompt("thread", "notice", PromptSource.AI_THREAD, content, List.of(), NOW + 5_000L);
-        AiTurnContext context = at(table, NOW + 10_000L, mine, notice);
+        AiTurnContext context = at(table, NOW + 10_000L, mine, notice, TradeButtons.entry("various", NOW));
         assertThat(AiPerception.isRejectionNotice(notice)).isTrue();
 
         TradeRules.observe(context);
 
-        assertThat(pressed(TradeRules.rescindStale(context))).isEqualTo("rescindOffer_blue");
+        assertThat(pressed(TradeRules.rescindStale(context))).isEqualTo("transaction");
+        assertThat(OfferBuilder.partner(context)).contains("sol");
         assertThat(PendingOffers.with(context, table.sol)).isFalse();
         assertThat(Trust.of(context, table.sol)).isCloseTo(0.8, within(CLOSE));
     }
@@ -418,13 +462,15 @@ class PendingOffersTest extends BaseTi4Test {
         sent(crossed, Purpose.WASH);
         Negotiations.sent(at(crossed, NOW), crossed.sol, Purpose.WASH, deal(WASH));
         AiPrompt mine = TradeButtons.sent("mine", NOW + 1_000L, crossed.sol);
+        answered(crossed);
         AiPrompt counter = solOffers(crossed, NOW + 30_000L);
-        assertThat(pressed(PendingOffers.rescindStale(at(crossed, NOW + 33_000L, mine, counter))))
-                .isEqualTo("rescindOffer_blue");
+        PendingOffers.rescindStale(at(crossed, NOW + 33_000L, mine, counter));
+        assertThat(PendingOffers.with(at(crossed, NOW), crossed.sol)).isFalse();
         assertThat(crossed.test.memory.get("tradeLastOffer|sol")).isPresent();
 
         TradeTable rejected = table(false);
         sent(rejected, Purpose.WASH);
+        answered(rejected);
         Negotiations.sent(at(rejected, NOW), rejected.sol, Purpose.WASH, deal(WASH));
         AiPrompt offered = TradeButtons.sent("mine", NOW + 1_000L, rejected.sol);
         String content = rejected.nekro.getRepresentation() + " your offer to "
@@ -432,7 +478,8 @@ class PendingOffersTest extends BaseTi4Test {
         AiPrompt notice = new AiPrompt("thread", "notice", PromptSource.AI_THREAD, content, List.of(), NOW + 5_000L);
         AiTurnContext context = at(rejected, NOW + 10_000L, offered, notice);
         TradeRules.observe(context);
-        assertThat(pressed(TradeRules.rescindStale(context))).isEqualTo("rescindOffer_blue");
+        TradeRules.rescindStale(context);
+        assertThat(PendingOffers.with(context, rejected.sol)).isFalse();
         assertThat(rejected.test.memory.get("tradeLastOffer|sol")).isEmpty();
     }
 }

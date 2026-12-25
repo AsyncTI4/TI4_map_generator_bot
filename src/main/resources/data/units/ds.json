@@ -390,6 +390,7 @@
         "bombardHitsOn": 5,
         "bombardDieCount": 1,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "ability": "When another ship in this system would be destroyed by a game effect, you may have this ship become damaged instead.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/techs/ds/aegis_2.jpg?raw=true"
@@ -1460,7 +1461,7 @@
         "afbHitsOn": 9,
         "afbDieCount": 2,
         "isShip": true,
-        "ability": "After this unit is destroyed during combat, roll a die, on a result of 9 or 10, produce up to 1 hit against ships against your opponent's ships.",
+        "ability": "After this unit is destroyed during combat, roll a die, on a result of 9 or 10, produce up to 1 hit against your opponent's ships.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/units/ds/faction/sabre.png?raw=true"
     },
     {
@@ -1637,7 +1638,7 @@
         "isUpgrade": true,
         "moveValue": 2,
         "productionValue": 7,
-        "capacityValue": 8,
+        "capacityValue": 6,
         "capacityUsed": 1,
         "cost": 10,
         "combatHitsOn": 3,

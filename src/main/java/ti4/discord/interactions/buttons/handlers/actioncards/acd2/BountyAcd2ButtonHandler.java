@@ -15,6 +15,10 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 
@@ -34,12 +38,13 @@ class BountyAcd2ButtonHandler {
             String id = player.factionButtonChecker() + "bountyStep2_" + p2.getFaction();
             buttons.add(Buttons.gray(id, p2.getColor()).withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
         }
-        buttons.add(Buttons.red("deleteButtons", "Decline Capture"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.capture.button"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the player whose unit you destroyed to capture it with _Bounty_.",
+                Msg.of("ac.effect.bountyTarget")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -48,7 +53,7 @@ class BountyAcd2ButtonHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.replace("bountyStep2_", ""));
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Bounty_ for that player.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.player").with("card", "_Bounty_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -66,7 +71,9 @@ class BountyAcd2ButtonHandler {
         if (capturable.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    p2.getRepresentationNoPing() + " has no units with a cost of 3 or more for _Bounty_.");
+                    Msg.of("ac.effect.expensive")
+                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
             return;
         }
 
@@ -75,14 +82,17 @@ class BountyAcd2ButtonHandler {
             UnitModel model = entry.getValue();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "bountyCapture_" + p2.getFaction() + "_" + entry.getKey(),
-                    "Capture " + model.getBaseType(),
+                    Msg.of("ac.effect.captureUnit.button").with("unit", model.getBaseType()),
+                    Lang.of(game),
                     model.getUnitEmoji()));
         }
-        buttons.add(Buttons.red("deleteButtons", "Decline Capture"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.capture.button"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the unit you destroyed to capture with _Bounty_.",
+                Msg.of("ac.effect.bountyUnit")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -91,14 +101,16 @@ class BountyAcd2ButtonHandler {
         String payload = buttonID.replace("bountyCapture_", "");
         int separator = payload.indexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Bounty_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Bounty_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         Player p2 = game.getPlayerFromColorOrFaction(payload.substring(0, separator));
         String unit = payload.substring(separator + 1);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Bounty_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Bounty_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -106,8 +118,11 @@ class BountyAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " captured a " + unit + " owned by " + p2.getRepresentationNoPing()
-                        + " with _Bounty_.");
+                Msg.of("ac.effect.captured")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("unit", unit)
+                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event);
     }
 }

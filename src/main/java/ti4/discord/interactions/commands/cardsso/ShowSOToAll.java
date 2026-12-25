@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
@@ -52,7 +53,8 @@ class ShowSOToAll extends GameStateSubcommand {
         boolean onlyPhase = event.getOption(Constants.ONLY_PHASE) != null
                 && event.getOption(Constants.ONLY_PHASE).getAsBoolean();
         if (soID == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such secret objective ID found, please retry.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.noSuchSecretObjectiveId").build(player.getGame()));
             return;
         }
 

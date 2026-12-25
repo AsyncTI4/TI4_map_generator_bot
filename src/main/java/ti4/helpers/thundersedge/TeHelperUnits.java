@@ -25,6 +25,10 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -66,16 +70,22 @@ public final class TeHelperUnits {
         boolean tkRevenant = game.isTwilightKart() || game.isTkDestroyerCup();
         if (!hasBreach && !(tkRevenant && hasShips)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "The system must have an active Breach in it to deploy a Revenant.");
+                    player.getCorrectChannel(),
+                    Msg.of("faction.systemMustActiveBreachDeploy").build(game));
             return;
         }
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String planet = matcher.group("planet");
             AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
             String planetRep = Helper.getPlanetRepresentation(planet, game);
-            String boringMsg = player.getRepresentation(true, false) + " deployed a Revenant on " + planetRep + ".";
-            String flavorMsg = "Out of the cold depths of " + (tkRevenant ? "space" : "the active breach");
-            flavorMsg += ", a Rebellion _Revenant_ has emerged, landing on " + planetRep + ".";
+            String boringMsg = Msg.of("faction.deployedARevenantOn")
+                    .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
+                    .with("planetRep", planetRep)
+                    .build(game);
+            String flavorMsg = Msg.of("faction.revenantLanding")
+                    .with("origin", tkRevenant ? "space" : "breach")
+                    .with("planetRep", planetRep)
+                    .build(game);
 
             String msg = RandomHelper.isOneInX(20) ? flavorMsg : boringMsg;
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -258,8 +268,9 @@ public final class TeHelperUnits {
                 buttons.add(Buttons.green(id, label));
             }
         }
-        buttons.add(
-                Buttons.red(player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(), "Done Moving"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(),
+                Msg.of("faction.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -281,7 +292,14 @@ public final class TeHelperUnits {
 
                 String id = player.factionButtonChecker() + "moveForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                String label = uk.unitType().humanReadableName() + " from " + uhName;
+                String label = Msg.of("faction.from")
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", uk.unitType().plainName())
+                                        .with("name", uk.unitType().humanReadableName()))
+                        .with("uhName", uhName)
+                        .build(game);
                 buttons.add(Buttons.green(id, label, uk.unitEmoji()));
             }
         }
@@ -294,13 +312,21 @@ public final class TeHelperUnits {
             if (type != null) {
                 String id = player.factionButtonChecker() + "undoForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + type + "_" + data[1];
-                String label = "Return " + type.humanReadableName() + " to " + uhName;
+                String label = Msg.of("faction.returnTo")
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("uhName", uhName)
+                        .build(game);
                 buttons.add(Buttons.red(id, label, type.getUnitTypeEmoji()));
             }
         }
         // Choose another system button
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "startForerunner_" + destination.getPosition(), "Done Moving"));
+                player.factionButtonChecker() + "startForerunner_" + destination.getPosition(),
+                Msg.of("faction.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -337,12 +363,13 @@ public final class TeHelperUnits {
             if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Decline To Deploy Mech"));
+                buttons.add(Buttons.gray("deleteButtons", Msg.of("faction.iconoclast.decline.button"), Lang.of(game)));
 
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
-                String msg = player.getRepresentationUnfogged() + ", you have " + icono.getNameRepresentation()
-                        + ", and somebody just drew a relic.";
-                msg += " You may use the buttons to DEPLOY 1 Iconoclast onto a planet you control:";
+                String msg = Msg.of("faction.iconoclast.deploy")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("unit", Arg.raw(icono.getNameRepresentation(null, Lang.of(game))))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
         }

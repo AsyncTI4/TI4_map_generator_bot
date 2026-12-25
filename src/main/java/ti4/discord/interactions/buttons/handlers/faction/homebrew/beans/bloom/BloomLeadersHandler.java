@@ -17,11 +17,14 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -54,9 +57,11 @@ public class BloomLeadersHandler {
             String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
-                    owner.getRepresentationNoPing() + ", " + committerName + " committed units to "
-                            + Helper.getPlanetRepresentation(destinationPlanet, game)
-                            + ", which contains your ground forces. You may move 1 ground force there using _Vaa'kul_.",
+                    Msg.of("homebrew.bloomLeaders.committedUnitsToWhichContainsYour")
+                            .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("committerName", committerName)
+                            .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
+                            .build(game),
                     List.of(
                             Buttons.green(
                                     owner.factionButtonChecker() + COMMANDER_USE + destinationTile.getPosition() + "|"
@@ -135,9 +140,16 @@ public class BloomLeadersHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 " + unitType.humanReadableName() + " from "
-                        + Helper.getPlanetRepresentation(sourcePlanet, game) + " to "
-                        + Helper.getPlanetRepresentation(destinationPlanet, game) + " with _Vaa'kul_.");
+                Msg.of("homebrew.bloomLeaders.moved1FromToWithVaa")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitType.plainName())
+                                        .with("name", unitType.humanReadableName()))
+                        .with("planet", Helper.getPlanetRepresentation(sourcePlanet, game))
+                        .with("planet2", Helper.getPlanetRepresentation(destinationPlanet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -205,8 +217,10 @@ public class BloomLeadersHandler {
         BloomAbilityHandler.syncCoexistingAbilities(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(targetPlanet, game) + " with _Fungal Bloom_.");
+                Msg.of("homebrew.bloomLeaders.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(targetPlanet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         offerHeroSources(event, game, player);
     }
@@ -251,8 +265,14 @@ public class BloomLeadersHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + COMMANDER_MOVE + destinationTile.getPosition() + "|"
                                     + destinationPlanet + "|" + sourcePlanet + "|" + unitType.value,
-                            "Move " + unitType.humanReadableName() + " from "
-                                    + Helper.getPlanetRepresentation(sourcePlanet, game)));
+                            Msg.of("homebrew.bloomLeaders.moveFrom.button")
+                                    .with(
+                                            "unit",
+                                            Msg.of("common.unitType.name")
+                                                    .with("unit", unitType.plainName())
+                                                    .with("name", unitType.humanReadableName()))
+                                    .with("planet", Helper.getPlanetRepresentation(sourcePlanet, game))
+                                    .build(game)));
                 }
             }
         }
@@ -287,7 +307,9 @@ public class BloomLeadersHandler {
                 .filter(source -> getEligibleHeroTargets(game, player, source).size() > 0)
                 .map(source -> Buttons.green(
                         player.factionButtonChecker() + HERO_SOURCE + source,
-                        "Use " + Helper.getPlanetRepresentation(source, game)))
+                        Msg.of("ac.sharedResourcesLL.use.button")
+                                .with("planet", Helper.getPlanetRepresentation(source, game))
+                                .build(game)))
                 .toList();
     }
 
@@ -316,7 +338,14 @@ public class BloomLeadersHandler {
                 .filter(planet -> {
                     Player controller = game.getPlayerThatControlsPlanet(planet, true);
                     Tile tile = game.getTileFromPlanet(planet);
-                    return controller != null && controller != player && tile != null && !tile.isHomeSystem(game);
+                    return controller != null
+                            && controller != player
+                            && tile != null
+                            && !tile.isHomeSystem(game)
+                            && (!game.isFowMode()
+                                    || FoWHelper.getTilePositionsToShow(game, player)
+                                            .contains(tile.getPosition()))
+                            && BloomAbilityHandler.hasOtherPlayersUnits(game, player, planet);
                 })
                 .sorted()
                 .toList();

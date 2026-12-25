@@ -20,8 +20,11 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -53,6 +56,198 @@ public class ZephyrionLeaderHandler {
         return buttons;
     }
 
+    private static final String FROM_REINFORCEMENTS = "reinforcements";
+
+    public static List<Button> bountyOfferButtons(Game game, Player player) {
+        List<Button> buttons = new ArrayList<>();
+        for (ZephyrionBountyHandler.Bounty bounty : ZephyrionBountyHandler.bounties(game)) {
+            Player target = bounty.owner();
+            if (target == player) continue;
+            String ship = bounty.unitType().humanReadableName();
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + "zephAgentOffer_" + FoWHelper.factionOrColorForButtonId(target)
+                            + "_" + ship.toLowerCase(),
+                    ship,
+                    target.getFactionEmojiOrColor()));
+        }
+        return buttons;
+    }
+
+    @ButtonHandler("zephAgentOffer_")
+    public static void offerBountyChoice(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        String[] parts = buttonID.replace("zephAgentOffer_", "").split("_");
+        Player target = game.getPlayerFromColorOrFaction(parts[0]);
+        UnitType unitType = ZephyrionBountyHandler.unitTypeFromName(parts[1]);
+        ButtonHelper.deleteMessage(event);
+        if (target == null || unitType == null) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            return;
+        }
+        String ship = unitType.humanReadableName();
+        String hunterId = FoWHelper.factionOrColorForButtonId(player);
+        List<Button> buttons = new ArrayList<>();
+        for (Tile tile : CheckUnitContainmentService.getTilesContainingPlayersUnits(game, target, unitType)) {
+            if (tile.getSpaceUnitHolder().getUnitCount(unitType, target.getColor()) > 0) {
+                buttons.add(Buttons.red(
+                        target.factionButtonChecker() + "zephAgentKill_" + hunterId + "_" + ship.toLowerCase() + "_"
+                                + tile.getPosition(),
+                        Msg.of("homebrew.zephyrionLeader.destroyIn.button")
+                                .with("ship", ship)
+                                .with("system", tile.getRepresentationForButtons(game, target))
+                                .build(game)));
+            }
+        }
+        if (buttons.isEmpty()) {
+            announce(
+                    game,
+                    player,
+                    target,
+                    nameFor(game, target, player) + " has no " + ship + " on the game board to destroy.");
+            offerStackButtons(game, player, target, unitType);
+            return;
+        }
+        buttons.add(Buttons.gray(
+                target.factionButtonChecker() + "zephAgentDecline_" + hunterId + "_" + ship.toLowerCase(),
+                "Keep Your Ships"));
+        MessageHelper.sendMessageToChannelWithButtons(
+                targetChannel(game, target),
+                target.getRepresentation() + ", " + nameFor(game, player, target)
+                        + " used Rhino the Adventurer, the Zephyrion agent, on your " + ship
+                        + " unit space. You may destroy 1 " + ship + " and gain " + (shipCost(target, unitType) + 2)
+                        + " trade goods. If you do not, they move or place another bounty token onto that unit space.",
+                buttons);
+    }
+
+    @ButtonHandler("zephAgentKill_")
+    public static void destroyBountiedShip(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        String[] parts = buttonID.replace("zephAgentKill_", "").split("_");
+        Player hunter = game.getPlayerFromColorOrFaction(parts[0]);
+        UnitType unitType = ZephyrionBountyHandler.unitTypeFromName(parts[1]);
+        Tile tile = game.getTileByPosition(parts[2]);
+        ButtonHelper.deleteMessage(event);
+        if (hunter == null || unitType == null || tile == null) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.zephyrionLeader.couldNotResolveShipDestruction")
+                            .build(game));
+            return;
+        }
+        UnitKey unitKey = Units.getUnitKey(unitType, player.getColor());
+        DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, tile.getSpaceUnitHolder(), false);
+        int tradeGoods = shipCost(player, unitType) + 2;
+        player.gainTG(tradeGoods, true);
+        ButtonHelperAgents.resolveArtunoCheck(player, tradeGoods);
+        announce(
+                game,
+                hunter,
+                player,
+                Msg.of("homebrew.zephyrionLeader.destroyed1InAndGainedTrade")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unitType.plainName())
+                                        .with("name", unitType.humanReadableName()))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("tradeGoods", tradeGoods)
+                        .build(game));
+    }
+
+    @ButtonHandler("zephAgentDecline_")
+    public static void keepBountiedShips(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        String[] parts = buttonID.replace("zephAgentDecline_", "").split("_");
+        Player hunter = game.getPlayerFromColorOrFaction(parts[0]);
+        UnitType unitType = ZephyrionBountyHandler.unitTypeFromName(parts[1]);
+        ButtonHelper.deleteMessage(event);
+        if (hunter == null || unitType == null) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            return;
+        }
+        announce(
+                game,
+                hunter,
+                player,
+                nameFor(game, player, hunter) + " chose not to destroy a " + unitType.humanReadableName() + ".");
+        offerStackButtons(game, hunter, player, unitType);
+    }
+
+    private static void offerStackButtons(Game game, Player hunter, Player target, UnitType unitType) {
+        String prefix = hunter.factionButtonChecker() + "zephAgentStack_" + FoWHelper.factionOrColorForButtonId(target)
+                + "_" + unitType.humanReadableName().toLowerCase() + "_";
+        List<Button> buttons = new ArrayList<>();
+        if (ZephyrionBountyHandler.totalBountyTokens(game) < 3) {
+            buttons.add(Buttons.green(prefix + FROM_REINFORCEMENTS, "Place From Reinforcements"));
+        }
+        for (ZephyrionBountyHandler.Bounty bounty : ZephyrionBountyHandler.bounties(game)) {
+            if (bounty.owner() == target && bounty.unitType() == unitType) continue;
+            buttons.add(Buttons.blue(
+                    prefix + FoWHelper.factionOrColorForButtonId(bounty.owner()) + "_"
+                            + bounty.unitType().humanReadableName().toLowerCase(),
+                    "Move From " + bounty.unitType().humanReadableName(),
+                    bounty.owner().getFactionEmojiOrColor()));
+        }
+        if (buttons.isEmpty()) {
+            MessageHelper.sendMessageToChannel(
+                    hunter.getCorrectChannel(),
+                    hunter.getRepresentation() + ", you have no bounty tokens to move or place.");
+            return;
+        }
+        MessageHelper.sendMessageToChannelWithButtons(
+                hunter.getCorrectChannel(),
+                hunter.getRepresentation() + ", move or place another bounty token onto "
+                        + nameFor(game, target, hunter) + "'s " + unitType.humanReadableName() + " unit space.",
+                buttons);
+    }
+
+    @ButtonHandler("zephAgentStack_")
+    public static void stackBounty(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        String[] parts = buttonID.replace("zephAgentStack_", "").split("_");
+        Player target = game.getPlayerFromColorOrFaction(parts[0]);
+        UnitType unitType = ZephyrionBountyHandler.unitTypeFromName(parts[1]);
+        boolean fromReinforcements = FROM_REINFORCEMENTS.equals(parts[2]);
+        Player source = fromReinforcements ? null : game.getPlayerFromColorOrFaction(parts[2]);
+        UnitType sourceType = fromReinforcements ? null : ZephyrionBountyHandler.unitTypeFromName(parts[3]);
+        ButtonHelper.deleteMessage(event);
+        if (target == null || unitType == null || (!fromReinforcements && (source == null || sourceType == null))) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            return;
+        }
+        if (fromReinforcements && ZephyrionBountyHandler.totalBountyTokens(game) >= 3) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.already3BountiesPlaced").build(game));
+            return;
+        }
+        if (!fromReinforcements) {
+            ZephyrionBountyHandler.setBountyTokens(
+                    game, source, sourceType, ZephyrionBountyHandler.bountyTokens(game, source, sourceType) - 1);
+        }
+        int tokens = ZephyrionBountyHandler.bountyTokens(game, target, unitType) + 1;
+        ZephyrionBountyHandler.setBountyTokens(game, target, unitType, tokens);
+        announce(
+                game,
+                player,
+                target,
+                player.getRepresentationNoPing() + (fromReinforcements ? " placed" : " moved")
+                        + " another bounty token onto " + nameFor(game, target, player) + "'s "
+                        + unitType.humanReadableName() + " unit space, which now has " + tokens + " bounty tokens.");
+    }
+
+    private static String nameFor(Game game, Player subject, Player viewer) {
+        return FoWHelper.identityOrColorIfCanSeeStats(game, subject, viewer, subject.getRepresentationNoPing());
+    }
+
+    private static int shipCost(Player owner, UnitType unitType) {
+        UnitModel unit = owner.getUnitByBaseType(unitType.humanReadableName().toLowerCase());
+        return unit == null ? 0 : (int) unit.getCost();
+    }
+
     @ButtonHandler("zephAgentRes_")
     public static void zephAgentRes(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         buttonID = buttonID.replace("zephAgentRes_", "");
@@ -61,7 +256,8 @@ public class ZephyrionLeaderHandler {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         UnitType type = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID())
@@ -96,7 +292,10 @@ public class ZephyrionLeaderHandler {
                 destroyButtons.add(Buttons.red(
                         p2.factionButtonChecker() + "zephShipDestroy_" + faction + "_" + unitTypeString + "_"
                                 + tile.getPosition(),
-                        StringUtils.capitalize(unitTypeString) + " in " + tile.getRepresentationForButtons(game, p2)));
+                        Msg.of("homebrew.zephyrionLeader.in.button")
+                                .with("stringUtils", StringUtils.capitalize(unitTypeString))
+                                .with("system", tile.getRepresentationForButtons(game, p2))
+                                .build(game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     targetChannel(game, p2),
@@ -118,7 +317,9 @@ public class ZephyrionLeaderHandler {
         Tile tile = game.getTileByPosition(pos);
         if (p2 == null || tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not resolve ship destruction, please resolve manually.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.zephyrionLeader.couldNotResolveShipDestruction")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

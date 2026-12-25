@@ -9,6 +9,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsOptInOutService;
 import ti4.settings.users.UserSettingsManager;
@@ -18,60 +20,66 @@ public class PlayerTitleHelper {
 
     public static void offerEveryoneTitlePossibilities(Game game) {
         for (Player player : game.getRealAndEliminatedPlayers()) {
-            String msg = player.getRepresentation()
-                    + ", you have the opportunity to anonymously bestow one title on someone else in this game."
-                    + " Titles are just for fun, and have no real significance, but could a nice way to take something away from this game."
-                    + " Feel free to not. If you choose to, it's a 2 button process. First select the title, then the player you wish to bestow it upon.\n\n"
-                    + "If you don't see buttons for titles, try exiting Discord and reopening it.";
+            String msg = Msg.of("common.playerTitle.invitation")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .build(game);
             List<Button> buttons = new ArrayList<>();
             // buttons.add(Buttons.green("bestowTitleStep1_Life Of The Table", "Life Of The Table"));
-            buttons.add(Buttons.green("bestowTitleStep1_Fun To Be Around", "Fun To Be Around"));
-            buttons.add(Buttons.green("bestowTitleStep1_Trustworthy To A Fault", "Trustworthy To A Fault"));
-            buttons.add(Buttons.green("bestowTitleStep1_You Made The Game Better", "You Made The Game Better"));
-            buttons.add(Buttons.green("bestowTitleStep1_A Kind Soul", "A Kind Soul"));
-            buttons.add(Buttons.green("bestowTitleStep1_A Good Ally", "A Good Ally"));
-            buttons.add(Buttons.green("bestowTitleStep1_A Mahact Puppet Master", "A Mahact Puppet Master"));
-            buttons.add(Buttons.green("bestowTitleStep1_Intergalactic Bard", "Intergalactic Bard"));
+            buttons.add(Buttons.green("bestowTitleStep1_Fun To Be Around", titleLabel(game, "Fun To Be Around")));
+            buttons.add(Buttons.green(
+                    "bestowTitleStep1_Trustworthy To A Fault", titleLabel(game, "Trustworthy To A Fault")));
+            buttons.add(Buttons.green(
+                    "bestowTitleStep1_You Made The Game Better", titleLabel(game, "You Made The Game Better")));
+            buttons.add(Buttons.green("bestowTitleStep1_A Kind Soul", titleLabel(game, "A Kind Soul")));
+            buttons.add(Buttons.green("bestowTitleStep1_A Good Ally", titleLabel(game, "A Good Ally")));
+            buttons.add(Buttons.green(
+                    "bestowTitleStep1_A Mahact Puppet Master", titleLabel(game, "A Mahact Puppet Master")));
+            buttons.add(Buttons.green("bestowTitleStep1_Intergalactic Bard", titleLabel(game, "Intergalactic Bard")));
 
             // buttons.add(Buttons.blue("bestowTitleStep1_Lightning Fast", "Lightning Fast"));
-            buttons.add(Buttons.blue("bestowTitleStep1_Fortune Favored", "Fortune Favored"));
-            buttons.add(Buttons.blue("bestowTitleStep1_Possesses Cursed Dice", "Possesses Cursed Dice"));
-            buttons.add(Buttons.blue("bestowTitleStep1_A Great Hollywooder", "A Great Hollywooder"));
-            buttons.add(Buttons.blue("bestowTitleStep1_A Worthy Opponent", "A Worthy Opponent"));
-            buttons.add(Buttons.blue("bestowTitleStep1_A Brilliant Tactician", "A Brilliant Tactician"));
-            // buttons.add(Buttons.blue("bestowTitleStep1_A Master Diplomat", "A Master Diplomat"));
-            buttons.add(Buttons.blue("bestowTitleStep1_Hard To Kill", "Hard To Kill"));
-            buttons.add(Buttons.blue("bestowTitleStep1_Shard Fumbler", "Shard Fumbler"));
-            buttons.add(Buttons.blue("bestowTitleStep1_Rules Master", "Rules Master"));
-            buttons.add(Buttons.blue("bestowTitleStep1_Loose Cannon", "Loose Cannon"));
-            buttons.add(Buttons.gray("bestowTitleStep1_Observer", "Observer"));
-
-            buttons.add(Buttons.red("bestowTitleStep1_A Sneaky One", "A Sneaky One"));
-            buttons.add(Buttons.red("bestowTitleStep1_You Made Me Mad", "You Made Me Mad"));
+            buttons.add(Buttons.blue("bestowTitleStep1_Fortune Favored", titleLabel(game, "Fortune Favored")));
             buttons.add(
-                    Buttons.red("bestowTitleStep1_A Vuil'Raith In Xxcha Clothing", "A Vuil'Raith In Xxcha Clothing"));
+                    Buttons.blue("bestowTitleStep1_Possesses Cursed Dice", titleLabel(game, "Possesses Cursed Dice")));
+            buttons.add(Buttons.blue("bestowTitleStep1_A Great Hollywooder", titleLabel(game, "A Great Hollywooder")));
+            buttons.add(Buttons.blue("bestowTitleStep1_A Worthy Opponent", titleLabel(game, "A Worthy Opponent")));
+            buttons.add(
+                    Buttons.blue("bestowTitleStep1_A Brilliant Tactician", titleLabel(game, "A Brilliant Tactician")));
+            // buttons.add(Buttons.blue("bestowTitleStep1_A Master Diplomat", "A Master Diplomat"));
+            buttons.add(Buttons.blue("bestowTitleStep1_Hard To Kill", titleLabel(game, "Hard To Kill")));
+            buttons.add(Buttons.blue("bestowTitleStep1_Shard Fumbler", titleLabel(game, "Shard Fumbler")));
+            buttons.add(Buttons.blue("bestowTitleStep1_Rules Master", titleLabel(game, "Rules Master")));
+            buttons.add(Buttons.blue("bestowTitleStep1_Loose Cannon", titleLabel(game, "Loose Cannon")));
+            buttons.add(Buttons.gray("bestowTitleStep1_Observer", titleLabel(game, "Observer")));
+
+            buttons.add(Buttons.red("bestowTitleStep1_A Sneaky One", titleLabel(game, "A Sneaky One")));
+            buttons.add(Buttons.red("bestowTitleStep1_You Made Me Mad", titleLabel(game, "You Made Me Mad")));
+            buttons.add(Buttons.red(
+                    "bestowTitleStep1_A Vuil'Raith In Xxcha Clothing",
+                    titleLabel(game, "A Vuil'Raith In Xxcha Clothing")));
             // buttons.add(Buttons.red("bestowTitleStep1_Space Risker", "Space Risker"));
-            buttons.add(Buttons.red("bestowTitleStep1_A Warlord", "A Warlord"));
-            buttons.add(Buttons.red("bestowTitleStep1_Word Breaker", "Word Breaker"));
-            buttons.add(Buttons.red("bestowTitleStep1_One To Be Feared", "One To Be Feared"));
+            buttons.add(Buttons.red("bestowTitleStep1_A Warlord", titleLabel(game, "A Warlord")));
+            buttons.add(Buttons.red("bestowTitleStep1_Word Breaker", titleLabel(game, "Word Breaker")));
+            buttons.add(Buttons.red("bestowTitleStep1_One To Be Feared", titleLabel(game, "One To Be Feared")));
             // buttons.add(Buttons.red("bestowTitleStep1_Spice Bringer", "Spice Bringer"));
 
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Titles here", buttons);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCardsInfoThread(),
+                    Msg.of("common.playerTitle.titlesHere").build(game),
+                    buttons);
             var userSettings = UserSettingsManager.get(player.getUserID());
             if (!userSettings.isHasIndicatedStatPreferences()) {
                 buttons = StatisticsOptInOutService.getOptInButtons(game, player);
-                msg = player.getRepresentation() + ", congratz on finishing a game of async!"
-                        + " Async has a website that collects and displays games and player stats, but we don't want to display your game stats without your permission."
-                        + " You can indicate what you're comfortable with displaying below with the buttons, and once you submit an answer you will not be asked again."
-                        + " However, you can always change your preferences with the `/statisticis opt_in` and `/statistics opt_out` commands."
-                        + "\nIf you want to see what a fully displayed profile looks like, check out this profile: <https://www.ti4ultimate.com/community/async/player-profile?playerId=406>.";
+                msg = Msg.of("common.playerTitle.permission")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(), "Submit decision with these buttons", buttons);
+                        player.getCardsInfoThread(),
+                        Msg.of("common.playerTitle.submitDecisionTheseButtons").build(game),
+                        buttons);
             } else {
-                msg =
-                        "If you have any interest in general or specific player stats in async, feel free to check out this website: <https://www.ti4ultimate.com/community/async/>.";
+                msg = Msg.of("common.playerTitle.statistics").build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
             }
         }
@@ -81,8 +89,10 @@ public class PlayerTitleHelper {
     public static void resolveBestowTitleStep1(
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String title = buttonID.split("_")[1];
-        String msg = player.getRepresentation() + ", please choose the player you wish to give the title of \"" + title
-                + "\".";
+        String msg = Msg.of("common.playerTitle.recipient")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("title", titleLabel(game, title))
+                .build(game);
         List<Button> buttons = new ArrayList<>();
         for (Player player2 : game.getRealPlayersNDummies()) {
             if (player2 == player) {
@@ -102,15 +112,50 @@ public class PlayerTitleHelper {
         String title = buttonID.split("_")[1];
         String faction = buttonID.split("_")[2];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
-        String msg = p2.getRepresentation() + ", someone has chosen to give you the title of \"" + title + "\".";
+        String msg = Msg.of("common.playerTitle.received")
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                .with("title", titleLabel(game, title))
+                .build(game);
         String titles = game.getStoredValue("TitlesFor" + p2.getUserID());
         if (titles.isEmpty()) {
             game.setStoredValue("TitlesFor" + p2.getUserID(), title);
         } else {
             game.setStoredValue("TitlesFor" + p2.getUserID(), titles + "_" + title);
         }
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Successfully bestowed title.");
+        MessageHelper.sendMessageToChannel(
+                player.getCardsInfoThread(),
+                Msg.of("common.playerTitle.successfullyBestowedTitle").build(game));
         MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), msg);
         ButtonHelper.deleteMessage(event);
+    }
+
+    static String titleLabel(Game game, String title) {
+        Msg label = switch (title) {
+            case "Fun To Be Around" -> Msg.of("common.playerTitle.funBeAround.button");
+            case "Trustworthy To A Fault" -> Msg.of("common.playerTitle.trustworthyFault.button");
+            case "You Made The Game Better" -> Msg.of("common.playerTitle.madeGameBetter.button");
+            case "A Kind Soul" -> Msg.of("common.playerTitle.kindSoul.button");
+            case "A Good Ally" -> Msg.of("common.playerTitle.goodAlly.button");
+            case "A Mahact Puppet Master" -> Msg.of("common.playerTitle.mahactPuppetMaster.button");
+            case "Intergalactic Bard" -> Msg.of("common.playerTitle.intergalacticBard.button");
+            case "Fortune Favored" -> Msg.of("common.playerTitle.fortuneFavored.button");
+            case "Possesses Cursed Dice" -> Msg.of("common.playerTitle.possessesCursedDice.button");
+            case "A Great Hollywooder" -> Msg.of("common.playerTitle.greatHollywooder.button");
+            case "A Worthy Opponent" -> Msg.of("common.playerTitle.worthyOpponent.button");
+            case "A Brilliant Tactician" -> Msg.of("common.playerTitle.brilliantTactician.button");
+            case "Hard To Kill" -> Msg.of("common.playerTitle.hardKill.button");
+            case "Shard Fumbler" -> Msg.of("common.playerTitle.shardFumbler.button");
+            case "Rules Master" -> Msg.of("common.playerTitle.rulesMaster.button");
+            case "Loose Cannon" -> Msg.of("common.playerTitle.looseCannon.button");
+            case "A Sneaky One" -> Msg.of("common.playerTitle.sneakyOne.button");
+            case "You Made Me Mad" -> Msg.of("common.playerTitle.madeMeMad.button");
+            case "A Vuil'Raith In Xxcha Clothing" -> Msg.of("common.playerTitle.vuilRaithXxchaClothing.button");
+            case "A Warlord" -> Msg.of("common.playerTitle.warlord.button");
+            case "Word Breaker" -> Msg.of("common.playerTitle.wordBreaker.button");
+            case "One To Be Feared" -> Msg.of("common.playerTitle.oneBeFeared.button");
+            case "Observer" -> Msg.of("common.playerTitle.observer.button");
+            default -> null;
+        };
+        return label == null ? title : label.build(game);
     }
 }

@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
@@ -72,14 +73,24 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        return getTypeEmoji() + " _" + name + "_ " + source.emoji();
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        return getTypeEmoji() + " _" + localizedName(language) + "_ " + source.emoji();
     }
 
     public String textRepresentation() {
+        return textRepresentation(SupportedLanguage.EN);
+    }
+
+    public String textRepresentation(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder(getTypeEmoji()).append(' ');
         if (source != null) sb.append(source.emoji()).append(' ');
-        sb.append("_").append(name).append("_\n> ");
-        sb.append(PatternHelper.NEWLINE_OPTIONAL_GT_PATTERN.matcher(text).replaceAll("\n> "));
+        sb.append("_").append(localizedName(language)).append("_\n> ");
+        sb.append(PatternHelper.NEWLINE_OPTIONAL_GT_PATTERN
+                .matcher(localizedText(language))
+                .replaceAll("\n> "));
         if (notes != null) {
             sb.append("\n> -# [").append(notes).append("]");
         }
@@ -106,6 +117,10 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         return getRepresentationEmbed(false, false);
     }
 
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.EXPLORE, id, "text", text, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.EXPLORE, id, "name", name, language);
     }
@@ -125,9 +140,9 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix, null);
         eb.setColor(getEmbedColor());
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 
@@ -135,7 +150,10 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
             StringBuilder sb = new StringBuilder();
             if (getAttachmentId().isPresent())
                 sb.append("Attachment: ").append(getAttachmentId().get()).append('\n');
-            sb.append("ID: ").append(id).append("  Source: ").append(source);
+            sb.append(Msg.of("common.embed.source")
+                    .with("id", String.valueOf(id))
+                    .with("source", String.valueOf(source))
+                    .build(language));
             eb.setFooter(sb.toString());
         }
 

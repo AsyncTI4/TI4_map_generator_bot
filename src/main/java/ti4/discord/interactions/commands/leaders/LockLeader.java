@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class LockLeader extends GameStateSubcommand {
@@ -28,10 +29,15 @@ class LockLeader extends GameStateSubcommand {
         Player player = getPlayer();
         Leader playerLeader = player.unsafeGetLeader(leaderID);
         if (playerLeader == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Leader not found");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("leader.leaderNotFound").build(player.getGame()));
             return;
         }
         playerLeader.setLocked(true);
-        MessageHelper.sendMessageToEventChannel(event, "Leader '" + playerLeader.getId() + "'' locked");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("leader.lockLeader.leaderLocked")
+                        .with("playerLeader", String.valueOf(playerLeader.getId()))
+                        .build(getGame()));
     }
 }

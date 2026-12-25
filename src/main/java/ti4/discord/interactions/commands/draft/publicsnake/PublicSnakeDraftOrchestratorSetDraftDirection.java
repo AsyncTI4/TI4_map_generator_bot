@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.orchestrators.PublicSnakeDraftOrchestrator;
 
@@ -23,14 +24,15 @@ class PublicSnakeDraftOrchestratorSetDraftDirection extends GameStateSubcommand 
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "The draft isn't using the Public Snake Draft Orchestrator; you may need `/draft manage set_orchestrator public_snake`.");
+                    Msg.of("setup.draftIsntPublicSnakeDraft").build(getGame()));
             return;
         }
 
         boolean directionForward =
                 event.getOption(Constants.DRAFT_DIRECTION_FORWARD_OPTION).getAsBoolean();
         orchestrator.setReversing(!directionForward);
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Draft direction was set.");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(), Msg.of("setup.draftDirectionSet").build(getGame()));
         orchestrator.validateState(getGame().getDraftManager());
     }
 }

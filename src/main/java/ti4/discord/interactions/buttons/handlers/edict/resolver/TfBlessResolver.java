@@ -1,6 +1,5 @@
 package ti4.discord.interactions.buttons.handlers.edict.resolver;
 
-import java.util.Arrays;
 import java.util.List;
 import lombok.Getter;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -15,6 +14,9 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -23,26 +25,33 @@ public class TfBlessResolver implements EdictResolver {
     @Getter
     private final String edict = "tf-bless";
 
-    private static final List<Button> blessButtons = Arrays.asList(
-            Buttons.green("blessBoonTg", "Gain 3 Trade Goods"),
-            Buttons.gray("blessBoonAC", "Draw 2 Action Cards", CardEmojis.TF_Action_Card),
-            Buttons.blue("blessBoonCC", "Gain 1 Command Token"));
+    private static List<Button> blessButtons(Game game) {
+        return List.of(
+                Buttons.green("blessBoonTg", Msg.of("agenda.edict.goods.button"), Lang.of(game)),
+                Buttons.gray(
+                        "blessBoonAC",
+                        Msg.of("common.draw2ActionCards.button"),
+                        Lang.of(game),
+                        CardEmojis.TF_Action_Card),
+                Buttons.blue("blessBoonCC", Msg.of("common.gain1CommandToken.button"), Lang.of(game)));
+    }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
         clearResolved(game);
 
         if (game.isFowMode()) {
-            String tyrantMsg = "-# As the resolving player, you get to gain all three boons.";
-            String otherMsg = "-# You only get to resolve one of the three boons.";
+            String tyrantMsg = Msg.of("agenda.edict.all").build(game);
+            String otherMsg = Msg.of("agenda.edict.one").build(game);
             for (Player p2 : game.getRealPlayers()) {
                 String msg2 = playerPing(p2, p2.equals(player) ? tyrantMsg : otherMsg);
-                MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg2, blessButtons);
+                MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg2, blessButtons(game));
             }
         } else {
-            String addl = "-# " + player.getRepresentation() + " gets to resolve all 3 boons, ";
-            addl += "other players must choose only 1.";
+            String addl = Msg.of("agenda.edict.boons")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
-                    game.getMainGameChannel(), gamePing(game, addl), blessButtons);
+                    game.getMainGameChannel(), gamePing(game, addl), blessButtons(game));
         }
     }
 
@@ -70,12 +79,17 @@ public class TfBlessResolver implements EdictResolver {
     @ButtonHandler("blessBoonTg")
     private static void blessBoonTg(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         if (alreadyResolved(player)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You have already resolved this edict.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("agenda.edict.resolved").build(game));
             return;
         }
         player.setStoredValue(buttonID, "y");
 
-        MessageHelper.sendMessageToChannel(event.getChannel(), player.getRepresentation() + " gained 3 trade goods.");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(),
+                Msg.of("agenda.edict.gained")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(game));
         player.setTg(player.getTg() + 3);
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 3);
@@ -86,7 +100,8 @@ public class TfBlessResolver implements EdictResolver {
     @ButtonHandler("blessBoonAC")
     private static void blessBoonAC(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         if (alreadyResolved(player)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You have already resolved this edict.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("agenda.edict.resolved").build(game));
             return;
         }
         player.setStoredValue(buttonID, "y");
@@ -97,7 +112,8 @@ public class TfBlessResolver implements EdictResolver {
     @ButtonHandler("blessBoonCC")
     private static void blessBoonCC(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         if (alreadyResolved(player)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You have already resolved this edict.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("agenda.edict.resolved").build(game));
             return;
         }
         player.setStoredValue(buttonID, "y");

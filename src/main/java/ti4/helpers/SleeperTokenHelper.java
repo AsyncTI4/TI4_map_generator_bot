@@ -15,6 +15,8 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.fow.BlindSelectionService;
@@ -72,7 +74,7 @@ public class SleeperTokenHelper {
             }
             buttons.add(Buttons.gray("addSleeperViaBt_" + p2.getFaction(), p2.getFactionNameOrColor()));
         }
-        buttons.add(Buttons.red("deleteButtons", "Don't Place Sleeper"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("common.dontPlaceSleeper.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannel(event.getChannel(), msg, buttons);
     }
 
@@ -90,7 +92,7 @@ public class SleeperTokenHelper {
             buttons.add(Buttons.gray("putSleeperOnPlanet_" + planet, Helper.getPlanetRepresentation(planet, game)));
         }
         BlindSelectionService.filterForBlindPlanetSelection(game, player, buttons, "putSleeperOnPlanet");
-        buttons.add(Buttons.red("deleteButtons", "Don't Place Sleeper"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("common.dontPlaceSleeper.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannel(event.getChannel(), msg, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

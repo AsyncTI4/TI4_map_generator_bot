@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.EventHelper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
@@ -18,7 +19,10 @@ class IgnisStrategyCardButtonHandler {
     @ButtonHandler("ignisAuroraSC8Primary")
     public static void resolveIgnisAuroraSC8Primary(ButtonInteractionEvent event, Game game, Player player) {
         if (!player.getSCs().contains(2)) {
-            MessageHelper.sendMessageToEventChannel(event, "You don't have the Antiquities strategy card.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.ignisStrategyCard.donTAntiquitiesStrategyCard")
+                            .build(game));
             return;
         }
         event.editButton(event.getButton().asDisabled()).queue(Consumers.nop(), BotLogger::catchRestError);

@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RemoveFragmentumToken extends GameStateSubcommand {
@@ -24,7 +25,10 @@ class RemoveFragmentumToken extends GameStateSubcommand {
         Player player = getPlayer();
         String trait = event.getOption("color").getAsString();
         if (!StonebornAbilityHandler.removeFragmentumToken(game, player, trait)) {
-            MessageHelper.sendMessageToEventChannel(event, "That player does not have that Fragmentum token.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.removeFragmentumToken.playerDoesNotFragmentumToken")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

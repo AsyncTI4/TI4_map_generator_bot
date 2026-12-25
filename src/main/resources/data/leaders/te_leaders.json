@@ -13,6 +13,7 @@
         "flavourText": "Briar marveled at the sheer size of the Seraph. The technology was incredible. The Icon had truly given them something amazing. Still. Something about it was... off. Sometimes, as she walked the corridors of Revelation at night, she could not help but feel a familiar sense of dread.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/bastionagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/bastionagent.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/BastionAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -27,6 +28,7 @@
         "flavourText": "Ainip felt the surge of energy through the Eidolon as it interfaced with Helios. He gasped. Absolute synergy achieved. Incredible!",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/bastioncommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/bastioncommander.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/BastionCommander.png",
         "source": "thunders_edge"
     },
     {
@@ -49,6 +51,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/bastionhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/bastionhero.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/bastion_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/BastionHero.png",
         "source": "thunders_edge"
     },
     {
@@ -64,6 +67,7 @@
         "notes": "You can ignore a prerequisite even if you can already meet the prerequisite.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/deepwroughtagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/deepwroughtagent.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/DeepwroughtAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -78,6 +82,7 @@
         "flavourText": "The Kieros were joyful and peace-loving - the Hylar reserved and calculating. Aello sought to bridge the gap between them, one verse, one lyric at a time.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/deepwroughtcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/deepwroughtcommander.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/DeepwroughtCommander.png",
         "source": "thunders_edge"
     },
     {
@@ -94,6 +99,7 @@
         "flavourText": "Ikatena was not Ta Zern's home. It was not the home of any Hylar, for that matter. But it represented a shift. A change for his people. A necessary one, if they were to survive this new age.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/deepwroughthero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/deepwroughthero.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/DeepwroughtHero.png",
         "source": "thunders_edge"
     },
     {
@@ -113,6 +119,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/crimsonagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/crimsonagent.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/breach_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/CrimsonAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -129,6 +136,7 @@
         "flavourText": "After the battle had concluded, reports of a lone crimson figure, floating in the void, observing, were sent to command from not one, but nine Xxcha ships.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/crimsoncommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/crimsoncommander.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/CrimsonCommander.png",
         "source": "thunders_edge"
     },
     {
@@ -150,6 +158,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/crimsonhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/crimsonhero.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/rebellion_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/CrimsonHero.png",
         "source": "thunders_edge"
     },
     {
@@ -168,6 +177,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelagent.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/courier_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/RalnelAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -182,6 +192,7 @@
         "flavourText": "Ojz opened one eye. Had he fallen asleep? Perhaps. Perhaps...",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelcommander.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/RalnelCommander.png",
         "source": "thunders_edge"
     },
     {
@@ -202,6 +213,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelhero.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/paradigm/ralnel_paradigm.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/RalnelHero.png",
         "source": "thunders_edge"
     },
     {
@@ -218,6 +230,7 @@
         "homebrewReplacesID": "xxchahero",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/xxchahero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/xxchahero.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/XxchaHero.png",
         "source": "thunders_edge"
     },
     {
@@ -235,6 +248,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/naaluagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/naaluagent.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/limit_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/pok/NaaluAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -254,6 +268,7 @@
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/firmamentagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/firmamentagent.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/mirror_genome.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/FirmamentAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -268,6 +283,7 @@
         "flavourText": "Resolute in the Firmament, the Black Flag flies.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/firmamentcommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/firmamentcommander.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/FirmamentCommander.png",
         "source": "thunders_edge"
     },
     {
@@ -283,6 +299,7 @@
         "flavourText": "Sharsiss turned the point toward himself and plunged the splintered Obsidian into his own chest. It glittered. Sharsiss smiled.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/firmamenthero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/firmamenthero.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/FirmamentHero.png",
         "source": "thunders_edge"
     },
     {
@@ -297,6 +314,7 @@
         "flavourText": "Vos was gone. Nothing remained. He was not trapped, he was not changed, he was not made lesser. He was simply gone. Only a singular, primal hunger remained. The Dragon's hunger, seeking, seeping, into every vein and every scar. And it burned.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/obsidianagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/obsidianagent.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/ObsidianAgent.png",
         "source": "thunders_edge"
     },
     {
@@ -311,6 +329,7 @@
         "flavourText": "Shattered, tattered, the broken dreams of empire fallen.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/obsidiancommander.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/obsidiancommander.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/ObsidianCommander.png",
         "source": "thunders_edge"
     },
     {
@@ -326,6 +345,7 @@
         "flavourText": "\"The Dragon strikes, and the stricken seethe. Hollow minds, hollow means. The splinter seeks to free the whole. Hollow lies, hollow freed.\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/obsidianhero.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/obsidianhero.png?raw=true",
+        "portraitPath": "/emojis/leaders/te/ObsidianHero.png",
         "source": "thunders_edge"
     }
 ]

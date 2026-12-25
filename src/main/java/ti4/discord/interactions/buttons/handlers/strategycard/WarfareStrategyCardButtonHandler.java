@@ -12,6 +12,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -24,7 +26,7 @@ class WarfareStrategyCardButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "warfare");
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
-                channel, "Please choose which system you wish to remove your command token from.", buttons);
+                channel, Msg.of("common.actionMenu.remove").build(player), buttons);
     }
 
     @ButtonHandler("primaryOfTeWarfare")
@@ -35,10 +37,13 @@ class WarfareStrategyCardButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "redistributeCCButtons_deleteThisButton",
-                "Redistribute Command Tokens"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "beginTacticalTeWarfare", "Perform Tactical Action"));
-        String message =
-                "Use the buttons to resolve the primary of **Warfare**. Redistributing your command tokens is optional.";
+                Msg.of("common.redistributeCommandTokens.button"),
+                Lang.of(player)));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "beginTacticalTeWarfare",
+                Msg.of("scs.warfare.perform.button"),
+                Lang.of(player)));
+        String message = Msg.of("scs.warfare.prompt").build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 

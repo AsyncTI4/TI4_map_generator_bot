@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -72,14 +73,18 @@ public class KryxosPromissoryHandler {
 
         Tile homeSystem = player.getHomeSystemTile();
         if (homeSystem == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not find Home System.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("homebrew.couldNotFindHomeSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         UnitModel unit = Mapper.getUnitModelByTechUpgrade(techID);
         if (unit == null || Helper.getProductionValue(player, game, homeSystem, false) < 1) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not get unit.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("homebrew.couldNotGetUnit").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -97,7 +102,10 @@ public class KryxosPromissoryHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PLACE_EVOEDICT + techID + "|" + planet.getName(),
-                    "Produce 1 " + unit.getBaseType() + " on " + Helper.getPlanetRepresentation(planet.getName(), game),
+                    Msg.of("homebrew.kryxosPromissory.produce1On.button")
+                            .with("unit", unit.getBaseType())
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game),
                     FactionEmojis.kryxos));
         }
         if (buttons.isEmpty()) {

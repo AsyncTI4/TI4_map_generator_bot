@@ -25,10 +25,11 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.JimboHandlers;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
-import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.GMService;
@@ -112,11 +113,14 @@ public final class FowSetupWizardService {
      * here and from the panel's "Step x/y" count. Shared with the blurb posted next to the wizard button
      * at game creation ({@code CreateFoWGameService}) so the two can't drift apart.
      */
-    public static String stepOverview() {
+    public static String stepOverview(Game game) {
         StringBuilder sb = new StringBuilder();
         for (FowSetupStep step : FowSetupStep.values()) {
             if (step == FowSetupStep.DONE) continue;
-            sb.append(step.ordinal() + 1).append(". ").append(stepTitle(step)).append('\n');
+            sb.append(step.ordinal() + 1)
+                    .append(". ")
+                    .append(stepTitle(game, step))
+                    .append('\n');
         }
         return sb.toString();
     }
@@ -124,13 +128,8 @@ public final class FowSetupWizardService {
     /** Posted once ever per game, the first time the wizard opens - a step list plus prep advice. */
     static void postIntroOnce(Game game, TextChannel gmChannel, FowSetupWizardState state) {
         if (state.isIntroShown()) return;
-        String intro = "## Welcome to the FoW Game Setup Wizard\n"
-                + "This walks you through setting up a Fog of War game step by step, entirely in this GM "
-                + "room. Before you start, it helps to have a plan - roughly what **map** you want, how "
-                + "many **players** and who they are, what **factions**/homebrew you're using, and your "
-                + "**scoring** target, etc. You can revisit any step with **Previous Step**/**Next Step**, "
-                + "so nothing here is final until you hit Start Game.\n\n### Steps\n"
-                + stepOverview();
+        String intro =
+                Msg.of("fow.wizard.intro").with("steps", stepOverview(game)).build(game);
         MessageHelper.sendMessageToChannel(gmChannel, intro);
         state.setIntroShown(true);
         saveState(game, state);
@@ -140,7 +139,8 @@ public final class FowSetupWizardService {
         // FoWHelper.isGameMaster is the codebase's existing GM predicate - same getPlayersWithGMRole check,
         // so don't re-derive it here.
         if (!FoWHelper.isGameMaster(event.getUser().getId(), game)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "Only a GM can use this wizard.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("fow.wizard.gm").build(game));
             return false;
         }
         return true;
@@ -180,9 +180,14 @@ public final class FowSetupWizardService {
         int totalSteps = FowSetupStep.values().length - 1;
         StringBuilder sb = new StringBuilder(
                 state.getStep() == FowSetupStep.DONE
-                        ? "# FoW Game Setup - " + stepTitle(FowSetupStep.DONE) + "\n\n"
-                        : "# FoW Game Setup - Step " + (state.getStep().ordinal() + 1) + "/" + totalSteps + ": "
-                                + stepTitle(state.getStep()) + "\n\n");
+                        ? Msg.of("fow.wizard.finished")
+                                .with("title", stepTitle(game, FowSetupStep.DONE))
+                                .build(game)
+                        : Msg.of("fow.wizard.heading")
+                                .with("index", state.getStep().ordinal() + 1)
+                                .with("total", totalSteps)
+                                .with("title", stepTitle(game, state.getStep()))
+                                .build(game));
         List<Button> buttons = new ArrayList<>();
         switch (state.getStep()) {
             case GAME_TYPE -> renderGameType(game, state, sb, buttons);
@@ -203,7 +208,7 @@ public final class FowSetupWizardService {
         for (List<Button> partition : ListUtils.partition(MessageHelper.sanitizeButtons(buttons, gmChannel), 5)) {
             rows.add(ActionRow.of(partition));
         }
-        rows.add(ActionRow.of(buildNavButtons(state)));
+        rows.add(ActionRow.of(buildNavButtons(game, state)));
 
         gmChannel
                 .sendMessage(sb.toString())
@@ -217,35 +222,37 @@ public final class FowSetupWizardService {
         postStepInfoThreadOnce(game, state);
     }
 
-    static String stepTitle(FowSetupStep step) {
+    static String stepTitle(Game game, FowSetupStep step) {
         return switch (step) {
-            case GAME_TYPE -> "Game Type & Scenario";
-            case GAME_OPTIONS -> "Game Options";
-            case MAP_LOAD -> "Load the Map";
-            case PLAYER_ROLES -> "Confirm Players";
-            case FACTIONS -> "Assign Factions & Positions";
-            case TABLE_ORDER -> "Table / Seat Order";
-            case FOG_TYPE -> "Fog of War Type";
-            case DECKS -> "Decks";
-            case NEUTRAL_PLAYER -> "Neutral Player";
-            case DEAL_SO -> "Deal Secret Objectives & Start";
-            case DONE -> "Setup Complete";
+            case GAME_TYPE -> Msg.of("fow.wizard.gameType").build(game);
+            case GAME_OPTIONS -> Msg.of("fow.wizard.options").build(game);
+            case MAP_LOAD -> Msg.of("fow.wizard.map").build(game);
+            case PLAYER_ROLES -> Msg.of("fow.wizard.players").build(game);
+            case FACTIONS -> Msg.of("fow.wizard.factions").build(game);
+            case TABLE_ORDER -> Msg.of("fow.wizard.seating").build(game);
+            case FOG_TYPE -> Msg.of("fow.wizard.fog").build(game);
+            case DECKS -> Msg.of("game.summary.decks").build(game);
+            case NEUTRAL_PLAYER -> Msg.of("fow.wizard.neutral").build(game);
+            case DEAL_SO -> Msg.of("fow.wizard.start").build(game);
+            case DONE -> Msg.of("fow.wizard.done").build(game);
         };
     }
 
-    private static List<Button> buildNavButtons(FowSetupWizardState state) {
+    private static List<Button> buildNavButtons(Game game, FowSetupWizardState state) {
         List<Button> navButtons = new ArrayList<>();
         FowSetupStep[] steps = FowSetupStep.values();
         int idx = state.getStep().ordinal();
         if (idx > 0) {
-            navButtons.add(Buttons.gray("fowSetupGoto_" + steps[idx - 1], "⬅ Previous Step"));
+            navButtons.add(Buttons.gray(
+                    "fowSetupGoto_" + steps[idx - 1], Msg.of("fow.wizard.previousStep.button"), Lang.of(game)));
         }
         if (idx < steps.length - 1) {
-            navButtons.add(Buttons.blue("fowSetupGoto_" + steps[idx + 1], "Next Step ➡"));
+            navButtons.add(Buttons.blue(
+                    "fowSetupGoto_" + steps[idx + 1], Msg.of("fow.wizard.nextStep.button"), Lang.of(game)));
         }
-        navButtons.add(Buttons.gray("fowSetupRefresh", "Refresh"));
+        navButtons.add(Buttons.gray("fowSetupRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)));
         if (stepInfo(state.getStep()) != null) {
-            navButtons.add(Buttons.gray("fowSetupShowInfo", "ℹ Show Info Thread"));
+            navButtons.add(Buttons.gray("fowSetupShowInfo", Msg.of("fow.wizard.infoThread.button"), Lang.of(game)));
         }
         return navButtons;
     }
@@ -335,7 +342,7 @@ public final class FowSetupWizardService {
                 The four preset buttons (Standard/Fog+/Normal/Beginner) each set every fog option in one \
                 click, so the result never depends on what was picked before. GM turn map, Fog QoL 01, \
                 Status summary, the map layout options and the rules options are only changed by presets \
-                that turn them on. "Fine-tune Options" opens `/fow fow_options`, the full per-option menu, \
+                that turn them on. Msg.of("fow.panel.fine.button"),Lang.of(game) opens `/fow fow_options`, the full per-option menu, \
                 so you can start from a preset and then flip specific options afterward.
                 Once you've picked something, use the **Show Game As...** button in `/fow gm` (targeting \
                 one of the real players) to sanity-check what that player would actually see on the \
@@ -473,34 +480,31 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderGameType(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("These mirror the normal (non-fog) game setup buttons - clicking one replies here in the GM ")
-                .append("room, not the public channel. Note the Twilight's Fall and Franken buttons then hand ")
-                .append("off to their own draft systems, which route their later messages their own way - see ")
-                .append("the info thread.\n\n")
-                .append("Currently: Thunder's Edge = ")
-                .append(game.isThundersEdge())
-                .append(", Twilight's Fall = ")
-                .append(game.isTwilightsFallMode())
-                .append(", Franken = ")
-                .append(game.isFrankenGame())
-                .append("\n");
+        sb.append(Msg.of("fow.wizard.types").build(game))
+                .append(Msg.of("fow.wizard.modes")
+                        .with("te", String.valueOf(game.isThundersEdge()))
+                        .with("tf", String.valueOf(game.isTwilightsFallMode()))
+                        .with("franken", String.valueOf(game.isFrankenGame()))
+                        .build(game));
         if (StringUtils.isNotBlank(state.getScenarioNote())) {
-            sb.append("**Scenario note:** ").append(state.getScenarioNote()).append("\n");
+            sb.append(Msg.of("fow.wizard.scenario").build(game) + " ")
+                    .append(state.getScenarioNote())
+                    .append("\n");
         }
 
-        sb.append("\n**Which expansion?**\n");
-        buttons.add(Buttons.red("fowSetupBaseGameOnly", "Start Base Game Only Setup"));
-        buttons.add(Buttons.green("chooseExp_newPoK", "New PoK"));
-        buttons.add(Buttons.gray("chooseExp_oldPoK", "Old PoK"));
-        buttons.add(Buttons.blue("fowSetupChooseExpTE", "Thunder's Edge + New PoK"));
+        sb.append(Msg.of("fow.wizard.which").build(game));
+        buttons.add(Buttons.red("fowSetupBaseGameOnly", Msg.of("setup.create.base.button"), Lang.of(game)));
+        buttons.add(Buttons.green("chooseExp_newPoK", Msg.of("setup.create.newPok.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("chooseExp_oldPoK", Msg.of("setup.create.oldPok.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("fowSetupChooseExpTE", Msg.of("setup.create.thunder.button"), Lang.of(game)));
 
-        sb.append("**Alternate game modes**\n");
-        buttons.add(Buttons.green("getHomebrewButtons", "Supported Homebrew"));
-        buttons.add(Buttons.green("offerTEOptionButtons", "Galactic Events"));
-        buttons.add(Buttons.green("startTFGame", "Start Twilight's Fall Game"));
-        buttons.add(Buttons.green("frankenSetup", "Start Franken Setup"));
+        sb.append(Msg.of("fow.wizard.alternate").build(game));
+        buttons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.create.homebrew.button"), Lang.of(game)));
+        buttons.add(Buttons.green("offerTEOptionButtons", Msg.of("setup.create.events.button"), Lang.of(game)));
+        buttons.add(Buttons.green("startTFGame", Msg.of("setup.create.twilightFall.button"), Lang.of(game)));
+        buttons.add(Buttons.green("frankenSetup", Msg.of("setup.create.franken.button"), Lang.of(game)));
 
-        buttons.add(Buttons.gray("fowSetupScenario~MDL", "Set Scenario Note"));
+        buttons.add(Buttons.gray("fowSetupScenario~MDL", Msg.of("fow.wizard.note.button"), Lang.of(game)));
     }
 
     /**
@@ -516,7 +520,7 @@ public final class FowSetupWizardService {
         if (!requireGM(event, game)) return;
         applyThundersEdge(event, game);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "Set game to use Thunder's Edge + New PoK components.");
+                event.getMessageChannel(), Msg.of("fow.wizard.thunderSet").build(game));
         openOrRefresh(game);
     }
 
@@ -530,33 +534,33 @@ public final class FowSetupWizardService {
         if (!requireGM(event, game)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                """
-                ## Base Game Setup Warning
-                This will switch the game to **base game only**, with no PoK expansion content.
-
-                - If you were planning to use PoK, Discordant Stars, Blue Reverie, Thunder's Edge, or other homebrew content, do not continue.
-                - Unlike the normal (non-fog) setup flow, this only flips the base-game flag - it does **not** continue into the Milty draft settings menu.
-
-                Press **Continue Base Game Setup** ___only___ if that is what you want.""",
-                List.of(Buttons.red("fowSetupBaseGameOnlyConfirm", "Continue Base Game Setup"), Buttons.CANCEL));
+                Msg.of("fow.wizard.warning").build(game),
+                List.of(
+                        Buttons.red(
+                                "fowSetupBaseGameOnlyConfirm",
+                                Msg.of("common.continueBaseGameSetup.button"),
+                                Lang.of(game)),
+                        Buttons.cancel(Lang.of(game))));
     }
 
     @ButtonHandler("fowSetupBaseGameOnlyConfirm")
     public static void confirmBaseGameOnly(ButtonInteractionEvent event, Game game) {
         if (!requireGM(event, game)) return;
         game.setBaseGameMode(true);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Game switched to base-game-only mode.");
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("fow.wizard.switched"), game);
         openOrRefresh(game);
     }
 
     @ButtonHandler("fowSetupScenario~MDL")
-    public static void openScenarioModal(ButtonInteractionEvent event) {
+    public static void openScenarioModal(ButtonInteractionEvent event, Game game) {
         TextInput note = TextInput.create("scenarioNote", TextInputStyle.PARAGRAPH)
-                .setPlaceholder("Free-text note about house rules / scenario for this game")
+                .setPlaceholder(Msg.of("fow.wizard.note.placeholder").build(game))
                 .setRequired(false)
                 .build();
-        Modal modal = Modal.create("fowSetupScenarioResolve", "Scenario Note")
-                .addComponents(Label.of("Scenario / House Rules", note))
+        Modal modal = Modal.create(
+                        "fowSetupScenarioResolve",
+                        Msg.of("fow.wizard.note.modalTitle").build(game))
+                .addComponents(Label.of(Msg.of("fow.wizard.note.modalLabel").build(game), note))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -575,19 +579,11 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderMapLoad(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("Choose how to load the map. See the info thread below for follow-up commands and ")
-                .append("troubleshooting once tiles are in.\n\n")
-                .append("⚠ Both import options **replace the entire map**, so load the map before placing ")
-                .append("players - anyone already placed loses the home-system tile that put them there and ")
-                .append("will need their position assigned again.\n\n")
-                .append("a. **Import JSON** - click below to import from a URL, e.g. exported from ")
-                .append("https://stabar-ti.github.io/hex-Custom-async-ti-hyperlink/\n")
-                .append("b. **Import Map String** - click below to paste a map string.\n")
-                .append("c. **Interactive Builder** - click below to open it directly.\n");
+        sb.append(Msg.of("fow.wizard.mapLoad").build(game));
 
-        buttons.add(Buttons.blue("fowSetupMapJson~MDL", "Import from JSON"));
-        buttons.add(Buttons.blue("fowSetupMapString~MDL", "Import Map String"));
-        buttons.add(Buttons.green("fowSetupMapBuilder", "Open Interactive Builder"));
+        buttons.add(Buttons.blue("fowSetupMapJson~MDL", Msg.of("fow.wizard.json.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("fowSetupMapString~MDL", Msg.of("fow.wizard.string.button"), Lang.of(game)));
+        buttons.add(Buttons.green("fowSetupMapBuilder", Msg.of("fow.wizard.builder.button"), Lang.of(game)));
         buttons.add(Buttons.gray("fowSetupMapDevTestTiles", "Dev: Test Tiles (18@000, 0g@101/104)"));
     }
 
@@ -615,12 +611,14 @@ public final class FowSetupWizardService {
     }
 
     @ButtonHandler("fowSetupMapJson~MDL")
-    public static void openMapJsonModal(ButtonInteractionEvent event) {
+    public static void openMapJsonModal(ButtonInteractionEvent event, Game game) {
         TextInput url = TextInput.create("url", TextInputStyle.SHORT)
                 .setRequired(true)
                 .setPlaceholder("http://your.url/fow123_map.json")
                 .build();
-        Modal modal = Modal.create("importMapFromJSON", "Import map (WIP)")
+        Modal modal = Modal.create(
+                        "importMapFromJSON",
+                        Msg.of("fow.wizard.import.modalTitle").build(game))
                 .addComponents(Label.of("URL", url))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -631,19 +629,16 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderFogType(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("Pick a fog preset, then fine-tune individual options if you want. ")
-                .append("Each preset shows what it changes before you apply it.\n\n")
-                .append(FogPresetService.presetList())
-                .append("\n\n")
-                .append(FogPresetService.status(game))
-                .append(" · FoW+ ")
-                .append(FOWPlusService.isActive(game) ? "on" : "off")
+        sb.append(Msg.of("fow.panel.instructions")
+                        .with("presets", FogPresetService.presetList(game))
+                        .with("status", FOWOptionService.status(game))
+                        .build(game))
                 .append("\n");
 
         for (FogPreset preset : FogPreset.values()) {
-            buttons.add(Buttons.blue(FOG_TYPE_PREFIX + preset.getId(), preset.getTitle()));
+            buttons.add(Buttons.blue(FOG_TYPE_PREFIX + preset.getId(), preset.title(game)));
         }
-        buttons.add(Buttons.gray("fowSetupFogOptions", "Fine-tune Options"));
+        buttons.add(Buttons.gray("fowSetupFogOptions", Msg.of("fow.panel.fine.button"), Lang.of(game)));
     }
 
     @ButtonHandler(value = FOG_TYPE_PREFIX, save = false)
@@ -654,8 +649,11 @@ public final class FowSetupWizardService {
                 event.getMessageChannel(),
                 FogPresetService.preview(game, preset),
                 List.of(
-                        Buttons.green(FOG_TYPE_APPLY_PREFIX + preset.getId(), "Apply " + preset.getTitle()),
-                        Buttons.CANCEL));
+                        Buttons.green(
+                                FOG_TYPE_APPLY_PREFIX + preset.getId(),
+                                Msg.of("fow.panel.apply.button").with("preset", preset.title(game)),
+                                Lang.of(game)),
+                        Buttons.cancel(Lang.of(game))));
     }
 
     @ButtonHandler(FOG_TYPE_APPLY_PREFIX)
@@ -678,9 +676,9 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderDealSO(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("Last step: deal secret objectives, then start the game.\n");
-        buttons.add(Buttons.green("fowSetupDealSO", "Deal 2 Secret Objectives to All"));
-        buttons.add(Buttons.green("fowSetupStartGame", "Start Game"));
+        sb.append(Msg.of("fow.wizard.last").build(game));
+        buttons.add(Buttons.green("fowSetupDealSO", Msg.of("fow.wizard.deal.button"), Lang.of(game)));
+        buttons.add(Buttons.green("fowSetupStartGame", Msg.of("fow.wizard.start.button"), Lang.of(game)));
     }
 
     @ButtonHandler("fowSetupDealSO")
@@ -700,9 +698,8 @@ public final class FowSetupWizardService {
     }
 
     private static void renderDone(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("Setup wizard complete. Use **Previous Step** if you need to revisit anything, or ")
-                .append("**Close Wizard** to remove this panel and archive its info threads.\n");
-        buttons.add(Buttons.red("fowSetupCloseWizard", "Close Wizard"));
+        sb.append(Msg.of("fow.wizard.complete").build(game));
+        buttons.add(Buttons.red("fowSetupCloseWizard", Msg.of("fow.wizard.close.button"), Lang.of(game)));
     }
 
     @ButtonHandler("fowSetupCloseWizard")

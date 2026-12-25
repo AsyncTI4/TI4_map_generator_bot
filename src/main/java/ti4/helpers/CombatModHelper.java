@@ -33,6 +33,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.model.AbilityModel;
 import ti4.model.AgendaModel;
@@ -153,7 +155,8 @@ public class CombatModHelper {
                             opponentUnitsByQuantity,
                             game)) {
                 TechnologyModel technologyModel = Mapper.getTech(tech);
-                modifiers.add(new NamedCombatModifierModel(relevantMod.get(), technologyModel.getRepresentation(true)));
+                modifiers.add(new NamedCombatModifierModel(
+                        relevantMod.get(), technologyModel.getRepresentation(true, Lang.of(game))));
             }
         }
 
@@ -176,8 +179,8 @@ public class CombatModHelper {
                                 opponentUnitsByQuantity,
                                 game)) {
                     TechnologyModel technologyModel = Mapper.getTech(tech);
-                    modifiers.add(
-                            new NamedCombatModifierModel(relevantMod.get(), technologyModel.getRepresentation(true)));
+                    modifiers.add(new NamedCombatModifierModel(
+                            relevantMod.get(), technologyModel.getRepresentation(true, Lang.of(game))));
                 }
             }
         }
@@ -307,7 +310,7 @@ public class CombatModHelper {
             for (CombatModifierModel mod : relevantMods) {
                 if (checkModPassesCondition(
                         mod, tile, player, opponent, unitsByQuantity, opponentUnitsByQuantity, game)) {
-                    modifiers.add(new NamedCombatModifierModel(mod, model.getRepresentation(true)));
+                    modifiers.add(new NamedCombatModifierModel(mod, model.getRepresentation(true, Lang.of(game))));
                 }
             }
         }
@@ -317,8 +320,19 @@ public class CombatModHelper {
                 .toList();
         for (CombatModifierModel relevantMod : customAlwaysRelveantMods) {
             if (checkModPassesCondition(
-                    relevantMod, tile, player, opponent, unitsByQuantity, opponentUnitsByQuantity, game)) {
-                String displayName = relevantMod.getRelated().getFirst().getMessage();
+                    relevantMod,
+                    tile,
+                    player,
+                    opponent,
+                    unitsByQuantity,
+                    opponentUnitsByQuantity,
+                    "beans_fortifications".equals(relevantMod.getCondition()) ? unitHolder : null,
+                    game)) {
+                String displayName = switch (relevantMod.getAlias()) {
+                    case "letnev_agent" -> Msg.of("combat.rollNote.letnevAgent").build(game);
+                    case "sol_agent" -> Msg.of("combat.rollNote.solAgent").build(game);
+                    case null, default -> relevantMod.getRelated().getFirst().getMessage();
+                };
                 if (relevantMod.getDisplayUnitAlias() != null) {
                     UnitModel unitModel = Mapper.getUnit(relevantMod.getDisplayUnitAlias());
                     if (unitModel != null) {
@@ -347,6 +361,21 @@ public class CombatModHelper {
         int modsValue = 0;
         for (NamedCombatModifierModel namedModifier : modifiers) {
             CombatModifierModel modifier = namedModifier.getModifier();
+            if ("beans_fortifications".equals(modifier.getCondition())
+                    && (tile == null
+                            || unitHolder == null
+                            || tile.getUnitHolders().values().stream().noneMatch(holder -> holder == unitHolder)
+                            || (unitHolder.getUnitsByStateForPlayer(player).keySet().stream()
+                                            .noneMatch(key -> key.asyncID().equals(unit.getAsyncId()))
+                                    && (rollType != CombatRollType.bombardment
+                                            || tile
+                                                    .getSpaceUnitHolder()
+                                                    .getUnitsByStateForPlayer(player)
+                                                    .keySet()
+                                                    .stream()
+                                                    .noneMatch(
+                                                            key -> key.asyncID().equals(unit.getAsyncId()))))))
+                continue;
             if (modifier.isInScopeForUnit(unit, playerUnits, rollType, game, player)) {
                 Integer modValue =
                         getVariableModValue(modifier, player, opponent, game, unit, tile, rollType, unitHolder);
@@ -410,6 +439,19 @@ public class CombatModHelper {
             condition = modifier.getCondition();
         }
         switch (condition) {
+            case "beans_fortifications" -> {
+                Tile source = unitHolder == null
+                        ? combatTile
+                        : game.getTileMap().values().stream()
+                                .filter(candidate -> candidate.getUnitHolders().values().stream()
+                                        .anyMatch(holder -> holder == unitHolder))
+                                .findFirst()
+                                .orElse(null);
+                meetsCondition = source != null
+                        && source.getPlanetUnitHolders().stream()
+                                .anyMatch(planet -> player.getPlanets().contains(planet.getName())
+                                        && planet.getTokenList().contains("attachment_beansfortifications.png"));
+            }
             case Constants.MOD_OPPONENT_TEKKLAR_PLAYER_OWNER -> {
                 if (opponent != null
                         && (player.getPromissoryNotesOwned().stream().anyMatch("tekklar"::equals)
@@ -953,7 +995,7 @@ public class CombatModHelper {
                     }
                     scalingCount += round;
                 }
-
+                case "scored_secrets" -> scalingCount = player.getSoScored();
                 case "adjacent_mech" -> {
                     for (String pos :
                             FoWHelper.getAdjacentTiles(game, activeSystem.getPosition(), player, false, true)) {

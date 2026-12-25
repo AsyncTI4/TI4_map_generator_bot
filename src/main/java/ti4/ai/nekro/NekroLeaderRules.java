@@ -186,9 +186,10 @@ public class NekroLeaderRules {
 
     private static Optional<AiDecision> discardFor(AiTurnContext context, AiPrompt tokens) {
         long since = tokens.createdAtMillis() - CLOCK_SKEW_MILLIS;
+        String discardText = NekroAgent.discardPrompt().with("player", "").build(context.game());
         for (AiPrompt prompt : Prompts.newestFirst(context.prompts())) {
             if (!prompt.isHidden() || prompt.createdAtMillis() < since) continue;
-            if (!prompt.content().endsWith(NekroAgent.DISCARD_PROMPT)) continue;
+            if (!prompt.content().endsWith(discardText)) continue;
             Optional<PromptButton> discard = ActionCardValue.worstDiscard(
                     context.game(),
                     context.seat(),

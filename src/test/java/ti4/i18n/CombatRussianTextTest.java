@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class CombatRussianTextTest {
 
     private static String ru(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.RU, null);
+        return Texts.getBean().build(msg, SupportedLanguage.RU);
     }
 
     // Russian counts take one/few/many forms; 11 is "many" even though it ends in 1.
@@ -18,6 +18,13 @@ class CombatRussianTextTest {
     void hitCountsUseRussianPluralForms(long hits, String expected) {
         assertThat(ru(Msg.of("combat.roll.unit.hits").with("hits", Arg.count(hits))))
                 .isEqualTo(expected);
+    }
+
+    @Test
+    void combatButtonsUseThePublishedRussianAbilityNames() {
+        assertThat(ru(Msg.of("combat.startOfCombat.ambush.button"))).isEqualTo("Засада");
+        assertThat(ru(Msg.of("combat.buttons.devotion.button"))).isEqualTo("Фанатизм");
+        assertThat(ru(Msg.of("combat.buttons.foresight.button"))).isEqualTo("Предвидение");
     }
 
     @Test

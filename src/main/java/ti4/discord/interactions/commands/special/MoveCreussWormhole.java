@@ -12,6 +12,10 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
@@ -44,7 +48,10 @@ class MoveCreussWormhole extends GameStateSubcommand {
         Tile tile = TileHelper.getTile(event, tileName, game);
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Could not resolve tileID:  `" + tileName + "`. Tile not found");
+                    event,
+                    Msg.of("command.moveCoatl.couldNotResolveTileidTile")
+                            .with("tileName", String.valueOf(tileName))
+                            .build(game));
             return;
         }
 
@@ -55,23 +62,31 @@ class MoveCreussWormhole extends GameStateSubcommand {
         }
         if (!isValidCreussWormhole(tokenName)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Token Name: " + tokenName + " is not a valid Creuss Wormhole Token.");
+                    event,
+                    Msg.of("command.moveCreussWormhole.tokenNameNotValidCreuss")
+                            .with("tokenName", String.valueOf(tokenName))
+                            .build(game));
             return;
         }
 
-        StringBuilder sb = new StringBuilder(player.getRepresentation());
+        String origin = "";
         tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-        sb.append(" moved ")
-                .append(MiscEmojis.getCreussWormhole(tokenName))
-                .append(" to ")
-                .append(tile.getRepresentation());
+
         for (Tile tile_ : game.getTileMap().values()) {
             if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
-                sb.append(" (from ").append(tile_.getRepresentation()).append(")");
+                origin = tile_.getRepresentation(Lang.of(game));
                 break;
             }
         }
-        MessageHelper.sendMessageToEventChannel(event, sb.toString());
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("command.moveCreussWormhole.moved")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .with("origin", origin)
+                        .with("from", Arg.yesNo(!origin.isEmpty()))
+                        .with("token", MiscEmojis.getCreussWormhole(tokenName))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "ghost");
     }
 

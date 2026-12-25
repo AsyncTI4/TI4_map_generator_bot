@@ -14,6 +14,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -72,8 +75,7 @@ public class EcologicalSurveyLLButtonHandler {
         }
         if (drawnCards.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "No planet-trait exploration cards are available for _Ecological Survey_.");
+                    event.getMessageChannel(), Msg.of("ac.effect.trait").with("card", "_Ecological Survey_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -96,10 +98,10 @@ public class EcologicalSurveyLLButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + ", choose 1 exploration card to resolve on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " for _Ecological Survey_. The other revealed cards will be discarded.",
+                Msg.of("ac.ecologicalSurveyLL.choose1ExplorationCardToResolve")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 embeds,
                 exploreButtons);
     }
@@ -146,9 +148,11 @@ public class EcologicalSurveyLLButtonHandler {
             }
         }
         Tile tile = game.getTileFromPlanet(planetName);
-        String message = player.getRepresentationNoPing() + " chose to resolve _"
-                + Mapper.getExplore(selectedCard).getName() + "_ on "
-                + Helper.getPlanetRepresentation(planetName, game) + " for _Ecological Survey_.";
+        String message = Msg.of("ac.ecologicalSurveyLL.choseToResolveOnForEcological")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("name", Mapper.getExplore(selectedCard).localizedName(Lang.of(game)))
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game);
         game.removeStoredValue(STATE + player.getFaction());
         ExploreService.resolveExplore(event, selectedCard, tile, planetName, message, player, game);
         ButtonHelper.deleteMessage(event);
@@ -160,7 +164,9 @@ public class EcologicalSurveyLLButtonHandler {
             if (game.getUnitHolderFromPlanet(planetName) != null) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + PLANET + planetName,
-                        "Explore " + Helper.getPlanetRepresentation(planetName, game)));
+                        Msg.of("ac.archaeologistCoopLL.explore.button")
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                .build(game)));
             }
         }
         return buttons;

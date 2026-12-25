@@ -12,6 +12,8 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -36,7 +38,10 @@ class RoundTimeStatisticsService {
                 .append(" games)")
                 .append('\n'));
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Time per Phase", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("stats.roundTimeStatistics.timePerPhase"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void getRoundTimes(Game game, Map<String, Long> timeCount, Map<String, Integer> amountCount) {

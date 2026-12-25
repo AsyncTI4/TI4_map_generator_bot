@@ -33,8 +33,10 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ColorModel;
@@ -70,34 +72,30 @@ final class FowSetupFactionService {
     }
 
     static void render(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("Assign each player a faction manually, or deal a mini faction draft (ban factions first if ")
-                .append("you want), then assign home positions.\n\n");
+        sb.append(Msg.of("fow.factions.intro").build(game));
         // Starting a Franken/Twilight's Fall draft re-parks every player at a temporary off-map anchor, so
         // any position assigned before the draft finishes is thrown away. Non-fog games get placed
         // automatically by `/franken build_map` from a map template; FoW has no template and drafts no
         // tiles, so the GM placing players here is the only thing that ever puts them on the map.
         if (mapIsEmpty(game)) {
-            sb.append("⚠ No map yet - pick factions and run drafts freely, but positions need the map built ")
-                    .append("first (**Load the Map** step). Faction picks are held here and applied to the ")
-                    .append("player (along with their colour) when you place them.\n\n");
+            sb.append(Msg.of("fow.factions.noMapYet").build(game));
         }
         if (game.getActiveBagDraft() != null) {
-            sb.append("⚠ A draft is currently running. Assign positions **after** it finishes - starting or ")
-                    .append("restarting a draft resets every player to a temporary off-map position.\n\n");
+            sb.append(Msg.of("fow.factions.drafting").build(game));
         }
         sb.append(playerStatusLines(game, state));
-        buttons.add(Buttons.blue("fowSetupFactionManual", "Assign Faction Manually"));
-        buttons.add(Buttons.blue("fowSetupDealFactions~MDL", "Deal Factions (Mini Draft)"));
-        buttons.add(Buttons.gray("fowSetupBanFactionsMenu", "Ban Factions"));
-        buttons.add(Buttons.green("fowSetupPositionsManual", "Assign Position (one player)"));
-        buttons.add(Buttons.green("fowSetupPositionsRandomize", "Randomize All Positions"));
-        buttons.add(Buttons.gray("fowSetupShowBoards", "Show All Player Boards"));
+        buttons.add(Buttons.blue("fowSetupFactionManual", Msg.of("fow.factions.assign.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("fowSetupDealFactions~MDL", Msg.of("fow.factions.draft.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("fowSetupBanFactionsMenu", Msg.of("fow.factions.bans.button"), Lang.of(game)));
+        buttons.add(Buttons.green("fowSetupPositionsManual", Msg.of("fow.factions.place.button"), Lang.of(game)));
+        buttons.add(Buttons.green("fowSetupPositionsRandomize", Msg.of("fow.factions.random.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("fowSetupShowBoards", Msg.of("fow.factions.boards.button"), Lang.of(game)));
 
         // Alliance Mode is set on the Game Options step - pairing needs faction+color, so it only
         // makes sense here once players are real. Hidden entirely for non-Alliance games.
         if (game.isAllianceMode()) {
-            sb.append("\n### Alliance pairs\n").append(alliancePairLines(game));
-            buttons.add(Buttons.blue("fowSetupAlliancePick1", "Pair Alliance Members"));
+            sb.append(Msg.of("fow.factions.alliances").build(game)).append(alliancePairLines(game));
+            buttons.add(Buttons.blue("fowSetupAlliancePick1", Msg.of("fow.factions.pair.button"), Lang.of(game)));
         }
     }
 
@@ -110,15 +108,26 @@ final class FowSetupFactionService {
             sb.append("> ")
                     .append(player.getUserName())
                     .append(": ")
-                    .append(StringUtils.isBlank(effective) ? "_no faction yet_" : effective)
+                    .append(
+                            StringUtils.isBlank(effective)
+                                    ? Msg.of("fow.factions.none").build(game)
+                                    : effective)
                     .append(
                             pos == null
                                     ? ""
-                                    : " @ " + pos + (isPlacedOnMap(game, player) ? "" : " _(temp, not on map)_"))
+                                    : " @ " + pos
+                                            + (isPlacedOnMap(game, player)
+                                                    ? ""
+                                                    : " "
+                                                            + Msg.of("fow.factions.temporary")
+                                                                    .build(game)))
                     .append(
                             dealt == null || StringUtils.isNotBlank(effective)
                                     ? ""
-                                    : " _(picking from " + dealt.size() + " dealt)_")
+                                    : " "
+                                            + Msg.of("fow.factions.picking")
+                                                    .with("count", dealt.size())
+                                                    .build(game))
                     .append('\n');
         }
         return sb.toString();
@@ -143,7 +152,7 @@ final class FowSetupFactionService {
             }
         }
         if (!anyPairs) {
-            sb.append("> _no pairs yet_\n");
+            sb.append(Msg.of("fow.factions.noPairs").build(game));
         }
         return sb.toString();
     }
@@ -159,12 +168,13 @@ final class FowSetupFactionService {
         }
         if (playerButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No players have a faction and color assigned yet.");
+                    event.getMessageChannel(),
+                    Msg.of("fow.factions.noCandidates").build(game));
             return;
         }
-        playerButtons.add(Buttons.CANCEL);
+        playerButtons.add(Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Pick the first player of the pair:", playerButtons);
+                event.getMessageChannel(), Msg.of("fow.factions.first").build(game), playerButtons);
     }
 
     @ButtonHandler("fowSetupAlliancePick2_")
@@ -181,12 +191,17 @@ final class FowSetupFactionService {
                     "fowSetupAllianceConfirm_" + player1Id + "_" + player.getUserID(), player.getUserName()));
         }
         if (playerButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No other players to pair with.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("fow.factions.noPartner").build(game));
             return;
         }
-        playerButtons.add(Buttons.CANCEL);
+        playerButtons.add(Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Pair " + player1.getUserName() + " with:", playerButtons);
+                event.getMessageChannel(),
+                Msg.of("fow.factions.partner")
+                        .with("name", player1.getUserName())
+                        .build(game),
+                playerButtons);
     }
 
     @ButtonHandler("fowSetupAllianceConfirm_")
@@ -219,7 +234,13 @@ final class FowSetupFactionService {
             banned.add(alias);
         }
         saveBannedFactions(game, banned);
-        String leadNote = Mapper.getFaction(alias).getFactionName() + (nowBanned ? " banned." : " unbanned.");
+        String leadNote = nowBanned
+                ? Msg.of("fow.factions.banned")
+                        .with("faction", Mapper.getFaction(alias).getFactionName())
+                        .build(game)
+                : Msg.of("fow.factions.allowed")
+                        .with("faction", Mapper.getFaction(alias).getFactionName())
+                        .build(game);
         postBanFactionsMenu(event, game, leadNote);
     }
 
@@ -257,14 +278,19 @@ final class FowSetupFactionService {
                     isBanned
                             ? Buttons.red(
                                     "fowSetupBanFactionToggle_" + faction.getAlias(),
-                                    "Unban " + faction.getFactionName())
+                                    Msg.of("fow.factions.unban.button")
+                                            .with("faction", faction.getFactionName())
+                                            .build(game))
                             : Buttons.gray(
                                     "fowSetupBanFactionToggle_" + faction.getAlias(),
-                                    "Ban " + faction.getFactionName()));
+                                    Msg.of("fow.factions.ban.button")
+                                            .with("faction", faction.getFactionName())
+                                            .build(game)));
         }
-        factionButtons.add(Buttons.gray("fowSetupBanFactionsDone", "Done Banning"));
-        String message =
-                (leadNote == null ? "" : leadNote + "\n\n") + "Click a faction to ban/unban it from the Franken pool:";
+        factionButtons.add(
+                Buttons.gray("fowSetupBanFactionsDone", Msg.of("fow.factions.finished.button"), Lang.of(game)));
+        String message = (leadNote == null ? "" : leadNote + "\n\n")
+                + Msg.of("fow.factions.toggle").build(game);
         MessageHelper.splitAndSentWithAction(
                 message, event.getMessageChannel(), factionButtons, msg -> trackBanMenuMessage(game, msg));
     }
@@ -291,38 +317,42 @@ final class FowSetupFactionService {
     // --- Mini faction draft: GM sets a per-player count, each player privately picks from their own dealt list ---
 
     @ButtonHandler("fowSetupDealFactions~MDL")
-    static void openDealFactionsCountModal(ButtonInteractionEvent event) {
+    static void openDealFactionsCountModal(ButtonInteractionEvent event, Game game) {
         TextInput count = TextInput.create("count", TextInputStyle.SHORT)
-                .setPlaceholder("e.g. 3")
+                .setPlaceholder(Msg.of("fow.factions.count.placeholder").build(game))
                 .setRequired(true)
                 .build();
-        Modal modal = Modal.create("fowSetupDealFactionsCountResolve", "Deal Factions - How Many Each?")
-                .addComponents(Label.of("Factions offered per player", count))
+        Modal modal = Modal.create(
+                        "fowSetupDealFactionsCountResolve",
+                        Msg.of("fow.factions.count.modalTitle").build(game))
+                .addComponents(Label.of(Msg.of("fow.factions.count.modalLabel").build(game), count))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ModalHandler("fowSetupDealFactionsCountResolve")
-    static void resolveDealFactionsCountModal(ModalInteractionEvent event) {
+    static void resolveDealFactionsCountModal(ModalInteractionEvent event, Game game) {
         int count;
         try {
             count = Integer.parseInt(event.getValue("count").getAsString().trim());
         } catch (NumberFormatException e) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Count must be a whole number.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("fow.factions.integer").build(game));
             return;
         }
         if (count < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Count must be at least 1.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("fow.factions.minimum").build(game));
             return;
         }
         List<Button> buttons = List.of(
-                Buttons.green("fowSetupDealFactionsGo_nodup_" + count, "Deal (No Duplicates Across Players)"),
-                Buttons.blue("fowSetupDealFactionsGo_dup_" + count, "Deal (Duplicates OK)"),
-                Buttons.CANCEL);
+                Buttons.green(
+                        "fowSetupDealFactionsGo_nodup_" + count, Msg.of("fow.factions.unique.button"), Lang.of(game)),
+                Buttons.blue(
+                        "fowSetupDealFactionsGo_dup_" + count, Msg.of("fow.factions.duplicate.button"), Lang.of(game)),
+                Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                "Can the same faction show up on more than one player's dealt list?",
-                buttons);
+                event.getMessageChannel(), Msg.of("fow.factions.allow").build(game), buttons);
     }
 
     @ButtonHandler("fowSetupDealFactionsGo_")
@@ -344,7 +374,7 @@ final class FowSetupFactionService {
             }
         }
         if (targets.isEmpty()) {
-            StringBuilder sb = new StringBuilder("Every player already has a faction:\n");
+            StringBuilder sb = new StringBuilder(Msg.of("fow.factions.assigned").build(game));
             for (Player player : setupCandidates(game, state)) {
                 sb.append("> ")
                         .append(player.getUserName())
@@ -353,7 +383,7 @@ final class FowSetupFactionService {
                         .append('\n');
             }
             if (game.getPlayers().isEmpty()) {
-                sb.append("> (no players are in this game at all - has anyone joined yet?)\n");
+                sb.append(Msg.of("fow.factions.empty").build(game));
             }
             return sb.toString();
         }
@@ -361,13 +391,17 @@ final class FowSetupFactionService {
         List<FactionModel> pool = new ArrayList<>(FrankenDraft.getDraftableFactionsForGame(game));
         Collections.shuffle(pool, RandomHelper.current());
         if (pool.size() < count) {
-            return "Only " + pool.size() + " factions are available after bans, but you asked for " + count
-                    + " per player. Ban fewer factions or lower the count.";
+            return Msg.of("fow.factions.few")
+                    .with("pool", pool.size())
+                    .with("count", count)
+                    .build(game);
         }
         if (!allowDuplicates && pool.size() < targets.size() * count) {
-            return "Need " + (targets.size() * count) + " distinct factions for " + targets.size()
-                    + " players with no duplicates, but only " + pool.size()
-                    + " are available. Ban fewer factions, lower the count, or allow duplicates.";
+            return Msg.of("fow.factions.distinct")
+                    .with("required", (targets.size() * count))
+                    .with("players", targets.size())
+                    .with("pool", pool.size())
+                    .build(game);
         }
 
         int cursor = 0;
@@ -395,12 +429,16 @@ final class FowSetupFactionService {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", pick your faction from these options:",
+                    Msg.of("fow.factions.pick")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game),
                     factionButtons);
         }
         FowSetupWizardService.saveState(game, state);
-        return "Dealt " + count + " factions each to " + targets.size()
-                + " players. They'll pick in their own channel.";
+        return Msg.of("fow.factions.dealt")
+                .with("count", count)
+                .with("players", targets.size())
+                .build(game);
     }
 
     @ButtonHandler("fowSetupFactionDealtPick_")
@@ -414,15 +452,16 @@ final class FowSetupFactionService {
         List<String> offered = state.getDealtFactionChoices().get(userId);
         if (offered == null || !offered.contains(alias)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That's not one of your options (maybe you already picked?).");
+                    event.getMessageChannel(), Msg.of("fow.factions.invalid").build(game));
             return;
         }
         for (Player other : game.getPlayers().values()) {
             if (other != player && alias.equals(effectiveFaction(state, other))) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Mapper.getFaction(alias).getFactionName()
-                                + " was just taken by someone else. Pick a different one.");
+                        Msg.of("fow.factions.taken")
+                                .with("faction", Mapper.getFaction(alias).getFactionName())
+                                .build(game));
                 return;
             }
         }
@@ -433,12 +472,16 @@ final class FowSetupFactionService {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " chose **"
-                        + Mapper.getFaction(alias).getFactionName() + "**!");
+                Msg.of("fow.factions.choice")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("faction", Mapper.getFaction(alias).getFactionName())
+                        .build(game));
         GMService.sendMessageToGMChannel(
                 game,
-                player.getUserName() + " picked " + Mapper.getFaction(alias).getFactionName()
-                        + " from their dealt options.",
+                Msg.of("fow.factions.reported")
+                        .with("name", player.getUserName())
+                        .with("faction", Mapper.getFaction(alias).getFactionName())
+                        .build(game),
                 false);
     }
 
@@ -509,12 +552,14 @@ final class FowSetupFactionService {
             playerButtons.add(Buttons.gray("fowSetupFactionPlayer_" + player.getUserID(), player.getUserName()));
         }
         if (playerButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No unassigned players left.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("fow.factions.allAssigned").build(game));
             return;
         }
-        playerButtons.add(Buttons.CANCEL);
+        playerButtons.add(Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Which player's faction do you want to set?", playerButtons);
+                event.getMessageChannel(), Msg.of("fow.factions.which").build(game), playerButtons);
     }
 
     @ButtonHandler("fowSetupFactionPlayer_")
@@ -531,7 +576,7 @@ final class FowSetupFactionService {
                 event.getMessageChannel(),
                 "fowSetupFactionSelect_" + userId,
                 options,
-                "Pick a faction for " + player.getUserName() + ":");
+                Msg.of("fow.factions.select").with("name", player.getUserName()).build(game));
     }
 
     @SelectionHandler("fowSetupFactionSelect_")
@@ -549,8 +594,10 @@ final class FowSetupFactionService {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getUserName() + " will be set up as **"
-                        + Mapper.getFaction(faction).getFactionName() + "**.");
+                Msg.of("fow.factions.pending")
+                        .with("name", player.getUserName())
+                        .with("faction", Mapper.getFaction(faction).getFactionName())
+                        .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -558,7 +605,10 @@ final class FowSetupFactionService {
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
         for (Player other : game.getPlayers().values()) {
             if (other != player && faction.equals(effectiveFaction(state, other))) {
-                return "Player " + other.getUserName() + " already has faction " + faction + ". Not saved.";
+                return Msg.of("fow.factions.conflict")
+                        .with("name", other.getUserName())
+                        .with("alias", faction)
+                        .build(game);
             }
         }
         state.getPendingFactionByUserId().put(player.getUserID(), faction);
@@ -583,7 +633,7 @@ final class FowSetupFactionService {
     static void pickPlayerForPosition(ButtonInteractionEvent event, Game game) {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         if (mapIsEmpty(game)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), NO_MAP_MESSAGE);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), noMapMessage(game));
             return;
         }
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
@@ -596,13 +646,12 @@ final class FowSetupFactionService {
         }
         if (playerButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "Every player with a faction already has a position (or nobody has a faction yet).");
+                    event.getMessageChannel(), Msg.of("fow.factions.allPlaced").build(game));
             return;
         }
-        playerButtons.add(Buttons.CANCEL);
+        playerButtons.add(Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Which player do you want to place?", playerButtons);
+                event.getMessageChannel(), Msg.of("fow.factions.who").build(game), playerButtons);
     }
 
     @ButtonHandler("fowSetupPositionPlayer_")
@@ -616,10 +665,15 @@ final class FowSetupFactionService {
         for (String position : availableHomeSystemPositions(game)) {
             positionButtons.add(Buttons.gray("fowSetupPositionPick_" + userId + "_" + position, position));
         }
-        positionButtons.add(Buttons.blue("fowSetupPositionTypeCustom_" + userId + "~MDL", "Type a Custom Position"));
-        positionButtons.add(Buttons.CANCEL);
+        positionButtons.add(Buttons.blue(
+                "fowSetupPositionTypeCustom_" + userId + "~MDL", Msg.of("fow.factions.custom.button"), Lang.of(game)));
+        positionButtons.add(Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Which position for " + player.getUserName() + "?", positionButtons);
+                event.getMessageChannel(),
+                Msg.of("fow.factions.position")
+                        .with("name", player.getUserName())
+                        .build(game),
+                positionButtons);
     }
 
     @ButtonHandler("fowSetupPositionPick_")
@@ -639,14 +693,15 @@ final class FowSetupFactionService {
         if (player == null) return;
 
         TextInput position = TextInput.create("position", TextInputStyle.SHORT)
-                .setPlaceholder("e.g. 305")
+                .setPlaceholder(Msg.of("fow.factions.tile.placeholder").build(game))
                 .setRequired(true)
                 .build();
         // Discord caps modal titles at Modal.MAX_TITLE_LENGTH (45) - usernames/nicknames can run up to 32
         // chars, so "Home Position for " (19 chars) plus a long one can overflow and throw synchronously.
-        String title = StringUtils.left("Home Position for " + player.getUserName(), 45);
+        String title = StringUtils.left(
+                Msg.of("fow.factions.home").with("name", player.getUserName()).build(game), 45);
         Modal modal = Modal.create("fowSetupPositionResolve_" + userId, title)
-                .addComponents(Label.of("Tile Position", position))
+                .addComponents(Label.of(Msg.of("fow.factions.tile.modalLabel").build(game), position))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -663,7 +718,10 @@ final class FowSetupFactionService {
         // leave the player half-configured instead of just failing cleanly.
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Tile position `" + position + "` is not valid. Nothing was changed.");
+                    event.getMessageChannel(),
+                    Msg.of("fow.factions.invalidPosition")
+                            .with("position", position)
+                            .build(game));
             return;
         }
         startColorPick(event, game, player, position);
@@ -680,9 +738,9 @@ final class FowSetupFactionService {
         return game.getTileMap().isEmpty();
     }
 
-    static final String NO_MAP_MESSAGE =
-            "The map is empty - build or import it on the **Load the Map** step first. Home positions have to "
-                    + "point at tiles that already exist, otherwise you'd strand a home system in empty space.";
+    static String noMapMessage(Game game) {
+        return Msg.of("fow.factions.noMap").build(game);
+    }
 
     static List<String> availableHomeSystemPositions(Game game) {
         List<String> takenPositions = new ArrayList<>();
@@ -720,19 +778,23 @@ final class FowSetupFactionService {
                 event.getMessageChannel(),
                 "fowSetupColorSelect_" + userId,
                 FowSetupNeutralPlayerService.colorSelectOptions(unusedColors),
-                "Pick a color for " + player.getUserName() + ":");
+                Msg.of("fow.factions.color").with("name", player.getUserName()).build(game));
     }
 
     static String pendPosition(Game game, Player player, String position) {
         // Common funnel for both the position-button and the typed-custom-position paths, so the empty-map
         // guard here covers the modal route that bypasses pickPlayerForPosition's own check.
-        if (mapIsEmpty(game)) return NO_MAP_MESSAGE;
+        if (mapIsEmpty(game)) return noMapMessage(game);
         if (!MapPositionMapper.isTilePositionValid(position)) {
-            return "Tile position `" + position + "` is not valid. Nothing was changed.";
+            return Msg.of("fow.factions.invalidPosition")
+                    .with("position", position)
+                    .build(game);
         }
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
         if (StringUtils.isBlank(effectiveFaction(state, player))) {
-            return player.getUserName() + " has no faction yet.";
+            return Msg.of("fow.factions.noFaction")
+                    .with("name", player.getUserName())
+                    .build(game);
         }
         state.getPendingPositionByUserId().put(player.getUserID(), position);
         FowSetupWizardService.saveState(game, state);
@@ -759,7 +821,9 @@ final class FowSetupFactionService {
         if (StringUtils.isBlank(faction) || StringUtils.isBlank(position)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Missing faction or position for " + player.getUserName() + ". Start the position pick over.");
+                    Msg.of("fow.factions.missing")
+                            .with("name", player.getUserName())
+                            .build(game));
             return;
         }
         finishPositionAssignment(
@@ -827,14 +891,17 @@ final class FowSetupFactionService {
         for (String position : availableHomeSystemPositions(game)) {
             positionButtons.add(Buttons.gray("fowSetupGateHomePick_" + player.getUserID() + "_" + position, position));
         }
-        positionButtons.add(
-                Buttons.blue("fowSetupGateHomeCustom_" + player.getUserID() + "~MDL", "Type a Custom Position"));
-        positionButtons.add(Buttons.CANCEL);
+        positionButtons.add(Buttons.blue(
+                "fowSetupGateHomeCustom_" + player.getUserID() + "~MDL",
+                Msg.of("fow.factions.custom.button"),
+                Lang.of(game)));
+        positionButtons.add(Buttons.cancel(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getUserName() + " plays a gate faction, so their actual home system is a separate tile. "
-                        + "Where should it go? (Currently at `" + effectivePosition(player)
-                        + "` - the bot's automatic guess, which you can override here.)",
+                Msg.of("fow.factions.gate")
+                        .with("name", player.getUserName())
+                        .with("position", effectivePosition(player))
+                        .build(game),
                 positionButtons);
     }
 
@@ -852,13 +919,17 @@ final class FowSetupFactionService {
         Player player = game.getPlayer(userId);
         if (player == null) return;
         TextInput position = TextInput.create("position", TextInputStyle.SHORT)
-                .setPlaceholder("e.g. tr")
+                .setPlaceholder(Msg.of("fow.factions.gate.placeholder").build(game))
                 .setRequired(true)
                 .build();
         Modal modal = Modal.create(
                         "fowSetupGateHomeResolve_" + userId,
-                        StringUtils.left("Home System for " + player.getUserName(), 45))
-                .addComponents(Label.of("Tile Position", position))
+                        StringUtils.left(
+                                Msg.of("fow.factions.gateHome")
+                                        .with("name", player.getUserName())
+                                        .build(game),
+                                45))
+                .addComponents(Label.of(Msg.of("fow.factions.tile.modalLabel").build(game), position))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -884,15 +955,24 @@ final class FowSetupFactionService {
             return;
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), player.getUserName() + "'s home system placed at `" + position + "`.");
+                event.getMessageChannel(),
+                Msg.of("fow.factions.gatePlaced")
+                        .with("name", player.getUserName())
+                        .with("position", position)
+                        .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }
 
     static String placeGateHome(Game game, Player player, String position) {
         String realHomeTile = gateFactionHomeTile(player);
-        if (realHomeTile == null) return player.getUserName() + " does not play a gate faction.";
+        if (realHomeTile == null)
+            return Msg.of("fow.factions.notGate")
+                    .with("name", player.getUserName())
+                    .build(game);
         if (!MapPositionMapper.isTilePositionValid(position)) {
-            return "Tile position `" + position + "` is not valid. Nothing was changed.";
+            return Msg.of("fow.factions.invalidPosition")
+                    .with("position", position)
+                    .build(game);
         }
         // Clear whatever setupPlayer guessed, so overriding doesn't leave a duplicate home system behind.
         String previous = player.getHomeSystemPosition();
@@ -915,7 +995,7 @@ final class FowSetupFactionService {
     }
 
     static String placeAtRandomPositions(GenericInteractionCreateEvent event, Game game) {
-        if (mapIsEmpty(game)) return NO_MAP_MESSAGE;
+        if (mapIsEmpty(game)) return noMapMessage(game);
         FowSetupWizardState state = FowSetupWizardService.loadState(game);
 
         List<Player> needsPosition = new ArrayList<>();
@@ -924,15 +1004,19 @@ final class FowSetupFactionService {
                 needsPosition.add(player);
             }
         }
-        if (needsPosition.isEmpty()) return "No players need a position right now.";
+        if (needsPosition.isEmpty()) return Msg.of("fow.factions.placed").build(game);
 
         List<String> availablePositions = new ArrayList<>(availableHomeSystemPositions(game));
         Collections.shuffle(availablePositions, RandomHelper.current());
 
         String summary = availablePositions.size() < needsPosition.size()
-                ? "Only " + availablePositions.size() + " open home positions for " + needsPosition.size()
-                        + " players needing one. Placed as many as possible."
-                : "Placed " + needsPosition.size() + " player(s) at random home positions.";
+                ? Msg.of("fow.factions.limited")
+                        .with("available", availablePositions.size())
+                        .with("players", needsPosition.size())
+                        .build(game)
+                : Msg.of("fow.factions.randomized")
+                        .with("players", needsPosition.size())
+                        .build(game);
 
         for (int i = 0; i < needsPosition.size() && i < availablePositions.size(); i++) {
             Player player = needsPosition.get(i);

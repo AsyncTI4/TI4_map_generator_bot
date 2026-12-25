@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
@@ -55,6 +56,7 @@ public class CheckDistanceHelper {
         }
         Tile origin = game.getTileByPosition(tilePosition1);
         return countsRiftsAsNormal
+                        || NivynPromissoryHandler.ignoresAnomalies(player)
                         || origin == null
                         || RealityFieldImpactorService.nullifies(game, origin)
                         || !origin.isGravityRift(game, player)
@@ -141,6 +143,7 @@ public class CheckDistanceHelper {
                                     && !DreamFactionTechHandler.treatsNebulasAsAdjacent(game, player, tile)
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
                                     && !NatauPromissoryHandler.ignoresAnomalies(player)
+                                    && !NivynPromissoryHandler.ignoresAnomalies(player)
                                     && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                                     && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                                     && !player.getRelics().contains("circletofthevoid")
@@ -156,6 +159,7 @@ public class CheckDistanceHelper {
                                     && player != null
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
                                     && !NatauPromissoryHandler.ignoresAnomalies(player)
+                                    && !NivynPromissoryHandler.ignoresAnomalies(player)
                                     && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                                     && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                                     && !player.getRelics().contains("circletofthevoid")
@@ -189,6 +193,7 @@ public class CheckDistanceHelper {
                                     && player != null
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
                                     && !NatauPromissoryHandler.ignoresAnomalies(player)
+                                    && !NivynPromissoryHandler.ignoresAnomalies(player)
                                     && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                                     && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                                     && !player.hasTech("amd")
@@ -209,6 +214,7 @@ public class CheckDistanceHelper {
                             && !RealityFieldImpactorService.nullifies(game, tile)
                             && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
                             && !NatauPromissoryHandler.ignoresAnomalies(player)
+                            && !NivynPromissoryHandler.ignoresAnomalies(player)
                             && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                             && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                             && !ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)

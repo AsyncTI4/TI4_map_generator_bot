@@ -12,6 +12,7 @@ import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.interactions.DiscordLocale;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
@@ -21,6 +22,8 @@ import ti4.logging.BotLogger;
 public final class CommandLocalization implements LocalizationFunction {
 
     public static final String BASENAME = "i18n/commands";
+
+    private static final Pattern SLASH_NAME = Pattern.compile("[-_\\p{Ll}\\p{Lo}\\p{Lm}\\p{N}]{1,32}");
 
     private static final int MAX_LOCALIZED_LENGTH =
             Math.min(OptionData.MAX_DESCRIPTION_LENGTH, OptionData.MAX_CHOICE_NAME_LENGTH);
@@ -70,6 +73,25 @@ public final class CommandLocalization implements LocalizationFunction {
         return production.isEmpty() ? null : production;
     }
 
+    static String displayCommand(String text, SupportedLanguage language) {
+        if (language == SupportedLanguage.EN || language == SupportedLanguage.PSEUDO) return text;
+        int slash = text.indexOf('/');
+        if (slash < 0 || (slash > 0 && !text.substring(0, slash).endsWith(" used: "))) return text;
+        LocalizationFunction localization = production();
+        if (localization == null) return text;
+        DiscordLocale locale = DiscordLocale.from(language.locale());
+        String[] parts = text.substring(slash + 1).split(" ", 4);
+        String path = "";
+        for (int i = 0; i < Math.min(parts.length, 3); i++) {
+            if (!SLASH_NAME.matcher(parts[i]).matches()) break;
+            path = path.isEmpty() ? parts[i] : path + "." + parts[i];
+            String translated = localization.apply(path + ".name").get(locale);
+            if (translated == null) break;
+            parts[i] = translated;
+        }
+        return text.substring(0, slash + 1) + String.join(" ", parts);
+    }
+
     public boolean isEmpty() {
         return bundles.isEmpty();
     }
@@ -89,6 +111,7 @@ public final class CommandLocalization implements LocalizationFunction {
             if (value == null || value.isBlank()) {
                 return;
             }
+            if (!validName(key, value)) return;
             if (value.length() > MAX_LOCALIZED_LENGTH) {
                 warnOverlongOnce(key, locale, value.length());
                 return;
@@ -99,7 +122,14 @@ public final class CommandLocalization implements LocalizationFunction {
     }
 
     static boolean isLocalizable(String key) {
-        return key.endsWith(".description") || (key.contains(".choices.") && key.endsWith(".name"));
+        return key.endsWith(".description")
+                || (key.endsWith(".name") && (key.contains(".choices.") || !key.contains(" ")));
+    }
+
+    static boolean validName(String key, String value) {
+        return !key.endsWith(".name")
+                || key.contains(".choices.")
+                || SLASH_NAME.matcher(value).matches();
     }
 
     @Nullable

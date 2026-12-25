@@ -16,6 +16,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -144,7 +146,10 @@ class SecretObjectiveWinChanceStatisticsService {
                     .append("`\n");
         }
         MessageHelper.sendMessageToThread(
-                event.getChannel(), "Secret Objective Win Chance", secretObjectiveSb.toString());
+                event.getChannel(),
+                Msg.of("stats.secretObjectiveWinChanceStatistics.secretObjectiveWinChance"),
+                Lang.of(event, null),
+                secretObjectiveSb.toString());
     }
 
     private static void appendWinningPlayerActionPhaseSecretRateSection(

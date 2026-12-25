@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class AddEvent extends GameStateSubcommand {
@@ -23,9 +24,11 @@ class AddEvent extends GameStateSubcommand {
         Integer eventID = event.getOption(Constants.EVENT_ID, null, OptionMapping::getAsInt);
         boolean success = game.addEventInEffect(eventID);
         if (success) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event added.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("homebrew.eventAdded").build(game));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event ID not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("homebrew.eventIdNotFound").build(game));
         }
     }
 }

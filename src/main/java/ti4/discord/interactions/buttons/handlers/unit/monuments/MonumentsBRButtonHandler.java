@@ -26,6 +26,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -448,7 +449,9 @@ public class MonumentsBRButtonHandler {
 
         Tile tile = MonumentsService.getMonumentTile(game, player, "atokera_monument");
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unable to locate Monument tile.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.unableLocateMonumentTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -458,7 +461,7 @@ public class MonumentsBRButtonHandler {
         int productionValue = Helper.getProductionValue(player, game, tile, false);
 
         String message = player.getRepresentation() + ", use these buttons to produce.\n"
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game)
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile)
                 + "\nYou have " + productionValue + " PRODUCTION value in this system.";
 
         MessageHelper.sendSpendSummaryToChannel(event.getMessageChannel(), message);

@@ -10,6 +10,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PlayHeroService;
 
@@ -34,19 +35,26 @@ class HeroPlay extends GameStateSubcommand {
 
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Leader '" + leader + "'' could not be found. The leader might have been purged earlier.");
+                    event,
+                    Msg.of("leader.heroPlay.leaderCouldNotBeFound")
+                            .with("leader", String.valueOf(leader))
+                            .build(game));
             return;
         }
 
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Leader is locked, use command to unlock `/leaders unlock leader:" + leader + "`");
+                    event,
+                    Msg.of("leader.heroPlay.leaderLockedUseCommandUnlock")
+                            .with("leader", String.valueOf(leader))
+                            .build(game));
             MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
             return;
         }
 
         if (!Constants.HERO.equals(playerLeader.getType())) {
-            MessageHelper.sendMessageToEventChannel(event, "Leader is not a hero");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("leader.leaderNotHero").build(game));
             return;
         }
 

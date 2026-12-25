@@ -116,25 +116,27 @@ class ActionCardTargetTextTest extends BaseTi4Test {
 
     @Test
     void buttonLabelsMatch() {
-        assertThat(en(Msg.of("ac.resolve.button").with("card", Arg.raw(CARD)))).isEqualTo("Resolve " + CARD);
+        assertThat(en(Msg.of("common.resolve.button").with("card", Arg.raw(CARD))))
+                .isEqualTo("Resolve " + CARD);
         assertThat(en(Msg.of("ac.resolve.anyone.button").with("card", Arg.raw(CARD))))
                 .isEqualTo("Resolve " + CARD + " (Anyone can press this)");
         assertThat(en(Msg.of("ac.resolve.strategyCard.button").with("sc", "7").with("name", Arg.raw("Technology"))))
                 .isEqualTo("7 Technology");
-        assertThat(en(Msg.of("ac.resolve.gls.button"))).isEqualTo("Exhaust Graviton Laser System");
+        assertThat(en(Msg.of("common.exhaustGravitonLaserSystem.button"))).isEqualTo("Exhaust Graviton Laser System");
         assertThat(en(Msg.of("ac.resolve.infantryEveryPlanet.button"))).isEqualTo("1 Infantry On Every Planet");
         assertThat(en(Msg.of("ac.resolve.fighterEveryShip.button"))).isEqualTo("1 Fighter With Every Ship");
         assertThat(en(Msg.of("ac.resolve.manipulate.button"))).isEqualTo("Resolve Manipulate");
-        assertThat(en(Msg.of("ac.resolve.discardAbility.button"))).isEqualTo("Discard 1 Ability");
+        assertThat(en(Msg.of("common.discard1Ability.button"))).isEqualTo("Discard 1 Ability");
         assertThat(en(Msg.of("ac.resolve.drawGenome.button"))).isEqualTo("Draw 1 Genome (Agent)");
-        assertThat(en(Msg.of("ac.resolve.spliceAbility.button"))).isEqualTo("Initiate Ability Splice");
+        assertThat(en(Msg.of("common.initiateAbilitySplice.button"))).isEqualTo("Initiate Ability Splice");
         assertThat(en(Msg.of("ac.resolve.spliceGenome.button"))).isEqualTo("Initiate Genome (Agent) Splice");
-        assertThat(en(Msg.of("ac.resolve.spliceUnitUpgrade.button"))).isEqualTo("Initiate Unit Upgrade Splice");
+        assertThat(en(Msg.of("common.initiateUnitUpgradeSplice.button"))).isEqualTo("Initiate Unit Upgrade Splice");
         assertThat(en(Msg.of("ac.resolve.liftToken.button"))).isEqualTo("Lift a Command Token");
         assertThat(en(Msg.of("ac.resolve.placeToken.button"))).isEqualTo("Place a Command Token");
-        assertThat(en(Msg.of("ac.resolve.convertCommodity.button"))).isEqualTo("Convert 1 Commodity to Trade Good");
-        assertThat(en(Msg.of("ac.resolve.gainCommodity.button"))).isEqualTo("Gain 1 Commodity");
-        assertThat(en(Msg.of("ac.resolve.drawParadigm.button"))).isEqualTo("Draw Paradigm");
+        assertThat(en(Msg.of("common.convert1CommodityTradeGood.button")))
+                .isEqualTo("Convert 1 Commodity to Trade Good");
+        assertThat(en(Msg.of("common.gain1Commodity.button"))).isEqualTo("Gain 1 Commodity");
+        assertThat(en(Msg.of("common.drawParadigm.button"))).isEqualTo("Draw Paradigm");
         assertThat(en(Msg.of("ac.resolve.revealAgenda.button"))).isEqualTo("Reveal next Agenda");
     }
 
@@ -147,6 +149,6 @@ class ActionCardTargetTextTest extends BaseTi4Test {
     }
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 }

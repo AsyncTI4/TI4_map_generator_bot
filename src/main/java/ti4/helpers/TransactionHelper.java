@@ -51,7 +51,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.card.TransactionGenerator;
 import ti4.image.io.ImageUploads;
 import ti4.logging.BotLogger;
@@ -126,22 +125,8 @@ public class TransactionHelper {
     private static final int BLIND_FRAGMENT_BUTTONS = 3;
     private static final int BLIND_SECRET_BUTTONS = 3;
     private static final String BLACK_MARKET_MARKER = "_BMD_";
-    public static final String HIDDEN_AGENDA_REFUSAL =
-            ", this game is in Hidden Agenda mode, which does not allow transactions in the Agenda Phase.";
 
     record Shortfall(Player sender, Msg description) {}
-
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static Msg withRaw(Msg msg, String name, String value) {
-        return msg.with(name, Arg.raw(value));
-    }
 
     public static boolean useNewTransactionModel(Game game) {
         return game.isFowMode() ? game.getFowOption(FOWOption.NEW_TRANSACTIONS) : game.isNewTransactionMethod();
@@ -204,7 +189,7 @@ public class TransactionHelper {
 
     private static String identityFor(Game game, Player player, Player viewer, SupportedLanguage lang) {
         if (isHiddenFrom(game, player, viewer)) {
-            return text(Msg.of("transaction.offer.someone"), lang, game);
+            return Msg.of("fow.someoneCapital").build(lang);
         }
         return player.getRepresentation(false, false, true);
     }
@@ -332,7 +317,7 @@ public class TransactionHelper {
                     sender,
                     demand.getValue(),
                     ButtonHelperExplore.getNormalFragmentCount(sender, demand.getKey()),
-                    withRaw(Msg.of("transaction.shortfall.fragments"), "trait", demand.getKey()));
+                    Msg.of("transaction.shortfall.fragments").with("trait", demand.getKey()));
         }
         addCountShortfall(
                 shortfalls, sender, genericAcDemand, sender.getAcCount(), Msg.of("transaction.shortfall.actionCards"));
@@ -414,22 +399,16 @@ public class TransactionHelper {
             channel = game.getTableTalkChannel();
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    withRaw(
-                            withRaw(
-                                    Msg.of("transaction.accept.transacted"),
-                                    "first",
-                                    p1.getRepresentation(false, false)),
-                            "second",
-                            p2.getRepresentation(false, false)),
-                    Lang.of(game),
+                    Msg.of("transaction.accept.transacted")
+                            .with("first", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("second", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)),
                     game);
         }
 
         if (game.isFowMode()) {
             announceFogRatification(game, p1, p2);
         } else {
-            SupportedLanguage channelLang =
-                    channel == game.getTableTalkChannel() ? Lang.of(game) : Lang.forCorrectChannel(p1);
+            SupportedLanguage channelLang = channel == game.getTableTalkChannel() ? Lang.of(game) : Lang.of(p1);
             MessageHelper.sendMessageToChannel(channel, ratifiedSummary(p1, p2, game, channelLang));
         }
         Msg p1SummaryBeforeTransfer = acceptedSummary(p1, p1, p2, game);
@@ -486,12 +465,9 @@ public class TransactionHelper {
                                             ButtonHelper.getAgreedPNSendButtons(game, receiver, sender);
                                     MessageHelper.sendMessageToChannelWithButtons(
                                             sender.getCardsInfoThread(),
-                                            withPlayer(
-                                                    Msg.of("transaction.accept.choosePromissoryNote"),
-                                                    sender,
-                                                    PlayerForm.UNFOGGED),
+                                            Msg.of("transaction.accept.choosePromissoryNote")
+                                                    .withPlayer(sender, PlayerForm.UNFOGGED),
                                             Lang.of(sender),
-                                            game,
                                             stuffToTransButtons);
                                 }
                                 default -> resolveSpecificTransButtonPress(game, sender, spoofedButtonID, event, false);
@@ -557,8 +533,8 @@ public class TransactionHelper {
         ButtonHelperFactionSpecific.checkViabilityTradeConvoys(game, p1, p2);
 
         // Send Summary to Player's CardsInfo threads
-        MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), p1SummaryBeforeTransfer, Lang.of(p1), game);
-        MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), p2SummaryBeforeTransfer, Lang.of(p2), game);
+        MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), p1SummaryBeforeTransfer, Lang.of(p1));
+        MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), p2SummaryBeforeTransfer, Lang.of(p2));
 
         p1.clearTransactionItemsWithPlayer(p2);
         clearEntanglement(game, p1, p2);
@@ -574,20 +550,15 @@ public class TransactionHelper {
     }
 
     private static Msg acceptedSummary(Player recipient, Player p1, Player p2, Game game) {
-        return withRaw(
-                withPlayer(Msg.of("transaction.accept.privateSummary"), recipient, PlayerForm.UNFOGGED),
-                "offer",
-                buildTransactionOffer(p1, p2, game, false, null, Lang.of(recipient)));
+        return Msg.of("transaction.accept.privateSummary")
+                .withPlayer(recipient, PlayerForm.UNFOGGED)
+                .with("offer", buildTransactionOffer(p1, p2, game, false, null, Lang.of(recipient)));
     }
 
     private static String ratifiedSummary(Player p1, Player p2, Game game, SupportedLanguage lang) {
-        return text(
-                withRaw(
-                        Msg.of("transaction.accept.ratified"),
-                        "offer",
-                        buildTransactionOffer(p1, p2, game, true, null, lang)),
-                lang,
-                game);
+        return Msg.of("transaction.accept.ratified")
+                .with("offer", buildTransactionOffer(p1, p2, game, true, null, lang))
+                .build(lang);
     }
 
     static boolean hasOptedOutOfOwnTransactionPillage(Game game, Player player) {
@@ -631,8 +602,8 @@ public class TransactionHelper {
 
     private static void announceFogRatification(Game game, Player p1, Player p2) {
         if (AnonymousCommsService.isActive(game)) {
-            announceInAnonymousConversation(game, p1, p2, ratifiedSummary(p1, p2, game, Lang.forCorrectChannel(p1)));
-            announceInAnonymousConversation(game, p2, p1, ratifiedSummary(p1, p2, game, Lang.forCorrectChannel(p2)));
+            announceInAnonymousConversation(game, p1, p2, ratifiedSummary(p1, p2, game, Lang.of(p1)));
+            announceInAnonymousConversation(game, p2, p1, ratifiedSummary(p1, p2, game, Lang.of(p2)));
             notifyObserversOfRatifiedTransaction(game, p1, p2);
             return;
         }
@@ -642,9 +613,9 @@ public class TransactionHelper {
                                 thread, ratifiedSummary(p1, p2, game, Lang.of(game))),
                         () -> {
                             MessageHelper.sendMessageToChannel(
-                                    p1.getCorrectChannel(), ratifiedSummary(p1, p2, game, Lang.forCorrectChannel(p1)));
+                                    p1.getCorrectChannel(), ratifiedSummary(p1, p2, game, Lang.of(p1)));
                             MessageHelper.sendMessageToChannel(
-                                    p2.getCorrectChannel(), ratifiedSummary(p1, p2, game, Lang.forCorrectChannel(p2)));
+                                    p2.getCorrectChannel(), ratifiedSummary(p1, p2, game, Lang.of(p2)));
                         });
         notifyObserversOfRatifiedTransaction(game, p1, p2);
     }
@@ -662,10 +633,8 @@ public class TransactionHelper {
             MessageHelper.sendPrivateMessageToPlayer(
                     viewer,
                     game,
-                    withRaw(
-                            Msg.of("transaction.accept.ratified"),
-                            "offer",
-                            buildTransactionOffer(p1, p2, game, true, viewer, Lang.of(viewer))));
+                    Msg.of("transaction.accept.ratified")
+                            .with("offer", buildTransactionOffer(p1, p2, game, true, viewer, Lang.of(viewer))));
         }
     }
 
@@ -688,11 +657,11 @@ public class TransactionHelper {
             counts.merge(hiddenCategoryKey(parts[2]), hiddenCategoryAmount(parts[2], parts[3]), Integer::sum);
         }
         if (counts.isEmpty()) {
-            return "> - " + text(Msg.of("transaction.offer.hidden.nothing"), lang, game) + "\n";
+            return "> - " + Msg.of("transaction.offer.hidden.nothing").build(lang) + "\n";
         }
         List<String> parts = new ArrayList<>();
         counts.forEach((key, amount) ->
-                parts.add(text(Msg.of(key).with("amount", String.valueOf(amount)), lang, game)));
+                parts.add(Msg.of(key).with("amount", String.valueOf(amount)).build(lang)));
         return "> - " + String.join(", ", parts) + "\n";
     }
 
@@ -741,13 +710,9 @@ public class TransactionHelper {
                 trans.append('\n');
             }
             trans.append("> ")
-                    .append(text(
-                            withRaw(
-                                    Msg.of("transaction.offer.gives"),
-                                    "identity",
-                                    identityFor(game, player, viewer, lang)),
-                            lang,
-                            game))
+                    .append(Msg.of("transaction.offer.gives")
+                            .with("identity", identityFor(game, player, viewer, lang))
+                            .build(lang))
                     .append("\n");
             if (isHiddenFrom(game, player, viewer)) {
                 trans.append(describeHiddenContribution(transactionItems, player, game, lang));
@@ -770,7 +735,7 @@ public class TransactionHelper {
                     nothing = getNothingMessage();
                     game.setStoredValue(player.getFaction() + "NothingMessage", nothing);
                 }
-                trans.append("> - ").append(nothing).append('\n');
+                trans.append("> - ").append(emptyOfferText(nothing, lang)).append('\n');
             }
         }
 
@@ -823,11 +788,15 @@ public class TransactionHelper {
             }
             case "SendDebt" -> {
                 amountToTransact = Integer.parseInt(furtherDetail);
-                trans.append(text(Msg.of("transaction.item.sendDebt").with("count", amountToTransact), lang, game));
+                trans.append(Msg.of("transaction.item.sendDebt")
+                        .with("count", amountToTransact)
+                        .build(lang));
             }
             case "ClearDebt" -> {
                 amountToTransact = Integer.parseInt(furtherDetail);
-                trans.append(text(Msg.of("transaction.item.clearDebt").with("count", amountToTransact), lang, game));
+                trans.append(Msg.of("transaction.item.clearDebt")
+                        .with("count", amountToTransact)
+                        .build(lang));
             }
             case "shipOrders" ->
                 trans.append(Mapper.getRelic(furtherDetail).getName()).append(FactionEmojis.axis);
@@ -871,7 +840,7 @@ public class TransactionHelper {
             }
             case "Hydromorphic" -> {
                 if ("generic".equals(furtherDetail)) {
-                    trans.append("Hydromorphic card to be specified by player");
+                    trans.append(Msg.of("transaction.extra.specify").build(lang));
                 } else if (!hidePrivateCardText) {
                     int cardNumber = Integer.parseInt(furtherDetail);
                     String cardId = player.getHydromorphicCards().entrySet().stream()
@@ -881,10 +850,10 @@ public class TransactionHelper {
                             .orElse(null);
                     trans.append(
                             cardId == null
-                                    ? "Hydromorphic card"
+                                    ? Msg.of("transaction.extra.hydro").build(lang)
                                     : Mapper.getHydromorphicCard(cardId).getName());
                 } else {
-                    trans.append("Hydromorphic card");
+                    trans.append(Msg.of("transaction.extra.hydro").build(lang));
                 }
             }
             case "PNs" -> {
@@ -922,13 +891,9 @@ public class TransactionHelper {
                                         .append("_");
                             } else {
                                 trans.append(' ')
-                                        .append(text(
-                                                withRaw(
-                                                        Msg.of("transaction.item.unknownPromissoryNote"),
-                                                        "id",
-                                                        String.valueOf(id)),
-                                                lang,
-                                                game));
+                                        .append(Msg.of("transaction.item.unknownPromissoryNote")
+                                                .with("id", String.valueOf(id))
+                                                .build(lang));
                             }
                         }
                     }
@@ -976,12 +941,12 @@ public class TransactionHelper {
                                 .findFirst()
                                 .orElse(null);
                 if (unitKey == null) {
-                    trans.append("Mowshir Freeport unit");
+                    trans.append(Msg.of("transaction.extra.unit").build(lang));
                 } else {
                     trans.append(unitKey.unitEmoji())
                             .append(' ')
                             .append(unitKey.humanReadableName())
-                            .append(" in ")
+                            .append(" " + Msg.of("transaction.extra.in").build(lang) + " ")
                             .append(tile.getRepresentationForButtons(game, player));
                 }
             }
@@ -990,25 +955,28 @@ public class TransactionHelper {
             case "Relics" ->
                 trans.append(Mapper.getRelic(furtherDetail).getName()).append(ExploreEmojis.Relic);
             case "action" ->
-                trans.append(text(withRaw(Msg.of("transaction.item.action"), "action", furtherDetail), lang, game));
+                trans.append(Msg.of("transaction.item.action")
+                        .with("action", furtherDetail)
+                        .build(lang));
             case "details" -> {
                 if (viewer != null || (hidePrivateCardText && game.isLimitedWhispersMode())) {
-                    trans.append(text(Msg.of("transaction.item.redacted"), lang, game));
+                    trans.append(Msg.of("transaction.item.redacted").build(lang));
                 } else {
                     trans.append(MentionGuard.withoutAnyMentions(furtherDetail.replace("fin777", " ")));
                 }
             }
-            default -> trans.append(text(withRaw(Msg.of("transaction.item.unknown"), "item", item), lang, game));
+            default ->
+                trans.append(
+                        Msg.of("transaction.item.unknown").with("item", item).build(lang));
         }
         return trans.toString();
     }
 
     private static String toBeSpecified(int amount, String emoji, SupportedLanguage lang, Game game) {
-        return text(
-                withRaw(Msg.of("transaction.item.toBeSpecified"), "emoji", emoji)
-                        .with("count", String.valueOf(amount)),
-                lang,
-                game);
+        return Msg.of("transaction.item.toBeSpecified")
+                .with("emoji", emoji)
+                .with("count", String.valueOf(amount))
+                .build(lang);
     }
 
     private static List<String> nothingMessages() {
@@ -1255,6 +1223,11 @@ public class TransactionHelper {
                 "Hwat's This‽ A Transaction Proposal Woefully Underpopulated By Bees‽ My Briefcase Full Of Bees Ought To Put A Stop To That!");
     }
 
+    public static String emptyOfferText(String stored, SupportedLanguage lang) {
+        if (lang.isEnglish()) return stored.isEmpty() ? "Nothing" : stored;
+        return Msg.of("transaction.offer.hidden.nothing").build(lang);
+    }
+
     public static String getNothingMessage() {
         if (RandomHelper.isOneInX(1_000_000)) {
             return "The joy of sharing a one in a million empty transaction offer message";
@@ -1286,16 +1259,14 @@ public class TransactionHelper {
         if (hiddenAgendaBlocksTransactions(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    withPlayer(Msg.of("transaction.start.hiddenAgenda"), player, PlayerForm.REPRESENTATION),
-                    lang,
-                    game);
+                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player, PlayerForm.REPRESENTATION),
+                    lang);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                withPlayer(Msg.of("transaction.start.choosePlayer"), player, PlayerForm.REPRESENTATION),
+                Msg.of("transaction.start.choosePlayer").withPlayer(player, PlayerForm.REPRESENTATION),
                 lang,
-                game,
                 buttons);
     }
 
@@ -1330,15 +1301,19 @@ public class TransactionHelper {
         }
         boolean seeP1 = canSeeSheet(game, p1, player);
         boolean seeOpposing = canSeeSheet(game, opposing, player);
-        String blindNotice = " " + text(Msg.of("transaction.new.blindNotice"), lang, game);
-        String blindLegalityNotice = "\n" + text(Msg.of("transaction.new.blindLegality"), lang, game);
+        String blindNotice = " " + Msg.of("transaction.new.blindNotice").build(lang);
+        String blindLegalityNotice =
+                "\n" + Msg.of("transaction.new.blindLegality").build(lang);
         switch (thingToTrans) {
             case "MonumentUnits" -> {
-                message += " Please choose units to offer with **Mowshir Freeport**.";
+                message += " " + Msg.of("transaction.extra.freeport").build(lang);
                 stuffToTransButtons.addAll(MonumentsButtonHandler.getHacanMonumentUnitTradeButtons(game, p1, p2));
             }
             case "TGs" -> {
-                message += " " + text(Msg.of("transaction.new.tradeGoods").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.tradeGoods")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 int limit = seeP1 ? Math.min(p1.getTg(), 20) : BLIND_AMOUNT_BUTTONS;
                 if (!seeP1) message += blindNotice;
                 for (int x = 1; x <= limit; x++) {
@@ -1348,7 +1323,10 @@ public class TransactionHelper {
                 }
             }
             case "Comms" -> {
-                message += " " + text(Msg.of("transaction.new.commodities").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.commodities")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 int limit = seeP1 ? p1.getCommodities() : BLIND_AMOUNT_BUTTONS;
                 if (!seeP1) message += blindNotice;
                 for (int x = 1; x <= limit; x++) {
@@ -1359,7 +1337,10 @@ public class TransactionHelper {
                 }
             }
             case "ClearDebt" -> {
-                message += " " + text(Msg.of("transaction.new.clearDebt").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.clearDebt")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (int x = 1; x < p1.getDebtTokenCount(p2.getColor()) + 1; x++) {
                     Button transact = Buttons.green(
                             "offerToTransact_ClearDebt_" + p1.getColor() + "_" + p2.getColor() + "_" + x,
@@ -1368,7 +1349,10 @@ public class TransactionHelper {
                 }
             }
             case "SendDebt" -> {
-                message += " " + text(Msg.of("transaction.new.sendDebt").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.sendDebt")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (int x = 1; x < 6; x++) {
                     Button transact = Buttons.green(
                             "offerToTransact_SendDebt_" + p1.getColor() + "_" + p2.getColor() + "_" + x,
@@ -1377,25 +1361,34 @@ public class TransactionHelper {
                 }
             }
             case "shipOrders" -> {
-                message += " Please choose the _Axis Order_ you wish to " + requestOrOffer + ".";
+                message += " "
+                        + Msg.of("transaction.extra.choose.axis")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (String shipOrder : ButtonHelper.getPlayersShipOrders(p1)) {
                     Button transact = Buttons.green(
                             "offerToTransact_shipOrders_" + p1.getColor() + "_" + p2.getColor() + "_" + shipOrder,
-                            Mapper.getRelic(shipOrder).getName());
+                            Mapper.getRelic(shipOrder).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
             }
             case "starCharts" -> {
-                message += " Please choose the _Star Chart_ you wish to " + requestOrOffer + ".";
+                message += " "
+                        + Msg.of("transaction.extra.choose.chart")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (String starChart : ButtonHelper.getPlayersStarCharts(p1)) {
                     Button transact = Buttons.green(
                             "offerToTransact_starCharts_" + p1.getColor() + "_" + p2.getColor() + "_" + starChart,
-                            Mapper.getRelic(starChart).getName());
+                            Mapper.getRelic(starChart).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
             }
             case "Planets" -> {
-                message += " " + text(Msg.of("transaction.new.planet").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.planet")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (String planet : p1.getPlanetsAllianceMode()) {
                     if (planet.contains("custodia")
                             || planet.contains("ghoti")
@@ -1411,18 +1404,25 @@ public class TransactionHelper {
                 }
             }
             case "Technology" -> {
-                message += " " + text(Msg.of("transaction.new.technology").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.technology")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (String tech : p1.getTechs()) {
                     if (resolveAgeOfCommerceTechCheck(p1, p2, tech, game)) {
                         stuffToTransButtons.add(Buttons.gray(
                                 "offerToTransact_Technology_" + p1.getColor() + "_" + p2.getColor() + "_" + tech,
-                                Mapper.getTech(tech).getName()));
+                                Mapper.getTech(tech).localizedName(Lang.of(game))));
                     }
                 }
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
                 String leaderType = "EntanglementAgent".equals(thingToTrans) ? Constants.AGENT : Constants.COMMANDER;
-                message += " Please choose the " + leaderType + " you wish to " + requestOrOffer + ".";
+                message += " "
+                        + Msg.of("transaction.extra.choose.leader")
+                                .with("mode", requestOrOffer)
+                                .with("type", leaderType)
+                                .build(lang);
                 for (Leader leader : getEntanglementLeaders(p1, leaderType)) {
                     stuffToTransButtons.add(Buttons.gray(
                             "offerToTransact_" + thingToTrans + "_" + p1.getColor() + "_" + p2.getColor() + "_"
@@ -1431,16 +1431,22 @@ public class TransactionHelper {
                 }
             }
             case "EntanglementTechnology" -> {
-                message += " Please choose the faction technology you wish to " + requestOrOffer + ".";
+                message += " "
+                        + Msg.of("transaction.extra.choose.tech")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (String tech : getEntanglementTechs(p1)) {
                     stuffToTransButtons.add(Buttons.gray(
                             "offerToTransact_EntanglementTechnology_" + p1.getColor() + "_" + p2.getColor() + "_"
                                     + tech,
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
             }
             case "AlliancePlanets" -> {
-                message += " " + text(Msg.of("transaction.new.planet").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.planet")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 for (String planet : p1.getPlanets()) {
                     if (planet.contains("custodia") || planet.contains("ghoti")) {
                         continue;
@@ -1461,13 +1467,9 @@ public class TransactionHelper {
             case "ACs" -> {
                 if (!seeOpposing) message += blindLegalityNotice;
                 if (requesting) {
-                    message += text(
-                            withRaw(
-                                    Msg.of("transaction.new.actionCards.request"),
-                                    "player",
-                                    player.getRepresentation(false, false)),
-                            lang,
-                            game);
+                    message += Msg.of("transaction.new.actionCards.request")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(lang);
                     int limit = seeP1
                             ? Math.min(BLIND_CARD_BUTTONS, p1.getAcCount() + getMetamorphicActionCardCount(game, p1))
                             : BLIND_CARD_BUTTONS;
@@ -1480,19 +1482,15 @@ public class TransactionHelper {
                         stuffToTransButtons.add(transact);
                     }
                 } else {
-                    message += text(
-                            withRaw(
-                                            Msg.of("transaction.new.actionCards.offer"),
-                                            "player",
-                                            player.getRepresentation(false, false))
-                                    .with("mode", requestOrOffer),
-                            lang,
-                            game);
+                    message += Msg.of("transaction.new.actionCards.offer")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("mode", requestOrOffer)
+                            .build(lang);
                     for (String acShortHand : p1.getActionCards().keySet()) {
                         Button transact = Buttons.green(
                                 "offerToTransact_ACs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                         + p1.getActionCards().get(acShortHand),
-                                Mapper.getActionCard(acShortHand).getName());
+                                Mapper.getActionCard(acShortHand).localizedName(Lang.of(game)));
                         stuffToTransButtons.add(transact);
                     }
                     if (p1.hasUnlockedBreakthrough("morphabt")) {
@@ -1502,18 +1500,21 @@ public class TransactionHelper {
                             stuffToTransButtons.add(Buttons.green(
                                     "offerToTransact_ACs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                             + actionCard.getValue(),
-                                    Mapper.getActionCard(actionCard.getKey()).getName()));
+                                    Mapper.getActionCard(actionCard.getKey()).localizedName(Lang.of(game))));
                         }
                     }
                 }
             }
             case "Hydromorphic" -> {
-                message += player.getRepresentation(false, false) + " Please choose the Hydromorphic card you wish to "
-                        + requestOrOffer + ".";
+                message += player.getRepresentation(false, false) + " "
+                        + Msg.of("transaction.extra.choose.hydro")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 if (requesting && !seeP1) {
                     stuffToTransButtons.add(Buttons.green(
                             "offerToTransact_Hydromorphic_" + p1.getColor() + "_" + p2.getColor() + "_generic1",
-                            "Hydromorphic Card"));
+                            Msg.of("transaction.extra.hydro.button"),
+                            lang));
                 } else {
                     for (Map.Entry<String, Integer> card :
                             p1.getHydromorphicCards().entrySet()) {
@@ -1526,22 +1527,16 @@ public class TransactionHelper {
             }
             case "PNs" -> {
                 if (requesting) {
-                    message += text(
-                            withRaw(
-                                            Msg.of("transaction.new.promissoryNotes.request"),
-                                            "player",
-                                            player.getRepresentation(false, false))
-                                    .with("visible", seeP1 ? "yes" : "no"),
-                            lang,
-                            game);
+                    message += Msg.of("transaction.new.promissoryNotes.request")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("visible", Arg.yesNo(seeP1))
+                            .build(lang);
                     boolean hubris = player.hasAbility("hubris");
                     if (hubris) {
                         message += "\n"
-                                + text(
-                                        Msg.of("transaction.new.promissoryNotes.hubrisRequest")
-                                                .with("source", game.isFrankenGame() ? "ability" : "faction"),
-                                        lang,
-                                        game);
+                                + Msg.of("transaction.new.promissoryNotes.hubrisRequest")
+                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
+                                        .build(lang);
                     }
                     for (String pnShortHand : seeP1 ? p1.getPromissoryNotesOwned() : List.<String>of()) {
                         if (ButtonHelper.anyoneHaveInPlayArea(game, pnShortHand)) {
@@ -1556,36 +1551,33 @@ public class TransactionHelper {
                             stuffToTransButtons.add(Buttons.green(
                                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                                     + p1.getPromissoryNotes().get(pnShortHand),
-                                            promissoryNote.getName())
+                                            promissoryNote.localizedName(Lang.of(game)))
                                     .withEmoji(Emoji.fromFormatted(owner.fogSafeEmoji())));
                         } else {
                             stuffToTransButtons.add(Buttons.green(
                                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                                     + pnShortHand.replace("_", "fin9"),
-                                            promissoryNote.getName())
+                                            promissoryNote.localizedName(Lang.of(game)))
                                     .withEmoji(Emoji.fromFormatted(owner.fogSafeEmoji())));
                         }
                     }
                     Button transact = Button.primary(
                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_" + "generic1",
-                            text(Msg.of("transaction.new.promissoryNotes.tbd.button"), lang, game));
+                            Msg.of("transaction.new.promissoryNotes.tbd.button").build(lang));
 
                     stuffToTransButtons.add(transact);
                 } else {
                     boolean hubris = !game.isFowMode() && p2.hasAbility("hubris");
                     if (hubris) {
                         message += "\n"
-                                + text(
-                                        Msg.of("transaction.new.promissoryNotes.hubrisSend")
-                                                .with("source", game.isFrankenGame() ? "ability" : "faction"),
-                                        lang,
-                                        game);
+                                + Msg.of("transaction.new.promissoryNotes.hubrisSend")
+                                        .with("source", game.isFrankenGame() ? "ability" : "faction")
+                                        .build(lang);
                     }
-                    message += text(
-                            withPlayer(Msg.of("transaction.new.promissoryNotes.offer"), p1, PlayerForm.UNFOGGED_NO_PING)
-                                    .with("mode", requestOrOffer),
-                            lang,
-                            game);
+                    message += Msg.of("transaction.new.promissoryNotes.offer")
+                            .withPlayer(p1, PlayerForm.UNFOGGED_NO_PING)
+                            .with("mode", requestOrOffer)
+                            .build(lang);
                     for (String pnShortHand : p1.getPromissoryNotes().keySet()) {
                         if (p1.getPromissoryNotesInPlayArea().contains(pnShortHand)
                                 || HubrisAllianceRule.hidesFromSender(game, p2, pnShortHand)) {
@@ -1597,44 +1589,39 @@ public class TransactionHelper {
                             Button transact = Buttons.green(
                                             "offerToTransact_PNs_" + p1.getColor() + "_" + p2.getColor() + "_"
                                                     + p1.getPromissoryNotes().get(pnShortHand),
-                                            promissoryNote.getName())
+                                            promissoryNote.localizedName(Lang.of(game)))
                                     .withEmoji(Emoji.fromFormatted(owner.fogSafeEmoji()));
                             stuffToTransButtons.add(transact);
                         } else {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
-                                    withRaw(
-                                            withRaw(
-                                                    withPlayer(
-                                                            Msg.of("transaction.new.promissoryNotes.nullOwner"),
-                                                            player,
-                                                            PlayerForm.REPRESENTATION),
+                                    Msg.of("transaction.new.promissoryNotes.nullOwner")
+                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .with(
                                                     "number",
                                                     String.valueOf(p1.getPromissoryNotes()
-                                                            .get(pnShortHand))),
-                                            "id",
-                                            pnShortHand),
-                                    Lang.forCorrectChannel(player),
-                                    game);
+                                                            .get(pnShortHand)))
+                                            .with("id", pnShortHand),
+                                    Lang.of(player));
                         }
                     }
                 }
-                message += "\n " + text(Msg.of("transaction.promissoryNotes.onePerTransaction"), lang, game);
+                message += "\n "
+                        + Msg.of("transaction.promissoryNotes.onePerTransaction")
+                                .build(lang);
                 if (game.isNoSwapMode()) {
                     message += "\n### "
-                            + text(Msg.of("transaction.promissoryNotes.noSwap").with("period", "yes"), lang, game);
+                            + Msg.of("transaction.promissoryNotes.noSwap")
+                                    .with("period", Arg.yesNo(true))
+                                    .build(lang);
                 }
             }
             case "SOs" -> {
                 if (!seeOpposing) message += blindLegalityNotice;
                 if (requesting) {
-                    message += text(
-                            withRaw(
-                                    Msg.of("transaction.new.secretObjectives.request"),
-                                    "player",
-                                    player.getRepresentation(false, false)),
-                            lang,
-                            game);
+                    message += Msg.of("transaction.new.secretObjectives.request")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(lang);
 
                     int limit = secretRequestPickerLimit(p1, seeP1);
                     String prefix = "offerToTransact_SOs_" + p1.getColor() + "_" + p2.getColor() + "_generic";
@@ -1647,23 +1634,22 @@ public class TransactionHelper {
                                 CardEmojis.SecretObjective));
                     }
                 } else {
-                    message += text(
-                            withRaw(
-                                            Msg.of("transaction.new.secretObjectives.offer"),
-                                            "player",
-                                            player.getRepresentation(false, false))
-                                    .with("mode", requestOrOffer),
-                            lang,
-                            game);
+                    message += Msg.of("transaction.new.secretObjectives.offer")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("mode", requestOrOffer)
+                            .build(lang);
                     String prefix = "offerToTransact_SOs_" + p1.getColor() + "_" + p2.getColor() + "_";
                     for (String soID : p1.getSecretsUnscored().keySet()) {
-                        String name = Mapper.getSecretObjective(soID).getName();
+                        String name = Mapper.getSecretObjective(soID).localizedName(lang);
                         stuffToTransButtons.add(Buttons.green(prefix + soID, name, CardEmojis.SecretObjective));
                     }
                 }
             }
             case "Frags" -> {
-                message += " " + text(Msg.of("transaction.new.fragments").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.fragments")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 if (!seeP1) message += blindNotice;
                 String prefix = "offerToTransact_Frags_" + p1.getColor() + "_" + p2.getColor();
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.CULTURAL, seeP1); x++) {
@@ -1700,7 +1686,10 @@ public class TransactionHelper {
                 }
             }
             case "Relics" -> {
-                message += " " + text(Msg.of("transaction.new.relics").with("mode", requestOrOffer), lang, game);
+                message += " "
+                        + Msg.of("transaction.new.relics")
+                                .with("mode", requestOrOffer)
+                                .build(lang);
                 String prefix = "offerToTransact_Relics_" + p1.getColor() + "_" + p2.getColor();
 
                 boolean blackmarket =
@@ -1712,7 +1701,7 @@ public class TransactionHelper {
                     tradableRelics.addAll(p1.getActualRelics());
                 }
                 for (String relic : tradableRelics) {
-                    String name = Mapper.getRelic(relic).getName();
+                    String name = Mapper.getRelic(relic).localizedName(lang);
                     stuffToTransButtons.add(Buttons.gray(prefix + "_" + relic, name, ExploreEmojis.Relic));
                 }
             }
@@ -1725,12 +1714,15 @@ public class TransactionHelper {
                 String modalId = "finishDealDetails_" + other;
                 String fieldID = "details";
                 TextInput summary = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
-                        .setPlaceholder(text(Msg.of("transaction.details.placeholder"), lang, game))
-                        .setValue(text(Msg.of("transaction.details.valueOffer"), lang, game))
+                        .setPlaceholder(
+                                Msg.of("transaction.details.placeholder").build(lang))
+                        .setValue(Msg.of("transaction.details.valueOffer").build(lang))
                         .build();
 
-                Modal modal = Modal.create(modalId, text(Msg.of("transaction.details.title"), lang, game))
-                        .addComponents(Label.of(text(Msg.of("transaction.details.label"), lang, game), summary))
+                Modal modal = Modal.create(
+                                modalId, Msg.of("transaction.details.title").build(lang))
+                        .addComponents(
+                                Label.of(Msg.of("transaction.details.label").build(lang), summary))
                         .build();
 
                 event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -1745,11 +1737,14 @@ public class TransactionHelper {
                 String modalId = "finishDealDetailsInvert_" + other;
                 String fieldID = "details";
                 TextInput summary = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
-                        .setPlaceholder(text(Msg.of("transaction.details.placeholder"), lang, game))
-                        .setValue(text(Msg.of("transaction.details.valueRequest"), lang, game))
+                        .setPlaceholder(
+                                Msg.of("transaction.details.placeholder").build(lang))
+                        .setValue(Msg.of("transaction.details.valueRequest").build(lang))
                         .build();
-                Modal modal = Modal.create(modalId, text(Msg.of("transaction.details.title"), lang, game))
-                        .addComponents(Label.of(text(Msg.of("transaction.details.label"), lang, game), summary))
+                Modal modal = Modal.create(
+                                modalId, Msg.of("transaction.details.title").build(lang))
+                        .addComponents(
+                                Label.of(Msg.of("transaction.details.label").build(lang), summary))
                         .build();
                 event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
                 return;
@@ -1764,14 +1759,16 @@ public class TransactionHelper {
     private static String clickPrompt(
             Msg header, Player player, Player opposing, Player target, boolean offering, boolean more, Game game) {
         SupportedLanguage lang = Lang.of(player);
-        Msg click = withRaw(Msg.of("transaction.offer.click"), "player", target.getRepresentation(false, false))
+        Msg click = Msg.of("transaction.offer.click")
+                .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                 .with("direction", offering ? "offer" : "request")
-                .with("more", more ? "yes" : "no");
-        return currentOffer(header, player, opposing, game, lang) + text(click, lang, game);
+                .with("more", Arg.yesNo(more));
+        return currentOffer(header, player, opposing, game, lang) + click.build(lang);
     }
 
     private static String currentOffer(Msg header, Player player, Player opposing, Game game, SupportedLanguage lang) {
-        return text(withRaw(header, "offer", buildTransactionOffer(player, opposing, game, false, lang)), lang, game);
+        return header.with("offer", buildTransactionOffer(player, opposing, game, false, lang))
+                .build(lang);
     }
 
     private static Modal buildTransactionModel(Player p1, Player p2) {
@@ -1825,6 +1822,7 @@ public class TransactionHelper {
         String thoughts = MentionGuard.withoutAnyMentions(mapping.getAsString());
         Player opposing = game.getPlayerFromColorOrFaction(modalID.split("_")[1]);
         if (opposing == null) return;
+        rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + player.getFaction() + "_receiving" + opposing.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
         String message = clickPrompt(
@@ -1841,7 +1839,7 @@ public class TransactionHelper {
         var userSettings = UserSettingsManager.get(userId);
         userSettings.setTrackRecord(thoughts.replace("\n", ""));
         UserSettingsManager.save(userSettings);
-        String confirmation = text(Msg.of("transaction.trackRecord.saved"), Lang.of(event, null), null);
+        String confirmation = Msg.of("transaction.trackRecord.saved").build(Lang.of(event, null));
         if (event.getMessage() == null) {
             MessageHelper.sendMessageToChannel(event.getChannel(), confirmation);
             return;
@@ -1855,6 +1853,7 @@ public class TransactionHelper {
         String thoughts = MentionGuard.withoutAnyMentions(mapping.getAsString());
         Player opposing = game.getPlayerFromColorOrFaction(modalID.split("_")[1]);
         if (opposing == null) return;
+        rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + opposing.getFaction() + "_receiving" + player.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
         String message = clickPrompt(
@@ -1878,9 +1877,10 @@ public class TransactionHelper {
                         || "EntanglementTechnology".equals(item))
                 && !isEntanglementActive(game, p1, p2)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "That Entanglement transaction is no longer active.");
+                    event, Msg.of("transaction.extra.expired").build(game));
             return;
         }
+        rescindSentOffer(game, player, player == p2 ? p1 : p2);
         if ("washComms".equalsIgnoreCase(item)) {
             int oldP1Comms = p1.getCommodities();
             int newP1Comms = 0;
@@ -1980,9 +1980,11 @@ public class TransactionHelper {
     public static void sendOffer(Game game, Player player, String buttonID, ButtonInteractionEvent event) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) return;
+        rescindSentOffer(game, player, p2);
         MessageHelper.sendMessageToCorrectChannel(
                 player,
-                withPlayer(Msg.of("transaction.send.sent"), player, PlayerForm.REPRESENTATION_NO_PING)
+                Msg.of("transaction.send.sent")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)));
         PillageNotice pillageNotice = buildPillageNotice(game, player, p2);
         TextChannel tableTalkChannel = game.getTableTalkChannel();
@@ -1999,11 +2001,11 @@ public class TransactionHelper {
                 }
             }
             if (!sentMeme) {
-                Msg offerMessage = withPlayer(
-                                Msg.of("transaction.send.public"), player, PlayerForm.REPRESENTATION_NO_PING)
+                Msg offerMessage = Msg.of("transaction.send.public")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                         .with("offer", Arg.raw(publicOfferText));
-                MessageHelper.sendMessageToChannel(tableTalkChannel, offerMessage, Lang.of(game), game);
+                MessageHelper.sendMessageToChannel(tableTalkChannel, offerMessage, game);
             }
         }
 
@@ -2023,42 +2025,34 @@ public class TransactionHelper {
             }
         }
 
+        String offerSuffix = "_" + openOffer(game, player, p2, bmdSuffix) + bmdSuffix;
         SupportedLanguage senderLang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
-                "rescindOffer_" + p2.getColor() + bmdSuffix, Msg.of("transaction.send.rescind.button"), senderLang));
+                "rescindOffer_" + p2.getColor() + offerSuffix, Msg.of("transaction.send.rescind.button"), senderLang));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                withPlayer(Msg.of("transaction.send.yours"), player, PlayerForm.REPRESENTATION_NO_PING)
+                Msg.of("transaction.send.yours")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                         .with(
                                 "offer",
                                 Arg.raw(buildTradeOfferText(player, p2, game, false, pillageNotice, senderLang))),
                 senderLang,
-                game,
                 buttons);
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
 
-        int offerNumber = 1;
-        String key = "offerFrom" + player.getFaction() + "To" + p2.getFaction();
-        if (!game.getStoredValue(key).isEmpty()) {
-            offerNumber = Integer.parseInt(game.getStoredValue(key)) + 1;
-        }
-        game.setStoredValue(key, offerNumber + "");
-
         SupportedLanguage receiverLang = Lang.of(p2);
         buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                "acceptOffer_" + player.getColor() + "_" + offerNumber + bmdSuffix,
-                Msg.of("transaction.send.accept.button"),
-                receiverLang));
+                "acceptOffer_" + player.getColor() + offerSuffix, Msg.of("common.accept.button"), receiverLang));
         buttons.add(Buttons.red(
-                "rejectOffer_" + player.getColor() + bmdSuffix,
+                "rejectOffer_" + player.getColor() + offerSuffix,
                 Msg.of("transaction.send.reject.button"),
                 receiverLang));
         buttons.add(Buttons.red(
-                "resetOffer_" + player.getColor() + bmdSuffix,
+                "resetOffer_" + player.getColor() + offerSuffix,
                 Msg.of("transaction.send.counter.button"),
                 receiverLang));
         String p2OfferMsg = receivedOffer(game, player, p2, pillageNotice, receiverLang);
@@ -2076,25 +2070,24 @@ public class TransactionHelper {
 
     private static String receivedOffer(
             Game game, Player p1, Player p2, PillageNotice pillageNotice, SupportedLanguage lang) {
-        return text(
-                withPlayer(Msg.of("transaction.send.received"), p2, PlayerForm.REPRESENTATION)
-                        .with("sender", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("offer", Arg.raw(buildTradeOfferText(p1, p2, game, false, pillageNotice, lang))),
-                lang,
-                game);
+        return Msg.of("transaction.send.received")
+                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                .with("sender", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
+                .with("offer", Arg.raw(buildTradeOfferText(p1, p2, game, false, pillageNotice, lang)))
+                .build(lang);
     }
 
     private static String fogOfferPointer(
             Game game, Player p1, Player p2, PillageNotice pillageNotice, String jumpUrl, SupportedLanguage lang) {
         return receivedOffer(game, p1, p2, pillageNotice, lang) + "\n"
-                + text(withRaw(Msg.of("transaction.send.fogPointer"), "url", jumpUrl), lang, game);
+                + Msg.of("transaction.send.fogPointer").with("url", jumpUrl).build(lang);
     }
 
     private static void postFogOfferPointer(
             Game game, Player p1, Player p2, PillageNotice pillageNotice, String jumpUrl) {
         if (AnonymousCommsService.isActive(game)) {
             AnonymousCommsService.postToConversationLater(
-                    game, p2, p1, fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.forCorrectChannel(p2)));
+                    game, p2, p1, fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.of(p2)));
             return;
         }
         FowCommunicationThreadService.findOpenCommThread(game, p1, p2)
@@ -2103,7 +2096,7 @@ public class TransactionHelper {
                                 thread, fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.of(game))),
                         () -> MessageHelper.sendMessageToChannel(
                                 p2.getPrivateChannel(),
-                                fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.forCorrectChannel(p2))));
+                                fogOfferPointer(game, p1, p2, pillageNotice, jumpUrl, Lang.of(p2))));
     }
 
     private static String buildTradeOfferText(
@@ -2123,24 +2116,31 @@ public class TransactionHelper {
     private record PillageNotice(String organization, Map<String, List<String>> pillagersToPillaged) {}
 
     private static String renderPillageNotice(PillageNotice pillageNotice, SupportedLanguage lang, Game game) {
-        StringBuilder notice = new StringBuilder(text(
-                withRaw(Msg.of("transaction.pillage.header"), "organization", pillageNotice.organization()),
-                lang,
-                game));
+        StringBuilder notice = new StringBuilder(Msg.of("transaction.pillage.header")
+                .with(
+                        "organization",
+                        lang.isEnglish()
+                                ? pillageNotice.organization()
+                                : Msg.of("transaction.extra.pillageSource").build(lang))
+                .build(lang));
         for (Map.Entry<String, List<String>> pillagerToPillaged :
                 pillageNotice.pillagersToPillaged().entrySet()) {
             List<String> pillaged = pillagerToPillaged.getValue();
-            Msg line = withRaw(Msg.of("transaction.pillage.line"), "tg", MiscEmojis.tg.toString())
+            boolean hasSecond = pillaged.size() > 1;
+            Msg line = Msg.of("transaction.pillage.line")
+                    .with("tg", MiscEmojis.tg.toString())
                     .with("first", Arg.raw(pillaged.getFirst()))
                     .with(
                             "second",
                             Arg.raw(
-                                    pillaged.size() > 1
-                                            ? String.join(" and ", pillaged.subList(1, pillaged.size()))
+                                    hasSecond
+                                            ? String.join(
+                                                    " " + Msg.of("common.and").build(lang) + " ",
+                                                    pillaged.subList(1, pillaged.size()))
                                             : ""))
-                    .with("hasSecond", pillaged.size() > 1 ? "yes" : "no")
+                    .with("hasSecond", Arg.yesNo(hasSecond))
                     .with("pillager", Arg.raw(pillagerToPillaged.getKey()));
-            notice.append("\n").append(text(line, lang, game));
+            notice.append("\n").append(line.build(lang));
         }
         return notice.toString();
     }
@@ -2232,7 +2232,7 @@ public class TransactionHelper {
 
         switch (thingToTrans) {
             case "TGs" -> {
-                String message = text(Msg.of("transaction.old.tradeGoods"), lang, game);
+                String message = Msg.of("transaction.old.tradeGoods").build(lang);
                 for (int x = 1; x < p1.getTg() + 1 && x < 21; x++) {
                     Button transact = Buttons.green(
                             factionChecker + "send_TGs_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + x,
@@ -2242,7 +2242,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "Comms" -> {
-                String message = text(Msg.of("transaction.old.commodities"), lang, game);
+                String message = Msg.of("transaction.old.commodities").build(lang);
                 for (int x = 1; x < p1.getCommodities() + 1; x++) {
                     Button transact = Buttons.green(
                             factionChecker + "send_Comms_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + x,
@@ -2252,7 +2252,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "ClearDebt" -> {
-                String message = text(Msg.of("transaction.old.clearDebt"), lang, game);
+                String message = Msg.of("transaction.old.clearDebt").build(lang);
                 for (int x = 1; x < p1.getDebtTokenCount(p2.getColor()) + 1; x++) {
                     Button transact = Buttons.green(
                             factionChecker + "send_ClearDebt_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + x,
@@ -2262,7 +2262,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "SendDebt" -> {
-                String message = text(Msg.of("transaction.old.sendDebt"), lang, game);
+                String message = Msg.of("transaction.old.sendDebt").build(lang);
                 for (int x = 1; x < 6; x++) {
                     Button transact = Buttons.green(
                             factionChecker + "send_SendDebt_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + x,
@@ -2272,49 +2272,54 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "shipOrders" -> {
-                String message = "Please choose the _Axis Order_ you wish to send.";
+                String message = Msg.of("transaction.extra.axis").build(lang);
                 for (String shipOrder : ButtonHelper.getPlayersShipOrders(p1)) {
                     Button transact = Buttons.green(
                             factionChecker + "send_shipOrders_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                     + shipOrder,
-                            Mapper.getRelic(shipOrder).getName());
+                            Mapper.getRelic(shipOrder).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "starCharts" -> {
-                String message = "Please choose the _Star Chart_ you wish to send.";
+                String message = Msg.of("transaction.extra.chart").build(lang);
                 for (String starChart : ButtonHelper.getPlayersStarCharts(p1)) {
                     Button transact = Buttons.green(
                             factionChecker + "send_starCharts_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                     + starChart,
-                            Mapper.getRelic(starChart).getName());
+                            Mapper.getRelic(starChart).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "Planets" -> {
-                String message = text(Msg.of("transaction.old.planet").with("period", "yes"), lang, game);
+                String message = Msg.of("transaction.old.planet")
+                        .with("period", Arg.yesNo(true))
+                        .build(lang);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
                         message,
                         ButtonHelperFactionSpecific.getTradePlanetsWithHacanMechButtons(p1, p2, game));
             }
             case "AlliancePlanets" -> {
-                String message = text(Msg.of("transaction.old.planet").with("period", "no"), lang, game);
+                String message = Msg.of("transaction.old.planet")
+                        .with("period", Arg.yesNo(false))
+                        .build(lang);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
                         message,
                         ButtonHelper.getTradePlanetsWithAlliancePartnerButtons(p1, p2, game));
             }
             case "ACs" -> {
-                String message = text(
-                        withPlayer(Msg.of("transaction.old.actionCards"), p1, PlayerForm.REPRESENTATION), lang, game);
+                String message = Msg.of("transaction.old.actionCards")
+                        .withPlayer(p1, PlayerForm.REPRESENTATION)
+                        .build(lang);
                 for (String acShortHand : p1.getActionCards().keySet()) {
                     Button transact = Buttons.green(
                             factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                     + p1.getActionCards().get(acShortHand),
-                            Mapper.getActionCard(acShortHand).getName());
+                            Mapper.getActionCard(acShortHand).localizedName(Lang.of(game)));
                     stuffToTransButtons.add(transact);
                 }
                 if (p1.hasUnlockedBreakthrough("morphabt")) {
@@ -2324,14 +2329,15 @@ public class TransactionHelper {
                         stuffToTransButtons.add(Buttons.green(
                                 factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                         + actionCard.getValue(),
-                                Mapper.getActionCard(actionCard.getKey()).getName()));
+                                Mapper.getActionCard(actionCard.getKey()).localizedName(Lang.of(game))));
                     }
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
             case "Hydromorphic" -> {
-                String message =
-                        p1.getRepresentationUnfogged() + ", please choose the Hydromorphic card you wish to send.";
+                String message = Msg.of("transaction.extra.sendHydro")
+                        .withPlayer(p1, PlayerForm.UNFOGGED)
+                        .build(lang);
                 for (Map.Entry<String, Integer> card : p1.getHydromorphicCards().entrySet()) {
                     stuffToTransButtons.add(Buttons.green(
                             factionChecker + "send_Hydromorphic_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2342,8 +2348,9 @@ public class TransactionHelper {
             }
             case "PNs" -> {
                 PromissoryNoteHelper.sendPromissoryNoteInfo(game, p1, false);
-                String message = text(
-                        withPlayer(Msg.of("transaction.old.promissoryNotes"), p1, PlayerForm.UNFOGGED), lang, game);
+                String message = Msg.of("transaction.accept.choosePromissoryNote")
+                        .withPlayer(p1, PlayerForm.UNFOGGED)
+                        .build(lang);
 
                 for (String pnShortHand : p1.getPromissoryNotes().keySet()) {
                     // TODO: normal games hide any note ending in "an" from a Hubris holder, not only "_an" Alliances.
@@ -2361,11 +2368,12 @@ public class TransactionHelper {
                     if (game.isFowMode()) {
                         transact = Buttons.green(
                                 factionChecker + "send_PNs_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + intID,
-                                PromissoryNoteHelper.ownerColorPrefix(owner, pnShortHand) + promissoryNote.getName());
+                                PromissoryNoteHelper.ownerColorPrefix(owner, pnShortHand)
+                                        + promissoryNote.localizedName(Lang.of(game)));
                     } else {
                         transact = Buttons.green(
                                 factionChecker + "send_PNs_" + FoWHelper.factionOrColorForButtonId(p2) + "_" + intID,
-                                promissoryNote.getName(),
+                                promissoryNote.localizedName(Lang.of(game)),
                                 owner.getFactionEmoji());
                     }
                     stuffToTransButtons.add(transact);
@@ -2377,18 +2385,15 @@ public class TransactionHelper {
                     MessageHelper.sendMessageToChannel(
                             p1.getCardsInfoThread(),
                             "### "
-                                    + text(
-                                            Msg.of("transaction.promissoryNotes.noSwap")
-                                                    .with("period", "no"),
-                                            lang,
-                                            game));
+                                    + Msg.of("transaction.promissoryNotes.noSwap")
+                                            .with("period", Arg.yesNo(false))
+                                            .build(lang));
                 }
             }
             case "SOs" -> {
-                String message = text(
-                        withPlayer(Msg.of("transaction.old.secretObjectives"), p1, PlayerForm.REPRESENTATION),
-                        lang,
-                        game);
+                String message = Msg.of("transaction.old.secretObjectives")
+                        .withPlayer(p1, PlayerForm.REPRESENTATION)
+                        .build(lang);
 
                 String prefix = factionChecker + "send_SOs_" + FoWHelper.factionOrColorForButtonId(p2) + "_";
                 for (Map.Entry<String, Integer> secret : p1.getSecretsUnscored().entrySet()) {
@@ -2399,13 +2404,13 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
             case "Technology" -> {
-                String message = text(Msg.of("transaction.old.technology"), lang, game);
+                String message = Msg.of("transaction.old.technology").build(lang);
                 for (String tech : p1.getTechs()) {
                     if (resolveAgeOfCommerceTechCheck(p1, p2, tech, game)) {
                         Button transact = Buttons.gray(
                                 factionChecker + "send_Technology_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                                         + tech,
-                                Mapper.getTech(tech).getName());
+                                Mapper.getTech(tech).localizedName(Lang.of(game)));
                         stuffToTransButtons.add(transact);
                     }
                 }
@@ -2413,7 +2418,9 @@ public class TransactionHelper {
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
                 String leaderType = "EntanglementAgent".equals(thingToTrans) ? Constants.AGENT : Constants.COMMANDER;
-                String message = "Please choose the " + leaderType + " you wish to send.";
+                String message = Msg.of("transaction.extra.sendLeader")
+                        .with("type", leaderType)
+                        .build(lang);
                 for (Leader leader : getEntanglementLeaders(p1, leaderType)) {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_" + thingToTrans + "_" + FoWHelper.factionOrColorForButtonId(p2)
@@ -2423,17 +2430,17 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
             case "EntanglementTechnology" -> {
-                String message = "Please choose the faction technology you wish to send.";
+                String message = Msg.of("transaction.extra.sendTech").build(lang);
                 for (String tech : getEntanglementTechs(p1)) {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_EntanglementTechnology_" + FoWHelper.factionOrColorForButtonId(p2)
                                     + "_" + tech,
-                            Mapper.getTech(tech).getName()));
+                            Mapper.getTech(tech).localizedName(Lang.of(game))));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
             case "Frags" -> {
-                String message = text(Msg.of("transaction.old.fragments"), lang, game);
+                String message = Msg.of("transaction.old.fragments").build(lang);
 
                 int culturalFragments = ButtonHelperExplore.getNormalFragmentCount(p1, Constants.CULTURAL);
                 int industrialFragments = ButtonHelperExplore.getNormalFragmentCount(p1, Constants.INDUSTRIAL);
@@ -2443,8 +2450,7 @@ public class TransactionHelper {
                     for (int x = 1; x < culturalFragments + 1; x++) {
                         Button transact = Buttons.blue(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_CRF" + x,
-                                Msg.of("transaction.old.fragments.cultural.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.cultural.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2453,8 +2459,7 @@ public class TransactionHelper {
                     for (int x = 1; x < industrialFragments + 1; x++) {
                         Button transact = Buttons.green(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_IRF" + x,
-                                Msg.of("transaction.old.fragments.industrial.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.industrial.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2463,8 +2468,7 @@ public class TransactionHelper {
                     for (int x = 1; x < hazardousFragments + 1; x++) {
                         Button transact = Buttons.red(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_HRF" + x,
-                                Msg.of("transaction.old.fragments.hazardous.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.hazardous.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2474,8 +2478,7 @@ public class TransactionHelper {
                     for (int x = 1; x < frontierFragments + 1; x++) {
                         Button transact = Buttons.gray(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_URF" + x,
-                                Msg.of("transaction.old.fragments.frontier.button")
-                                        .with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.frontier.button").with("count", String.valueOf(x)),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2486,12 +2489,12 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, stuffToTransButtons);
             }
             case "Relics" -> {
-                String message = text(Msg.of("transaction.old.relics"), lang, game);
+                String message = Msg.of("transaction.old.relics").build(lang);
                 String prefix = "send_Relics_" + FoWHelper.factionOrColorForButtonId(p2) + "_";
                 Set<String> relics = new HashSet<>(p1.getActualRelics());
                 relics.addAll(p1.getTradableRelics());
                 for (String relic : relics) {
-                    String name = Mapper.getRelic(relic).getName();
+                    String name = Mapper.getRelic(relic).localizedName(lang);
                     stuffToTransButtons.add(Buttons.gray(prefix + relic, name, ExploreEmojis.Relic));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
@@ -2516,13 +2519,11 @@ public class TransactionHelper {
                         || "EntanglementTechnology".equals(thingToTrans))
                 && !isEntanglementActive(game, p1, p2)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "That Entanglement transaction is no longer active.");
+                    event, Msg.of("transaction.extra.expired").build(game));
             return;
         }
 
         Function<SupportedLanguage, String> message2 = _ -> "";
-        String ident = p1.getRepresentation();
-        String ident2 = p2.getRepresentation();
         switch (thingToTrans) {
             case "TGs" -> {
                 int tgAmount = Integer.parseInt(amountToTrans);
@@ -2602,8 +2603,12 @@ public class TransactionHelper {
                         game);
             }
             case "shipOrders", "starCharts" -> {
-                message2 = literal(
-                        ident + " sent " + Mapper.getRelic(amountToTrans).getName() + " to " + ident2);
+                message2 = lines(
+                        List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
+                                .with(
+                                        "item",
+                                        Arg.raw(Mapper.getRelic(amountToTrans).getName()))),
+                        game);
                 if (!p1.hasRelic(amountToTrans)) {
                     if (amountToTrans.contains("duplicate") && p1.hasRelic(amountToTrans.replace("duplicate", ""))) {
                         amountToTrans = amountToTrans.replace("duplicate", "");
@@ -2636,8 +2641,8 @@ public class TransactionHelper {
             }
             case "ACs" -> {
                 message2 = lines(
-                        List.of(withRaw(
-                                sentLine(Msg.of("transaction.sent.actionCard"), p1, p2), "number", amountToTrans)),
+                        List.of(sentLine(Msg.of("transaction.sent.actionCard"), p1, p2)
+                                .with("number", amountToTrans)),
                         game);
                 int acNum = Integer.parseInt(amountToTrans);
                 String acID = null;
@@ -2647,7 +2652,7 @@ public class TransactionHelper {
                                         && game.getDiscardACStatus().get(actionCard.getKey()) == ACStatus.morphabt);
                 if (!p1.getActionCards().containsValue(acNum) && !fromMetamorphic) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(), Msg.of("transaction.sent.actionCardMissing"), Lang.of(p1), game);
+                            event.getMessageChannel(), Msg.of("transaction.sent.actionCardMissing"), Lang.of(p1));
                     return;
                 }
                 for (Map.Entry<String, Integer> ac : p1.getActionCards().entrySet()) {
@@ -2658,10 +2663,7 @@ public class TransactionHelper {
                 if (fromMetamorphic) {
                     if (!game.pickActionCard(p2.getUserID(), acNum)) {
                         MessageHelper.sendMessageToChannel(
-                                event.getMessageChannel(),
-                                Msg.of("transaction.sent.actionCardMissing"),
-                                Lang.of(p1),
-                                game);
+                                event.getMessageChannel(), Msg.of("transaction.sent.actionCardMissing"), Lang.of(p1));
                         return;
                     }
                 } else {
@@ -2679,10 +2681,8 @@ public class TransactionHelper {
                 blackMarket |= p1.hasStoredValue("bmd") || p2.hasStoredValue("bmd");
                 if (!p1.hasAbility("arbiters") && !p2.hasAbility("arbiters") && !blackMarket) {
                     if (game.isFowMode()) {
-                        MessageHelper.sendMessageToChannel(
-                                p1.getPrivateChannel(), message2.apply(Lang.forCorrectChannel(p1)));
-                        MessageHelper.sendMessageToChannel(
-                                p2.getPrivateChannel(), message2.apply(Lang.forCorrectChannel(p2)));
+                        MessageHelper.sendMessageToChannel(p1.getPrivateChannel(), message2.apply(Lang.of(p1)));
+                        MessageHelper.sendMessageToChannel(p2.getPrivateChannel(), message2.apply(Lang.of(p2)));
                     } else {
                         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message2.apply(Lang.of(game)));
                     }
@@ -2692,18 +2692,20 @@ public class TransactionHelper {
             case "Hydromorphic" -> {
                 if (!p1.hasAbility("fluid_transfer")) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(), "Hydromorphic cards require _Fluid Transfer_ to be transacted.");
+                            event.getMessageChannel(),
+                            Msg.of("transaction.extra.transfer").build(game));
                     return;
                 }
                 int cardNumber = Integer.parseInt(amountToTrans);
                 String cardId = p1.removeHydromorphicCard(cardNumber);
                 if (cardId == null) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(), "Could not find that Hydromorphic card.");
+                            event.getMessageChannel(),
+                            Msg.of("transaction.extra.missing").build(game));
                     return;
                 }
                 p2.setHydromorphicCard(cardId);
-                message2 = literal(ident + " sent a Hydromorphic card to " + ident2 + ".");
+                message2 = lines(List.of(sentLine(Msg.of("transaction.extra.sentHydro"), p1, p2)), game);
                 ActionCardHelper.sendActionCardInfo(game, p1);
                 ActionCardHelper.sendActionCardInfo(game, p2);
             }
@@ -2715,7 +2717,7 @@ public class TransactionHelper {
                 } catch (NumberFormatException e) {
                     MessageHelper.sendMessageToCorrectChannel(
                             p1,
-                            withPlayer(Msg.of("transaction.sent.promissoryNoteFailed"), p1, PlayerForm.REPRESENTATION));
+                            Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1, PlayerForm.REPRESENTATION));
                     return;
                 }
                 for (Map.Entry<String, Integer> pn : p1.getPromissoryNotes().entrySet()) {
@@ -2726,10 +2728,7 @@ public class TransactionHelper {
                 }
                 if (id == null) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            Msg.of("transaction.sent.promissoryNoteMissing"),
-                            Lang.of(p1),
-                            game);
+                            event.getMessageChannel(), Msg.of("transaction.sent.promissoryNoteMissing"), Lang.of(p1));
                     return;
                 }
 
@@ -2758,10 +2757,7 @@ public class TransactionHelper {
 
                 if (!p1.getSecretsUnscored().containsValue(soNum) || soID == null) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            Msg.of("transaction.sent.secretObjectiveMissing"),
-                            Lang.of(p1),
-                            game);
+                            event.getMessageChannel(), Msg.of("transaction.sent.secretObjectiveMissing"), Lang.of(p1));
                     return;
                 }
 
@@ -2776,7 +2772,7 @@ public class TransactionHelper {
                 }
 
                 Msg msg = sentLine(Msg.of("transaction.sent.secretObjective"), p1, p2)
-                        .with("spoiler", RandomHelper.isOneInX(20) ? "yes" : "no");
+                        .with("spoiler", Arg.yesNo(RandomHelper.isOneInX(20)));
                 MessageHelper.sendMessageToCorrectChannel(p1, msg);
                 if (game.isFowMode()) MessageHelper.sendMessageToCorrectChannel(p2, msg);
             }
@@ -2784,10 +2780,7 @@ public class TransactionHelper {
                 if (amountToTrans.startsWith("supermassive")) {
                     if (!p1.getFragments().contains(amountToTrans) || Mapper.getExplore(amountToTrans) == null) {
                         MessageHelper.sendMessageToChannel(
-                                event.getMessageChannel(),
-                                Msg.of("transaction.sent.supermassiveMissing"),
-                                Lang.of(p1),
-                                game);
+                                event.getMessageChannel(), Msg.of("transaction.sent.supermassiveMissing"), Lang.of(p1));
                         return;
                     }
                     p1.removeFragment(amountToTrans);
@@ -2820,18 +2813,27 @@ public class TransactionHelper {
                 CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
-                        withPlayer(Msg.of("transaction.sent.technologyReceived"), p2, PlayerForm.REPRESENTATION)
+                        Msg.of("transaction.sent.technologyReceived")
+                                .withPlayer(p2, PlayerForm.REPRESENTATION)
                                 .with("technology", Arg.raw(String.valueOf(Mapper.getTech(amountToTrans)))));
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
                 if (!transferEntanglementLeader(p1, p2, amountToTrans, game)) return;
-                message2 = literal(
-                        ident + " sent " + Mapper.getLeader(amountToTrans).getName() + " to " + ident2 + ".");
+                message2 = lines(
+                        List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
+                                .with(
+                                        "item",
+                                        Arg.raw(Mapper.getLeader(amountToTrans).getName()))),
+                        game);
             }
             case "EntanglementTechnology" -> {
                 if (!transferEntanglementTechnology(p1, p2, amountToTrans, game)) return;
-                message2 =
-                        literal(ident + " sent " + Mapper.getTech(amountToTrans).getName() + " to " + ident2 + ".");
+                message2 = lines(
+                        List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
+                                .with(
+                                        "item",
+                                        Arg.raw(Mapper.getTech(amountToTrans).getName()))),
+                        game);
             }
             case "Relics" ->
                 SendRelicService.handleSendRelic(
@@ -2844,24 +2846,24 @@ public class TransactionHelper {
         }
         SupportedLanguage p1Lang = Lang.of(p1);
         Button button = Buttons.gray(
-                factionChecker + "transactWith_" + p2.getColor(), Msg.of("transaction.button.sendElse"), p1Lang);
-        Button done = Buttons.gray("finishTransaction_" + p2.getColor(), Msg.of("transaction.button.done"), p1Lang);
+                factionChecker + "transactWith_" + p2.getColor(), Msg.of("transaction.button.sendElse.button"), p1Lang);
+        Button done =
+                Buttons.gray("finishTransaction_" + p2.getColor(), Msg.of("common.doneTransaction.button"), p1Lang);
 
         goAgainButtons.add(button);
-        goAgainButtons.add(
-                Buttons.green("demandSomething_" + p2.getColor(), Msg.of("transaction.button.expectReturn"), p1Lang));
+        goAgainButtons.add(Buttons.green(
+                "demandSomething_" + p2.getColor(), Msg.of("common.expectSomethingReturn.button"), p1Lang));
         goAgainButtons.add(done);
         String englishMessage = message2.apply(SupportedLanguage.EN);
         if (game.isFowMode()) {
             if (oldWay && !englishMessage.isEmpty()) {
                 MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), message2.apply(p1Lang));
-                SupportedLanguage p2Lang = Lang.forCorrectChannel(p2);
+                SupportedLanguage p2Lang = Lang.of(p2);
                 MessageHelper.sendMessageToChannel(
                         p2.getPrivateChannel(),
-                        text(
-                                withRaw(Msg.of("transaction.sent.fogPrefix"), "text", message2.apply(p2Lang)),
-                                p2Lang,
-                                game));
+                        Msg.of("transaction.sent.fogPrefix")
+                                .with("text", message2.apply(p2Lang))
+                                .build(p2Lang));
                 tellFogObserversAboutLegacySend(game, event, p1, p2, thingToTrans);
             }
         } else {
@@ -2878,9 +2880,8 @@ public class TransactionHelper {
         if (oldWay) {
             MessageHelper.sendMessageToChannelWithButtons(
                     p1.getCardsInfoThread(),
-                    withPlayer(Msg.of("transaction.sent.complete"), p1, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.sent.complete").withPlayer(p1, PlayerForm.REPRESENTATION),
                     p1Lang,
-                    game,
                     goAgainButtons);
         }
     }
@@ -2896,7 +2897,7 @@ public class TransactionHelper {
             Map.entry("Relics", "transaction.fow.object.relic"),
             Map.entry("shipOrders", "transaction.fow.object.axisOrder"),
             Map.entry("starCharts", "transaction.fow.object.starChart"),
-            Map.entry("EntanglementAgent", "transaction.fow.object.agent"),
+            Map.entry("EntanglementAgent", "common.agent"),
             Map.entry("EntanglementCommander", "transaction.fow.object.commander"),
             Map.entry("EntanglementTechnology", "transaction.fow.object.factionTechnology"));
 
@@ -2905,7 +2906,7 @@ public class TransactionHelper {
     private static void tellFogObserversAboutLegacySend(
             Game game, ButtonInteractionEvent event, Player sender, Player receiver, String thingSent) {
         if (HYDROMORPHIC_SEND.equals(thingSent)) {
-            FoWHelper.pingPlayersTransaction(game, event, sender, receiver, "a Hydromorphic card", null);
+            FoWHelper.pingPlayersTransaction(game, sender, receiver, Msg.of("transaction.extra.fogHydro"));
             return;
         }
         String categoryKey = LEGACY_SEND_CATEGORIES_FOR_FOG_OBSERVERS.get(thingSent);
@@ -2916,12 +2917,13 @@ public class TransactionHelper {
     }
 
     private static Msg sentLine(Msg msg, Player sender, Player receiver) {
-        return withPlayer(msg, sender, PlayerForm.REPRESENTATION)
+        return msg.withPlayer(sender, PlayerForm.REPRESENTATION)
                 .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
     }
 
     private static Msg washLine(Player washer, Player partner, int washed, int tradeGoodsBefore) {
-        return withPlayer(Msg.of("transaction.sent.wash"), washer, PlayerForm.REPRESENTATION)
+        return Msg.of("transaction.sent.wash")
+                .withPlayer(washer, PlayerForm.REPRESENTATION)
                 .with("count", washed)
                 .with("partner", Arg.player(partner, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .with("self", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR))
@@ -2930,12 +2932,8 @@ public class TransactionHelper {
     }
 
     private static Function<SupportedLanguage, String> lines(List<Msg> lines, Game game) {
-        return lang -> String.join(
-                "\n", lines.stream().map(line -> text(line, lang, game)).toList());
-    }
-
-    private static Function<SupportedLanguage, String> literal(String message) {
-        return _ -> message;
+        return lang ->
+                String.join("\n", lines.stream().map(line -> line.build(lang)).toList());
     }
 
     private static boolean canTheseTwoTransact(Game game, Player player, Player player2) {
@@ -2963,38 +2961,36 @@ public class TransactionHelper {
     }
 
     public static void checkTransactionLegality(Game game, Player player, Player player2) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("## ").append(player.getRepresentationUnfogged()).append(", this is a friendly reminder that ");
         if (!game.isFowMode() && !canTheseTwoTransact(game, player, player2)) {
-            sb.append("you cannot transact with ")
-                    .append(player2.getRepresentation(false, false))
-                    .append(". (probably due to no neighborship)");
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    withPlayer(Msg.of("transaction.legality.notNeighbors"), player, PlayerForm.UNFOGGED)
-                            .with("target", Arg.raw(player2.getRepresentation(false, false))));
+                    Msg.of("transaction.legality.notNeighbors")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING)));
         }
-        if (player.hasAbility("policy_the_people_control") && !"action".equalsIgnoreCase(game.getPhaseOfGame())) {
-            sb.append("you cannot transact during the Agenda Phase due to your ")
-                    .append(FactionEmojis.olradin)
-                    .append(" _Policy - The People: Control ➖_.");
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
+        if ("action".equalsIgnoreCase(game.getPhaseOfGame())) return;
+        if (player.hasAbility("policy_the_people_control")) sendPolicyReminder(game, player);
+        if (!player2.hasAbility("policy_the_people_control")) return;
+        if (game.isFowMode()) {
+            sendPolicyReminder(game, player2);
+        } else {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("transaction.extra.policyOther")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("icon", FactionEmojis.olradin.toString()),
+                    game);
         }
-        if (player2.hasAbility("policy_the_people_control") && !"action".equalsIgnoreCase(game.getPhaseOfGame())) {
-            if (game.isFowMode()) {
-                MessageHelper.sendMessageToChannel(
-                        player2.getCorrectChannel(),
-                        "## " + player2.getRepresentationUnfogged() + ", this is a friendly reminder that you cannot"
-                                + " transact during the Agenda Phase due to your " + FactionEmojis.olradin
-                                + " _Policy - The People: Control ➖_.");
-            } else {
-                sb.append(player2.getRepresentation(false, false))
-                        .append(" cannot transact during the Agenda Phase due to their ")
-                        .append(FactionEmojis.olradin)
-                        .append(" _Policy - The People: Control ➖_.");
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
-            }
-        }
+    }
+
+    private static void sendPolicyReminder(Game game, Player player) {
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("transaction.extra.policySelf")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("icon", FactionEmojis.olradin.toString()),
+                game);
     }
 
     private static List<Button> getPlayersToTransact(Game game, Player p) {
@@ -3062,23 +3058,23 @@ public class TransactionHelper {
         if (!seeP1 || p1.getTg() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_TGs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.tradeGoods"),
+                    Msg.of("transaction.button.tradeGoods.button"),
                     lang));
         }
         if (p1.getDebtTokenCount(p2.getColor()) > 0) {
             stuffToTransButtons.add(Buttons.blue(
                     "newTransact_ClearDebt_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.clearDebt"),
+                    Msg.of("transaction.button.clearDebt.button"),
                     lang));
         }
         stuffToTransButtons.add(Buttons.red(
                 "newTransact_SendDebt_" + p1.getColor() + "_" + p2.getColor(),
-                Msg.of("transaction.button.sendDebt"),
+                Msg.of("transaction.button.sendDebt.button"),
                 lang));
         if (!seeP1 || (p1.getCommodities() > 0 && !p1.hasAbility("military_industrial_complex"))) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Comms_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.commodities"),
+                    Msg.of("transaction.button.commodities.button"),
                     lang));
         }
 
@@ -3089,16 +3085,20 @@ public class TransactionHelper {
                 && !p1.getAllianceMembers().contains(p2.getFaction())) {
             stuffToTransButtons.add(Buttons.gray(
                     "offerToTransact_washComms_" + player.getColor() + "_" + p2.getColor() + "_0",
-                    Msg.of("transaction.button.washComms"),
+                    Msg.of("transaction.button.washComms.button"),
                     lang));
         }
         if (seeP1 && !ButtonHelper.getPlayersShipOrders(p1).isEmpty()) {
-            stuffToTransButtons.add(
-                    Buttons.gray("newTransact_shipOrders_" + p1.getColor() + "_" + p2.getColor(), "Axis Orders"));
+            stuffToTransButtons.add(Buttons.gray(
+                    "newTransact_shipOrders_" + p1.getColor() + "_" + p2.getColor(),
+                    Msg.of("transaction.extra.axis.button"),
+                    lang));
         }
         if (seeP1 && ButtonHelper.getNumberOfStarCharts(p1) > 0) {
-            stuffToTransButtons.add(
-                    Buttons.gray("newTransact_starCharts_" + p1.getColor() + "_" + p2.getColor(), "Star Charts"));
+            stuffToTransButtons.add(Buttons.gray(
+                    "newTransact_starCharts_" + p1.getColor() + "_" + p2.getColor(),
+                    Msg.of("transaction.extra.charts.button"),
+                    lang));
         }
         boolean canTradeACs = otherPartyHidden
                 || canTradeActionCards(p1, p2, blackMarket)
@@ -3107,32 +3107,34 @@ public class TransactionHelper {
         if (canTradeACs && (!seeP1 || p1.getAcCount() + getMetamorphicActionCardCount(game, p1) > 0)) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_ACs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.actionCards"),
+                    Msg.of("transaction.button.actionCards.button"),
                     lang));
         }
         if (seeP1
                 && p1.hasAbility("fluid_transfer")
                 && !p1.getHydromorphicCards().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
-                    "newTransact_Hydromorphic_" + p1.getColor() + "_" + p2.getColor(), "Hydromorphic Cards"));
+                    "newTransact_Hydromorphic_" + p1.getColor() + "_" + p2.getColor(),
+                    Msg.of("transaction.extra.cards.button"),
+                    lang));
         }
         if (!seeP1 || p1.getPnCount() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_PNs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.promissoryNotes"),
+                    Msg.of("transaction.button.promissoryNotes.button"),
                     lang));
         }
         boolean canTradeSOs = otherPartyHidden || canTradeSecrets(p1, p2, blackMarket);
         if (canTradeSOs && (!seeP1 || !p1.getSecretsUnscored().isEmpty())) {
             stuffToTransButtons.add(Buttons.gray(
                     "newTransact_SOs_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.secretObjectives"),
+                    Msg.of("transaction.button.secretObjectives.button"),
                     lang));
         }
         if (!seeP1 || !p1.getFragments().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Frags_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.fragments"),
+                    Msg.of("transaction.button.fragments.button"),
                     lang));
         }
         if (seeP1
@@ -3140,20 +3142,18 @@ public class TransactionHelper {
                                 && !p1.getActualRelics().isEmpty())
                         || !p1.getTradableRelics().isEmpty())) {
             stuffToTransButtons.add(Buttons.gray(
-                    "newTransact_Relics_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.relics"),
-                    lang));
+                    "newTransact_Relics_" + p1.getColor() + "_" + p2.getColor(), Msg.of("common.relics.button"), lang));
         }
         if (p1 == player) {
             stuffToTransButtons.add(Buttons.blue(
                     "newTransact_Details_" + p1.getColor() + "_" + p2.getColor() + "_~MDL",
-                    Msg.of("transaction.button.specifyDeal"),
+                    Msg.of("transaction.button.specifyDeal.button"),
                     lang));
         }
         if (p2 == player) {
             stuffToTransButtons.add(Buttons.blue(
                     "newTransact_DetailsInvert_" + p1.getColor() + "_" + p2.getColor() + "_~MDL",
-                    Msg.of("transaction.button.specifyDeal"),
+                    Msg.of("transaction.button.specifyDeal.button"),
                     lang));
         }
         if (seeP1
@@ -3161,40 +3161,47 @@ public class TransactionHelper {
                         .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Planets_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.planets"),
+                    Msg.of("common.planets.button"),
                     lang,
                     FactionEmojis.Hacan));
         }
         if (seeP1 && MonumentsButtonHandler.canTradeUnitsWithHacanMonument(game, p1)) {
             stuffToTransButtons.add(Buttons.green(
-                    "newTransact_MonumentUnits_" + p1.getColor() + "_" + p2.getColor(), "Units (Mowshir Freeport)"));
+                    "newTransact_MonumentUnits_" + p1.getColor() + "_" + p2.getColor(),
+                    Msg.of("transaction.extra.units.button"),
+                    lang));
         }
         if (seeP1 && game.isAgeOfCommerceMode()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Technology_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.technology"),
+                    Msg.of("common.technology.button"),
                     lang));
         }
         if (seeP1 && isEntanglementActive(game, p1, p2)) {
             if (!getEntanglementLeaders(p1, Constants.AGENT).isEmpty()) {
-                stuffToTransButtons.add(
-                        Buttons.gray("newTransact_EntanglementAgent_" + p1.getColor() + "_" + p2.getColor(), "Agents"));
+                stuffToTransButtons.add(Buttons.gray(
+                        "newTransact_EntanglementAgent_" + p1.getColor() + "_" + p2.getColor(),
+                        Msg.of("transaction.extra.agents.button"),
+                        lang));
             }
             if (!getEntanglementLeaders(p1, Constants.COMMANDER).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
-                        "newTransact_EntanglementCommander_" + p1.getColor() + "_" + p2.getColor(), "Commanders"));
+                        "newTransact_EntanglementCommander_" + p1.getColor() + "_" + p2.getColor(),
+                        Msg.of("transaction.extra.commanders.button"),
+                        lang));
             }
             if (!getEntanglementTechs(p1).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         "newTransact_EntanglementTechnology_" + p1.getColor() + "_" + p2.getColor(),
-                        "Faction Technologies"));
+                        Msg.of("common.factionTechnologies.button"),
+                        lang));
             }
         }
         if (!ButtonHelper.getTradePlanetsWithAlliancePartnerButtons(p1, p2, game)
                 .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_AlliancePlanets_" + p1.getColor() + "_" + p2.getColor(),
-                    Msg.of("transaction.button.alliancePlanets"),
+                    Msg.of("transaction.button.alliancePlanets.button"),
                     lang,
                     p2.fogSafeEmoji()));
         }
@@ -3205,7 +3212,7 @@ public class TransactionHelper {
             Button transact = Buttons.gray(
                     "offerToTransact_dmz_" + p1.getColor() + "_" + p2.getColor() + "_"
                             + ButtonHelper.playerHasDMZPlanet(p1, game),
-                    Msg.of("transaction.button.dmz")
+                    Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
                                     Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
@@ -3218,30 +3225,30 @@ public class TransactionHelper {
             if (!getReturnPNsInPlayAreaButtons(game, p1, p2).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         "startReturnPNInPlayArea_" + p2.getColor(),
-                        Msg.of("transaction.button.returnPlayAreaNote"),
+                        Msg.of("transaction.button.returnPlayAreaNote.button"),
                         lang));
             }
             stuffToTransButtons.add(
-                    Buttons.gray("resetOffer_" + p2.getColor(), Msg.of("transaction.button.resetOffer"), lang));
+                    Buttons.gray("resetOffer_" + p2.getColor(), Msg.of("transaction.button.resetOffer.button"), lang));
             stuffToTransButtons.add(Buttons.red(
                     "getNewTransaction_" + p2.getColor() + "_" + p1.getColor(),
-                    Msg.of("transaction.button.askForStuff"),
+                    Msg.of("transaction.button.askForStuff.button"),
                     lang));
             stuffToTransButtons.add(
-                    Buttons.gray("sendOffer_" + p2.getColor(), Msg.of("transaction.button.sendOffer"), lang));
+                    Buttons.gray("sendOffer_" + p2.getColor(), Msg.of("transaction.button.sendOffer.button"), lang));
         } else {
             stuffToTransButtons.add(
-                    Buttons.gray("resetOffer_" + p1.getColor(), Msg.of("transaction.button.resetOffer"), lang));
+                    Buttons.gray("resetOffer_" + p1.getColor(), Msg.of("transaction.button.resetOffer.button"), lang));
             stuffToTransButtons.add(Buttons.red(
                     "getNewTransaction_" + p2.getColor() + "_" + p1.getColor(),
-                    Msg.of("transaction.button.offerMore"),
+                    Msg.of("transaction.button.offerMore.button"),
                     lang));
             stuffToTransButtons.add(
-                    Buttons.gray("sendOffer_" + p1.getColor(), Msg.of("transaction.button.sendOffer"), lang));
+                    Buttons.gray("sendOffer_" + p1.getColor(), Msg.of("transaction.button.sendOffer.button"), lang));
         }
         stuffToTransButtons.add(Buttons.red(
                 "endTransaction_" + p1.getColor() + "_" + p2.getColor(),
-                Msg.of("transaction.button.deleteTransaction"),
+                Msg.of("transaction.button.deleteTransaction.button"),
                 lang));
 
         return stuffToTransButtons;
@@ -3267,10 +3274,8 @@ public class TransactionHelper {
             if (p2 == game.getPNOwner(pn) && Mapper.getPromissoryNote(pn) != null) {
                 buttons.add(Buttons.gray(
                         "returnPNInPlayArea_" + pn,
-                        withRaw(
-                                Msg.of("transaction.button.returnNote"),
-                                "note",
-                                Mapper.getPromissoryNote(pn).getName()),
+                        Msg.of("transaction.button.returnNote.button")
+                                .with("note", Mapper.getPromissoryNote(pn).localizedName(Lang.of(game))),
                         lang));
             }
         }
@@ -3285,13 +3290,25 @@ public class TransactionHelper {
                 .filter(Objects::nonNull)
                 .map(fragment -> switch (fragment.getType().toLowerCase()) {
                     case "cultural" ->
-                        Buttons.blue(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.CFrag);
+                        Buttons.blue(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.CFrag);
                     case "industrial" ->
-                        Buttons.green(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.IFrag);
+                        Buttons.green(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.IFrag);
                     case "hazardous" ->
-                        Buttons.red(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.HFrag);
+                        Buttons.red(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.HFrag);
                     default ->
-                        Buttons.gray(buttonPrefix + fragment.getAlias(), fragment.getName(), ExploreEmojis.UFrag);
+                        Buttons.gray(
+                                buttonPrefix + fragment.getAlias(),
+                                fragment.localizedName(Lang.of(player)),
+                                ExploreEmojis.UFrag);
                 })
                 .toList();
     }
@@ -3301,7 +3318,7 @@ public class TransactionHelper {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         List<Button> buttons = getReturnPNsInPlayAreaButtons(game, p1, p2);
         MessageHelper.sendMessageToChannelWithButtons(
-                p1.getCardsInfoThread(), Msg.of("transaction.returnNote.warning"), Lang.of(p1), game, buttons);
+                p1.getCardsInfoThread(), Msg.of("transaction.returnNote.warning"), Lang.of(p1), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -3315,7 +3332,8 @@ public class TransactionHelper {
             p2.setPromissoryNote(id);
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p1, false);
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p2, false);
-            Msg message2 = withPlayer(Msg.of("transaction.returnNote.returned"), p1, PlayerForm.REPRESENTATION)
+            Msg message2 = Msg.of("transaction.returnNote.returned")
+                    .withPlayer(p1, PlayerForm.REPRESENTATION)
                     .with("note", Arg.raw(Mapper.getPromissoryNote(id).getName()))
                     .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION));
             MessageHelper.sendMessageToCorrectChannel(p2, message2);
@@ -3332,23 +3350,23 @@ public class TransactionHelper {
         if (p1.getTg() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_TGs_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.tradeGoods"),
+                    Msg.of("transaction.button.tradeGoods.button"),
                     lang));
         }
         if (p1.getDebtTokenCount(p2.getColor()) > 0) {
             stuffToTransButtons.add(Buttons.blue(
                     factionChecker + "transact_ClearDebt_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.clearDebt"),
+                    Msg.of("transaction.button.clearDebt.button"),
                     lang));
         }
         stuffToTransButtons.add(Buttons.red(
                 factionChecker + "transact_SendDebt_" + FoWHelper.factionOrColorForButtonId(p2),
-                Msg.of("transaction.button.sendDebt"),
+                Msg.of("transaction.button.sendDebt.button"),
                 lang));
         if (p1.getCommodities() > 0 && !p1.hasAbility("military_industrial_complex")) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Comms_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.comms"),
+                    Msg.of("transaction.button.comms.button"),
                     lang));
         }
 
@@ -3358,16 +3376,20 @@ public class TransactionHelper {
                 && !p1.getAllianceMembers().contains(p2.getFaction())) {
             stuffToTransButtons.add(Buttons.gray(
                     factionChecker + "send_WashComms_" + FoWHelper.factionOrColorForButtonId(p2) + "_0",
-                    Msg.of("transaction.button.washComms"),
+                    Msg.of("transaction.button.washComms.button"),
                     lang));
         }
         if (!ButtonHelper.getPlayersShipOrders(p1).isEmpty()) {
             stuffToTransButtons.add(Buttons.gray(
-                    factionChecker + "transact_shipOrders_" + FoWHelper.factionOrColorForButtonId(p2), "Axis Orders"));
+                    factionChecker + "transact_shipOrders_" + FoWHelper.factionOrColorForButtonId(p2),
+                    Msg.of("transaction.extra.axis.button"),
+                    lang));
         }
         if (ButtonHelper.getNumberOfStarCharts(p1) > 0) {
             stuffToTransButtons.add(Buttons.gray(
-                    factionChecker + "transact_starCharts_" + FoWHelper.factionOrColorForButtonId(p2), "Star Charts"));
+                    factionChecker + "transact_starCharts_" + FoWHelper.factionOrColorForButtonId(p2),
+                    Msg.of("transaction.extra.charts.button"),
+                    lang));
         }
         if ((p1.hasAbility("arbiters")
                         || (!game.isFowMode() && p2.hasAbility("arbiters"))
@@ -3378,62 +3400,66 @@ public class TransactionHelper {
                 && p1.getAcCount() + getMetamorphicActionCardCount(game, p1) > 0) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_ACs_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.actionCards"),
+                    Msg.of("transaction.button.actionCards.button"),
                     lang));
         }
         if (p1.hasAbility("fluid_transfer") && !p1.getHydromorphicCards().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Hydromorphic_" + FoWHelper.factionOrColorForButtonId(p2),
-                    "Hydromorphic Cards"));
+                    Msg.of("transaction.extra.cards.button"),
+                    lang));
         }
         if (p1.getPnCount() > 0) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_PNs_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.promissoryNotes"),
+                    Msg.of("transaction.button.promissoryNotes.button"),
                     lang));
         }
         if (!p1.getFragments().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Frags_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.fragments"),
+                    Msg.of("transaction.button.fragments.button"),
                     lang));
         }
         if (!ButtonHelperFactionSpecific.getTradePlanetsWithHacanMechButtons(p1, p2, game)
                 .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Planets_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.planets"),
+                    Msg.of("common.planets.button"),
                     lang,
                     FactionEmojis.Hacan));
         }
         if (game.isAgeOfCommerceMode()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_Technology_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.technology"),
+                    Msg.of("common.technology.button"),
                     lang));
         }
         if (isEntanglementActive(game, p1, p2)) {
             if (!getEntanglementLeaders(p1, Constants.AGENT).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         factionChecker + "transact_EntanglementAgent_" + FoWHelper.factionOrColorForButtonId(p2),
-                        "Agents"));
+                        Msg.of("transaction.extra.agents.button"),
+                        lang));
             }
             if (!getEntanglementLeaders(p1, Constants.COMMANDER).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         factionChecker + "transact_EntanglementCommander_" + FoWHelper.factionOrColorForButtonId(p2),
-                        "Commanders"));
+                        Msg.of("transaction.extra.commanders.button"),
+                        lang));
             }
             if (!getEntanglementTechs(p1).isEmpty()) {
                 stuffToTransButtons.add(Buttons.gray(
                         factionChecker + "transact_EntanglementTechnology_" + FoWHelper.factionOrColorForButtonId(p2),
-                        "Faction Technologies"));
+                        Msg.of("common.factionTechnologies.button"),
+                        lang));
             }
         }
         if (!ButtonHelper.getTradePlanetsWithAlliancePartnerButtons(p1, p2, game)
                 .isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_AlliancePlanets_" + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.alliancePlanets"),
+                    Msg.of("transaction.button.alliancePlanets.button"),
                     lang,
                     p2.fogSafeEmoji()));
         }
@@ -3442,7 +3468,7 @@ public class TransactionHelper {
             Button transact = Buttons.gray(
                     factionChecker + "resolveDMZTrade_" + ButtonHelper.playerHasDMZPlanet(p1, game) + "_"
                             + FoWHelper.factionOrColorForButtonId(p2),
-                    Msg.of("transaction.button.dmz")
+                    Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
                                     Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
@@ -3458,46 +3484,101 @@ public class TransactionHelper {
             String prevBlackMarketFaction = buttonID.substring(buttonID.indexOf("_BMD_") + 5);
             Player bmdPlayer = game.getPlayerFromColorOrFaction(prevBlackMarketFaction);
             if (bmdPlayer != null) {
-                String msg = "The previous offer you made using _Black Market Dealing_ was rejected, rescinded, ";
-                msg += "or is being counter offered. Therefore, the next transaction offer you make will be ";
-                msg += "allowed to use _Black Market Dealing_ again.";
-                MessageHelper.sendMessageToChannel(bmdPlayer.getCardsInfoThread(), msg);
+                MessageHelper.sendMessageToChannel(
+                        bmdPlayer.getCardsInfoThread(), Msg.of("transaction.extra.blackMarket"), game);
                 bmdPlayer.setStoredValue("bmd", "y");
             }
         }
     }
 
+    private static int openOffer(Game game, Player offerer, Player receiver, String bmdSuffix) {
+        int offerNumber = advanceOfferNumber(game, offerer, receiver);
+        game.setStoredValue(pendingOfferKey(offerer, receiver), offerNumber + bmdSuffix);
+        return offerNumber;
+    }
+
+    private static void closeOffer(Game game, Player offerer, Player receiver) {
+        advanceOfferNumber(game, offerer, receiver);
+        game.removeStoredValue(pendingOfferKey(offerer, receiver));
+    }
+
+    private static int advanceOfferNumber(Game game, Player offerer, Player receiver) {
+        String key = offerNumberKey(offerer, receiver);
+        String current = game.getStoredValue(key);
+        int next = current.isEmpty() ? 1 : Integer.parseInt(current) + 1;
+        game.setStoredValue(key, String.valueOf(next));
+        return next;
+    }
+
+    private static void rescindSentOffer(Game game, Player offerer, Player receiver) {
+        if (game.getStoredValue(offerNumberKey(offerer, receiver)).isEmpty()) return;
+        String pendingOffer = game.getStoredValue(pendingOfferKey(offerer, receiver));
+        closeOffer(game, offerer, receiver);
+        if (pendingOffer.isEmpty()) return;
+        restoreBlackMarketStatus(game, pendingOffer);
+        notifyOfferRescinded(offerer, receiver);
+    }
+
+    private static void notifyOfferRescinded(Player offerer, Player receiver) {
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                receiver,
+                Msg.of("transaction.rescind.received")
+                        .withPlayer(receiver, PlayerForm.REPRESENTATION)
+                        .with("sender", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING)));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                offerer,
+                Msg.of("transaction.rescind.sent")
+                        .withPlayer(offerer, PlayerForm.REPRESENTATION)
+                        .with("target", Arg.raw(receiver.getRepresentation(false, false))));
+    }
+
+    private static boolean isClosedOffer(Game game, Player offerer, Player receiver, String buttonID) {
+        return hasOfferNumber(buttonID)
+                && !buttonID.split("_")[2].equals(game.getStoredValue(offerNumberKey(offerer, receiver)));
+    }
+
+    private static boolean hasOfferNumber(String buttonID) {
+        String[] parts = buttonID.split("_");
+        return parts.length > 2 && StringUtils.isNumeric(parts[2]);
+    }
+
+    private static String offerNumberKey(Player offerer, Player receiver) {
+        return "offerFrom" + offerer.getFaction() + "To" + receiver.getFaction();
+    }
+
+    private static String pendingOfferKey(Player offerer, Player receiver) {
+        return "pendingOfferFrom" + offerer.getFaction() + "To" + receiver.getFaction();
+    }
+
     @ButtonHandler("rescindOffer_")
     public static void rescindOffer(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        restoreBlackMarketStatus(game, buttonID);
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        if (p2 != null) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    p2,
-                    withPlayer(Msg.of("transaction.rescind.received"), p2, PlayerForm.REPRESENTATION)
-                            .with("sender", Arg.raw(player.getRepresentation(false, false))));
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player,
-                    withPlayer(Msg.of("transaction.rescind.sent"), player, PlayerForm.REPRESENTATION)
-                            .with("target", Arg.raw(p2.getRepresentation(false, false))));
+        if (p2 == null) return;
+        if (!isClosedOffer(game, player, p2, buttonID)) {
+            restoreBlackMarketStatus(game, buttonID);
+            closeOffer(game, player, p2);
+            notifyOfferRescinded(player, p2);
             player.clearTransactionItemsWithPlayer(p2);
             clearEntanglement(game, player, p2);
-            ButtonHelper.deleteMessage(event);
         }
+        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("rejectOffer_")
     public static void rejectOffer(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        restoreBlackMarketStatus(game, buttonID);
         Player p1 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        if (p1 != null) {
+        if (p1 == null) return;
+        if (!isClosedOffer(game, p1, player, buttonID)) {
+            restoreBlackMarketStatus(game, buttonID);
+            closeOffer(game, p1, player);
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p1,
-                    withPlayer(Msg.of("transaction.reject.notice"), p1, PlayerForm.REPRESENTATION)
-                            .with("target", Arg.raw(player.getRepresentation(false, false))));
+                    Msg.of("transaction.reject.notice")
+                            .withPlayer(p1, PlayerForm.REPRESENTATION)
+                            .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             clearEntanglement(game, p1, player);
-            ButtonHelper.deleteMessage(event);
         }
+        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("endTransaction_")
@@ -3509,7 +3590,9 @@ public class TransactionHelper {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
-        p1.clearTransactionItemsWithPlayer(p2);
+        Player opposing = player == p1 ? p2 : p1;
+        rescindSentOffer(game, player, opposing);
+        player.clearTransactionItemsWithPlayer(opposing);
         clearEntanglement(game, p1, p2);
         ButtonHelper.deleteMessage(event);
     }
@@ -3519,15 +3602,10 @@ public class TransactionHelper {
         Player p1 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p1 == null) return;
 
-        if (buttonID.split("_").length > 2) {
-            String offerNum = buttonID.split("_")[2];
-            String key = "offerFrom" + p1.getFaction() + "To" + player.getFaction();
-            String oldOffer = game.getStoredValue(key);
-            if (!offerNum.equalsIgnoreCase(oldOffer)) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
-                return;
-            }
+        if (isClosedOffer(game, p1, player, buttonID)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player));
+            return;
         }
         if (game.isFowMode()) {
             boolean blackMarket = buttonID.contains(BLACK_MARKET_MARKER) && !game.isTwilightsFallMode();
@@ -3537,6 +3615,7 @@ public class TransactionHelper {
                 return;
             }
         }
+        closeOffer(game, p1, player);
         acceptTransactionOffer(p1, player, game, event);
         ButtonHelper.deleteMessage(event);
     }
@@ -3545,17 +3624,19 @@ public class TransactionHelper {
         SupportedLanguage accepterLang = Lang.of(accepter);
         List<String> accepterShort = describeShortfallsOf(accepter, shortfalls, accepterLang, game);
         boolean offererShort = shortfalls.stream().anyMatch(shortfall -> shortfall.sender() == offerer);
-        Msg accepterMessage = withPlayer(Msg.of("transaction.refuse.accepter"), accepter, PlayerForm.UNFOGGED)
+        Msg accepterMessage = Msg.of("transaction.refuse.accepter")
+                .withPlayer(accepter, PlayerForm.UNFOGGED)
                 .with("offerer", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING))
-                .with("cannotCover", accepterShort.isEmpty() ? "no" : "yes")
+                .with("cannotCover", Arg.yesNo(!accepterShort.isEmpty()))
                 .with("items", Arg.raw(String.join("\n- ", accepterShort)))
-                .with("theirSide", offererShort ? "yes" : "no");
+                .with("theirSide", Arg.yesNo(offererShort));
         MessageHelper.sendMessageToPlayerCardsInfoThread(accepter, accepterMessage);
         if (offererShort) {
             SupportedLanguage offererLang = Lang.of(offerer);
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     offerer,
-                    withPlayer(Msg.of("transaction.refuse.offerer"), offerer, PlayerForm.UNFOGGED)
+                    Msg.of("transaction.refuse.offerer")
+                            .withPlayer(offerer, PlayerForm.UNFOGGED)
                             .with("accepter", Arg.player(accepter, PlayerForm.REPRESENTATION_NO_PING))
                             .with(
                                     "items",
@@ -3568,7 +3649,7 @@ public class TransactionHelper {
             Player sender, List<Shortfall> shortfalls, SupportedLanguage lang, Game game) {
         return shortfalls.stream()
                 .filter(shortfall -> shortfall.sender() == sender)
-                .map(shortfall -> text(shortfall.description(), lang, game))
+                .map(shortfall -> shortfall.description().build(lang))
                 .toList();
     }
 
@@ -3591,11 +3672,12 @@ public class TransactionHelper {
         String player2Color = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(player2Color);
         if (p2 != null) {
-            SupportedLanguage lang = Lang.forCorrectChannel(p2);
+            SupportedLanguage lang = Lang.of(p2);
             List<Button> buttons = getStuffToTransButtonsOld(game, p2, player, lang);
-            Msg message = withPlayer(Msg.of("transaction.demand.notice"), p2, PlayerForm.UNFOGGED)
+            Msg message = Msg.of("transaction.demand.notice")
+                    .withPlayer(p2, PlayerForm.UNFOGGED)
                     .with("sender", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
-            MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), message, lang, game, buttons);
+            MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), message, lang, buttons);
             ButtonHelper.deleteMessage(event);
         }
     }
@@ -3603,10 +3685,15 @@ public class TransactionHelper {
     @ButtonHandler("transactWith_")
     @ButtonHandler("resetOffer_")
     public static void transactWith(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        restoreBlackMarketStatus(game, buttonID);
         String faction = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 != null) {
+            if (!isClosedOffer(game, p2, player, buttonID)) {
+                restoreBlackMarketStatus(game, buttonID);
+                if (hasOfferNumber(buttonID)) {
+                    closeOffer(game, p2, player);
+                }
+            }
             startTransaction(game, player, p2, event.getMessageChannel(), buttonID.startsWith("transactWith_"));
             ButtonHelper.deleteMessage(event);
         }
@@ -3614,6 +3701,7 @@ public class TransactionHelper {
 
     public static void startTransaction(
             Game game, Player player, Player p2, MessageChannel channel, boolean showTransactables) {
+        rescindSentOffer(game, player, p2);
         player.clearTransactionItemsWithPlayer(p2);
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = getStuffToTransButtonsOld(game, player, p2, lang);
@@ -3625,9 +3713,10 @@ public class TransactionHelper {
                 MessageHelper.sendFileUploadToChannel(channel, upload);
             }
         }
-        Msg message = withPlayer(Msg.of("transaction.start.chooseWhat"), player, PlayerForm.UNFOGGED_NO_PING)
-                .with("target", Arg.raw(p2.getRepresentation(false, false)));
-        MessageHelper.sendMessageToChannelWithButtons(channel, message, lang, game, buttons);
+        Msg message = Msg.of("transaction.start.chooseWhat")
+                .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
+                .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING));
+        MessageHelper.sendMessageToChannelWithButtons(channel, message, lang, buttons);
         checkTransactionLegality(game, player, p2);
     }
 }

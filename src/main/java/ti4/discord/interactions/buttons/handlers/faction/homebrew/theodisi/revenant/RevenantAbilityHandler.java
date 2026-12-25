@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -114,7 +115,9 @@ public class RevenantAbilityHandler {
 
         if (hasChosenLeaderSet(player)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "A Revenant leader set has already been chosen.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.revenantAbility.revenantLeaderSetHasAlready")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -130,7 +133,8 @@ public class RevenantAbilityHandler {
         };
         if (chosenSet.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That Revenant leader set is no longer valid.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.revenantAbility.revenantLeaderSetNoLonger").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

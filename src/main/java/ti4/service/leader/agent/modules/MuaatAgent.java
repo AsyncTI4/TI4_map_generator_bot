@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -32,9 +33,7 @@ public final class MuaatAgent extends TargetedAgent {
                         .toList();
         return AgentOutcome.offer(
                 Message.addressedTo(
-                        producer,
-                        ", please choose which system to use " + use.agentNameFor(producer) + " in.",
-                        systems),
-                use.noteToUser(producer, " has no war sun or flagship to produce units with."));
+                        producer, Msg.of("leader.chooseSystem").with("agent", use.agentNameFor(producer)), systems),
+                use.noteToUser(producer, Msg.of("leader.muaat.none")));
     }
 }

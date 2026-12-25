@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -40,16 +41,18 @@ class PeekAtSecretDeck extends GameStateSubcommand {
             MessageHelper.sendMessageEmbedsToCardsInfoThread(getPlayer(), "", embeds);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "To draw the peeked card, use the draw option and the index of the "
-                            + "card (1, 2, 3; from top to bottom).");
+                    Msg.of("status.peekAtSecretDeck.drawPeekedCardUseDraw").build(game));
         } else {
             peekedSoIndexToDraw -= 1;
             if (peekedSoIndexToDraw < 0) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Draw index must be greater than 0.");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Msg.of("game.drawIndexMustGreaterThan").build(game));
                 return;
             } else if (peekedSoIndexToDraw >= peekedObjectives.size()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), "Draw index must be less than or equal to the number of peeked secrets.");
+                        event.getChannel(),
+                        Msg.of("status.peekAtSecretDeck.drawIndexMustBeLess").build(game));
                 return;
             }
             Player player = getPlayer();

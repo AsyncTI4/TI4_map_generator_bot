@@ -17,6 +17,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -91,7 +92,10 @@ public class ZephyrionUnitHandler {
 
     private static String describe(Game game, Tile tile, UnitHolder holder) {
         if (holder instanceof Planet) {
-            return "on " + Helper.getPlanetRepresentation(holder.getName(), game) + " (" + tile.getPosition() + ")";
+            return Msg.of("homebrew.zephyrionUnit.on")
+                    .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
+                    .with("position", tile.getPosition())
+                    .build(game);
         }
         return "in the space of " + tile.getPosition();
     }

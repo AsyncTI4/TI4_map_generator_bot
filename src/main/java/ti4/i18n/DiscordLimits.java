@@ -3,7 +3,6 @@ package ti4.i18n;
 import java.util.Map;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
-import ti4.game.Game;
 import ti4.logging.BotLogger;
 
 public final class DiscordLimits {
@@ -49,11 +48,11 @@ public final class DiscordLimits {
         return text.substring(0, Math.max(0, limit - ELLIPSIS.length())) + ELLIPSIS;
     }
 
-    public static String modalTitle(Msg msg, SupportedLanguage lang, @Nullable Game game) {
-        return fit(Texts.getBean().render(msg, lang, game), MODAL_TITLE, msg.key(), lang);
+    public static String modalTitle(Msg msg, SupportedLanguage lang) {
+        return fit(msg.build(lang), MODAL_TITLE, msg.key(), lang);
     }
 
-    public static String modalLabel(Msg msg, SupportedLanguage lang, @Nullable Game game) {
-        return fit(Texts.getBean().render(msg, lang, game), MODAL_LABEL, msg.key(), lang);
+    public static String modalLabel(Msg msg, SupportedLanguage lang) {
+        return fit(msg.build(lang), MODAL_LABEL, msg.key(), lang);
     }
 }

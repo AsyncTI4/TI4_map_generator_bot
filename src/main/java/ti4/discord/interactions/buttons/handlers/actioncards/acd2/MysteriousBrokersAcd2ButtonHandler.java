@@ -11,6 +11,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -26,19 +29,22 @@ class MysteriousBrokersAcd2ButtonHandler {
         for (String relicId : player.getActualRelics()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "mysteriousBrokersPurge_" + relicId,
-                    "Purge " + Mapper.getRelic(relicId).getName()));
+                    Msg.of("common.purge.button")
+                            .with("relic", Mapper.getRelic(relicId).getName()),
+                    Lang.of(player.getGame())));
         }
         int tgGain = neighborsNotPassed(player);
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "mysteriousBrokersTg",
-                "Gain " + tgGain + " Trade Good" + (tgGain == 1 ? "" : "s"),
+                Msg.of("ac.effect.gain.button").with("count", tgGain),
+                Lang.of(player.getGame()),
                 MiscEmojis.tg));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose how to resolve _Mysterious Brokers_. You may purge a"
-                        + " relic to gain a relic, or instead gain trade goods equal to your neighbors that have not"
-                        + " passed.",
+                Msg.of("ac.effect.brokers")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -46,7 +52,10 @@ class MysteriousBrokersAcd2ButtonHandler {
     public static void mysteriousBrokersPurge(Player player, ButtonInteractionEvent event, String buttonID) {
         String relicId = buttonID.replace("mysteriousBrokersPurge_", "");
         if (!player.hasRelic(relicId)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Mysterious Brokers_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", "_Mysterious Brokers_"),
+                    player.getGame());
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -57,11 +66,19 @@ class MysteriousBrokersAcd2ButtonHandler {
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " purged _" + relicName + "_ for _Mysterious Brokers_.");
+                Msg.of("ac.effect.purgedRelic")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("relic", relicName)
+                        .build(player.getGame()));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", use the button to draw your relic.",
-                Buttons.green(player.factionButtonChecker() + "drawRelic", "Draw Relic"));
+                Msg.of("ac.effect.drawRelic")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
+                Buttons.green(
+                        player.factionButtonChecker() + "drawRelic",
+                        Msg.of("common.drawRelic.button"),
+                        Lang.of(player)));
     }
 
     @ButtonHandler("mysteriousBrokersTg")
@@ -71,8 +88,9 @@ class MysteriousBrokersAcd2ButtonHandler {
         if (tgGain == 0) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " has no neighbors that have not passed, so _Mysterious Brokers_ grants no trade goods.");
+                    Msg.of("ac.effect.noGoods")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         ButtonHelperStats.gainTGs(event, game, player, tgGain, false);

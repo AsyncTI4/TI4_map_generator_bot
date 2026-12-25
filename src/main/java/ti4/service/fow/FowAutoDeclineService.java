@@ -10,12 +10,14 @@ import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.button.ReactionService;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.strategycard.StrategyCardMessageService;
 
 @UtilityClass
@@ -122,6 +124,7 @@ public class FowAutoDeclineService {
             Consumer<Runnable> afterSave) {
         player.addFollowedSC(sc);
         afterSave.accept(() -> announceDecline(game, player, sc));
+        StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc, afterSave);
         boolean imperial = game.getStrategyCardModelByInitiative(sc)
                 .map(model -> model.usesAutomationForSCID("pok8imperial"))
                 .orElse(false);
@@ -136,7 +139,8 @@ public class FowAutoDeclineService {
                         ReactionService.addReaction(player, false, null, null, scMessage.messageId(), game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                "You were automatically marked as not following **" + Helper.getSCName(sc, game)
-                        + "**, because the bot believes you can't follow due to a lack of command tokens in your strategy pool.");
+                Msg.of("fow.fowAutoDecline.wereAutomaticallyMarkedAsNot")
+                        .with("scname", String.valueOf(Helper.getSCName(sc, game)))
+                        .build(game));
     }
 }

@@ -3,6 +3,7 @@ package ti4.discord.interactions.commands.cardsso;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 
@@ -15,6 +16,7 @@ class SOInfo extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(getGame(), getPlayer(), event);
-        MessageHelper.sendMessageToEventChannel(event, "Secret objective info sent.");
+        MessageHelper.sendMessageToEventChannel(
+                event, Msg.of("command.secretObjectiveInfoSent").build(getGame()));
     }
 }

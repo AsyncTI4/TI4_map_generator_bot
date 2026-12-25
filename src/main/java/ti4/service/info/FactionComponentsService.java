@@ -11,13 +11,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.draft.items.FactionDraftItem;
+import ti4.game.Game;
+import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.BreakthroughModel;
@@ -35,10 +44,31 @@ public class FactionComponentsService {
             EnumSet.of(DraftCategory.UNIT, DraftCategory.MECH, DraftCategory.FLAGSHIP);
 
     public static void sendFactionComponents(MessageChannel channel, String factionAlias, boolean showMonument) {
+        sendFactionComponents(channel, factionAlias, showMonument, false, Lang.forChannel(channel));
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel, String factionAlias, boolean showMonument, boolean threadIfSplit) {
+        sendFactionComponents(channel, factionAlias, showMonument, threadIfSplit, Lang.forChannel(channel));
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel, String factionAlias, boolean showMonument, SupportedLanguage lang) {
+        sendFactionComponents(channel, factionAlias, showMonument, false, lang);
+    }
+
+    public static void sendFactionComponents(
+            MessageChannel channel,
+            String factionAlias,
+            boolean showMonument,
+            boolean threadIfSplit,
+            SupportedLanguage lang) {
         String header = "## " + new FactionDraftItem(factionAlias).getTitle(null) + " Components";
         List<List<ContainerChildComponent>> cards = cards(factionAlias, showMonument);
         if (cards.isEmpty()) {
-            MessageHelper.sendMessageToChannel(channel, header + "\nNone.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    header + "\n" + Msg.of("cardsinfo.components.empty").build(lang));
             return;
         }
 
@@ -46,7 +76,11 @@ public class FactionComponentsService {
         MessageV2Builder builder = new MessageV2Builder(channel);
         builder.append(header);
         cards.forEach(card -> appendCard(builder, accents, card));
-        builder.send();
+        if (threadIfSplit) {
+            builder.sendToThreadIfSplit(factionAlias + " faction components");
+        } else {
+            builder.send();
+        }
     }
 
     static List<List<ContainerChildComponent>> cards(String factionAlias, boolean showMonument) {
@@ -98,7 +132,7 @@ public class FactionComponentsService {
         return replacements;
     }
 
-    private static Map<String, List<ExtraCards>> extrasByAnchor(String factionAlias) {
+    static Map<String, List<ExtraCards>> extrasByAnchor(String factionAlias) {
         Map<String, List<ExtraCards>> extrasByAnchor = new LinkedHashMap<>();
         FactionComponentExtrasCatalog.EXTRAS.stream()
                 .filter(extras -> extras.faction().equals(factionAlias))
@@ -114,9 +148,40 @@ public class FactionComponentsService {
             DraftItem component,
             Map<String, List<ExtraCards>> extrasByAnchor) {
         cards.add(cardText(component));
-        for (ExtraCards extra : extrasByAnchor.getOrDefault(component.getAlias(), List.of())) {
-            extra.components().forEach(extraComponent -> addWithExtras(cards, extraComponent, extrasByAnchor));
-            extra.cards().forEach(card -> cards.add(List.of(card)));
+        forEachExtraAfter(
+                component.getAlias(),
+                extrasByAnchor,
+                extraComponent -> cards.add(cardText(extraComponent)),
+                card -> cards.add(List.of(card)));
+    }
+
+    static Map<String, List<ExtraCards>> allExtrasByAnchor() {
+        Map<String, List<ExtraCards>> extrasByAnchor = new LinkedHashMap<>();
+        FactionComponentExtrasCatalog.EXTRAS.stream()
+                .flatMap(extras -> extras.extras().stream())
+                .forEach(extra -> extrasByAnchor
+                        .computeIfAbsent(extra.afterCard(), anchor -> new ArrayList<>())
+                        .add(extra));
+        return extrasByAnchor;
+    }
+
+    static List<MessageEmbed> gameStateAfter(String anchor, Game game, @Nullable Player viewer) {
+        return FactionComponentExtrasCatalog.EXTRAS.stream()
+                .flatMap(extras -> extras.gameStateAfter(anchor, game, viewer).stream())
+                .toList();
+    }
+
+    static void forEachExtraAfter(
+            String anchor,
+            Map<String, List<ExtraCards>> extrasByAnchor,
+            Consumer<DraftItem> onComponent,
+            Consumer<TextDisplay> onCard) {
+        for (ExtraCards extra : extrasByAnchor.getOrDefault(anchor, List.of())) {
+            for (DraftItem component : extra.components()) {
+                onComponent.accept(component);
+                forEachExtraAfter(component.getAlias(), extrasByAnchor, onComponent, onCard);
+            }
+            extra.cards().forEach(onCard);
         }
     }
 
@@ -228,11 +293,9 @@ public class FactionComponentsService {
     }
 
     private static List<DraftItem> otherBreakthroughSides(FactionModel faction) {
-        return Mapper.getBreakthroughs().values().stream()
-                .filter(bt -> bt.getFaction().filter(faction.getAlias()::equals).isPresent())
-                .filter(bt -> bt.getSource() == faction.getSource())
-                .filter(bt -> !bt.getAlias().equals(faction.getBreakthrough()))
-                .sorted(Comparator.comparing(BreakthroughModel::getName))
+        BreakthroughModel breakthrough = Mapper.getBreakthrough(faction.getBreakthrough());
+        if (breakthrough == null) return List.of();
+        return ComponentCards.otherSides(breakthrough).stream()
                 .map(bt -> DraftItem.generate(DraftCategory.BREAKTHROUGH, bt.getAlias()))
                 .toList();
     }

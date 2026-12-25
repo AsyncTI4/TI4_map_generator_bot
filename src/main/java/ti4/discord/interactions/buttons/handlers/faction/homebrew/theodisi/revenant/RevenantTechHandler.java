@@ -20,6 +20,8 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -94,7 +96,9 @@ public class RevenantTechHandler {
         String position = buttonID.replace(SELECT_LAZARUS_SYSTEM, "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !FoWHelper.playerHasActualShipsInSystem(player, tile)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unable to resolve that system.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.unableResolveSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -103,9 +107,10 @@ public class RevenantTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", choose up to 2 units to produce in "
-                        + tile.getRepresentationForButtons(game, player) + " due to _Lazarus Pods_.",
+                Msg.of("homebrew.revenantTech.chooseUpTo2UnitsTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "lazarusPods", "place"));
     }
 

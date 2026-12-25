@@ -30,6 +30,11 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -68,16 +73,18 @@ public class ListTechService {
         String checker = player.factionButtonChecker();
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getPrivateChannel(),
-                player.getRepresentationUnfogged()
-                        + ", with **Propagation** you may gain 3 command tokens instead of researching a technology."
-                        + " Choose one.",
+                Msg.of("tech.propagation.choose")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
                 List.of(
                         Buttons.green(
                                 checker + "propagationResearch_" + (first ? "first" : "again"),
-                                "Research a Technology"),
+                                Msg.of("common.researchTechnology.button"),
+                                Lang.of(player)),
                         Buttons.gray(
                                 checker + "propagationGainCC",
-                                "Gain 3 Command Tokens instead (Propagation)",
+                                Msg.of("tech.propagation.gainTokens.button"),
+                                Lang.of(player),
                                 FactionEmojis.Nekro)));
     }
 
@@ -116,9 +123,10 @@ public class ListTechService {
     public void acquireAUnitUpgrade(ButtonInteractionEvent event, Game game, Player player) {
         game.setComponentAction(true);
         List<Button> buttons = unitUpgradeButtons(game, player);
-        String message = buttons.isEmpty()
-                ? player.getRepresentation() + ", there is no unit upgrade technology you can research right now."
-                : player.getRepresentation() + ", please choose which unit upgrade technology you wish to research.";
+        String message = Msg.of("tech.techChoice.unitUpgrade")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .with("none", Arg.yesNo(buttons.isEmpty()))
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
 
@@ -145,22 +153,30 @@ public class ListTechService {
             String error = null;
             boolean scepter = player.hasRelicReady("emelpar") || player.hasRelicReady("absol_emelpar");
             if (player.getStrategicCC() < 1 && !scepter) {
-                error = player.getRepresentation()
-                        + ", you seem to have misplaced your strategy tokens, and cannot use the Entropic Scar anomaly.";
+                error = Msg.of("tech.entropicScar.noTokens")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(game);
             } else if (model == null) {
                 error = "Could not find tech: " + tech;
             } else if (player.hasTech(tech)) {
-                error = player.getRepresentation() + ", you already have " + model.getName();
+                error = Msg.of("tech.entropicScar.alreadyOwned")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("tech", Arg.raw(model.localizedName(Lang.of(game))))
+                        .build(game);
             } else {
-                String msg = player.getRepresentation() + ", you gained " + model.getNameRepresentation()
-                        + " using the Entropic Scar anomaly.";
-                if (scepter) {
-                    msg += " Exhausted the _" + RelicHelper.sillySpelling() + "_.";
-                } else {
-                    msg += " Spent 1 token from their strategy pool (" + player.getStrategicCC();
-                    player.setStrategicCC(player.getStrategicCC() - 1);
-                    msg += "->" + player.getStrategicCC() + ").";
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used the Entropic Scar.");
+                int tokensBefore = player.getStrategicCC();
+                String msg = Msg.of("tech.entropicScar.gained")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("tech", Arg.raw(model.getNameRepresentation(Lang.of(game))))
+                        .with("scepter", Arg.yesNo(scepter))
+                        .with("relic", scepter ? RelicHelper.sillySpelling() : "")
+                        .with("before", tokensBefore)
+                        .with("after", tokensBefore - 1)
+                        .build(game);
+                if (!scepter) {
+                    player.setStrategicCC(tokensBefore - 1);
+                    ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                            player, game, event, Msg.of("common.muaat.reason.entropicScar"));
                 }
                 player.addTech(tech);
                 CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
@@ -205,7 +221,7 @@ public class ListTechService {
                 player.addFollowedSC(scNum, event);
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
                 if (player.getStrategicCC() > 0) {
-                    ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Technology**");
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, "Technology");
                 }
                 String message = ButtonHelperSCs.deductCC(game, player, scNum);
                 ReactionService.addReaction(event, game, player, message);
@@ -235,7 +251,7 @@ public class ListTechService {
             if (techTypes.size() == 1 && type == TechnologyType.UNITUPGRADE) {
                 id += "_inf";
             }
-            String label = "Get a " + type.readableName() + " Technology";
+            String label = typeButtonLabel(type, Lang.of(player));
             switch (type) {
                 case PROPULSION -> buttons.add(Buttons.blue(id, label, type.emoji()));
                 case BIOTIC -> buttons.add(Buttons.green(id, label, type.emoji()));
@@ -247,8 +263,25 @@ public class ListTechService {
         }
         ButtonHelperCommanders.yinCommanderSummary(player, game);
         ButtonHelperCommanders.veldyrCommanderSummary(player, game);
-        String message = player.getRepresentation() + ", what type of technology do you wish to get?";
+        String message = Msg.of("tech.techChoice.type")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
+    }
+
+    private static String typeButtonLabel(TechnologyType type, SupportedLanguage lang) {
+        if (type == TechnologyType.UNITUPGRADE) {
+            return Msg.of("common.researchUnitUpgradeTechnology.button").build(lang);
+        }
+        return Msg.of("tech.techUse.freeTech.button")
+                .with("type", type.toString())
+                .build(lang);
+    }
+
+    public static String chooseTechnologyMessage(Player player) {
+        return Msg.of("tech.techChoice.choose")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .build(Lang.of(player));
     }
 
     @ButtonHandler(value = "getAllTechOfType_", save = false)
@@ -289,16 +322,25 @@ public class ListTechService {
         }
 
         if (dwsBt) {
-            buttons.add(Buttons.gray("acquireATechWithDwsBt_second", "Get Other Technology"));
+            buttons.add(Buttons.gray(
+                    "acquireATechWithDwsBt_second", Msg.of("tech.getOtherTechnology.button"), Lang.of(game)));
         } else if (game.isComponentAction()) {
-            buttons.add(Buttons.gray("acquireATech", "Get Other Technology"));
+            buttons.add(Buttons.gray("acquireATech", Msg.of("tech.getOtherTechnology.button"), Lang.of(game)));
         } else {
-            buttons.add(Buttons.gray("acquireATechWithSC_second", "Get Other Technology"));
+            buttons.add(
+                    Buttons.gray("acquireATechWithSC_second", Msg.of("tech.getOtherTechnology.button"), Lang.of(game)));
         }
-        String message = player.getRepresentation() + ", please choose which technology you wish to get.";
+        String message = chooseTechnologyMessage(player);
+        if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
+            String reminder = Msg.of("tech.techChoice.strainDispersal").build(game);
+            if (game.isFowMode()) {
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), reminder);
+            } else {
+                message += "\n-# " + reminder;
+            }
+        }
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {
-            String reminder =
-                    "You have _Extraction Science_; while researching, you may treat 1 of your technology specialties as any color.";
+            String reminder = Msg.of("tech.techChoice.extractionScience").build(game);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), reminder);
             } else {
@@ -309,9 +351,9 @@ public class ListTechService {
         if (!techType.contains("allTechResearchable")) {
             ButtonHelper.deleteMessage(event);
         } else {
-            message +=
-                    " The buttons shown correspond to technologies that the bot believes you meet the prerequisites for."
-                            + " To get a technology that isn't shown, please use the \"Get Other Technology\" button.";
+            message += Msg.of("tech.techChoice.prerequisitesNote")
+                    .with("otherTech", Msg.of("tech.getOtherTechnology.button"))
+                    .build(Lang.of(player));
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
     }
@@ -352,6 +394,12 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
+            wilds++;
+        }
+        if (tech.isUnitUpgrade() && player.hasRelic("beans_buried_supercomputer")) {
+            wilds++;
+        }
         if (ButtonHelperCommanders.getVeldyrCommanderTechs(player, game, false).contains(tech.getAlias())) {
             wilds++;
         }
@@ -557,7 +605,7 @@ public class ListTechService {
         };
 
         for (TechnologyModel tech : techs) {
-            String techName = tech.getName();
+            String techName = tech.localizedName(Lang.of(player));
             String techID = tech.getAlias();
             String buttonID = idPrefix + techID + idSuffix;
             String emoji = tech.getCondensedReqsEmojis(true);

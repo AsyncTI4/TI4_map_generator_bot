@@ -19,6 +19,7 @@ import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
+import ti4.service.strategycard.ImperialDrawQueue;
 
 @UtilityClass
 public class DiscardSecretService {
@@ -32,7 +33,7 @@ public class DiscardSecretService {
         }
         boolean removed = game.discardSecretObjective(player.getUserID(), soId);
         if (!removed) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.notFound"));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.noSuchSecretObjectiveId"));
             return false;
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.done"));
@@ -51,7 +52,6 @@ public class DiscardSecretService {
                     player.getCardsInfoThread(),
                     Msg.of("status.secret.discard.undo").with("objective", objective),
                     lang,
-                    game,
                     buttons);
         }
 
@@ -85,7 +85,8 @@ public class DiscardSecretService {
         }
         if (game.getStoredValue(key3).contains(player.getFaction() + "*")) {
             game.setStoredValue(key3, game.getStoredValue(key3).replace(player.getFaction() + "*", ""));
-            Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after discarding a secret objective");
         }
+        ImperialDrawQueue.recordResponse(game, player);
+        Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after discarding a secret objective");
     }
 }

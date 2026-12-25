@@ -10,6 +10,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.DeepReac
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.LostLegaciesStartingTechsHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -84,7 +85,7 @@ public class FrankenStartingTechService {
 
         String msg = player.getRepresentationUnfogged() + " use the buttons to choose your starting technology:";
         List<Button> buttons = techs.isEmpty()
-                ? List.of(Buttons.GET_A_FREE_TECH, Buttons.DONE_DELETE_BUTTONS)
+                ? List.of(Buttons.getAFreeTech(Lang.of(game)), Buttons.doneDeleteButtons(Lang.of(game)))
                 : ListTechService.getTechButtons(techs, player, "free");
         for (int x = 0; x < bonusOptions; x++) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);

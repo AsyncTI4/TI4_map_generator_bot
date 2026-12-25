@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
 import lombok.experimental.UtilityClass;
+import org.apache.commons.lang3.StringUtils;
 import ti4.ai.AiSeats;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
@@ -26,6 +27,9 @@ class PendingOffers {
     private static final long HUMAN_REPLY_TIMEOUT_MILLIS = Duration.ofHours(12).toMillis();
     private static final String RESCIND = "rescindOffer_";
     private static final String BLACK_MARKET = "_BMD_";
+    private static final String SEPARATOR = "_";
+    private static final int FIRST_OFFER_NUMBER = 1;
+    private static final int NUMBERS_PER_RESEND = 2;
     private static final String ACCEPTED = "accepted";
     private static final String CLOSED_KEY = "tradeOffersClosed|";
 
@@ -81,7 +85,7 @@ class PendingOffers {
     static void record(AiTurnContext context, Player partner, Purpose purpose, Deal deal) {
         long now = context.now();
         new Pending(
-                        sentNumber(context, partner) + 1,
+                        nextOfferNumber(context, partner),
                         now,
                         purpose,
                         now + replyTimeout(partner, purpose),
@@ -128,7 +132,7 @@ class PendingOffers {
             }
             return;
         }
-        if (sent > pending.offerNumber()) {
+        if (sent > answeredNumber(pending)) {
             close(context, partner, pending.offerNumber());
             return;
         }
@@ -265,30 +269,46 @@ class PendingOffers {
     }
 
     private static Optional<Match> newestRescind(AiTurnContext context, Player partner, long since) {
-        String handlerId = RESCIND + partner.getColor();
         for (AiPrompt prompt : Prompts.newestFirst(context.prompts())) {
             if (!prompt.isHidden() || prompt.createdAtMillis() < since) continue;
             Optional<PromptButton> button = prompt.firstEnabled(candidate -> candidate.isUnowned()
-                    && isRescind(candidate.handlerId(), handlerId)
+                    && isOpenRescind(context, partner, candidate)
                     && !context.alreadyPressed(prompt, candidate));
             if (button.isPresent()) return Optional.of(new Match(prompt, button.get()));
         }
         return Optional.empty();
     }
 
-    private static boolean isRescind(String handler, String wanted) {
-        return handler.equals(wanted) || handler.startsWith(wanted + BLACK_MARKET);
+    private static boolean isOpenRescind(AiTurnContext context, Player partner, PromptButton button) {
+        String id = StringUtils.substringBefore(button.handlerId(), BLACK_MARKET);
+        String legacyUnnumberedId = RESCIND + partner.getColor();
+        return id.equals(legacyUnnumberedId)
+                || id.equals(legacyUnnumberedId + SEPARATOR + sentNumber(context, partner));
     }
 
     private static Optional<Match> rememberedRescind(AiTurnContext context, Player partner, Pending pending) {
-        return pending.rememberedRescind(RESCIND + partner.getColor(), context.now())
+        return pending.rememberedRescind(context.now())
                 .map(prompt -> new Match(prompt, prompt.buttons().getFirst()))
+                .filter(match -> isOpenRescind(context, partner, match.button()))
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
     }
 
     private static int sentNumber(AiTurnContext context, Player partner) {
-        String stored = context.game().getStoredValue(IncomingOffer.offerNumberKey(context.seat(), partner));
-        return TradeMemory.parseInt(stored).orElse(0);
+        return storedNumber(context, partner).orElse(0);
+    }
+
+    private static int nextOfferNumber(AiTurnContext context, Player partner) {
+        OptionalInt stored = storedNumber(context, partner);
+        return stored.isEmpty() ? FIRST_OFFER_NUMBER : stored.getAsInt() + NUMBERS_PER_RESEND;
+    }
+
+    private static int answeredNumber(Pending pending) {
+        return pending.offerNumber() + 1;
+    }
+
+    private static OptionalInt storedNumber(AiTurnContext context, Player partner) {
+        return TradeMemory.parseInt(
+                context.game().getStoredValue(IncomingOffer.offerNumberKey(context.seat(), partner)));
     }
 
     private static long replyTimeout(Player partner, Purpose purpose) {

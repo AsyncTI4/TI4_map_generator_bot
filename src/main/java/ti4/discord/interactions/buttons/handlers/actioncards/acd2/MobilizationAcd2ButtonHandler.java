@@ -14,6 +14,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -38,16 +41,17 @@ class MobilizationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no system that contains 1 of your command tokens and no other players' units"
-                            + " for _Mobilization_.");
+                    Msg.of("ac.effect.noTokens")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the system to produce in for _Mobilization_. It must"
-                        + " contain 1 of your command tokens and no other players' units.",
+                Msg.of("ac.effect.produceIn")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -58,21 +62,22 @@ class MobilizationAcd2ButtonHandler {
         Tile tile = game.getTileByPosition(pos);
         ButtonHelper.deleteMessage(event);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Mobilization_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Mobilization_"), game);
             return;
         }
         if (!CommandCounterHelper.hasCC(player, tile) || FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "That system no longer contains 1 of your command tokens and no other players' units"
-                            + " for _Mobilization_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.ineligible").build(game));
             return;
         }
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "mobilization", "place");
-        String message = player.getRepresentation() + ", use the buttons to produce up to 4 units in "
-                + tile.getRepresentationForButtons(game, player) + " for _Mobilization_."
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true);
+        String message = Msg.of("ac.effect.mobilize")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("spend", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true))
+                .build(game);
         MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 }

@@ -8,6 +8,8 @@ import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.TransactionHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.megagame.MegagameTradeInfoService;
 
@@ -43,7 +45,10 @@ class MegagameTradeInfoButtonHandler {
         }
         if (TransactionHelper.hiddenAgendaBlocksTransactions(game)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, player.getRepresentationNoPing() + TransactionHelper.HIDDEN_AGENDA_REFUSAL);
+                    event,
+                    Msg.of("transaction.start.hiddenAgenda")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
             return;
         }
         TransactionHelper.startTransaction(game, player, target, player.getCardsInfoThread(), true);

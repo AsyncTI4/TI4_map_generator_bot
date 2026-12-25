@@ -14,6 +14,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -46,8 +49,16 @@ public class LunariumAbilityHandler {
 
     public static void offerFactionSheetCCButtons(Game game, Player player) {
         List<Button> buttons = List.of(
-                Buttons.green("lunariumMoveCCToSheet", "Move Token to Faction Sheet", FactionEmojis.lunarium),
-                Buttons.red("lunariumMoveCCFromSheet", "Move Token from Faction Sheet", FactionEmojis.lunarium),
+                Buttons.green(
+                        "lunariumMoveCCToSheet",
+                        Msg.of("homebrew.moveTokenFactionSheet.button"),
+                        Lang.of(game),
+                        FactionEmojis.lunarium),
+                Buttons.red(
+                        "lunariumMoveCCFromSheet",
+                        Msg.of("homebrew.lunariumAbility.moveTokenFactionSheet.button"),
+                        Lang.of(game),
+                        FactionEmojis.lunarium),
                 Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), buildButtonMessage(player, getFactionSheetCCs(game, player)), buttons);
@@ -100,9 +111,11 @@ public class LunariumAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), carriers + " fighter");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed " + carriers + " fighter" + (carriers > 1 ? "s" : "")
-                        + " in " + tile.getRepresentationForButtons()
-                        + " using Cryptic Hauler II's ability. This is optional, but was done automatically.");
+                Msg.of("homebrew.lunariumAbility.placeFighters")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("carriers", carriers)
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        .build(game));
     }
 
     public static void offerSubliminalIntuitionButtons(MessageChannel channel, Player player) {

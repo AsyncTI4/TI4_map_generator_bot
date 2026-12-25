@@ -15,6 +15,8 @@ import ti4.discord.interactions.listeners.context.SelectionMenuContext;
 import ti4.discord.interactions.selections.Selection;
 import ti4.game.Game;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -34,13 +36,20 @@ public class SelectFaction implements Selection {
     public void execute(StringSelectInteractionEvent event, SelectionMenuContext context) {
         Game game = context.getGame();
         if (game == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Game could not be found");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.gameCouldNotFound").build(Lang.of(event, game)));
             return;
         }
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "You selected: " + event.getSelectedOptions().getFirst().getLabel());
+                Msg.of("common.selectFaction.selected")
+                        .with(
+                                "event",
+                                String.valueOf(
+                                        event.getSelectedOptions().getFirst().getLabel()))
+                        .build(game));
 
         String fakeButtonID = selectionID + "_" + event.getUser().getId() + "_"
                 + event.getValues().getFirst();

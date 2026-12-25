@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class AcRussianTextTest {
 
     private static String ru(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.RU, null);
+        return Texts.getBean().build(msg, SupportedLanguage.RU);
     }
 
     // Russian counts take one/few/many forms; 11 is "many" even though it ends in 1.
@@ -35,7 +35,7 @@ class AcRussianTextTest {
                         .with("player", Arg.raw("@Ann"))
                         .with("target", Arg.raw("@Bob"))
                         .with("count", Arg.count(count))))
-                .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Salvage»_.");
+                .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Трофеи»_.");
     }
 
     // The Target enum select keeps every branch; an unknown target falls back to a planet.
@@ -78,6 +78,6 @@ class AcRussianTextTest {
                         .with("method", Arg.raw("sabotage"))
                         .with("exhaust", Arg.raw("none"))))
                 .isEqualTo(
-                        "@game, карту действия _«Plague»_, которую разыграл кто-то, отменяет @Ann с помощью карты _«Sabotage»_!");
+                        "@game, карту действия _«Plague»_, которую разыграл кто-то, отменяет @Ann с помощью карты _«Саботаж»_!");
     }
 }

@@ -45,6 +45,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.ThreadArchiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
@@ -64,8 +66,13 @@ public class CreateGameService {
     private static final int MAX_CHANNEL_COUNT = 500;
 
     public static Game createNewGame(String gameName, Member gameOwner) {
+        return createNewGame(gameName, gameOwner, SupportedLanguage.EN);
+    }
+
+    static Game createNewGame(String gameName, Member gameOwner, SupportedLanguage language) {
         Game newGame = new Game();
         newGame.newGameSetup();
+        newGame.setLanguage(language.tag());
         String ownerID = gameOwner.getId();
         newGame.setOwnerID(ownerID);
         newGame.setOwnerName(gameOwner.getEffectiveName());
@@ -230,7 +237,7 @@ public class CreateGameService {
         }
 
         // CHECK IF GUILD HAS ALL PLAYERS LISTED
-        List<Member> missingMembers = inviteUsersToServer(guild, members, reportChannel, gameName);
+        List<Member> missingMembers = inviteUsersToServer(guild, members, reportChannel, gameName, language);
 
         // CREATE ROLE
         Role role = rollback.role(
@@ -241,8 +248,7 @@ public class CreateGameService {
                 assignRoleToMembers(guild, role, members, missingMembers);
 
         // CREATE GAME
-        Game newGame = rollback.game(createNewGame(gameName, gameOwner));
-        newGame.setLanguage(language.tag());
+        Game newGame = rollback.game(createNewGame(gameName, gameOwner, language));
         boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
         if (reportChannel instanceof ThreadChannel thread) {
             isTiglGame = isTiglGame
@@ -335,10 +341,13 @@ public class CreateGameService {
         cardsInfoThreads.forEach(Player::sendCardsInfoThreadGreeting);
 
         // Report Channel Creation back to Launch channel
-        String message = "Role and Channels have been set up:\n> " + role.getName()
-                + "\n> " + chatChannel.getAsMention()
-                + "\n> " + actionsChannel.getAsMention();
-        MessageHelper.sendMessageToChannel(reportChannel, message);
+        MessageHelper.sendMessageToChannel(
+                reportChannel,
+                Msg.of("setup.create.created")
+                        .with("role", role.getName())
+                        .with("chat", chatChannel.getAsMention())
+                        .with("actions", actionsChannel.getAsMention()),
+                newGame);
         reportMembersWithoutRole(reportChannel, membersWithoutRole, newGame);
 
         reportNewGameCreated(newGame);
@@ -399,10 +408,10 @@ public class CreateGameService {
             MessageChannel reportChannel, List<Member> membersWithoutRole, Game game) {
         if (membersWithoutRole.isEmpty()) return;
         String mentions = membersWithoutRole.stream().map(Member::getAsMention).collect(Collectors.joining(", "));
-        String message = mentions + ", the bot couldn't give you the **" + game.getName()
-                + "** role, so you can't see the game channels yet. Press **Locate My Game** to try again.";
-        Button locateGame = Buttons.green("pingGame_" + game.getName(), "Locate My Game");
-        MessageHelper.sendMessageToChannelWithButtons(reportChannel, message, List.of(locateGame));
+        Msg message = Msg.of("setup.invite.role").with("mentions", mentions).with("role", game.getName());
+        Button locateGame =
+                Buttons.green("pingGame_" + game.getName(), Msg.of("setup.invite.locate.button"), Lang.of(game));
+        MessageHelper.sendMessageToChannelWithButtons(reportChannel, message, game, List.of(locateGame));
     }
 
     private static Map<Player, ThreadChannel> createCardsInfoThreads(Game game, boolean toleratesFailure) {
@@ -435,64 +444,57 @@ public class CreateGameService {
 
         MessageChannel actionsChannel = game.getActionsChannel();
         if (offerSetupChoices) {
-            offerMapSetupChoices(actionsChannel);
+            offerMapSetupChoices(game);
         }
         ButtonHelper.offerPlayerSetupButtons(actionsChannel, game);
-        MessageHelper.sendMessageToChannel(
-                actionsChannel,
-                "Reminder that all games played on this server must abide by the [AsyncTI4 Code of Conduct](https://discord.com/channels/943410040369479690/1082164664844169256/1270758780367274006)");
+        MessageHelper.sendMessageToChannel(actionsChannel, Msg.of("setup.create.conduct"), game);
         if (offerSetupChoices) {
-            offerGameModeAndExpansionChoices(actionsChannel);
+            offerGameModeAndExpansionChoices(game);
         }
     }
 
-    public static void offerMapSetupChoices(MessageChannel actionsChannel) {
-        Button miltyButton = Buttons.green("miltySetup", "Start Milty Setup");
-        Button nucleusButton = Buttons.green("startDraftSystem_nucleusPreset", "Start Nucleus Setup");
-        Button addMapString = Buttons.green("addMapString~MDL", "Add Prebuilt Map String");
+    public static void offerMapSetupChoices(Game game) {
+        MessageChannel actionsChannel = game.getActionsChannel();
+        SupportedLanguage lang = Lang.of(game);
+        Button miltyButton = Buttons.green("miltySetup", Msg.of("setup.create.milty.button"), lang);
+        Button nucleusButton =
+                Buttons.green("startDraftSystem_nucleusPreset", Msg.of("setup.create.nucleus.button"), lang);
+        Button addMapString = Buttons.green("addMapString~MDL", Msg.of("setup.create.map.button"), lang);
         MessageHelper.sendMessageToChannelWithButtons(
-                actionsChannel,
-                "How would you like to set up the players and map?",
-                List.of(miltyButton, nucleusButton, addMapString));
+                actionsChannel, Msg.of("setup.create.map"), game, List.of(miltyButton, nucleusButton, addMapString));
     }
 
-    private static void offerGameModeAndExpansionChoices(MessageChannel actionsChannel) {
+    private static void offerGameModeAndExpansionChoices(Game game) {
+        MessageChannel actionsChannel = game.getActionsChannel();
+        SupportedLanguage lang = Lang.of(game);
         List<Button> setupButtons = new ArrayList<>();
-        setupButtons.add(Buttons.green("offerGameOptionButtons", "Aesthetic Options"));
-        setupButtons.add(Buttons.green("getHomebrewButtons", "Supported Homebrew"));
+        setupButtons.add(Buttons.green("offerGameOptionButtons", Msg.of("setup.create.options.button"), lang));
+        setupButtons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.create.homebrew.button"), lang));
         // MessageHelper.sendMessageToChannelWithButton(
         //         actionsChannel, "Want to change Game options?\n-# `/game options`", offerOptions);
 
         // HomebrewService.offerGameHomebrewButtons(actionsChannel);
 
-        setupButtons.add(Buttons.green("offerTEOptionButtons", "Galactic Events"));
+        setupButtons.add(Buttons.green("offerTEOptionButtons", Msg.of("setup.create.events.button"), lang));
         // MessageHelper.sendMessageToChannelWithButton(actionsChannel, "Enable Galactic Events", teOptions);
 
-        setupButtons.add(Buttons.green("startTFGame", "Start Twilight's Fall Game"));
+        setupButtons.add(Buttons.green("startTFGame", Msg.of("setup.create.twilightFall.button"), lang));
         // MessageHelper.sendMessageToChannelWithButton(
         //         actionsChannel,
         //         "If you want to start a Twilight's Fall Game (alternate game mode included in Thunder's Edge) use
         // this button",
         //         tfOptions);
 
-        setupButtons.add(Buttons.green("frankenSetup", "Start Franken Setup"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                actionsChannel, "These buttons can help you setup alternate game modes.", setupButtons);
+        setupButtons.add(Buttons.green("frankenSetup", Msg.of("setup.create.franken.button"), lang));
+        MessageHelper.sendMessageToChannelWithButtons(actionsChannel, Msg.of("setup.create.modes"), game, setupButtons);
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("setupBaseGameMode", "Start Base Game Only Setup"));
-        buttons.add(Buttons.green("chooseExp_newPoK", "New PoK"));
-        buttons.add(Buttons.gray("chooseExp_oldPoK", "Old PoK"));
-        buttons.add(Buttons.blue("chooseExp_te", "Thunder's Edge + New PoK"));
-        String expMsg = """
-                ## Which expansion are you using for this game? (Required)
-                -# This will adjust available components accordingly. To elaborate on the options:
-                > **New PoK** - Use components from Prophecy of Kings and Thunder's Edge, but don't include the new factions, breakthroughs, action cards, or The Fracture. This mode has the new relics, finalized Codex cards (except Xxcha hero), new tiles, and new Strategy Cards.
-                > **Old PoK** - Use only components from Prophecy of Kings expansion + Codicies 1-4.5
-                > **Thunder's Edge + New PoK** - Use components from both expansions, including all mechanics from Thunder's Edge. It is the default if you do not press any of these buttons.\
-
-                -# Please realize that these are broad overviews and that some small components may not fit perfectly into these categories.""";
-        MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, buttons);
+        buttons.add(Buttons.red("setupBaseGameMode", Msg.of("setup.create.base.button"), lang));
+        buttons.add(Buttons.green("chooseExp_newPoK", Msg.of("setup.create.newPok.button"), lang));
+        buttons.add(Buttons.gray("chooseExp_oldPoK", Msg.of("setup.create.oldPok.button"), lang));
+        buttons.add(Buttons.blue("chooseExp_te", Msg.of("setup.create.thunder.button"), lang));
+        Msg expMsg = Msg.of("setup.create.expansions");
+        MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, game, buttons);
     }
 
     private static void introductionToBotMapUpdatesThread(Game game) {
@@ -500,20 +502,14 @@ public class CreateGameService {
         if (botThread == null) {
             return;
         }
-        String botGetStartedMessage = game.getPing() + " - bot/map channel\n"
-                + "This channel is for bot slash commands and updating the map, to help keep the actions channel clean.\n"
-                + "### __Use the following commands to get started:__\n"
-                + "> `/map add_tile_list` and insert your TTPG map string\n"
-                + "> `/player setup` to set player faction and color\n"
-                + "> `/game setup` to set player count and additional options\n"
-                + "> `/game set_order` to set the starting speaker order if you're using a weird map\n"
-                + "> `/milty setup` to bring up a menu for handling a specific milty draft\n"
-                + "> `/milty quickstart` to quickly launch a milty draft that doesnt deviate too much\n\n"
-                + "### __Other helpful commands:__\n"
-                + "> `/game replace` to replace a player in the game with a new one\n";
+        String botGetStartedMessage =
+                Msg.of("setup.create.bot").with("ping", game.getPing()).build(game);
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
         MessageHelper.sendMessageToChannelAndPin(
-                botThread, "Website Live Map: https://www.AsyncTI4.com/game/" + game.getName());
+                botThread,
+                Msg.of("setup.create.liveMap")
+                        .with("url", "https://www.AsyncTI4.com/game/" + game.getName())
+                        .build(game));
     }
 
     private static void sendMessageAboutAggressionMetas(Game game) {
@@ -529,24 +525,24 @@ public class CreateGameService {
             - Aggressive -- Likes to exploit military weakness to extort and/or claim land, even early in the game, and even if the objectives don't necessarily relate. Their slice is where their plastic is, and that plastic may be in your home system.\s""";
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("anonDeclare_Friendly", "Friendly"));
-        buttons.add(Buttons.blue("anonDeclare_No Strong Preference", "No Strong Preference"));
+        buttons.add(Buttons.blue(
+                "anonDeclare_No Strong Preference",
+                Msg.of("setup.createGame.noStrongPreference.button"),
+                Lang.of(game)));
         buttons.add(Buttons.red("anonDeclare_Aggressive", "Aggressive"));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(game.getActionsChannel(), aggressionMsg, buttons);
     }
 
     private static void introductionToActionsChannel(Game game) {
-        String actionsGetStartedMessage = game.getPing() + " - actions channel\n"
-                + "This channel is for taking actions in the game, primarily using buttons or the odd slash command.\n"
-                + "Generally, you don't want to chat in here once the game starts, as ideally this channel is a clean ledger of what has happened in the game for others to quickly read.\n";
+        String actionsGetStartedMessage =
+                Msg.of("setup.create.actions").with("ping", game.getPing()).build(game);
         MessageHelper.sendMessageToChannelAndPin(game.getActionsChannel(), actionsGetStartedMessage);
     }
 
     private static void introductionToTableTalkChannel(Game game) {
         TextChannel chatChannel = game.getTableTalkChannel();
-        String tabletalkGetStartedMessage = game.getPing() + " - table talk channel\n"
-                + "This channel is for typical over the table conversation, as you would over the table while playing the game in real life.\n"
-                + "If this group has agreed to whispers (secret conversations), you can create private threads off this channel, or utilize the bots in built whispers (explained in more detail in your cards info once you're set up).\n"
-                + "Typical things that go here are: general conversation, deal proposals, memes - everything that isn't either an actual action in the game or a bot command\n";
+        String tabletalkGetStartedMessage =
+                Msg.of("setup.create.tableTalk").with("ping", game.getPing()).build(game);
         // +
         // game.getPing()
         // + " if you are playing with strangers, you should take a few moments at the start here to discuss how you're
@@ -592,10 +588,11 @@ public class CreateGameService {
                                 for (Player p : newPlayers) {
                                     msg.append(p.getRepresentation());
                                 }
-                                msg.append(getNewPlayerInfoText());
+                                msg.append(getNewPlayerInfoText(Lang.of(game)));
                                 String message = msg.toString();
                                 if (botThread != null) {
-                                    message = message.replace("the bot-map-updates thread", botThread.getJumpUrl());
+                                    message = message.replace("the bot-map-updates thread", botThread.getJumpUrl())
+                                            .replace("`#bot-map-updates`", botThread.getJumpUrl());
                                 }
                                 MessageHelper.sendMessageToChannel(introThread, message);
                                 BufferedImage colorsImage = ImageHelper.readScaled(
@@ -616,11 +613,11 @@ public class CreateGameService {
      * @return the list of missing members
      */
     public static List<Member> inviteUsersToServer(Guild guild, List<Member> members, MessageChannel channel) {
-        return inviteUsersToServer(guild, members, channel, null);
+        return inviteUsersToServer(guild, members, channel, null, SupportedLanguage.EN);
     }
 
     private static List<Member> inviteUsersToServer(
-            Guild guild, List<Member> members, MessageChannel channel, String gameName) {
+            Guild guild, List<Member> members, MessageChannel channel, String gameName, SupportedLanguage language) {
         List<String> guildMemberIDs =
                 guild.getMembers().stream().map(ISnowflake::getId).toList();
         List<Member> missingMembers = new ArrayList<>();
@@ -630,24 +627,19 @@ public class CreateGameService {
             }
         }
         if (!missingMembers.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append(
-                    "### Sorry for the inconvenience!\nDue to Discord's limits on Role/Channel/Thread count, we need to create this game on another server.\nPlease use the invite below to join our **");
-            sb.append(guild.getName()).append("** server.\n");
-            sb.append(Helper.getGuildInviteURL(guild, missingMembers.size() + 15))
-                    .append('\n');
-            sb.append("The following players need to join the server:\n");
-            for (Member member : missingMembers) {
-                sb.append("> ").append(member.getAsMention()).append('\n');
-            }
-            sb.append("You will be automatically added to the game channels when you join the server.");
-            MessageHelper.sendMessageToChannel(channel, sb.toString());
-            String msg2 =
-                    "If you have joined the server and cannot find your game, please click this button. If the invite has expired, please press this other button.";
+            String mentions = missingMembers.stream().map(Member::getAsMention).collect(Collectors.joining("\n> "));
+            Msg invite = Msg.of("setup.invite.join")
+                    .with("server", guild.getName())
+                    .with("url", Helper.getGuildInviteURL(guild, missingMembers.size() + 15))
+                    .with("players", mentions);
+            MessageHelper.sendMessageToChannel(channel, invite, language);
+            Msg msg2 = Msg.of("setup.invite.help");
             String findGameButtonId = gameName == null ? "pingGame" : "pingGame_" + gameName;
-            Button findGameButton = Buttons.green(findGameButtonId, "Locate My Game");
-            Button resendInvite = Buttons.blue("resendInvite_" + guild.getId(), "Resend Server Invite");
-            MessageHelper.sendMessageToChannelWithButtons(channel, msg2, List.of(findGameButton, resendInvite));
+            Button findGameButton = Buttons.green(findGameButtonId, Msg.of("setup.invite.locate.button"), language);
+            Button resendInvite =
+                    Buttons.blue("resendInvite_" + guild.getId(), Msg.of("setup.invite.resend.button"), language);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    channel, msg2, language, List.of(findGameButton, resendInvite));
         }
         return missingMembers;
     }

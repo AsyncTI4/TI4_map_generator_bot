@@ -28,7 +28,6 @@ import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -162,7 +161,7 @@ public class AgendaRiderHelper {
         game.setCurrentAgendaVote(choice, existingData);
         ThirtyKActionCardHooks.onRiderPlaced(game, player, choice, rider);
 
-        MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage, Lang.forCorrectChannel(player), game);
+        MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage, Lang.of(player));
         String summary = AgendaSummaryHelper.getSummaryOfVotes(game, true);
         // In fog the summary names the outcome, so pushing it to the main channel would broadcast a planet
         // that most players have no business knowing about. Voters get the summary in their own channel as
@@ -281,11 +280,9 @@ public class AgendaRiderHelper {
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : game.getTileMap().values()) {
             if (fractureOnly && !tile.isFracture()) continue;
-            String label = Texts.getBean()
-                    .render(
-                            Msg.of("agenda.rider.system.button").with("position", Arg.raw(tile.getPosition())),
-                            Lang.of(game),
-                            game);
+            String label = Msg.of("agenda.rider.system.button")
+                    .with("position", Arg.raw(tile.getPosition()))
+                    .build(game);
             Button button = rider == null
                     ? Buttons.blue(prefix + "_" + tile.getPosition(), label)
                     : Buttons.blue(prefix + "rider_system;" + tile.getPosition() + "_" + rider, label);
@@ -306,8 +303,9 @@ public class AgendaRiderHelper {
                 var relicModel = Mapper.getRelic(relic);
                 if (relicModel == null) continue;
                 Button button = rider == null
-                        ? Buttons.blue(prefix + "_" + relic, relicModel.getName())
-                        : Buttons.blue(prefix + "rider_relic;" + relic + "_" + rider, relicModel.getName());
+                        ? Buttons.blue(prefix + "_" + relic, relicModel.localizedName(Lang.of(game)))
+                        : Buttons.blue(
+                                prefix + "rider_relic;" + relic + "_" + rider, relicModel.localizedName(Lang.of(game)));
                 buttons.add(button);
             }
         }
@@ -378,11 +376,11 @@ public class AgendaRiderHelper {
         Msg voteMessage = (game.isFowMode()
                         ? Msg.of("agenda.rider.planetFog")
                         : Msg.of("agenda.rider.planetOf").with("owner", Arg.raw(factionOrColor)))
-                .with("paged", page > 0 ? "yes" : "no")
+                .with("paged", Arg.yesNo(page > 0))
                 .with("page", String.valueOf(page + 1));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), voteMessage, Lang.forCorrectChannel(player), game, outcomeActionRow);
+                event.getChannel(), voteMessage, Lang.of(player), outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -444,7 +442,7 @@ public class AgendaRiderHelper {
                 }
             }
         }
-        SupportedLanguage lang = player != null ? Lang.forCorrectChannel(player) : Lang.of(game);
+        SupportedLanguage lang = player != null ? Lang.of(player) : Lang.of(game);
         Msg forLabel = Msg.of("agenda.rider.for.button");
         Msg againstLabel = Msg.of("agenda.rider.against.button");
         if (rider == null) {
@@ -491,9 +489,10 @@ public class AgendaRiderHelper {
             for (TechnologyModel tech : ListTechService.getAllNonFactionUnitUpgradeTech(game, player)) {
                 Button button;
                 if (rider == null) {
-                    button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.getName());
+                    button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.localizedName(Lang.of(game)));
                 } else {
-                    button = Buttons.blue(prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.getName());
+                    button = Buttons.blue(
+                            prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.localizedName(Lang.of(game)));
                 }
                 buttons.add(button);
             }
@@ -506,9 +505,10 @@ public class AgendaRiderHelper {
         for (TechnologyModel tech : ListTechService.getAllNonFactionUnitUpgradeTech(game)) {
             Button button;
             if (rider == null) {
-                button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.getName());
+                button = Buttons.blue(prefix + "_" + tech.getAlias(), tech.localizedName(Lang.of(game)));
             } else {
-                button = Buttons.blue(prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.getName());
+                button = Buttons.blue(
+                        prefix + "rider_so;" + tech.getAlias() + "_" + rider, tech.localizedName(Lang.of(game)));
             }
             buttons.add(button);
         }

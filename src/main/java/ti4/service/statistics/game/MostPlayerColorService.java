@@ -11,6 +11,8 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ColorEmojis;
@@ -37,7 +39,10 @@ class MostPlayerColorService {
                         .append(ColorEmojis.getColorEmojiWithName(entry.getKey()))
                         .append('\n'));
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Plays per Colour", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("stats.mostPlayerColor.playsPerColour"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void getMostPlayedColor(Game game, Map<String, Integer> colorCount) {

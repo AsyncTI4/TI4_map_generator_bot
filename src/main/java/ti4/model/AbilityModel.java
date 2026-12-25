@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
@@ -103,6 +104,7 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
             description += getWindow().get() + "\n" + getWindowEffect().orElse("");
         }
 
+        description = Mapper.getLocalizedText().field(ModelType.ABILITY, id, "text", description, language);
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }
@@ -111,11 +113,19 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
-        if (includeID) footer.append("ID: ").append(id).append("    Source: ").append(source);
+        if (includeID)
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(id))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);
         return eb.build();
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.ABILITY, id, "name", name, language);
     }
 
     public String getNameRepresentation() {

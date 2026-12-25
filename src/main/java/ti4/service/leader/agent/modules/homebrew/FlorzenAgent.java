@@ -16,6 +16,9 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -70,9 +73,13 @@ public final class FlorzenAgent extends TargetedAgent {
         List<Button> attachments = movableAttachments(use.game(), target).stream()
                 .map(attachment -> Buttons.green(
                         ownedStepId(target, ATTACHMENT_STEP + attachment, use.viaYssaril()),
-                        StringUtils.substringAfter(attachment, "_") + " on "
-                                + Helper.getPlanetRepresentation(
-                                        StringUtils.substringBefore(attachment, "_"), use.game())))
+                        Msg.of("homebrew.florzenAgent.on.button")
+                                .with("stringUtils", StringUtils.substringAfter(attachment, "_"))
+                                .with(
+                                        "planet",
+                                        Helper.getPlanetRepresentation(
+                                                StringUtils.substringBefore(attachment, "_"), use.game()))
+                                .build(target)))
                 .toList();
         return AgentOutcome.of(Message.addressedTo(
                 target,
@@ -110,15 +117,19 @@ public final class FlorzenAgent extends TargetedAgent {
         String attachment = StringUtils.substringAfter(destinationAndAttachment, "_");
         if (!moveAttachment(game, source, destination, attachment)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That attachment is no longer there, please resolve manually.");
+                    event.getMessageChannel(),
+                    Msg.of("common.attachmentNoLongerThereResolve").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmojiOrColor() + " moved " + attachment.replace(";", "_") + " from "
-                        + Helper.getPlanetRepresentation(source, game) + " to "
-                        + Helper.getPlanetRepresentation(destination, game) + " with "
-                        + AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()) + ".");
+                Msg.of("homebrew.florzenAgent.movedFromToWith")
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .with("attachment", attachment.replace(";", "_"))
+                        .with("planet", Helper.getPlanetRepresentation(source, game))
+                        .with("planet2", Helper.getPlanetRepresentation(destination, game))
+                        .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

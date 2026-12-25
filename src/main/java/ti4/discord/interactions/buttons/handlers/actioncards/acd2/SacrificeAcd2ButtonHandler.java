@@ -14,6 +14,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.objectives.DrawSecretService;
@@ -40,7 +43,7 @@ class SacrificeAcd2ButtonHandler {
                             + " _Sacrifice_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose the system whose units you will sacrifice.",
@@ -53,7 +56,8 @@ class SacrificeAcd2ButtonHandler {
         Tile tile = game.getTileByPosition(position);
         ButtonHelper.deleteMessage(event);
         if (tile == null || !FoWHelper.playerHasUnitsInSystem(player, tile)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Sacrifice_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Sacrifice_"), game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -68,8 +72,10 @@ class SacrificeAcd2ButtonHandler {
                 "Move an Ingress Token into the System"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose what to gain by destroying each of your units in "
-                        + tile.getRepresentationForButtons(game, player) + ".",
+                Msg.of("ac.sacrificeAcd2.chooseWhatToGainByDestroying")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -78,7 +84,8 @@ class SacrificeAcd2ButtonHandler {
         String payload = buttonID.replace("sacrificeReward_", "");
         int separator = payload.indexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Sacrifice_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Sacrifice_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -88,7 +95,8 @@ class SacrificeAcd2ButtonHandler {
         if (tile == null
                 || !FoWHelper.playerHasUnitsInSystem(player, tile)
                 || !List.of("so", "breakthrough", "ingress").contains(reward)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Sacrifice_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Sacrifice_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -96,8 +104,10 @@ class SacrificeAcd2ButtonHandler {
         DestroyUnitService.destroyAllPlayerUnitsInSystem(event, game, player, tile, false);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " destroyed each of their units in "
-                        + tile.getRepresentationForButtons(game, player) + " for _Sacrifice_.");
+                Msg.of("ac.sacrificeAcd2.destroyedEachOfTheirUnitsIn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
 
         switch (reward) {
@@ -117,7 +127,8 @@ class SacrificeAcd2ButtonHandler {
             }
             case "ingress" -> sendIngressFromButtons(player, game, tile.getPosition());
             default ->
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unknown _Sacrifice_ reward choice.");
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(), Msg.of("ac.effect.reward").with("card", "_Sacrifice_"), game);
         }
     }
 
@@ -135,16 +146,18 @@ class SacrificeAcd2ButtonHandler {
         Tile toTile = game.getTileByPosition(targetPos);
         ButtonHelper.deleteMessage(event);
         if (fromTile == null || toTile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not move the ingress token.");
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), Msg.of("ac.effect.ingress"), game);
             return;
         }
         fromTile.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
         toTile.addToken(Constants.TOKEN_INGRESS, "space");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " moved an ingress token from "
-                        + fromTile.getRepresentationForButtons(game, player) + " to "
-                        + toTile.getRepresentationForButtons(game, player) + " for _Sacrifice_.");
+                Msg.of("ac.sacrificeAcd2.movedAnIngressTokenFromTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", fromTile.getRepresentationForButtons(game, player))
+                        .with("system2", toTile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static void sendIngressFromButtons(Player player, Game game, String targetPos) {
@@ -163,7 +176,7 @@ class SacrificeAcd2ButtonHandler {
                             + " _Sacrifice_.");
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose which ingress token to move into the system.",

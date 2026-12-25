@@ -20,6 +20,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
@@ -68,7 +71,7 @@ class DefectorsAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(faction);
         if (target == null || player.is(target)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve that _Defectors_ target.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.target").with("card", "_Defectors_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -103,7 +106,9 @@ class DefectorsAcd2ButtonHandler {
         Player target = getDefectorsStoredTarget(game, player);
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find the target player for _Defectors_.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.missingTarget").with("card", "_Defectors_"),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -131,7 +136,8 @@ class DefectorsAcd2ButtonHandler {
         Player target = getDefectorsStoredTarget(game, player);
         String sourcePos = game.getStoredValue(defectorsSourceKey(player));
         if (target == null || sourcePos.isBlank()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not continue resolving _Defectors_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.continue").with("card", "_Defectors_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -181,7 +187,7 @@ class DefectorsAcd2ButtonHandler {
         List<String> pendingShips = getStoredStringList(game, defectorsPendingKey(player));
         if (pendingShips.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "There are no ships left to place for _Defectors_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.ships").with("card", "_Defectors_"), game);
             ButtonHelper.deleteMessage(event);
             clearDefectorsState(game, player);
             return;
@@ -221,7 +227,8 @@ class DefectorsAcd2ButtonHandler {
         Player target = getDefectorsStoredTarget(game, player);
         String sourcePos = game.getStoredValue(defectorsSourceKey(player));
         if (pendingShips.isEmpty() || target == null || sourcePos.isBlank()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not complete _Defectors_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.complete").with("card", "_Defectors_"), game);
             ButtonHelper.deleteMessage(event);
             clearDefectorsState(game, player);
             return;
@@ -263,12 +270,16 @@ class DefectorsAcd2ButtonHandler {
         if (removedShips.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " could not remove "
-                            + getDefectorsShipName(targetShip, selectedShipAlias) + " from "
-                            + (sourceTile == null
-                                    ? "that system"
-                                    : sourceTile.getRepresentationForButtons(game, player))
-                            + " for _Defectors_.");
+                    Msg.of("ac.defectorsAcd2.couldNotRemoveFromForDefectors")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("getDefectorsShipName", getDefectorsShipName(targetShip, selectedShipAlias))
+                            .with(
+                                    "system",
+                                    (sourceTile == null
+                                            ? Msg.of("homebrew.system.unspecified")
+                                                    .build(game)
+                                            : sourceTile.getRepresentationForButtons(game, player)))
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             setStoredStringList(game, defectorsPendingKey(player), pendingShips);
             if (pendingShips.isEmpty()) {
@@ -285,9 +296,11 @@ class DefectorsAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed "
-                        + getDefectorsShipName(matchingShip, matchingShip.getAsyncId()) + " in "
-                        + destination.getRepresentationForButtons(game, player) + " via _Defectors_.");
+                Msg.of("ac.defectorsAcd2.placedInViaDefectors")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("getDefectorsShipName", getDefectorsShipName(matchingShip, matchingShip.getAsyncId()))
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
 
         if (pendingShips.isEmpty()) {
             clearDefectorsState(game, player);
@@ -325,7 +338,10 @@ class DefectorsAcd2ButtonHandler {
                     .sum();
             buttons.add(Buttons.gray(
                     resolvingPlayer.factionButtonChecker() + "defectorsSystem_" + tile.getPosition(),
-                    tile.getRepresentationForButtons(game, resolvingPlayer) + " (" + shipCount + " eligible)"));
+                    Msg.of("ac.defectorsAcd2.eligible.button")
+                            .with("system", tile.getRepresentationForButtons(game, resolvingPlayer))
+                            .with("shipCount", shipCount)
+                            .build(game)));
         }
         return buttons;
     }
@@ -367,16 +383,18 @@ class DefectorsAcd2ButtonHandler {
             buttons.add(Buttons.blue(resolvingPlayer.factionButtonChecker() + "defectorsShipsDone", "Done"));
         }
 
-        StringBuilder message = new StringBuilder(resolvingPlayer.getRepresentationUnfogged())
-                .append(", choose up to ")
-                .append(DEFECTORS_MAX_SHIPS)
-                .append(" ships without capacity from ")
-                .append(target.getRepresentationUnfoggedNoPing())
-                .append(" in ")
-                .append(sourceTile == null ? sourcePos : sourceTile.getRepresentationForButtons(game, resolvingPlayer))
-                .append(".");
+        StringBuilder message = new StringBuilder(Msg.of("ac.defectors.choose")
+                .withPlayer(resolvingPlayer, PlayerForm.UNFOGGED)
+                .with("count", DEFECTORS_MAX_SHIPS)
+                .with("target", Arg.player(target, PlayerForm.UNFOGGED_NO_PING))
+                .with(
+                        "system",
+                        sourceTile == null ? sourcePos : sourceTile.getRepresentationForButtons(game, resolvingPlayer))
+                .build(game));
         if (!selectedShips.isEmpty()) {
-            message.append("\nSelected so far: ").append(selectedShips.size()).append(".");
+            message.append(Msg.of("ac.defectors.selected")
+                    .with("count", selectedShips.size())
+                    .build(game));
         }
 
         MessageHelper.sendMessageToChannelWithButtons(resolvingPlayer.getCorrectChannel(), message.toString(), buttons);

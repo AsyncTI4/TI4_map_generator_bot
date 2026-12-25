@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 
@@ -27,19 +28,24 @@ class IonFlip extends GameStateSubcommand {
 
         OptionMapping tileOption = event.getOption(Constants.TILE_NAME);
         if (tileOption == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Specify a tile");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("command.specifyTile").build(game));
             return;
         }
         String tileID = tileOption.getAsString().toLowerCase();
         Tile tile = TileHelper.getTile(event, tileID, game);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not resolve tileID:  `" + tileID + "`. Tile not found");
+                    event.getChannel(),
+                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
+                            .with("tileID", String.valueOf(tileID))
+                            .build(game));
             return;
         }
         UnitHolder spaceUnitHolder = tile.getUnitHolders().get(Constants.SPACE);
         if (spaceUnitHolder == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No valid Space found");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("command.noValidSpaceFound").build(game));
             return;
         }
         if (spaceUnitHolder.getTokenList().contains(Constants.TOKEN_ION_ALPHA_PNG)) {

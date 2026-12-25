@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.WhisperService;
 
@@ -31,15 +32,13 @@ class Whisper extends GameStateSubcommand {
         Game game = getGame();
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "This game is not fog mode, and should not use this command."
-                            + " Instead whisper by beginning your message with to[color] or to[faction] from inside your `#cards-info` thread (for instance, saying `toblue hi`).");
+                    event.getMessageChannel(), Msg.of("fow.whisper.outside").build(game));
             return;
         }
 
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(event, Msg.of("fow.whisper.target").build(game));
             return;
         }
 

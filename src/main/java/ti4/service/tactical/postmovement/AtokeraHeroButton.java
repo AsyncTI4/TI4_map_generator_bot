@@ -14,6 +14,8 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -41,7 +43,8 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
     public static void useHero(ButtonInteractionEvent event, Game game, Player player) {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find the active system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("common.couldNotFindActiveSystem").build(game));
             return;
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "atokerahero", "Kapoko Vui, the Atokera hero");
@@ -98,8 +101,10 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
                 removedShips.stream().map(unit -> unit.onUnitHolder(space)).toList());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " returned their Atokera hero ships to the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("tactical.atokeraHero.returnedTheirAtokeraHeroShipsTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static boolean isNonFighterShip(Player player, UnitKey unitKey) {

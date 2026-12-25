@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
@@ -89,6 +90,20 @@ public class SecretObjectiveModel implements ColorableModelInterface<SecretObjec
         return CardEmojis.SecretObjective + "_" + name + "_ - " + text + (vps ? " (" + points + " VP)" : "");
     }
 
+    public String getRepresentation(boolean vps, SupportedLanguage language) {
+        return CardEmojis.SecretObjective + "_" + localizedName(language) + "_ - " + localizedText(language)
+                + (vps
+                        ? " "
+                                + Msg.of("cardsinfo.progress.vp")
+                                        .with("points", points)
+                                        .build(language)
+                        : "");
+    }
+
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.SECRET_OBJECTIVE, alias, "text", text, language);
+    }
+
     public MessageEmbed getRepresentationEmbed() {
         return getRepresentationEmbed(false);
     }
@@ -115,16 +130,19 @@ public class SecretObjectiveModel implements ColorableModelInterface<SecretObjec
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         // DESCRIPTION
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append("ID: ").append(alias).append("    Source: ").append(source);
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());

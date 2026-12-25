@@ -301,6 +301,7 @@
         "bombardHitsOn": 3,
         "bombardDieCount": 1,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "ability": "During space combat, this unit rolls 1 additional die for each space dock in this system."
     },
@@ -493,7 +494,8 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "During a tactical action, you may damage this unit to apply +1 to the move value of 1 ship moving through this system. This effect cannot be applied multiple times to the same ship."
+        "ability": "During a tactical action, you may damage this unit to apply +1 to the move value of 1 ship moving through this system. This effect cannot be applied multiple times to the same ship.",
+        "notes": "Only a ship moving through this system can gain the bonus, not a ship moving out of it. This unit can do this even while being transported, as long as the boosted ship moves through the system this unit started in."
     },
     {
         "id": "zephyrion_cruiser",

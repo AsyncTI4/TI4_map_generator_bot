@@ -78,6 +78,7 @@
         "phase": "Action",
         "window": "When you roll Space Cannon Offense",
         "text": "Choose 1 of your space docks that is either in or adjacent to the active system. That space dock gains SPACE CANNON 5(x3) and can use the ability against ships in adjacent systems during this roll.",
+        "automationID": "experimental",
         "source": "project_pi"
     },
     {

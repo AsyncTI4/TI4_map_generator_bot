@@ -17,6 +17,9 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -65,7 +68,9 @@ public final class CeldauriAgent extends TargetedAgent {
         List<Button> buttons = planets.stream()
                 .map(planet -> Buttons.green(
                         ownedStepId(target, PLACE_STEP + planet, use.viaYssaril()),
-                        "Place 1 Space Dock on " + Helper.getPlanetRepresentation(planet, game)))
+                        Msg.of("common.blueReverieTech.place1SpaceDock.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)))
                 .toList();
         return AgentOutcome.of(Message.addressedTo(
                 target,
@@ -78,7 +83,9 @@ public final class CeldauriAgent extends TargetedAgent {
         AgentStepIds.Parsed step = AgentStepIds.parse(buttonID);
         String planet = StringUtils.substringAfter(step.id(), PLACE_STEP);
         if (game.getTileFromPlanet(planet) == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that planet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.celdauriAgent.couldNotFindPlanet").build(game));
             return;
         }
         if (!canPay(player)) {
@@ -130,16 +137,23 @@ public final class CeldauriAgent extends TargetedAgent {
         String payment;
         if (player.getCommodities() >= COST) {
             player.setCommodities(player.getCommodities() - COST);
-            payment = "2 commodities";
+            payment = Msg.of("homebrew.celdauri.commodities").build(game);
         } else {
-            payment = "2 trade goods " + player.gainTG(-COST);
+            payment = Msg.of("homebrew.celdauri.goods")
+                    .with("change", player.gainTG(-COST))
+                    .build(game);
         }
         CommanderUnlockCheckService.checkPlayer(player, "titans", "saar", "rohdhna", "cheiran", "celdauri");
         if (tile != null && tile.isFracture()) {
             CommanderUnlockCheckService.checkPlayer(player, "obsidian");
         }
         AgendaHelper.ministerOfIndustryCheck(player, game, tile, event);
-        return player.getFactionEmojiOrColor() + " placed 1 " + UnitEmojis.spacedock + " on "
-                + Helper.getPlanetRepresentation(planet, game) + " with " + agentName + ", paying " + payment + ".";
+        return Msg.of("homebrew.celdauriAgent.placed1OnWithPaying")
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .with("emoji", UnitEmojis.spacedock)
+                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                .with("agentName", agentName)
+                .with("payment", payment)
+                .build(game);
     }
 }

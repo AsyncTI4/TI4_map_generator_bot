@@ -23,6 +23,9 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.map.TokenPlanetService;
@@ -49,7 +52,7 @@ public class AlluringThroneService {
         Predicate<Tile> nonHomeAndAdj = nonHome.and(adjToPlanetTiles::contains);
         List<Button> illustrionLocations =
                 ButtonHelper.getTilesWithPredicateForAction(player, game, "placeIllustrion", nonHomeAndAdj, false);
-        String message = "Please choose which system you wish to place Illustrion in.";
+        String message = Msg.of("explore.alluringThrone.choose").build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, illustrionLocations);
     }
 
@@ -70,8 +73,10 @@ public class AlluringThroneService {
 
             AddPlanetService.addPlanet(player, ILLUSTRION, game, event, false);
             player.getExhaustedPlanets().remove(ILLUSTRION);
-            String message = player.getRepresentation() + " placed Illustrion in "
-                    + tile.getRepresentationForButtons(game, player) + ".";
+            String message = Msg.of("explore.alluringThrone.placed")
+                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .with("system", tile.getRepresentationForButtons(game, player))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);
         }
@@ -91,7 +96,7 @@ public class AlluringThroneService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "If Illustrion had PDS on it, you may fire the PDS with this button if this is the appropriate time to do so.",
+                        Msg.of("explore.alluringThrone.ifIllustrionHadPdsMay").build(game),
                         spaceCannonButtons);
             }
         }
@@ -119,13 +124,16 @@ public class AlluringThroneService {
                     Buttons.red(
                             player.factionButtonChecker() + USE_ILLUSTRION + activeSystem.getPosition() + "|"
                                     + FoWHelper.factionOrColorForButtonId(activePlayer),
-                            "Use Alluring Throne"),
-                    Buttons.gray(player.factionButtonChecker() + "deleteButtons", "Decline"));
+                            Msg.of("explore.alluringThrone.use.button").build(game)),
+                    Buttons.gray(
+                            player.factionButtonChecker() + "deleteButtons",
+                            Msg.of("common.decline.button").build(player)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you may exhaust _Alluring Throne_ and spend 1 command token from your strategy pool to immediately end "
-                            + activePlayerName(game, activePlayer) + "'s turn.",
+                    Msg.of("explore.alluringThrone.offer")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("active", activePlayerName(game, activePlayer))
+                            .build(game),
                     buttons);
         }
     }
@@ -156,14 +164,17 @@ public class AlluringThroneService {
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "_Alluring Throne_");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + " exhausted _Alluring Throne_ and spent 1 command token from their strategy pool to end "
-                        + activePlayerName(game, activePlayer) + "'s turn.");
+                Msg.of("explore.alluringThrone.used")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("active", activePlayerName(game, activePlayer))
+                        .build(game));
         FoWHelper.notifyAffectedInFog(
                 game,
                 activePlayer == player ? null : activePlayer,
-                activePlayer.getRepresentation() + ", " + player.getRepresentationNoPing()
-                        + " exhausted _Alluring Throne_ to end your turn.");
+                Msg.of("explore.alluringThrone.ended")
+                        .with("active", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         EndTurnService.endTurnAndUpdateMap(event, game, activePlayer);
     }

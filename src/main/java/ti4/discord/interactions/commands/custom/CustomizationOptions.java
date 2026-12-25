@@ -10,9 +10,11 @@ import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.SpinService;
+import ti4.service.strategycard.ImperialDrawQueue;
 
 class CustomizationOptions extends GameStateSubcommand {
 
@@ -187,7 +189,8 @@ class CustomizationOptions extends GameStateSubcommand {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "Fog games use the fog option New transactions instead: `/fow fow_options`, Game flow tab.");
+                        Msg.of("status.customizationOptions.fogGamesUseFogOption")
+                                .build(game));
             } else {
                 game.setNewTransactionMethod(transMethod);
             }
@@ -216,7 +219,8 @@ class CustomizationOptions extends GameStateSubcommand {
         Boolean oneWayAdjacency = event.getOption(Constants.ONE_WAY_ADJACENCY, null, OptionMapping::getAsBoolean);
         if (oneWayAdjacency != null) {
             if (game.isFowMode()) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Fog games always use one-way adjacency.");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(), Msg.of("game.fogGamesAlwaysOneWay").build(game));
             } else {
                 game.setOneWayAdjacency(oneWayAdjacency);
             }
@@ -235,6 +239,7 @@ class CustomizationOptions extends GameStateSubcommand {
                 game.setStoredValue(key, "");
                 game.setStoredValue(key2, "");
                 game.setStoredValue(key3, "");
+                ImperialDrawQueue.clearAwaitedResponses(game);
             }
         }
 

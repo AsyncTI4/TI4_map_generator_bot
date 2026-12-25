@@ -4,6 +4,7 @@ import lombok.experimental.UtilityClass;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 
@@ -38,7 +39,7 @@ public class StartTurnMessages {
     }
 
     public static Msg mahactCommanderButton() {
-        return Msg.of("turn.startButtons.mahactCommander.button");
+        return Msg.of("common.mahactCommander.button");
     }
 
     public static Msg ministerOfWarButton() {
@@ -73,7 +74,7 @@ public class StartTurnMessages {
     }
 
     public static Msg payToIgnoreLawsButton() {
-        return Msg.of("turn.startButtons.payToIgnoreLaws.button");
+        return Msg.of("common.lawsOrder.button");
     }
 
     public static Msg transitDiodesButton() {
@@ -81,15 +82,15 @@ public class StartTurnMessages {
     }
 
     public static Msg psychoarcheologyButton() {
-        return Msg.of("turn.startButtons.psychoarcheology.button");
+        return Msg.of("common.psychoarcheology.button");
     }
 
     public static Msg modifyUnitsButton() {
-        return Msg.of("turn.startButtons.modifyUnits.button");
+        return Msg.of("common.modifyUnits.button");
     }
 
     public static Msg sleeperTokenButton() {
-        return Msg.of("turn.startButtons.sleeperToken.button");
+        return Msg.of("common.addSleeperToken.button");
     }
 
     public static Msg hyperGenomeButton() {
@@ -97,7 +98,7 @@ public class StartTurnMessages {
     }
 
     public static Msg refreshMapButton() {
-        return Msg.of("turn.startButtons.refreshMap.button");
+        return Msg.of("common.refreshMap.button");
     }
 
     public static Msg showMapButton() {
@@ -192,14 +193,26 @@ public class StartTurnMessages {
     public static Msg reviveInfantryLost(Player player, boolean onSpaceDock) {
         Msg msg = onSpaceDock
                 ? Msg.of("turn.start.reviveInfantry.lostNoSpaceDock")
-                : Msg.of("turn.start.reviveInfantry.lostNoHomePlanet");
+                : Msg.of("common.infantryIiRevivedButBotCouldnt");
         return msg.with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+    }
+
+    public static String pathName(Player player, String path) {
+        if (Lang.of(player).isEnglish()) return path;
+        Msg label = switch (path) {
+            case "Tactical Action" -> Msg.of("common.tacticalAction.button");
+            case "Component Action" -> Msg.of("common.componentAction.button");
+            case "Strategic Action" -> Msg.of("common.strategicAction.button");
+            case "Pass Action" -> Msg.of("turn.pass.pass.button");
+            default -> null;
+        };
+        return label == null ? path : label.build(player);
     }
 
     public static Msg pathPointsTowards(Player player, String path) {
         return Msg.of("turn.start.path.pointsTowards")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("path", Arg.raw(path));
+                .with("path", Arg.raw(pathName(player, path)));
     }
 
     public static Msg pathPrompt(Player player) {

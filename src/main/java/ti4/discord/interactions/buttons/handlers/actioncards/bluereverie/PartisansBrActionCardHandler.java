@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.PlanetTargetService;
@@ -130,9 +132,12 @@ public class PartisansBrActionCardHandler {
         FoWHelper.notifyAffectedInFog(
                 game,
                 target.owner(),
-                target.owner().getRepresentation() + ", another player placed " + unitCount(unit) + " " + unit
-                        + " into coexistence on " + Helper.getPlanetRepresentation(target.planetId(), game)
-                        + " with _Partisans_.");
+                Msg.of("ac.partisansBrActionCard.anotherPlayerPlacedIntoCoexistenceOn")
+                        .with("player", target.owner().getRepresentation())
+                        .with("unitCount", unitCount(unit))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
+                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
+                        .build(game));
     }
 
     private static PlanetTargetSpec fogSpec(Game game, Player player, String unit) {
@@ -164,8 +169,12 @@ public class PartisansBrActionCardHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + unitCount(unit) + " " + unit + " into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Partisans_.");
+                Msg.of("ac.partisansBrActionCard.placedIntoCoexistenceOnWithPartisans")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("unitCount", unitCount(unit))
+                        .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

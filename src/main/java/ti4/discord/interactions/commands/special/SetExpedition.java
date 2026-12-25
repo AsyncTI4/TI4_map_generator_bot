@@ -7,6 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Expeditions;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class SetExpedition extends GameStateSubcommand {
@@ -32,6 +33,9 @@ public class SetExpedition extends GameStateSubcommand {
         }
         Expeditions.setExpedition(game, expedition, value);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Successfully set the value of the " + expedition + " expedition.");
+                event.getChannel(),
+                Msg.of("command.setExpedition.successfullySetValueExpedition")
+                        .with("expedition", String.valueOf(expedition))
+                        .build(game));
     }
 }

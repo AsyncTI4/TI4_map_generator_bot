@@ -30,8 +30,8 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
-import ti4.model.Mapper;
 
 /**
  * The single entry point for "let a player pick a planet belonging to someone else".
@@ -50,7 +50,7 @@ import ti4.model.Mapper;
  * </ul>
  *
  * <p>Components deliberately cannot word their own failure message: everything draws from
- * {@link #fizzleMessage()}, so "no legal target" is indistinguishable from "legal target, nothing happened".
+ * {@link #fizzleMessage(Game)}, so "no legal target" is indistinguishable from "legal target, nothing happened".
  * A component-specific sentence would re-open the very oracle this design removes.
  */
 @UtilityClass
@@ -255,15 +255,15 @@ public class PlanetTargetService {
             return nonFogButtons;
         }
         List<Button> all = rawUnitHolderTargetButtons(game, actor, spec, nonFogButtons);
-        return NewStuffHelper.paginateWithPinnedButtons(all, blindHolderExtra(spec), spec.pageNavPrefix(), 25, 0);
+        return NewStuffHelper.paginateWithPinnedButtons(all, blindHolderExtra(game, spec), spec.pageNavPrefix(), 25, 0);
     }
 
-    private static List<Button> blindHolderExtra(UnitHolderTargetSpec spec) {
-        return List.of(BlindSelectionService.blindUnitHolderTargetButton(spec.buttonPrefix()));
+    private static List<Button> blindHolderExtra(Game game, UnitHolderTargetSpec spec) {
+        return List.of(BlindSelectionService.blindUnitHolderTargetButton(game, spec.buttonPrefix()));
     }
 
-    private static List<Button> blindPlanetExtra(PlanetTargetSpec spec) {
-        return List.of(BlindSelectionService.blindTargetButton(spec.buttonPrefix(), true));
+    private static List<Button> blindPlanetExtra(Game game, PlanetTargetSpec spec) {
+        return List.of(BlindSelectionService.blindTargetButton(game, spec.buttonPrefix(), true));
     }
 
     private static List<Button> rawUnitHolderTargetButtons(
@@ -303,13 +303,17 @@ public class PlanetTargetService {
         int page = Integer.parseInt(pageMatch.group("page"));
         List<Button> pageButtons = NewStuffHelper.paginateWithPinnedButtons(
                 rawUnitHolderTargetButtons(game, actor, spec, new ArrayList<>()),
-                blindHolderExtra(spec),
+                blindHolderExtra(game, spec),
                 spec.pageNavPrefix(),
                 25,
                 page);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Choose your target. (page " + (page + 1) + ")", pageButtons);
+                event.getChannel(),
+                Msg.of("fow.planetTarget.chooseTargetPage")
+                        .with("page", String.valueOf((page + 1)))
+                        .build(game),
+                pageButtons);
         return true;
     }
 
@@ -370,27 +374,27 @@ public class PlanetTargetService {
      * legitimate no-effect outcome, so the two cannot be told apart. Lines must never name a unit type, an
      * owner, a planet, or a reason.
      */
-    private static final List<String> FIZZLE_MESSAGES = List.of(
-            "Your operatives reached the coordinates and found nothing worth the fuel.",
-            "The strike package launched, drifted through empty orbit, and self-terminated.",
-            "Telemetry returned static. Whatever was there is not there now.",
-            "The Winnaran archives list that designation as \"disputed, unsurveyed, or invented\".",
-            "Your agents filed a report. It was three pages long and said nothing.",
-            "The coordinates resolved to a debris field and a very old warning beacon.",
-            "Something in the Shaleri Passage ate the transmission. Nothing was accomplished.",
-            "The order was carried out to the letter. The letter, it turns out, addressed no one.",
-            "A gravity rift swallowed the courier drone. The operation lapsed.",
-            "Local command acknowledged, saluted, and did absolutely nothing.",
-            "The target designation matched a system that has not existed since the Twilight Wars.",
-            "Your fleet held position for six hours, found no purchase, and withdrew.",
-            "The saboteurs got in, got bored, and got out.",
-            "The Mecatol relay logged your request and quietly filed it under \"later\".",
-            "The plan was flawless. The planet was not where the plan said it would be.",
-            "Comms fog. By the time it cleared, there was nothing left to act upon.",
-            "Your quartermaster reports the expenditure. Your admiral reports no result.",
-            "The jump completed. The manifest did not match the sky.",
-            "Whatever your intelligence promised, the void declined to provide.",
-            "The operation is recorded as concluded. No further details are available.");
+    private static final List<Msg> FIZZLE_MESSAGES = List.of(
+            Msg.of("fow.fizzle.coordinates"),
+            Msg.of("fow.fizzle.orbit"),
+            Msg.of("fow.fizzle.telemetry"),
+            Msg.of("fow.fizzle.archives"),
+            Msg.of("fow.fizzle.report"),
+            Msg.of("fow.fizzle.beacon"),
+            Msg.of("fow.fizzle.transmission"),
+            Msg.of("fow.fizzle.order"),
+            Msg.of("fow.fizzle.drone"),
+            Msg.of("fow.fizzle.command"),
+            Msg.of("fow.fizzle.wars"),
+            Msg.of("fow.fizzle.fleet"),
+            Msg.of("fow.fizzle.saboteurs"),
+            Msg.of("fow.fizzle.relay"),
+            Msg.of("fow.fizzle.plan"),
+            Msg.of("fow.fizzle.static"),
+            Msg.of("fow.fizzle.expenses"),
+            Msg.of("fow.fizzle.jump"),
+            Msg.of("fow.fizzle.void"),
+            Msg.of("fow.fizzle.concluded"));
 
     /**
      * Labels planets the way {@link #targetButtons} does, with the viewer's visibility computed once.
@@ -413,19 +417,21 @@ public class PlanetTargetService {
             if (liveEverywhere || (tile != null && visibleNow.contains(tile.getPosition()))) {
                 return Helper.getPlanetRepresentation(planetId, game);
             }
-            String staticName = Mapper.getPlanetRepresentations().get(planetId);
+            String staticName = Helper.getPlanetName(planetId, Lang.of(game));
             return staticName == null ? planetId : staticName;
         };
     }
 
     /** A random line from the shared pool. Use for fizzles AND for legal-but-no-effect outcomes alike. */
-    public static String fizzleMessage() {
-        return FIZZLE_MESSAGES.get(RandomHelper.current().nextInt(0, FIZZLE_MESSAGES.size()));
+    public static String fizzleMessage(Game game) {
+        return FIZZLE_MESSAGES
+                .get(RandomHelper.current().nextInt(0, FIZZLE_MESSAGES.size()))
+                .build(game);
     }
 
     /** Unmodifiable view of the shared pool, for tests asserting both paths draw from it. */
-    public static List<String> messagePool() {
-        return FIZZLE_MESSAGES;
+    public static List<String> messagePool(Game game) {
+        return FIZZLE_MESSAGES.stream().map(message -> message.build(game)).toList();
     }
 
     /**
@@ -499,7 +505,7 @@ public class PlanetTargetService {
             return nonFogButtons;
         }
         List<Button> all = rawTargetButtons(game, actor, spec);
-        return NewStuffHelper.paginateWithPinnedButtons(all, blindPlanetExtra(spec), spec.pageNavPrefix(), 25, 0);
+        return NewStuffHelper.paginateWithPinnedButtons(all, blindPlanetExtra(game, spec), spec.pageNavPrefix(), 25, 0);
     }
 
     private static List<Button> rawTargetButtons(Game game, Player actor, PlanetTargetSpec spec) {
@@ -543,7 +549,9 @@ public class PlanetTargetService {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                "Choose your target. (page " + (page + 1) + ")",
+                Msg.of("fow.planetTarget.chooseTargetPage")
+                        .with("page", String.valueOf((page + 1)))
+                        .build(game),
                 targetButtonsPage(game, actor, spec, page));
         return true;
     }
@@ -576,7 +584,7 @@ public class PlanetTargetService {
      */
     public static List<Button> targetButtonsPage(Game game, Player actor, PlanetTargetSpec spec, int page) {
         return NewStuffHelper.paginateWithPinnedButtons(
-                rawTargetButtons(game, actor, spec), blindPlanetExtra(spec), spec.pageNavPrefix(), 25, page);
+                rawTargetButtons(game, actor, spec), blindPlanetExtra(game, spec), spec.pageNavPrefix(), 25, page);
     }
 
     /**
@@ -649,12 +657,12 @@ public class PlanetTargetService {
     public static void fizzle(ButtonInteractionEvent event, Player actor) {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
-                actor.getCorrectChannel(), actor.getRepresentationUnfogged() + ", " + fizzleMessage());
+                actor.getCorrectChannel(), actor.getRepresentationUnfogged() + ", " + fizzleMessage(actor.getGame()));
     }
 
     /** Convenience for handlers that have no event to delete (e.g. inside a regex matcher). */
     public static void fizzle(Player actor) {
         MessageHelper.sendMessageToChannel(
-                actor.getCorrectChannel(), actor.getRepresentationUnfogged() + ", " + fizzleMessage());
+                actor.getCorrectChannel(), actor.getRepresentationUnfogged() + ", " + fizzleMessage(actor.getGame()));
     }
 }

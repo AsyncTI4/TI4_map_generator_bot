@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -12,7 +13,6 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -24,6 +24,10 @@ import ti4.helpers.ButtonHelperTwilightsFallActionCards;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -137,10 +141,6 @@ public class VeiledHeartService {
         return Mapper.getDeck(deckId).getNewDeck().contains(card);
     }
 
-    private static String toTitleCase(String s) {
-        return StringUtils.capitalize(s.toLowerCase());
-    }
-
     private static String getKey(Player player) {
         return VEILED_CARDS + player.getFaction();
     }
@@ -214,7 +214,11 @@ public class VeiledHeartService {
     public static List<Button> getVeiledDiscardButtonsForRedDeploy(Player player) {
         return Stream.of(VeiledCardType.ABILITY, VeiledCardType.GENOME)
                 .filter(type -> hasVeiledCard(type, player))
-                .map(type -> type.toButton("veiled_discard_" + type, "Veiled " + toTitleCase(type.toString())))
+                .map(type -> type.toButton(
+                        "veiled_discard_" + type,
+                        Msg.of("common.veiled.type.button")
+                                .with("type", typeArg(type))
+                                .build(player)))
                 .toList();
     }
 
@@ -228,19 +232,33 @@ public class VeiledHeartService {
             return buttons;
         }
         if (veiledCards.size() == 1) {
-            buttons.add(Buttons.gray(String.format(buttonIdFormat, veiledCards.getFirst()), "Veiled " + type));
+            buttons.add(Buttons.gray(
+                    String.format(buttonIdFormat, veiledCards.getFirst()),
+                    Msg.of("common.veiled.foreign.button").with("type", typeArg(type)),
+                    Lang.of(activePlayer)));
             return buttons;
         }
 
         Collections.shuffle(veiledCards, RandomHelper.current());
 
-        StringBuilder msgForTarget = new StringBuilder(
-                "Buttons to choose one of your veiled cards were sent to " + activePlayer.getRepresentationNoPing()
-                        + ". If you want them to know which number is referring to which card (because of some deal you made, or whatever), you may share any of the following information:");
+        StringBuilder msgForTarget = new StringBuilder(Msg.of("common.veiled.foreign.sent")
+                .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
+                .build(targetPlayer));
         int i = 1;
         for (String veiledCard : veiledCards) {
-            buttons.add(Buttons.red(String.format(buttonIdFormat, veiledCard), "Veiled " + type + " " + i));
-            msgForTarget.append(String.format("\nVeiled %s %d: %s", type, i, getRepresentation(type, veiledCard)));
+            buttons.add(Buttons.red(
+                    String.format(buttonIdFormat, veiledCard),
+                    Msg.of("common.veiled.foreign.numbered.button")
+                            .with("type", typeArg(type))
+                            .with("number", String.valueOf(i)),
+                    Lang.of(activePlayer)));
+            msgForTarget
+                    .append("\n")
+                    .append(Msg.of("common.veiled.foreign.line")
+                            .with("type", typeArg(type))
+                            .with("number", String.valueOf(i))
+                            .with("card", getRepresentation(type, veiledCard))
+                            .build(targetPlayer));
             i++;
         }
         MessageHelper.sendMessageToChannel(targetPlayer.getCardsInfoThread(), msgForTarget.toString());
@@ -330,12 +348,14 @@ public class VeiledHeartService {
         if (buttons.isEmpty()) {
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentation() + " select a veiled "
-                        + type.toString().toLowerCase() + " to "
-                        + action.toString().toLowerCase() + ":",
+                Msg.of("common.veiled.choose")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("type", typeArg(type))
+                        .with("action", actionArg(action))
+                        .build(player),
                 buttons);
     }
 
@@ -391,8 +411,10 @@ public class VeiledHeartService {
             player.removeOwnedUnitByID(unit);
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
-                    player.getFactionNameOrColor() + " has discarded the unit upgrade: "
-                            + Mapper.getUnit(unit).getName(),
+                    Msg.of("common.veiled.unitDiscarded")
+                            .with("player", player.getFactionNameOrColor())
+                            .with("unit", Mapper.getUnit(unit).getName())
+                            .build(player),
                     Mapper.getUnit(unit).getRepresentationEmbed());
         }
         if (!unitsToRemove.isEmpty()) {
@@ -411,30 +433,27 @@ public class VeiledHeartService {
 
         List<Button> keepButtons = new ArrayList<>();
         keepButtons.addAll(getUnveiledDuplicateUnits(player, asyncId)
-                .map(unit -> Buttons.blue(
-                        "keepVeiledUnit_" + unit,
-                        "Keep _" + Mapper.getUnit(unit).getName() + "_ (Unveiled)"))
+                .map(unit -> Buttons.blue("keepVeiledUnit_" + unit, keepLabel(player, unit, "unveiled")))
                 .toList());
         keepButtons.addAll(getVeiledDuplicateUnits(player, asyncId)
-                .map(unit -> Buttons.red(
-                        "keepVeiledUnit_" + unit,
-                        "Keep _" + Mapper.getUnit(unit).getName() + "_ (Veiled)"))
+                .map(unit -> Buttons.red("keepVeiledUnit_" + unit, keepLabel(player, unit, "veiled")))
                 .toList());
         if (keepButtons.isEmpty()) {
             // No duplicates found
             return;
         }
 
-        String plural = keepButtons.size() > 1 ? "s" : "";
-        String msgPrivate = String.format(
-                "%s, you just gained the veiled unit upgrade _'%s'_, but you already have %s unit upgrade%s of that type. Click one of the buttons below to choose which of these unit upgrades to keep. The other one%s will be discarded.",
-                player.getRepresentation(), Mapper.getUnit(newUnit).getName(), keepButtons.size(), plural, plural);
-        String msgPublic = String.format(
-                "%s has gained a unit upgrade, but they already have %s unit upgrade%s of that type. They are currently choosing which unit upgrade to keep.",
-                player.getFactionNameOrColor(), keepButtons.size(), plural);
+        String msgPrivate = Msg.of("common.veiled.duplicate.private")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("unit", Mapper.getUnit(newUnit).getName())
+                .with("count", keepButtons.size())
+                .build(player);
+        String msgPublic = Msg.of("common.veiled.duplicate.public")
+                .with("player", player.getFactionNameOrColor())
+                .with("count", keepButtons.size())
+                .build(player);
 
-        keepButtons.add(Buttons.green(
-                "keepVeiledUnit_" + newUnit, "Keep _" + Mapper.getUnit(newUnit).getName() + "_ (New, Veiled)"));
+        keepButtons.add(Buttons.green("keepVeiledUnit_" + newUnit, keepLabel(player, newUnit, "new")));
 
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msgPrivate, keepButtons);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msgPublic);
@@ -467,13 +486,21 @@ public class VeiledHeartService {
                             for (UnitModel u : unitsToRemove) {
                                 if (u.getAlias().contains("tf-") || u.getAlias().contains("tk-")) {
                                     List<Button> buttons = new ArrayList<>();
-                                    buttons.add(Buttons.green("keepUnit_" + u.getAlias(), "Keep " + u.getName()));
-                                    buttons.add(Buttons.red("deleteButtons", "Keep the New Unit"));
+                                    buttons.add(Buttons.green(
+                                            "keepUnit_" + u.getAlias(),
+                                            Msg.of("common.twilightsFall.keepUnit.button")
+                                                    .with("unit", u.localizedName(Lang.of(player))),
+                                            Lang.of(player)));
+                                    buttons.add(Buttons.red(
+                                            "deleteButtons",
+                                            Msg.of("common.keepNewUnit.button"),
+                                            Lang.of(player.getGame())));
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation() + " you automatically lost the "
-                                                    + u.getNameRepresentation()
-                                                    + " unit upgrade. If you would like to keep it and lose the newly acquired unit upgrade, please click the green button.",
+                                            Msg.of("common.veiled.lostUpgrade")
+                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .with("unit", u.getNameRepresentation())
+                                                    .build(player),
                                             buttons);
                                 }
                                 if ("tf-floatingfactory".equalsIgnoreCase(u.getAlias())) {
@@ -497,8 +524,9 @@ public class VeiledHeartService {
                                     }
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
-                                            player.getRepresentation()
-                                                    + " has transformed their Spacedocks into Floating Factories, and so their spacedocks have been moved to the space area.");
+                                            Msg.of("common.twilightsFall.floatingFactory.moved")
+                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .build(player));
                                 }
                                 player.removeOwnedUnitByID(u.getId());
                             }
@@ -526,29 +554,26 @@ public class VeiledHeartService {
     public static void doAction(VeiledCardAction action, VeiledCardType type, Player player, String card) {
         String msg;
         switch (action) {
-            case SPLICE ->
-                msg = player.getRepresentation() + " has spliced a veiled "
-                        + type.toString().toLowerCase()
-                        + ". They may put it into play with a button in their `#cards-info` thread.";
-            case DRAW ->
-                msg = player.getRepresentation() + " has secretly drawn a veiled "
-                        + type.toString().toLowerCase()
-                        + ". They may put it into play with a button in their `#cards-info` thread.";
-            case DISCARD ->
-                msg = player.getRepresentation() + " has secretly discarded a veiled "
-                        + type.toString().toLowerCase() + ".";
+            case SPLICE -> msg = veiledMsg("common.veiled.spliced", type, player);
+            case DRAW -> msg = veiledMsg("common.veiled.drawn", type, player);
+            case DISCARD -> msg = veiledMsg("common.veiled.discarded", type, player);
             case UNVEIL -> {
-                msg = player.getRepresentation() + " has unveiled a "
-                        + type.toString().toLowerCase() + ": " + getRepresentation(type, card);
+                msg = Msg.of("common.veiled.unveiled")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("type", typeArg(type))
+                        .with("card", getRepresentation(type, card))
+                        .build(player);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         player.getCorrectChannel(), msg, getRepresentationEmbed(type, card));
                 doSilentAction(action, type, player, card);
                 return;
             }
             default ->
-                msg = player.getRepresentation() + " tried to "
-                        + action.toString().toLowerCase() + " a veiled "
-                        + type.toString().toLowerCase() + ", but was unable to.";
+                msg = Msg.of("common.veiled.failed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("type", typeArg(type))
+                        .with("action", actionArg(action))
+                        .build(player);
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
@@ -560,14 +585,20 @@ public class VeiledHeartService {
         doAction(action, type, targetPlayer, card);
         MessageHelper.sendMessageToChannel(
                 activePlayer.getCorrectChannel(),
-                activePlayer.getRepresentation() + " made " + targetPlayer.getRepresentation() + " "
-                        + action.toString().toLowerCase() + " a veiled "
-                        + type.toString().toLowerCase() + "!");
+                Msg.of("common.veiled.forced.public")
+                        .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                        .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
+                        .with("type", typeArg(type))
+                        .with("action", actionArg(action))
+                        .build(activePlayer));
         MessageHelper.sendMessageToChannelWithEmbed(
                 targetPlayer.getCardsInfoThread(),
-                activePlayer.getRepresentationNoPing() + " made you "
-                        + action.toString().toLowerCase() + " the following veiled "
-                        + type.toString().toLowerCase() + ": " + getRepresentation(type, card),
+                Msg.of("common.veiled.forced.private")
+                        .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("type", typeArg(type))
+                        .with("action", actionArg(action))
+                        .with("card", getRepresentation(type, card))
+                        .build(targetPlayer),
                 getRepresentationEmbed(type, card));
     }
 
@@ -575,19 +606,17 @@ public class VeiledHeartService {
         VeiledCardType.fromString(typeStr).ifPresent(type -> {
             doSilentAction(VeiledCardAction.SPLICE, type, targetPlayer, card);
 
-            String msgPublic = String.format(
-                    "%s has been forced to splice a veiled %s. They may put it into play with a button in their `#cards-info` thread.",
-                    targetPlayer.getRepresentation(), type.toString().toLowerCase());
-            String msgForActivePlayer = String.format(
-                    "You have forced %s to splice the veiled %s _'%s'_.",
-                    targetPlayer.getRepresentationNoPing(),
-                    type.toString().toLowerCase(),
-                    getRepresentation(type, card));
-            String msgForTargetPlayer = String.format(
-                    "%s has forced you to splice the veiled %s _'%s'_:",
-                    activePlayer.getRepresentationNoPing(),
-                    type.toString().toLowerCase(),
-                    getRepresentation(type, card));
+            String msgPublic = veiledMsg("common.veiled.manipulate.public", type, targetPlayer);
+            String msgForActivePlayer = Msg.of("common.veiled.manipulate.active")
+                    .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                    .with("type", typeArg(type))
+                    .with("card", getRepresentation(type, card))
+                    .build(activePlayer);
+            String msgForTargetPlayer = Msg.of("common.veiled.manipulate.target")
+                    .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("type", typeArg(type))
+                    .with("card", getRepresentation(type, card))
+                    .build(targetPlayer);
 
             MessageHelper.sendMessageToChannel(activePlayer.getCorrectChannel(), msgPublic);
             MessageHelper.sendMessageToChannel(activePlayer.getCardsInfoThread(), msgForActivePlayer);
@@ -604,24 +633,20 @@ public class VeiledHeartService {
         removeVeiledCard(sender, ability);
         addVeiledCard(recipient, ability);
 
-        String msgPublic = String.format(
-                "%s made %s give them %s.\n",
-                recipient.getRepresentation(),
-                sender.getRepresentation(),
-                givingVeiled ? "a veiled ability" : ("the ability _'" + getRepresentation(type, ability) + "'_"));
-        if (givingVeiled) {
-            msgPublic +=
-                    "The ability remains veiled and may be put into play with a button in the `#cards-info` thread.";
-        } else {
-            msgPublic +=
-                    "Because receiving abilities counts as gaining them, the ability has been turned face-down as if it had just been drawn. It may be put into play with a button in the `#cards-info` thread.";
-        }
-        String msgForSender = String.format(
-                "You were made to give the _'%s'_ ability to %s.",
-                getRepresentation(type, ability), recipient.getRepresentationNoPing());
-        String msgForRecipient = String.format(
-                "You made %s give you the _'%s'_ ability:",
-                sender.getRepresentationNoPing(), getRepresentation(type, ability));
+        String msgPublic = Msg.of("common.veiled.coerce.public")
+                .withPlayer(recipient, PlayerForm.REPRESENTATION)
+                .with("target", Arg.player(sender, PlayerForm.REPRESENTATION))
+                .with("ability", abilityArg(type, ability, givingVeiled))
+                .with("veiled", Arg.yesNo(givingVeiled))
+                .build(sender);
+        String msgForSender = Msg.of("common.veiled.coerce.sender")
+                .with("ability", getRepresentation(type, ability))
+                .withPlayer(recipient, PlayerForm.REPRESENTATION_NO_PING)
+                .build(sender);
+        String msgForRecipient = Msg.of("common.veiled.coerce.recipient")
+                .withPlayer(sender, PlayerForm.REPRESENTATION_NO_PING)
+                .with("ability", getRepresentation(type, ability))
+                .build(recipient);
 
         MessageHelper.sendMessageToChannel(sender.getCorrectChannel(), msgPublic);
         MessageHelper.sendMessageToChannel(sender.getCardsInfoThread(), msgForSender);
@@ -647,48 +672,33 @@ public class VeiledHeartService {
         removeVeiledCard(targetPlayer, abilityToTake);
         addVeiledCard(activePlayer, abilityToTake);
 
-        String msgPublic = String.format(
-                "%s has used _Transpose_ to give %s to %s and to take %s from %s in return.\n",
-                activePlayer.getRepresentation(),
-                givingVeiled ? "a veiled ability" : ("the ability _'" + getRepresentation(type, abilityToGive) + "'_"),
-                targetPlayer.getRepresentation(),
-                takingVeiled ? "a veiled ability" : ("the ability _'" + getRepresentation(type, abilityToTake) + "'_"),
-                targetPlayer.getRepresentationNoPing());
-        if (givingVeiled && takingVeiled) {
-            msgPublic += "Both abilities remain veiled.";
-        } else if (givingVeiled) {
-            msgPublic += String.format(
-                    "The veiled ability %s gave to %s remains veiled. Also, because taking abilities counts as gaining them, the _'%s'_ ability %s took from %s has been turned face-down as if it had just been drawn.",
-                    activePlayer.getRepresentationNoPing(),
-                    targetPlayer.getRepresentationNoPing(),
-                    getRepresentation(type, abilityToTake),
-                    activePlayer.getRepresentationNoPing(),
-                    targetPlayer.getRepresentationNoPing());
-        } else if (takingVeiled) {
-            msgPublic += String.format(
-                    "The veiled ability %s took from %s remains veiled. Also, because being given abilities counts as gaining them, the _'%s'_ ability %s gave to %s has been turned face-down as if it had just been drawn.",
-                    activePlayer.getRepresentationNoPing(),
-                    targetPlayer.getRepresentationNoPing(),
-                    getRepresentation(type, abilityToGive),
-                    activePlayer.getRepresentationNoPing(),
-                    targetPlayer.getRepresentationNoPing());
-        } else {
-            msgPublic +=
-                    "Because taking abilities counts as gaining them, both abilities have been turned face-down as if they had just been drawn.";
-        }
-        msgPublic +=
-                "\nEach involved player may put their new ability into play using a button in their `#cards-info` thread.";
+        String msgPublic = Msg.of("common.veiled.transpose.public")
+                .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                .with("given", abilityArg(type, abilityToGive, givingVeiled))
+                .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
+                .with("taken", abilityArg(type, abilityToTake, takingVeiled))
+                .with("targetName", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                .with(
+                        "outcome",
+                        transposeOutcome(
+                                activePlayer,
+                                targetPlayer,
+                                getRepresentation(type, abilityToGive),
+                                getRepresentation(type, abilityToTake),
+                                givingVeiled,
+                                takingVeiled))
+                .build(activePlayer);
 
-        String msgForActivePlayer = String.format(
-                "Using _Transpose_, you've given _'%s'_ to %s and have taken _'%s'_ in return:",
-                getRepresentation(type, abilityToGive),
-                targetPlayer.getRepresentationNoPing(),
-                getRepresentation(type, abilityToTake));
-        String msgForTargetPlayer = String.format(
-                "%s used _Transpose_ to take _'%s'_ from you! However, they did give you _'%s'_ in return:",
-                activePlayer.getRepresentationNoPing(),
-                getRepresentation(type, abilityToTake),
-                getRepresentation(type, abilityToGive));
+        String msgForActivePlayer = Msg.of("common.veiled.transpose.active")
+                .with("given", getRepresentation(type, abilityToGive))
+                .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                .with("taken", getRepresentation(type, abilityToTake))
+                .build(activePlayer);
+        String msgForTargetPlayer = Msg.of("common.veiled.transpose.target")
+                .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
+                .with("taken", getRepresentation(type, abilityToTake))
+                .with("given", getRepresentation(type, abilityToGive))
+                .build(targetPlayer);
 
         MessageHelper.sendMessageToChannel(activePlayer.getCorrectChannel(), msgPublic);
         MessageHelper.sendMessageToChannelWithEmbed(
@@ -709,11 +719,11 @@ public class VeiledHeartService {
         if (!hasVeiledCard(player, card)) {
             return;
         }
-        String msg = player.getRepresentation()
-                + ", you have the option to pre-reveal your veiled _Telepathic_ ability (Zero Token)."
-                + " The end of the strategy phase is an awkward timing window for async, so if you intend to reveal it at the end of this strategy phase, it's best to pre-play it now."
-                + " Feel free to ignore this message if you don't intend to reveal it any time soon.";
-        PrePlayService.sendPrePlayButtons(player, card, msg, "Pre-Reveal Telepathic");
+        String msg = Msg.of("common.veiled.telepathic.offer")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .build(player);
+        PrePlayService.sendPrePlayButtons(
+                player, card, msg, Msg.of("common.veiled.telepathic.button").build(player));
     }
 
     public static void resolveTelepathicPreset(Game game, Player player) {
@@ -725,5 +735,56 @@ public class VeiledHeartService {
         if (player.hasTech(card)) {
             game.setStoredValue("TFTelepathicHolder", player.getFaction());
         }
+    }
+
+    private static String typeArg(VeiledCardType type) {
+        return type.name().toLowerCase(Locale.ROOT);
+    }
+
+    private static String actionArg(VeiledCardAction action) {
+        return action.name().toLowerCase(Locale.ROOT);
+    }
+
+    private static String veiledMsg(String key, VeiledCardType type, Player player) {
+        return Msg.of(key)
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("type", typeArg(type))
+                .build(player);
+    }
+
+    private static String keepLabel(Player player, String unit, String state) {
+        return Msg.of("common.veiled.keep.button")
+                .with("unit", Mapper.getUnit(unit).getName())
+                .with("state", state)
+                .build(player);
+    }
+
+    private static Msg abilityArg(VeiledCardType type, String ability, boolean veiled) {
+        if (veiled) {
+            return Msg.of("common.veiled.ability.hidden");
+        }
+        return Msg.of("common.veiled.ability.named").with("ability", getRepresentation(type, ability));
+    }
+
+    private static Msg transposeOutcome(
+            Player activePlayer,
+            Player targetPlayer,
+            String given,
+            String taken,
+            boolean givingVeiled,
+            boolean takingVeiled) {
+        if (givingVeiled && takingVeiled) {
+            return Msg.of("common.veiled.transpose.bothVeiled");
+        }
+        if (givingVeiled || takingVeiled) {
+            return Msg.of(
+                            givingVeiled
+                                    ? "common.veiled.transpose.takenRevealed"
+                                    : "common.veiled.transpose.givenRevealed")
+                    .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                    .with("ability", givingVeiled ? taken : given);
+        }
+        return Msg.of("common.veiled.transpose.bothRevealed");
     }
 }

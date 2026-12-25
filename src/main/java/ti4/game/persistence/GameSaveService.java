@@ -40,6 +40,7 @@ import ti4.helpers.settingsFramework.menus.BaseGameMiniMiltySettings;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.FrankenSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.json.UnitKeyMapKeyDeserializer;
 import ti4.json.UnitKeyMapKeySerializer;
@@ -93,7 +94,8 @@ class GameSaveService {
             game.setRevisionKey(previousRevision);
             BotLogger.critical(new LogOrigin(game), "Could not save map: " + game.getName(), e);
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), "Failed to save the game during the last command.");
+                    game.getActionsChannel(),
+                    Msg.of("game.gameSave.failedSaveGameDuringLast").build(game));
             return false;
         } finally {
             deleteTemporaryFileIfNeeded(temporarySavePath);
@@ -624,6 +626,8 @@ class GameSaveService {
         writer.write(Constants.WHISPERS_DISABLED + " " + game.isWhispersDisabled());
         writer.write(System.lineSeparator());
         writer.write(Constants.AGE_OF_COMMERCE_MODE + " " + game.isAgeOfCommerceMode());
+        writer.write(System.lineSeparator());
+        writer.write(Constants.ARTIFICIAL_GODS_MODE + " " + game.isArtificialGodsMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.ORDINIAN_C1_MODE + " " + game.isOrdinianC1Mode());
         writer.write(System.lineSeparator());

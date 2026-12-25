@@ -10,6 +10,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class TkEndorseResolver implements EdictResolver {
@@ -35,7 +37,11 @@ public class TkEndorseResolver implements EdictResolver {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         game.discardSpecificAgenda("tk-endorse");
         game.addLaw("tk-endorse", p2.getFaction());
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), p2.getRepresentation() + " has been _Endorse_d.");
+        MessageHelper.sendMessageToChannel(
+                game.getActionsChannel(),
+                Msg.of("agenda.edict.endorse")
+                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }

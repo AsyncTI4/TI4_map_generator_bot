@@ -33,6 +33,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
@@ -444,13 +446,23 @@ public class Tile {
 
     @JsonIgnore
     public String getRepresentation() {
-        String representation = Mapper.getTileRepresentation(tileID);
+        return getRepresentation(SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public String getRepresentation(SupportedLanguage language) {
+        String representation = Mapper.getTileRepresentation(tileID, language);
         return representation == null ? tileID + "(" + getPosition() + ")" : representation;
     }
 
     @JsonIgnore
     public String getRepresentationForButtons() {
         return getRepresentationForButtons(null, null);
+    }
+
+    @JsonIgnore
+    public String getRepresentationForButtons(SupportedLanguage language) {
+        return getAutoCompleteName(language);
     }
 
     @JsonIgnore
@@ -461,12 +473,12 @@ public class Tile {
 
                 Set<String> tilesToShow = FoWHelper.getTilePositionsToShow(game, player);
                 if (tilesToShow.contains(getPosition()) && !StringUtils.isEmpty(getRepresentation())) {
-                    return getPosition() + " (" + getRepresentation() + ")";
+                    return getPosition() + " (" + getRepresentation(Lang.of(game)) + ")";
                 } else {
                     return getPosition();
                 }
             } else {
-                return getPosition() + " (" + getRepresentation() + ")";
+                return getPosition() + " (" + getRepresentation(Lang.of(game)) + ")";
             }
 
         } catch (Exception e) {
@@ -476,8 +488,13 @@ public class Tile {
 
     @JsonIgnore
     public String getAutoCompleteName() {
+        return getAutoCompleteName(SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public String getAutoCompleteName(SupportedLanguage language) {
         try {
-            return getPosition() + " (" + getRepresentation() + ")";
+            return getPosition() + " (" + getRepresentation(language) + ")";
         } catch (Exception e) {
             return tileID;
         }
@@ -517,7 +534,8 @@ public class Tile {
 
     @JsonIgnore
     public boolean isAsteroidField() {
-        if (hasAnyToken("token_asteroids_async.png", "token_asteroids_zelian.png")) return true;
+        if (hasAnyToken("token_asteroids_async.png", "token_asteroids_zelian.png", "token_beans_enigma_asteroids.png"))
+            return true;
         return getTileModel().isAsteroidField();
     }
 
@@ -533,7 +551,7 @@ public class Tile {
 
     @JsonIgnore
     public boolean isSupernova(Game game, Player player) {
-        if (hasAnyToken("token_supernova_async.png")) return true;
+        if (hasAnyToken("token_supernova_async.png", "token_beans_enigma_supernova.png")) return true;
         return getTileModel().isSupernova() || TheodisiMonumentsHandler.isThroneSupernova(game, player, this);
     }
 
@@ -543,7 +561,8 @@ public class Tile {
                 "token_ds_wound.png",
                 "attachment_superweapon_availyn.png",
                 "token_nebula_async.png",
-                "token_beans_nexus.png")) return true;
+                "token_beans_nexus.png",
+                "token_beans_enigma_nebula.png")) return true;
         return getTileModel().isNebula();
     }
 
@@ -553,7 +572,8 @@ public class Tile {
                 "token_ds_wound.png",
                 "attachment_superweapon_availyn.png",
                 "token_nebula_async.png",
-                "token_beans_nexus.png")) return true;
+                "token_beans_nexus.png",
+                "token_beans_enigma_nebula.png")) return true;
         if (game != null) {
             if (MonumentsBRButtonHandler.makesTileNebula(game, this)) {
                 return true;
@@ -575,13 +595,21 @@ public class Tile {
 
     @JsonIgnore
     public boolean isGravityRift() {
-        if (hasAnyToken("token_gravityrift.png", "token_ds_wound.png", "token_vortex.png")) return true;
+        if (hasAnyToken(
+                "token_gravityrift.png",
+                "token_ds_wound.png",
+                "token_vortex.png",
+                "token_beans_enigma_gravityrift.png")) return true;
         return getTileModel().isGravityRift() || hasCabalSpaceDockOrGravRiftToken();
     }
 
     @JsonIgnore
     public boolean isGravityRift(Game game, Player player) {
-        if (hasAnyToken("token_gravityrift.png", "token_ds_wound.png", "token_vortex.png")) return true;
+        if (hasAnyToken(
+                "token_gravityrift.png",
+                "token_ds_wound.png",
+                "token_vortex.png",
+                "token_beans_enigma_gravityrift.png")) return true;
         if (player != null
                 && (player.hasTech("tf-fraactalspikedrives") || player.hasTech("fsd"))
                 && !getWormholes(game).isEmpty()) {
@@ -592,13 +620,13 @@ public class Tile {
 
     @JsonIgnore
     public boolean isScar() {
-        if (hasAnyToken("token_entropicscar_async.png")) return true;
+        if (hasAnyToken("token_entropicscar_async.png", "token_beans_enigma_scar.png")) return true;
         return getTileModel().isScar();
     }
 
     @JsonIgnore
     public boolean isScar(Game game) {
-        if (hasAnyToken("token_entropicscar_async.png")) return true;
+        if (hasAnyToken("token_entropicscar_async.png", "token_beans_enigma_scar.png")) return true;
         if (game != null) {
             for (Player p2 : game.getPlayers().values()) {
                 if ((p2.hasUnlockedBreakthrough("nivynbt") || p2.hasTech("tf-singularitypoint"))

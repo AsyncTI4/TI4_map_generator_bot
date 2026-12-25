@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -17,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -71,41 +71,81 @@ public class ZephyrionBountyHandler {
         return target == null ? faction : FoWHelper.factionOrColorForButtonId(target);
     }
 
+    public record Bounty(Player owner, UnitType unitType, int tokens) {}
+
     public static List<String> getBountiesForPlayer(Game game) {
-        return bounties(game, player -> StringUtils.capitalize(player.getFaction()));
+        return bounties(game).stream()
+                .map(bounty -> StringUtils.capitalize(bounty.owner().getFaction()) + " "
+                        + bounty.unitType().humanReadableName())
+                .toList();
     }
 
     public static List<String> getBountyLabels(Game game) {
-        return bounties(
-                game,
-                player -> game.isFowMode()
-                        ? player.getFactionNameOrColor()
-                        : StringUtils.capitalize(player.getFaction()));
+        return bounties(game).stream()
+                .map(bounty -> ownerLabel(game, bounty.owner()) + " "
+                        + bounty.unitType().humanReadableName()
+                        + (bounty.tokens() > 1 ? " ×" + bounty.tokens() : ""))
+                .toList();
     }
 
-    private static List<String> bounties(Game game, Function<Player, String> ownerName) {
-        List<String> bounties = new ArrayList<>();
+    private static String ownerLabel(Game game, Player owner) {
+        return game.isFowMode() ? owner.getFactionNameOrColor() : StringUtils.capitalize(owner.getFaction());
+    }
+
+    public static List<Bounty> bounties(Game game) {
+        List<Bounty> bounties = new ArrayList<>();
         for (Player player : game.getRealPlayers()) {
             for (UnitType unitType : UnitType.values()) {
-                String humanReadableName = unitType.humanReadableName();
-                String storedValue =
-                        game.getStoredValue("bounties" + player.getFaction() + humanReadableName.toLowerCase());
-                if (!storedValue.isEmpty()) {
-                    bounties.add(ownerName.apply(player) + " " + humanReadableName);
+                int tokens = bountyTokens(game, player, unitType);
+                if (tokens > 0) {
+                    bounties.add(new Bounty(player, unitType, tokens));
                 }
             }
         }
         return bounties;
     }
 
+    public static int totalBountyTokens(Game game) {
+        return bounties(game).stream().mapToInt(Bounty::tokens).sum();
+    }
+
+    public static int bountyTokens(Game game, Player owner, UnitType unitType) {
+        if (owner == null || unitType == null || owner.getFaction() == null) {
+            return 0;
+        }
+        String storedValue = game.getStoredValue(bountyKey(owner, unitType));
+        if (storedValue.isEmpty()) return 0;
+        return StringUtils.isNumeric(storedValue) ? Integer.parseInt(storedValue) : 1;
+    }
+
+    public static void setBountyTokens(Game game, Player owner, UnitType unitType, int tokens) {
+        if (tokens <= 0) {
+            game.removeStoredValue(bountyKey(owner, unitType));
+        } else {
+            game.setStoredValue(bountyKey(owner, unitType), String.valueOf(tokens));
+        }
+    }
+
+    public static UnitType unitTypeFromName(String name) {
+        for (UnitType unitType : UnitType.values()) {
+            if (unitType.humanReadableName().equalsIgnoreCase(name)) return unitType;
+        }
+        return null;
+    }
+
     public static boolean hasBountyOnAnyUnit(Game game, Player owner, Collection<UnitModel> units) {
         if (owner == null) {
             return false;
         }
-        return units.stream()
-                .map(unit -> unit.getUnitType().humanReadableName().toLowerCase())
-                .anyMatch(unitTypeString -> !game.getStoredValue("bounties" + owner.getFaction() + unitTypeString)
-                        .isEmpty());
+        return units.stream().anyMatch(unit -> hasBounty(game, owner, unit.getUnitType()));
+    }
+
+    public static boolean hasBounty(Game game, Player owner, UnitType unitType) {
+        return bountyTokens(game, owner, unitType) > 0;
+    }
+
+    private static String bountyKey(Player owner, UnitType unitType) {
+        return "bounties" + owner.getFaction() + unitType.humanReadableName().toLowerCase();
     }
 
     @ButtonHandler("bountyPickPlayer_")
@@ -114,7 +154,8 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -149,15 +190,21 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(colorPlayer);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
 
-        if (getBountiesForPlayer(game).size() >= 3) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "You already have 3 bounties placed.");
+        if (totalBountyTokens(game) >= 3) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.already3BountiesPlaced").build(game));
             return;
         }
-        game.setStoredValue("bounties" + p2.getFaction() + unitTypeString, unitTypeString);
+        UnitType unitType = unitTypeFromName(unitTypeString);
+        if (!hasBounty(game, p2, unitType)) {
+            setBountyTokens(game, p2, unitType, 1);
+        }
         String msg = player.getRepresentationUnfogged() + " placed a bounty on a "
                 + StringUtils.capitalize(unitTypeString) + " belonging to " + p2.getRepresentationNoPing() + ".";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -172,10 +219,12 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Msg.of("common.couldNotFindPlayerResolve").build(game));
             return;
         }
-        game.removeStoredValue("bounties" + p2.getFaction() + unitTypeString);
+        UnitType unitType = unitTypeFromName(unitTypeString);
+        setBountyTokens(game, p2, unitType, bountyTokens(game, p2, unitType) - 1);
         String msg = player.getRepresentationUnfogged() + " removed the bounty on a "
                 + StringUtils.capitalize(unitTypeString) + " belonging to " + p2.getRepresentationNoPing() + ".";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -185,14 +234,16 @@ public class ZephyrionBountyHandler {
     public static void claimBounty(Game game, Player bountyHolder, Player victim, UnitType unitType, boolean combat) {
         String ship = unitType.humanReadableName();
         String unitTypeString = ship.toLowerCase();
-        String faction = victim.getFaction();
+        int tokens = Math.max(1, bountyTokens(game, victim, unitType));
+        int tradeGoods = 3 * tokens;
 
-        game.removeStoredValue("bounties" + faction + unitTypeString);
-        bountyHolder.gainTG(3, true);
-        ButtonHelperAgents.resolveArtunoCheck(bountyHolder, 3);
+        setBountyTokens(game, victim, unitType, 0);
+        bountyHolder.gainTG(tradeGoods, true);
+        ButtonHelperAgents.resolveArtunoCheck(bountyHolder, tradeGoods);
         MessageHelper.sendMessageToChannel(
                 bountyHolder.getCorrectChannel(),
-                bountyHolder.getRepresentation() + " claimed a bounty and so gained 3 trade goods."
+                bountyHolder.getRepresentation() + " claimed " + (tokens > 1 ? tokens + " bounties" : "a bounty")
+                        + " and so gained " + tradeGoods + " trade goods."
                         + " The bounty claimed was on a " + StringUtils.capitalize(ship)
                         + " belonging to " + victim.getRepresentationNoPing() + ".");
         if (combat && bountyHolder.hasLeaderUnlocked("zephyrionhero")) {

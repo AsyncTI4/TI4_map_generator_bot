@@ -11,7 +11,6 @@ import ti4.helpers.Constants;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -48,13 +47,12 @@ class ExploreLookAtTop extends GameStateSubcommand {
 
         String topCard = deck.getFirst();
         ExploreModel explore = Mapper.getExplore(topCard);
-        String header = Texts.getBean()
-                .render(
-                        Msg.of("explore.lookAtTop.header").with("trait", Arg.raw(traitNameWithEmoji)),
-                        Lang.of(player),
-                        game);
+        String header = Msg.of("explore.lookAtTop.header")
+                .with("trait", Arg.raw(traitNameWithEmoji))
+                .build(player);
 
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + explore.textRepresentation());
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, header + "\n" + explore.textRepresentation(Lang.of(game)));
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("explore.lookAtTop.sent")

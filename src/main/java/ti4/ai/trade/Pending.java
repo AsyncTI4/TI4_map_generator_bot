@@ -37,10 +37,10 @@ record Pending(int offerNumber, long sentAt, Purpose purpose, long expiresAt, St
         return new Pending(offerNumber, sentAt, purpose, expiresAt, openKey, target);
     }
 
-    Optional<AiPrompt> rememberedRescind(String handlerId, long now) {
+    Optional<AiPrompt> rememberedRescind(long now) {
         String[] fields = StringUtils.splitPreserveAllTokens(rescindTarget, TARGET_FIELD, TARGET_FIELDS);
         if (fields == null || fields.length != TARGET_FIELDS) return Optional.empty();
-        PromptButton button = new PromptButton(0, fields[2], handlerId, null, RESCIND_LABEL, false);
+        PromptButton button = new PromptButton(0, fields[2], fields[2], null, RESCIND_LABEL, false);
         return Optional.of(new AiPrompt(fields[0], fields[1], PromptSource.AI_THREAD, "", List.of(button), now));
     }
 

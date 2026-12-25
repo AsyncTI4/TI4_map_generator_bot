@@ -12,7 +12,6 @@ import net.dv8tion.jda.api.entities.User;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.helpers.TIGLHelper;
-import ti4.settings.users.UserSettingsManager;
 
 @UtilityClass
 class QueuedGameJoinValidator {
@@ -40,19 +39,12 @@ class QueuedGameJoinValidator {
         return findAlwaysEnforcedBlocker(criteria, joiningUserId, otherMembers(existingMemberIds, joiningUserId));
     }
 
-    static Optional<JoinBlocker> findAvoidListBlocker(String joiningUserId, List<String> existingMemberIds) {
-        return findAvoidListBlockerAmong(joiningUserId, otherMembers(existingMemberIds, joiningUserId));
-    }
-
     private static Optional<JoinBlocker> findAlwaysEnforcedBlocker(
             PlayerSearchCriteria criteria, String joiningUserId, List<String> others) {
         Optional<JoinBlocker> playerCountBlocker = findPlayerCountBlocker(criteria, others.size());
         if (playerCountBlocker.isPresent()) return playerCountBlocker;
 
-        Optional<JoinBlocker> rankBlocker = findTiglRankBlocker(criteria, joiningUserId);
-        if (rankBlocker.isPresent()) return rankBlocker;
-
-        return findAvoidListBlockerAmong(joiningUserId, others);
+        return findTiglRankBlocker(criteria, joiningUserId);
     }
 
     private static List<String> otherMembers(List<String> existingMemberIds, String joiningUserId) {
@@ -85,19 +77,6 @@ class QueuedGameJoinValidator {
             return Optional.empty();
         }
         return blocked("it is queued as a TIGL game for **" + String.join(", ", criteria.tiglRanks()) + "**.");
-    }
-
-    private static Optional<JoinBlocker> findAvoidListBlockerAmong(String joiningUserId, List<String> others) {
-        List<String> joinerAvoids = UserSettingsManager.get(joiningUserId).getMatchmakingAvoidList();
-        for (String otherId : others) {
-            if (joinerAvoids.contains(otherId)
-                    || UserSettingsManager.get(otherId)
-                            .getMatchmakingAvoidList()
-                            .contains(joiningUserId)) {
-                return blocked("you and a player already signed up have each other on an avoid list.");
-            }
-        }
-        return Optional.empty();
     }
 
     private static Optional<JoinBlocker> findActiveHoursBlocker(

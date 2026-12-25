@@ -13,6 +13,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.button.ReactionService;
@@ -33,21 +36,20 @@ public class StoneEmbraceService {
         StrategyCardModel scModel = game.getStrategyCardModelByInitiative(sc).orElse(null);
         if (!canUseStoneEmbrace(player, primary, scModel)) return;
 
-        String msg = player.getRepresentation() + " since you have "
-                + "Stone's Embrace"
-                + " you may exhaust a planet you control"
-                + " instead of spending a command token to follow **"
-                + scModel.getName()
-                + "**. If you wish to do so, please choose which planet to exhaust";
-
+        String msg = Msg.of("scs.stone.offer")
+                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .with("card", scModel.localizedName(Lang.of(player)))
+                .build(player);
         List<Button> buttons = new ArrayList<>();
         for (String planet : player.getReadiedPlanets()) {
             buttons.add(Buttons.green(
                     "stoneEmbraceFollow_" + sc + "_" + planet,
-                    "Exhaust " + Helper.getPlanetRepresentation(planet, game)));
+                    Msg.of("common.exhaust.button")
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(player)));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS
-                .withLabel("Decline Stone's Embrace")
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game))
+                .withLabel(Msg.of("scs.stone.decline.button").build(player))
                 .withEmoji(FactionEmojis.khrask.asEmoji()));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -64,20 +66,15 @@ public class StoneEmbraceService {
                 .ifPresent(scMessage ->
                         ReactionService.addReaction(player, false, null, null, scMessage.messageId(), game));
         player.exhaustPlanet(planet);
-        if (game.isFowMode()) {
-            String privateMsg = player.getRepresentationUnfogged() + " exhausted the planet of "
-                    + Helper.getPlanetRepresentation(planet, game) + " via Stone's embrace"
-                    + " to perform the secondary ability of **" + scModel.getName()
-                    + "** without spending a command token.";
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), privateMsg);
-        } else {
-            MessageChannel scChannel = ButtonHelper.getSCFollowChannel(game, player, sc);
-            String publicMsg = player.getRepresentationUnfogged() + " exhausted the planet of "
-                    + Helper.getPlanetRepresentation(planet, game) + " via Stone's embrace"
-                    + " to perform the secondary ability of **" + scModel.getName()
-                    + "** without spending a command token.";
-            MessageHelper.sendMessageToChannel(scChannel, publicMsg);
-        }
+        MessageChannel channel =
+                game.isFowMode() ? player.getCorrectChannel() : ButtonHelper.getSCFollowChannel(game, player, sc);
+        MessageHelper.sendMessageToChannel(
+                channel,
+                Msg.of("scs.stone.used")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("card", scModel.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

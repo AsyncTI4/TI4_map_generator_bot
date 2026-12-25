@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.FactionDraftable;
 
@@ -20,13 +21,17 @@ class FactionDraftableAddFaction extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Factions aren't draftable; you may need `/draft manage add_draftable Faction`.");
+                    Msg.of("setup.factionsArentDraftableNeed").build(getGame()));
             return;
         }
         String factionAlias = event.getOption(Constants.FACTION).getAsString();
         try {
             draftable.addFaction(factionAlias);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Added faction " + factionAlias + " to the draft. ");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("setup.factionDraftableAddFaction.addedFactionDraft")
+                            .with("factionAlias", String.valueOf(factionAlias))
+                            .build(getGame()));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

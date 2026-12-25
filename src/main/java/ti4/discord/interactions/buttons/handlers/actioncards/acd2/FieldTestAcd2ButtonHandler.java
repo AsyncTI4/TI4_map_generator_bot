@@ -10,6 +10,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -34,15 +37,17 @@ class FieldTestAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         for (TechnologyType type : TYPES) {
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + "fieldTestType_" + type.name(), type + " Technology"));
+                    player.factionButtonChecker() + "fieldTestType_" + type.name(),
+                    Msg.of("ac.effect.type.button").with("type", type),
+                    Lang.of(game)));
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose a technology type for _Field Test_. You will treat the chosen technology as if you"
-                        + " own it until the end of your turn.",
+                Msg.of("ac.effect.fieldType")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -60,8 +65,10 @@ class FieldTestAcd2ButtonHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", there are no unowned " + type
-                            + " technologies for _Field Test_.");
+                    Msg.of("ac.effect.noField")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("type", type)
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -69,10 +76,12 @@ class FieldTestAcd2ButtonHandler {
             buttons.add(
                     Buttons.green(player.factionButtonChecker() + "fieldTestTech_" + tech.getAlias(), tech.getName()));
         }
-        buttons.add(Buttons.red("deleteButtons", "Back / Cancel"));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.back.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which technology to gain temporarily for _Field Test_.",
+                Msg.of("ac.effect.temporary")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -82,13 +91,17 @@ class FieldTestAcd2ButtonHandler {
         TechnologyModel tech = Mapper.getTech(techID);
         ButtonHelper.deleteMessage(event);
         if (tech == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Field Test_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Field Test_"), game);
             return;
         }
         if (player.hasTech(techID)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " already owns _" + tech.getName() + "_.");
+                    Msg.of("ac.effect.owned")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("tech", tech.getName())
+                            .build(game));
             return;
         }
 
@@ -96,7 +109,9 @@ class FieldTestAcd2ButtonHandler {
         game.setStoredValue(STORED_KEY_PREFIX + player.getFaction(), techID);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " gained _" + tech.getName()
-                        + "_ via _Field Test_; they treat it as owned until the end of their turn.");
+                Msg.of("ac.effect.gained")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("tech", tech.getName())
+                        .build(game));
     }
 }

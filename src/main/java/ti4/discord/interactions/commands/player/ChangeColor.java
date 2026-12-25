@@ -10,6 +10,9 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -30,7 +33,8 @@ class ChangeColor extends GameStateSubcommand {
         String newColor = AliasHandler.resolveColor(
                 event.getOption(Constants.COLOR).getAsString().toLowerCase());
         if (!Mapper.isValidColor(newColor)) {
-            MessageHelper.sendMessageToEventChannel(event, "Color not valid");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("command.changeColor.colorNotValid").build(getGame()));
             return;
         }
 
@@ -42,8 +46,17 @@ class ChangeColor extends GameStateSubcommand {
                 if (newColor.equals(playerInfo.getColor())) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            (game.isFowMode() ? "Someone" : "Player:" + playerInfo.getUserName())
-                                    + " already uses color:" + newColor);
+                            Msg.of("command.changeColor.taken")
+                                    .with(
+                                            "actor",
+                                            game.isFowMode()
+                                                    ? Msg.of("fow.someoneCapital")
+                                                            .build(game)
+                                                    : Msg.of("command.changeColor.player")
+                                                            .with("name", playerInfo.getUserName())
+                                                            .build(game))
+                                    .with("newColor", newColor)
+                                    .build(game));
                     return;
                 }
             }
@@ -51,7 +64,7 @@ class ChangeColor extends GameStateSubcommand {
 
         if (!ColorChangeHelper.isColorAllowedForPlayer(newColor, player)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "You cannot use this color. It has been made solely for its creator's usage. Sorry!");
+                    event, Msg.of("command.changeColor.cannotUseColorHasBeen").build(game));
             return;
         }
 
@@ -59,6 +72,10 @@ class ChangeColor extends GameStateSubcommand {
         String oldRepresentation = player.getRepresentationNoPing();
         ColorChangeHelper.changePlayerColor(game, player, oldColor, newColor);
         MessageHelper.sendMessageToEventChannel(
-                event, oldRepresentation + " changed color to " + player.getRepresentationNoPing() + ".");
+                event,
+                Msg.of("command.changeColor.changed")
+                        .with("oldRepresentation", oldRepresentation)
+                        .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
     }
 }

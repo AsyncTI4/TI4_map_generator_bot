@@ -11,7 +11,7 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 **Goal.** A table can play a full AsyncTI4 game in Russian. That covers the shared channels, the buttons, each player's private surfaces, the slash-command picker, `/help` and the map labels. Anything not yet translated falls back to English, never to broken output. A second language later needs new files only, with no Java changes.
 
 **In scope for v1 (Russian):**
-- Slash-command descriptions and static choice names, for player-facing commands only.
+- Cyrillic names, descriptions and choice labels for player-facing slash commands and game creation.
 - The `/help` text files.
 - Whole-sentence message templates and button labels for the high-traffic flows: turn, strategy cards, tactical action and production, combat, action cards and Sabotage, exploration, status and scoring, agenda, transactions, cards-info headers, and cron auto-pings.
 - Russian plural handling and Russian number formatting.
@@ -22,7 +22,6 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 **Out of v1, possibly for good:**
 - All homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files.
 - Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play and has the highest copyright exposure.
-- Command, subcommand and option names. Only descriptions are localized.
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.
 - Pre-rendered art with English baked in: tiles, `strat_cards`, `hover_images`, `quick_reference`, and the 1,208 `imageURL` card scans.
@@ -72,7 +71,6 @@ Alternatives considered and rejected:
 - **Fluent.** Its Java implementations are immature, translation platforms support it less well, and it would add a second syntax beside the JDA command bundles.
 - **A ThreadLocal locale.** It is lost across 1,084 `.queue(` callbacks, cron jobs, AI turns and the render pipeline, which runs on a `GameSnapshots` copy on another thread. Cut from v1 (see §4).
 - **Translating the data JSON in place.** English names act as keys in saves (custom public objectives), stats, button ids, aliases and autocomplete.
-- **Localizing command names.** About 400 references to `/game setup` and similar in text would no longer match what users see, and localized names add startup risk.
 
 ### 3.2 Locale model
 
@@ -114,7 +112,7 @@ Rules:
 - **Works without a Spring context.** Plain JUnit tests, static initializers and early startup run before the context exists (`SpringContext.getBean` throws `ApplicationContext not initialized`). `Texts.getBean()` returns the Spring `Texts` bean when `SpringContext.isInitialized()`. Otherwise it returns a single lazily built `Texts` around a source from `IcuMessageSources.create()`, the same factory the bean uses, so the two cannot drift apart. `TextsFallbackParityTest` checks that both render the same text. Tests need no Spring.
 - **The ICU4J jar is about 14 MB** (icu4j 74.2 is 14.3 MB; open question 9).
 - **Bundle files.** All are UTF-8 `.properties` files. Spring reads the message bundles with `setDefaultEncoding("UTF-8")`; JDA reads `commands*.properties` through `java.util.ResourceBundle`, which is UTF-8 by default on Java 9+.
-  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `button`. Each area is one basename (`i18n/messages/ac`, ...).
+  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `cardsinfo`, `faction`, `leader`, `tech`, `planet`, `map`, `game`, `tf`, `homebrew`, `stats`, `command`. Each area is one basename (`i18n/messages/ac`, ...).
   - `src/main/resources/i18n/image.properties` and `image_ru.properties` hold drawn labels (basename `i18n/image`).
   - `src/main/resources/i18n/data_vocab.properties` and `data_vocab_ru.properties` hold the phase, window, target and type vocabulary (basename `i18n/data_vocab`).
   - `src/main/resources/i18n/commands.properties` and `commands_ru.properties` hold slash-command metadata. JDA reads them directly (§3.8). They are **not** a `MessageSource` basename.
@@ -177,15 +175,15 @@ Rules:
 ### 3.8 Slash-command localization
 
 - `ResourceBundleLocalizationFunction.fromBundles("i18n/commands", DiscordLocale.RUSSIAN).build()` (JDA 6.7.0) is applied as the last call in `ParentCommand.register`, after `addSubcommands`, `addSubcommandGroups` and `addOptions`. `ContextCommandManager` applies it too.
-- Keys follow JDA's path scheme, e.g. `game.setup.faction.description` and `...choices.<value>.name`. Keys must include the path, because the same option constant has different descriptions under different parents.
-- Only descriptions and choice display names are localized. Values and names stay English.
+- JDA uses the full command path. For example, `game.setup.name` translates the subcommand and `game.setup.options.faction.name` translates the option.
+- Discord displays translated command, subcommand, group and option names according to the client locale. The bot receives the original English routing names and unchanged choice values. The game language controls game messages independently.
 - A test-scope dumper generates the English base `commands.properties`, so none of the about 600 Subcommand constructors change.
 - **Registration failure is mostly server-side.** `commands.queue(...)` (`JdaService.java:420`) is one asynchronous bulk overwrite, and `guilds.add(guild)` runs before Discord answers. If Discord rejects a localized string (length, an invalid localized name, or the payload budget), nothing throws. The whole bulk PUT fails through `BotLogger::catchRestError`, and the guild silently keeps its old command set, or has none if it is new. So the plan needs all of these:
   1. client-side validation that mirrors Discord's rules (§6);
   2. a failure callback on the queue that alerts the maintainers;
   3. an automatic retry of that guild's registration without localizations when the localized PUT fails;
   4. a try around each `command.register(commands)`, which covers only JDA's client-side throws (such as the 26th subcommand).
-- **The 8,000-character command budget.** It is unverified whether localized strings count toward Discord's per-command total. Check Discord's documentation before relying on the test, because `/game`, `/player` and `/special` are close to the limit. Until it is confirmed, the test counts the English and Russian text together.
+- [Discord counts the longest translation of each field](https://docs.discord.com/developers/interactions/application-commands), including the default. The total must stay within 8,000 characters per command.
 
 ### 3.9 Names that act as keys (new rule: they stay English)
 
@@ -260,11 +258,11 @@ class I18nConfiguration {
 @Service
 public class Texts {
     public static Texts getBean() { ... }                               // Spring bean, or the fallback without a context
-    public String render(Msg msg, SupportedLanguage lang, Game game) { ... }
+    public String build(Msg msg, SupportedLanguage lang) { ... }
 }
 ```
 
-Call sites use `Texts.getBean().render(...)` or, more often, the `MessageHelper` and `Buttons` overloads below, which do that call themselves.
+Call sites use `msg.build(game)`, `msg.build(player)` or `msg.build(lang)` (which call `Texts`) or, more often, the `MessageHelper` and `Buttons` overloads below, which do that call themselves.
 
 `Arg.player` and `Arg.model` are the only ways to put a player or a component into a template. The renderer owns fog safety (`FoWHelper.actorOrAnon`, with the placeholder becoming the key `fow.someone`) and name localization. A call site therefore cannot leak identity in Fog of War or forget to localize a name.
 
@@ -303,7 +301,7 @@ ac.played={player}: сыграна карта действия «{card}».
 // before
 Buttons.red("sabotage_ac_" + actionCardTitle + "_" + faction, "Cancel Action Card With Sabotage", MiscEmojis.Sabotage);
 // after: the id carries the model id, never the title; the label is a key
-Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("button.ac.cancelWithSabotage"), Lang.of(game), MiscEmojis.Sabotage);
+Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("ac.sabotage.cancelWithSabotage.button"), game, MiscEmojis.Sabotage);
 ```
 
 Static constants become factory methods: `Buttons.DONE_DELETE_BUTTONS` becomes `Buttons.doneDeleteButtons(lang)`. The old constant is `@Deprecated` until nothing uses it. When `makeButton` truncates, it logs the key and the language.
@@ -376,7 +374,7 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 |---|---|---|
 | 0C-1 | Command registration hardening in `JdaService.startBot`: try per command, alert on a failed bulk update, retry the guild without localizations. Useful on its own | — |
 | 0C-2 | English `commands.properties` generated by a test-scope dumper; localization function attached in `ParentCommand.register` and `ContextCommandManager`; extended `SlashCommandLimitsTest` | 0C-1 |
-| 0C-3 | Russian descriptions and choice names for player commands in `commands_ru.properties`, one translator PR per group (`/game`+`/player`; `/ac`, `/pn`, `/so`; `/status`, `/tech`, `/planet`; `/help`, `/search`, `/user`); the first one adds CODEOWNERS for `i18n/**/*_ru*`, `help/ru/**`, `data/i18n/ru/**`, `alias/ru/**` | 0C-2 |
+| 0C-3 | Russian names, descriptions and choice labels for player commands in `commands_ru.properties`, one translator PR per group (`/game`+`/player`; `/ac`, `/pn`, `/so`; `/status`, `/tech`, `/planet`; `/help`, `/search`, `/user`); the first one adds CODEOWNERS for `i18n/**/*_ru*`, `help/ru/**`, `data/i18n/ru/**`, `alias/ru/**` | 0C-2 |
 | 0C-4 | `/help` looks for `help/<lang>/` first; Russian `NewPlayerIntro`, `HowToPlayTI4` and `help.txt` | 0B-3 |
 
 0C-3 starts with Russian descriptions for all 129 metadata keys under `/ac`, `/pn` and `/so`. All servers register localized descriptions.
@@ -527,12 +525,12 @@ Tasks:
    - wrap each `command.register(commands)` in its own try, so a client-side throw skips one command, not the guild;
    - add a failure callback on `commands.queue(...)` that alerts the maintainers (open question 16 names the owner);
    - when a localized bulk update fails, retry that guild without localizations.
-3. Extend `SlashCommandLimitsTest` (§6). Confirm against Discord's documentation whether localizations count toward the 8,000-character budget.
-4. Write `commands_ru.properties` with descriptions and static choice names for player commands: `/game`, `/player`, `/ac`, `/pn`, `/so`, `/status`, `/tech`, `/planet`, `/help`, `/search`, `/user`. Survey estimate: about 600-800 strings. Admin, bothelper, developer and testbed commands stay English.
+3. Check the longest localized field lengths with `SlashCommandLimitsTest` (§6).
+4. Translate player-facing slash names, descriptions and choice labels. Include the `/bothelper` parent and `create_game_channels`. Leave other bothelper subcommands and admin, developer and testbed commands in English.
 5. `HelpCommand.showHelpText` (:47) looks for `help/<lang>/<file>` first, using `Lang.of(event, game)`. Translate `NewPlayerIntro.txt`, `HowToPlayTI4.txt` and the live `/help documentation` reply first. The documentation reply uses `Documentation.txt`. Command paths inside the files stay English. The Russian help states that typed text commands (whisper, `endofround`) are English.
 
 Exit criteria:
-- A Russian-locale client shows Russian descriptions.
+- A Russian-locale client shows Russian names and descriptions.
 - A deliberately overlong Russian description fails the build.
 - In a staging guild, a forced server-side rejection triggers the alert and the unlocalized re-registration.
 - Every guild registers even if one command throws.
@@ -606,7 +604,7 @@ Exit criteria:
 ### Phase 3: Rules text and the long tail, by ratchet (ongoing)
 
 Tasks:
-1. Official rules-text overlays (base, PoK and codices, about 132k characters), subject to licensing.
+1. Official rules-text overlays (base, PoK and codices, about 132k characters). Permission recorded 2026-12-18; the text is imported from the Russian reference workbook into the overlays' text fields, matched by Russian name. Done: action cards (window and effect), public and secret objectives, agendas, promissory notes, exploration and relics, generic and unit upgrade technologies, strategy cards, and faction text (abilities, leaders, faction technologies, unit abilities, breakthroughs; Twilight's Fall leader text has no row and stays English).
 2. Migrate packages in order of the measured leak counter: faction handlers, draft and setup, Components V2 panels, the remaining cron messages, modals, and the remaining ephemerals.
 3. Optional per-language term lists for `RulesLinkInjector`.
 4. Website: `website/AsyncTi4WebsiteHelper.java` and `spring/api/webdata/FogWebDataService.java` export ids alongside or instead of names, and localized payloads follow.
@@ -633,7 +631,7 @@ Exit criteria:
    - never put display text in a custom_id or select value;
    - never branch on `getLabel()`, `getContentRaw()` or an embed title;
    - channel and thread names stay English and are built from English model names;
-   - never localize `Constants` or option names;
+   - keep `Constants` and default option names stable;
    - pass Game or Player explicitly inside `.queue()` callbacks and cron jobs;
    - use `Plural` for counts in migrated code;
    - never call `Locale.setDefault`.
@@ -646,12 +644,14 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Test | Enforces | Fails build? |
 |---|---|---|
 | `BundleIntegrityTest` | Every pattern parses as ICU. Every ru key exists in en (no stale or typo keys). Placeholder names match per key. Russian `plural` blocks contain `one`, `few` and `many`. No empty values. **Apostrophes and braces**: a lone `'` next to a letter is flagged, and each pattern rendered with sample args must contain no stray quote characters or lost text. **One area per key**: no key in more than one `MessageSource` base file, and each key's prefix matches its area. `commands*` keys are checked separately | yes |
+| `MessageKeyHygieneTest` | The same English text appears under one key per kind (label, sentence, modal title and so on) unless listed in `duplicate_text_allowlist.txt`; no key section is named after a Java class or a catch-all | every PR |
+| `TranslationIntegrityTest` | The translation half of the bundle checks: every ru key exists in en, placeholder names match, Russian plurals have every form. `BundleIntegrityTest` only prints these | only with `-Plocalization-tests` |
 | `UsedKeysTest` | Scans source for literal keys in `Msg.of`. Each must exist in the en bundle. Unused en keys are reported | yes for missing, report for unused |
 | `MessageSourceUsageTest` | No call in `src/main/java` to `MessageSource.getMessage`, `ApplicationContext.getMessage` or `MessageSourceAccessor`. All bot text goes through `IcuMessageSource.format` | yes |
 | `TextsFallbackParityTest` | The Spring `Texts` bean and the no-context `Texts.getBean()` fallback use the same basenames and settings, and render the same output for sample keys in every language | yes |
 | `IcuFormatConcurrencyTest` | Plural and number messages rendered from many threads match single-threaded output (each call formats on a clone of the cached `MessageFormat`) | yes |
 | `DiscordLimitsI18nTest` | Renders every suffixed key in every language with long sample arguments (e.g. 40-character names) and checks the §3.4 limits | yes |
-| `SlashCommandLimitsTest` (extended) | Builds every command the way startup does, with the localization function attached. Mirrors Discord's server-side rules: localized descriptions and choice names 100 chars or fewer; any localized name matches `^[-_\p{L}\p{N}]{1,32}$` and is lowercase. Every `commands_ru` key maps to a real command path. Per-command payload stays under 8,000 characters counting all languages, reported for `/game`, `/player` and `/special` | yes |
+| `SlashCommandLimitsTest` (extended) | Builds every command the way startup does, with the localization function attached. Mirrors Discord's server-side rules: localized descriptions and choice names 100 chars or fewer; any localized name matches `^[-_\p{L}\p{N}]{1,32}$` and is lowercase. Every `commands_ru` key maps to a real command path. Per-command payload stays under 8,000 characters counting the longest version of each field, reported for `/game`, `/player` and `/special` | yes |
 | `DataOverlayTest` | Each overlay id exists in Mapper with an official source. Fields belong to that model type. Formatted values fit embed field 1024, button 80 and select 100. Reports coverage per folder | yes, plus a coverage report |
 | `TextAsLogicGuardTest` | No new content, label or embed-title conditions, no labels echoed into messages, no display names in ids | yes |
 | `I18nRatchetTest` | Per-package count of String-literal arguments to `MessageHelper.send*` and `Buttons.*`, against a checked-in baseline. Migrated packages cannot regress | yes |
@@ -730,7 +730,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 ## 9. Open questions for the maintainer
 
 1. Do Russian players use the official Hobby World Russian component names at the table, or the English ones? This decides whether Phase 2 name overlays are wanted and how much pressure there is on label length.
-2. Component-name permission was recorded on 2026-12-09 (§7). Rules text belongs to Phase 3.
+2. Component-name permission was recorded on 2026-12-09 (§7), and rules-text permission on 2026-12-18 (Phase 3).
 3. Who are the first translators and the (at least two) reviewers? Is there a Russian community Discord server, and if so, is a guild default language wanted?
 4. Do official Russian editions of Thunder's Edge, Twilight's Fall and the codices exist? If not, where does that terminology come from?
 5. Who may set a game's language, and when? The proposal: the creator at setup, or anyone with game-options rights before round 1. After round 1, changes are only allowed once Phase 0A is done, and are announced. Is a permanent lock after round 1 preferred instead?
@@ -740,7 +740,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 9. Is ICU4J acceptable as a dependency at about 14 MB? Decided: Spring `MessageSource` for loading and lookup, ICU4J for formatting (§3.3). The size is the only open part. The alternative is plain Spring with a hand-written Russian plural helper in Java, which takes plurals out of the bundle files.
 10. Translation tooling: plain PRs, or Weblate or Crowdin? Who owns the sync?
 11. Should Phase 0A ship now as a standalone refactor series, whether or not localization goes ahead?
-12. Should command and option names ever be localized, or descriptions only, permanently?
+12. Discord localizes slash names for Russian clients. Keep default names and all internal identifiers stable.
 13. Channel and thread names: English forever (the v1 decision), or later localized display names with id-based lookup?
 14. Should typed text commands (whisper `to<color> `, `endofround`) accept Russian aliases such as `кому`, or stay English?
 15. Should faction names stay English everywhere, even when other component names are localized? They appear in thread names, colours, stats and pings.

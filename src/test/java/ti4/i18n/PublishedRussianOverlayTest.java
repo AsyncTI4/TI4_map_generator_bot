@@ -6,13 +6,157 @@ import static org.mockito.Mockito.mockStatic;
 
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.game.Tile;
 import ti4.helpers.Helper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
 import ti4.service.game.StartPhaseService;
+import ti4.service.tactical.PostMovementButtonContext;
+import ti4.service.tactical.postmovement.GhostCommanderButton;
 import ti4.testUtils.BaseTi4Test;
 
 class PublishedRussianOverlayTest extends BaseTi4Test {
+
+    @Test
+    void standardUnitCardsIncludeTheirRussianAbilities() {
+        for (String id : java.util.List.of(
+                "dreadnought2", "fighter2", "infantry2", "pds2", "spacedock", "spacedock2", "warsun")) {
+            var unit = Mapper.getUnit(id);
+            String english = unit.getAbility().orElseThrow();
+            String translated =
+                    Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", english, SupportedLanguage.RU);
+            assertThat(translated).as(id).containsPattern("[А-Яа-я]").isNotEqualTo(english);
+            assertThat(unit.getRepresentationEmbed(false, SupportedLanguage.RU).getFields())
+                    .anySatisfy(field -> assertThat(field.getValue()).startsWith(translated));
+        }
+    }
+
+    @Test
+    void galacticEventEmbedsUseTheWorkbookRulesAndEnglishFallsBackUnchanged() {
+        for (String id : java.util.List.of(
+                "advent_war_sun",
+                "age_commerce",
+                "age_exploration",
+                "age_fighters",
+                "call_of_the_void",
+                "civilized_society",
+                "cosmic_phenomenae",
+                "cowabunga",
+                "cultural_exchange",
+                "dangerous_wilds",
+                "hidden_agenda",
+                "mercenaries",
+                "minor_factions",
+                "mobilization",
+                "monuments_ages",
+                "stellar_atomics",
+                "total_war",
+                "weird_wormholes",
+                "wild_wild_galaxy",
+                "zealous_orthodoxy")) {
+            var event = Mapper.getGalacticEvent(id);
+            var ru = event.localizedText(SupportedLanguage.RU);
+            assertThat(ru).as(id).containsPattern("[А-Яа-я]").isNotEqualTo(event.getText());
+            assertThat(event.getRepresentationEmbed(true, SupportedLanguage.RU).getDescription())
+                    .startsWith(ru);
+            assertThat(event.localizedText(SupportedLanguage.EN)).isEqualTo(event.getText());
+        }
+        var extra = Mapper.getGalacticEvent("cosmic_convergence");
+        assertThat(extra.localizedText(SupportedLanguage.RU)).isEqualTo(extra.getText());
+    }
+
+    @Test
+    void hybridCrystalFighterKeepsTheUpgradedCombatValueAndHalfShipRule() {
+        var tech = Mapper.getTech("hcf2");
+        assertThat(tech.localizedText(SupportedLanguage.RU))
+                .startsWith("Цена: 1 (x2)\nБой: 7\nПолёт: 2\n")
+                .contains("без носителя", "1/2 корабля")
+                .doesNotContain("Cost", "This unit");
+        assertThat(tech.localizedText(SupportedLanguage.EN)).isEqualTo(tech.getText());
+    }
+
+    @Test
+    void creussCommanderKeepsTheTargetSystemAndLocalizesTheButton() {
+        var game = new Game();
+        game.newGameSetup();
+        var player = game.addPlayer("ghost-user", "Ghost");
+        player.setFaction("ghost");
+        player.setColor("red");
+        var ctx = new PostMovementButtonContext(game, player, new Tile("19", "101"));
+        var builder = new GhostCommanderButton();
+        var english = builder.build(ctx).getFirst();
+        assertThat(english.getLabel()).isEqualTo("Place Fighter with Creuss Commander");
+        game.setLanguage("ru");
+        var russian = builder.build(ctx).getFirst();
+        assertThat(russian.getLabel()).contains("истребитель", "Креусса").hasSizeLessThanOrEqualTo(80);
+        assertThat(russian.getCustomId()).isEqualTo(english.getCustomId()).endsWith("placeGhostCommanderFF_101");
+    }
+
+    @Test
+    void russianPlacementActivationAndAgentTextUseTheGameLanguage() {
+        var game = new Game();
+        game.setLanguage("ru");
+        assertThat(Msg.of("faction.yin.spinner.place").build(game)).contains("2 отряда пехоты", "ваши корабли");
+        assertThat(Msg.of("fow.fowPlus.chooseSystemWishActivate").build(game))
+                .isEqualTo("Выберите систему для активации.");
+        assertThat(Msg.of("tactical.activate.areaRing").with("area", "Alpha").build(game))
+                .contains("кольцо карты `Alpha`");
+        assertThat(Msg.of("combat.rollNote.solAgent").build(game))
+                .contains("Сол", "наземному войску", "1 дополнительный кубик");
+    }
+
+    @Test
+    void supportForTheThronePreservesBothReturnConditionsAndTheOwner() {
+        var note = Mapper.getPromissoryNote("red_sftt");
+        assertThat(note.localizedText(SupportedLanguage.RU))
+                .contains(
+                        "получите 1 победное очко",
+                        "активировали систему",
+                        "отряд играющего <red>",
+                        "или если играющий <red> выбыл из игры",
+                        "потеряйте 1 победное очко",
+                        "верните эту карту обещания играющему <red>")
+                .doesNotContain("<color>", "When you");
+        assertThat(note.localizedText(SupportedLanguage.EN)).isEqualTo(note.getText());
+    }
+
+    @Test
+    void thundersEdgeCardsAndTheirReverseSidesUsePublishedNames() {
+        assertThat(Mapper.getBreakthrough("obsidianbt")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Жатва");
+        var breakthrough = Mapper.getBreakthrough("mentakbt");
+        var cards = breakthrough.getRepresentationEmbedsWithLinkedUnit(false, SupportedLanguage.RU);
+        assertThat(cards).hasSize(2);
+        assertThat(cards.getFirst().getTitle()).contains("Благоволение Круга Капитанов");
+        assertThat(cards.getLast().getTitle()).contains("Корсар");
+        assertThat(breakthrough.getRepresentationEmbed().getTitle()).contains("The Table's Grace");
+        assertThat(Mapper.getBreakthrough("naazbt")
+                        .getRepresentationEmbedsWithLinkedUnit(false, SupportedLanguage.RU)
+                        .getLast()
+                        .getTitle())
+                .contains("Эйдолон-Максимум");
+        assertThat(Mapper.getGalacticEvent("stellar_atomics")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Атомная энергия звёзд");
+    }
+
+    @Test
+    void plotCardsAndAttachmentsUsePublishedNames() {
+        var plot = Mapper.getPlot("seethe");
+        assertThat(plot.getRepresentation(SupportedLanguage.RU))
+                .contains("Вскипеть")
+                .contains(plot.localizedText(SupportedLanguage.RU))
+                .doesNotContain(plot.getText());
+        assertThat(plot.getRepresentation()).contains("Seethe").doesNotContain("Вскипеть");
+        assertThat(plot.search("вскипеть", null)).isTrue();
+        var attachment = Mapper.getAttachmentInfo("attachment_tombofemphidia.png");
+        assertThat(attachment.getRepresentationEmbed(SupportedLanguage.RU).getTitle())
+                .contains("Гробница Эмфидии");
+        assertThat(attachment.getRepresentationEmbed().getTitle()).contains("Tomb of Emphidia");
+    }
 
     @Test
     void bundledNamesLoadUnderTheirCanonicalIds() {
@@ -42,9 +186,11 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         assertThat(russian.getTitle()).contains("Алгоритм Развития ИИ");
         assertThat(russian.getDescription()).startsWith("*Требования: ");
         assertThat(russian.getDescription().substring(russian.getDescription().indexOf('\n')))
-                .isEqualTo(english.getDescription()
+                .isEqualTo("\n" + technology.localizedText(SupportedLanguage.RU))
+                .isNotEqualTo(english.getDescription()
                         .substring(english.getDescription().indexOf('\n')));
-        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
+        assertThat(russian.getFooter().getText())
+                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
         assertThat(Mapper.getPlanet("jord")
                         .getRepresentationEmbed(false, SupportedLanguage.RU)
                         .getTitle())
@@ -103,7 +249,7 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         assertThat(game.getSCName(1)).isEqualTo("Leadership");
         try (var language = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
             language.when(() -> Lang.of(player)).thenReturn(SupportedLanguage.RU);
-            language.when(() -> Lang.forCorrectChannel(player)).thenReturn(SupportedLanguage.RU);
+            language.when(() -> Lang.of(player)).thenReturn(SupportedLanguage.RU);
             assertThat(Helper.getRemainingSCButtons(game, player)).anySatisfy(button -> {
                 assertThat(button.getCustomId()).isEqualTo("FFCC_sol_scPick_1");
                 assertThat(button.getLabel()).isEqualTo("Лидерство");

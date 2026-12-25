@@ -5,9 +5,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
-import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
-import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
@@ -50,7 +48,7 @@ public class TurnMessages {
 
     public static Msg turnButtonsPrompt(@Nullable Object initiative) {
         if (initiative == null) {
-            return Msg.of("turn.start.buttons");
+            return Msg.of("common.doTurn");
         }
         return Msg.of("turn.start.buttonsWithInitiative").with("initiative", String.valueOf(initiative));
     }
@@ -281,19 +279,11 @@ public class TurnMessages {
         if (channel == null) {
             return;
         }
-        MessageHelper.sendTurnButtonsToChannel(
-                channel, prompt, promptLanguage(channel, player), player.getGame(), buttons);
+        MessageHelper.sendTurnButtonsToChannel(channel, prompt, Lang.of(player), buttons);
     }
 
-    public static SupportedLanguage promptLanguage(@Nullable MessageChannel channel, Player player) {
-        if (channel != null && channel.getType() == ChannelType.GUILD_PRIVATE_THREAD) {
-            return Lang.of(player);
-        }
-        return Lang.forCorrectChannel(player);
-    }
-
-    public static String render(List<Msg> lines, SupportedLanguage lang, @Nullable Game game) {
+    public static String build(List<Msg> lines, SupportedLanguage lang) {
         Texts texts = Texts.getBean();
-        return lines.stream().map(line -> texts.render(line, lang, game)).collect(Collectors.joining("\n"));
+        return lines.stream().map(line -> texts.build(line, lang)).collect(Collectors.joining("\n"));
     }
 }

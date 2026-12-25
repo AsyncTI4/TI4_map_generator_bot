@@ -18,6 +18,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.helper.GameHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -196,7 +198,9 @@ public class GameStatisticsFilterer {
         } catch (Exception e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Unable to parse date '" + startedAfterDate + "'. Use format 'YYYY-MM-DD' instead.");
+                    Msg.of("stats.gameStatisticsFilterer.unableParseDateUseFormat")
+                            .with("startedAfterDate", String.valueOf(startedAfterDate))
+                            .build(Lang.of(event, null)));
             return null;
         }
     }

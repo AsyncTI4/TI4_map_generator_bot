@@ -20,6 +20,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.planet.AddPlanetToPlayAreaService;
@@ -58,9 +62,10 @@ public class ValhavnAbilityHandler {
                         player.factionButtonChecker() + "declineBloodlust_" + planet.getName(), "Continue Normally"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationNoPing() + ", you may use **Bloodlust** to resolve a ground combat on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + "."
-                        + "\n-# This may only be done once per action.",
+                Msg.of("homebrew.valhavnAbility.youMayUseBloodlustToResolve")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         return true;
     }
@@ -77,12 +82,16 @@ public class ValhavnAbilityHandler {
         GameEventDraft.stage(game, new GameSubEvent.Combat("ground", tile.getPosition(), planet.getName(), null));
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
-                game.getStoredValue("currentActionSummary" + player.getFaction()) + " Won a ground combat on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with _Bloodlust_.");
+                Msg.of("homebrew.valhavnAbility.wonAGroundCombatOnWith")
+                        .with("faction", game.getStoredValue("currentActionSummary" + player.getFaction()))
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationNoPing() + " won a ground combat on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with **Bloodlust**.");
+                Msg.of("homebrew.valhavnAbility.wonAGroundCombatOnWith2")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         offerGroundCombatWinEffects(event, game, player, planet);
     }
 
@@ -91,8 +100,10 @@ public class ValhavnAbilityHandler {
         if (player.hasTech("dxa")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     getResolutionChannel(event, game, player),
-                    player.getRepresentationNoPing() + ", you may use _Dacxive Animators_ to place 1 infantry on "
-                            + Helper.getPlanetRepresentation(planet.getName(), game) + ".",
+                    Msg.of("homebrew.valhavnAbility.youMayUseDacxiveAnimatorsTo")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                            .build(game),
                     ButtonHelper.getDacxiveButtons(planet.getName(), player));
         }
         if (player.hasTech("dxa_br") && !player.hasTechReady("dxa_br")) {
@@ -119,7 +130,10 @@ public class ValhavnAbilityHandler {
                     player.getRepresentationNoPing()
                             + ", you may use **War Stories** to explore a planet you control after winning this combat.",
                     List.of(
-                            Buttons.green("warStoriesPlanetExplore", "Explore a Planet You Control"),
+                            Buttons.green(
+                                    "warStoriesPlanetExplore",
+                                    Msg.of("homebrew.explorePlanetControl.button"),
+                                    Lang.of(game)),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }
         if (player.hasTech("thvanguardy")
@@ -173,8 +187,10 @@ public class ValhavnAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationNoPing() + " used **Valhöll's Call** to place 1 infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Msg.of("homebrew.valhavnAbility.usedValhLlSCallTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -189,9 +205,10 @@ public class ValhavnAbilityHandler {
                 Buttons.gray(player.factionButtonChecker() + "declineReave_" + planet.getName(), "Gain Control"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationUnfogged() + ", you may use **Reave** on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " instead of gaining control of it.",
+                Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         return true;
     }
@@ -208,9 +225,10 @@ public class ValhavnAbilityHandler {
                         player.factionButtonChecker() + "declineReaveBloodlust_" + planet.getName(), "Gain Control"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationUnfogged() + ", you may use **Reave** on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " instead of gaining control of it.",
+                Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game),
                 buttons);
         return true;
     }
@@ -269,14 +287,12 @@ public class ValhavnAbilityHandler {
         }
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationNoPing() + " used **Reave**, destroyed their units on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + ", and gained "
-                        + tradeGoods
-                        + " trade "
-                        + (tradeGoods == 1 ? "good " : "goods ")
-                        + tradeGoodGain
-                        + ". The ground combat ended in a draw.");
+                Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("tradeGoods", tradeGoods)
+                        .with("tradeGoodGain", tradeGoodGain)
+                        .build(game));
         notifyReaveOpponentInFog(game, player, planetName);
         ButtonHelper.deleteMessage(event);
     }
@@ -305,14 +321,12 @@ public class ValhavnAbilityHandler {
         }
         MessageHelper.sendMessageToChannel(
                 getResolutionChannel(event, game, player),
-                player.getRepresentationNoPing() + " used **Reave**, destroyed their units on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + ", and gained "
-                        + tradeGoods
-                        + " trade "
-                        + (tradeGoods == 1 ? "good " : "goods ")
-                        + tradeGoodGain
-                        + ". The ground combat ended in a draw.");
+                Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("tradeGoods", tradeGoods)
+                        .with("tradeGoodGain", tradeGoodGain)
+                        .build(game));
         notifyReaveOpponentInFog(game, player, planetName);
         ButtonHelper.deleteMessage(event);
     }
@@ -322,8 +336,11 @@ public class ValhavnAbilityHandler {
         if (!game.isFowMode() || controller == null || controller == player) return;
         MessageHelper.sendMessageToChannel(
                 controller.getCorrectChannel(),
-                controller.getRepresentation() + ", " + player.getRepresentationNoPing() + " destroyed their units on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ". The ground combat ended in a draw.");
+                Msg.of("homebrew.valhavnAbility.destroyedTheirUnitsOnTheGround")
+                        .withPlayer(controller, PlayerForm.REPRESENTATION)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     @ButtonHandler("declineReaveBloodlust_")

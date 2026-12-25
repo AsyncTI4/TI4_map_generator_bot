@@ -15,6 +15,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.RemoveCommandCounterService;
@@ -53,9 +56,11 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             }
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     agentOwner.getCardsInfoThread(),
-                    agentOwner.getRepresentationNoPing() + ", " + tokenOwner.getRepresentationNoPing()
-                            + " placed a command token in " + sourceTile.getRepresentationForButtons(game, agentOwner)
-                            + ". You may exhaust **Kruth Torrious, the Revenant agent** to move it.",
+                    Msg.of("homebrew.revenantArdentiaAgent.placedACommandTokenInYou")
+                            .withPlayer(agentOwner, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("system", sourceTile.getRepresentationForButtons(game, agentOwner))
+                            .build(game),
                     offerButtons(agentOwner, tokenOwner, sourceTile));
         }
     }
@@ -108,15 +113,19 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         destinationTile.addCC(Mapper.getCCID(tokenOwner.getColor()));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                agentOwner.getRepresentationNoPing() + " moved " + tokenOwner.getRepresentationNoPing()
-                        + "'s command token to " + destinationTile.getRepresentationForButtons(game, agentOwner)
-                        + " with **Kruth Torrious**.");
+                Msg.of("homebrew.revenantArdentiaAgent.movedSCommandTokenToWith")
+                        .withPlayer(agentOwner, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("system", destinationTile.getRepresentationForButtons(game, agentOwner))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     tokenOwner.getCorrectChannel(),
-                    tokenOwner.getRepresentation() + ", " + agentOwner.getRepresentationNoPing()
-                            + " moved your command token to "
-                            + destinationTile.getRepresentationForButtons(game, tokenOwner) + ".");
+                    Msg.of("homebrew.revenantArdentiaAgent.movedYourCommandTokenTo")
+                            .withPlayer(tokenOwner, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(agentOwner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -146,7 +155,9 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                 .filter(tile -> !tile.hasCC(token))
                 .map(tile -> Buttons.green(
                         movePrefix(agentOwner, tokenOwner) + tile.getPosition(),
-                        "Move to " + tile.getRepresentationForButtons(game, agentOwner)))
+                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
+                                .with("system", tile.getRepresentationForButtons(game, agentOwner))
+                                .build(game)))
                 .toList();
     }
 
@@ -179,7 +190,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         Game game = use.game();
         Player owner = use.user();
         Player tokenOwner = use.payload().tokenOwner();
-        RemoveCommandCounterService.fromTile(
+        RemoveCommandCounterService.fromTileWithoutMech(
                 tokenOwner.getColor(), use.payload().source(), game);
         List<Button> buttons = destinationButtons(game, owner, tokenOwner);
         List<Button> displayedButtons = new ArrayList<>(buttons);

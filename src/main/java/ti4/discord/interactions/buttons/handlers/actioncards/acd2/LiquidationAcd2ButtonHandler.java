@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -22,7 +23,7 @@ class LiquidationAcd2ButtonHandler {
                     player.factionButtonChecker() + "liquidationReduce_" + reduce,
                     "Reduce PRODUCTION by " + reduce + " (cost -" + (reduce * 2) + ")"));
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(player)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

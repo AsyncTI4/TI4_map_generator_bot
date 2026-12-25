@@ -304,7 +304,7 @@ class TradeCardRulesTest extends BaseTi4Test {
         long expired = NOW + Duration.ofHours(25).toMillis();
         AiPrompt rescind = TradeButtons.sent("sent", NOW, table.sol);
         assertThat(pressed(PendingOffers.rescindStale(at(table, table.nekro, expired, rescind))))
-                .isEqualTo("rescindOffer_blue");
+                .isEqualTo("rescindOffer_blue_1");
         assertThat(Trust.of(holderAt(table, expired), table.sol)).isCloseTo(0.1, within(CLOSE));
     }
 
@@ -357,7 +357,7 @@ class TradeCardRulesTest extends BaseTi4Test {
         long expired = NOW + Duration.ofHours(13).toMillis();
         AiPrompt rescind = TradeButtons.sent("sent", NOW, hacan);
         assertThat(pressed(PendingOffers.rescindStale(at(table, table.nekro, expired, rescind))))
-                .isEqualTo("rescindOffer_yellow");
+                .isEqualTo("rescindOffer_yellow_1");
         assertThat(Trust.of(holderAt(table, expired), hacan)).isCloseTo(0.8, within(CLOSE));
     }
 

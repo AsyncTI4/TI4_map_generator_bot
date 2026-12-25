@@ -26,6 +26,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.map.MapSegment;
 import ti4.message.MessageHelper;
 import ti4.model.BoardPosition;
@@ -48,20 +50,14 @@ public class SystemPickerService {
     record Area(String name, String label, Set<String> positions) {}
 
     enum Part {
-        W("West half"),
-        E("East half"),
-        N("North"),
-        NE("North-east"),
-        SE("South-east"),
-        S("South"),
-        SW("South-west"),
-        NW("North-west");
-
-        private final String label;
-
-        Part(String label) {
-            this.label = label;
-        }
+        W,
+        E,
+        N,
+        NE,
+        SE,
+        S,
+        SW,
+        NW;
 
         String id() {
             return name().toLowerCase();
@@ -114,10 +110,13 @@ public class SystemPickerService {
         return areas.stream()
                 .map(area -> Buttons.green(
                         player.factionButtonChecker() + STEP_PREFIX + area.name(),
-                        "Map: " + area.label() + " ("
-                                + selectablePositions(game, area.positions(), selectable)
-                                        .size()
-                                + ")"))
+                        Msg.of("tactical.picker.area.button")
+                                .with("area", area.label())
+                                .with(
+                                        "size",
+                                        selectablePositions(game, area.positions(), selectable)
+                                                .size())
+                                .build(game)))
                 .toList();
     }
 
@@ -238,16 +237,21 @@ public class SystemPickerService {
         List<Button> buttons = new ArrayList<>();
         byRing(selectablePositions(game, area.positions(), selectable)).forEach((ring, positions) -> {
             String id = player.factionButtonChecker() + STEP_PREFIX + area.name() + "_" + ring;
-            buttons.add(Buttons.green(id, ringLabel(ring) + " (" + positions.size() + ")"));
+            buttons.add(Buttons.green(
+                    id,
+                    Msg.of("tactical.picker.counted.button")
+                            .with("label", ringLabel(ring))
+                            .with("size", positions.size())
+                            .build(game)));
         });
         return buttons;
     }
 
-    private static String ringLabel(String ring) {
+    private static Msg ringLabel(String ring) {
         return switch (ring) {
-            case CENTRE_RING -> "Centre";
-            case OTHER_RING -> "Other systems";
-            default -> "Ring #" + ring;
+            case CENTRE_RING -> Msg.of("tactical.picker.centre.button");
+            case OTHER_RING -> Msg.of("tactical.picker.other.button");
+            default -> Msg.of("tactical.picker.ring.button").with("ring", ring);
         };
     }
 
@@ -272,7 +276,7 @@ public class SystemPickerService {
         if (area.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    "That part of the map is no longer available. Please choose again.",
+                    Msg.of("map.systemPicker.partMapNoLongerAvailable").build(game),
                     ButtonHelper.getPossibleRings(player, game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -280,13 +284,15 @@ public class SystemPickerService {
         Predicate<Tile> selectable = selectableFor(game, player);
         List<String> positions = selectablePositions(game, area.get().positions(), selectable);
         List<Button> buttons = new ArrayList<>();
-        String message = "Please choose the system that you wish to activate.";
+        String message = Msg.of("fow.fowPlus.chooseSystemWishActivate").build(game);
         if (step.length == 1) {
             if (positions.size() <= MAX_TILE_BUTTONS) {
                 buttons.addAll(tileButtons(player, game, positions));
             } else {
                 buttons.addAll(ringButtons(player, game, area.get(), selectable));
-                message = "Please choose the ring of `" + area.get().label() + "` that the system is in.";
+                message = Msg.of("tactical.activate.areaRing")
+                        .with("area", area.get().label())
+                        .build(game);
             }
         } else {
             List<String> inRing = byRing(positions).getOrDefault(step[1], List.of());
@@ -294,8 +300,11 @@ public class SystemPickerService {
                 split(galaxyCentre(inRing), inRing)
                         .forEach((part, partPositions) -> buttons.add(Buttons.green(
                                 player.factionButtonChecker() + STEP_PREFIX + step[0] + "_" + step[1] + "_" + part.id(),
-                                part.label + " (" + partPositions.size() + ")")));
-                message = "That ring is large. Please choose the side of the map that the system is on.";
+                                Msg.of("tactical.picker.part.button")
+                                        .with("part", part.name())
+                                        .with("size", partPositions.size())
+                                        .build(game))));
+                message = Msg.of("tactical.activate.chooseSide").build(game);
             } else {
                 List<String> shown = step.length == 2
                         ? inRing
@@ -303,8 +312,9 @@ public class SystemPickerService {
                 buttons.addAll(tileButtons(player, game, shown));
             }
         }
-        buttons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
-        buttons.add(Buttons.red("resetTacticalMovement", "Reset all unit movement"));
+        buttons.add(Buttons.red(
+                DifferentDestinationIds.FROM_RING_PICKER, Msg.of("common.getDifferentRing.button"), Lang.of(game)));
+        buttons.add(Buttons.red("resetTacticalMovement", Msg.of("common.resetAllUnitMovement.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

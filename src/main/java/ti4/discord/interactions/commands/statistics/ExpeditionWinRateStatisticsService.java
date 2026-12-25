@@ -14,6 +14,8 @@ import ti4.game.Expeditions;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsPipeline;
 
@@ -170,7 +172,10 @@ class ExpeditionWinRateStatisticsService {
                 .append("%)\n");
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Thunder's Edge expedition win rates", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("stats.expeditionWinRateStatistics.thunderSEdgeExpeditionWin"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void combineObsidianFirmament(Map<String, Map<String, WinRateCount>> factionExpeditionStats) {

@@ -12,7 +12,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
@@ -199,31 +201,32 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         if (justShowName) return eb.build();
 
         // DESCRIPTION
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeHelpfulText) {
             if (!StringUtils.isBlank(getAttachment().orElse("")))
-                footer.append("Attachment: ").append(getAttachment().orElse("")).append('\n');
+                footer.append(Msg.of("common.embed.attachment")
+                                .with("name", getAttachment().orElse(""))
+                                .build(language))
+                        .append('\n');
             if (getPlayArea()) {
-                footer.append("Play area card. ");
-                if (isPlayedDirectlyToPlayArea()) {
-                    footer.append("Sent directly to play area when received.");
-                } else {
-                    footer.append("Must be played from hand to enter play area.");
-                }
+                footer.append(
+                        isPlayedDirectlyToPlayArea()
+                                ? Msg.of("common.embed.direct").build(language)
+                                : Msg.of("common.embed.hand").build(language));
                 footer.append('\n');
             }
         }
         if (includeID) {
-            footer.append("ID: ")
-                    .append(alias)
-                    .append("    Source: ")
-                    .append(source)
+            footer.append(Msg.of("common.embed.cardSource")
+                            .with("id", String.valueOf(alias))
+                            .with("source", String.valueOf(source))
+                            .build(language))
                     .append('\n');
         }
         eb.setFooter(footer.toString());
@@ -251,10 +254,20 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return sb.toString();
     }
 
+    public String localizedText(SupportedLanguage language) {
+        String translated =
+                Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, baseAlias(), "text", null, language);
+        if (translated == null) {
+            return text;
+        }
+        return isDupe() ? translated.replace("<color>", "<" + color + ">") : translated;
+    }
+
     public String getTextFormatted(Game game) {
         boolean useAlternateText = FrankenAlternateTextService.hasAlternateText(game, DraftCategory.PN, alias);
-        String formattedText =
-                useAlternateText ? FrankenAlternateTextService.getAlternateText(DraftCategory.PN, alias) : text;
+        String formattedText = useAlternateText
+                ? FrankenAlternateTextService.getAlternateText(DraftCategory.PN, alias)
+                : localizedText(Lang.of(game));
         formattedText = formattedText.replace("\n", "\n> ");
         StringBuilder replaceText = new StringBuilder();
         Player pnOwner = game.getPNOwner(alias);

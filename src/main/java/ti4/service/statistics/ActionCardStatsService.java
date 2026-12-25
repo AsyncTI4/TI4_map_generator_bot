@@ -35,6 +35,8 @@ import ti4.game.Player;
 import ti4.game.helper.GameHelper;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.ActionCardHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.DeckModel;
@@ -82,7 +84,8 @@ public class ActionCardStatsService {
         // instead of opening a thread and reporting into it a minute later.
         if (options.weights().total() <= 0 || options.weights().hasNegative()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Impact Score weights cannot be negative, and at least one of them has to be above zero.");
+                    event,
+                    Msg.of("stats.actionCardStats.impactScoreWeightsCannotBe").build(Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> showActionCardStats(event, options));
@@ -142,7 +145,8 @@ public class ActionCardStatsService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                "Action Card Play Statistics",
+                Msg.of("stats.actionCardStats.actionCardPlayStatistics"),
+                Lang.of(event, null),
                 buildMessage(
                         acDeck,
                         cancelCounts,

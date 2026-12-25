@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class AgendaRussianTextTest {
 
     private static String ru(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.RU, null);
+        return Texts.getBean().build(msg, SupportedLanguage.RU);
     }
 
     // Russian counts take one/few/many forms; 11 is "many" even though it ends in 1.
@@ -33,13 +33,13 @@ class AgendaRussianTextTest {
     }
 
     @Test
-    void voteTallyKeepsBoldSpanAcrossFragments() {
+    void voteTallyKeepsBoldSpan() {
         String tally = ru(Msg.of("agenda.voteCount.count")
-                        .with("emoji", Arg.raw(":red:"))
-                        .with("count", Arg.raw("7")))
-                + ru(Msg.of("agenda.voteCount.additional")
-                        .with("count", Arg.raw("2"))
-                        .with("sources", Arg.raw("Xxcha")));
+                .with("emoji", Arg.raw(":red:"))
+                .with("count", Arg.raw("7"))
+                .with("extra", "votes")
+                .with("additional", Arg.raw("2"))
+                .with("sources", Arg.raw("Xxcha")));
         assertThat(tally).isEqualTo("голосов: **:red: 7 + 2** дополнительно, источники:   Xxcha");
     }
 
@@ -59,7 +59,7 @@ class AgendaRussianTextTest {
 
     @Test
     void whenAndAfterChoicesUseTimingWindowWording() {
-        assertThat(ru(Msg.of("agenda.whens.playAWhen.button"))).isEqualTo("Сыграть «когда»");
+        assertThat(ru(Msg.of("common.playWhen.button"))).isEqualTo("Сыграть «когда»");
         assertThat(ru(Msg.of("agenda.afters.noAfters.button"))).isEqualTo("Без «после» (пока)");
         assertThat(ru(Msg.of("agenda.afters.possibleList").with("count", Arg.count(2))))
                 .isEqualTo("Способности «после», которые вы можете применить:");

@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -11,9 +12,11 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 
 import java.util.List;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -124,6 +127,7 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
                 var dice = mockStatic(DiceHelper.class);
                 var units = mockStatic(AddUnitService.class)) {
             dice.when(() -> DiceHelper.rollDice(10, 1)).thenReturn(List.of(die));
+            dice.when(() -> DiceHelper.formatDiceOutput(List.of(die))).thenCallRealMethod();
             FracturedRealityAcd2ButtonHandler.resolveFracturedRealityShip(
                     player, game, event, "fracturedRealityShip_101_Cruiser");
             assertThat(tile.getSpaceUnitHolder().getUnitCount(UnitType.Cruiser, player))
@@ -211,6 +215,22 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
                     player, game, event, "fracturedRealityPlace_dn");
             units.verifyNoInteractions();
             assertThat(game.getStoredValue("fracturedRealityPending_actor")).isEqualTo("101_1");
+        }
+    }
+
+    @Test
+    void brokeredAllianceOffersTradeGoodsAlongsidePlanetsForInfluence() {
+        player.setTg(3);
+        player.addPlanet("arinam");
+        try (var messages = mockStatic(MessageHelper.class)) {
+            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAlliance(player, game, null);
+
+            ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
+            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
+                    eq(player.getCorrectChannel()), contains("spend 3 influence"), buttons.capture()));
+            assertThat(buttons.getValue())
+                    .extracting(Button::getCustomId)
+                    .contains("spend_arinam_inf", "reduceTG_1_inf", "reduceTG_2_inf", "reduceTG_3_inf");
         }
     }
 

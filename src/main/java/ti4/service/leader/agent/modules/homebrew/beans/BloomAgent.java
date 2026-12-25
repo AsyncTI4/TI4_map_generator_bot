@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -45,10 +47,12 @@ public final class BloomAgent extends TargetedAgent {
     @Override
     public AgentOutcome resolve(AgentUse<Player> use) {
         Player target = use.payload();
-        return AgentOutcome.of(Message.addressedTo(
+        return AgentOutcome.of(Message.plain(
                         target,
-                        ", choose 1 exhausted planet to ready with " + use.agentNameFor(target) + ".",
+                        target.getRepresentationUnfogged() + ", choose 1 exhausted planet to ready with "
+                                + use.agentNameFor(target) + ".",
                         readyPlanetButtons(use.game(), use.user(), target))
+                .inCorrectChannel()
                 .withPagedButtons());
     }
 
@@ -64,9 +68,12 @@ public final class BloomAgent extends TargetedAgent {
 
         target.refreshPlanet(planetName);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                target.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with " + agentNameShownTo(game, target) + ".");
+                target.getCorrectChannel(),
+                Msg.of("homebrew.bloomAgent.readiedWith")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("agentNameShownTo", agentNameShownTo(game, target))
+                        .build(game));
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);
         }
@@ -78,7 +85,9 @@ public final class BloomAgent extends TargetedAgent {
         String[] payload = buttonID.substring(PLACE_INFANTRY.length()).split("\\|", 2);
         Player target = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
         String planetName = payload.length == 2 ? payload[1] : null;
-        if (!isPlacementPlanet(game, target, planetName) || !hasInfantryReinforcement(game, owner)) {
+        if (!isPlacementPlanet(game, target, planetName)
+                || !BloomAbilityHandler.hasOtherPlayersUnits(game, owner, planetName)
+                || !hasInfantryReinforcement(game, owner)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -100,9 +109,11 @@ public final class BloomAgent extends TargetedAgent {
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
         BloomAbilityHandler.syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with Oo'ka, the Bloom Agent.");
+                owner.getCorrectChannel(),
+                Msg.of("homebrew.bloomAgent.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -118,7 +129,7 @@ public final class BloomAgent extends TargetedAgent {
         String targetName = game.isFowMode() ? "another player" : target.getRepresentationNoPing();
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCorrectChannel(),
-                owner.getRepresentationNoPing() + ", " + targetName
+                owner.getRepresentationUnfogged() + ", " + targetName
                         + " readied a planet with Oo'ka, the Bloom Agent. You may place 1 infantry into coexistence on that planet.",
                 buttons);
     }
@@ -140,7 +151,9 @@ public final class BloomAgent extends TargetedAgent {
     }
 
     private static List<Button> placementButtons(Game game, Player owner, Player target, String planetName) {
-        if (!hasInfantryReinforcement(game, owner) || !isPlacementPlanet(game, target, planetName)) {
+        if (!hasInfantryReinforcement(game, owner)
+                || !isPlacementPlanet(game, target, planetName)
+                || !BloomAbilityHandler.hasOtherPlayersUnits(game, owner, planetName)) {
             return List.of();
         }
         return List.of(Buttons.green(

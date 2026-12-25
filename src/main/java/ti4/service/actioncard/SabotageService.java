@@ -16,7 +16,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
@@ -147,24 +146,21 @@ public class SabotageService {
 
     public static String noSaboReason(Game game, Player player, SupportedLanguage lang) {
         if (allSabotagesAreDiscarded(game, player)) {
-            return text(
-                    Msg.of("ac.sabotage.allDiscarded")
-                            .with("cancel", game.isTwilightsFallMode() ? "shatter" : "sabotage"),
-                    lang,
-                    game);
+            return Msg.of("ac.sabotage.allDiscarded")
+                    .with("cancel", game.isTwilightsFallMode() ? "shatter" : "sabotage")
+                    .build(lang);
         }
 
         String playerName = FoWHelper.actorOrAnon(game, player, "Player");
         if (game.playerHasLeaderUnlockedOrAlliance(player, "bastioncommander")) {
             LeaderModel nipAndTuck = Mapper.getLeader("bastioncommander");
-            return text(
-                    withPlayerOrFog(Msg.of("ac.sabotage.noSabo.nipAndTuck"), game, player)
-                            .with("commander", Arg.raw(nipAndTuck.getNameRepresentation())),
-                    lang,
-                    game);
+            return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.nipAndTuck"), game, player)
+                    .with("commander", Arg.raw(nipAndTuck.getNameRepresentation()))
+                    .build(lang);
         }
         if (player.hasTech("tf-biosyntheticsynergy")) {
-            return text(withPlayerOrFog(Msg.of("ac.sabotage.noSabo.bioSyntheticSynergy"), game, player), lang, game);
+            return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.bioSyntheticSynergy"), game, player)
+                    .build(lang);
         }
         if (player.hasTech("tp")
                 && game.getActivePlayerID() != null
@@ -173,11 +169,9 @@ public class SabotageService {
                 if (p2 == player) continue;
                 if (!p2.isPassed()) return null;
             }
-            return text(
-                    withPlayerOrFog(Msg.of("ac.sabotage.noSabo.transparasteel"), game, player)
-                            .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril))),
-                    lang,
-                    game);
+            return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.transparasteel"), game, player)
+                    .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril)))
+                    .build(lang);
         }
         if (player.hasTech("tf-crafty")
                 && game.getActivePlayerID() != null
@@ -186,11 +180,9 @@ public class SabotageService {
                 if (p2 == player) continue;
                 if (!p2.isPassed()) return null;
             }
-            return text(
-                    withPlayerOrFog(Msg.of("ac.sabotage.noSabo.crafty"), game, player)
-                            .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril))),
-                    lang,
-                    game);
+            return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.crafty"), game, player)
+                    .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril)))
+                    .build(lang);
         }
         if (player.hasTech("baarvag")) {
             return playerName + " has _Unyielding Will_ and, thus their action cards cannot be cancelled.";
@@ -199,12 +191,8 @@ public class SabotageService {
     }
 
     private static Msg withPlayerOrFog(Msg msg, Game game, Player player) {
-        return msg.with("fog", game.isFowMode() ? "yes" : "no")
+        return msg.with("fog", Arg.yesNo(game.isFowMode()))
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
-    }
-
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
     }
 
     public static boolean wasWindowCanceled(Game game, String messageId) {

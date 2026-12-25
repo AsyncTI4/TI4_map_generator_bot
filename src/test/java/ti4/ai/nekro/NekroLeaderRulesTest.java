@@ -78,7 +78,11 @@ class NekroLeaderRulesTest extends BaseTi4Test {
     private AiPrompt discardPrompt() {
         AiPrompt discard =
                 prompt("discard", PromptSource.AI_THREAD, NOW, "ac_discard_from_hand_1", "ac_discard_from_hand_2");
-        return AiTestGame.withContent(discard, test.nekro.getRepresentationUnfogged() + NekroAgent.DISCARD_PROMPT);
+        return AiTestGame.withContent(
+                discard,
+                NekroAgent.discardPrompt()
+                        .with("player", test.nekro.getRepresentationUnfogged())
+                        .build(test.game));
     }
 
     private AiPrompt loseTokens(String content) {

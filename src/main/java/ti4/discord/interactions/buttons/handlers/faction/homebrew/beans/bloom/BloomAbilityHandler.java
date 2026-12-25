@@ -19,6 +19,9 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.fow.PlanetTargetService;
@@ -30,6 +33,7 @@ import ti4.service.unit.AddUnitService;
 @UtilityClass
 public class BloomAbilityHandler {
     private static final String NEUROTROPIC_DRAW = "neurotropicDraw_";
+    private static final String NEUROTROPIC_READY = "neurotropicReady";
     private static final String SPOREFALL_PLACE = "sporefallPlace_";
     private static final String SPOREFALL_TARGET = "sporefallTarget";
     private static final Map<String, StrainCard> STRAIN_CARDS = Map.of(
@@ -38,6 +42,14 @@ public class BloomAbilityHandler {
             "hazardous", new StrainCard("carnivorous_dormant", "carnivorous_active"));
 
     private record StrainCard(String dormantAbility, String activeAbility) {}
+
+    public static boolean hasOtherPlayersUnits(Game game, Player player, String planetName) {
+        Planet planet = game.getUnitHolderFromPlanet(planetName);
+        return planet != null
+                && planet.getUnits().entrySet().stream()
+                        .anyMatch(entry -> entry.getValue() > 0
+                                && !entry.getKey().colorID().equals(player.getColorID()));
+    }
 
     public static void syncStrainCards(Game game, Player player) {
         if (!player.hasAbility("strain_dispersal")) {
@@ -110,6 +122,25 @@ public class BloomAbilityHandler {
                 owner.getCorrectChannel(),
                 owner.getRepresentationNoPing()
                         + " exhausted _Neurotropic Active_ and drew 1 action card because another player drew action cards while they were coexisting on that player's planet.");
+        if ("statusHomework".equals(game.getPhaseOfGame())) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    owner.getCardsInfoThread(),
+                    owner.getRepresentationNoPing()
+                            + ", if you exhausted **Neurotropic Active** before the status phase's ready cards step, it is readied during that step. You may ready it now or decline."
+                            + "\n-# Note that this means you may only do so if the ability was not exhausted before the \"Draw Action Cards\" step of the status phase. Go to the map thread and look at the map when the status phase started to check.",
+                    List.of(
+                            Buttons.green(owner.factionButtonChecker() + NEUROTROPIC_READY, "Ready Neurotropic Active"),
+                            Buttons.DECLINE_DELETE_BUTTONS));
+        }
+        ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler(NEUROTROPIC_READY)
+    public static void readyNeurotropicActive(ButtonInteractionEvent event, Player owner) {
+        if (owner.hasAbility("neurotropic_active") && owner.removeExhaustedAbility("neurotropic_active")) {
+            MessageHelper.sendMessageToChannel(
+                    owner.getCorrectChannel(), owner.getRepresentationNoPing() + " readied **Neurotropic Active**.");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -217,7 +248,10 @@ public class BloomAbilityHandler {
                         return false;
                     }
                     boolean controlKnown = controlKnownEverywhere || visibleNow.contains(tile.getPosition());
-                    return !controlKnown || resolver.getPlanets().contains(planet.getName());
+                    return !controlKnown
+                            || (resolver.getPlanets().contains(planet.getName())
+                                    && (!visibleNow.contains(tile.getPosition())
+                                            || hasOtherPlayersUnits(game, owner, planet.getName())));
                 });
     }
 
@@ -240,15 +274,18 @@ public class BloomAbilityHandler {
         syncCoexistingAbilities(game, owner);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
-                owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _Sporefall_ after another player followed one of their strategy cards.");
+                Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     resolver.getCorrectChannel(),
-                    resolver.getRepresentation() + ", " + owner.getRepresentationNoPing()
-                            + " placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(planetName, game) + ".");
+                    Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
+                            .withPlayer(resolver, PlayerForm.REPRESENTATION)
+                            .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -274,7 +311,7 @@ public class BloomAbilityHandler {
             return false;
         }
 
-        return true;
+        return hasOtherPlayersUnits(game, owner, planetName);
     }
 
     private static boolean hasTrait(Planet planet, String trait) {

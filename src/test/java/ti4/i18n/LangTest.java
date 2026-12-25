@@ -92,13 +92,13 @@ class LangTest extends BaseTi4Test {
         try (var settings = mockStatic(UserSettingsManager.class)) {
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.EN);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
-            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.EN);
+            assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
             game.setLanguage("ru");
             game.setFowMode(true);
             when(event.getUserLocale()).thenReturn(DiscordLocale.ENGLISH_US);
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.RU);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.RU);
-            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.RU);
+            assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.RU);
             game.addPlayer("7100000123456789", "AI seat");
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.EN);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
@@ -113,6 +113,7 @@ class LangTest extends BaseTi4Test {
     void channelGameTakesPrecedenceOverDiscordLocaleWithoutLoadingTheFullGame() {
         GenericInteractionCreateEvent event = mock(GenericInteractionCreateEvent.class);
         MessageChannelUnion channel = mock(MessageChannelUnion.class);
+        when(channel.getName()).thenReturn(GAME_NAME + "-actions");
         when(event.getChannel()).thenReturn(channel);
         when(event.getUserLocale()).thenReturn(DiscordLocale.ENGLISH_US);
         ManagedGame managed = mock(ManagedGame.class);
@@ -123,6 +124,7 @@ class LangTest extends BaseTi4Test {
             names.when(() -> GameNameService.getGameNameFromChannel(channel)).thenReturn(GAME_NAME);
             games.when(() -> GameManager.getManagedGame(GAME_NAME)).thenReturn(managed);
             assertThat(Lang.of(event, null)).isEqualTo(SupportedLanguage.RU);
+            assertThat(Lang.forChannel(channel)).isEqualTo(SupportedLanguage.RU);
             org.mockito.Mockito.verify(managed, org.mockito.Mockito.never()).getGame();
         }
     }

@@ -11,6 +11,8 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -56,7 +58,10 @@ class FactionPerformanceStatisticsService {
                 });
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(), "Faction Performance", sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(),
+                Msg.of("stats.factionPerformanceStatistics.factionPerformance"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void calculate(

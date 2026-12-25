@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -20,6 +21,10 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
 import ti4.model.FactionModel;
@@ -27,6 +32,7 @@ import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.Source.ComponentSource;
 import ti4.model.UnitModel;
+import ti4.service.info.ComponentCards;
 
 @UtilityClass
 public class MonumentsService {
@@ -416,6 +422,48 @@ public class MonumentsService {
                     Helper.getPlanetRepresentation(planetName, game)));
         }
         return buttons;
+    }
+
+    @ButtonHandler(value = "refreshMonumentInfo", save = false)
+    public static void sendMonumentInfo(Game game, Player player) {
+        if (!hasMonument(player)) return;
+        UnitModel monument = getFactionMonument(player);
+        MessageHelper.sendMessageEmbedsToCardsInfoThread(
+                player,
+                "__Monument Info:__ _" + monument.getName() + "_, " + monumentStatus(game, player, monument),
+                ComponentCards.units(List.of(monument), ComponentCards.View.cardsInfo(player)));
+    }
+
+    public static String monumentSummary(Game game, Player player) {
+        UnitModel monument = getFactionMonument(player);
+        return player.getRepresentationNoPing() + ": _" + monument.getName() + "_, "
+                + monumentStatus(game, player, monument);
+    }
+
+    public static List<MessageEmbed> monumentCards(Game game, Player player, SupportedLanguage language) {
+        return ComponentCards.units(
+                List.of(getFactionMonument(player)), ComponentCards.View.inGame(game, player, player, language));
+    }
+
+    public static boolean hasMonument(Player player) {
+        if (player == null || player.getFaction() == null) return false;
+        UnitModel monument = getFactionMonument(player);
+        return monument != null && player.hasUnit(monument.getId());
+    }
+
+    private static String monumentStatus(Game game, Player player, UnitModel monument) {
+        Tile tile = getPlayerMonumentTile(game, player);
+        if (tile == null) return "not on the game board";
+        Planet planet = getPlayerMonumentPlanet(game, player);
+        return Msg.of("homebrew.monuments.location")
+                .with("place", Arg.spaceOrPlanet(planet == null))
+                .with(
+                        "location",
+                        planet == null
+                                ? tile.getRepresentationForButtons(game, player)
+                                : Helper.getPlanetRepresentation(planet.getName(), game))
+                .with("exhausted", Arg.yesNo(isMonumentExhausted(game, player, monument.getId())))
+                .build(game);
     }
 
     @ButtonHandler("scoreToppleAMonument")

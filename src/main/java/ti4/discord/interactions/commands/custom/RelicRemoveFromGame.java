@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RelicRemoveFromGame extends GameStateSubcommand {
@@ -21,9 +22,11 @@ class RelicRemoveFromGame extends GameStateSubcommand {
         boolean removed =
                 getGame().removeRelicFromGame(event.getOption(Constants.RELIC).getAsString());
         if (removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Relic removed from game deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("explore.relicRemovedGameDeck").build(getGame()));
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Relic not found in game deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("explore.relicNotFoundGameDeck").build(getGame()));
         }
     }
 

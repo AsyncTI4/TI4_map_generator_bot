@@ -21,6 +21,13 @@ public class AuctionFrankenDraftHandler {
             AuctionFrankenDraftService.showDraftedComponents(game, player, event);
             return;
         }
+        if ("showCategory".equals(parts[1]) && parts.length == 3) {
+            try {
+                AuctionFrankenDraftService.showDraftedCategory(game, player, DraftCategory.valueOf(parts[2]));
+            } catch (IllegalArgumentException ignored) {
+            }
+            return;
+        }
         if (parts.length < 3) return;
         int nomination;
         try {
@@ -47,6 +54,8 @@ public class AuctionFrankenDraftHandler {
             }
             case "bid" -> AuctionFrankenDraftService.showBidModal(game, player, event, nomination);
             case "zeroBid" -> AuctionFrankenDraftService.submitZeroBid(game, player, event, nomination);
+            case "finalBid" -> AuctionFrankenDraftService.confirmFinalBid(game, player, event, nomination);
+            case "resetFinalBid" -> AuctionFrankenDraftService.resetFinalBid(game, player, event, nomination);
             case "auto" -> AuctionFrankenDraftService.toggleAutoPick(game, player, event, nomination);
             case "rank" -> {
                 if (parts.length == 4) AuctionFrankenDraftService.rank(game, player, event, nomination, parts[3]);

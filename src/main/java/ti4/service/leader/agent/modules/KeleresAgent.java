@@ -1,6 +1,8 @@
 package ti4.service.leader.agent.modules;
 
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentUse;
 import ti4.service.leader.agent.SelfOrTargetedAgent;
@@ -15,12 +17,12 @@ public final class KeleresAgent extends SelfOrTargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        if (use.payload() == use.user()) {
-            return " has exhausted " + use.agentName() + " to spend commodities as if they were trade goods.";
-        }
-        return " has exhausted " + use.agentName() + " to target "
-                + use.payload().getRepresentationNoPing() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        boolean self = use.payload() == use.user();
+        return Msg.of("leader.keleres.exhausted")
+                .with("agent", use.agentName())
+                .with("self", Arg.yesNo(self))
+                .with("target", self ? "" : use.payload().getRepresentationNoPing());
     }
 
     @Override

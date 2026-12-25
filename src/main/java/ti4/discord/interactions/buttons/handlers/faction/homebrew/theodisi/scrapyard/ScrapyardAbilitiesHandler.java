@@ -23,6 +23,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.Mapper;
@@ -67,7 +68,10 @@ public class ScrapyardAbilitiesHandler {
                 .map(AbilityModel::getRepresentationEmbed)
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
-                player.getCorrectChannel(), "Choose 2 custom rigs:", embeds, rigs);
+                player.getCorrectChannel(),
+                Msg.of("homebrew.scrapyardAbilities.choose2CustomRigs").build(game),
+                embeds,
+                rigs);
     }
 
     @ButtonHandler(CHOOSE_RIG)
@@ -251,7 +255,9 @@ public class ScrapyardAbilitiesHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_REPURPOSED_PARTS_DOCK + tile.getPosition() + "|"
                                 + destroyedCost + "|" + combatRound,
-                        "Produce in " + tile.getRepresentationForButtons(game, player)))
+                        Msg.of("homebrew.deepTech.produceIn.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game)))
                 .toList();
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);

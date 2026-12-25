@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -29,8 +31,10 @@ class CacheAcd2ButtonHandler {
                 .filter(planet -> !planet.isHomePlanet(game))
                 .map(planet -> Buttons.green(
                         "resolveCacheStep2_" + planet.getName(),
-                        Helper.getPlanetRepresentation(planet.getName(), game) + " ("
-                                + planet.getSumResourcesInfluence() + " TG)"))
+                        Msg.of("ac.cacheAcd2.tg.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .with("planet2", planet.getSumResourcesInfluence())
+                                .build(game)))
                 .toList();
 
         if (buttons.isEmpty()) {
@@ -54,13 +58,15 @@ class CacheAcd2ButtonHandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null || !player.hasPlanet(planetName) || planet.isHomePlanet(game)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve _Cache_ for that planet.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Cache_"), game);
             return;
         }
         if (!player.hasPlanetReady(planetName)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Helper.getPlanetRepresentation(planetName, game) + " is already exhausted.");
+                    Msg.of("ac.cacheAcd2.isAlreadyExhausted")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
             return;
         }
 
@@ -72,8 +78,10 @@ class CacheAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " exhausted "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)
-                        + " and gained " + StringHelper.pluralize(tgGain, "trade good") + " from _Cache_.");
+                Msg.of("ac.cacheAcd2.exhaustedAndGainedFromCache")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                        .with("stringHelper", StringHelper.pluralize(tgGain, "trade good"))
+                        .build(game));
     }
 }

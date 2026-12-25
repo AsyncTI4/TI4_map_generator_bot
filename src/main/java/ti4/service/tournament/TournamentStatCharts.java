@@ -1,6 +1,7 @@
 package ti4.service.tournament;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 import ti4.image.chart.BarChart;
@@ -24,6 +26,10 @@ import ti4.image.chart.LineChart.Line;
 import ti4.image.chart.ScatterChart;
 import ti4.image.chart.Series;
 import ti4.image.chart.XY;
+import ti4.service.statistics.milty.SliceFeature;
+import ti4.service.statistics.milty.SliceShapes;
+import ti4.service.statistics.milty.SliceShapes.Shape;
+import ti4.service.statistics.milty.SliceShapes.ValueBand;
 import ti4.service.tournament.TournamentFactionPlay.PlayerPlay;
 import ti4.service.tournament.TournamentGameSnapshot.Seat;
 import ti4.service.tournament.TournamentSliceValue.Anomaly;
@@ -124,7 +130,7 @@ class TournamentStatCharts {
         addAverage(skips, "None", filter(players, player -> player.slice().techSkips() == 0));
         addAverage(skips, "1", filter(players, player -> player.slice().techSkips() == 1));
         addAverage(skips, "2+", filter(players, player -> player.slice().techSkips() >= 2));
-        return List.of(
+        List<Chart> charts = new ArrayList<>(List.of(
                 ScatterChart.of("Slice gap vs VP", "Slice gap", "VP", PLAYERS, gaps)
                         .withTrendLine()
                         .withNote("Each dot is a player. Slice gap = their slice value minus the average slice"
@@ -148,7 +154,88 @@ class TournamentStatCharts {
                                                 "Legendary",
                                                 players,
                                                 player -> player.slice().legendaries() > 0)))
-                        .withNote("Average VP of players whose slice has it, and of those whose slice hasn't."));
+                        .withNote("Average VP of players whose slice has it, and of those whose slice hasn't.")));
+        charts.addAll(shapeCharts(players));
+        return charts;
+    }
+
+    private static List<Chart> shapeCharts(List<PlayerSlice> players) {
+        List<PlayerSlice> shaped =
+                filter(players, player -> !player.slice().shapes().isEmpty());
+        if (shaped.isEmpty()) return List.of();
+        List<Series> series = Arrays.stream(Shape.values())
+                .map(shape -> new Series(shape.label, shape.color))
+                .toList();
+        List<Bar> featureBars = new ArrayList<>();
+        int fewestWithFeature = Integer.MAX_VALUE;
+        for (SliceFeature feature : SliceFeature.values()) {
+            Map<Shape, List<PlayerSlice>> byShape = new EnumMap<>(Shape.class);
+            for (Shape shape : Shape.values()) {
+                byShape.put(
+                        shape,
+                        filter(
+                                shaped,
+                                player -> SliceFeature.withAbsenceRows(player.slice()
+                                                .shapes()
+                                                .get(shape)
+                                                .features())
+                                        .contains(feature)));
+            }
+            if (byShape.values().stream().allMatch(List::isEmpty)) continue;
+            featureBars.add(shapeBar(feature.label, byShape));
+            fewestWithFeature = Math.min(fewestWithFeature, fewestPlayers(byShape));
+        }
+        Map<Shape, Map<ValueBand, List<PlayerSlice>>> byBand = new EnumMap<>(Shape.class);
+        Map<String, List<PlayerSlice>> tables = shaped.stream()
+                .collect(Collectors.groupingBy(player -> player.game().gameName()));
+        for (Shape shape : Shape.values()) {
+            Map<ValueBand, List<PlayerSlice>> bands = new EnumMap<>(ValueBand.class);
+            for (List<PlayerSlice> table : tables.values()) {
+                List<Double> values = table.stream()
+                        .map(player -> player.slice().shapes().get(shape).value())
+                        .toList();
+                for (PlayerSlice player : table) {
+                    double value = player.slice().shapes().get(shape).value();
+                    SliceShapes.bands(value, values)
+                            .forEach(band -> bands.computeIfAbsent(band, b -> new ArrayList<>())
+                                    .add(player));
+                }
+            }
+            byBand.put(shape, bands);
+        }
+        List<Bar> bandBars = new ArrayList<>();
+        int fewestInBand = Integer.MAX_VALUE;
+        for (ValueBand band : ValueBand.values()) {
+            Map<Shape, List<PlayerSlice>> byShape = new EnumMap<>(Shape.class);
+            byBand.forEach((shape, bands) -> byShape.put(shape, bands.getOrDefault(band, List.of())));
+            if (byShape.values().stream().allMatch(List::isEmpty)) continue;
+            bandBars.add(shapeBar(band.label, byShape));
+            fewestInBand = Math.min(fewestInBand, fewestPlayers(byShape));
+        }
+        return List.of(
+                BarChart.grouped("Average VP by feature and slice shape", series, featureBars)
+                        .asHorizontal()
+                        .withNote("Average VP when the shape has it; smallest group " + fewestWithFeature
+                                + ". Numbers: Core 4 · Drafted · 6 tiles. Core 4 = 3 tiles around the home + the one"
+                                + " by Mecatol Rex; 6 tiles = core 4 + both 5th tiles at half value."),
+                BarChart.grouped("Average VP by slice value and shape", series, bandBars)
+                        .asHorizontal()
+                        .withNote("Each shape's value against the same shape at that table; smallest group "
+                                + fewestInBand + ". Numbers: Core 4 · Drafted · 6 tiles."));
+    }
+
+    private static Bar shapeBar(String label, Map<Shape, List<PlayerSlice>> byShape) {
+        double[] averages = Arrays.stream(Shape.values())
+                .mapToDouble(shape -> averageVictoryPoints(byShape.getOrDefault(shape, List.of())))
+                .toArray();
+        String text = Arrays.stream(averages)
+                .mapToObj(TournamentStatCharts::oneDecimal)
+                .collect(Collectors.joining(" · "));
+        return Bar.of(label, averages).withText(text);
+    }
+
+    private static int fewestPlayers(Map<Shape, List<PlayerSlice>> byShape) {
+        return byShape.values().stream().mapToInt(List::size).min().orElse(0);
     }
 
     private static List<Bar> anomalyBars(List<PlayerSlice> players) {
