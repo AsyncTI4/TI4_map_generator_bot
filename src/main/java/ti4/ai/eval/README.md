@@ -630,7 +630,10 @@ flowchart TD
   `TacticalStrength.own`; `orSelf` in `ScoringPaths`, `ScoringStakes`, `ImperialUses.viewer`, `AttackLedger.remembers`,
   `PromiseBook.active`, `ExpertElectionValues`.
 - **Algorithm:** a `ThreadLocal<String>` user id. `knowsHandOf(seat)` = the deciding id equals the seat's and
-  `ImaginedTurn.imagines(seat)` is false. `orSelf(game, seat)` = the deciding player or `seat` when none.
+  `ImaginedTurn.imagines(seat)` is false. `hides(seat)` = the seat is being imagined, or another seat is deciding; with
+  no deciding seat (button handlers, tests) nothing is hidden. `ti4.ai.promissory.NotesInHand` uses it for promissory
+  notes: a hidden hand is taken to be the notes its player owns, minus those in a play area, purged or in the deciding
+  seat's hand, and empty when the public note count is zero. `orSelf(game, seat)` = the deciding player or `seat` when none.
   `of` restores the previous value in `finally`.
 
 #### ImaginedTurn

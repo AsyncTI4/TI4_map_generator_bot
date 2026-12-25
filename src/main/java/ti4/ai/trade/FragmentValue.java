@@ -3,6 +3,7 @@ package ti4.ai.trade;
 import java.util.List;
 import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
+import ti4.ai.eval.DecidingSeat;
 import ti4.ai.eval.RelicValue;
 import ti4.game.Player;
 
@@ -93,7 +94,7 @@ public class FragmentValue {
     record Progress(int relics, int pairs, int singles) {}
 
     public static boolean holdsHereticalWorks(Player player) {
-        return player.getSecretsUnscored().containsKey(HERETICAL_WORKS);
+        return !DecidingSeat.hides(player) && player.getSecretsUnscored().containsKey(HERETICAL_WORKS);
     }
 
     public static double worth(Holdings holdings, boolean hereticalWorks) {

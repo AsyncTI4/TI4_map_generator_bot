@@ -22,13 +22,13 @@ import ti4.ai.eval.DiceOdds;
 import ti4.ai.eval.FactionAggression;
 import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FracturePrize;
-import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.MecatolStake;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.PlanetStake;
 import ti4.ai.eval.ShipSpeed;
 import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.L4Disruptors;
+import ti4.ai.promissory.NotesInHand;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.tactical.IncomingForces.Exclusion;
 import ti4.ai.tactical.IncomingForces.Horizon;
@@ -794,7 +794,7 @@ public final class DefenseOutlook {
     }
 
     private double ceasefire(Player enemy) {
-        return ImaginedTurn.promissoryNotes(seat).containsKey(enemy.getColor() + CEASEFIRE) ? CEASEFIRE_FEAR : 1.0;
+        return NotesInHand.contains(seat, enemy.getColor() + CEASEFIRE) ? CEASEFIRE_FEAR : 1.0;
     }
 
     private double appetiteShare(

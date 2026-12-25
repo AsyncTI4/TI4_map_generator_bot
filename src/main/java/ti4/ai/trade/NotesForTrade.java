@@ -1,7 +1,6 @@
 package ti4.ai.trade;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
@@ -9,9 +8,10 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.ai.AiExperiments;
 import ti4.ai.agenda.AgendaPolicy;
 import ti4.ai.brain.SearchMemo;
-import ti4.ai.eval.ImaginedTurn;
+import ti4.ai.eval.DecidingSeat;
 import ti4.ai.naalu.GiftOfPrescience;
 import ti4.ai.promissory.NoteGiving;
+import ti4.ai.promissory.NotesInHand;
 import ti4.ai.strategy.CardFacade;
 import ti4.ai.winnu.Acquiescence;
 import ti4.game.Game;
@@ -172,9 +172,7 @@ class NotesForTrade {
     }
 
     private static Optional<String> pickLeastHarmful(Game game, Player seat, Player receiver) {
-        List<String> inPlayArea = seat.getPromissoryNotesInPlayArea();
-        return seat.getPromissoryNotes().keySet().stream()
-                .filter(alias -> !inPlayArea.contains(alias))
+        return NotesInHand.of(seat).stream()
                 .filter(alias -> !alias.endsWith(NoteGiving.THRONE))
                 .filter(alias -> Double.isFinite(giveCost(game, seat, receiver, alias)))
                 .min(Comparator.comparingDouble((String alias) -> giveCost(game, seat, receiver, alias))
@@ -183,8 +181,7 @@ class NotesForTrade {
     }
 
     static boolean inHand(Player seat, String alias) {
-        return seat.getPromissoryNotes().containsKey(alias)
-                && !seat.getPromissoryNotesInPlayArea().contains(alias);
+        return NotesInHand.contains(seat, alias);
     }
 
     static boolean grantsThrone(Game game, DealItem item, Player receiver) {
@@ -210,9 +207,10 @@ class NotesForTrade {
     }
 
     private static boolean holdsRider(Player owner) {
-        return ImaginedTurn.actionCards(owner).keySet().stream()
-                .map(Mapper::getActionCard)
-                .anyMatch(card -> card != null && card.getName().endsWith(RIDER));
+        return !DecidingSeat.hides(owner)
+                && owner.getActionCards().keySet().stream()
+                        .map(Mapper::getActionCard)
+                        .anyMatch(card -> card != null && card.getName().endsWith(RIDER));
     }
 
     private static double politicalFavorCost(Game game) {

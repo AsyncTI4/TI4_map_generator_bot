@@ -8,6 +8,7 @@ import lombok.experimental.UtilityClass;
 import ti4.ai.eval.ValueScale;
 import ti4.ai.promise.PromisePayment;
 import ti4.ai.promissory.NoteGiving;
+import ti4.ai.promissory.NotesInHand;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -67,9 +68,7 @@ class PaymentValue {
     }
 
     private static List<String> spareNotes(Game game, Player payer, Player receiver) {
-        List<String> inPlayArea = payer.getPromissoryNotesInPlayArea();
-        return payer.getPromissoryNotes().keySet().stream()
-                .filter(alias -> !inPlayArea.contains(alias))
+        return NotesInHand.of(payer).stream()
                 .filter(alias -> !alias.endsWith(NoteGiving.THRONE))
                 .filter(alias -> Double.isFinite(NotesForTrade.giveCost(game, payer, receiver, alias)))
                 .sorted()

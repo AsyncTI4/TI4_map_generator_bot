@@ -20,6 +20,7 @@ import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.PlanetStake;
 import ti4.ai.eval.Territory;
 import ti4.ai.promissory.NoteGiving;
+import ti4.ai.promissory.NotesInHand;
 import ti4.ai.scoring.ScoringPaths;
 import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.scoring.SpendUnlock;
@@ -274,9 +275,8 @@ class Extortion {
                 items.add(new DealItem(from, to, ItemType.FRAGMENTS, kind + 1));
             }
         }
-        victim.getPromissoryNotes().keySet().stream()
+        NotesInHand.of(victim).stream()
                 .filter(victim::ownsPromissoryNote)
-                .filter(alias -> NotesForTrade.inHand(victim, alias))
                 .filter(alias -> !alias.endsWith(NoteGiving.THRONE))
                 .sorted()
                 .forEach(alias -> items.add(noteFrom(victim, seat, alias)));
@@ -318,10 +318,9 @@ class Extortion {
     }
 
     private static Optional<String> throneOf(Player victim) {
-        return victim.getPromissoryNotes().keySet().stream()
+        return NotesInHand.of(victim).stream()
                 .filter(victim::ownsPromissoryNote)
                 .filter(alias -> alias.endsWith(NoteGiving.THRONE))
-                .filter(alias -> NotesForTrade.inHand(victim, alias))
                 .findFirst();
     }
 

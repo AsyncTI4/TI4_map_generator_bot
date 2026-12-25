@@ -16,6 +16,10 @@ public class DecidingSeat {
         return Objects.equals(DECIDING.get(), seat.getUserID()) && !ImaginedTurn.imagines(seat);
     }
 
+    public static boolean hides(Player seat) {
+        return ImaginedTurn.imagines(seat) || (DECIDING.get() != null && !knowsHandOf(seat));
+    }
+
     @Nullable
     public static String currentUserId() {
         return DECIDING.get();

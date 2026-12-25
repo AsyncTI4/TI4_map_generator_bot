@@ -128,6 +128,7 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   - Live-policy leak found while building it: `Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`,
     `PaymentValue`, `NotesForTrade` and `OracleRules` read other seats' real promissory hands. The probe's root-line
     check (the AI's own turn action must not change across worlds) should catch these when they decide the turn.
+    Fixed 2026-12-24 with `NotesInHand`; `OracleRules` only uses whether a hand is empty, which is public.
   - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of up to 4 options plus the
     AI's own choice and its A/A replay (about 40-50 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
     line. Then read the ranking, the tie rate, paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2)
@@ -215,7 +216,7 @@ Belongs on the AI PR even if A and C fail (harness and fixes, independent of the
 - The mid-action variant of `EnvironmentSnapshotTest`.
 - `BoardScore`: a final-board score for continuation and lookahead studies.
 - The master merge.
-- To fix on the AI PR regardless (found while building this, not yet fixed): the live policy reads other seats'
+- Fixed on the AI PR (2026-12-24, `NotesInHand`): the live policy read other seats'
   hidden promissory hands (`Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`, `PaymentValue`,
   `NotesForTrade`, `OracleRules`).
 

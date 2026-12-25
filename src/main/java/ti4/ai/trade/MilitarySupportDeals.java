@@ -61,7 +61,6 @@ class MilitarySupportDeals {
         if (id == null) return Optional.empty();
         List<Offer> offers = partners.stream()
                 .filter(partner -> partner.getTg() >= MilitarySupport.PRICE)
-                .filter(partner -> !MilitarySupport.holdsForeign(partner))
                 .filter(partner -> MilitarySupport.wantsInfantry(game, partner))
                 .filter(partner -> !MilitarySupport.publicPathToWin(game, partner))
                 .map(partner -> new Offer(

@@ -10,7 +10,7 @@ import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.eval.DecidingSeat;
-import ti4.ai.eval.ImaginedTurn;
+import ti4.ai.promissory.NotesInHand;
 import ti4.game.Player;
 import ti4.testUtils.BaseTi4Test;
 
@@ -24,7 +24,11 @@ class EnemyIntentTest extends BaseTi4Test {
     private final Player other = test.addSeat("300000000000000003", "hacan", "yellow");
 
     private record Seen(
-            Player decider, boolean readyPoints, boolean knowsAskersHand, boolean knowsRivalsHand, int rivalNotes) {}
+            Player decider,
+            boolean readyPoints,
+            boolean knowsAskersHand,
+            boolean knowsRivalsHand,
+            boolean seesRivalNote) {}
 
     private Seen askedBy(Player asker) {
         return DecidingSeat.of(
@@ -36,7 +40,7 @@ class EnemyIntentTest extends BaseTi4Test {
                             AiExperiments.enabled(decider, Experiment.READY_PUBLIC_POINTS),
                             DecidingSeat.knowsHandOf(asker),
                             DecidingSeat.knowsHandOf(rival),
-                            ImaginedTurn.promissoryNotes(rival).size());
+                            NotesInHand.contains(rival, "ceasefire_yellow"));
                 }));
     }
 
@@ -54,7 +58,7 @@ class EnemyIntentTest extends BaseTi4Test {
         assertThat(byControl.readyPoints()).isTrue();
         assertThat(byControl.knowsAskersHand()).isFalse();
         assertThat(byControl.knowsRivalsHand()).isFalse();
-        assertThat(byControl.rivalNotes()).isZero();
+        assertThat(byControl.seesRivalNote()).isFalse();
     }
 
     @Test
@@ -67,7 +71,7 @@ class EnemyIntentTest extends BaseTi4Test {
         });
 
         assertThat(after).isEqualTo(test.nekro);
-        assertThat(ImaginedTurn.promissoryNotes(rival)).isNotEmpty();
+        assertThat(NotesInHand.contains(rival, "ceasefire_yellow")).isTrue();
     }
 
     @AfterEach
