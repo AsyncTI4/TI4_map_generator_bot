@@ -216,9 +216,7 @@ class ActionCardButtonHandler {
             }
             if (game.getGameStats().markLatestPlayCanceled(acName)) {
                 SabotageService.undoEffectsOfCanceledCard(game, targetPlayer, acName);
-                if (acName.contains("Rider") || acName.contains("Sanction")) {
-                    AgendaRiderHelper.reverseRider("reverse_" + acName, game, player, targetPlayer);
-                }
+                AgendaRiderHelper.reverseCanceledCard(game, player, targetPlayer, acName);
                 if ("Veto".equals(acName) && targetPlayer != null) {
                     AgendaWhensAftersHelper.resumeWhenQueueAfterCanceledVeto(event, game, targetPlayer);
                 }
