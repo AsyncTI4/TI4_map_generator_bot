@@ -1044,7 +1044,8 @@ which component actions such as The Helmsman post beside the picker; an `Unsure`
 records the Fracture march). If a system picker is visible (buttons `ringTile_`, `getTilesThisFarAway_`, `ring_`
 created after the second-action mark): press `ringTile_<target>` if present in any picker part; otherwise press a ring
 button (`ringButtons`: `ring_<n>`, or `ring_<n>_right/_left` for rings ≥ 5, `ring_corners` for non-numeric positions)
-or the distance band closest to the target's distance, at most 4 navigation presses; once 4 are spent, or when no
+or the distance band closest to the target's distance, at most as many navigation presses as there are
+different distances (never fewer than 4); once those are spent, or when no
 navigation button fits, `bestOffered` (re-plan every offered `ringTile_` with `forTarget`, take the best ≥ 1.0 and
 remember it); else `Unsure`. Without a picker: press the
 own `tacticalAction` button. No plan: `Unsure` on the picker if one is shown, else nothing (the caller moves on).

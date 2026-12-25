@@ -22,6 +22,7 @@ import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.tactical.TacticalPlan.Kind;
 import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.game.Tile;
+import ti4.helpers.CheckDistanceHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -92,6 +93,48 @@ class TacticalRulesTest extends BaseTi4Test {
                 .isEqualTo("ringTile_" + target);
         assertThat(TacticalRules.rememberedPlan(test.context()).map(TacticalPlan::target))
                 .contains(target);
+    }
+
+    // The distance menu shows one distance at a time, so a system 6 tiles away takes 6 presses. The AI used to give up
+    // after 4, with the button for the next distance still in front of it.
+    @Test
+    void walksTheDistanceMenuAllTheWayToAFarSystem() {
+        String farSystem = "310";
+        for (String position : List.of("201", "101", "000", "104", "207", farSystem)) test.place("46", position);
+        Map<String, Integer> distances =
+                CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(test.game, test.nekro);
+        assertThat(distances).containsEntry(farSystem, 6);
+        TacticalRules.remember(test.context(), new TacticalPlan(Kind.EXPAND, farSystem, List.of(), Map.of(), 2.0));
+
+        List<String> pressed = new ArrayList<>();
+        AiPrompt picker =
+                prompt("picker-0", PromptSource.PUBLIC, NOW, "ringTile_" + AiTestGame.HOME, "getTilesThisFarAway_1");
+        for (int distance = 1; distance <= 6; distance++) {
+            pressed.add(pressedId(TacticalRules.start(test.context(picker)).orElseThrow()));
+            picker = distancePage(distances, distance);
+        }
+        pressed.add(pressedId(TacticalRules.start(test.context(picker)).orElseThrow()));
+
+        assertThat(pressed)
+                .containsExactly(
+                        "getTilesThisFarAway_1",
+                        "getTilesThisFarAway_2",
+                        "getTilesThisFarAway_3",
+                        "getTilesThisFarAway_4",
+                        "getTilesThisFarAway_5",
+                        "getTilesThisFarAway_6",
+                        "ringTile_" + farSystem);
+    }
+
+    // One page of the bot's distance menu: the previous distance, the systems at this distance, the next distance.
+    private static AiPrompt distancePage(Map<String, Integer> distances, int distance) {
+        List<String> ids = new ArrayList<>();
+        ids.add("getTilesThisFarAway_" + (distance - 1));
+        distances.forEach((position, away) -> {
+            if (away == distance) ids.add("ringTile_" + position);
+        });
+        if (distances.containsValue(distance + 1)) ids.add("getTilesThisFarAway_" + (distance + 1));
+        return prompt("picker-" + distance, PromptSource.PUBLIC, NOW, ids.toArray(String[]::new));
     }
 
     @Test

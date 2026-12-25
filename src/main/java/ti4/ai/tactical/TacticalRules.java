@@ -84,7 +84,7 @@ public class TacticalRules {
     private static final String TACTICAL_ACTION = "tacticalAction";
     private static final List<String> ANOTHER_ACTION_BUTTONS = List.of("doAnotherAction", "confirmSecondAction");
     private static final String FIELD = "|";
-    private static final int MAX_PICKER_PRESSES = 4;
+    private static final int MIN_PICKER_PRESS_LIMIT = 4;
     private static final String RING_TILE_PREFIX = "ringTile_";
     private static final int LARGE_RING = 5;
     private static final long COMBAT_WAIT_MILLIS = 60_000L;
@@ -330,8 +330,11 @@ public class TacticalRules {
         AiPrompt picker = pickers.getFirst();
         String pressesKey = PICKER_PRESSES_KEY + actionKey(context);
         int presses = Integer.parseInt(context.memory().get(pressesKey).orElse("0"));
-        Optional<PromptButton> navigate =
-                presses >= MAX_PICKER_PRESSES ? Optional.empty() : navigationButton(context, picker, plan.target());
+        Map<String, Integer> distances =
+                CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(context.game(), context.seat());
+        Optional<PromptButton> navigate = presses >= pickerPressLimit(distances)
+                ? Optional.empty()
+                : navigationButton(picker, plan.target(), distances);
         if (navigate.isEmpty()) {
             return bestOffered(context, pickers)
                     .orElseGet(() -> new AiDecision.Unsure(picker, "it could not find system " + plan.target()));
@@ -366,15 +369,18 @@ public class TacticalRules {
                 || prompt.hasHandlerPrefix("ring_");
     }
 
-    private static Optional<PromptButton> navigationButton(AiTurnContext context, AiPrompt picker, String target) {
+    private static int pickerPressLimit(Map<String, Integer> distances) {
+        return Math.max(MIN_PICKER_PRESS_LIMIT, Set.copyOf(distances.values()).size());
+    }
+
+    private static Optional<PromptButton> navigationButton(
+            AiPrompt picker, String target, Map<String, Integer> distances) {
         Optional<PromptButton> ring = ringButtons(target).stream()
                 .map(picker::enabledHandler)
                 .flatMap(Optional::stream)
                 .findFirst();
         if (ring.isPresent()) return ring;
-        Integer distance = CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(
-                        context.game(), context.seat())
-                .get(target);
+        Integer distance = distances.get(target);
         if (distance == null) return Optional.empty();
         return picker.enabledButtons().stream()
                 .filter(button -> button.handlerId().startsWith("getTilesThisFarAway_"))
