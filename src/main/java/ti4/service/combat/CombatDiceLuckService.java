@@ -31,18 +31,19 @@ public class CombatDiceLuckService {
     public static final String BUTTON_PREFIX = "combatDiceLuck_";
 
     private static final String TALLY_PREFIX = "combatDiceLuck_";
-    private static final String TURN_PREFIX = "combatDiceLuckTurn_";
+    private static final String ACTIVATION_PREFIX = "combatDiceLuckActivation_";
     private static final String LAST_ROUND_PREFIX = "combatDiceLuckLastRound_";
     private static final String ENTRY_SEPARATOR = ";";
     private static final String FIELD_SEPARATOR = ",";
     private static final int DIE_FACES = 10;
 
-    private record Engagement(String position, String turn) {
+    private record Engagement(String position, String activation) {
 
         static Engagement current(Game game, String position) {
-            String lastTurn = game.getStoredValue(TURN_PREFIX + position);
-            boolean isActiveSystem = position.equals(game.getActiveSystem());
-            return new Engagement(position, isActiveSystem || lastTurn.isEmpty() ? currentTurn(game) : lastTurn);
+            String lastActivation = game.getStoredValue(ACTIVATION_PREFIX + position);
+            boolean isActiveSystem = position.equals(game.getCurrentActiveSystem());
+            return new Engagement(
+                    position, isActiveSystem || lastActivation.isEmpty() ? currentActivation(game) : lastActivation);
         }
 
         static Engagement decode(String encoded) {
@@ -51,11 +52,11 @@ public class CombatDiceLuckService {
         }
 
         String encode() {
-            return position + "_" + turn;
+            return position + "_" + activation;
         }
 
         Engagement remember(Game game) {
-            game.setStoredValue(TURN_PREFIX + position, turn);
+            game.setStoredValue(ACTIVATION_PREFIX + position, activation);
             return this;
         }
     }
@@ -85,7 +86,7 @@ public class CombatDiceLuckService {
     }
 
     public static void startCombat(Game game, Tile tile) {
-        new Engagement(tile.getPosition(), currentTurn(game)).remember(game);
+        new Engagement(tile.getPosition(), currentActivation(game)).remember(game);
     }
 
     public static void recordRoll(
@@ -127,10 +128,10 @@ public class CombatDiceLuckService {
         }
     }
 
-    private static String currentTurn(Game game) {
+    private static String currentActivation(Game game) {
         Player activePlayer = game.getActivePlayer();
         String turn = activePlayer == null ? "" : activePlayer.getInRoundTurnCount() + "-" + activePlayer.getColor();
-        return game.getRound() + "-" + turn;
+        return game.getActivationCount() + "-" + game.getRound() + "-" + turn;
     }
 
     private static String rolledHolderName(Game game, Player player, UnitHolder unitHolder, CombatRollType rollType) {

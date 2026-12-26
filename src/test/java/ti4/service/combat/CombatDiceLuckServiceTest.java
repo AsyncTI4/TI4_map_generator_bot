@@ -27,6 +27,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperActionCards;
+import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Helper;
@@ -152,7 +153,44 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
     }
 
     @Test
+    void aSecondActivationOfTheSameSystemInOneTurnStartsANewCount() {
+        // Fleet Logistics gives the second action, and Unexpected Action has taken the command token back.
+        activateSystem(sol, "301");
+        recordSpaceRoll(sol, die(9, 9));
+        String firstButton = diceLuckButtonId();
+        activateSystem(sol, "301");
+        recordSpaceRoll(sol, die(9, 1), die(9, 2));
+
+        assertThat(pressButton(sol, firstButton)).contains("1 of 1 dice hit").doesNotContain("0 of 2");
+        assertThat(pressButton(sol)).contains("0 of 2 dice hit").doesNotContain("1 of 1");
+    }
+
+    @Test
+    void anAllyJoiningTheSameActivationKeepsTheCount() {
+        // The simultaneous tactical action of alliance mode runs the activation again for the ally.
+        activateSystem(sol, "301");
+        recordSpaceRoll(sol, die(9, 9));
+        activateSystem(winnu, "301");
+        recordSpaceRoll(winnu, die(9, 1));
+
+        assertThat(pressButton(sol)).contains("1 of 1 dice hit").contains("0 of 1 dice hit");
+    }
+
+    @Test
+    void aCombatWithoutAnActivationInALaterTurnStartsANewCount() {
+        activateSystem(sol, "301");
+        recordSpaceRoll(sol, die(9, 9));
+        endTurn();
+        startTurn(winnu, 1, "");
+        CombatDiceLuckService.startCombat(game, tile);
+        recordSpaceRoll(winnu, die(9, 1));
+
+        assertThat(pressButton(sol)).contains("0 of 1 dice hit").doesNotContain("1 of 1");
+    }
+
+    @Test
     void diceRolledAfterTheTurnEndedStillCountTowardsTheirCombat() {
+        activateSystem(sol, "301");
         recordSpaceRoll(sol, die(9, 9));
         String button = diceLuckButtonId();
         endTurn();
@@ -242,6 +280,11 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
         game.setActivePlayerID(player.getUserID());
         player.setInRoundTurnCount(turnCount);
         game.setActiveSystem(activeSystem);
+    }
+
+    private void activateSystem(Player player, String position) {
+        press(() ->
+                ButtonHelperTacticalAction.selectActiveSystem(player, game, actionsChannel, "ringTile_" + position));
     }
 
     private void endTurn() {
