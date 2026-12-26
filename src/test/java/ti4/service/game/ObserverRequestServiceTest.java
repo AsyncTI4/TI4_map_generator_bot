@@ -36,7 +36,6 @@ class ObserverRequestServiceTest extends BaseTi4Test {
     private final Guild guild = mock(Guild.class);
     private final TextChannel tableTalk = mock(TextChannel.class);
     private Game game;
-    private Player asker;
     private Player other;
     private MockedStatic<MessageHelper> messages;
     private MockedStatic<ObserverAccessService> access;
@@ -47,7 +46,6 @@ class ObserverRequestServiceTest extends BaseTi4Test {
         real.newGameSetup();
         real.setName("pbd1");
         game = spy(real);
-        asker = seat("asker", "arborec", "green");
         other = seat("other", "hacan", "yellow");
         doReturn(guild).when(game).getGuild();
         doReturn(tableTalk).when(game).getTableTalkChannel();
@@ -72,7 +70,35 @@ class ObserverRequestServiceTest extends BaseTi4Test {
     }
 
     @Test
-    void anotherPlayerCanApprove() {
+    void aSeatedPlayerAddsAnObserverWithoutApproval() {
+        assertThat(request("other", "watcher")).isEqualTo(Outcome.GRANTED);
+
+        verifyRequestsPosted(0);
+        verifyGranted(times(1));
+    }
+
+    // Anyone can use /game join, so an outsider must not be able to approve themself that way.
+    @Test
+    void someoneWhoJoinedWithoutAFactionStillNeedsApproval() {
+        game.addPlayer("joined", "joined");
+
+        assertThat(request("joined", "watcher")).isEqualTo(Outcome.AWAITING_APPROVAL);
+        verifyGranted(never());
+    }
+
+    // An observer of a fog game can read every private channel, so a player alone may not let someone in.
+    @Test
+    void aSeatedPlayerInFogStillNeedsTheGm() {
+        game.setFowMode(true);
+        Player gm = game.addPlayer("gm", "gm");
+        doReturn(List.of(gm)).when(game).getPlayersWithGMRole();
+
+        assertThat(request("other", "watcher")).isEqualTo(Outcome.AWAITING_APPROVAL);
+        verifyGranted(never());
+    }
+
+    @Test
+    void aPlayerCanApprove() {
         request("asker", "watcher");
         approve("other", other, "watcher");
 
@@ -82,7 +108,7 @@ class ObserverRequestServiceTest extends BaseTi4Test {
     @Test
     void theAskerAndTheObserverCannotApprove() {
         request("asker", "watcher");
-        approve("asker", asker, "watcher");
+        approve("asker", seat("asker", "arborec", "green"), "watcher");
         approve("watcher", other, "watcher");
 
         verifyGranted(never());

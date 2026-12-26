@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.CheckDistanceHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 
 class CheckAllDistance extends GameStateSubcommand {
@@ -30,8 +31,9 @@ class CheckAllDistance extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
-        if (game.isFowMode()) {
-            MessageHelper.replyToMessage(event, "This command is not available in fog of war games.");
+        if (!FoWHelper.canSeeWholeMap(game, event)) {
+            MessageHelper.replyToMessage(
+                    event, "In fog of war games, only the GM may use this command, and only in the GM room.");
             return;
         }
 

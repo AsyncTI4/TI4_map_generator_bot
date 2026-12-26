@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -69,7 +70,7 @@ public class ObserverRequestService {
         User requester = event.getUser();
         Optional<ObserverRequest> previous = find(game, observer.getId());
         if (game.isHasEnded()
-                || isGameMasterOfFogGame(game, requester.getId())
+                || mayAddWithoutApproval(event, game)
                 || previous.filter(r -> r.status() == Status.APPROVED).isPresent()) {
             store(game, observer.getId(), Status.APPROVED, requester.getId());
             ObserverAccessService.grant(game, observer);
@@ -194,13 +195,17 @@ public class ObserverRequestService {
             Game game, Player player, String userId, String observerId, ObserverRequest request) {
         if (userId.equals(observerId)) return false;
         if (game.isFowMode()) return FoWHelper.isGameMaster(userId, game);
-        boolean seated = player != null
-                && (player.isRealPlayer() || game.getRealPlayers().isEmpty());
-        return seated && !userId.equals(request.requesterId());
+        return isSeated(game, player) && !userId.equals(request.requesterId());
     }
 
-    private static boolean isGameMasterOfFogGame(Game game, String userId) {
-        return game.isFowMode() && FoWHelper.isGameMaster(userId, game);
+    private static boolean mayAddWithoutApproval(SlashCommandInteractionEvent event, Game game) {
+        String userId = event.getUser().getId();
+        if (game.isFowMode()) return FoWHelper.isGameMaster(userId, game);
+        return isSeated(game, CommandHelper.getPlayerFromGame(game, event.getMember(), userId));
+    }
+
+    private static boolean isSeated(Game game, Player player) {
+        return player != null && (player.isRealPlayer() || game.getRealPlayers().isEmpty());
     }
 
     private static void close(ButtonInteractionEvent event, Game game, String observerId, Status status) {
