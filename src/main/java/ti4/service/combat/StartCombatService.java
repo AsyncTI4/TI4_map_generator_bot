@@ -605,6 +605,8 @@ public class StartCombatService {
         boolean isGroundCombat = "ground".equalsIgnoreCase(spaceOrGround);
         if (isSpaceCombat) {
             VaylerianPromissoryHandler.registerCombatThread(game, player1, player2, tile, threadChannel);
+            CombatDiceLuckService.startSpaceCombat(game, player1, tile, threadChannel);
+            if (!game.isFowMode()) CombatDiceLuckService.startSpaceCombat(game, player2, tile, threadChannel);
         }
 
         StringBuilder message = new StringBuilder();

@@ -798,7 +798,7 @@ public final class ButtonHelperActionCards {
 
             int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;
             List<Die> resultRolls = DiceHelper.rollDice(toHit - modifierToHit, numRolls);
-            CombatDiceLuckService.record(game, player, event, resultRolls);
+            CombatDiceLuckService.recordRollForDestroyedUnit(game, player, unit, resultRolls);
             player.setExpectedHitsTimes10(player.getExpectedHitsTimes10() + (numRolls * (11 - toHit + modifierToHit)));
             int hitRolls = DiceHelper.countSuccesses(resultRolls);
             totalHits += hitRolls;
@@ -850,7 +850,7 @@ public final class ButtonHelperActionCards {
                             .append("\n");
                     int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;
                     List<Die> resultRolls = DiceHelper.rollDice(toHit - modifierToHit, numRolls);
-                    CombatDiceLuckService.record(game, player, event, resultRolls);
+                    CombatDiceLuckService.recordRollForDestroyedUnit(game, player, unit, resultRolls);
                     player.setExpectedHitsTimes10(
                             player.getExpectedHitsTimes10() + (numRolls * (11 - toHit + modifierToHit)));
                     int hitRolls = DiceHelper.countSuccesses(resultRolls);

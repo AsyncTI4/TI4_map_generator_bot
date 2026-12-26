@@ -2298,6 +2298,7 @@ public class CombatRollService {
                             toHit - modifierToHit);
                     resultBuilder.append(doubleRoll.message());
                     raidingSigmaHits = doubleRoll.selectedSigmaHits();
+                    payloadBuilder.trackRolledDice(doubleRoll.discardedDice());
                     raidingUnit = "";
                 }
                 int mult = 1;
@@ -3102,7 +3103,8 @@ public class CombatRollService {
                 playerUnitsFlat,
                 totalHits,
                 player.getExpectedHitsTimes10() - expectedHitsBeforeRoll);
-        CombatDiceLuckService.record(game, player, event, payloadBuilder.rolledDice);
+        CombatDiceLuckService.recordRoll(
+                game, player, event, activeSystem, unitHolder, rollType, payloadBuilder.rolledDice);
         if ((chanceOfAllHits <= 2.0) && (totalHits == maximumHits)) {
             game.setStoredValue("surprisingDiceRoll", "hits");
         } else if ((chanceOfAllMiss <= 2.0) && (totalHits == 0)) {
