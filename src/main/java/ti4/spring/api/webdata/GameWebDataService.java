@@ -13,6 +13,7 @@ import ti4.cache.CacheManager;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
+import ti4.i18n.Lang;
 import ti4.json.JsonMapperManager;
 import ti4.service.map.HyperlaneStyleService;
 import ti4.website.model.WebBorderAnomalies;
@@ -132,6 +133,7 @@ public class GameWebDataService {
         webData.put("gameRound", game.getRound());
         webData.put("eventSequence", game.getEventSequenceCounter());
         webData.put("gameName", game.getName());
+        webData.put("language", Lang.of(game).tag());
         webData.put("gameCustomName", game.getCustomName());
         webData.put("tableTalkJumpLink", game.getTabletalkJumpLink());
         webData.put("actionsJumpLink", game.getActionsJumpLink());

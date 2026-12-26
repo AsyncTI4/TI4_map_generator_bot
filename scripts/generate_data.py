@@ -253,6 +253,53 @@ def aggregate_data(config: Dict[str, Any]) -> List[Dict[str, Any]]:
     return all_data
 
 
+TRANSLATIONS_FOLDER = "src/main/resources/data/i18n"
+TILES_FOLDER = "src/main/resources/tiles"
+
+
+def translation_types() -> List[str]:
+    """One data type per translated language, such as translations_ru"""
+    return [
+        f"translations_{folder.name}"
+        for folder in sorted(Path(TRANSLATIONS_FOLDER).glob("*"))
+        if folder.is_dir()
+    ]
+
+
+def aggregate_translations(language: str) -> Dict[str, Any]:
+    """Collect the translated component fields and the tiles drawn with translated names"""
+    components = {}
+    for folder in sorted((Path(TRANSLATIONS_FOLDER) / language).glob("*")):
+        entries = {}
+        for json_file in sorted(folder.glob("*.json")):
+            with open(json_file, "r", encoding="utf-8") as f:
+                entries.update(json.load(f))
+        components[folder.name] = dict(sorted(entries.items()))
+
+    tile_images = sorted(
+        path.stem for path in (Path(TILES_FOLDER) / language).glob("*.png")
+    )
+    return {"components": components, "tileImages": tile_images}
+
+
+def write_translations_file(language: str, output_dir: Path):
+    """Write one language's translations to a TypeScript file"""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    name = f"translations{language.capitalize()}"
+    output_file = output_dir / f"{name}.ts"
+    translations = aggregate_translations(language)
+
+    with open(output_file, "w", encoding="utf-8") as f:
+        f.write("// Auto-generated file - Do not edit manually\n")
+        f.write(f"// Generated from {TRANSLATIONS_FOLDER}/{language}/**/*.json files\n\n")
+        f.write('import type { GameTranslations } from "./types";\n\n')
+        f.write(f"export const {name}: GameTranslations = ")
+        f.write(json.dumps(translations, indent=2, ensure_ascii=False))
+        f.write(";\n")
+
+    print(f"Wrote {language} translations to '{output_file}'")
+
+
 def write_typescript_file(
     data: List[Dict[str, Any]], config: Dict[str, Any], output_dir: Path
 ):
@@ -300,7 +347,7 @@ def main():
     )
     parser.add_argument(
         "data_type",
-        choices=list(CONFIGS.keys()) + ["all"],
+        choices=list(CONFIGS.keys()) + translation_types() + ["all"],
         help='Type of data to generate (or "all" for all types)',
     )
     parser.add_argument(
@@ -336,6 +383,13 @@ def main():
                 write_typescript_file(data, config, output_dir)
             else:
                 print(f"No data found for {data_type}")
+
+        for data_type in translation_types():
+            write_translations_file(data_type.removeprefix("translations_"), output_dir)
+    elif args.data_type in translation_types():
+        write_translations_file(
+            args.data_type.removeprefix("translations_"), output_dir
+        )
     else:
         # Process single data type
         config = CONFIGS[args.data_type]

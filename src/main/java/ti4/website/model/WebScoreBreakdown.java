@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.Data;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -39,6 +40,26 @@ public class WebScoreBreakdown {
         private Boolean tombInPlay; // Only for CROWN type - null for others
         private Boolean
                 canDrawSecret; // Only for IMPERIAL type - indicates if the player can draw a secret instead of scoring
+        private List<ScoringOpportunity> scoringOpportunities;
+        private String supportColor;
+    }
+
+    public enum ScoringOpportunity {
+        STATUS_PHASE("status phase"),
+        IMPERIAL("imperial"),
+        WINNU_HERO("winnu hero");
+
+        private final String englishLabel;
+
+        ScoringOpportunity(String englishLabel) {
+            this.englishLabel = englishLabel;
+        }
+
+        private static String describe(List<ScoringOpportunity> opportunities) {
+            return opportunities.stream()
+                    .map(opportunity -> opportunity.englishLabel)
+                    .collect(Collectors.joining(" or "));
+        }
     }
 
     public enum EntryType {
@@ -199,6 +220,7 @@ public class WebScoreBreakdown {
                         ScoreBreakdownEntry entry =
                                 createEntry(EntryType.SFTT, null, null, EntryState.SCORED, true, 1, null, null);
                         entry.setDescription("Support for the Throne (" + pnColor + ")");
+                        entry.setSupportColor(pnColor);
                         sfttEntries.add(entry);
                     }
                 }
@@ -377,6 +399,9 @@ public class WebScoreBreakdown {
                     candidate.pointValue,
                     candidate.progress,
                     candidate.threshold);
+            if (candidate.state == EntryState.POTENTIAL) {
+                entry.setScoringOpportunities(getScoringOpportunities(player, game));
+            }
             entry.setDescription(buildDescription(candidate.type, candidate.state, candidate.key, null, player, game));
             entries.add(entry);
         }
@@ -409,6 +434,7 @@ public class WebScoreBreakdown {
             ScoreBreakdownEntry entry =
                     createEntry(EntryType.IMPERIAL, null, null, imperialEntryState, false, 1, null, null);
             entry.setDescription("Imperial Point (Winnu Hero)");
+            entry.setScoringOpportunities(List.of(ScoringOpportunity.WINNU_HERO));
             entries.add(entry);
         }
 
@@ -539,8 +565,7 @@ public class WebScoreBreakdown {
             PublicObjectiveModel po = Mapper.getPublicObjective(objectiveKey);
             String baseName = po != null ? po.getName() : objectiveKey;
 
-            List<String> scoringOpportunities = getScoringOpportunities(player, game);
-            return baseName + " (" + String.join(" or ", scoringOpportunities) + ")";
+            return baseName + " (" + ScoringOpportunity.describe(getScoringOpportunities(player, game)) + ")";
         }
 
         // For other POTENTIAL/QUALIFIES entries - just show the name
@@ -550,10 +575,8 @@ public class WebScoreBreakdown {
                     // Secrets should never leak the name unless SCORED
                     // POTENTIAL and QUALIFIES both hide the secret
                     "Drawn Secret";
-                case CUSTODIAN -> {
-                    List<String> custodianOpportunities = getScoringOpportunities(player, game);
-                    yield "Custodians (" + String.join(" or ", custodianOpportunities) + ")";
-                }
+                case CUSTODIAN ->
+                    "Custodians (" + ScoringOpportunity.describe(getScoringOpportunities(player, game)) + ")";
                 case CROWN -> "Crown of Emphidia";
                 case LATVINIA -> "Book of Latvinia";
                 case PO_1, PO_2 -> {
@@ -768,16 +791,16 @@ public class WebScoreBreakdown {
         }
     }
 
-    private static List<String> getScoringOpportunities(Player player, Game game) {
-        List<String> opportunities = new ArrayList<>();
-        opportunities.add("status phase");
+    private static List<ScoringOpportunity> getScoringOpportunities(Player player, Game game) {
+        List<ScoringOpportunity> opportunities = new ArrayList<>();
+        opportunities.add(ScoringOpportunity.STATUS_PHASE);
 
         if (hasImperialUntapped(player)) {
-            opportunities.add("imperial");
+            opportunities.add(ScoringOpportunity.IMPERIAL);
         }
 
         if (hasWinnuHeroAvailable(player)) {
-            opportunities.add("winnu hero");
+            opportunities.add(ScoringOpportunity.WINNU_HERO);
         }
 
         return opportunities;

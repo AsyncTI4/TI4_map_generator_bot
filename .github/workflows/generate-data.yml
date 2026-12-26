@@ -35,6 +35,7 @@ jobs:
             "agendas"
             "systems"
             "strategy_cards"
+            "translations_ru"
           )
 
           for category in "${categories[@]}"; do
