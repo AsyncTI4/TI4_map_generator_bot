@@ -11,6 +11,7 @@ public class ImperialDrawQueue {
 
     private static final String AWAITING_RESPONSE = "awaitingImperialResponse";
     private static final String MUST_DISCARD_AFTER_DRAWING = "potentialBlockers";
+    private static final String QUEUED_TO_DRAW = "queueToDrawSOs";
 
     public static void clearAwaitedResponses(Game game) {
         game.setStoredValue(AWAITING_RESPONSE, "");
@@ -47,6 +48,17 @@ public class ImperialDrawQueue {
             }
         }
         return Optional.empty();
+    }
+
+    public static Optional<Player> playerToWaitOn(Game game, List<Player> followOrder, Player drawer) {
+        return playerHoldingUp(game, followOrder, drawer)
+                .map(holdingUp -> isQueuedToDraw(game, holdingUp)
+                        ? playerToWaitOn(game, followOrder, holdingUp).orElse(holdingUp)
+                        : holdingUp);
+    }
+
+    private static boolean isQueuedToDraw(Game game, Player player) {
+        return game.getStoredValue(QUEUED_TO_DRAW).contains(entry(player));
     }
 
     private static String entry(Player player) {

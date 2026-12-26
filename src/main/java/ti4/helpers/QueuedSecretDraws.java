@@ -80,7 +80,7 @@ public final class QueuedSecretDraws {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         if (!game.isFowMode()) {
-            ButtonHelper.sendMessageToRightStratThread(player, game, message, "imperial");
+            repeatInImperialThread(player, message);
         }
     }
 
@@ -93,6 +93,13 @@ public final class QueuedSecretDraws {
                 .with("strategyCard", IMPERIAL)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
-        ButtonHelper.sendMessageToRightStratThread(player, game, message, "imperial");
+        repeatInImperialThread(player, message);
+    }
+
+    private void repeatInImperialThread(Player player, String message) {
+        String imperialThreadName = ButtonHelper.getStratName("imperial", game);
+        if (ButtonHelper.getRightStratThread(player, game, imperialThreadName) != null) {
+            ButtonHelper.sendMessageToRightStratThread(player, game, message, "imperial");
+        }
     }
 }
