@@ -905,15 +905,7 @@ class AutoCompleteProvider {
                                         game != null && game.getTechnologyDeck().contains(entry.getKey()))
                                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
-                List<Command.Choice> options = techs.entrySet().stream()
-                        .filter(value ->
-                                value.getValue().getName().toLowerCase().contains(enteredValue))
-                        .limit(25)
-                        .map(value -> new Command.Choice(
-                                value.getValue().getName() + " ("
-                                        + value.getValue().getSource() + ")",
-                                value.getKey()))
-                        .collect(Collectors.toList());
+                List<Command.Choice> options = techChoicesMatchingName(techs, enteredValue);
                 event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
             }
             case Constants.BREAKTHROUGH -> {
@@ -1832,6 +1824,16 @@ class AutoCompleteProvider {
                 event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
             }
         }
+    }
+
+    static List<Command.Choice> techChoicesMatchingName(Map<String, TechnologyModel> techs, String enteredValue) {
+        return techs.entrySet().stream()
+                .filter(entry -> entry.getValue().getName().toLowerCase().contains(enteredValue)
+                        || Mapper.getLocalizedText().matchesRussianName(entry.getValue(), enteredValue))
+                .limit(25)
+                .map(entry -> new Command.Choice(
+                        entry.getValue().getName() + " (" + entry.getValue().getSource() + ")", entry.getKey()))
+                .toList();
     }
 
     private static <T extends ModelInterface & EmbeddableModel> List<Command.Choice> searchModels(
