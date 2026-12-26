@@ -1,5 +1,6 @@
 package ti4.service.game;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.RETURNS_SELF;
@@ -27,8 +28,9 @@ import org.mockito.ArgumentMatchers;
 import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.SupportedLanguage;
 
-class RussianHelperAccessServiceTest {
+class LanguageHelperAccessServiceTest {
 
     private final Guild server = mock(Guild.class);
     private final Role helperRole = mock(Role.class);
@@ -59,7 +61,7 @@ class RussianHelperAccessServiceTest {
 
     @Test
     void helpersSeeBothChannelsButOnlyNonPlayersCanOpenPrivateThreads() {
-        RussianHelperAccessService.grant(game);
+        LanguageHelperAccessService.grant(game);
 
         for (TextChannel channel : List.of(tableTalk, actions)) {
             verify(channel).upsertPermissionOverride(helperRole);
@@ -74,10 +76,10 @@ class RussianHelperAccessServiceTest {
     @Test
     void englishAndFogGamesStayHidden() {
         when(game.getLanguage()).thenReturn("en");
-        RussianHelperAccessService.grant(game);
+        LanguageHelperAccessService.grant(game);
         when(game.getLanguage()).thenReturn("ru");
         when(game.isFowMode()).thenReturn(true);
-        RussianHelperAccessService.grant(game);
+        LanguageHelperAccessService.grant(game);
 
         verify(tableTalk, never()).upsertPermissionOverride(any());
         verify(actions, never()).upsertPermissionOverride(any());
@@ -85,16 +87,34 @@ class RussianHelperAccessServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void revokingRemovesTheHelperRoleFromTheChannel() {
+    void leavingRussianRemovesTheRussianHelperRole() {
         PermissionOverride existing = mock(PermissionOverride.class);
         AuditableRestAction<Void> deletion = mock(AuditableRestAction.class);
         when(existing.delete()).thenReturn(deletion);
         when(tableTalk.getPermissionOverride(helperRole)).thenReturn(existing);
 
-        RussianHelperAccessService.revoke(game);
+        when(game.getLanguage()).thenReturn("en");
+        LanguageHelperAccessService.moveToCurrentLanguage(game);
 
         verify(existing).delete();
         verify(deletion).queue(any(), any());
+    }
+
+    @Test
+    void switchingToRussianAddsItsHelpersWithoutRemovingThem() {
+        LanguageHelperAccessService.moveToCurrentLanguage(game);
+
+        verify(tableTalk).upsertPermissionOverride(helperRole);
+        verify(tableTalk, never()).getPermissionOverride(any());
+    }
+
+    // Bothelpers already see every game through the category permissions.
+    @Test
+    void englishHelpersNeedNoExtraAccess() {
+        assertThat(LanguageHelperAccessService.helperNeedingAccess(server, SupportedLanguage.EN))
+                .isNull();
+        assertThat(LanguageHelperAccessService.helperNeedingAccess(server, SupportedLanguage.RU))
+                .isSameAs(helperRole);
     }
 
     private static Member member(String id) {

@@ -15,8 +15,8 @@ import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingSelectValues;
 import ti4.discord.utility.DiscordRoleUtility;
@@ -113,7 +113,7 @@ class MatchmakingNotifier {
                 : CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL;
         MatchmakingPool pool = game.pool();
         ForumChannel forum = pool == MatchmakingPool.RU
-                ? RecruitmentHub.RUSSIAN.forum(guild)
+                ? DiscordHubConstants.RUSSIAN.forum(guild)
                 : forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));
         if (forum == null || MatchmakingPool.of(forum) != pool) {
             report(game, outcome::notPosted);
@@ -193,7 +193,7 @@ class MatchmakingNotifier {
 
     private static void postLfgPing(ThreadChannel thread, MatchedGame game) {
         int playersNeeded = getPlayersNeeded(game);
-        if (playersNeeded <= 0 || RecruitmentHub.RUSSIAN.isForum(thread)) return;
+        if (playersNeeded <= 0 || DiscordHubConstants.RUSSIAN.isForum(thread)) return;
 
         List<String> tiglRankMentions = game.tiglRanks().stream()
                 .filter(rank -> !MatchmakingOptions.UNRANKED_OPTION.equals(rank))

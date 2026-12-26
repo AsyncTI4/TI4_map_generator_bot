@@ -33,8 +33,8 @@ import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.help.HelpFiles;
@@ -89,8 +89,9 @@ public class CreateGameService {
 
     private static void reportNewGameCreated(Game game) {
         if (game == null) return;
-        if (RecruitmentHub.RUSSIAN.supports(game)) {
-            RecruitmentHub.RUSSIAN.reportGame(Msg.of("common.support.started").with("game", game.getName()));
+        if (DiscordHubConstants.RUSSIAN.supports(game)) {
+            DiscordHubConstants.RUSSIAN.reportGame(
+                    Msg.of("common.support.started").with("game", game.getName()));
             return;
         }
 
@@ -300,8 +301,9 @@ public class CreateGameService {
         newGame.setMainChannelID(actionsChannel.getId());
         newGame.setGuildID(guild.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
-        Role languageHelper = language == SupportedLanguage.RU ? RecruitmentHub.RUSSIAN.helper(guild) : null;
+        Role bothelperRole =
+                DiscordRoleUtility.getRole(DiscordHubConstants.ENGLISH.names().helper(), guild);
+        Role languageHelper = LanguageHelperAccessService.helperNeedingAccess(guild, language);
         for (Role helper : Stream.of(bothelperRole, languageHelper)
                 .filter(Objects::nonNull)
                 .distinct()
@@ -378,7 +380,7 @@ public class CreateGameService {
 
         // AUTOCLOSE LAUNCH THREAD AFTER RUNNING COMMAND
         if (reportChannel instanceof ThreadChannel thread
-                && (RecruitmentHub.RUSSIAN.isSignupForum(thread)
+                && (DiscordHubConstants.RUSSIAN.isSignupForum(thread)
                         || "making-new-games".equals(thread.getParentChannel().getName())
                         || "making-private-games"
                                 .equals(thread.getParentChannel().getName())
@@ -867,7 +869,8 @@ public class CreateGameService {
     public static Category createGameCategory(Guild guild, String categoryName) {
         EnumSet<Permission> allow = EnumSet.of(Permission.VIEW_CHANNEL);
         EnumSet<Permission> deny = EnumSet.of(Permission.VIEW_CHANNEL);
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
+        Role bothelperRole =
+                DiscordRoleUtility.getRole(DiscordHubConstants.ENGLISH.names().helper(), guild);
         Role spectatorRole = DiscordRoleUtility.getRole("Spectator", guild);
         Role everyoneRole = DiscordRoleUtility.getRole("@everyone", guild);
         ChannelAction<Category> createCategoryAction = guild.createCategory(categoryName);
@@ -910,7 +913,7 @@ public class CreateGameService {
 
     private static boolean isExemptFromCreationLock(GenericInteractionCreateEvent event) {
         return CommandHelper.hasRole(event, JdaService.bothelperRoles)
-                || RecruitmentHub.RUSSIAN.canLaunch(event.getMember(), event.getChannel());
+                || DiscordHubConstants.RUSSIAN.canLaunch(event.getMember(), event.getChannel());
     }
 
     public static boolean isGameCreationAllowed() {

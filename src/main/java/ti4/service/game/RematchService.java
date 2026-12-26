@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.RecruitmentHub;
+import ti4.discord.DiscordHubConstants;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -74,8 +74,8 @@ public class RematchService {
                         Msg.of("setup.rematch.archiveError")
                                 .with(
                                         "role",
-                                        RecruitmentHub.RUSSIAN.supports(game)
-                                                ? RecruitmentHub.RUSSIAN.helperLabel(guild)
+                                        DiscordHubConstants.RUSSIAN.supports(game)
+                                                ? DiscordHubConstants.RUSSIAN.helperLabel(guild)
                                                 : "@Bothelper")
                                 .build(game));
                 return;

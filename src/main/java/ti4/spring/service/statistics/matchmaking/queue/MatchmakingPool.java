@@ -5,8 +5,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.channel.Channel;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.i18n.SupportedLanguage;
 
 public enum MatchmakingPool {
@@ -14,7 +14,7 @@ public enum MatchmakingPool {
     RU;
 
     public static MatchmakingPool of(Channel channel) {
-        return RecruitmentHub.RUSSIAN.contains(channel) ? RU : EN;
+        return DiscordHubConstants.RUSSIAN.contains(channel) ? RU : EN;
     }
 
     public SupportedLanguage language() {
@@ -32,7 +32,7 @@ public enum MatchmakingPool {
     }
 
     public static List<MatchmakingPool> available() {
-        return RecruitmentHub.RUSSIAN.ready(JdaService.guildPrimary) ? List.of(EN, RU) : List.of(EN);
+        return DiscordHubConstants.RUSSIAN.ready(JdaService.guildPrimary) ? List.of(EN, RU) : List.of(EN);
     }
 
     @Nullable

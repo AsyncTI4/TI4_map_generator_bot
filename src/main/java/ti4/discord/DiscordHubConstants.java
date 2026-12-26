@@ -1,9 +1,11 @@
 package ti4.discord;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import lombok.Builder;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
@@ -20,19 +22,64 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 
-public enum RecruitmentHub {
-    RUSSIAN;
+public enum DiscordHubConstants {
+    ENGLISH(
+            SupportedLanguage.EN,
+            Names.builder()
+                    .forum("making-new-games")
+                    .privateForum("making-private-games")
+                    .primaryHelperId("1166011604488425482")
+                    .helper("Bothelper")
+                    .staffLog("bothelper-ping-log")
+                    .chronicles("the-pbd-chronicles")
+                    .rules("ti4-rules")
+                    .build()),
+    RUSSIAN(
+            SupportedLanguage.RU,
+            Names.builder()
+                    .forum("создание-игр")
+                    .privateForum("создание-закрытых-игр")
+                    .primaryHelperId("1585327334129405963")
+                    .helper("Помощник бота")
+                    .staffLog("журнал-обращений")
+                    .chronicles("летопись-партий")
+                    .rules("вопросы-по-правилам")
+                    .replacements("поиск-замены")
+                    .build());
 
-    private static final String FORUM = "создание-игр";
-    private static final String PRIVATE_FORUM = "создание-закрытых-игр";
-    private static final String PRIMARY_HELPER_ID = "1585327334129405963";
-    public static final String SATELLITE_HELPER = "Помощник бота";
-    private static final String STAFF_LOG = "журнал-обращений";
-    private static final String CHRONICLES = "летопись-партий";
-    static final String REPLACEMENTS_CHANNEL = "поиск-замены";
+    @Builder
+    public record Names(
+            String forum,
+            String privateForum,
+            String primaryHelperId,
+            String helper,
+            String staffLog,
+            String chronicles,
+            String rules,
+            @Nullable String replacements) {}
+
+    private final SupportedLanguage language;
+    private final Names names;
+
+    DiscordHubConstants(SupportedLanguage language, Names names) {
+        this.language = language;
+        this.names = names;
+    }
+
+    @Nullable
+    public static DiscordHubConstants of(SupportedLanguage language) {
+        return Arrays.stream(values())
+                .filter(hub -> hub.language == language)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Names names() {
+        return names;
+    }
 
     public SupportedLanguage language() {
-        return SupportedLanguage.RU;
+        return language;
     }
 
     @Nullable
@@ -42,14 +89,14 @@ public enum RecruitmentHub {
 
     @Nullable
     public ForumChannel forum(Guild guild) {
-        return primary(guild) ? unique(guild.getForumChannelsByName(FORUM, true)) : null;
+        return primary(guild) ? unique(guild.getForumChannelsByName(names.forum(), true)) : null;
     }
 
     public boolean configured() {
         Guild guild = JdaService.guildPrimary;
         return guild != null
-                && (guild.getRoleById(PRIMARY_HELPER_ID) != null
-                        || !guild.getForumChannelsByName(FORUM, true).isEmpty());
+                && (guild.getRoleById(names.primaryHelperId()) != null
+                        || !guild.getForumChannelsByName(names.forum(), true).isEmpty());
     }
 
     private static boolean primary(Guild guild) {
@@ -59,7 +106,7 @@ public enum RecruitmentHub {
     public boolean contains(@Nullable Channel channel) {
         if (!(channel instanceof GuildChannel local) || !primary(local.getGuild())) return false;
         Channel parent = channel instanceof ThreadChannel thread ? thread.getParentChannel() : channel;
-        return local.getGuild().getForumChannelsByName(FORUM, true).stream()
+        return local.getGuild().getForumChannelsByName(names.forum(), true).stream()
                 .anyMatch(forum -> forum.getId().equals(parent.getId())
                         || (parent instanceof ICategorizableChannel grouped
                                 && forum.getParentCategory() != null
@@ -77,7 +124,8 @@ public enum RecruitmentHub {
 
     public boolean isPrivateForum(ThreadChannel thread) {
         return contains(thread)
-                && PRIVATE_FORUM.equalsIgnoreCase(thread.getParentChannel().getName());
+                && names.privateForum()
+                        .equalsIgnoreCase(thread.getParentChannel().getName());
     }
 
     public boolean isHost(Guild guild) {
@@ -91,8 +139,8 @@ public enum RecruitmentHub {
     @Nullable
     public Role helper(Guild guild) {
         if (!isHost(guild)) return null;
-        if (primary(guild)) return guild.getRoleById(PRIMARY_HELPER_ID);
-        Role role = unique(guild.getRolesByName(SATELLITE_HELPER, false));
+        if (primary(guild)) return guild.getRoleById(names.primaryHelperId());
+        Role role = unique(guild.getRolesByName(names.helper(), false));
         return role == null || role.isManaged() || role.isPublicRole() ? null : role;
     }
 
@@ -103,20 +151,25 @@ public enum RecruitmentHub {
 
     @Nullable
     public TextChannel staffLog(Guild guild) {
-        return primary(guild) ? unique(guild.getTextChannelsByName(STAFF_LOG, true)) : null;
+        return primary(guild) ? unique(guild.getTextChannelsByName(names.staffLog(), true)) : null;
     }
 
     @Nullable
     public TextChannel chronicles(Guild guild) {
-        return primary(guild) ? unique(guild.getTextChannelsByName(CHRONICLES, true)) : null;
+        return primary(guild) ? unique(guild.getTextChannelsByName(names.chronicles(), true)) : null;
+    }
+
+    @Nullable
+    public TextChannel rulesQuestions(Guild guild) {
+        return primary(guild) ? unique(guild.getTextChannelsByName(names.rules(), true)) : null;
     }
 
     @Nullable
     public GuildChannel replacements(Guild guild) {
-        if (!primary(guild)) return null;
+        if (!primary(guild) || names.replacements() == null) return null;
         var matches = Stream.concat(
-                        guild.getTextChannelsByName(REPLACEMENTS_CHANNEL, true).stream(),
-                        guild.getForumChannelsByName(REPLACEMENTS_CHANNEL, true).stream())
+                        guild.getTextChannelsByName(names.replacements(), true).stream(),
+                        guild.getForumChannelsByName(names.replacements(), true).stream())
                 .toList();
         return unique(matches);
     }
