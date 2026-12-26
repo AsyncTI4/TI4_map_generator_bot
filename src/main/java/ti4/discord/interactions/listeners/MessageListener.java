@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 import net.dv8tion.jda.api.components.buttons.Button;
-import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.ChannelType;
@@ -20,7 +19,6 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.utility.DiscordRoleUtility;
 import ti4.executors.ExecutionLockManager;
 import ti4.executors.ExecutionLockType;
 import ti4.executors.ExecutorServiceManager;
@@ -28,7 +26,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
-import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.async.RoundSummaryHelper;
 import ti4.i18n.Arg;
@@ -39,7 +36,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.service.async.BanCleanupService;
+import ti4.service.async.LfgPingService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -50,7 +47,6 @@ import ti4.service.game.GameNameService;
 import ti4.service.testbed.TestBedService;
 import ti4.spring.service.deploy.ActiveLeaseService;
 import ti4.spring.service.messagecache.SavedBotMessagesService;
-import ti4.spring.service.statistics.UserGameInfoService;
 
 class MessageListener extends ListenerAdapter {
 
@@ -123,8 +119,8 @@ class MessageListener extends ListenerAdapter {
                 if (respondToBotHelperPing(message)) return;
                 if (checkForFogOfWarInvitePrompt(message)) return;
                 if (checkForCalmDownBot(message)) return;
+                if (LfgPingService.handle(event)) return;
                 if (!DiscordHubConstants.RUSSIAN.contains(message.getChannel())) {
-                    if (copyLFGPingsToLFGPingsChannel(event, message)) return;
                     reportInterestingMessages(message);
                 }
 
@@ -284,33 +280,6 @@ class MessageListener extends ListenerAdapter {
                         "I am a robot " + message.getAuthor().getAsMention()
                                 + ", so I am always calm. This is simply my job, which I am executing faithfully, unlike *certain* people who are currently playing a boardgame over discord. \n-# smh no respect for the help these days")
                 .queue(Consumers.nop(), BotLogger::catchRestError);
-        return true;
-    }
-
-    private static boolean copyLFGPingsToLFGPingsChannel(MessageReceivedEvent event, Message message) {
-
-        Role lfgRole = DiscordRoleUtility.getRole("LFG", event.getGuild()); // 947310962485108816
-        if (lfgRole == null || !message.getContentRaw().contains(lfgRole.getAsMention())) {
-            return false;
-        }
-        if (!message.getAttachments().isEmpty() && !(event.getChannel() instanceof ThreadChannel)) {
-            Member member = event.getMember();
-            ManagedPlayer managedPlayer = GameManager.getManagedPlayer(member.getId());
-            if (!UserGameInfoService.hasSeatInAnUnabandonedGame(managedPlayer)) {
-                BanCleanupService.banSpamAccount(event, event.getAuthor());
-                return true;
-            }
-        }
-        if (!(event.getChannel() instanceof ThreadChannel)) {
-            return false;
-        }
-        String msg2 = lfgRole.getAsMention()
-                + " this game is looking for more members (it's old if it has -launched [FULL] in its title) "
-                + message.getJumpUrl();
-        TextChannel lfgPings = JdaService.guildPrimary.getTextChannelsByName("lfg-pings", true).stream()
-                .findFirst()
-                .orElse(null);
-        MessageHelper.sendMessageToChannel(lfgPings, msg2);
         return true;
     }
 

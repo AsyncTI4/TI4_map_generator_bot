@@ -16,6 +16,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
+import ti4.discord.utility.DiscordRoleUtility;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -33,6 +34,8 @@ public enum DiscordHubConstants {
                     .staffLog("bothelper-ping-log")
                     .chronicles("the-pbd-chronicles")
                     .rules("ti4-rules")
+                    .lfgRole("LFG")
+                    .lfgPings("lfg-pings")
                     .build()),
     RUSSIAN(
             SupportedLanguage.RU,
@@ -44,6 +47,8 @@ public enum DiscordHubConstants {
                     .staffLog("журнал-обращений")
                     .chronicles("летопись-партий")
                     .rules("вопросы-по-правилам")
+                    .lfgRole("Ищу партию")
+                    .lfgPings("поиск-игроков")
                     .replacements("поиск-замены")
                     .build());
 
@@ -56,6 +61,8 @@ public enum DiscordHubConstants {
             String staffLog,
             String chronicles,
             String rules,
+            String lfgRole,
+            String lfgPings,
             @Nullable String replacements) {}
 
     private final SupportedLanguage language;
@@ -162,6 +169,20 @@ public enum DiscordHubConstants {
     @Nullable
     public TextChannel rulesQuestions(Guild guild) {
         return primary(guild) ? unique(guild.getTextChannelsByName(names.rules(), true)) : null;
+    }
+
+    @Nullable
+    public Role lfgRole(Guild guild) {
+        return DiscordRoleUtility.getRole(names.lfgRole(), guild);
+    }
+
+    @Nullable
+    public TextChannel lfgPings(Guild guild) {
+        return primary(guild)
+                ? guild.getTextChannelsByName(names.lfgPings(), true).stream()
+                        .findFirst()
+                        .orElse(null)
+                : null;
     }
 
     @Nullable
