@@ -995,6 +995,7 @@ public class ActionCardHelper {
             }
         }
         recordTrackedActionCardPlay(game, player, actionCardTitle);
+        ActionCardTargets.recordOnPlay(game, player, actionCard);
         if (!twinned && actionCard.hasWindowStartingWithAction() && player.isActivePlayer()) {
             ArtificialGodsLegendaryHandler.offerTerminus(game, player, acID, actionCardTitle);
         }
@@ -1704,6 +1705,18 @@ public class ActionCardHelper {
 
             if ("flank_speed".equals(automationID)) {
                 game.setStoredValue("flankspeedBoost", "1");
+            }
+
+            if ("lost_star".equals(automationID)) {
+                game.setStoredValue("lostStarChart", player.getFaction());
+            }
+
+            if ("silence_space".equals(automationID)) {
+                game.setStoredValue("silenceOfSpace", player.getFaction());
+            }
+
+            if ("nav_suite".equals(automationID)) {
+                game.setStoredValue("navSuite", player.getFaction());
             }
 
             if ("refabrication".equals(automationID)) {

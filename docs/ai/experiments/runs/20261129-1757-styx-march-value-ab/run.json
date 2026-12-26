@@ -1,0 +1,190 @@
+{
+  "id": "20261129-1757-styx-march-value-ab",
+  "kind": "ab",
+  "question": "Does STYX_MARCH_VALUE raise the Styx take rate without costing points? (20 pairs, Fracture in every game, seed 9910, Styx probe on)",
+  "started": "2026-11-29T22:57:58.921649900Z",
+  "finished": "2026-11-30T03:36:26.629577300Z",
+  "status": "finished",
+  "code": {
+    "commit": "3c1695acfdc80cf53dc0f2728fa51669f60b4e93",
+    "commitSubject": "Credit a Styx gathering at the gate with the whole prize behind STYX_MARCH_VALUE",
+    "commitDate": "2026-11-29T17:29:43-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261129-173536-styx-march-value-ab",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 40,
+    "threads": 12,
+    "baseSeed": 9910,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "STYX_MARCH_VALUE"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "STYX_MARCH_VALUE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "STYX_MARCH_VALUE",
+      "ai.selfplay.fracture": "true",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "40",
+      "ai.selfplay.queue.id": "20261129-173536-styx-march-value-ab",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-styx\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "styx-march-value-ab",
+      "ai.selfplay.record.question": "Does STYX_MARCH_VALUE raise the Styx take rate without costing points? (20 pairs, Fracture in every game, seed 9910, Styx probe on)",
+      "ai.selfplay.seed": "9910",
+      "ai.selfplay.styxprobe": "true",
+      "ai.selfplay.threads": "12"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 40,
+    "batchWallSeconds": 16706,
+    "endings": {
+      "VICTORY_POINTS": 40
+    },
+    "averageFinalRound": 5.8,
+    "averageLeaderPoints": 10.075,
+    "averageTablePoints": 45.725,
+    "averageGameWallSeconds": 4306.875,
+    "wallMillisPerTick": 868.667
+  },
+  "estimate": {
+    "finishedGames": 40,
+    "completePairs": 20,
+    "unfinishedGames": 0,
+    "pointDifference": {
+      "mean": -0.158,
+      "standardError": 0.152,
+      "t": -1.044,
+      "n": 20,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.5,
+      "standardError": 0.063,
+      "t": 0,
+      "n": 20,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.542,
+    "controlAveragePoints": 7.7
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261129-173536-styx-march-value-ab",
+    "submittedBy": "ai-styx-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-styx",
+    "sourceBranch": "claude/ai-styx-take",
+    "submittedAt": "2026-11-29T22:35:36.206Z",
+    "approvedAt": "2026-11-29T22:35:36.206Z",
+    "startedAt": "2026-11-29T22:55:22.625Z",
+    "finishedAt": "2026-11-30T03:36:29.660Z",
+    "waitHours": 0.33,
+    "runHours": 4.69,
+    "estimateHours": 5,
+    "exitCode": 0,
+    "status": "done",
+    "load": {
+      "samples": 57,
+      "cpuPercentAverage": 88,
+      "cpuPercentMax": 100,
+      "samplesWithOtherBuilds": 23,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-agenda",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-turn-ranking",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_19aeb3f9-eb9-1",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_19aeb3f9-eb9-5",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_19aeb3f9-eb9-8",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_19aeb3f9-eb9-9",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_8cb25863-d17-1",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_8cb25863-d17-2",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_8cb25863-d17-4",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_8cb25863-d17-6",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_c6321796-390-1",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_c6321796-390-4"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=40",
+      "-Dai.selfplay.threads=12",
+      "-Dai.selfplay.seed=9910",
+      "-Dai.selfplay.fracture=true",
+      "-Dai.selfplay.ab=STYX_MARCH_VALUE",
+      "-Dai.selfplay.styxprobe=true",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-styx\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=styx-march-value-ab",
+      "-Dai.selfplay.record.question=Does STYX_MARCH_VALUE raise the Styx take rate without costing points? (20 pairs, Fracture in every game, seed 9910, Styx probe on)",
+      "-Dai.selfplay.queue.id=20261129-173536-styx-march-value-ab"
+    ]
+  }
+}

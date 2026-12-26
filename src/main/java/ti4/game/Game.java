@@ -77,6 +77,7 @@ import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.helpers.GameClock;
 import ti4.helpers.Helper;
 import ti4.helpers.HydromorphicHelper;
 import ti4.helpers.PromissoryNoteHelper;
@@ -337,7 +338,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public Game() {
-        long currentTimeMillis = System.currentTimeMillis();
+        long currentTimeMillis = GameClock.currentTimeMillis();
         setCreationDate(Helper.getDateRepresentation(currentTimeMillis));
         setCreationDateTime(currentTimeMillis);
         setLastModifiedDate(currentTimeMillis);
@@ -1629,7 +1630,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public void updateActivePlayer(Player player) {
-        Date newTime = new Date();
+        Date newTime = new Date(GameClock.currentTimeMillis());
         String factionsInCombat = getStoredValue("factionsInCombat");
         Player prevPlayer = getActivePlayer();
         String prevFaction =
@@ -5227,18 +5228,26 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (isLiberationC4Mode()) {
             return getTileFromPlanet("ordinianc4");
         }
-        for (String mr : Constants.MECATOL_SYSTEMS) {
-            Tile tile = getTile(mr);
+        return firstTileAmong(Constants.MECATOL_SYSTEMS);
+    }
+
+    private Tile firstTileAmong(List<String> tileIds) {
+        Tile[] firstById = new Tile[tileIds.size()];
+        for (Tile tile : tileMap.values()) {
+            int rank = tileIds.indexOf(tile.getTileID());
+            if (rank >= 0 && firstById[rank] == null) firstById[rank] = tile;
+        }
+        for (Tile tile : firstById) {
             if (tile != null) return tile;
         }
         return null;
     }
 
     public List<String> mecatols() {
-        if (getMecatolTile() == null) return Constants.MECATOLS;
-        List<String> mecs = getMecatolTile().getPlanetUnitHolders().stream()
-                .map(UnitHolder::getName)
-                .toList();
+        Tile mecatol = getMecatolTile();
+        if (mecatol == null) return Constants.MECATOLS;
+        List<String> mecs =
+                mecatol.getPlanetUnitHolders().stream().map(UnitHolder::getName).toList();
         return new ArrayList<>(ListUtils.intersection(mecs, Constants.MECATOLS));
     }
 

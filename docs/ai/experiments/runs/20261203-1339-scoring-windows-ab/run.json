@@ -1,0 +1,192 @@
+{
+  "id": "20261203-1339-scoring-windows-ab",
+  "kind": "ab",
+  "question": "Does searching joint spend-objective payments across Imperial and status scoring windows in WinRace and WinOdds make seats score more?",
+  "started": "2026-12-03T18:39:57.999495500Z",
+  "finished": "2026-12-04T05:48:09.600997800Z",
+  "status": "finished",
+  "code": {
+    "commit": "9f69fb316813998200c320c0573ca3e35176456f",
+    "commitSubject": "Gate the scoring window search behind SCORING_WINDOWS for an A/B",
+    "commitDate": "2026-12-02T23:48:34-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261202-234835-scoring-windows-ab",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "SCORING_WINDOWS"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "STYX_MARCH_VALUE",
+      "LAST_ROUND_FUTURE",
+      "RIFT_PARKING_COST",
+      "STYX_LANDING_CARGO",
+      "STYX_FIGHT_THROUGH",
+      "PIRATE_OWN_ROUTE",
+      "SHIP_PASSAGE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES",
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX",
+      "NORR_SUPREMACY_STRIKE",
+      "SCORING_WINDOWS"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "SCORING_WINDOWS",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261202-234835-scoring-windows-ab",
+      "ai.selfplay.record.dir": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-win-forecast/docs/ai/experiments",
+      "ai.selfplay.record.label": "scoring-windows-ab",
+      "ai.selfplay.record.question": "Does searching joint spend-objective payments across Imperial and status scoring windows in WinRace and WinOdds make seats score more?",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 40090,
+    "endings": {
+      "LOOPED": 1,
+      "VICTORY_POINTS": 47
+    },
+    "averageFinalRound": 6.229,
+    "averageLeaderPoints": 9.979,
+    "averageTablePoints": 45.542,
+    "averageGameWallSeconds": 3265.875,
+    "wallMillisPerTick": 599.365
+  },
+  "estimate": {
+    "finishedGames": 46,
+    "completePairs": 23,
+    "unfinishedGames": 1,
+    "pointDifference": {
+      "mean": -0.188,
+      "standardError": 0.131,
+      "t": -1.443,
+      "n": 23,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.413,
+      "standardError": 0.06,
+      "t": -1.447,
+      "n": 23,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.609,
+    "controlAveragePoints": 7.797
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261202-234835-scoring-windows-ab",
+    "submittedBy": "ai-win-forecast-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-win-forecast",
+    "sourceBranch": "claude/ai-win-forecast-windows",
+    "submittedAt": "2026-12-03T04:48:35.376Z",
+    "approvedAt": "2026-12-03T04:48:35.376Z",
+    "startedAt": "2026-12-03T18:38:09.471Z",
+    "finishedAt": "2026-12-04T05:48:12.950Z",
+    "waitHours": 13.83,
+    "runHours": 11.17,
+    "estimateHours": 10,
+    "exitCode": 1,
+    "status": "failed",
+    "load": {
+      "samples": 134,
+      "cpuPercentAverage": 63,
+      "cpuPercentMax": 100,
+      "samplesWithOtherBuilds": 26,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-phase0a",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-phase0b",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-phase0c",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-phase1",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/toldar-hero-fix",
+        "unknown"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=SCORING_WINDOWS",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-win-forecast/docs/ai/experiments",
+      "-Dai.selfplay.record.label=scoring-windows-ab",
+      "-Dai.selfplay.record.question=Does searching joint spend-objective payments across Imperial and status scoring windows in WinRace and WinOdds make seats score more?",
+      "-Dai.selfplay.queue.id=20261202-234835-scoring-windows-ab"
+    ]
+  }
+}

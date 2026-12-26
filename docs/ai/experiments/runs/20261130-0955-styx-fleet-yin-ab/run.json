@@ -1,0 +1,187 @@
+{
+  "id": "20261130-0955-styx-fleet-yin-ab",
+  "kind": "ab",
+  "question": "Do STYX_FLEET_BY_ODDS and YIN_STYX (Styx fleet sized by win odds; Yin Indoctrination in strike odds and rival Dannel as a Styx threat) gain VP and Styx holds, Fracture in every game?",
+  "started": "2026-11-30T14:55:45.987317600Z",
+  "finished": "2026-11-30T22:29:27.116533200Z",
+  "status": "finished",
+  "code": {
+    "commit": "9014b06f628a5bc688b39119f7d18184f09d1aff",
+    "commitSubject": "Merge branch 'claude/yin-styx-fix' into claude/ai-faction-usage",
+    "commitDate": "2026-11-30T00:00:06-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261130-005155-styx-fleet-yin-ab",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 40,
+    "threads": 4,
+    "baseSeed": 20261130,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES",
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "STYX_FLEET_BY_ODDS,YIN_STYX",
+      "ai.selfplay.factionpool": "yin,letnev,sardakk,hacan,sol,xxcha,nekro,l1z1x",
+      "ai.selfplay.fracture": "true",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "40",
+      "ai.selfplay.queue.id": "20261130-005155-styx-fleet-yin-ab",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "styx-fleet-yin-ab",
+      "ai.selfplay.record.question": "Do STYX_FLEET_BY_ODDS and YIN_STYX (Styx fleet sized by win odds; Yin Indoctrination in strike odds and rival Dannel as a Styx threat) gain VP and Styx holds, Fracture in every game?",
+      "ai.selfplay.seed": "20261130",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 40,
+    "batchWallSeconds": 27222,
+    "endings": {
+      "STALLED": 1,
+      "VICTORY_POINTS": 39
+    },
+    "averageFinalRound": 5.85,
+    "averageLeaderPoints": 10.025,
+    "averageTablePoints": 44.575,
+    "averageGameWallSeconds": 2637.65,
+    "wallMillisPerTick": 519.754
+  },
+  "estimate": {
+    "finishedGames": 38,
+    "completePairs": 19,
+    "unfinishedGames": 1,
+    "pointDifference": {
+      "mean": -0.079,
+      "standardError": 0.176,
+      "t": -0.448,
+      "n": 19,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.447,
+      "standardError": 0.065,
+      "t": -0.809,
+      "n": 19,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.395,
+    "controlAveragePoints": 7.474
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261130-005155-styx-fleet-yin-ab",
+    "submittedBy": "ai-faction-usage-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+    "sourceBranch": "claude/ai-faction-usage",
+    "submittedAt": "2026-11-30T05:51:55.832Z",
+    "approvedAt": "2026-11-30T05:51:55.832Z",
+    "startedAt": "2026-11-30T14:54:21.369Z",
+    "finishedAt": "2026-11-30T22:29:29.816Z",
+    "waitHours": 9.04,
+    "runHours": 7.59,
+    "estimateHours": 9,
+    "exitCode": 1,
+    "status": "failed",
+    "load": {
+      "samples": 91,
+      "cpuPercentAverage": 65,
+      "cpuPercentMax": 99,
+      "samplesWithOtherBuilds": 37,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-agenda",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx-base",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx-base-review",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx-passage"
+      ],
+      "otherJavaProcessesMax": 1
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.fracture=true",
+      "-Dai.selfplay.games=40",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=STYX_FLEET_BY_ODDS,YIN_STYX",
+      "-Dai.selfplay.factionpool=yin,letnev,sardakk,hacan,sol,xxcha,nekro,l1z1x",
+      "-Dai.selfplay.seed=20261130",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=styx-fleet-yin-ab",
+      "-Dai.selfplay.record.question=Do STYX_FLEET_BY_ODDS and YIN_STYX (Styx fleet sized by win odds; Yin Indoctrination in strike odds and rival Dannel as a Styx threat) gain VP and Styx holds, Fracture in every game?",
+      "-Dai.selfplay.queue.id=20261130-005155-styx-fleet-yin-ab"
+    ]
+  }
+}

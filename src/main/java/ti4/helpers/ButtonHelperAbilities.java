@@ -2891,6 +2891,10 @@ public final class ButtonHelperAbilities {
                 RemoveUnitService.removeUnits(event, tile, game, p2.getColor(), "1 infantry " + planet);
                 ButtonHelper.resolveInfantryRemoval(p2, 1, tile);
                 opponent = p2;
+                UnitHolder holder = tile.getUnitHolders().get(planet);
+                if (StartCombatService.onlyStructuresLeft(p2, holder)) {
+                    StartCombatService.offerStructureRemoval(game, player, p2, tile, (Planet) holder);
+                }
                 break;
             }
         }

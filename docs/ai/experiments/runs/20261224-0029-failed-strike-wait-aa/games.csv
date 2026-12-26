@@ -1,0 +1,13 @@
+slot,seed,pair,ending,complete,round,ticks,wall_seconds,faction,role,points,won,styx_in_game,styx_holder,styx_holder_won
+0,20261121,0,VICTORY_POINTS,true,6,5978,1857,sol,control,6,false,false,,false
+0,20261121,0,VICTORY_POINTS,true,6,5978,1857,l1z1x,control,8,false,false,,false
+0,20261121,0,VICTORY_POINTS,true,6,5978,1857,naalu,treatment,10,true,false,,false
+0,20261121,0,VICTORY_POINTS,true,6,5978,1857,letnev,treatment,8,false,false,,false
+0,20261121,0,VICTORY_POINTS,true,6,5978,1857,nekro,control,8,false,false,,false
+0,20261121,0,VICTORY_POINTS,true,6,5978,1857,hacan,treatment,5,false,false,,false
+1,20261121,0,VICTORY_POINTS,true,6,5978,1803,sol,treatment,6,false,false,,false
+1,20261121,0,VICTORY_POINTS,true,6,5978,1803,l1z1x,treatment,8,false,false,,false
+1,20261121,0,VICTORY_POINTS,true,6,5978,1803,naalu,control,10,true,false,,false
+1,20261121,0,VICTORY_POINTS,true,6,5978,1803,letnev,control,8,false,false,,false
+1,20261121,0,VICTORY_POINTS,true,6,5978,1803,nekro,treatment,8,false,false,,false
+1,20261121,0,VICTORY_POINTS,true,6,5978,1803,hacan,control,5,false,false,,false

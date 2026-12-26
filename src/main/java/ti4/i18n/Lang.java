@@ -1,9 +1,9 @@
 package ti4.i18n;
 
-import java.util.Collection;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import ti4.ai.AiSeats;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -12,20 +12,17 @@ import ti4.service.game.GameNameService;
 
 public final class Lang {
 
-    private static final String AI_SEAT_ID_PREFIX = "7100000";
-    private static final int AI_SEAT_ID_LENGTH = 16;
-
     private Lang() {}
 
     public static SupportedLanguage of(@Nullable Game game) {
-        if (game == null || hasAiSeat(game.getPlayers().keySet())) {
+        if (game == null || AiSeats.hasAiSeat(game)) {
             return SupportedLanguage.EN;
         }
         return SupportedLanguage.fromTag(game.getLanguage());
     }
 
     public static SupportedLanguage of(@Nullable ManagedGame managedGame) {
-        if (managedGame == null || hasAiSeat(managedGame.getPlayerIds())) {
+        if (managedGame == null || AiSeats.hasAiSeat(managedGame)) {
             return SupportedLanguage.EN;
         }
         return SupportedLanguage.fromTag(managedGame.getLanguageTag());
@@ -53,17 +50,5 @@ public final class Lang {
         if (channel == null || channel.getName() == null) return null;
         String name = GameNameService.getGameNameFromChannel(channel);
         return name == null ? null : GameManager.getManagedGame(name);
-    }
-
-    // TODO: use ti4.ai.AiSeats.hasAiSeat once the AI branch merges
-    private static boolean hasAiSeat(Collection<String> userIds) {
-        return userIds.stream().anyMatch(Lang::isAiSeatId);
-    }
-
-    private static boolean isAiSeatId(String userId) {
-        return userId != null
-                && userId.length() == AI_SEAT_ID_LENGTH
-                && userId.startsWith(AI_SEAT_ID_PREFIX)
-                && userId.chars().allMatch(Character::isDigit);
     }
 }

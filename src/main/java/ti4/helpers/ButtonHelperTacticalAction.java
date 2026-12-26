@@ -944,8 +944,12 @@ public final class ButtonHelperTacticalAction {
         TwilightsFallMonumentsButtonHandler.sendBlueTfMonumentButton(game, player);
         boolean prefersDistanceBasedTacticalActions =
                 UserSettingsManager.get(player.getUserID()).isPrefersDistanceBasedTacticalActions();
-        if (!game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions) {
-            alternateWayOfOfferingTiles(player, game);
+        Map<String, Integer> distances =
+                !game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions
+                        ? CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player)
+                        : Map.of();
+        if (!distances.isEmpty()) {
+            alternateWayOfOfferingTiles(player, game, distances);
         } else {
             String message = Msg.of("tactical.start.chooseRing").build(player);
             if (!game.isFowMode()) {
@@ -959,9 +963,7 @@ public final class ButtonHelperTacticalAction {
         }
     }
 
-    private static void alternateWayOfOfferingTiles(Player player, Game game) {
-        Map<String, Integer> distances =
-                CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player);
+    private static void alternateWayOfOfferingTiles(Player player, Game game, Map<String, Integer> distances) {
         List<String> initialOffering =
                 new ArrayList<>(CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, 0));
         int maxDistance = 0;
@@ -1720,11 +1722,23 @@ public final class ButtonHelperTacticalAction {
         if (!game.isL1Hero()) {
             resolveMagenOnActivation(game, tile);
         }
+        clearActivationBoosts(game);
+        ButtonHelper.deleteMessage(event);
+    }
+
+    public static void clearActivationBoosts(Game game) {
         game.removeStoredValue("crucibleBoost");
         game.removeStoredValue("flankspeedBoost");
+        clearMovementEnablers(game);
         game.removeStoredValue("baldrickGDboost");
         game.removeStoredValue("tempestaUsed");
-        ButtonHelper.deleteMessage(event);
+    }
+
+    public static void clearMovementEnablers(Game game) {
+        game.removeStoredValue("lostStarChart");
+        game.removeStoredValue("navSuite");
+        game.removeStoredValue("silenceOfSpace");
+        game.removeStoredValue("silenceOfSpaceSystem");
     }
 
     private static void resolveMagenOnActivation(Game game, Tile activeSystem) {
