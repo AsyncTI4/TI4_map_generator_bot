@@ -52,6 +52,8 @@ public class BothelperCommand implements ParentCommand {
             if (game != null && RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game)))
                 return true;
         }
+        if (ManageRoles.NAME.equals(event.getSubcommandName())
+                && RecruitmentHub.RUSSIAN.isPrimaryHelper(event.getUser())) return true;
         return CommandHelper.acceptIfHasRoles(event, JdaService.bothelperRoles);
     }
 

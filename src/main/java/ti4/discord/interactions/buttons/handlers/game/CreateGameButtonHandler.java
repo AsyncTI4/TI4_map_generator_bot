@@ -806,16 +806,15 @@ public class CreateGameButtonHandler {
 
     private static boolean userCanJoinGame(ButtonInteractionEvent event, Member member) {
         if (member == null) return false;
-        if (!member.getUser().isBot()
-                && !CommandHelper.hasRole(event, JdaService.developerRoles)
-                && !CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (!member.getUser().isBot() && !isStaff(event)) {
             ManagedPlayer managedPlayer = GameManager.getManagedPlayer(member.getId());
             int ongoingAmount = UserGameInfoService.countOngoingGamesThatAffectJoinLimit(managedPlayer);
             int completedGames = UserGameInfoService.countCompletedGamesThatAffectJoinLimit(managedPlayer);
             int limitIncrease = 0;
             if (event.getChannel() instanceof ThreadChannel channel) {
                 String parentName = channel.getParentChannel().getName();
-                if ("making-private-games".equalsIgnoreCase(parentName)) {
+                if ("making-private-games".equalsIgnoreCase(parentName)
+                        || RecruitmentHub.RUSSIAN.isPrivateForum(channel)) {
                     limitIncrease = 1;
                 }
             }

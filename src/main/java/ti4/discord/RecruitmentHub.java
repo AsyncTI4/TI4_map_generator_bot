@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.entities.channel.attribute.ICategorizableChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
@@ -25,7 +26,7 @@ public enum RecruitmentHub {
     private static final String FORUM = "создание-игр";
     private static final String PRIVATE_FORUM = "создание-закрытых-игр";
     private static final String PRIMARY_HELPER_ID = "1585327334129405963";
-    private static final String SATELLITE_HELPER = "Помощник бота";
+    public static final String SATELLITE_HELPER = "Помощник бота";
     private static final String STAFF_LOG = "журнал-обращений";
     private static final String CHRONICLES = "летопись-партий";
     static final String REPLACEMENTS_CHANNEL = "поиск-замены";
@@ -71,10 +72,12 @@ public enum RecruitmentHub {
     }
 
     public boolean isSignupForum(ThreadChannel thread) {
-        return isForum(thread)
-                || (contains(thread)
-                        && PRIVATE_FORUM.equalsIgnoreCase(
-                                thread.getParentChannel().getName()));
+        return isForum(thread) || isPrivateForum(thread);
+    }
+
+    public boolean isPrivateForum(ThreadChannel thread) {
+        return contains(thread)
+                && PRIVATE_FORUM.equalsIgnoreCase(thread.getParentChannel().getName());
     }
 
     public boolean isHost(Guild guild) {
@@ -142,6 +145,11 @@ public enum RecruitmentHub {
 
     public boolean canRepair(Member member, Guild host, SupportedLanguage gameLanguage) {
         return gameLanguage == language() && hasHelperRole(member, host);
+    }
+
+    public boolean isPrimaryHelper(User user) {
+        Guild guild = JdaService.guildPrimary;
+        return guild != null && hasHelperRole(guild.getMember(user), guild);
     }
 
     private boolean hasHelperRole(Member member, Guild host) {

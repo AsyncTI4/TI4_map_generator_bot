@@ -1,10 +1,13 @@
 package ti4.discord.interactions.commands.game;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.User;
@@ -54,6 +57,29 @@ class GameEndPermissionTest extends BaseTi4Test {
     void someoneOutsideTheGameMayNotEndIt() {
         assertThat(GameEnd.mayEndGame(game, eventFrom("outsiderUser", List.of())))
                 .isFalse();
+    }
+
+    @Test
+    void aRussianHelperMayOnlyEndRussianGamesOnTheirServer() {
+        Guild server = mock(Guild.class);
+        Role russianHelper = mock(Role.class);
+        when(server.getRolesByName("Помощник бота", false)).thenReturn(List.of(russianHelper));
+        JdaService.serversToCreateNewGamesOn.add(server);
+        try {
+            Game hosted = spy(game);
+            doReturn(server).when(hosted).getGuild();
+            SlashCommandInteractionEvent event = eventFrom("helperUser", List.of(russianHelper));
+            Member helper = event.getMember();
+            when(helper.getGuild()).thenReturn(server);
+
+            assertThat(GameEnd.mayEndGame(hosted, event)).isFalse();
+            hosted.setLanguage("ru");
+            assertThat(GameEnd.mayEndGame(hosted, event)).isTrue();
+            when(helper.getGuild()).thenReturn(mock(Guild.class));
+            assertThat(GameEnd.mayEndGame(hosted, event)).isFalse();
+        } finally {
+            JdaService.serversToCreateNewGamesOn.remove(server);
+        }
     }
 
     private static SlashCommandInteractionEvent eventFrom(String userId, List<Role> roles) {

@@ -892,7 +892,7 @@ public class CreateGameService {
     }
 
     public static boolean isLockedFromCreatingGames(GenericInteractionCreateEvent event) {
-        if (CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (isExemptFromCreationLock(event)) {
             return false;
         }
 
@@ -900,12 +900,17 @@ public class CreateGameService {
     }
 
     public static void lockFromCreatingGames(GenericInteractionCreateEvent event) {
-        if (CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (isExemptFromCreationLock(event)) {
             return;
         }
         var userSettings = UserSettingsManager.get(event.getUser().getId());
         userSettings.setLockedFromCreatingGamesUntil(LocalDateTime.now().plusMinutes(10));
         UserSettingsManager.save(userSettings);
+    }
+
+    private static boolean isExemptFromCreationLock(GenericInteractionCreateEvent event) {
+        return CommandHelper.hasRole(event, JdaService.bothelperRoles)
+                || RecruitmentHub.RUSSIAN.canLaunch(event.getMember(), event.getChannel());
     }
 
     public static boolean isGameCreationAllowed() {

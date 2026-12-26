@@ -14,6 +14,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.game.RussianHelperAccessService;
 import ti4.service.option.GameOptionService;
 
 final class GameOptionButtonHandler {
@@ -99,6 +100,11 @@ final class GameOptionButtonHandler {
             return;
         }
         game.setLanguage(language.tag());
+        if (Lang.of(game) == SupportedLanguage.RU) {
+            RussianHelperAccessService.grant(game);
+        } else {
+            RussianHelperAccessService.revoke(game);
+        }
         event.editComponents(ButtonHelper.turnButtonListIntoActionRowList(GameOptionService.languageButtons(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageChannel announceChannel =
