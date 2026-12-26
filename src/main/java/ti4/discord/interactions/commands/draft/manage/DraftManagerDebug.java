@@ -57,4 +57,9 @@ class DraftManagerDebug extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(event.getChannel(), sb.toString());
         draftManager.validateState();
     }
+
+    @Override
+    public boolean isSuspicious(SlashCommandInteractionEvent event) {
+        return true;
+    }
 }
