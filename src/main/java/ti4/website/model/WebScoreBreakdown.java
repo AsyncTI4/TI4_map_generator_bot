@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.Data;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -39,6 +40,26 @@ public class WebScoreBreakdown {
         private Boolean tombInPlay; // Only for CROWN type - null for others
         private Boolean
                 canDrawSecret; // Only for IMPERIAL type - indicates if the player can draw a secret instead of scoring
+        private List<ScoringOpportunity> scoringOpportunities;
+        private String supportColor;
+    }
+
+    public enum ScoringOpportunity {
+        STATUS_PHASE("status phase"),
+        IMPERIAL("imperial"),
+        WINNU_HERO("winnu hero");
+
+        private final String englishLabel;
+
+        ScoringOpportunity(String englishLabel) {
+            this.englishLabel = englishLabel;
+        }
+
+        private static String describe(List<ScoringOpportunity> opportunities) {
+            return opportunities.stream()
+                    .map(opportunity -> opportunity.englishLabel)
+                    .collect(Collectors.joining(" or "));
+        }
     }
 
     public enum EntryType {
@@ -160,7 +181,7 @@ public class WebScoreBreakdown {
 
                 ScoreBreakdownEntry entry =
                         createEntry(type, poKey, null, EntryState.SCORED, false, po.getPoints(), null, null);
-                entry.setDescription(buildDescription(type, EntryState.SCORED, poKey, null, player, game));
+                entry.setDescription(buildDescription(entry));
 
                 if (type == EntryType.PO_1) {
                     po1Entries.add(entry);
@@ -176,8 +197,7 @@ public class WebScoreBreakdown {
             for (String secretKey : secretsScored.keySet()) {
                 ScoreBreakdownEntry entry =
                         createEntry(EntryType.SECRET, secretKey, null, EntryState.SCORED, false, 1, null, null);
-                entry.setDescription(
-                        buildDescription(EntryType.SECRET, EntryState.SCORED, secretKey, null, player, game));
+                entry.setDescription(buildDescription(entry));
                 secretEntries.add(entry);
             }
         }
@@ -199,6 +219,7 @@ public class WebScoreBreakdown {
                         ScoreBreakdownEntry entry =
                                 createEntry(EntryType.SFTT, null, null, EntryState.SCORED, true, 1, null, null);
                         entry.setDescription("Support for the Throne (" + pnColor + ")");
+                        entry.setSupportColor(pnColor);
                         sfttEntries.add(entry);
                     }
                 }
@@ -209,7 +230,7 @@ public class WebScoreBreakdown {
         if (hasShardOfTheThrone(player)) {
             ScoreBreakdownEntry entry =
                     createEntry(EntryType.SHARD, null, null, EntryState.SCORED, true, 1, null, null);
-            entry.setDescription(buildDescription(EntryType.SHARD, EntryState.SCORED, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             relicEntries.add(entry);
         }
 
@@ -217,7 +238,7 @@ public class WebScoreBreakdown {
         // Check if player has scored "A Song Like Marrow"
         if (hasStyx(player, game)) {
             ScoreBreakdownEntry entry = createEntry(EntryType.STYX, null, null, EntryState.SCORED, true, 1, null, null);
-            entry.setDescription(buildDescription(EntryType.STYX, EntryState.SCORED, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             relicEntries.add(entry);
         }
 
@@ -377,7 +398,10 @@ public class WebScoreBreakdown {
                     candidate.pointValue,
                     candidate.progress,
                     candidate.threshold);
-            entry.setDescription(buildDescription(candidate.type, candidate.state, candidate.key, null, player, game));
+            if (candidate.state == EntryState.POTENTIAL) {
+                entry.setScoringOpportunities(getScoringOpportunities(player));
+            }
+            entry.setDescription(buildDescription(entry));
             entries.add(entry);
         }
 
@@ -409,6 +433,7 @@ public class WebScoreBreakdown {
             ScoreBreakdownEntry entry =
                     createEntry(EntryType.IMPERIAL, null, null, imperialEntryState, false, 1, null, null);
             entry.setDescription("Imperial Point (Winnu Hero)");
+            entry.setScoringOpportunities(List.of(ScoringOpportunity.WINNU_HERO));
             entries.add(entry);
         }
 
@@ -419,8 +444,7 @@ public class WebScoreBreakdown {
                 // Don't leak secret info - set objectiveKey to null for POTENTIAL secrets
                 ScoreBreakdownEntry entry =
                         createEntry(EntryType.SECRET, null, null, EntryState.POTENTIAL, false, 1, null, null);
-                entry.setDescription(
-                        buildDescription(EntryType.SECRET, EntryState.POTENTIAL, null, null, player, game));
+                entry.setDescription(buildDescription(entry));
                 entries.add(entry);
             }
         }
@@ -438,7 +462,7 @@ public class WebScoreBreakdown {
 
                 ScoreBreakdownEntry entry = createEntry(EntryType.CROWN, null, null, crownState, false, 1, null, null);
                 entry.setTombInPlay(true);
-                entry.setDescription(buildDescription(EntryType.CROWN, crownState, null, null, player, game));
+                entry.setDescription(buildDescription(entry));
                 entries.add(entry);
             }
         }
@@ -451,7 +475,7 @@ public class WebScoreBreakdown {
 
             ScoreBreakdownEntry entry = createEntry(
                     EntryType.LATVINIA, null, null, latvniaState, false, 1, techSkips, LATVINIA_TECH_TYPE_THRESHOLD);
-            entry.setDescription(buildDescription(EntryType.LATVINIA, latvniaState, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             entries.add(entry);
         }
     }
@@ -510,8 +534,11 @@ public class WebScoreBreakdown {
         return entry;
     }
 
-    private static String buildDescription(
-            EntryType type, EntryState state, String objectiveKey, String agendaKey, Player player, Game game) {
+    private static String buildDescription(ScoreBreakdownEntry entry) {
+        EntryType type = entry.getType();
+        EntryState state = entry.getState();
+        String objectiveKey = entry.getObjectiveKey();
+        String agendaKey = entry.getAgendaKey();
         // For SCORED entries - just show the name
         if (state == EntryState.SCORED) {
             return switch (type) {
@@ -539,8 +566,7 @@ public class WebScoreBreakdown {
             PublicObjectiveModel po = Mapper.getPublicObjective(objectiveKey);
             String baseName = po != null ? po.getName() : objectiveKey;
 
-            List<String> scoringOpportunities = getScoringOpportunities(player, game);
-            return baseName + " (" + String.join(" or ", scoringOpportunities) + ")";
+            return baseName + " (" + ScoringOpportunity.describe(entry.getScoringOpportunities()) + ")";
         }
 
         // For other POTENTIAL/QUALIFIES entries - just show the name
@@ -550,10 +576,7 @@ public class WebScoreBreakdown {
                     // Secrets should never leak the name unless SCORED
                     // POTENTIAL and QUALIFIES both hide the secret
                     "Drawn Secret";
-                case CUSTODIAN -> {
-                    List<String> custodianOpportunities = getScoringOpportunities(player, game);
-                    yield "Custodians (" + String.join(" or ", custodianOpportunities) + ")";
-                }
+                case CUSTODIAN -> "Custodians";
                 case CROWN -> "Crown of Emphidia";
                 case LATVINIA -> "Book of Latvinia";
                 case PO_1, PO_2 -> {
@@ -763,21 +786,21 @@ public class WebScoreBreakdown {
         int count = Collections.frequency(scoringPlayers, player.getUserID());
         for (int i = 0; i < count; i++) {
             ScoreBreakdownEntry entry = createEntry(type, null, null, EntryState.SCORED, false, 1, null, null);
-            entry.setDescription(buildDescription(type, EntryState.SCORED, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             targetList.add(entry);
         }
     }
 
-    private static List<String> getScoringOpportunities(Player player, Game game) {
-        List<String> opportunities = new ArrayList<>();
-        opportunities.add("status phase");
+    private static List<ScoringOpportunity> getScoringOpportunities(Player player) {
+        List<ScoringOpportunity> opportunities = new ArrayList<>();
+        opportunities.add(ScoringOpportunity.STATUS_PHASE);
 
         if (hasImperialUntapped(player)) {
-            opportunities.add("imperial");
+            opportunities.add(ScoringOpportunity.IMPERIAL);
         }
 
         if (hasWinnuHeroAvailable(player)) {
-            opportunities.add("winnu hero");
+            opportunities.add(ScoringOpportunity.WINNU_HERO);
         }
 
         return opportunities;
