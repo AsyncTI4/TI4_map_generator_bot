@@ -59,6 +59,7 @@ import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchService;
 public class CreateGameButtonHandler {
 
     private static final Pattern USER_MENTION = Pattern.compile("<@!?(\\d+)>");
+    private static final int MAX_ROSTER_LENGTH = 1800;
 
     @ButtonHandler("launchGame")
     public static void createGameChannelsButton(ButtonInteractionEvent event) {
@@ -339,141 +340,89 @@ public class CreateGameButtonHandler {
 
     public static String generateMemberListMessage(
             List<Member> members, String gameFunName, Guild guild, MessageChannel channel) {
-        if (!RecruitmentHub.RUSSIAN.contains(channel) || DatabasePersistenceGate.isDisabled())
-            return generateMemberListMessage(members, gameFunName);
-        Msg instructions = channel instanceof ThreadChannel thread && RecruitmentHub.RUSSIAN.isForum(thread)
-                ? Msg.of("setup.launch.instructions")
-                : Msg.of("setup.launch.basic");
-        return instructions.build(RecruitmentHub.RUSSIAN.language()) + "\n" + russianRoster(members, gameFunName);
+        boolean russian = RecruitmentHub.RUSSIAN.contains(channel) && !DatabasePersistenceGate.isDisabled();
+        return signupRoster(members, gameFunName, russian ? RecruitmentHub.RUSSIAN.language() : SupportedLanguage.EN);
     }
 
-    static String russianRoster(List<Member> members, String gameFunName) {
-        var language = RecruitmentHub.RUSSIAN.language();
-        StringBuilder roster = new StringBuilder(Msg.of("setup.roster.players").build(language));
-        if (StringUtils.isNotBlank(gameFunName))
-            roster.insert(
-                    0,
-                    Msg.of("setup.roster.name")
-                                    .with("name", safeName(gameFunName))
-                                    .build(language) + "\n");
-        int headerLength = roster.length();
-        StringBuilder hours = new StringBuilder();
-        int index = 0;
-        for (Member member : members) {
-            var player = GameManager.getManagedPlayer(member.getId());
-            String stats = UserGameInfoService.isOverStandardGameLimit(player)
-                    ? Msg.of("setup.roster.limit")
-                            .with("active", UserGameInfoService.countOngoingGamesThatAffectJoinLimit(player))
-                            .with("limit", UserGameInfoService.standardGameLimit(player))
-                            .build(language)
-                    : Msg.of("setup.roster.completed")
-                            .with("count", UserGameInfoService.countCompletedGamesThatAffectJoinLimit(player))
-                            .build(language);
-            roster.append("\n")
-                    .append(++index)
-                    .append(". ")
-                    .append(member.getAsMention())
-                    .append(" ")
-                    .append(stats);
-            var fastest = UserGameInfoService.get().getUsersThreeFastestDaysToComplete6PlayerGames(member.getId());
-            if (!fastest.isEmpty())
-                roster.append(" ")
-                        .append(Msg.of("setup.roster.days")
-                                .with(
-                                        "days",
-                                        fastest.stream()
-                                                .limit(3)
-                                                .map(String::valueOf)
-                                                .collect(Collectors.joining(", ")))
-                                .build(language));
-            String summary = UserSettings.summarizeActiveHoursEmoji(
-                    UserSettingsManager.get(member.getId()).getActiveHours());
-            if (summary != null) {
-                if (hours.isEmpty())
-                    hours.append("\n")
-                            .append(Msg.of("setup.roster.hours")
-                                    .with("start", "<t:1767225600:t>")
-                                    .build(language));
-                hours.append("\n").append(index).append(". ").append(summary);
-            }
-        }
-        if (roster.length() + hours.length() <= 1600) return roster.toString() + hours;
-        if (roster.length() <= 1600) return roster.toString();
-        return roster.substring(0, headerLength) + "\n"
-                + members.stream().map(Member::getAsMention).collect(Collectors.joining(" "));
+    static String signupRoster(List<Member> members, String gameFunName, SupportedLanguage language) {
+        String players = Msg.of("setup.roster.players").build(language);
+        String heading = StringUtils.isBlank(gameFunName)
+                ? "## " + players + "\n"
+                : Msg.of("setup.roster.name")
+                                .with("name", safeName(gameFunName))
+                                .build(language) + "\n\n" + players;
+        String roster = heading + playerLines(members, true, language);
+        String rosterWithHours = roster + activeHours(members, language);
+        if (fitsSignupPost(rosterWithHours)) return rosterWithHours;
+        if (fitsSignupPost(roster)) return roster;
+        return heading + "\n" + members.stream().map(Member::getAsMention).collect(Collectors.joining(" "));
     }
 
-    public static String generateMemberListMessage(List<Member> members, String gameFunName) {
-        return generateMemberListMessage(members, gameFunName, true);
+    public static String describePlayersWithoutPinging(List<Member> members, String title) {
+        return title + "\n\nPlayers:"
+                + playerLines(members, false, SupportedLanguage.EN)
+                + activeHours(members, SupportedLanguage.EN);
     }
 
-    public static String generateMemberListMessage(List<Member> members, String gameFunName, boolean ping) {
-        StringBuilder memberList = new StringBuilder();
+    private static boolean fitsSignupPost(String roster) {
+        return roster.codePointCount(0, roster.length()) <= MAX_ROSTER_LENGTH;
+    }
 
-        if (gameFunName == null || gameFunName.isEmpty()) {
-            if (ping) {
-                memberList.append("## Players Signed Up:\n");
-            } else {
-                memberList.append("## Players:\n");
-            }
-        } else {
-            if (ping) {
-                memberList
-                        .append("## Game Fun Name: ")
-                        .append(gameFunName.replace(":", ""))
-                        .append("\n\nPlayers Signed Up:");
-            } else {
-                memberList.append(gameFunName.replace(":", "")).append("\n\nPlayers:");
-            }
-        }
-
-        StringBuilder activityList = new StringBuilder();
-
+    private static String playerLines(List<Member> members, boolean ping, SupportedLanguage language) {
+        StringBuilder lines = new StringBuilder();
         int playerNumber = 1;
         for (Member member : members) {
-            String mention = ping ? member.getUser().getAsMention() : member.getEffectiveName();
-            memberList.append('\n').append(playerNumber).append(". ").append(mention);
-
-            ManagedPlayer managedPlayer = GameManager.getManagedPlayer(member.getId());
-            int ongoingAmount = UserGameInfoService.countOngoingGamesThatAffectJoinLimit(managedPlayer);
-            var userSettings = UserSettingsManager.get(member.getId());
-            if (UserGameInfoService.isOverStandardGameLimit(managedPlayer)) {
-                memberList
-                        .append("⚠️ (Above or equal game limit: ")
-                        .append(ongoingAmount)
-                        .append(" ongoing, ")
-                        .append(UserGameInfoService.standardGameLimit(managedPlayer))
-                        .append("-game limit) ");
-            } else {
-                int completedGames = UserGameInfoService.countCompletedGamesThatAffectJoinLimit(managedPlayer);
-                memberList.append(' ').append(completedGames).append(" games completed. ");
-            }
-            List<Integer> threeFastestDays = UserGameInfoService.get()
-                    .getUsersThreeFastestDaysToComplete6PlayerGames(
-                            member.getUser().getId());
-            if (!threeFastestDays.isEmpty()) {
-                memberList.append(" (");
-                for (int i = 0; i < threeFastestDays.size() && i < 3; i++) {
-                    memberList.append("`").append(threeFastestDays.get(i)).append("`");
-                    if (i != threeFastestDays.size() - 1) memberList.append(", ");
-                }
-                memberList.append(" fastest 6 player game length(s) in days) ");
-            }
-            String activeHoursSummary = UserSettings.summarizeActiveHoursEmoji(userSettings.getActiveHours());
-            if (activeHoursSummary != null) {
-                if (activityList.isEmpty()) {
-                    activityList
-                            .append("\n### Players Active Hours (starting from ")
-                            .append("<t:" + 1767225600L)
-                            .append(":t>")
-                            .append("):\n");
-                }
-
-                activityList.append('\n').append(playerNumber).append(". ").append(activeHoursSummary);
-            }
-            playerNumber++;
+            lines.append('\n')
+                    .append(playerNumber++)
+                    .append(". ")
+                    .append(ping ? member.getAsMention() : member.getEffectiveName())
+                    .append(' ')
+                    .append(gameCount(member, language))
+                    .append(fastestGames(member, language));
         }
-        return memberList.toString() + activityList;
+        return lines.toString();
+    }
+
+    private static String gameCount(Member member, SupportedLanguage language) {
+        ManagedPlayer player = GameManager.getManagedPlayer(member.getId());
+        if (UserGameInfoService.isOverStandardGameLimit(player)) {
+            return Msg.of("setup.roster.limit")
+                    .with("active", UserGameInfoService.countOngoingGamesThatAffectJoinLimit(player))
+                    .with("limit", UserGameInfoService.standardGameLimit(player))
+                    .build(language);
+        }
+        return Msg.of("setup.roster.completed")
+                .with("count", UserGameInfoService.countCompletedGamesThatAffectJoinLimit(player))
+                .build(language);
+    }
+
+    private static String fastestGames(Member member, SupportedLanguage language) {
+        List<Integer> fastestDays =
+                UserGameInfoService.get().getUsersThreeFastestDaysToComplete6PlayerGames(member.getId());
+        if (fastestDays.isEmpty()) return "";
+        String days = fastestDays.stream().limit(3).map(day -> "`" + day + "`").collect(Collectors.joining(", "));
+        return "  " + Msg.of("setup.roster.days").with("days", days).build(language);
+    }
+
+    private static String activeHours(List<Member> members, SupportedLanguage language) {
+        if (members.isEmpty()) return "";
+        StringBuilder hours = new StringBuilder("\n")
+                .append(Msg.of("setup.roster.hours")
+                        .with("start", "<t:1767225600:t>")
+                        .build(language))
+                .append('\n');
+        int playerNumber = 1;
+        for (Member member : members) {
+            String activity = UserSettingsManager.get(member.getId()).getActiveHours();
+            hours.append('\n')
+                    .append(playerNumber++)
+                    .append(". ")
+                    .append(
+                            UserSettings.hasEnoughActivity(activity)
+                                    ? UserSettings.summarizeActiveHoursEmoji(activity)
+                                    : Msg.of("setup.roster.noHours").build(language));
+        }
+        return hours.toString();
     }
 
     @ButtonHandler(value = "joinGameList", save = false)

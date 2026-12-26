@@ -59,10 +59,18 @@ class CreateGameLaunchPostServiceTest extends BaseTi4Test {
     }
 
     @Test
-    void russianRecruitmentPostAlsoHasMatchmakingButtons() {
+    void russianRecruitmentPostHasTheEnglishButtonLayout() {
         assertThat(postedButtons("102", "создание-игр"))
                 .extracting(Button::getCustomId)
-                .contains("joinGameList", "launchGame", "searchForPlayers~MDL", "queueForGame~MDL");
+                .containsExactly(
+                        "joinGameList",
+                        "leaveGameList",
+                        "editPlayers~MDL",
+                        "removePlayers~MDL",
+                        "addSillyName~MDL",
+                        "searchForPlayers~MDL",
+                        "leaveMatchmaking",
+                        "launchGame");
     }
 
     private List<Button> postedButtons(String forumId, String forumName) {

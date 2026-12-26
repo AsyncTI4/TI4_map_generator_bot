@@ -2,19 +2,17 @@ package ti4.discord.interactions.commands.game;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.CreateGameLaunchPostService;
 import ti4.service.game.CreateGameService;
 
 class CreateGameButton extends Subcommand {
@@ -58,25 +56,6 @@ class CreateGameButton extends Subcommand {
             return;
         }
 
-        List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue("launchGame", Msg.of("setup.createGame.launchGame.button"), Lang.of(event, null)));
-        buttons.add(Buttons.green("joinGameList", Msg.of("setup.createGame.joinGame.button"), Lang.of(event, null)));
-        buttons.add(Buttons.red("leaveGameList", Msg.of("setup.createGame.leaveGame.button"), Lang.of(event, null)));
-        buttons.add(
-                Buttons.gray("editPlayers~MDL", Msg.of("setup.createGame.addPlayers.button"), Lang.of(event, null)));
-        buttons.add(Buttons.gray(
-                "removePlayers~MDL", Msg.of("setup.createGame.removePlayers.button"), Lang.of(event, null)));
-        buttons.add(
-                Buttons.gray("addSillyName~MDL", Msg.of("setup.createGame.setGameName.button"), Lang.of(event, null)));
-
-        String message = Msg.of("game.createGame.verify")
-                .with(
-                        "actor",
-                        CreateGameButtonHandler.generateMemberListMessage(
-                                members, gameFunName, event.getGuild(), event.getChannel()))
-                .build(Lang.of(event, null));
-        String name = gameFunName;
-        MessageHelper.splitAndSentWithAction(
-                message, event.getChannel(), buttons, posted -> CreateGameButtonHandler.rememberName(posted, name));
+        CreateGameLaunchPostService.postLaunchButtonsNow(event.getChannel(), event.getGuild(), members, gameFunName);
     }
 }
