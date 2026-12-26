@@ -53,7 +53,7 @@ class GameEventSinceDatabaseTest extends PostgresDatabaseTest {
         save("pbd1", 3, 300);
         save("pbd2", 1, 400);
 
-        assertThat(service.getEventsSince(game("pbd1", 3), 100))
+        assertThat(service.getPublicEventsSince(game("pbd1", 3), 100))
                 .extracting(GameEventDto::seq)
                 .containsExactly(2L, 3L);
     }
@@ -64,7 +64,7 @@ class GameEventSinceDatabaseTest extends PostgresDatabaseTest {
         save("pbd1", 2, 200);
         save("pbd1", 3, 300);
 
-        assertThat(service.getEventsSince(game("pbd1", 2), 0))
+        assertThat(service.getPublicEventsSince(game("pbd1", 2), 0))
                 .extracting(GameEventDto::seq)
                 .containsExactly(1L, 2L);
     }
