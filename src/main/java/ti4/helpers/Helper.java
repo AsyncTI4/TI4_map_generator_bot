@@ -961,10 +961,7 @@ public final class Helper {
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(sc);
             Button button;
             String label = game.getSCName(sc, language);
-            if (game.getScTradeGoods().get(sc) > 0 && !game.isFowMode()) {
-                label +=
-                        " [Has " + StringHelper.pluralize(game.getScTradeGoods().get(sc), "Trade Good") + "]";
-            }
+            label += strategyCardPickNotes(game, sc, language);
             if (game.isTwilightsFallMode() && game.getStoredValue("deflectedSC").equalsIgnoreCase(sc + "")) {
                 label += " [Has Tartarus On It]";
                 if (checkTart
@@ -986,6 +983,20 @@ public final class Helper {
             scButtons.add(button);
         }
         return scButtons;
+    }
+
+    private static String strategyCardPickNotes(Game game, int sc, SupportedLanguage language) {
+        if (game.isFowMode()) return "";
+
+        List<String> notes = new ArrayList<>();
+        int tradeGoods = game.getScTradeGoods().get(sc);
+        if (tradeGoods > 0) {
+            notes.add(StringHelper.pluralize(tradeGoods, "Trade Good"));
+        }
+        if (!game.isTwilightsFallMode() && game.getStoredValue("deflectedSC").equals(String.valueOf(sc))) {
+            notes.add(Mapper.getActionCard("deflection").localizedName(language));
+        }
+        return notes.isEmpty() ? "" : " [" + String.join(", ", notes) + "]";
     }
 
     public static List<Integer> getRemainingSCs(Game game) {
