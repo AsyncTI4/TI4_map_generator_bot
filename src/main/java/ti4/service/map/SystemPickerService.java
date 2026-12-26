@@ -43,7 +43,7 @@ public class SystemPickerService {
     private static final String CENTRE_RING = "0";
     private static final String OTHER_RING = "x";
     private static final int MAX_TILE_BUTTONS = 23;
-    private static final Set<String> CORNER_POSITIONS = Set.of("tl", "tr", "bl", "br");
+    private static final Set<String> CORNER_POSITIONS = Set.copyOf(MapPositionMapper.CORNER_POSITIONS);
     private static final Comparator<String> POSITION_ORDER =
             Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder());
 

@@ -32,6 +32,7 @@ import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
+import ti4.model.MapPositionMapper;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -255,7 +256,7 @@ public class FractureService {
                     List<String> directlyAdjacentTiles = new ArrayList<>(
                             List.of("frac9", "frac10", "frac14", "frac15", "frac19", "frac20", "frac22", "frac23"));
                     if ("ef2".equalsIgnoreCase(newTileID)) {
-                        directlyAdjacentTiles = new ArrayList<>(List.of("tl", "tr", "bl", "br"));
+                        directlyAdjacentTiles = new ArrayList<>(MapPositionMapper.CORNER_POSITIONS);
                     }
                     for (String pos : directlyAdjacentTiles) {
                         Tile tile2 = game.getTileByPosition(pos);
@@ -397,15 +398,15 @@ public class FractureService {
     public static void moveCornerHomeSystemsAwayFromRefracture(Game game) {
         if (!game.isRefractureMode()) return;
         List<String> affectedCorners = switch (game.getStoredValue(RefractureLayoutRegistry.LAYOUT_EDGE_KEY)) {
-            case "TOP" -> List.of("tl", "tr");
-            case "LOWER_LEFT" -> List.of("tl", "bl");
-            case "LOWER_RIGHT" -> List.of("tr", "br");
+            case "TOP" -> List.of("tl", "tr", "tl2", "tr2");
+            case "LOWER_LEFT" -> List.of("tl", "bl", "tl2", "bl2");
+            case "LOWER_RIGHT" -> List.of("tr", "br", "tr2", "br2");
             default -> List.of();
         };
         List<String> destinations = switch (game.getStoredValue(RefractureLayoutRegistry.LAYOUT_EDGE_KEY)) {
-            case "TOP" -> List.of("bl", "br");
-            case "LOWER_LEFT" -> List.of("tr", "br");
-            case "LOWER_RIGHT" -> List.of("tl", "bl");
+            case "TOP" -> List.of("bl", "br", "bl2", "br2");
+            case "LOWER_LEFT" -> List.of("tr", "br", "tr2", "br2");
+            case "LOWER_RIGHT" -> List.of("tl", "bl", "tl2", "bl2");
             default -> List.of();
         };
         List<Tile> homesToMove = game.getTileMap().values().stream()
@@ -438,8 +439,12 @@ public class FractureService {
                 .orElse(null);
         if (mallice == null) return;
         boolean lowerLeftLayout = "LOWER_LEFT".equals(game.getStoredValue(RefractureLayoutRegistry.LAYOUT_EDGE_KEY));
-        if (!lowerLeftLayout && !"tl".equalsIgnoreCase(mallice.getPosition())) return;
-        Stream<String> destinations = lowerLeftLayout ? Stream.of("br", "tr", "tl") : Stream.of("bl", "br", "tr");
+        if (!lowerLeftLayout
+                && !"tl".equalsIgnoreCase(mallice.getPosition())
+                && !"tl2".equalsIgnoreCase(mallice.getPosition())) return;
+        Stream<String> destinations = lowerLeftLayout
+                ? Stream.of("br", "tr", "tl", "br2", "tr2", "tl2")
+                : Stream.of("bl", "br", "tr", "bl2", "br2", "tr2");
         String destination = destinations
                 .filter(corner ->
                         corner.equalsIgnoreCase(mallice.getPosition()) || game.getTileByPosition(corner) == null)
@@ -461,7 +466,9 @@ public class FractureService {
 
     private static boolean spawnDemeter(GenericInteractionCreateEvent event, Game game, int layout) {
         if (game.getTileMap().values().stream().anyMatch(tile -> "fracture38".equals(tile.getTileID()))) return true;
-        Stream<String> corners = layout == 8 ? Stream.of("tl", "tr", "br", "bl") : Stream.of("tl", "tr", "bl", "br");
+        Stream<String> corners = layout == 8
+                ? Stream.of("tl", "tr", "br", "bl", "tl2", "tr2", "br2", "bl2")
+                : MapPositionMapper.CORNER_POSITIONS.stream();
         return corners.filter(corner -> game.getTileByPosition(corner) == null)
                 .findFirst()
                 .map(corner -> {

@@ -6469,7 +6469,7 @@ public class ButtonHelper {
         String ringNum = buttonID.replace("ring_", "");
 
         if ("corners".equalsIgnoreCase(ringNum)) {
-            List<String> cornerPositions = new ArrayList<>(List.of("tl", "tr", "bl", "br"));
+            List<String> cornerPositions = new ArrayList<>(MapPositionMapper.CORNER_POSITIONS);
             game.getTileMap().keySet().stream()
                     .filter(position -> position.startsWith("frac"))
                     .sorted()

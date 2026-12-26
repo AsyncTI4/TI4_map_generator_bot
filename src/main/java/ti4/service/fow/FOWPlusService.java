@@ -3,7 +3,6 @@ package ti4.service.fow;
 import com.nimbusds.jose.util.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -247,9 +246,9 @@ public final class FOWPlusService {
                         && centerTile.getTileModel().isHyperlane()) {
             ringButtons.removeIf(b -> b.getCustomId().contains("ringTile_000"));
         }
-        if (Collections.disjoint(
-                visiblePositions,
-                Arrays.asList("tl", "tr", "bl", "br", "frac1", "frac2", "frac3", "frac4", "frac5", "frac6", "frac7"))) {
+        if (visiblePositions.stream()
+                .noneMatch(position ->
+                        MapPositionMapper.CORNER_POSITIONS.contains(position) || position.startsWith("frac"))) {
             ringButtons.removeIf(b -> b.getCustomId().contains("ring_corners"));
         }
         for (Button button : new ArrayList<>(ringButtons)) {
