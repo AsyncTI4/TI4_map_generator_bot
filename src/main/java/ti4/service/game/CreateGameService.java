@@ -378,7 +378,7 @@ public class CreateGameService {
 
         // AUTOCLOSE LAUNCH THREAD AFTER RUNNING COMMAND
         if (reportChannel instanceof ThreadChannel thread
-                && (RecruitmentHub.RUSSIAN.isForum(thread)
+                && (RecruitmentHub.RUSSIAN.isSignupForum(thread)
                         || "making-new-games".equals(thread.getParentChannel().getName())
                         || "making-private-games"
                                 .equals(thread.getParentChannel().getName())

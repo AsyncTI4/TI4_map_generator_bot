@@ -23,6 +23,7 @@ public enum RecruitmentHub {
     RUSSIAN;
 
     private static final String FORUM = "создание-игр";
+    private static final String PRIVATE_FORUM = "создание-закрытых-игр";
     private static final String PRIMARY_HELPER_ID = "1585327334129405963";
     private static final String SATELLITE_HELPER = "Помощник бота";
     private static final String STAFF_LOG = "журнал-обращений";
@@ -67,6 +68,13 @@ public enum RecruitmentHub {
     public boolean isForum(ThreadChannel thread) {
         ForumChannel forum = forum(thread.getGuild());
         return forum != null && forum.getId().equals(thread.getParentChannel().getId());
+    }
+
+    public boolean isSignupForum(ThreadChannel thread) {
+        return isForum(thread)
+                || (contains(thread)
+                        && PRIVATE_FORUM.equalsIgnoreCase(
+                                thread.getParentChannel().getName()));
     }
 
     public boolean isHost(Guild guild) {

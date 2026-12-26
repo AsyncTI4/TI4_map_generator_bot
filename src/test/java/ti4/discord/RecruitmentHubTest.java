@@ -9,11 +9,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import java.util.List;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.channel.attribute.ICategorizableChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
@@ -134,6 +136,31 @@ class RecruitmentHubTest {
         when(post.getGuild()).thenReturn(mock(Guild.class));
         assertFalse(hub.isForum(post));
         verify(forum, never()).getName();
+    }
+
+    @Test
+    void privateGamesForumTakesSignupsOnlyInsideTheRussianCategory() {
+        Category russian = recruitment.getParentCategory();
+        ThreadChannel post = mock(ThreadChannel.class);
+        IThreadContainerUnion forum =
+                mock(IThreadContainerUnion.class, withSettings().extraInterfaces(ICategorizableChannel.class));
+        when(post.getGuild()).thenReturn(guild);
+        when(post.getParentChannel()).thenReturn(forum);
+        when(forum.getId()).thenReturn("103");
+        when(forum.getName()).thenReturn("создание-закрытых-игр");
+        when(((ICategorizableChannel) forum).getParentCategory()).thenReturn(russian);
+        assertTrue(hub.isSignupForum(post));
+        assertFalse(hub.isForum(post));
+
+        when(forum.getName()).thenReturn("поиск-замены");
+        assertFalse(hub.isSignupForum(post));
+
+        when(forum.getName()).thenReturn("создание-закрытых-игр");
+        when(((ICategorizableChannel) forum).getParentCategory()).thenReturn(mock(Category.class));
+        assertFalse(hub.isSignupForum(post));
+
+        when(forum.getId()).thenReturn("102");
+        assertTrue(hub.isSignupForum(post));
     }
 
     @Test
