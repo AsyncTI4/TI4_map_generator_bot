@@ -90,17 +90,22 @@ public class GameEventService {
 
     public List<GameEventDto> getEvents(Game game) {
         if (DatabasePersistenceGate.isDisabled()) return List.of();
-        return getEventsForGame(game).stream().map(GameEventService::toDto).toList();
+        return toDtos(getEventsForGame(game));
     }
 
-    public List<GameEventDto> getEventsSince(Game game, long sinceEpochMillis) {
+    public List<GameEventDto> getPublicEvents(Game game) {
         if (DatabasePersistenceGate.isDisabled()) return List.of();
-        return gameEventRepository
-                .findByGameNameAndSeqLessThanEqualAndTimestampEpochMillisGreaterThanOrderBySeqAsc(
-                        game.getName(), game.getEventSequenceCounter(), sinceEpochMillis)
-                .stream()
-                .map(GameEventService::toDto)
-                .toList();
+        List<GameEventEntity> events = getEventsForGame(game);
+        return toDtos(game.isHasEnded() ? events : DraftEventVisibility.withoutUnfinishedDraft(events));
+    }
+
+    public List<GameEventDto> getPublicEventsSince(Game game, long sinceEpochMillis) {
+        if (DatabasePersistenceGate.isDisabled()) return List.of();
+        List<GameEventEntity> recent =
+                gameEventRepository.findByGameNameAndSeqLessThanEqualAndTimestampEpochMillisGreaterThanOrderBySeqAsc(
+                        game.getName(), game.getEventSequenceCounter(), sinceEpochMillis);
+        if (game.isHasEnded() || !DraftEventVisibility.touchesDraft(recent)) return toDtos(recent);
+        return toDtos(DraftEventVisibility.becamePublicSince(getEventsForGame(game), sinceEpochMillis));
     }
 
     public List<GameStatEvent> statEvents(String gameName, long upToSeq, Collection<String> archetypes) {
@@ -115,6 +120,10 @@ public class GameEventService {
                         row.getTimestampEpochMillis(),
                         row.getPayload()))
                 .toList();
+    }
+
+    private static List<GameEventDto> toDtos(List<GameEventEntity> events) {
+        return events.stream().map(GameEventService::toDto).toList();
     }
 
     private static GameEventDto toDto(GameEventEntity event) {

@@ -923,14 +923,14 @@ public class PromissoryNoteHelper {
         }
     }
 
-    public void showAll(Player player, Player targetPlayer, Game game) {
+    public boolean showAll(Player player, Player targetPlayer, Game game) {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != targetPlayer) {
             MessageHelper.sendMessageToChannel(
                     targetPlayer.getCorrectChannel(),
                     targetPlayer.getRepresentation()
                             + ", you cannot look at " + player.getRepresentationNoPing() + "'s"
                             + " Promissory Notes because they have _Astromantic Cloak (Steel)!");
-            return;
+            return false;
         }
         SupportedLanguage lang = Lang.of(targetPlayer);
         StringBuilder sb = new StringBuilder();
@@ -955,6 +955,7 @@ public class PromissoryNoteHelper {
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(targetPlayer, sb.toString());
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("transaction.pn.showAll.done"));
+        return true;
     }
 
     public void sendRandom(GenericInteractionCreateEvent event, Game game, Player sourcePlayer, Player targetPlayer) {

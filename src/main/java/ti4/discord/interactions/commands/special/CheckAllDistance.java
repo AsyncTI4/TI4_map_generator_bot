@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.CheckDistanceHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 
 class CheckAllDistance extends GameStateSubcommand {
@@ -29,12 +30,17 @@ class CheckAllDistance extends GameStateSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
+        Game game = getGame();
+        if (!FoWHelper.canSeeWholeMap(game, event)) {
+            MessageHelper.replyToMessage(
+                    event, "In fog of war games, only the GM may use this command, and only in the GM room.");
+            return;
+        }
 
         int maxDistance = event.getOption(Constants.MAX_DISTANCE, 10, OptionMapping::getAsInt);
 
         List<String> data = new ArrayList<>();
         StringBuilder sb = new StringBuilder("Distances");
-        Game game = getGame();
         List<String> positions = game.getTileMap().values().stream() // .filter(t -> t.getHyperlaneData(0) == null)
                 .map(Tile::getPosition)
                 .sorted()
@@ -64,11 +70,6 @@ class CheckAllDistance extends GameStateSubcommand {
             MessageHelper.sendFileToChannel(event.getChannel(), csv);
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(event, "Something broke. Ping jazz");
-        }
-        if (!game.isFowMode()) {
-            sb.append("Map String: `").append(game.getMapString()).append('`').append('\n');
-        } else {
-            sb.append("Map String: Cannot show map string for private games").append('\n');
         }
     }
 }

@@ -11,6 +11,8 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowAllAC extends GameStateSubcommand {
 
@@ -34,6 +36,8 @@ class ShowAllAC extends GameStateSubcommand {
             return;
         }
         Player player = getPlayer();
-        ActionCardHelper.showAll(player, factionToShowTo, game);
+        if (ActionCardHelper.showAll(player, factionToShowTo, game)) {
+            SeatNoticeService.notifyHandShownByOther(event, player, factionToShowTo, HandCards.ACTION_CARDS);
+        }
     }
 }

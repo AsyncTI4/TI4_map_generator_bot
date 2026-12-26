@@ -20,6 +20,8 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowPN extends GameStateSubcommand {
 
@@ -91,5 +93,11 @@ class ShowPN extends GameStateSubcommand {
                 .build(language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, longPNDisplay);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(targetPlayer, message, List.of(pnEmbed));
+        SeatNoticeService.notifyCardShownByOther(
+                event,
+                player,
+                targetPlayer,
+                HandCards.PROMISSORY_NOTES,
+                Mapper.getPromissoryNote(pnID).getName());
     }
 }

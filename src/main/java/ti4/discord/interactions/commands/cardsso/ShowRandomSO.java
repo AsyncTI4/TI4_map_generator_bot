@@ -13,6 +13,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowRandomSO extends GameStateSubcommand {
 
@@ -46,5 +48,6 @@ class ShowRandomSO extends GameStateSubcommand {
         }
 
         SecretObjectiveHelper.resolveShowRandomSecretObjective(game, player, otherPlayer, event);
+        SeatNoticeService.notifyCardShownByOther(event, player, otherPlayer, HandCards.SECRET_OBJECTIVES, null);
     }
 }
