@@ -4082,8 +4082,13 @@ public final class ButtonHelperFactionSpecific {
 
     public static void offerKolleccPNButtons(Game game, Player player) {
         Button transact1 = Buttons.green(
-                "explore_look_All", Msg.of("faction.peekIndustrialHazardousCulturalDecks.button"), Lang.of(game));
-        Button transact2 = Buttons.green("relic_look_top", Msg.of("faction.peekRelicDeck.button"), Lang.of(game));
+                player.factionButtonChecker() + "explore_look_All",
+                Msg.of("faction.peekIndustrialHazardousCulturalDecks.button"),
+                Lang.of(game));
+        Button transact2 = Buttons.green(
+                player.factionButtonChecker() + "relic_look_top",
+                Msg.of("faction.peekRelicDeck.button"),
+                Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         buttons.add(transact1);
         buttons.add(transact2);
