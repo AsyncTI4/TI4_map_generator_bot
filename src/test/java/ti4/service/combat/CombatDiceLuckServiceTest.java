@@ -182,7 +182,7 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
         recordSpaceRoll(sol, die(9, 9));
         endTurn();
         startTurn(winnu, 1, "");
-        CombatDiceLuckService.startCombat(game, tile);
+        CombatDiceLuckService.onCombatStart(game, tile);
         recordSpaceRoll(winnu, die(9, 1));
 
         assertThat(pressButton(sol)).contains("0 of 1 dice hit").doesNotContain("1 of 1");
@@ -205,7 +205,7 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
         recordSpaceRoll(sol, die(9, 9));
         endTurn();
         startTurn(winnu, 1, "302");
-        CombatDiceLuckService.startCombat(game, tile);
+        CombatDiceLuckService.onCombatStart(game, tile);
 
         assertThat(pressButton(sol)).isEqualTo(NO_DICE);
     }
@@ -244,7 +244,7 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
 
     @Test
     void courageousCountsTowardsTheSpaceCombatEvenBeforeItsPlayerHasRolled() {
-        CombatDiceLuckService.startCombat(game, tile);
+        CombatDiceLuckService.onCombatStart(game, tile);
 
         press(
                 () -> ButtonHelperActionCards.resolveCourageousFire(

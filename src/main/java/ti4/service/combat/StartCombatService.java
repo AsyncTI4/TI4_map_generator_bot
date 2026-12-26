@@ -297,7 +297,7 @@ public class StartCombatService {
         IronSalvageRelicHandler.clearCombatState(game);
         IronUnitHandler.clearDominionState(game);
         XinCommanderHandler.beginCombat(game, tile, Constants.SPACE);
-        CombatDiceLuckService.startCombat(game, tile);
+        CombatDiceLuckService.onCombatStart(game, tile);
         if (CombatContestSettings.isEnabledStatic()) {
             SpringContext.getBean(CombatReplayService.class).onSpaceCombatStarted(game, player, player2, tile);
         }
@@ -357,7 +357,7 @@ public class StartCombatService {
         IronSalvageRelicHandler.clearCombatState(game);
         IronUnitHandler.clearDominionState(game);
         XinCommanderHandler.beginCombat(game, tile, unitHolder.getName());
-        CombatDiceLuckService.startCombat(game, tile);
+        CombatDiceLuckService.onCombatStart(game, tile);
         ThirtyKActionCardHooks.onGroundCombatStart(game, unitHolder);
         ThirtyKSecretHooks.onGroundCombatStart(game, unitHolder);
         String threadName = combatThreadName(game, player, player2, tile, null);

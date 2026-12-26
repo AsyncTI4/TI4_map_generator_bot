@@ -85,7 +85,7 @@ public class CombatDiceLuckService {
         return BUTTON_PREFIX + Engagement.current(game, position).encode();
     }
 
-    public static void startCombat(Game game, Tile tile) {
+    public static void onCombatStart(Game game, Tile tile) {
         new Engagement(tile.getPosition(), currentActivation(game)).remember(game);
     }
 
