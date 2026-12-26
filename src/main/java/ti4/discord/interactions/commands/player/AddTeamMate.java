@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
 import ti4.service.game.TeamMateAccessService;
 import ti4.service.megagame.MegagameFactionRoles;
 
@@ -45,6 +46,7 @@ class AddTeamMate extends GameStateSubcommand {
                 .toList();
 
         List<String> added = new ArrayList<>();
+        List<User> newTeammates = new ArrayList<>();
         List<String> alreadyOnTeam = new ArrayList<>();
         List<String> notOnServer = new ArrayList<>();
         for (User user : users) {
@@ -53,6 +55,7 @@ class AddTeamMate extends GameStateSubcommand {
             } else {
                 player.addTeamMateID(user.getId());
                 added.add(user.getAsMention());
+                newTeammates.add(user);
             }
             if (!TeamMateAccessService.isOnGameServer(game, user.getId())) {
                 notOnServer.add(user.getAsMention());
@@ -63,6 +66,7 @@ class AddTeamMate extends GameStateSubcommand {
         if (!added.isEmpty()) {
             game.setCommunityMode(true);
         }
+        SeatNoticeService.notifyTeammatesAdded(event, player, newTeammates);
 
         String team = player.getFaction() + "'s team.";
         String message = Stream.of(

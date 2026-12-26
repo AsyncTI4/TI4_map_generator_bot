@@ -316,4 +316,4 @@ The container stores its data in memory; stopping it discards the test data. Dat
 
 - You can use `/game swap` to switch seats with another player (a bot) in the game
 - You can use `/bothelper list_buttons` to find the buttonIDs in that message, which you can use to search the repo for the code that created that button
-- You can spoof a button with a specific buttonID with `/button spoof_id:{spoofedID}`
+- You can spoof a button with a specific buttonID with `/button spoof_id:{spoofedID}`, if you have a Bothelper role or higher

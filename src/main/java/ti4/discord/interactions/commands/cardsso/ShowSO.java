@@ -13,6 +13,8 @@ import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -82,5 +84,7 @@ class ShowSO extends GameStateSubcommand {
                 event, Msg.of("command.secretObjectiveShownPlayer").build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(targetPlayer, sb);
+        SeatNoticeService.notifyCardShownByOther(
+                event, player, targetPlayer, HandCards.SECRET_OBJECTIVES, KnownCardsService.secretObjectiveName(soID));
     }
 }

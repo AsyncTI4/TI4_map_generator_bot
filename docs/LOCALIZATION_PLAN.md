@@ -25,7 +25,7 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.
 - Pre-rendered art with English baked in: tiles, `strat_cards`, `hover_images`, `quick_reference`, and the 1,208 `imageURL` card scans.
-- Localized website (asyncti4.com) payloads. New exports carry ids, not names, so the site can localize later.
+- Localized website (asyncti4.com) payloads. The web data carries ids and the game's language, and the site translates itself from `translationsRu.ts` ([WEBSITE_INTEGRATION.md](../WEBSITE_INTEGRATION.md#translated-game-data)).
 - Games with AI seats. These stay English until the AI branch stops matching English labels.
 - Typed text commands (whisper `to<color> `, `endofround`, `[DELETE]`). These stay English and `/help` says so (§3.9).
 
@@ -748,4 +748,4 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 17. Cyrillic search: is ё/е folding enough, or is transliteration ("sabotazh") wanted too?
 18. ~~Should custom public objective saves migrate from English names to ids, or should dual-read stay for good?~~ Decided 2026-12-08: dual-read, migration deferred. Is all stored prose frozen in the language it was written in (the proposal), or should any of it be re-rendered?
 19. Number format: decimal comma in Russian output (the proposal)? Should all times move to Discord `<t:>` timestamps?
-20. What leak or coverage threshold opens Russian beyond the closed beta? Does the website need Russian at all?
+20. What leak or coverage threshold opens Russian beyond the closed beta? The website has its own Russian version.

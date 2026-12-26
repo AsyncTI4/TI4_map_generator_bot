@@ -80,12 +80,12 @@ class CompareActivityTimesTest {
         try (var generator = mockStatic(CreateGameButtonHandler.class);
                 var messages = mockStatic(MessageHelper.class)) {
             generator
-                    .when(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false))
+                    .when(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"))
                     .thenReturn("comparison");
 
             command.execute(event);
 
-            generator.verify(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false));
+            generator.verify(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"));
             messages.verify(() -> MessageHelper.sendMessageToThread(
                     channel,
                     Msg.of("stats.compareActivityTimes.compareActivityTimes"),
@@ -144,12 +144,12 @@ class CompareActivityTimesTest {
         try (var generator = mockStatic(CreateGameButtonHandler.class);
                 var messages = mockStatic(MessageHelper.class)) {
             generator
-                    .when(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false))
+                    .when(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"))
                     .thenReturn("comparison");
 
             command.execute(event);
 
-            generator.verify(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false));
+            generator.verify(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"));
             messages.verify(() -> MessageHelper.sendMessageToChannel(channel, "comparison"));
             messages.verifyNoMoreInteractions();
         }

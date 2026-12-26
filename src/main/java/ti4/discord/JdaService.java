@@ -298,6 +298,12 @@ public class JdaService {
             guildQuadrodenary = tryToInitGuild(args[20], true);
         }
 
+        var hub = DiscordHubConstants.RUSSIAN;
+        if (hub.configured() && !hub.ready(guildPrimary)) {
+            BotLogger.warning(
+                    "Russian recruitment unavailable. Check the primary forum, helper role, staff log, chronicles and #"
+                            + hub.names().replacements() + ".");
+        }
         if (isProduction()) leaveNonWhitelistedGuilds();
 
         // Check for and report a missing bot-log webhook

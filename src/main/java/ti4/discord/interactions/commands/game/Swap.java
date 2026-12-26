@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
 import ti4.service.game.SwapFactionService;
 
 class Swap extends GameStateSubcommand {
@@ -58,8 +59,7 @@ class Swap extends GameStateSubcommand {
             }
             User addedUser = addOption.getAsUser();
             SwapFactionService.secondHalfOfSwap(game, swapperPlayer, removedPlayer, addedUser, event);
-            MessageHelper.sendMessageToPlayerCardsInfoThread(swapperPlayer, swapperPlayer.getRepresentationUnfogged());
-            MessageHelper.sendMessageToPlayerCardsInfoThread(removedPlayer, removedPlayer.getRepresentationUnfogged());
+            SeatNoticeService.notifySeatsSwapped(event, swapperPlayer, removedPlayer);
         } else {
             MessageHelper.replyToMessage(event, "Specify player to swap");
         }

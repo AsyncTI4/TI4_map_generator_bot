@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
+import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.BeforeEach;
@@ -91,6 +92,33 @@ class LogOriginTest {
             assertThat(log)
                     .contains(
                             "Tester pressed button __**Roll Space Combat**__  `[combatRoll_307_space]` in: [pbd123-actions](https://discord.com/channels/1/2/3)");
+        }
+    }
+
+    @Test
+    void slashCommandLogLinksToTheEchoedCommandInItsChannel() {
+        try (MockedStatic<DateTimeHelper> mockedTime = mockStatic(DateTimeHelper.class);
+                MockedStatic<ActiveLeaseService> mockedActiveLeaseService = mockStatic(ActiveLeaseService.class)) {
+            mockedTime.when(DateTimeHelper::getCurrentTimestamp).thenReturn("`timestamp`");
+            mockedActiveLeaseService
+                    .when(ActiveLeaseService::getCurrentProcessLogPrefix)
+                    .thenReturn("");
+
+            MessageChannelUnion commandChannel = mock(MessageChannelUnion.class);
+            when(commandChannel.getName()).thenReturn("pbd123-actions");
+            when(event.getChannel()).thenReturn(commandChannel);
+            Message commandResponse = mock(Message.class);
+            when(commandResponse.getContentDisplay()).thenReturn("Tester used /ping");
+            when(commandResponse.getJumpUrl()).thenReturn("https://discord.com/channels/1/2/3");
+
+            String log =
+                    new SlashCommandEventLog(new LogOrigin(event, commandResponse), commandResponse).getLogString();
+
+            assertThat(log).isEqualTo("""
+                **__`timestamp`__** Tester used command `/ping` in: [pbd123-actions](https://discord.com/channels/1/2/3)
+                Response: Tester used /ping
+
+                """);
         }
     }
 

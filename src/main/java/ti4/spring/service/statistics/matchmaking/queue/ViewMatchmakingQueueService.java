@@ -13,10 +13,11 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.springframework.stereotype.Service;
-import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
+import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingSelectValues;
 import ti4.game.persistence.DatabasePersistenceGate;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
@@ -32,22 +33,23 @@ public class ViewMatchmakingQueueService {
     private final MatchmakingQueueMemberRepository memberRepository;
     private final MatchmakingQueueSearchRepository searchRepository;
 
-    public List<MessageEmbed> getMessageEmbeds(Boolean tiglFilter) {
+    public List<MessageEmbed> getMessageEmbeds(Boolean tiglFilter, MatchmakingPool pool) {
         if (DatabasePersistenceGate.isDisabled()) {
-            return List.of(messageEmbed("Queueing is currently disabled."));
+            return List.of(messageEmbed(Msg.of("setup.queue.disabled").build(pool.language()), pool));
         }
 
-        List<String> lines = new ArrayList<>(queuedPartyLines(tiglFilter));
-        lines.addAll(queuedGameLines(tiglFilter));
+        List<String> lines = new ArrayList<>(queuedPartyLines(tiglFilter, pool));
+        lines.addAll(queuedGameLines(tiglFilter, pool));
         if (lines.isEmpty()) {
-            return List.of(messageEmbed("There are no players in the queue right now."));
+            return List.of(messageEmbed(Msg.of("setup.queue.empty").build(pool.language()), pool));
         }
 
-        return paginateIntoEmbeds(lines);
+        return paginateIntoEmbeds(lines, pool);
     }
 
-    private List<String> queuedPartyLines(Boolean tiglFilter) {
+    private List<String> queuedPartyLines(Boolean tiglFilter, MatchmakingPool pool) {
         List<MatchmakingQueueParty> parties = partyRepository.findAllByQueuedTrueOrderByQueuedAtAsc().stream()
+                .filter(party -> party.accepts(pool))
                 .filter(party -> tiglFilter == null || party.isTigl() == tiglFilter)
                 .toList();
         if (parties.isEmpty()) {
@@ -62,17 +64,19 @@ public class ViewMatchmakingQueueService {
         for (MatchmakingQueueParty party : parties) {
             List<MatchmakingQueueMember> members = membersByParty.getOrDefault(party.getId(), List.of());
             UserSettings settings = UserSettingsManager.get(party.getLeaderId());
-            lines.add(describeQueueEntry(memberMentions(members), partyCriteria(settings, party.isTigl())));
+            lines.add(describeQueueEntry(pool, memberMentions(members), partyCriteria(settings, party.isTigl())));
         }
         return lines;
     }
 
-    private List<String> queuedGameLines(Boolean tiglFilter) {
-        Guild guild = JdaService.guildPrimary;
+    private List<String> queuedGameLines(Boolean tiglFilter, MatchmakingPool pool) {
+        Guild guild = pool.guild();
+        if (guild == null) return List.of();
         return searchRepository.findAllByOrderByCreatedAtAsc().stream()
+                .filter(search -> search.getPool() == pool)
                 .filter(search -> tiglFilter == null || search.isTigl() == tiglFilter)
                 .map(search -> describeQueueEntry(
-                        signedUpMentions(guild, search), MatchmakingQueueSearchService.toCriteria(search)))
+                        pool, signedUpMentions(guild, search), MatchmakingQueueSearchService.toCriteria(search)))
                 .toList();
     }
 
@@ -101,7 +105,7 @@ public class ViewMatchmakingQueueService {
         }
     }
 
-    private static List<MessageEmbed> paginateIntoEmbeds(List<String> partyLines) {
+    private static List<MessageEmbed> paginateIntoEmbeds(List<String> partyLines, MatchmakingPool pool) {
         List<String> pages = new ArrayList<>();
         StringBuilder page = new StringBuilder();
         for (String line : partyLines) {
@@ -121,16 +125,20 @@ public class ViewMatchmakingQueueService {
                     ? "Matchmaking Queue"
                     : "Matchmaking Queue (Page " + (i + 1) + "/" + pages.size() + ")";
             embeds.add(new EmbedBuilder()
-                    .setTitle(title)
+                    .setTitle(
+                            pool == MatchmakingPool.EN
+                                    ? title
+                                    : Msg.of("setup.queue.title").build(pool.language()) + " (" + (i + 1) + "/"
+                                            + pages.size() + ")")
                     .setDescription(pages.get(i))
                     .build());
         }
         return embeds;
     }
 
-    private static MessageEmbed messageEmbed(String description) {
+    private static MessageEmbed messageEmbed(String description, MatchmakingPool pool) {
         return new EmbedBuilder()
-                .setTitle("Matchmaking Queue")
+                .setTitle(Msg.of("setup.queue.title").build(pool.language()))
                 .setDescription(description)
                 .build();
     }
@@ -150,7 +158,8 @@ public class ViewMatchmakingQueueService {
                 settings.getMatchmakingTiglRanks());
     }
 
-    private static String describeQueueEntry(String mentions, PlayerSearchCriteria criteria) {
+    private static String describeQueueEntry(MatchmakingPool pool, String mentions, PlayerSearchCriteria criteria) {
+        if (pool == MatchmakingPool.RU) return "\n" + mentions + " — " + MatchmakingSelectValues.describe(criteria);
         StringBuilder line = new StringBuilder("\n• ").append(mentions).append(" — ");
         line.append(joinInOrder(criteria.playerCounts(), MatchmakingOptions.PLAYER_COUNT_OPTIONS, "/"))
                 .append("p");

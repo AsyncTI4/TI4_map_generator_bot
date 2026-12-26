@@ -53,6 +53,7 @@ public class CloneGameService {
         game.setMainChannelID(actionsChannel.getId());
         game.setName(cloneName);
         game.shuffleDecks();
+        LanguageHelperAccessService.grant(game);
         // CREATE BOT/MAP THREAD
         ThreadChannel botThread =
                 actionsChannel.createThreadChannel(newBotThreadName).complete();

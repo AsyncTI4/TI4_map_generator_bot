@@ -2962,14 +2962,14 @@ public class ActionCardHelper {
                         Mapper.getActionCard(acID).getName()));
     }
 
-    public static void showAll(Player player, Player player2, Game game) {
+    public static boolean showAll(Player player, Player player2, Game game) {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != player2) {
             MessageHelper.sendMessageToChannel(
                     player2.getCorrectChannel(),
                     player2.getRepresentation()
                             + ", you cannot look at " + player.getRepresentationNoPing() + "'s"
                             + " Action Cards because they have _Astromantic Cloak (Steel)!");
-            return;
+            return false;
         }
         KnownCardsService.recordHandShown(player2, player, KnownCardType.ACTION_CARD);
         SupportedLanguage ownerLanguage = Lang.of(player);
@@ -3003,6 +3003,7 @@ public class ActionCardHelper {
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, sa.toString());
         MessageHelper.sendMessageToPlayerCardsInfoThread(player2, sb.toString());
+        return true;
     }
 
     public static String actionCardListCondensedNoIds(List<String> discards, String title) {

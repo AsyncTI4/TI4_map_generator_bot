@@ -4,6 +4,7 @@ import java.util.Collection;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import ti4.discord.DiscordHubConstants;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -39,12 +40,14 @@ public final class Lang {
         if (game != null) {
             return of(game);
         }
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel())) return DiscordHubConstants.RUSSIAN.language();
         ManagedGame managed = gameForChannel(event.getChannel());
         if (managed != null) return of(managed);
         return SupportedLanguage.fromDiscordLocale(event.getUserLocale()).orElse(SupportedLanguage.EN);
     }
 
     public static SupportedLanguage forChannel(@Nullable Channel channel) {
+        if (DiscordHubConstants.RUSSIAN.contains(channel)) return DiscordHubConstants.RUSSIAN.language();
         return of(gameForChannel(channel));
     }
 

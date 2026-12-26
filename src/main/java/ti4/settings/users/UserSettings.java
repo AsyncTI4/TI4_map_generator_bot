@@ -70,6 +70,7 @@ public class UserSettings {
     private List<String> matchmakingRestrictions;
     private String matchmakingMaxQueueTime;
     private List<String> matchmakingAvoidList;
+    private List<String> matchmakingLanguages;
     private List<String> matchmakingTiglRanks;
 
     UserSettings(String userId) {
@@ -110,6 +111,10 @@ public class UserSettings {
 
     public List<String> getMatchmakingTiglRanks() {
         return Objects.requireNonNullElse(matchmakingTiglRanks, Collections.emptyList());
+    }
+
+    public List<String> getMatchmakingLanguages() {
+        return Objects.requireNonNullElse(matchmakingLanguages, Collections.emptyList());
     }
 
     public List<String> getMatchmakingAvoidList() {
@@ -192,6 +197,10 @@ public class UserSettings {
         }
 
         return result.isEmpty() ? null : result.toString();
+    }
+
+    public static boolean hasEnoughActivity(String activity) {
+        return !getHotHours(activity).isEmpty();
     }
 
     public static String summarizeActiveHoursEmoji(String activity) {
