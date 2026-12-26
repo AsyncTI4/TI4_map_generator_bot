@@ -1,0 +1,62 @@
+{
+  "absol_codex": {
+    "name": "Кодекс",
+    "shortName": "Кодекс"
+  },
+  "absol_dominusorb": {
+    "name": "Сфера Господства",
+    "shortName": "Сфера Господства"
+  },
+  "absol_dynamiscore": {
+    "name": "Ядро Динамиса",
+    "shortName": "Ядро Динамиса"
+  },
+  "absol_emelpar": {
+    "name": "Скипетр Эмелпара",
+    "shortName": "Скипетр Эмелпара"
+  },
+  "absol_emphidia": {
+    "name": "Корона Эмфидии",
+    "shortName": "Корона Эмфидии"
+  },
+  "absol_jr": {
+    "name": "JR-XS455-O",
+    "shortName": "JR-XS455-O"
+  },
+  "absol_mawofworlds": {
+    "name": "Пасть Миров",
+    "shortName": "Пасть Миров"
+  },
+  "absol_nanoforge": {
+    "name": "Нанокузня",
+    "shortName": "Нанокузня"
+  },
+  "absol_obsidian": {
+    "name": "Обсидиан",
+    "shortName": "Обсидиан"
+  },
+  "absol_prophetstears": {
+    "name": "Слёзы Пророка",
+    "shortName": "Слёзы Пророка"
+  },
+  "absol_shardofthethrone1": {
+    "name": "Осколок Трона (1)",
+    "shortName": "Осколок Трона (1)"
+  },
+  "absol_shardofthethrone2": {
+    "name": "Осколок Трона (2)",
+    "shortName": "Осколок Трона (2)"
+  },
+  "absol_shardofthethrone3": {
+    "name": "Осколок Трона (3)",
+    "shortName": "Осколок Трона (3)"
+  },
+  "absol_stellarconverter": {
+    "name": "Звёздный Конвертер",
+    "shortName": "Звёздный Конвертер"
+  },
+  "absol_thalnos": {
+    "name": "Корона Талноса",
+    "shortName": "Корона Талноса"
+  }
+}
