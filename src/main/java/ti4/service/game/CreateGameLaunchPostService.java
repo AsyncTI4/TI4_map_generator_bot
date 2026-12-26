@@ -6,14 +6,16 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.DiscordHubConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
-import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingButtonHandler;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -41,9 +43,35 @@ public class CreateGameLaunchPostService {
 
     public static void postLaunchButtons(
             ThreadChannel channel, List<Member> members, String gameFunName, Consumer<Message> onPosted) {
-        var language = DiscordHubConstants.RUSSIAN.contains(channel)
-                ? DiscordHubConstants.RUSSIAN.language()
-                : Lang.forChannel(channel);
+        signupPost(channel, channel.getGuild(), members, gameFunName)
+                .queueAfter(
+                        2,
+                        TimeUnit.SECONDS,
+                        posted -> {
+                            CreateGameButtonHandler.rememberName(posted, gameFunName);
+                            onPosted.accept(posted);
+                        },
+                        BotLogger::catchRestError);
+    }
+
+    public static void postLaunchButtonsNow(
+            MessageChannel channel, Guild guild, List<Member> members, String gameFunName) {
+        signupPost(channel, guild, members, gameFunName)
+                .queue(posted -> CreateGameButtonHandler.rememberName(posted, gameFunName), BotLogger::catchRestError);
+    }
+
+    private static MessageCreateAction signupPost(
+            MessageChannel channel, Guild guild, List<Member> members, String gameFunName) {
+        String instructions = DiscordHubConstants.RUSSIAN.contains(channel)
+                ? ""
+                : Msg.of("setup.launch.instructions").build(Lang.forChannel(channel)) + "\n";
+        return channel.sendMessage(instructions
+                        + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName, guild, channel))
+                .addComponents(signupButtons(channel));
+    }
+
+    private static List<ActionRow> signupButtons(MessageChannel channel) {
+        var language = Lang.forChannel(channel);
         List<ActionRow> rows = new ArrayList<>();
         rows.add(ActionRow.of(
                 Buttons.green("joinGameList", Msg.of("setup.createGame.joinGame.button"), language),
@@ -51,11 +79,7 @@ public class CreateGameLaunchPostService {
                 Buttons.gray("editPlayers~MDL", Msg.of("setup.createGame.addPlayers.button"), language),
                 Buttons.gray("removePlayers~MDL", Msg.of("setup.createGame.removePlayers.button"), language),
                 Buttons.gray("addSillyName~MDL", Msg.of("setup.createGame.setGameName.button"), language)));
-        String parentName = channel.getParentChannel().getName();
-        if (DiscordHubConstants.RUSSIAN.isForum(channel)
-                || !DiscordHubConstants.RUSSIAN.contains(channel)
-                        && (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
-                                || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName))) {
+        if (offersMatchmaking(channel)) {
             rows.add(ActionRow.of(
                     Buttons.green(
                             "searchForPlayers~MDL",
@@ -67,22 +91,14 @@ public class CreateGameLaunchPostService {
                             language)));
         }
         rows.add(ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGame.launchGame.button"), language)));
+        return rows;
+    }
 
-        if (DiscordHubConstants.RUSSIAN.isForum(channel))
-            rows.add(ActionRow.of(MatchmakingButtonHandler.russianPanel()));
-        String message = (DiscordHubConstants.RUSSIAN.contains(channel)
-                        ? ""
-                        : Msg.of("setup.launch.instructions").build(language) + "\n")
-                + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName, channel.getGuild(), channel);
-        channel.sendMessage(message)
-                .addComponents(rows)
-                .queueAfter(
-                        2,
-                        TimeUnit.SECONDS,
-                        messagePosted -> {
-                            CreateGameButtonHandler.rememberName(messagePosted, gameFunName);
-                            onPosted.accept(messagePosted);
-                        },
-                        BotLogger::catchRestError);
+    private static boolean offersMatchmaking(MessageChannel channel) {
+        if (!(channel instanceof ThreadChannel thread)) return false;
+        if (DiscordHubConstants.RUSSIAN.contains(thread)) return DiscordHubConstants.RUSSIAN.isForum(thread);
+        String parentName = thread.getParentChannel().getName();
+        return MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
+                || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName);
     }
 }

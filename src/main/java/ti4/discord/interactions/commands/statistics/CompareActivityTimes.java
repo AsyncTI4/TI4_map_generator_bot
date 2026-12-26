@@ -69,7 +69,7 @@ class CompareActivityTimes extends Subcommand {
             return;
         }
 
-        String message = CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false);
+        String message = CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times");
         if (members.size() > 10) {
             MessageHelper.sendMessageToThread(
                     event.getChannel(),
