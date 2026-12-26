@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -18,6 +19,7 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -218,7 +220,14 @@ public class AutoPingCron {
                 && ((long) hoursBetweenPings * (pingNumber - 1)) < REPLACEMENT_REMINDER_AFTER_HOURS;
         if (!shouldSendReminder) return;
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), CronMessages.replacementReminder(game.getPing()), game);
+                game.getMainGameChannel(),
+                RecruitmentHub.RUSSIAN.supports(game)
+                        ? Msg.of("cron.autoping.localReplacement")
+                                .with("gamePing", Arg.raw(game.getPing()))
+                                .with("role", RecruitmentHub.RUSSIAN.helperLabel(game.getGuild()))
+                                .with("channel", RecruitmentHub.RUSSIAN.replacementLink())
+                        : CronMessages.replacementReminder(game.getPing()),
+                game);
     }
 
     private static void agendaPhasePing(Game game, long milliSinceLastPing) {

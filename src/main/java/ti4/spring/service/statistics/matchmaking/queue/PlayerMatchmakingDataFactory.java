@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
-import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.discord.utility.DiscordRoleUtility;
 import ti4.game.persistence.GameManager;
@@ -37,11 +36,11 @@ class PlayerMatchmakingDataFactory {
                 .map(MatchmakingQueueMember::getUserId)
                 .collect(Collectors.toSet());
         Map<String, Rating> ratings = MatchmakingRatingEventService.get().getPlayerRatings(userIds);
-        Guild guild = JdaService.guildPrimary;
         Instant now = Instant.now();
 
         Map<MatchmakingQueueMember, PlayerMatchmakingData> matchmakingData = new HashMap<>();
         for (QueuedParty queuedParty : parties) {
+            Guild guild = queuedParty.party().getPool().guild();
             UserSettings leaderSettings = queuedParty.leaderSettings();
             List<String> leaderRestrictions = leaderSettings.getMatchmakingRestrictions();
             boolean tigl = queuedParty.party().isTigl();
@@ -57,7 +56,7 @@ class PlayerMatchmakingDataFactory {
     }
 
     static Map<String, PlayerMatchmakingData> buildForUsers(List<String> userIds, List<String> leaderRestrictions) {
-        return buildForUsers(userIds, leaderRestrictions, false, List.of(), Duration.ZERO);
+        return buildForUsers(userIds, leaderRestrictions, false, List.of(), Duration.ZERO, MatchmakingPool.EN);
     }
 
     static Map<String, PlayerMatchmakingData> buildForUsers(
@@ -65,9 +64,10 @@ class PlayerMatchmakingDataFactory {
             List<String> leaderRestrictions,
             boolean tigl,
             List<String> tiglRanks,
-            Duration queueWait) {
+            Duration queueWait,
+            MatchmakingPool pool) {
         Map<String, Rating> ratings = MatchmakingRatingEventService.get().getPlayerRatings(new HashSet<>(userIds));
-        Guild guild = JdaService.guildPrimary;
+        Guild guild = pool.guild();
 
         Map<String, PlayerMatchmakingData> dataById = new HashMap<>();
         for (String id : userIds) {

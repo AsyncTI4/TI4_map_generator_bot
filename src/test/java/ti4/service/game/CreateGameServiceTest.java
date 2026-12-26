@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
@@ -42,6 +44,30 @@ import ti4.testUtils.BaseTi4Test;
 class CreateGameServiceTest extends BaseTi4Test {
 
     private boolean originalTestingMode;
+
+    @Test
+    void newCategoryRequiresThreeFreeChannelSlots() {
+        Guild guild = mock(Guild.class);
+        when(guild.getChannels()).thenReturn(Collections.nCopies(497, null));
+        assertThat(CreateGameService.hasRoomForGameAndCategory(guild)).isTrue();
+        when(guild.getChannels()).thenReturn(Collections.nCopies(498, null));
+        assertThat(CreateGameService.hasRoomForGameAndCategory(guild)).isFalse();
+    }
+
+    @Test
+    void firstRematchSaveKeepsTheOriginalLanguage() {
+        Member owner = mock(Member.class);
+        when(owner.getId()).thenReturn("123456789");
+        when(owner.getEffectiveName()).thenReturn("Owner");
+        Game original = mock(Game.class);
+        when(original.getLanguage()).thenReturn("ru", "en");
+        try (MockedStatic<GameManager> games = mockStatic(GameManager.class)) {
+            assertThat(RematchService.createRematch(original, "pbd1b", owner).getLanguage())
+                    .isEqualTo("ru");
+            assertThat(RematchService.createRematch(original, "pbd2b", owner).getLanguage())
+                    .isEqualTo("en");
+        }
+    }
 
     @Test
     void firstSaveUsesTheRequestedLanguageAndDefaultsToEnglish() {

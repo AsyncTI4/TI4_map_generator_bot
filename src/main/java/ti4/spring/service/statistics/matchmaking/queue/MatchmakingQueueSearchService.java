@@ -17,6 +17,7 @@ import net.dv8tion.jda.api.requests.ErrorResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ti4.discord.JdaService;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.game.persistence.DatabasePersistenceGate;
 import ti4.helpers.TIGLHelper;
@@ -33,9 +34,10 @@ public class MatchmakingQueueSearchService {
     }
 
     @Transactional
-    public void register(String threadId, String messageId, PlayerSearchCriteria criteria) {
+    public void register(String threadId, String messageId, PlayerSearchCriteria criteria, MatchmakingPool pool) {
         if (DatabasePersistenceGate.isDisabled()) return;
         MatchmakingQueueSearch search = repository.findByThreadId(threadId).orElseGet(MatchmakingQueueSearch::new);
+        search.setPool(pool);
         search.setThreadId(threadId);
         search.setMessageId(messageId);
         search.setPlayerCounts(join(criteria.playerCounts()));
@@ -145,10 +147,9 @@ public class MatchmakingQueueSearchService {
 
     public void search() {
         if (DatabasePersistenceGate.isDisabled()) return;
-        Guild guild = JdaService.guildPrimary;
-        if (guild == null) return;
-
         for (MatchmakingQueueSearch search : repository.findAll()) {
+            Guild guild = search.getPool().guild();
+            if (guild == null) continue;
             String threadId = search.getThreadId();
             ThreadChannel thread = guild.getThreadChannelById(threadId);
             if (thread == null || thread.isArchived() || thread.isLocked()) {
@@ -156,6 +157,8 @@ public class MatchmakingQueueSearchService {
                 repository.deleteByThreadId(threadId);
                 continue;
             }
+            if (search.getPool() != MatchmakingPool.of(thread)
+                    || (search.getPool() == MatchmakingPool.RU && !RecruitmentHub.RUSSIAN.isForum(thread))) continue;
             PlayerSearchCriteria criteria = toCriteria(search);
             Set<String> exemptUserIds = exemptUserIds(search);
             thread.retrieveMessageById(search.getMessageId())

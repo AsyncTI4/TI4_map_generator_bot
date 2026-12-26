@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.settings.users.UserSettings;
+import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.statistics.matchmaking.MatchmakingRatingEventService;
 import ti4.testUtils.BaseTi4Test;
 
@@ -52,6 +56,138 @@ class MatchmakerServiceTest extends BaseTi4Test {
     void closeStaticMocks() {
         notifier.close();
         ratingService.close();
+    }
+
+    @Test
+    void recruitmentSearchOnlySeatsLocalPlayersQueuedInTheSameLanguage() {
+        Guild guild = mock(Guild.class);
+        when(guild.getId()).thenReturn("999");
+        when(guild.getMemberById("ru")).thenReturn(mock(Member.class));
+        when(guild.getMemberById("en")).thenReturn(mock(Member.class));
+        addSoloParty("ru", Duration.ofMinutes(5));
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        long bilingual = addSoloParty("both", Duration.ofMinutes(4));
+        parties.getLast().party().setPool(MatchmakingPool.RU);
+        parties.getLast().party().setAcceptedPools(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
+        when(guild.getMemberById("both")).thenReturn(mock(Member.class));
+        addSoloParty("gone", Duration.ofMinutes(4));
+        long eligible = addSoloParty("en", Duration.ofMinutes(3));
+
+        var criteria = new PlayerSearchCriteria(
+                List.of("3"),
+                List.of("10"),
+                List.of(MatchmakingOptions.POK_AND_TE_EXPANSION_OPTION),
+                List.of(MatchmakingOptions.SLOWER_PACE_OPTION),
+                List.of(),
+                false,
+                List.of());
+        var search = new PlayerSearchService(queueStore, new PendingMatchPosts());
+        assertThat(search.searchAndAdd(criteria, List.of(), Set.of(), Duration.ZERO, guild, MatchmakingPool.EN))
+                .containsExactly("both", "en");
+        verify(queueStore).deleteParties(List.of(bilingual, eligible));
+    }
+
+    @Test
+    void queueRejectsDisjointLanguagesAndSavesTheCommonChoice() {
+        long id = addSoloParty("p1", Duration.ZERO);
+        var party = parties.getFirst();
+        party.party().setQueued(false);
+        when(queueStore.findMember("p1")).thenReturn(Optional.of(party.members().getFirst()));
+        when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
+        var ids = List.of("p1", "p2");
+        when(queueStore.partyMemberIds("p1")).thenReturn(ids);
+        var leader = settings();
+        var other = settings();
+        leader.setMatchmakingLanguages(List.of("ru"));
+        other.setMatchmakingLanguages(List.of("en"));
+        try (var users = Mockito.mockStatic(UserSettingsManager.class);
+                var pools = availablePools(MatchmakingPool.EN, MatchmakingPool.RU)) {
+            users.when(() -> UserSettingsManager.getAll(ids)).thenReturn(Map.of("p1", leader, "p2", other));
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
+            verify(queueStore, never()).markQueued(party.party(), "p1", false);
+            leader.setMatchmakingLanguages(List.of("ru", "en"));
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isEmpty();
+            verify(queueStore).markQueued(party.party(), "p1", false);
+            assertThat(matchmakerService.queuedLanguages("p1")).containsExactly(MatchmakingPool.EN);
+        }
+    }
+
+    @Test
+    void englishControlsCannotRemoveOrTransferARussianParty() {
+        long id = addSoloParty("p1", Duration.ofMinutes(1));
+        var party = parties.getFirst();
+        party.party().setPool(MatchmakingPool.RU);
+        when(queueStore.findMember("p1")).thenReturn(Optional.of(party.members().getFirst()));
+        when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
+
+        try (var pools = availablePools(MatchmakingPool.EN, MatchmakingPool.RU)) {
+            assertThat(matchmakerService.inOtherPool("p1", MatchmakingPool.EN)).isTrue();
+            assertThat(matchmakerService.leaveQueue("p1", MatchmakingPool.EN)).isFalse();
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isPresent();
+        }
+        assertThat(party.party().getPool()).isEqualTo(MatchmakingPool.RU);
+        verify(queueStore, never()).deleteParties(any());
+    }
+
+    // Joining or launching any game, tournaments included, must not leave the player queued for another one.
+    @Test
+    void joiningAGameRemovesAPartyQueuedInTheOtherLanguage() {
+        long id = addRussianParty("p1");
+
+        try (var pools = availablePools(MatchmakingPool.EN, MatchmakingPool.RU)) {
+            assertThat(matchmakerService.leaveQueue("p1")).isTrue();
+        }
+
+        verify(queueStore).deleteParties(List.of(id));
+    }
+
+    @Test
+    void aRussianPartyCanLeaveFromEnglishOnceTheRussianSectionIsUnavailable() {
+        long id = addRussianParty("p1");
+        parties.getFirst().party().setQueued(false);
+
+        try (var pools = availablePools(MatchmakingPool.EN)) {
+            assertThat(matchmakerService.inOtherPool("p1", MatchmakingPool.EN)).isFalse();
+            assertThat(matchmakerService.leaveQueue("p1", MatchmakingPool.EN)).isTrue();
+        }
+
+        verify(queueStore).deleteParties(List.of(id));
+    }
+
+    @Test
+    void aRussianOnlyGroupCanQueueInEnglishOnceTheRussianSectionIsUnavailable() {
+        addRussianParty("p1");
+        var party = parties.getFirst().party();
+        party.setQueued(false);
+        when(queueStore.partyMemberIds("p1")).thenReturn(List.of("p1"));
+        var russianOnly = settings();
+        russianOnly.setMatchmakingLanguages(List.of("ru"));
+
+        try (var users = Mockito.mockStatic(UserSettingsManager.class);
+                var pools = availablePools(MatchmakingPool.EN)) {
+            users.when(() -> UserSettingsManager.getAll(List.of("p1"))).thenReturn(Map.of("p1", russianOnly));
+            assertThat(matchmakerService.queue("p1", false, MatchmakingPool.EN)).isEmpty();
+        }
+
+        verify(queueStore).markQueued(party, "p1", false);
+        assertThat(party.getPool()).isEqualTo(MatchmakingPool.EN);
+        assertThat(party.acceptedPools()).containsExactly(MatchmakingPool.EN);
+    }
+
+    private long addRussianParty(String userId) {
+        long id = addSoloParty(userId, Duration.ofMinutes(1));
+        QueuedParty party = parties.getLast();
+        party.party().setPool(MatchmakingPool.RU);
+        when(queueStore.findMember(userId))
+                .thenReturn(Optional.of(party.members().getFirst()));
+        when(queueStore.findParty(id)).thenReturn(Optional.of(party.party()));
+        return id;
+    }
+
+    private static MockedStatic<MatchmakingPool> availablePools(MatchmakingPool... available) {
+        MockedStatic<MatchmakingPool> pools = Mockito.mockStatic(MatchmakingPool.class, Mockito.CALLS_REAL_METHODS);
+        pools.when(MatchmakingPool::available).thenReturn(List.of(available));
+        return pools;
     }
 
     @Test
@@ -159,6 +295,7 @@ class MatchmakerServiceTest extends BaseTi4Test {
         group.setId(7L);
         when(queueStore.findMember("p1")).thenReturn(Optional.of(member));
         when(queueStore.findParty(7L)).thenReturn(Optional.of(group));
+        when(queueStore.partyMemberIds("p1")).thenReturn(List.of("p1", "p2"));
 
         Optional<String> error = matchmakerService.queue("p1", true);
 

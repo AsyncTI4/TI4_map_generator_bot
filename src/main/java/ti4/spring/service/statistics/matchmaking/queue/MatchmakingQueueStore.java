@@ -53,8 +53,9 @@ class MatchmakingQueueStore {
                 .orElse(List.of(userId));
     }
 
-    void createUnqueuedGroup(List<String> userIds) {
+    void createUnqueuedGroup(List<String> userIds, MatchmakingPool pool) {
         MatchmakingQueueParty party = new MatchmakingQueueParty();
+        party.setPool(pool);
         party.setQueued(false);
         long partyId = partyRepository.save(party).getId();
         saveMembers(userIds, partyId);
@@ -68,8 +69,10 @@ class MatchmakingQueueStore {
         partyRepository.save(party);
     }
 
-    void createSoloQueuedParty(String leaderId, boolean tigl) {
+    void createSoloQueuedParty(String leaderId, boolean tigl, MatchmakingPool pool, List<MatchmakingPool> shared) {
         MatchmakingQueueParty party = new MatchmakingQueueParty();
+        party.setPool(pool);
+        party.setAcceptedPools(shared);
         party.setQueued(true);
         party.setTigl(tigl);
         party.setQueuedAt(Instant.now());

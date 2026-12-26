@@ -10,8 +10,10 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
+import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingButtonHandler;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -23,10 +25,6 @@ public class CreateGameLaunchPostService {
     private static final String MAKING_PRIVATE_GAMES_CHANNEL = "making-private-games";
     public static final String MAKING_TIGL_GAMES_CHANNEL = "making-tigl-games";
     private static final String MAKING_SUPERFAST_GAMES_CHANNEL = "making-superfast-games";
-
-    private static final String CREATE_GAME_FLOW_MESSAGE = """
-        To launch a new game, please use the buttons. Players can add themselves or you can add them manually. Once all players are added, press the launch button.
-        """;
 
     public static boolean isCreateGameLaunchParentName(String parentName) {
         return MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
@@ -41,7 +39,8 @@ public class CreateGameLaunchPostService {
 
     public static void postLaunchButtons(
             ThreadChannel channel, List<Member> members, String gameFunName, Consumer<Message> onPosted) {
-        var language = Lang.forChannel(channel);
+        var language =
+                RecruitmentHub.RUSSIAN.contains(channel) ? RecruitmentHub.RUSSIAN.language() : Lang.forChannel(channel);
         List<ActionRow> rows = new ArrayList<>();
         rows.add(ActionRow.of(
                 Buttons.green("joinGameList", Msg.of("setup.createGame.joinGame.button"), language),
@@ -50,8 +49,10 @@ public class CreateGameLaunchPostService {
                 Buttons.gray("removePlayers~MDL", Msg.of("setup.createGame.removePlayers.button"), language),
                 Buttons.gray("addSillyName~MDL", Msg.of("setup.createGame.setGameName.button"), language)));
         String parentName = channel.getParentChannel().getName();
-        if (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
-                || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName)) {
+        if (RecruitmentHub.RUSSIAN.isForum(channel)
+                || !RecruitmentHub.RUSSIAN.contains(channel)
+                        && (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
+                                || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName))) {
             rows.add(ActionRow.of(
                     Buttons.green(
                             "searchForPlayers~MDL",
@@ -64,10 +65,20 @@ public class CreateGameLaunchPostService {
         }
         rows.add(ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGame.launchGame.button"), language)));
 
-        String message =
-                CREATE_GAME_FLOW_MESSAGE + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName);
+        if (RecruitmentHub.RUSSIAN.isForum(channel)) rows.add(ActionRow.of(MatchmakingButtonHandler.russianPanel()));
+        String message = (RecruitmentHub.RUSSIAN.contains(channel)
+                        ? ""
+                        : Msg.of("setup.launch.instructions").build(language) + "\n")
+                + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName, channel.getGuild(), channel);
         channel.sendMessage(message)
                 .addComponents(rows)
-                .queueAfter(2, TimeUnit.SECONDS, onPosted, BotLogger::catchRestError);
+                .queueAfter(
+                        2,
+                        TimeUnit.SECONDS,
+                        messagePosted -> {
+                            CreateGameButtonHandler.rememberName(messagePosted, gameFunName);
+                            onPosted.accept(messagePosted);
+                        },
+                        BotLogger::catchRestError);
     }
 }

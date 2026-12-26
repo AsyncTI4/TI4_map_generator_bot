@@ -115,7 +115,9 @@ class MatchmakingGrouper {
                 for (String victoryPointGoal : settings.getMatchmakingVictoryPointGoals()) {
                     for (String expansion : settings.getMatchmakingExpansions()) {
                         for (String pace : settings.getMatchmakingPaces()) {
-                            configs.add(new GameConfig(playerCount, victoryPointGoal, expansion, pace));
+                            for (MatchmakingPool pool : party.party().acceptedPools()) {
+                                configs.add(new GameConfig(playerCount, victoryPointGoal, expansion, pace, pool));
+                            }
                         }
                     }
                 }
@@ -146,7 +148,8 @@ class MatchmakingGrouper {
                 config.expansion(),
                 config.pace(),
                 restrictions,
-                tiglRanksForGame(members, playerMatchmakingData));
+                tiglRanksForGame(members, playerMatchmakingData),
+                config.pool());
         MatchDescriber.logFormedMatch(game, playerMatchmakingData);
         return game;
     }
