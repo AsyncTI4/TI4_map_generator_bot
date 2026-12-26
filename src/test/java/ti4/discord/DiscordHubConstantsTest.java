@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -15,20 +16,27 @@ import java.util.List;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.attribute.ICategorizableChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.unions.IThreadContainerUnion;
+import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.i18n.SupportedLanguage;
+import ti4.service.game.CreateGameService;
+import ti4.settings.users.UserSettings;
+import ti4.settings.users.UserSettingsManager;
 
-class RecruitmentHubTest {
-    private final RecruitmentHub hub = RecruitmentHub.RUSSIAN;
+class DiscordHubConstantsTest {
+    private final DiscordHubConstants hub = DiscordHubConstants.RUSSIAN;
     private final ForumChannel recruitment = mock(ForumChannel.class);
     private final Role helper = mock(Role.class);
     private final TextChannel staff = mock(TextChannel.class);
@@ -95,6 +103,33 @@ class RecruitmentHubTest {
     }
 
     @Test
+    void launchCooldownIsSkippedForHelpersOnlyInTheRussianSection() {
+        Category russian = recruitment.getParentCategory();
+        Member member = mock(Member.class);
+        when(member.getGuild()).thenReturn(guild);
+        when(member.getRoles()).thenReturn(List.of(helper));
+        User user = mock(User.class);
+        when(user.getId()).thenReturn("301");
+        MessageChannelUnion channel = mock(
+                MessageChannelUnion.class,
+                withSettings().extraInterfaces(GuildChannel.class, ICategorizableChannel.class));
+        when(((GuildChannel) channel).getGuild()).thenReturn(guild);
+        when(((ICategorizableChannel) channel).getParentCategory()).thenReturn(russian);
+        ButtonInteractionEvent event = mock(ButtonInteractionEvent.class);
+        when(event.getUser()).thenReturn(user);
+        when(event.getMember()).thenReturn(member);
+        when(event.getChannel()).thenReturn(channel);
+        UserSettings settings = mock(UserSettings.class);
+        when(settings.isLockedFromCreatingGames()).thenReturn(true);
+        try (var userSettings = mockStatic(UserSettingsManager.class)) {
+            userSettings.when(() -> UserSettingsManager.get("301")).thenReturn(settings);
+            assertFalse(CreateGameService.isLockedFromCreatingGames(event));
+            when(((ICategorizableChannel) channel).getParentCategory()).thenReturn(mock(Category.class));
+            assertTrue(CreateGameService.isLockedFromCreatingGames(event));
+        }
+    }
+
+    @Test
     void languageFollowsGameAcrossHosts() {
         Game game = mock(Game.class);
         when(game.getLanguage()).thenReturn("ru");
@@ -150,6 +185,7 @@ class RecruitmentHubTest {
         when(forum.getName()).thenReturn("создание-закрытых-игр");
         when(((ICategorizableChannel) forum).getParentCategory()).thenReturn(russian);
         assertTrue(hub.isSignupForum(post));
+        assertTrue(hub.isPrivateForum(post));
         assertFalse(hub.isForum(post));
 
         when(forum.getName()).thenReturn("поиск-замены");

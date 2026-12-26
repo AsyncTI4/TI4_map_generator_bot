@@ -1,11 +1,14 @@
 package ti4.service.bothelper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.selections.SelectOption;
@@ -18,9 +21,11 @@ import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
+import net.dv8tion.jda.api.interactions.Interaction;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.cron.CronManager;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
@@ -36,22 +41,61 @@ public class BothelperDashboardService {
     private static final String DASHBOARD_CHANNEL_NAME = "bothelper-dashboard";
     private static final String BUTTON_ID = "bothelperDashboard_manageRoles";
     private static final String SELECTION_ID = "bothelperManageRoles";
-    private static final String BOTHELPER_ROLE_NAME = "Bothelper";
+    private static final String RUSSIAN_SELECTION_ID = "russianHelperManageRoles";
     private static final int MAX_SELECT_OPTIONS = 25;
+
+    private enum HelperRole {
+        BOTHELPER(DiscordHubConstants.ENGLISH.names().helper(), SELECTION_ID),
+        RUSSIAN(DiscordHubConstants.RUSSIAN.names().helper(), RUSSIAN_SELECTION_ID);
+
+        private final String roleName;
+        private final String selectionId;
+
+        HelperRole(String roleName, String selectionId) {
+            this.roleName = roleName;
+            this.selectionId = selectionId;
+        }
+
+        @Nullable
+        private Role on(Guild guild) {
+            return this == RUSSIAN
+                    ? DiscordHubConstants.RUSSIAN.helper(guild)
+                    : DiscordRoleUtility.getRole(roleName, guild);
+        }
+
+        private boolean mayBeManagedBy(Interaction event) {
+            return this == RUSSIAN
+                    ? DiscordHubConstants.RUSSIAN.isPrimaryHelper(event.getUser())
+                    : CommandHelper.hasRole(event, JdaService.bothelperRoles);
+        }
+
+        private static List<HelperRole> manageableBy(Interaction event) {
+            return Arrays.stream(values())
+                    .filter(role -> role.mayBeManagedBy(event))
+                    .toList();
+        }
+    }
 
     // ---------------------------------------------------------------------------
     // Dashboard content builder
     // ---------------------------------------------------------------------------
 
-    private static String buildDashboardContent() {
-        Set<String> uniqueUserIds = new HashSet<>();
-        StringBuilder sb = new StringBuilder("# __Bothelper Dashboard__\n");
+    static String buildDashboardContent() {
+        String content = "# __Bothelper Dashboard__\n" + describeMembers(HelperRole.BOTHELPER, "Total Bothelpers");
+        boolean russianRoleExists =
+                JdaService.serversToCreateNewGamesOn.stream().anyMatch(guild -> HelperRole.RUSSIAN.on(guild) != null);
+        return russianRoleExists
+                ? content + describeMembers(HelperRole.RUSSIAN, "Total " + HelperRole.RUSSIAN.roleName)
+                : content;
+    }
 
+    private static String describeMembers(HelperRole helperRole, String heading) {
+        Set<String> uniqueUserIds = new HashSet<>();
         StringBuilder serverBlocks = new StringBuilder();
         for (Guild guild : JdaService.serversToCreateNewGamesOn) {
-            Role bothelperRole = DiscordRoleUtility.getRole(BOTHELPER_ROLE_NAME, guild);
-            if (bothelperRole == null) continue;
-            List<Member> members = guild.getMembersWithRoles(bothelperRole);
+            Role role = helperRole.on(guild);
+            if (role == null) continue;
+            List<Member> members = guild.getMembersWithRoles(role);
             serverBlocks
                     .append("- ")
                     .append(guild.getName())
@@ -62,10 +106,7 @@ public class BothelperDashboardService {
                 uniqueUserIds.add(member.getId());
             }
         }
-
-        sb.append("Total Bothelpers: ").append(uniqueUserIds.size()).append("\n");
-        sb.append(serverBlocks);
-        return sb.toString();
+        return heading + ": " + uniqueUserIds.size() + "\n" + serverBlocks;
     }
 
     // ---------------------------------------------------------------------------
@@ -107,13 +148,13 @@ public class BothelperDashboardService {
 
     @ButtonHandler(value = BUTTON_ID, save = false)
     public static void handleManageRolesButton(ButtonInteractionEvent event) {
-        if (!CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (HelperRole.manageableBy(event).isEmpty()) {
             event.getHook()
                     .editOriginal("You must have the Bothelper role to use this.")
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
-        sendManageRolesMenu(event.getUser(), event.getHook());
+        sendManageRolesMenu(event.getUser(), event.getHook(), HelperRole.manageableBy(event));
     }
 
     // ---------------------------------------------------------------------------
@@ -121,25 +162,20 @@ public class BothelperDashboardService {
     // ---------------------------------------------------------------------------
 
     public static void handleManageRolesSlashCommand(SlashCommandInteractionEvent event) {
-        sendManageRolesMenu(event.getUser(), event.getHook());
+        sendManageRolesMenu(event.getUser(), event.getHook(), HelperRole.manageableBy(event));
     }
 
     // ---------------------------------------------------------------------------
     // Shared helper: build and send the ephemeral select menu
     // ---------------------------------------------------------------------------
 
-    private static void sendManageRolesMenu(User user, InteractionHook hook) {
+    private static void sendManageRolesMenu(User user, InteractionHook hook, List<HelperRole> helperRoles) {
         Set<Guild> servers = JdaService.serversToCreateNewGamesOn;
         if (servers.isEmpty()) {
             hook.editOriginal("No overflow servers are currently configured.")
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
-
-        StringSelectMenu.Builder menuBuilder = StringSelectMenu.create(SELECTION_ID);
-        menuBuilder.setMinValues(0);
-        menuBuilder.setMaxValues(Math.min(servers.size(), MAX_SELECT_OPTIONS));
-        menuBuilder.setPlaceholder("Select servers to have the Bothelper role on");
 
         if (servers.size() > MAX_SELECT_OPTIONS) {
             BotLogger.warning("BothelperDashboardService: "
@@ -151,23 +187,32 @@ public class BothelperDashboardService {
                     + " will be shown.");
         }
 
+        String roleNames = helperRoles.stream().map(role -> role.roleName).collect(Collectors.joining(" or "));
+        List<ActionRow> menus = helperRoles.stream()
+                .map(helperRole -> ActionRow.of(serverMenu(helperRole, user, servers)))
+                .toList();
+        hook.editOriginal("Select which servers you want the " + roleNames + " role on:")
+                .setComponents(menus)
+                .queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    private static StringSelectMenu serverMenu(HelperRole helperRole, User user, Set<Guild> servers) {
+        StringSelectMenu.Builder menuBuilder = StringSelectMenu.create(helperRole.selectionId);
+        menuBuilder.setMinValues(0);
+        menuBuilder.setMaxValues(Math.min(servers.size(), MAX_SELECT_OPTIONS));
+        menuBuilder.setPlaceholder("Select servers to have the " + helperRole.roleName + " role on");
+
         List<String> preselected = new ArrayList<>();
         for (Guild guild : servers.stream().limit(MAX_SELECT_OPTIONS).toList()) {
-            SelectOption option = SelectOption.of(guild.getName(), guild.getId());
-            Role bothelperRole = DiscordRoleUtility.getRole(BOTHELPER_ROLE_NAME, guild);
-            if (bothelperRole != null) {
-                Member member = guild.getMember(user);
-                if (member != null && member.getRoles().contains(bothelperRole)) {
-                    preselected.add(guild.getId());
-                }
+            Role role = helperRole.on(guild);
+            Member member = guild.getMember(user);
+            if (role != null && member != null && member.getRoles().contains(role)) {
+                preselected.add(guild.getId());
             }
-            menuBuilder.addOptions(option);
+            menuBuilder.addOptions(SelectOption.of(guild.getName(), guild.getId()));
         }
         menuBuilder.setDefaultValues(preselected);
-
-        hook.editOriginal("Select which servers you want the Bothelper role on:")
-                .setComponents(ActionRow.of(menuBuilder.build()))
-                .queue(Consumers.nop(), BotLogger::catchRestError);
+        return menuBuilder.build();
     }
 
     // ---------------------------------------------------------------------------
@@ -176,6 +221,22 @@ public class BothelperDashboardService {
 
     @SelectionHandler(SELECTION_ID)
     public static void handleManageRolesSelection(StringSelectInteractionEvent event) {
+        updateRoles(event, HelperRole.BOTHELPER);
+    }
+
+    @SelectionHandler(RUSSIAN_SELECTION_ID)
+    public static void handleManageRussianRolesSelection(StringSelectInteractionEvent event) {
+        updateRoles(event, HelperRole.RUSSIAN);
+    }
+
+    private static void updateRoles(StringSelectInteractionEvent event, HelperRole helperRole) {
+        if (!helperRole.mayBeManagedBy(event)) {
+            event.getHook()
+                    .editOriginal("You must have the " + helperRole.roleName + " role to use this.")
+                    .setComponents()
+                    .queue(Consumers.nop(), BotLogger::catchRestError);
+            return;
+        }
         List<String> selectedGuildIds = event.getValues();
 
         List<String> added = new ArrayList<>();
@@ -183,9 +244,9 @@ public class BothelperDashboardService {
         List<String> skipped = new ArrayList<>();
 
         for (Guild guild : JdaService.serversToCreateNewGamesOn) {
-            Role bothelperRole = DiscordRoleUtility.getRole(BOTHELPER_ROLE_NAME, guild);
-            if (bothelperRole == null) {
-                skipped.add(guild.getName() + " (no Bothelper role found)");
+            Role role = helperRole.on(guild);
+            if (role == null) {
+                skipped.add(guild.getName() + " (no " + helperRole.roleName + " role found)");
                 continue;
             }
             Member member = guild.getMember(event.getUser());
@@ -195,17 +256,17 @@ public class BothelperDashboardService {
                 continue;
             }
             boolean userWantsRole = selectedGuildIds.contains(guild.getId());
-            boolean userHasRole = member.getRoles().contains(bothelperRole);
+            boolean userHasRole = member.getRoles().contains(role);
             if (userWantsRole && !userHasRole) {
-                guild.addRoleToMember(member, bothelperRole).queue(Consumers.nop(), BotLogger::catchRestError);
+                guild.addRoleToMember(member, role).queue(Consumers.nop(), BotLogger::catchRestError);
                 added.add(guild.getName());
             } else if (!userWantsRole && userHasRole) {
-                guild.removeRoleFromMember(member, bothelperRole).queue(Consumers.nop(), BotLogger::catchRestError);
+                guild.removeRoleFromMember(member, role).queue(Consumers.nop(), BotLogger::catchRestError);
                 removed.add(guild.getName());
             }
         }
 
-        StringBuilder summary = new StringBuilder("**Bothelper role update complete.**\n");
+        StringBuilder summary = new StringBuilder("**" + helperRole.roleName + " role update complete.**\n");
         if (!added.isEmpty()) {
             summary.append("✅ Added on: ").append(String.join(", ", added)).append("\n");
         }

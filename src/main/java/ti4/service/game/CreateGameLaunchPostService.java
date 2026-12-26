@@ -13,7 +13,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.RecruitmentHub;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.i18n.Lang;
@@ -23,8 +23,10 @@ import ti4.logging.BotLogger;
 @UtilityClass
 public class CreateGameLaunchPostService {
 
-    public static final String MAKING_NEW_GAMES_CHANNEL = "making-new-games";
-    private static final String MAKING_PRIVATE_GAMES_CHANNEL = "making-private-games";
+    public static final String MAKING_NEW_GAMES_CHANNEL =
+            DiscordHubConstants.ENGLISH.names().forum();
+    private static final String MAKING_PRIVATE_GAMES_CHANNEL =
+            DiscordHubConstants.ENGLISH.names().privateForum();
     public static final String MAKING_TIGL_GAMES_CHANNEL = "making-tigl-games";
     private static final String MAKING_SUPERFAST_GAMES_CHANNEL = "making-superfast-games";
 
@@ -60,7 +62,7 @@ public class CreateGameLaunchPostService {
 
     private static MessageCreateAction signupPost(
             MessageChannel channel, Guild guild, List<Member> members, String gameFunName) {
-        String instructions = RecruitmentHub.RUSSIAN.contains(channel)
+        String instructions = DiscordHubConstants.RUSSIAN.contains(channel)
                 ? ""
                 : Msg.of("setup.launch.instructions").build(Lang.forChannel(channel)) + "\n";
         return channel.sendMessage(instructions
@@ -94,7 +96,7 @@ public class CreateGameLaunchPostService {
 
     private static boolean offersMatchmaking(MessageChannel channel) {
         if (!(channel instanceof ThreadChannel thread)) return false;
-        if (RecruitmentHub.RUSSIAN.contains(thread)) return RecruitmentHub.RUSSIAN.isForum(thread);
+        if (DiscordHubConstants.RUSSIAN.contains(thread)) return DiscordHubConstants.RUSSIAN.isForum(thread);
         String parentName = thread.getParentChannel().getName();
         return MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
                 || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName);

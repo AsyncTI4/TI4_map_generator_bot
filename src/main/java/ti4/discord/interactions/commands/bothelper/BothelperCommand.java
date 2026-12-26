@@ -4,8 +4,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.Subcommand;
@@ -49,9 +49,12 @@ public class BothelperCommand implements ParentCommand {
         if (!ParentCommand.super.accept(event)) return false;
         if (Constants.FIX_CHANNEL_PERMISSIONS.equals(event.getSubcommandName())) {
             var game = GameManager.getManagedGame(GameNameService.getGameName(event));
-            if (game != null && RecruitmentHub.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game)))
+            if (game != null
+                    && DiscordHubConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game)))
                 return true;
         }
+        if (ManageRoles.NAME.equals(event.getSubcommandName())
+                && DiscordHubConstants.RUSSIAN.isPrimaryHelper(event.getUser())) return true;
         return CommandHelper.acceptIfHasRoles(event, JdaService.bothelperRoles);
     }
 

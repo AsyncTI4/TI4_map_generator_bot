@@ -17,8 +17,8 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.utility.DiscordRoleUtility;
 import ti4.executors.ExecutionLockManager;
@@ -123,7 +123,7 @@ class MessageListener extends ListenerAdapter {
                 if (respondToBotHelperPing(message)) return;
                 if (checkForFogOfWarInvitePrompt(message)) return;
                 if (checkForCalmDownBot(message)) return;
-                if (!RecruitmentHub.RUSSIAN.contains(message.getChannel())) {
+                if (!DiscordHubConstants.RUSSIAN.contains(message.getChannel())) {
                     if (copyLFGPingsToLFGPingsChannel(event, message)) return;
                     reportInterestingMessages(message);
                 }
@@ -155,7 +155,7 @@ class MessageListener extends ListenerAdapter {
         }
     }
 
-    private static boolean respondToLocalHelperPing(Message message, RecruitmentHub hub) {
+    private static boolean respondToLocalHelperPing(Message message, DiscordHubConstants hub) {
         Role helper = hub.helper(message.getGuild());
         var mentions = message.getMentions().getRoles();
         boolean localPing = helper != null && mentions.contains(helper);
@@ -184,9 +184,9 @@ class MessageListener extends ListenerAdapter {
 
     private static boolean respondToBotHelperPing(Message message) {
         if (message.getMentions().getRoles().isEmpty()) return false;
-        if (RecruitmentHub.RUSSIAN.isHost(message.getGuild())
-                && Lang.forChannel(message.getChannel()) == RecruitmentHub.RUSSIAN.language())
-            return respondToLocalHelperPing(message, RecruitmentHub.RUSSIAN);
+        if (DiscordHubConstants.RUSSIAN.isHost(message.getGuild())
+                && Lang.forChannel(message.getChannel()) == DiscordHubConstants.RUSSIAN.language())
+            return respondToLocalHelperPing(message, DiscordHubConstants.RUSSIAN);
         boolean messageLikelyMissingExplanation =
                 message.getContentRaw().length() < BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD;
         boolean messageMentionsBotHelper = message.getMentions().getRoles().stream()
@@ -195,7 +195,10 @@ class MessageListener extends ListenerAdapter {
         boolean shouldRespondToBotHelperPing = messageLikelyMissingExplanation && messageMentionsBotHelper;
         if (messageMentionsBotHelper) {
             TextChannel bothelperLogChannel =
-                    JdaService.guildPrimary.getTextChannelsByName("bothelper-ping-log", true).stream()
+                    JdaService.guildPrimary
+                            .getTextChannelsByName(
+                                    DiscordHubConstants.ENGLISH.names().staffLog(), true)
+                            .stream()
                             .findFirst()
                             .orElse(null);
             if (bothelperLogChannel != null) {

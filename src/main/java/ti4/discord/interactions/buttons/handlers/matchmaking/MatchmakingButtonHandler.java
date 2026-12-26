@@ -36,8 +36,8 @@ import net.dv8tion.jda.api.interactions.modals.ModalInteraction;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
 import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordHubConstants;
 import ti4.discord.JdaService;
-import ti4.discord.RecruitmentHub;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -114,7 +114,7 @@ public class MatchmakingButtonHandler {
 
     @ButtonHandler(value = QUEUE_FOR_TIGL_BUTTON_ID, save = false)
     public static void offerQueueForTiglModal(ButtonInteractionEvent event) {
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel())) {
             event.reply(queueText(event, "setup.queue.noTigl"))
                     .setEphemeral(true)
                     .queue();
@@ -196,7 +196,7 @@ public class MatchmakingButtonHandler {
     }
 
     private static boolean isTiglThread(ButtonInteractionEvent event) {
-        return !RecruitmentHub.RUSSIAN.contains(event.getChannel())
+        return !DiscordHubConstants.RUSSIAN.contains(event.getChannel())
                 && CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(getParentForumName(event));
     }
 
@@ -219,7 +219,8 @@ public class MatchmakingButtonHandler {
     }
 
     private static boolean missingRussianResources(GenericInteractionCreateEvent event) {
-        return RecruitmentHub.RUSSIAN.contains(event.getChannel()) && !RecruitmentHub.RUSSIAN.ready(event.getGuild());
+        return DiscordHubConstants.RUSSIAN.contains(event.getChannel())
+                && !DiscordHubConstants.RUSSIAN.ready(event.getGuild());
     }
 
     private static String queueText(
@@ -228,7 +229,7 @@ public class MatchmakingButtonHandler {
     }
 
     public static List<Button> russianPanel() {
-        var language = RecruitmentHub.RUSSIAN.language();
+        var language = DiscordHubConstants.RUSSIAN.language();
         return List.of(
                 Buttons.green(QUEUE_FOR_GAME_BUTTON_ID, Msg.of("setup.queue.play"), language),
                 Buttons.red(LEAVE_QUEUE_BUTTON_ID, Msg.of("setup.queue.leave"), language),
@@ -542,7 +543,7 @@ public class MatchmakingButtonHandler {
     public static void viewQueue(ButtonInteractionEvent event) {
         Boolean tiglFilter = null;
         String parentName = getParentForumName(event);
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) tiglFilter = false;
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel())) tiglFilter = false;
         else if (CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName)) {
             tiglFilter = true;
         } else if (CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)) {
@@ -622,7 +623,7 @@ public class MatchmakingButtonHandler {
 
     @ModalHandler(QUEUE_FOR_TIGL_MODAL_ID)
     public static void submitQueueForTiglModal(ModalInteractionEvent event) {
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel())) {
             event.reply(queueText(event, "setup.queue.noTigl"))
                     .setEphemeral(true)
                     .queue();
@@ -671,7 +672,7 @@ public class MatchmakingButtonHandler {
             replyEphemeral(event, queueText(event, "setup.queue.disabled"));
             return;
         }
-        if (criteria.tigl() && RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
+        if (criteria.tigl() && DiscordHubConstants.RUSSIAN.contains(event.getChannel())) {
             replyEphemeral(event, queueText(event, "setup.queue.noTigl"));
             return;
         }
@@ -685,15 +686,16 @@ public class MatchmakingButtonHandler {
                             MatchmakingPool.of(event.getChannel()));
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    RecruitmentHub.RUSSIAN.contains(event.getChannel())
+                    DiscordHubConstants.RUSSIAN.contains(event.getChannel())
                             ? queueText(event, "setup.queue.looking") + "\n"
                                     + MatchmakingSelectValues.describe(criteria)
                             : describeQueuedGame(event.getUser().getEffectiveName(), criteria));
         }
         int added = CreateGameButtonHandler.addPlayersFromQueueSearch(event, criteria);
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel())) {
             replyEphemeral(
-                    event, Msg.of("setup.queue.found").with("count", added).build(RecruitmentHub.RUSSIAN.language()));
+                    event,
+                    Msg.of("setup.queue.found").with("count", added).build(DiscordHubConstants.RUSSIAN.language()));
             return;
         }
         String continuation = isMakingNewGamesOrTiglGamesThread
@@ -738,7 +740,8 @@ public class MatchmakingButtonHandler {
         if (!(event.getChannel() instanceof ThreadChannel thread)) {
             return false;
         }
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) return RecruitmentHub.RUSSIAN.isForum(thread);
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel()))
+            return DiscordHubConstants.RUSSIAN.isForum(thread);
         String parentName = thread.getParentChannel().getName();
         return CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
                 || CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName);
@@ -797,13 +800,13 @@ public class MatchmakingButtonHandler {
         if (error.isPresent()) {
             replyEphemeral(
                     event,
-                    RecruitmentHub.RUSSIAN.contains(event.getChannel())
+                    DiscordHubConstants.RUSSIAN.contains(event.getChannel())
                             ? error.get()
                             : "Couldn't form the group: " + error.get());
             return;
         }
 
-        if (RecruitmentHub.RUSSIAN.contains(event.getChannel())) {
+        if (DiscordHubConstants.RUSSIAN.contains(event.getChannel())) {
             replyEphemeral(event, queueText(event, "setup.queue.formed"));
             return;
         }
@@ -908,7 +911,7 @@ public class MatchmakingButtonHandler {
             event.getHook()
                     .setEphemeral(true)
                     .sendMessage(
-                            RecruitmentHub.RUSSIAN.contains(event.getChannel())
+                            DiscordHubConstants.RUSSIAN.contains(event.getChannel())
                                     ? queueText(event, "setup.queue.limit")
                                     : "You are at your game limit (# of ongoing games must be equal or less than # of completed games + 3) and so cannot queue for more games at the moment."
                                             + " Your number of ongoing games is " + ongoingAmount
@@ -920,7 +923,7 @@ public class MatchmakingButtonHandler {
             event.getHook()
                     .setEphemeral(true)
                     .sendMessage(
-                            RecruitmentHub.RUSSIAN.contains(event.getChannel())
+                            DiscordHubConstants.RUSSIAN.contains(event.getChannel())
                                     ? queueText(event, "setup.queue.limit")
                                     : "You are currently under a " + userSettings.getGameLimit()
                                             + "-game limit and cannot join more games at this time.")
