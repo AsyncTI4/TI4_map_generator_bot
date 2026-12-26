@@ -297,6 +297,7 @@ public class StartCombatService {
         IronSalvageRelicHandler.clearCombatState(game);
         IronUnitHandler.clearDominionState(game);
         XinCommanderHandler.beginCombat(game, tile, Constants.SPACE);
+        CombatDiceLuckService.startCombat(game, tile);
         if (CombatContestSettings.isEnabledStatic()) {
             SpringContext.getBean(CombatReplayService.class).onSpaceCombatStarted(game, player, player2, tile);
         }
@@ -356,6 +357,7 @@ public class StartCombatService {
         IronSalvageRelicHandler.clearCombatState(game);
         IronUnitHandler.clearDominionState(game);
         XinCommanderHandler.beginCombat(game, tile, unitHolder.getName());
+        CombatDiceLuckService.startCombat(game, tile);
         ThirtyKActionCardHooks.onGroundCombatStart(game, unitHolder);
         ThirtyKSecretHooks.onGroundCombatStart(game, unitHolder);
         String threadName = combatThreadName(game, player, player2, tile, null);
@@ -605,8 +607,6 @@ public class StartCombatService {
         boolean isGroundCombat = "ground".equalsIgnoreCase(spaceOrGround);
         if (isSpaceCombat) {
             VaylerianPromissoryHandler.registerCombatThread(game, player1, player2, tile, threadChannel);
-            CombatDiceLuckService.startSpaceCombat(game, player1, tile, threadChannel);
-            if (!game.isFowMode()) CombatDiceLuckService.startSpaceCombat(game, player2, tile, threadChannel);
         }
 
         StringBuilder message = new StringBuilder();
@@ -2417,7 +2417,10 @@ public class StartCombatService {
                 lang));
         if (isSpaceCombat || isGroundCombat) {
             buttons.add(Buttons.gray(
-                    CombatDiceLuckService.BUTTON_ID, Msg.of("combat.diceLuck.button"), lang, DiceEmojis.d10green_0));
+                    CombatDiceLuckService.buttonId(game, pos),
+                    Msg.of("combat.diceLuck.button"),
+                    lang,
+                    DiceEmojis.d10green_0));
         }
 
         if (p1.hasReadyBreakthrough("ponthousbt")) {

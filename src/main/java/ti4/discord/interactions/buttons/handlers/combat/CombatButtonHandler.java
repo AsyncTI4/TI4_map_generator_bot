@@ -41,10 +41,9 @@ import ti4.spring.context.SpringContext;
 @UtilityClass
 public class CombatButtonHandler {
 
-    @ButtonHandler(value = CombatDiceLuckService.BUTTON_ID, save = false)
-    public static void showDiceLuck(ButtonInteractionEvent event, Game game) {
-        MessageHelper.sendMessageToEventChannel(
-                event, CombatDiceLuckService.summarize(game, event.getMessageChannel()));
+    @ButtonHandler(value = CombatDiceLuckService.BUTTON_PREFIX, save = false)
+    public static void showDiceLuck(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        MessageHelper.sendMessageToEventChannel(event, CombatDiceLuckService.summarize(game, player, buttonID));
     }
 
     @ButtonHandler("automateGroundCombat_")

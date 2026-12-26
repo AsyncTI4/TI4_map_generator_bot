@@ -39,7 +39,11 @@ import ti4.testUtils.BaseTi4Test;
 
 class CombatDiceLuckServiceTest extends BaseTi4Test {
 
-    private static final String NO_DICE = "No dice have been recorded in this thread yet.";
+    private static final String NO_DICE = "No dice have been rolled for this combat yet.";
+    private static final String SPACE_TITLE = "__Dice luck in space__";
+
+    private final ButtonInteractionEvent actionsChannel = eventIn("actions", ChannelType.TEXT);
+    private final ButtonInteractionEvent thread = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
 
     private Game game;
     private Player sol;
@@ -53,111 +57,119 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
         game.setName("combat-dice-luck");
         sol = addPlayer("1", "sol", "blue");
         winnu = addPlayer("2", "winnu", "red");
-        tile = new Tile("19", "301");
+        // Tile 26 has two planets.
+        tile = new Tile("26", "301");
         game.setTile(tile);
+        startTurn(sol, 1, "301");
     }
 
     @Test
     void bothSidesAreListedLuckiestFirst() {
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
         // Two dice on a 9 expect 0.4 hits, four dice on a 6 expect 2.0 hits.
-        recordSpaceRoll(sol, event, List.of(die(9, 1), die(9, 2)));
-        recordSpaceRoll(winnu, event, List.of(die(6, 6), die(6, 10), die(6, 7), die(6, 1)));
+        recordSpaceRoll(sol, die(9, 1), die(9, 2));
+        recordSpaceRoll(winnu, die(6, 6), die(6, 10), die(6, 7), die(6, 1));
 
-        assertThat(pressButton(event).split("\n"))
+        assertThat(pressButton(sol).split("\n"))
                 .containsExactly(
-                        "__Dice luck in the space combat__",
+                        SPACE_TITLE,
                         "> " + winnu.getFactionEmoji() + ": 3 of 4 dice hit, 2.0 expected (`+1.0`)",
                         "> " + sol.getFactionEmoji() + ": 0 of 2 dice hit, 0.4 expected (`-0.4`)");
     }
 
     @Test
-    void rollsAddUpWithinAThreadAndStayOutOfOtherThreads() {
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
-        ButtonInteractionEvent otherCombat = eventIn("200", ChannelType.GUILD_PUBLIC_THREAD);
-        recordSpaceRoll(sol, event, List.of(die(9, 9)));
-        recordSpaceRoll(sol, event, List.of(die(8, 1)));
-        recordSpaceRoll(sol, otherCombat, List.of(die(5, 5)));
-
-        assertThat(pressButton(event)).contains("1 of 2 dice hit, 0.5 expected (`+0.5`)");
-        assertThat(pressButton(otherCombat)).contains("1 of 1 dice hit, 0.6 expected (`+0.4`)");
-    }
-
-    @Test
     void aDieThatAlwaysHitsExpectsExactlyOneHit() {
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
-        recordSpaceRoll(sol, event, List.of(die(-1, 4), die(11, 10)));
+        recordSpaceRoll(sol, die(-1, 4), die(11, 10));
 
-        assertThat(pressButton(event)).contains("1 of 2 dice hit, 1.0 expected (`+0.0`)");
+        assertThat(pressButton(sol)).contains("1 of 2 dice hit, 1.0 expected (`+0.0`)");
     }
 
     @Test
-    void diceOutsideAThreadAreNotRecorded() {
-        ButtonInteractionEvent event = eventIn("100", ChannelType.TEXT);
-        recordSpaceRoll(sol, event, List.of(die(9, 9)));
+    void rollsInAndOutsideTheThreadAddUp() {
+        recordRoll(sol, actionsChannel, tile, "space", CombatRollType.SpaceCannonOffence, die(6, 9));
+        recordRoll(sol, thread, tile, "space", CombatRollType.combatround, die(7, 1));
 
-        assertThat(pressButton(event)).isEqualTo(NO_DICE);
+        assertThat(pressButton(sol)).contains("1 of 2 dice hit, 0.9 expected (`+0.1`)");
     }
 
     @Test
-    void aCombatRollIsRecordedInTheThreadItIsRolledIn() {
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
+    void aSimulatedRollWithoutAnInteractionIsNotCounted() {
+        recordRoll(sol, null, tile, "space", CombatRollType.combatround, die(6, 9));
+
+        assertThat(pressButton(sol)).isEqualTo(NO_DICE);
+    }
+
+    @Test
+    void aRealCombatRollIsCounted() {
         tile.addUnit("space", Units.getUnitKey(UnitType.Cruiser, sol.getColorID()), 2);
         tile.addUnit("space", Units.getUnitKey(UnitType.Carrier, winnu.getColorID()), 1);
 
-        rollSpaceCombat(sol, event, 7, 3);
+        rollSpaceCombat(sol, 7, 3);
 
-        assertThat(pressButton(event)).contains("1 of 2 dice hit, 0.8 expected (`+0.2`)");
-    }
-
-    @Test
-    void fogSummaryNamesColorsInsteadOfFactions() {
-        game.setFowMode(true);
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PRIVATE_THREAD);
-        recordSpaceRoll(sol, event, List.of(die(9, 9)));
-
-        assertThat(pressButton(event)).doesNotContainIgnoringCase("sol");
-    }
-
-    @Test
-    void onlyCombatsOfferTheButton() {
-        assertThat(combatButtonIds("space")).containsOnlyOnce(CombatDiceLuckService.BUTTON_ID);
-        assertThat(combatButtonIds("ground")).containsOnlyOnce(CombatDiceLuckService.BUTTON_ID);
-        assertThat(combatButtonIds("justPicture")).doesNotContain(CombatDiceLuckService.BUTTON_ID);
+        assertThat(pressButton(sol)).contains("1 of 2 dice hit, 0.8 expected (`+0.2`)");
     }
 
     @Test
     void spaceAndEachPlanetAreSummarizedSeparately() {
-        Tile twoPlanets = new Tile("26", "302");
-        game.setTile(twoPlanets);
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
-        recordRoll(sol, event, twoPlanets, "space", CombatRollType.combatround, die(9, 9));
-        for (UnitHolder planet : twoPlanets.getPlanetUnitHolders()) {
-            recordRoll(sol, event, twoPlanets, planet.getName(), CombatRollType.combatround, die(8, 1), die(8, 2));
+        recordSpaceRoll(sol, die(9, 9));
+        for (UnitHolder planet : tile.getPlanetUnitHolders()) {
+            recordRoll(sol, thread, tile, planet.getName(), CombatRollType.combatround, die(8, 1), die(8, 2));
         }
 
-        String summary = pressButton(event);
-        assertThat(summary).containsOnlyOnce("the space combat").contains("1 of 1 dice hit, 0.2 expected (`+0.8`)");
-        for (UnitHolder planet : twoPlanets.getPlanetUnitHolders()) {
-            String name = Helper.getPlanetRepresentationNoResInf(planet.getName(), game);
+        String summary = pressButton(sol);
+        assertThat(summary).containsOnlyOnce(SPACE_TITLE).contains("1 of 1 dice hit, 0.2 expected (`+0.8`)");
+        for (UnitHolder planet : tile.getPlanetUnitHolders()) {
             assertThat(summary)
-                    .contains("__Dice luck in the ground combat on " + name + "__\n> " + sol.getFactionEmoji()
+                    .contains(planetTitle(planet.getName()) + "\n> " + sol.getFactionEmoji()
                             + ": 0 of 2 dice hit, 0.6 expected (`-0.6`)");
         }
     }
 
     @Test
-    void bombardmentCountsTowardsTheBombardedPlanet() {
-        Tile twoPlanets = new Tile("26", "302");
-        game.setTile(twoPlanets);
-        String target = twoPlanets.getPlanetUnitHolders().getLast().getName();
-        ButtonInteractionEvent event = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
+    void bombardmentCountsTowardsTheBombardedPlanetWithTheRestOfTheInvasion() {
+        String target = tile.getPlanetUnitHolders().getLast().getName();
         game.setStoredValue("bombardmentTarget" + sol.getFaction(), target);
-        recordRoll(sol, event, twoPlanets, "space", CombatRollType.bombardment, die(5, 5));
+        recordRoll(sol, actionsChannel, tile, "space", CombatRollType.bombardment, die(5, 5));
+        recordRoll(winnu, actionsChannel, tile, target, CombatRollType.SpaceCannonDefence, die(6, 1));
+        recordRoll(sol, thread, tile, target, CombatRollType.combatround, die(8, 1));
 
-        assertThat(pressButton(event))
-                .contains("ground combat on " + Helper.getPlanetRepresentationNoResInf(target, game))
-                .doesNotContain("the space combat");
+        assertThat(pressButton(sol))
+                .startsWith(planetTitle(target))
+                .contains("1 of 2 dice hit, 0.9 expected")
+                .contains("0 of 1 dice hit, 0.5 expected")
+                .doesNotContain(SPACE_TITLE);
+    }
+
+    @Test
+    void aLaterTurnInTheSameSystemStartsANewCount() {
+        recordSpaceRoll(sol, die(9, 9));
+        String firstButton = diceLuckButtonId();
+        endTurn();
+        startTurn(winnu, 1, "301");
+        recordSpaceRoll(winnu, die(9, 1));
+
+        assertThat(pressButton(sol, firstButton)).contains("1 of 1 dice hit").doesNotContain("0 of 1");
+        assertThat(pressButton(sol)).contains("0 of 1 dice hit").doesNotContain("1 of 1");
+    }
+
+    @Test
+    void diceRolledAfterTheTurnEndedStillCountTowardsTheirCombat() {
+        recordSpaceRoll(sol, die(9, 9));
+        String button = diceLuckButtonId();
+        endTurn();
+        startTurn(winnu, 1, "");
+        recordSpaceRoll(winnu, die(9, 1));
+
+        assertThat(pressButton(sol, button)).contains("1 of 1 dice hit").contains("0 of 1 dice hit");
+    }
+
+    @Test
+    void aCombatStartedOutsideTheActiveSystemDoesNotJoinAnEarlierOne() {
+        recordSpaceRoll(sol, die(9, 9));
+        endTurn();
+        startTurn(winnu, 1, "302");
+        CombatDiceLuckService.startCombat(game, tile);
+
+        assertThat(pressButton(sol)).isEqualTo(NO_DICE);
     }
 
     @Test
@@ -167,81 +179,104 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
         ghemina.setBreakthroughUnlocked("gheminabt", true);
         tile.addUnit("space", Units.getUnitKey(UnitType.Cruiser, ghemina.getColorID()), 1);
         tile.addUnit("space", Units.getUnitKey(UnitType.Carrier, winnu.getColorID()), 1);
-        String cruiser =
-                Units.getUnitKey(UnitType.Cruiser, ghemina.getColorID()).asyncID();
+        String selection = "301|space|"
+                + Units.getUnitKey(UnitType.Cruiser, ghemina.getColorID()).asyncID();
 
-        // Whichever set is kept, the summary shows two dice.
-        for (Integer[] results : new Integer[][] {{1, 10}, {10, 1}}) {
-            ButtonInteractionEvent event = eventIn("10" + results[0], ChannelType.GUILD_PUBLIC_THREAD);
-            game.setStoredValue("gheminaRaidingParties_" + ghemina.getColor(), "301|space|" + cruiser);
-            rollSpaceCombat(ghemina, event, results);
-            assertThat(pressButton(event)).contains("1 of 2 dice hit, 0.8 expected (`+0.2`)");
-        }
+        // Once the second set is kept, once the first.
+        game.setStoredValue("gheminaRaidingParties_" + ghemina.getColor(), selection);
+        rollSpaceCombat(ghemina, 1, 10);
+        assertThat(pressButton(sol)).contains("1 of 2 dice hit, 0.8 expected (`+0.2`)");
+        game.setStoredValue("gheminaRaidingParties_" + ghemina.getColor(), selection);
+        rollSpaceCombat(ghemina, 10, 1);
+        assertThat(pressButton(sol)).contains("2 of 4 dice hit, 1.6 expected (`+0.4`)");
     }
 
     @Test
-    void fireTeamPressedOutsideTheThreadCountsTowardsTheLastRolledGroundCombat() {
+    void fireTeamCountsTowardsTheLastRolledGroundCombat() {
         String planet = tile.getPlanetUnitHolders().getFirst().getName();
-        ButtonInteractionEvent thread = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
+        recordSpaceRoll(sol, die(9, 9));
         recordRoll(sol, thread, tile, planet, CombatRollType.combatround, die(8, 1), die(8, 2));
         game.setStoredValue("warFundingRolls" + sol.getFaction(), ";2_8_infantry");
 
-        pressFireTeam(eventIn("actions", ChannelType.TEXT), 8, 3);
+        press(() -> ButtonHelper.resolveFireTeam(sol, game, "resolveFireTeam", actionsChannel), 8, 3);
 
-        assertThat(pressButton(thread))
-                .contains("the ground combat on ")
-                .contains("1 of 4 dice hit, 1.2 expected (`-0.2`)");
-    }
-
-    @Test
-    void fireTeamIsNotCountedTowardsAnOlderCombatWhenTheLastRoundWasRolledOutsideAThread() {
-        String planet = tile.getPlanetUnitHolders().getFirst().getName();
-        ButtonInteractionEvent thread = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
-        ButtonInteractionEvent actions = eventIn("actions", ChannelType.TEXT);
-        recordRoll(sol, thread, tile, planet, CombatRollType.combatround, die(8, 1));
-        recordRoll(sol, actions, tile, planet, CombatRollType.combatround, die(8, 1));
-        game.setStoredValue("warFundingRolls" + sol.getFaction(), ";1_8_infantry");
-
-        pressFireTeam(actions, 10);
-
-        assertThat(pressButton(thread)).contains("0 of 1 dice hit");
+        assertThat(pressButton(sol))
+                .contains(planetTitle(planet) + "\n> " + sol.getFactionEmoji() + ": 1 of 4 dice hit, 1.2 expected");
     }
 
     @Test
     void courageousCountsTowardsTheSpaceCombatEvenBeforeItsPlayerHasRolled() {
-        ButtonInteractionEvent thread = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
-        game.setActiveSystem("301");
-        CombatDiceLuckService.startSpaceCombat(game, sol, tile, thread.getMessageChannel());
+        CombatDiceLuckService.startCombat(game, tile);
 
-        pressCourageous(eventIn("actions", ChannelType.TEXT), 7, 1);
+        press(
+                () -> ButtonHelperActionCards.resolveCourageousFire(
+                        sol, game, actionsChannel, "courageousFire_cruiser_7_courageous"),
+                7,
+                1);
 
-        assertThat(pressButton(thread)).contains("the space combat").contains("1 of 2 dice hit, 0.8 expected");
+        assertThat(pressButton(sol)).contains(SPACE_TITLE).contains("1 of 2 dice hit, 0.8 expected");
     }
 
     @Test
-    void courageousIsNotCountedTowardsACombatInAnotherSystem() {
-        ButtonInteractionEvent thread = eventIn("100", ChannelType.GUILD_PUBLIC_THREAD);
-        CombatDiceLuckService.startSpaceCombat(game, sol, tile, thread.getMessageChannel());
-        game.setTile(new Tile("20", "302"));
-        game.setActiveSystem("302");
+    void fogSummaryShowsOnlyTheViewersOwnDiceAndNoFactions() {
+        game.setFowMode(true);
+        recordSpaceRoll(sol, die(9, 9));
+        recordSpaceRoll(winnu, die(9, 1));
 
-        pressCourageous(eventIn("actions", ChannelType.TEXT), 7, 1);
-
-        assertThat(pressButton(thread)).isEqualTo(NO_DICE);
+        assertThat(pressButton(sol))
+                .contains("1 of 1 dice hit")
+                .contains("only your own dice")
+                .doesNotContain("0 of 1")
+                .doesNotContainIgnoringCase("sol")
+                .doesNotContainIgnoringCase("winnu");
     }
 
-    private void pressFireTeam(ButtonInteractionEvent event, Integer... results) {
-        press(results, () -> ButtonHelper.resolveFireTeam(sol, game, "resolveFireTeam", event));
+    @Test
+    void onlyCombatsOfferTheButton() {
+        assertThat(diceLuckButtonIds("space")).hasSize(1);
+        assertThat(diceLuckButtonIds("ground")).hasSize(1);
+        assertThat(diceLuckButtonIds("justPicture")).isEmpty();
     }
 
-    private void pressCourageous(ButtonInteractionEvent event, Integer... results) {
-        press(
-                results,
-                () -> ButtonHelperActionCards.resolveCourageousFire(
-                        sol, game, event, "courageousFire_cruiser_7_courageous"));
+    private void startTurn(Player player, int turnCount, String activeSystem) {
+        game.setActivePlayerID(player.getUserID());
+        player.setInRoundTurnCount(turnCount);
+        game.setActiveSystem(activeSystem);
     }
 
-    private static void press(Integer[] results, Runnable handler) {
+    private void endTurn() {
+        game.setActiveSystem("");
+    }
+
+    private String planetTitle(String planet) {
+        return "__Dice luck on " + Helper.getPlanetRepresentationNoResInf(planet, game) + "__";
+    }
+
+    private List<String> diceLuckButtonIds(String groundOrSpace) {
+        return StartCombatService.getGeneralCombatButtons(game, "301", sol, winnu, groundOrSpace).stream()
+                .map(Button::getCustomId)
+                .filter(id -> id.startsWith(CombatDiceLuckService.BUTTON_PREFIX))
+                .toList();
+    }
+
+    private String diceLuckButtonId() {
+        return diceLuckButtonIds("space").getFirst();
+    }
+
+    private String pressButton(Player viewer) {
+        return pressButton(viewer, diceLuckButtonId());
+    }
+
+    private String pressButton(Player viewer, String buttonId) {
+        try (var messages = mockStatic(MessageHelper.class)) {
+            CombatButtonHandler.showDiceLuck(thread, game, viewer, buttonId);
+            ArgumentCaptor<String> text = ArgumentCaptor.forClass(String.class);
+            messages.verify(() -> MessageHelper.sendMessageToEventChannel(eq(thread), text.capture()));
+            return text.getValue();
+        }
+    }
+
+    private static void press(Runnable handler, Integer... results) {
         try (var messages = mockStatic(MessageHelper.class);
                 var buttons = mockStatic(ButtonHelper.class, CALLS_REAL_METHODS)) {
             buttons.when(() -> ButtonHelper.deleteMessage(any())).thenAnswer(_ -> null);
@@ -249,8 +284,8 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
         }
     }
 
-    private void recordSpaceRoll(Player player, ButtonInteractionEvent event, List<Die> dice) {
-        recordRoll(player, event, tile, "space", CombatRollType.combatround, dice.toArray(Die[]::new));
+    private void recordSpaceRoll(Player player, Die... dice) {
+        recordRoll(player, thread, tile, "space", CombatRollType.combatround, dice);
     }
 
     private void recordRoll(
@@ -264,15 +299,9 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
                 game, player, event, combatTile, combatTile.getUnitHolders().get(holder), rollType, List.of(dice));
     }
 
-    private List<String> combatButtonIds(String groundOrSpace) {
-        return StartCombatService.getGeneralCombatButtons(game, "301", sol, winnu, groundOrSpace).stream()
-                .map(Button::getCustomId)
-                .toList();
-    }
-
-    private void rollSpaceCombat(Player player, ButtonInteractionEvent event, Integer... results) {
+    private void rollSpaceCombat(Player player, Integer... results) {
         Map<UnitModel, Integer> units = CombatRollService.getUnitsInCombat(
-                tile, tile.getSpaceUnitHolder(), player, event, CombatRollType.combatround, game);
+                tile, tile.getSpaceUnitHolder(), player, thread, CombatRollType.combatround, game);
         DiceHelper.withForcedResults(
                 new ArrayDeque<>(List.of(results)),
                 () -> CombatRollService.rollForUnits(
@@ -284,18 +313,9 @@ class CombatDiceLuckServiceTest extends BaseTi4Test {
                         winnu,
                         game,
                         CombatRollType.combatround,
-                        event,
+                        thread,
                         tile,
                         tile.getSpaceUnitHolder()));
-    }
-
-    private String pressButton(ButtonInteractionEvent event) {
-        try (var messages = mockStatic(MessageHelper.class)) {
-            CombatButtonHandler.showDiceLuck(event, game);
-            ArgumentCaptor<String> text = ArgumentCaptor.forClass(String.class);
-            messages.verify(() -> MessageHelper.sendMessageToEventChannel(eq(event), text.capture()));
-            return text.getValue();
-        }
     }
 
     private Player addPlayer(String userId, String faction, String color) {

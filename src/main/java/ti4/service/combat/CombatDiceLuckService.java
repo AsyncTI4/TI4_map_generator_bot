@@ -5,13 +5,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
-import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -29,28 +28,35 @@ import ti4.model.UnitModel;
 @UtilityClass
 public class CombatDiceLuckService {
 
-    public static final String BUTTON_ID = "combatDiceLuck";
+    public static final String BUTTON_PREFIX = "combatDiceLuck_";
 
-    private static final String STORED_VALUE_PREFIX = "combatDiceLuck";
-    private static final String LAST_ROLLED_COMBAT_PREFIX = "combatDiceLuckLastRolled";
-    private static final String SPACE_COMBAT_PREFIX = "combatDiceLuckSpaceCombat";
+    private static final String TALLY_PREFIX = "combatDiceLuck_";
+    private static final String TURN_PREFIX = "combatDiceLuckTurn_";
+    private static final String LAST_ROUND_PREFIX = "combatDiceLuckLastRound_";
     private static final String ENTRY_SEPARATOR = ";";
     private static final String FIELD_SEPARATOR = ",";
     private static final int DIE_FACES = 10;
 
-    private record Combat(String threadId, String position, String holderName) {
+    private record Engagement(String position, String turn) {
 
-        static Combat parse(String storedValue) {
-            String[] fields = storedValue.split(FIELD_SEPARATOR);
-            return fields.length == 3 ? new Combat(fields[0], fields[1], fields[2]) : null;
+        static Engagement current(Game game, String position) {
+            String lastTurn = game.getStoredValue(TURN_PREFIX + position);
+            boolean isActiveSystem = position.equals(game.getActiveSystem());
+            return new Engagement(position, isActiveSystem || lastTurn.isEmpty() ? currentTurn(game) : lastTurn);
         }
 
-        String serialize() {
-            return String.join(FIELD_SEPARATOR, threadId, position, holderName);
+        static Engagement decode(String encoded) {
+            String[] fields = encoded.split("_", 2);
+            return new Engagement(fields[0], fields[1]);
         }
 
-        boolean isInSpace() {
-            return Constants.SPACE.equals(holderName);
+        String encode() {
+            return position + "_" + turn;
+        }
+
+        Engagement remember(Game game) {
+            game.setStoredValue(TURN_PREFIX + position, turn);
+            return this;
         }
     }
 
@@ -74,9 +80,12 @@ public class CombatDiceLuckService {
         }
     }
 
-    public static void startSpaceCombat(Game game, Player player, Tile tile, MessageChannel thread) {
-        Combat combat = new Combat(thread.getId(), tile.getPosition(), Constants.SPACE);
-        game.setStoredValue(SPACE_COMBAT_PREFIX + player.getFaction(), combat.serialize());
+    public static String buttonId(Game game, String position) {
+        return BUTTON_PREFIX + Engagement.current(game, position).encode();
+    }
+
+    public static void startCombat(Game game, Tile tile) {
+        new Engagement(tile.getPosition(), currentTurn(game)).remember(game);
     }
 
     public static void recordRoll(
@@ -88,33 +97,40 @@ public class CombatDiceLuckService {
             CombatRollType rollType,
             List<Die> rolledDice) {
         if (event == null || rolledDice.isEmpty()) return;
-        Combat combat = combatInThread(event, tile, rolledHolderName(game, player, unitHolder, rollType));
-        if (rollType == CombatRollType.combatround) rememberLastRolledCombat(game, player, combat);
-        if (combat != null) addDice(game, player, combat, rolledDice);
+        Engagement engagement = Engagement.current(game, tile.getPosition()).remember(game);
+        String holderName = rolledHolderName(game, player, unitHolder, rollType);
+        addDice(game, player, engagement, holderName, rolledDice);
+        if (rollType == CombatRollType.combatround) {
+            game.setStoredValue(
+                    LAST_ROUND_PREFIX + player.getFaction(), holderName + FIELD_SEPARATOR + engagement.encode());
+        }
+    }
+
+    public static void recordSpaceDice(Game game, Player player, String position, List<Die> rolledDice) {
+        if (StringUtils.isBlank(position)) return;
+        addDice(game, player, Engagement.current(game, position).remember(game), Constants.SPACE, rolledDice);
     }
 
     public static void recordRerollOfLastCombatRound(Game game, Player player, List<Die> rolledDice) {
-        Combat combat = Combat.parse(game.getStoredValue(LAST_ROLLED_COMBAT_PREFIX + player.getFaction()));
-        if (combat != null) addDice(game, player, combat, rolledDice);
+        String[] lastRound =
+                game.getStoredValue(LAST_ROUND_PREFIX + player.getFaction()).split(FIELD_SEPARATOR);
+        if (lastRound.length != 2) return;
+        addDice(game, player, Engagement.decode(lastRound[1]), lastRound[0], rolledDice);
     }
 
     public static void recordRollForDestroyedUnit(
             Game game, Player player, UnitModel destroyedUnit, List<Die> rolledDice) {
-        boolean destroyedInSpace = destroyedUnit.getIsShip();
-        Stream.of(SPACE_COMBAT_PREFIX, LAST_ROLLED_COMBAT_PREFIX)
-                .map(prefix -> Combat.parse(game.getStoredValue(prefix + player.getFaction())))
-                .filter(Objects::nonNull)
-                .filter(combat -> combat.position().equals(game.getActiveSystem()))
-                .filter(combat -> combat.isInSpace() == destroyedInSpace)
-                .findFirst()
-                .ifPresent(combat -> addDice(game, player, combat, rolledDice));
+        if (destroyedUnit.getIsShip()) {
+            recordSpaceDice(game, player, game.getActiveSystem(), rolledDice);
+        } else {
+            recordRerollOfLastCombatRound(game, player, rolledDice);
+        }
     }
 
-    @Nullable
-    private static Combat combatInThread(GenericInteractionCreateEvent event, Tile tile, String holderName) {
-        MessageChannel channel = event.getMessageChannel();
-        if (channel == null || channel.getType() == null || !channel.getType().isThread()) return null;
-        return new Combat(channel.getId(), tile.getPosition(), holderName);
+    private static String currentTurn(Game game) {
+        Player activePlayer = game.getActivePlayer();
+        String turn = activePlayer == null ? "" : activePlayer.getInRoundTurnCount() + "-" + activePlayer.getColor();
+        return game.getRound() + "-" + turn;
     }
 
     private static String rolledHolderName(Game game, Player player, UnitHolder unitHolder, CombatRollType rollType) {
@@ -124,36 +140,35 @@ public class CombatDiceLuckService {
         return firesAtStoredTarget ? bombardedPlanet : unitHolder.getName();
     }
 
-    private static void rememberLastRolledCombat(Game game, Player player, @Nullable Combat combat) {
-        String key = LAST_ROLLED_COMBAT_PREFIX + player.getFaction();
-        if (combat == null) {
-            game.removeStoredValue(key);
-        } else {
-            game.setStoredValue(key, combat.serialize());
-        }
-    }
-
-    private static void addDice(Game game, Player player, Combat combat, List<Die> rolledDice) {
+    private static void addDice(
+            Game game, Player player, Engagement engagement, String holderName, List<Die> rolledDice) {
         if (rolledDice.isEmpty()) return;
-        Map<TallyKey, DiceTally> tallies = load(game, combat.threadId());
-        tallies.merge(
-                new TallyKey(combat.holderName(), player.getFaction()), DiceTally.of(rolledDice), DiceTally::plus);
-        game.setStoredValue(STORED_VALUE_PREFIX + combat.threadId(), serialize(tallies));
+        Map<TallyKey, DiceTally> tallies = load(game, engagement);
+        tallies.merge(new TallyKey(holderName, player.getFaction()), DiceTally.of(rolledDice), DiceTally::plus);
+        game.setStoredValue(TALLY_PREFIX + engagement.encode(), serialize(tallies));
     }
 
-    public static String summarize(Game game, MessageChannel channel) {
+    public static String summarize(Game game, Player viewer, String buttonId) {
+        Engagement engagement = Engagement.decode(buttonId.substring(BUTTON_PREFIX.length()));
         Map<String, Map<Player, DiceTally>> talliesByHolder = new LinkedHashMap<>();
-        load(game, channel.getId()).forEach((key, tally) -> {
+        load(game, engagement).forEach((key, tally) -> {
             Player player = game.getPlayerFromColorOrFaction(key.faction());
-            if (player == null) return;
+            if (player == null || !canSeeDiceOf(game, viewer, player)) return;
             talliesByHolder
                     .computeIfAbsent(key.holderName(), _ -> new LinkedHashMap<>())
                     .put(player, tally);
         });
-        if (talliesByHolder.isEmpty()) return Msg.of("combat.diceLuck.noDice").build(game);
-        return talliesByHolder.entrySet().stream()
-                .map(entry -> combatSection(game, entry.getKey(), entry.getValue()))
-                .collect(Collectors.joining("\n"));
+        Stream<String> sections = talliesByHolder.isEmpty()
+                ? Stream.of(Msg.of("combat.diceLuck.noDice").build(game))
+                : talliesByHolder.entrySet().stream()
+                        .map(entry -> combatSection(game, entry.getKey(), entry.getValue()));
+        Stream<String> fogNote =
+                game.isFowMode() ? Stream.of(Msg.of("combat.diceLuck.fogNote").build(game)) : Stream.empty();
+        return Stream.concat(sections, fogNote).collect(Collectors.joining("\n"));
+    }
+
+    private static boolean canSeeDiceOf(Game game, Player viewer, Player roller) {
+        return !game.isFowMode() || viewer == roller;
     }
 
     private static String combatSection(Game game, String holderName, Map<Player, DiceTally> tallies) {
@@ -188,9 +203,10 @@ public class CombatDiceLuckService {
         return Math.clamp(DIE_FACES + 1 - die.getThreshold(), 0, DIE_FACES);
     }
 
-    private static Map<TallyKey, DiceTally> load(Game game, String threadId) {
+    private static Map<TallyKey, DiceTally> load(Game game, Engagement engagement) {
         Map<TallyKey, DiceTally> tallies = new LinkedHashMap<>();
-        for (String entry : game.getStoredValue(STORED_VALUE_PREFIX + threadId).split(ENTRY_SEPARATOR)) {
+        for (String entry :
+                game.getStoredValue(TALLY_PREFIX + engagement.encode()).split(ENTRY_SEPARATOR)) {
             String[] fields = entry.split(FIELD_SEPARATOR);
             if (fields.length != 5) continue;
             DiceTally tally = new DiceTally(

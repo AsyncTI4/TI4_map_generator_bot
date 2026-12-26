@@ -2347,8 +2347,7 @@ public final class ButtonHelperFactionSpecific {
                 int numRollsPerUnit = 1;
                 int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;
                 List<Die> resultRolls = DiceHelper.rollDice(toHit - modifierToHit, numRolls);
-                CombatDiceLuckService.recordRoll(
-                        game, player, event, tile, space, CombatRollType.combatround, resultRolls);
+                CombatDiceLuckService.recordSpaceDice(game, player, tile.getPosition(), resultRolls);
                 player.setExpectedHitsTimes10(
                         player.getExpectedHitsTimes10() + (numRolls * (11 - toHit + modifierToHit)));
                 int hitRolls = DiceHelper.countSuccesses(resultRolls);
