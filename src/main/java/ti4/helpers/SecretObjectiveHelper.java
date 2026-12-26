@@ -346,7 +346,7 @@ public class SecretObjectiveHelper {
         return Helper.checkEndGame(game, player);
     }
 
-    public static void showAll(Player player, Player player2, Game game) {
+    public static boolean showAll(Player player, Player player2, Game game) {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != player2) {
             MessageHelper.sendMessageToChannel(
                     player2.getCorrectChannel(),
@@ -354,7 +354,7 @@ public class SecretObjectiveHelper {
                             .with("viewer", Arg.player(player2, PlayerForm.REPRESENTATION))
                             .with("owner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .build(game));
-            return;
+            return false;
         }
         KnownCardsService.recordHandShown(player2, player, KnownCardType.SECRET_OBJECTIVE);
         StringBuilder sb = new StringBuilder();
@@ -380,6 +380,7 @@ public class SecretObjectiveHelper {
                         : Msg.of("status.secret.shownTo")
                                 .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING))
                                 .build(game));
+        return true;
     }
 
     public static List<Button> getUnscoredSecretObjectiveButtons(Player player) {

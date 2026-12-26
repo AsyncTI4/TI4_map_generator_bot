@@ -92,6 +92,7 @@ import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.LoreService;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.leader.CrimsonHeroFighters;
 import ti4.service.leader.agent.modules.homebrew.GhotiAgent;
 import ti4.service.leader.agent.modules.homebrew.MortheusAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.EdynBrAgent;
@@ -2717,22 +2718,18 @@ public final class ButtonHelperModifyUnits {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.captured1NewlyProducedInUsing")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .with("emoji", UnitEmojis.getUnitEmoji(name))
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
         } else {
             if (game.isTwilightsFallMode() && "fighter".equalsIgnoreCase(name)) {
-                int count = 0;
-                if (!player.getStoredValue("crimsonHeroFF").isEmpty()) {
-                    count = Integer.parseInt(player.getStoredValue("crimsonHeroFF"));
-                }
-                game.setStoredValue("crimsonHeroFF", "" + (count + 1));
+                CrimsonHeroFighters.recordCapturedFighter(player);
             }
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("combat.crimsonHero.captured")
-                            .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                            .with("player", Arg.player(player, PlayerForm.UNFOGGED_NO_PING))
                             .with("unit", Arg.raw(String.valueOf(UnitEmojis.getUnitEmoji(name))))
                             .with("system", Arg.raw(tile.getRepresentationForButtons(game, player)))
                             .build(player));

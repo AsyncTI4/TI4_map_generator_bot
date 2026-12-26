@@ -103,6 +103,7 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
+import ti4.model.ActionCardModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
 import ti4.model.EmbeddableModel;
@@ -142,6 +143,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
 import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -990,6 +992,15 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         return cards;
     }
 
+    public Optional<String> findPlayableActionCard(String automationID) {
+        return getPlayableActionCards().stream()
+                .filter(alias -> {
+                    ActionCardModel card = Mapper.getActionCard(alias);
+                    return card != null && automationID.equals(card.getAutomationID());
+                })
+                .findFirst();
+    }
+
     @NotNull
     public List<String> getGarboziableActionCards() {
         if (!hasPlanet("garbozia")) {
@@ -1762,9 +1773,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                                     && game.getUnitHolderFromPlanet(planet).isSpaceStation(game)))) {
                 bonus++;
             }
-        }
-        if (ownsUnit("rohdhna_warsun3")) {
-            bonus += ButtonHelper.getNumberOfUnitsOnTheBoard(game, this, "warsun", false);
         }
         if (hasTech("thkairng")) {
             Set<String> controlledTraits = new HashSet<>();
@@ -2581,6 +2589,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                                     mainMessage.editMessage(followSummary).queue());
                 }
             }
+        }
+        if (game != null) {
+            StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc);
         }
         if (game != null && game.getActivePlayer() != null) {
 

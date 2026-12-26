@@ -10,7 +10,6 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
-import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -27,6 +26,7 @@ import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
+import ti4.service.player.StatusTokenGainService;
 
 @UtilityClass
 public class CommandCounterButtonHandler {
@@ -63,6 +63,7 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("increase_fleet_cc")
     public static void increaseFleetCC(ButtonInteractionEvent event, Player player, Game game) {
+        if (StatusTokenGainService.refusesIncrease(event, game, player)) return;
         player.setFleetCC(player.getFleetCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
@@ -79,6 +80,7 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("increase_strategy_cc")
     public static void increaseStrategyCC(ButtonInteractionEvent event, Player player, Game game) {
+        if (StatusTokenGainService.refusesIncrease(event, game, player)) return;
         player.setStrategicCC(player.getStrategicCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
@@ -89,6 +91,7 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("increase_tactic_cc")
     public static void increaseTacticCC(ButtonInteractionEvent event, Player player, Game game) {
+        if (StatusTokenGainService.refusesIncrease(event, game, player)) return;
         player.setTacticalCC(player.getTacticalCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
@@ -130,7 +133,7 @@ public class CommandCounterButtonHandler {
                 .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
-        game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
+        StatusTokenGainService.openRedistribution(game, player);
 
         String factionChecker = player.factionButtonChecker();
         Button getTactic = Buttons.green(
@@ -175,62 +178,8 @@ public class CommandCounterButtonHandler {
             }
         }
 
+        StatusTokenGainService.sendGainSummary(game, player);
         if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
-            boolean cyber = false;
-            boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
-            boolean mahactMalev = false;
-            for (String pn : player.getPromissoryNotes().keySet()) {
-                if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
-                    cyber = true;
-                }
-            }
-            if (malevolency && !player.getMahactCC().isEmpty()) {
-                malevolency = false;
-                mahactMalev = true;
-            }
-            if (player.hasAbility("versatile")
-                    || player.hasTech("hm")
-                    || cyber
-                    || malevolency
-                    || player.hasTech("tf-inheritancesystems")) {
-                int properGain = 2;
-                String reasons = "";
-                if (player.hasAbility("versatile")) {
-                    properGain += 1;
-                    reasons = "**Versatile** ";
-                }
-                if (player.hasTech("hm")) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ") + "_Hyper Metabolism_";
-                }
-                if (player.hasTech("tf-inheritancesystems")) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ") + "_Inheritance Systems_";
-                }
-                if (game.playerHasLeaderUnlockedOrAlliance(player, "ardentiacommander")) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ")
-                            + Msg.of("common.tokens.commander").build(game);
-                }
-                if (cyber) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ") + "_Cybernetic Enhancements_";
-                }
-                if (malevolency) {
-                    properGain -= 1;
-                    reasons += (properGain == 1 ? "" : ", ") + "_Malevolency_";
-                }
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        Msg.of("common.tokens.expected")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .with("count", properGain)
-                                .with("reasons", reasons)
-                                .build(game));
-                if (!player.getMahactCC().isEmpty() && mahactMalev) {
-                    ObsidianPromissoryHandler.sendMahactFleetTokenReminder(player);
-                }
-            }
             if (game.isCcNPlasticLimit()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),

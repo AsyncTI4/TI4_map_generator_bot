@@ -48,6 +48,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PriorityRe
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.SharedResourcesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.WildlifePreservationLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.explore.theodisi.LostLegciesExploreHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.AxisPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirTechHandler;
@@ -1667,6 +1668,8 @@ public final class Helper {
                     && !thing.contains("tg_")
                     && !thing.contains("boon")
                     && !thing.contains("warmachine")
+                    && !thing.startsWith("broodpod_")
+                    && !AxisPromissoryHandler.PRODUCTION_MARKER.equals(thing)
                     && !thing.contains("hydromorphicTidesOfCreation")
                     && !thing.contains("manifest")
                     && !thing.contains("ghostbt")
@@ -1824,6 +1827,15 @@ public final class Helper {
                     if (game.isWildWildGalaxyMode()) {
                         res += 4;
                     }
+                }
+                if (AxisPromissoryHandler.PRODUCTION_MARKER.equals(thing)) {
+                    msg.append("> Used _Industry Secrets_ for a 1-resource discount\n");
+                    res += 1;
+                }
+                if (thing.startsWith("broodpod_")) {
+                    int discount = player.getSpentThingCount("broodpod") * 3;
+                    msg.append("> Used _Brood Pod_ for a ").append(discount).append(" resource discount\n");
+                    res += discount;
                 }
                 if (thing.startsWith("hydromorphicTidesOfCreation_")) {
                     int discount = HydromorphicCardHandler.getTidesOfCreationCostDiscount(player);
@@ -2105,6 +2117,9 @@ public final class Helper {
                     if (warM) {
                         productionLimit += 4;
                     }
+                    if (player.getSpentThingsThisWindow().contains(AxisPromissoryHandler.PRODUCTION_MARKER)) {
+                        productionLimit += 4;
+                    }
                     for (String spent : player.getSpentThingsThisWindow()) {
                         if (spent.startsWith("liquidation")
                                 && !spent.replace("liquidation", "").isEmpty()) {
@@ -2218,6 +2233,86 @@ public final class Helper {
 
         MonumentsDSButtonHandler.resetFlorzenStasisFighters(game, player);
         player.resetProducedUnits();
+    }
+
+    public static int getProductionValueOfUnit(Player player, Game game, Tile tile, UnitHolder holder, UnitKey key) {
+        if (player == null
+                || tile == null
+                || holder == null
+                || key == null
+                || !player.unitBelongsToPlayer(key)
+                || holder.getUnitCount(key) < 1) return 0;
+        UnitModel unit = player.getPriorityUnitByAsyncID(key.asyncID(), holder);
+        if (unit == null || ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, holder, unit)) return 0;
+
+        int value = unit.getProductionValue();
+        if ("iron_mech".equals(unit.getId()) && holder instanceof Planet planet) {
+            value = (planet.getResources() + 1) / 2;
+        }
+        if (unit.getUnitType() == UnitType.Mech
+                && "space".equals(holder.getName())
+                && game.playerHasLeaderUnlockedOrAlliance(player, "ironcommander")) value = 1;
+        if (unit.getUnitType() == UnitType.Mech && ButtonHelper.isLawInPlay(game, "articles_war")) value = 0;
+        if (unit.getUnitType() == UnitType.Monument
+                && MonumentsService.isMonumentOnBoard(game, player, "cheiran_monument")
+                && tile == MonumentsService.getPlayerMonumentTile(game, player)
+                && holder == MonumentsService.getPlayerMonumentPlanet(game, player)) {
+            value = tile.getUnitHolders().values().stream()
+                    .mapToInt(h -> h.countPlayersUnitsWithModelCondition(player, UnitModel::getIsStructure))
+                    .sum();
+            for (String position : Adjacency.of(game, player).forEffects().from(tile.getPosition())) {
+                Tile adjacent = game.getTileByPosition(position);
+                if (adjacent != null)
+                    value += adjacent.getUnitHolders().values().stream()
+                            .mapToInt(h -> h.countPlayersUnitsWithModelCondition(player, UnitModel::getIsStructure))
+                            .sum();
+            }
+        }
+        int flagshipValue = 0;
+        if (unit.getUnitType() == UnitType.Flagship && player.ownsUnit("ghoti_flagship")) {
+            flagshipValue += player.getFleetCC();
+        }
+        if (unit.getUnitType() == UnitType.Flagship && player.ownsUnit("myrr_flagship")) {
+            flagshipValue += tile.getPlanetUnitHolders().stream()
+                    .filter(planet -> player.getPlanets().contains(planet.getName()))
+                    .mapToInt(Planet::getResources)
+                    .max()
+                    .orElse(0);
+        }
+        if (unit.getUnitType() == UnitType.Spacedock
+                && (value == 2
+                        || value == 4
+                        || player.ownsUnit("mykomentori_spacedock2")
+                        || player.ownsUnit("miltymod_spacedock2"))) {
+            if (holder instanceof Planet planet) {
+                value += player.hasUnit("celdauri_spacedock") || player.hasUnit("celdauri_spacedock2")
+                        ? Math.max(planet.getResources(), planet.getInfluence())
+                        : planet.getResources();
+                if (player.hasUnit("axis_mech")
+                        && !ButtonHelper.isLawInPlay(game, "articles_war")
+                        && holder.getUnitCount(UnitType.Mech, player) > 0) value = Math.max(5, value);
+            } else if (value == 2 || value == 4) {
+                value = 0;
+            }
+            if (IsPlayerElectedService.isPlayerElected(game, player, "absol_minsindus")) value += 4;
+        }
+        if (value > 0 && player.hasRelic("boon_of_the_cerulean_god")) value++;
+        if (value > 0
+                && game.isCosmicPhenomenaeMode()
+                && Adjacency.of(game, player).forEffects().from(tile.getPosition()).stream()
+                        .map(game::getTileByPosition)
+                        .anyMatch(adjacent -> adjacent != null && adjacent.isSupernova())) value++;
+        if (value > 0 && player.hasAbility("synthesis")) value++;
+        if (unit.getUnitType() == UnitType.Cruiser
+                && player.hasUnit("atokera_cruiser")
+                && player.hasAbility("synthesis")) value++;
+        if (value > 0 && player.hasTech("pm_br")) value += 2;
+        if (value > 0
+                && holder instanceof Planet planet
+                && planet.getTokenList().contains("attachment_beansworkforce.png")) {
+            value += Math.max(1, planet.getInfluence());
+        }
+        return value + flagshipValue + XytherisLeadersHandler.getMyrixAgentBonus(game, player, tile, holder, key);
     }
 
     public static int getProductionValueOfUnitHolder(Player player, Game game, Tile tile, UnitHolder uH) {
@@ -3265,6 +3360,7 @@ public final class Helper {
                                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                                 .build(player));
             }
+            AxisPromissoryHandler.offerDuringProduction(player);
         }
         if (player.ownsUnit("greentf_mech") && !"sling".equalsIgnoreCase(warfareNOtherstuff)) {
             greenMechd = true;

@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import ti4.game.Game;
@@ -71,5 +73,34 @@ class AgendaRiderReversalTest extends BaseTi4Test {
         reverse(sol, null);
 
         assertThat(game.getCurrentAgendaVotes().get("for")).isEqualTo("hacan_Politics Rider");
+    }
+
+    private void cancel(Player canceller, Player cardPlayer, String cardName) {
+        try (MockedStatic<MessageHelper> ignored = Mockito.mockStatic(MessageHelper.class)) {
+            AgendaRiderHelper.reverseCanceledCard(game, canceller, cardPlayer, cardName);
+        }
+    }
+
+    // These predictions sit in the vote map like riders do, but their names contain neither "Rider" nor "Sanction".
+    @ParameterizedTest
+    @ValueSource(strings = {"Public Outrage", "Corporate Lobbying", "Settlements", "Leadership Rider", "Sanction"})
+    void aCanceledPredictionCardLeavesTheVoteSummary(String cardName) {
+        game.resetCurrentAgendaVotes();
+        game.setCurrentAgendaVote("for", "xxcha_3;sol_" + cardName + ";hacan_" + cardName);
+
+        cancel(xxcha, sol, cardName);
+
+        assertThat(game.getCurrentAgendaVotes().get("for")).isEqualTo("xxcha_3;hacan_" + cardName);
+        assertThat(AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game)).containsOnlyOnce("-" + cardName);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Veto", ""})
+    void cancelingACardWithoutAPredictionChangesNothing(String cardName) {
+        String before = game.getCurrentAgendaVotes().get("for");
+
+        cancel(xxcha, sol, cardName);
+
+        assertThat(game.getCurrentAgendaVotes().get("for")).isEqualTo(before);
     }
 }

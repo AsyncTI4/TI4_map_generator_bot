@@ -12,6 +12,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.PirateHordeBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.CombatInitiativeLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.celdauri.CeldauriUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkBreakthroughHandler;
@@ -408,8 +409,10 @@ public class TacticalActionService {
     public List<Button> getBuildButtons(ButtonInteractionEvent event, Game game, Player player, Tile tile) {
         List<Button> buttons = new ArrayList<>();
 
-        int productionVal = Helper.getProductionValue(player, game, tile, false);
+        int productionVal = Helper.getProductionValue(player, game, tile, false)
+                + CeldauriUnitHandler.getFlagshipProductionBonus(game, player, tile);
         if (productionVal > 0
+                || CeldauriUnitHandler.canUseFlagshipProduction(game, player, tile)
                 || (("18".equalsIgnoreCase(tile.getTileID()) || "112".equalsIgnoreCase(tile.getTileID()))
                         && player.hasIIHQ())
                 || (player.hasUnit("tf-morphwing") && player.hasUnit("tf-lataniwarrior"))) {

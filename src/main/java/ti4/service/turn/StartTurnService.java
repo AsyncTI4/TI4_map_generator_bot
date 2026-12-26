@@ -20,6 +20,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.WarGame
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.BorrowedTimeLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PoliticalMarriageLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -215,6 +216,7 @@ public class StartTurnService {
         BeansExploreHandler.offerEnigmaAtTurnStart(game, player);
         PlayerAreaWarningService.warnPlayer(game, player);
         AeternaPromissoryHandler.offerStasisFighterPlacement(event, game, player);
+        GhotiPromissoryHandler.offerAtTurnStart(player);
         ThirtyKSecretHooks.onTurnStart(game, player);
         ThirtyKRelicHooks.onTurnStart(game, player);
         VisionOfElepharHandler.offerAtStartOfTurn(game, player);

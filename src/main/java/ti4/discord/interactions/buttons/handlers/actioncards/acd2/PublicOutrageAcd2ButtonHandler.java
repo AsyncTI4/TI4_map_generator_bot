@@ -13,7 +13,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
-import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Msg;
@@ -25,35 +24,8 @@ import ti4.service.info.KnownCardsService.KnownCardType;
 @UtilityClass
 public class PublicOutrageAcd2ButtonHandler {
 
-    private static final String CARD_NAME = "Public Outrage";
-
     private static String revealedKey(Player player) {
         return "publicOutrageRevealed" + player.getFaction();
-    }
-
-    @ButtonHandler("resolvePublicOutrage")
-    public static void resolvePublicOutrage(Player player, Game game, ButtonInteractionEvent event) {
-        List<Button> buttons;
-        try {
-            buttons = AgendaRiderHelper.getAgendaButtons(CARD_NAME, game, player.factionButtonChecker());
-        } catch (Exception e) {
-            buttons = new ArrayList<>();
-        }
-        ButtonHelper.deleteMessage(event);
-        if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", could not generate outcome buttons for _Public Outrage_. Predict an outcome aloud and"
-                            + " resolve manually.");
-            return;
-        }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", predict an outcome of this agenda for _Public Outrage_. If your prediction wins, you will"
-                        + " reveal a random action card from each other player who voted for it.",
-                buttons);
     }
 
     public static void resolveWinningPublicOutrage(Game game, Player winningR, String winningOutcome) {

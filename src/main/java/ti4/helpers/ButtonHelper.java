@@ -219,6 +219,7 @@ import ti4.service.milty.MiltyDraftTile;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
 import ti4.service.transaction.HubrisAllianceRule;
@@ -2246,10 +2247,10 @@ public class ButtonHelper {
                 }
             }
 
-            if (CommandCounterHelper.hasCC(nonActivePlayer, activeSystem)
-                    && nonActivePlayer.getPlayableActionCards().contains("counterstroke")) {
+            Optional<String> counterstroke = nonActivePlayer.findPlayableActionCard("counterstroke");
+            if (CommandCounterHelper.hasCC(nonActivePlayer, activeSystem) && counterstroke.isPresent()) {
                 List<Button> reverseButtons = new ArrayList<>();
-                String key = "counterstroke";
+                String key = counterstroke.get();
                 Integer counterstrokeValue = nonActivePlayer.getActionCards().get(key);
                 if (counterstrokeValue == null) {
                     counterstrokeValue = game.getDiscardActionCards().get(key);
@@ -4993,7 +4994,7 @@ public class ButtonHelper {
             fleetCap += 1000;
         }
         if (doesPlayerHaveFSHere("blacktf_flagship", player, tile)) {
-            capacity += 100;
+            capacity += 1000;
         }
         if (doesPlayerHaveFSHere("tf-echoofascension", player, tile)) {
             capacity += 2;
@@ -10103,7 +10104,7 @@ public class ButtonHelper {
                         .with("comma", Arg.yesNo(false))
                         .with("card", Arg.raw(Helper.getSCName(Integer.parseInt(sc), game))),
                 game);
-        game.setTemporaryPingDisable(true);
+        StrategyCardCompletionService.pausePingsUntilAllReact(game, Integer.parseInt(sc));
         game.setStoredValue("fleetLogWhenSCFinished", sc + player.getFaction());
         deleteButtonAndDeleteMessageIfEmpty(event);
         deleteButtonAndDeleteMessageIfEmpty(event, "endTurnWhenAllReactedTo_" + sc, true);

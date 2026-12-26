@@ -1,6 +1,7 @@
 package ti4.spring.service.statistics.matchmaking.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -254,6 +255,158 @@ class MatchmakingGrouperTest extends BaseTi4Test {
         addParty(List.of("p2"), List.of(), List.of("3"), Duration.ZERO);
 
         assertThat(MatchmakingGrouper.formGames(parties)).isEmpty();
+    }
+
+    // All five accept 6 or 8 players: one open seat beats three.
+    @Test
+    void nearMatchPicksTheGameWithTheFewestOpenSeats() {
+        addParty(
+                List.of("p1"), List.of(), List.of("6", "8"), Duration.ofHours(7).plusMinutes(30));
+        for (String id : List.of("p2", "p3", "p4", "p5")) {
+            addSolo(id, List.of("6", "8"));
+        }
+
+        assertThat(MatchmakingGrouper.formGames(parties)).singleElement().satisfies(game -> {
+            assertThat(game.playerCount()).isEqualTo("6");
+            assertThat(game.members()).hasSize(5);
+        });
+    }
+
+    // The thread and its search for the open seat stick to the one setup the group matched on.
+    @Test
+    void nearMatchSettlesOnOneSetupTheWholeGroupAccepts() {
+        String average = MatchmakingOptions.FAST_PACE_OPTION;
+        addWithOptions("p1", Duration.ofHours(7).plusMinutes(30), List.of("10", "12", "14"), List.of(PACE, average));
+        addWithOptions("p2", Duration.ZERO, List.of("10", "14"), List.of(PACE, average));
+        addWithOptions("p3", Duration.ZERO, List.of("10", "14"), List.of(average));
+
+        assertThat(MatchmakingGrouper.formGames(parties)).singleElement().satisfies(game -> {
+            assertThat(game.victoryPointGoal()).isIn("10", "14");
+            assertThat(game.pace()).isEqualTo(average);
+        });
+    }
+
+    // p1 fits everyone, but taking p2 first would shut out p3 and p4, who are too far from p2 in skill.
+    @Test
+    void anEarlyFitThatBlocksTheRestIsPassedOver() {
+        addWaiting("p1", 25, Duration.ofMinutes(40));
+        addWaiting("p2", 22.5, Duration.ofMinutes(30));
+        addWaiting("p3", 27.5, Duration.ofMinutes(20));
+        addWaiting("p4", 27.6, Duration.ofMinutes(10));
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .singleElement()
+                .satisfies(game -> assertThat(userIds(game)).containsExactly("p1", "p3", "p4"));
+    }
+
+    // One 6-player game would leave two people waiting; two 4-player games seat everyone.
+    @Test
+    void matchingMorePlayersBeatsALargerGame() {
+        for (int i = 1; i <= 8; i++) {
+            addSolo("p" + i, List.of("4", "6"));
+        }
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .extracting(MatchedGame::playerCount)
+                .containsExactly("4", "4");
+    }
+
+    @Test
+    void oneLargerGameBeatsTwoSmallerOnesWithTheSamePlayers() {
+        for (int i = 1; i <= 6; i++) {
+            addSolo("p" + i, List.of("3", "6"));
+        }
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .extracting(MatchedGame::playerCount)
+                .containsExactly("6");
+    }
+
+    // The p1, p4, p5 game would be more even, but p2 and p3 have waited hours longer.
+    @Test
+    void longerWaitsBeatMatchQuality() {
+        addWaiting("p1", 25, Duration.ofHours(7));
+        addWaiting("p2", 22.2, Duration.ofHours(5));
+        addWaiting("p3", 23, Duration.ofHours(5));
+        addWaiting("p4", 25.2, Duration.ofMinutes(10));
+        addWaiting("p5", 24.8, Duration.ofMinutes(5));
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .singleElement()
+                .satisfies(game -> assertThat(userIds(game)).containsExactly("p1", "p2", "p3"));
+    }
+
+    @Test
+    void waitsWithinTheSameHourAreSettledByMatchQuality() {
+        addWaiting("p1", 25, Duration.ofMinutes(50));
+        addWaiting("p2", 22.2, Duration.ofMinutes(40));
+        addWaiting("p3", 23, Duration.ofMinutes(30));
+        addWaiting("p4", 25.2, Duration.ofMinutes(20));
+        addWaiting("p5", 24.8, Duration.ofMinutes(10));
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .singleElement()
+                .satisfies(game -> assertThat(userIds(game)).containsExactly("p1", "p4", "p5"));
+    }
+
+    // Everyone is seated either way, so the split puts similar ratings together.
+    @Test
+    void playersAreSplitIntoTheMostEvenGames() {
+        double[] ratings = {24, 26, 24.1, 26.1, 24.2, 26.2};
+        for (int i = 0; i < ratings.length; i++) {
+            addWaiting("p" + (i + 1), ratings[i], Duration.ofMinutes(30 - i));
+        }
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .extracting(MatchmakingGrouperTest::userIds)
+                .containsExactlyInAnyOrder(List.of("p1", "p3", "p5"), List.of("p2", "p4", "p6"));
+    }
+
+    // p2 has waited longest after p1 but is too far from p3 and p4 (7-hour waits allow a gap of 6).
+    @Test
+    void nearMatchAlsoLooksPastAnEarlyFit() {
+        addWaiting("p1", 25, Duration.ofHours(7).plusMinutes(30), List.of("4"));
+        addWaiting("p2", 20, Duration.ofMinutes(20), List.of("4"));
+        addWaiting("p3", 27.5, Duration.ofMinutes(10), List.of("4"));
+        addWaiting("p4", 27.6, Duration.ofMinutes(5), List.of("4"));
+
+        assertThat(MatchmakingGrouper.formGames(parties))
+                .singleElement()
+                .satisfies(game -> assertThat(userIds(game)).containsExactly("p1", "p3", "p4"));
+    }
+
+    // A long queue must still be planned quickly, since the matcher holds the queue lock meanwhile.
+    @Test
+    void aLongQueueIsStillPlannedQuickly() {
+        for (int i = 1; i <= 90; i++) {
+            addWaiting("p" + i, 20 + i % 11, Duration.ofMinutes(i), List.of("3", "4", "5", "6", "7", "8"));
+        }
+
+        List<MatchedGame> games = assertTimeout(Duration.ofSeconds(20), () -> MatchmakingGrouper.formGames(parties));
+
+        assertThat(games.stream().flatMap(game -> game.members().stream()))
+                .doesNotHaveDuplicates()
+                .hasSizeGreaterThan(80);
+    }
+
+    private static List<String> userIds(MatchedGame game) {
+        return game.members().stream().map(MatchmakingQueueMember::getUserId).toList();
+    }
+
+    private void addWaiting(String userId, double rating, Duration queueWait) {
+        addWaiting(userId, rating, queueWait, List.of("3"));
+    }
+
+    private void addWaiting(String userId, double rating, Duration queueWait, List<String> playerCounts) {
+        rate(userId, rating);
+        addParty(List.of(userId), List.of(), playerCounts, queueWait);
+    }
+
+    private void addWithOptions(String userId, Duration queueWait, List<String> victoryPoints, List<String> paces) {
+        UserSettings settings = settings(List.of("4"), List.of(), "8 hours");
+        settings.setMatchmakingVictoryPointGoals(victoryPoints);
+        settings.setMatchmakingPaces(paces);
+        addPartyWithSettings(List.of(userId), queueWait, settings, false);
     }
 
     private void addSolo(String userId) {

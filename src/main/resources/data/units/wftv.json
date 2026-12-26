@@ -301,6 +301,7 @@
         "bombardHitsOn": 3,
         "bombardDieCount": 1,
         "sustainDamage": true,
+        "canBeDirectHit": true,
         "isShip": true,
         "ability": "During space combat, this unit rolls 1 additional die for each space dock in this system."
     },

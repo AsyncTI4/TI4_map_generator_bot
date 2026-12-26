@@ -2601,7 +2601,7 @@ public final class ButtonHelperActionCards {
                 || IsPlayerElectedService.isPlayerElected(game, player, "absol_censure")) {
             return;
         }
-        if (player.getPlayableActionCards().contains("disgrace")) {
+        if (player.findPlayableActionCard("disgrace").isPresent()) {
             String msg = Msg.of("ac.resolve.publicDisgrace.preAssignOffer")
                     .withPlayer(player, PlayerForm.REPRESENTATION)
                     .build(player);

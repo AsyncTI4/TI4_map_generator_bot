@@ -11,6 +11,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowAllSO extends GameStateSubcommand {
 
@@ -33,6 +35,8 @@ class ShowAllSO extends GameStateSubcommand {
                     event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
-        SecretObjectiveHelper.showAll(getPlayer(), targetPlayer, game);
+        if (SecretObjectiveHelper.showAll(getPlayer(), targetPlayer, game)) {
+            SeatNoticeService.notifyHandShownByOther(event, getPlayer(), targetPlayer, HandCards.SECRET_OBJECTIVES);
+        }
     }
 }

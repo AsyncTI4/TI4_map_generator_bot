@@ -12,6 +12,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.WarGamesBrActionCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumUnitHandler;
@@ -198,6 +199,7 @@ public class DestroyUnitService {
             }
         }
         if (combat) {
+            NokarUnitHandler.resolveSabers(event, game, units);
             AeternaTechHandler.offerThanatocyteLattice(event, game, units);
             ValhavnAbilityHandler.offerValhollsCall(event, game, units);
 
@@ -351,6 +353,42 @@ public class DestroyUnitService {
                 }
                 if (player.hasUnit("tyris_mech")) {
                     TyrisAbilityHandler.offerCCForDestroyedReverb(player);
+                }
+            }
+            case Dreadnought -> {
+                if (player != null && player.hasUnit("cheiran_dreadnought")) {
+                    for (int i = 0; i < totalAmount; i++) {
+                        AddUnitService.addUnits(event, unit.tile(), game, player.getColor(), "1 ff");
+                        MessageHelper.sendMessageToChannel(
+                                event == null || game.isFowMode()
+                                        ? player.getCorrectChannel()
+                                        : event.getMessageChannel(),
+                                player.getRepresentationNoPing()
+                                        + " placed 1 fighter after _Chitin Hulk I_ was destroyed.");
+                    }
+                }
+                if (player != null && player.hasUnit("cheiran_dreadnought2")) {
+                    for (int i = 0; i < totalAmount; i++) {
+                        List<Button> buttons = new ArrayList<>();
+                        buttons.add(Buttons.green(
+                                player.factionButtonChecker() + "placeOneNDone_skipbuild_ff_"
+                                        + unit.tile().getPosition(),
+                                "Place 1 Fighter",
+                                FactionEmojis.cheiran));
+                        buttons.add(Buttons.green(
+                                player.factionButtonChecker() + "placeOneNDone_skipbuild_dd_"
+                                        + unit.tile().getPosition(),
+                                "Place 1 Destroyer",
+                                FactionEmojis.cheiran));
+                        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                        MessageHelper.sendMessageToChannelWithButtons(
+                                event == null || game.isFowMode()
+                                        ? player.getCorrectChannel()
+                                        : event.getMessageChannel(),
+                                player.getRepresentation()
+                                        + ", a _Chitin Hulk II_ was destroyed; you may place 1 fighter or destroyer from your reinforcements in its space area.",
+                                buttons);
+                    }
                 }
             }
             case Warsun -> {

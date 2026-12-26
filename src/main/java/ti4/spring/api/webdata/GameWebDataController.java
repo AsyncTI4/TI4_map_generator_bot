@@ -75,8 +75,8 @@ public class GameWebDataController {
             return ResponseEntity.notFound().build();
         }
         if (since == null) {
-            return ResponseEntity.ok(gameEventService.getEvents(game));
+            return ResponseEntity.ok(gameEventService.getPublicEvents(game));
         }
-        return ResponseEntity.ok(gameEventService.getEventsSince(game, since));
+        return ResponseEntity.ok(gameEventService.getPublicEventsSince(game, since));
     }
 }

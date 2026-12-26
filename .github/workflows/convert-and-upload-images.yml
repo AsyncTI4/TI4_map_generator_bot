@@ -46,11 +46,11 @@ jobs:
         env:
           CHECK_SIZE: ${{ inputs.check_size }}
         run: |
+          options=(--include-twemoji)
           if [ "$CHECK_SIZE" = "true" ]; then
-            python scripts/convert_and_upload_to_s3.py --check-size
-          else
-            python scripts/convert_and_upload_to_s3.py
+            options+=(--check-size)
           fi
+          python scripts/convert_and_upload_to_s3.py "${options[@]}"
 
       - name: Report results
         if: always()

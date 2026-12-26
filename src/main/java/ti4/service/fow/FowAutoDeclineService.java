@@ -17,6 +17,7 @@ import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.button.ReactionService;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.strategycard.StrategyCardMessageService;
 
 @UtilityClass
@@ -123,6 +124,7 @@ public class FowAutoDeclineService {
             Consumer<Runnable> afterSave) {
         player.addFollowedSC(sc);
         afterSave.accept(() -> announceDecline(game, player, sc));
+        StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc, afterSave);
         boolean imperial = game.getStrategyCardModelByInitiative(sc)
                 .map(model -> model.usesAutomationForSCID("pok8imperial"))
                 .orElse(false);
