@@ -181,7 +181,7 @@ public class WebScoreBreakdown {
 
                 ScoreBreakdownEntry entry =
                         createEntry(type, poKey, null, EntryState.SCORED, false, po.getPoints(), null, null);
-                entry.setDescription(buildDescription(type, EntryState.SCORED, poKey, null, player, game));
+                entry.setDescription(buildDescription(entry));
 
                 if (type == EntryType.PO_1) {
                     po1Entries.add(entry);
@@ -197,8 +197,7 @@ public class WebScoreBreakdown {
             for (String secretKey : secretsScored.keySet()) {
                 ScoreBreakdownEntry entry =
                         createEntry(EntryType.SECRET, secretKey, null, EntryState.SCORED, false, 1, null, null);
-                entry.setDescription(
-                        buildDescription(EntryType.SECRET, EntryState.SCORED, secretKey, null, player, game));
+                entry.setDescription(buildDescription(entry));
                 secretEntries.add(entry);
             }
         }
@@ -231,7 +230,7 @@ public class WebScoreBreakdown {
         if (hasShardOfTheThrone(player)) {
             ScoreBreakdownEntry entry =
                     createEntry(EntryType.SHARD, null, null, EntryState.SCORED, true, 1, null, null);
-            entry.setDescription(buildDescription(EntryType.SHARD, EntryState.SCORED, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             relicEntries.add(entry);
         }
 
@@ -239,7 +238,7 @@ public class WebScoreBreakdown {
         // Check if player has scored "A Song Like Marrow"
         if (hasStyx(player, game)) {
             ScoreBreakdownEntry entry = createEntry(EntryType.STYX, null, null, EntryState.SCORED, true, 1, null, null);
-            entry.setDescription(buildDescription(EntryType.STYX, EntryState.SCORED, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             relicEntries.add(entry);
         }
 
@@ -400,9 +399,9 @@ public class WebScoreBreakdown {
                     candidate.progress,
                     candidate.threshold);
             if (candidate.state == EntryState.POTENTIAL) {
-                entry.setScoringOpportunities(getScoringOpportunities(player, game));
+                entry.setScoringOpportunities(getScoringOpportunities(player));
             }
-            entry.setDescription(buildDescription(candidate.type, candidate.state, candidate.key, null, player, game));
+            entry.setDescription(buildDescription(entry));
             entries.add(entry);
         }
 
@@ -445,8 +444,7 @@ public class WebScoreBreakdown {
                 // Don't leak secret info - set objectiveKey to null for POTENTIAL secrets
                 ScoreBreakdownEntry entry =
                         createEntry(EntryType.SECRET, null, null, EntryState.POTENTIAL, false, 1, null, null);
-                entry.setDescription(
-                        buildDescription(EntryType.SECRET, EntryState.POTENTIAL, null, null, player, game));
+                entry.setDescription(buildDescription(entry));
                 entries.add(entry);
             }
         }
@@ -464,7 +462,7 @@ public class WebScoreBreakdown {
 
                 ScoreBreakdownEntry entry = createEntry(EntryType.CROWN, null, null, crownState, false, 1, null, null);
                 entry.setTombInPlay(true);
-                entry.setDescription(buildDescription(EntryType.CROWN, crownState, null, null, player, game));
+                entry.setDescription(buildDescription(entry));
                 entries.add(entry);
             }
         }
@@ -477,7 +475,7 @@ public class WebScoreBreakdown {
 
             ScoreBreakdownEntry entry = createEntry(
                     EntryType.LATVINIA, null, null, latvniaState, false, 1, techSkips, LATVINIA_TECH_TYPE_THRESHOLD);
-            entry.setDescription(buildDescription(EntryType.LATVINIA, latvniaState, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             entries.add(entry);
         }
     }
@@ -536,8 +534,11 @@ public class WebScoreBreakdown {
         return entry;
     }
 
-    private static String buildDescription(
-            EntryType type, EntryState state, String objectiveKey, String agendaKey, Player player, Game game) {
+    private static String buildDescription(ScoreBreakdownEntry entry) {
+        EntryType type = entry.getType();
+        EntryState state = entry.getState();
+        String objectiveKey = entry.getObjectiveKey();
+        String agendaKey = entry.getAgendaKey();
         // For SCORED entries - just show the name
         if (state == EntryState.SCORED) {
             return switch (type) {
@@ -565,7 +566,7 @@ public class WebScoreBreakdown {
             PublicObjectiveModel po = Mapper.getPublicObjective(objectiveKey);
             String baseName = po != null ? po.getName() : objectiveKey;
 
-            return baseName + " (" + ScoringOpportunity.describe(getScoringOpportunities(player, game)) + ")";
+            return baseName + " (" + ScoringOpportunity.describe(entry.getScoringOpportunities()) + ")";
         }
 
         // For other POTENTIAL/QUALIFIES entries - just show the name
@@ -575,8 +576,7 @@ public class WebScoreBreakdown {
                     // Secrets should never leak the name unless SCORED
                     // POTENTIAL and QUALIFIES both hide the secret
                     "Drawn Secret";
-                case CUSTODIAN ->
-                    "Custodians (" + ScoringOpportunity.describe(getScoringOpportunities(player, game)) + ")";
+                case CUSTODIAN -> "Custodians";
                 case CROWN -> "Crown of Emphidia";
                 case LATVINIA -> "Book of Latvinia";
                 case PO_1, PO_2 -> {
@@ -786,12 +786,12 @@ public class WebScoreBreakdown {
         int count = Collections.frequency(scoringPlayers, player.getUserID());
         for (int i = 0; i < count; i++) {
             ScoreBreakdownEntry entry = createEntry(type, null, null, EntryState.SCORED, false, 1, null, null);
-            entry.setDescription(buildDescription(type, EntryState.SCORED, null, null, player, game));
+            entry.setDescription(buildDescription(entry));
             targetList.add(entry);
         }
     }
 
-    private static List<ScoringOpportunity> getScoringOpportunities(Player player, Game game) {
+    private static List<ScoringOpportunity> getScoringOpportunities(Player player) {
         List<ScoringOpportunity> opportunities = new ArrayList<>();
         opportunities.add(ScoringOpportunity.STATUS_PHASE);
 

@@ -45,7 +45,7 @@ jobs:
 
           # List generated files
           echo "Generated files:"
-          ls -la *.ts || echo "No .ts files found"
+          ls -la web_data/*.ts || echo "No .ts files found"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -72,7 +72,7 @@ jobs:
           EOF
 
           # Format all generated .ts files
-          for file in *.ts; do
+          for file in web_data/*.ts; do
             if [ -f "$file" ]; then
               echo "Formatting $file..."
               prettier --write "$file"
@@ -81,7 +81,7 @@ jobs:
 
           # List formatted files
           echo "Formatted files:"
-          ls -la *.ts || echo "No .ts files found"
+          ls -la web_data/*.ts || echo "No .ts files found"
 
       - name: Checkout target repository
         uses: actions/checkout@v4
@@ -95,19 +95,19 @@ jobs:
           echo "Copying generated TypeScript files to target repository..."
 
           # Ensure data directory exists
-          mkdir -p target-repo/src/data
+          mkdir -p target-repo/src/entities/data
 
           # Copy all generated .ts files
-          for file in *.ts; do
+          for file in web_data/*.ts; do
             if [ -f "$file" ]; then
-              echo "Copying $file to target-repo/src/data/"
-              cp "$file" target-repo/src/data/
+              echo "Copying $file to target-repo/src/entities/data/"
+              cp "$file" target-repo/src/entities/data/
             fi
           done
 
           # List files in target directory
           echo "Files in target repo data directory:"
-          ls -la target-repo/src/data/
+          ls -la target-repo/src/entities/data/
 
       - name: Check for changes
         id: check-changes
@@ -115,7 +115,8 @@ jobs:
           cd target-repo
 
           # Check if there are any changes
-          if git diff --quiet && git diff --cached --quiet; then
+          git add -- src/entities/data/
+          if git diff --cached --quiet; then
             echo "No changes detected in generated files"
             echo "has_changes=false" >> $GITHUB_OUTPUT
           else
@@ -145,7 +146,6 @@ jobs:
           git checkout -b "$BRANCH_NAME"
 
           # Add and commit changes
-          git add .
           git commit -m "Update generated data files from TI4_map_generator_bot"
 
           # Push branch
@@ -156,7 +156,7 @@ jobs:
             --title "Auto-generated: Update data files" \
             --body "This pull request contains automatically generated TypeScript data files.
 
-          **Generated categories:** tech, tokens, units, planets, relics, secret_objectives, public_objectives, promissory_notes, leaders, colors, agendas, systems, strategy_cards
+          **Generated categories:** tech, tokens, units, planets, relics, secret_objectives, public_objectives, promissory_notes, leaders, colors, agendas, systems, strategy_cards, translations_ru
 
           **Source commit:** ${{ github.sha }}
           **Source repository:** ${{ github.repository }}

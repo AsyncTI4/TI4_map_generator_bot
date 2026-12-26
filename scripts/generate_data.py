@@ -273,7 +273,11 @@ def aggregate_translations(language: str) -> Dict[str, Any]:
         entries = {}
         for json_file in sorted(folder.glob("*.json")):
             with open(json_file, "r", encoding="utf-8") as f:
-                entries.update(json.load(f))
+                batch = json.load(f)
+            duplicates = entries.keys() & batch.keys()
+            if duplicates:
+                raise ValueError(f"Duplicate translation IDs in {json_file}: {sorted(duplicates)}")
+            entries.update(batch)
         components[folder.name] = dict(sorted(entries.items()))
 
     tile_images = sorted(
@@ -366,6 +370,8 @@ def main():
         print("Available data types:")
         for data_type, config in CONFIGS.items():
             print(f"  {data_type}: {config['input_folder']} -> {config['output_file']}")
+        for data_type in translation_types():
+            print(f"  {data_type}")
         return
 
     output_dir = Path(args.output_dir)
