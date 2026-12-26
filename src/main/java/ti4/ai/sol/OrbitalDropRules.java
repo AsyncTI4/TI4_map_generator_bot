@@ -166,7 +166,7 @@ public class OrbitalDropRules {
         return drop.mech() - bodyPremium;
     }
 
-    static OptionalDouble tokenCost(Game game, Player seat) {
+    public static OptionalDouble tokenCost(Game game, Player seat) {
         if (!StrategyTokenCost.canSpare(game, seat)) return OptionalDouble.empty();
         int follows = StrategyCardRules.strategyTokensWantedForFollows(game, seat);
         int spare = seat.getStrategicCC() - 1 - follows;

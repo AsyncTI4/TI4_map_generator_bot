@@ -46,7 +46,7 @@ class AiGameSupportTest extends BaseTi4Test {
 
     @Test
     void refusesAFactionTheAiCannotPlay() {
-        assertThat(AiGameSupport.refusalReason(test.game, "arborec")).contains("AI seats can play");
+        assertThat(AiGameSupport.refusalReason(test.game, "obsidian")).contains("AI seats can play");
     }
 
     @Test
@@ -133,5 +133,24 @@ class AiGameSupportTest extends BaseTi4Test {
         }
 
         assertThat(AiGameSupport.firstFreeFaction(test.game)).isNull();
+    }
+
+    // Each Council Keleres variant borrows another faction's home system and leaders.
+    @Test
+    void keleresNeverSitsNextToTheFactionItBorrowsFrom() {
+        assertThat(AiGameSupport.componentClash(test.game, "keleresm")).isEmpty();
+        test.addSeat("7100000555555555", "mentak", "red");
+
+        assertThat(AiGameSupport.componentClash(test.game, "keleresm")).contains("mentak");
+        assertThat(AiGameSupport.componentClash(test.game, "keleresa")).isEmpty();
+    }
+
+    @Test
+    void keleresBlocksItsTwinAndTheOtherVariants() {
+        test.addSeat("7100000555555555", "keleresa", "red");
+
+        assertThat(AiGameSupport.componentClash(test.game, "argent")).contains("keleresa");
+        assertThat(AiGameSupport.componentClash(test.game, "keleresx")).contains("keleresa");
+        assertThat(AiGameSupport.componentClash(test.game, "mentak")).isEmpty();
     }
 }

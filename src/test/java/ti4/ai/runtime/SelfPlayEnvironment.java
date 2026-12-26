@@ -432,6 +432,10 @@ final class SelfPlayEnvironment implements AutoCloseable {
                     target.customId(),
                     outcome.outcome().name());
             if (target.customId().contains("purgeHacanHero")) noteHeroBuild(seat.faction());
+            if (seat.faction().equals(System.getProperty("ai.selfplay.trace.seat"))) {
+                System.out.println("PRESS " + seat.faction() + " r" + currentRound() + " " + target.customId() + " "
+                        + outcome.outcome());
+            }
             if (outcome.pressed()) {
                 String family = handlerFamily(target.customId());
                 pressedHandlers.merge(family, 1, Integer::sum);

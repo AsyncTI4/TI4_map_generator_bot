@@ -3,7 +3,9 @@ package ti4.ai.seat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
@@ -15,6 +17,8 @@ import ti4.game.Game;
 public class AiGameSupport {
 
     private static final String DRAFT_PHASE = "miltydraft";
+    private static final Map<String, String> KELERES_TWINS =
+            Map.of("keleresm", "mentak", "keleresx", "xxcha", "keleresa", "argent");
     private static final Set<String> PRE_GAME_PHASES = Set.of("", DRAFT_PHASE, "playerSetup", "strategy");
 
     @Nullable
@@ -27,6 +31,10 @@ public class AiGameSupport {
             return "AI seats can play " + String.join(", ", AiSettings.SUPPORTED_FACTIONS) + ", not `" + faction + "`.";
         }
         if (isTaken(game, faction)) return "`" + faction + "` is already taken in this game.";
+        Optional<String> clash = componentClash(game, faction);
+        if (clash.isPresent()) {
+            return "`" + faction + "` shares its home system or leaders with `" + clash.get() + "` in this game.";
+        }
         if (game.getRealPlayers().size() >= AiSettings.MAX_SEATS) {
             return "This game already has " + AiSettings.MAX_SEATS + " seats.";
         }
@@ -46,10 +54,28 @@ public class AiGameSupport {
         return game.getPlayers().values().stream().anyMatch(player -> faction.equals(player.getFaction()));
     }
 
+    static Optional<String> componentClash(Game game, String faction) {
+        return KELERES_TWINS.entrySet().stream()
+                .flatMap(twin -> Stream.of(
+                        clash(game, faction, twin.getKey(), twin.getValue()),
+                        clash(game, faction, twin.getValue(), twin.getKey())))
+                .flatMap(Optional::stream)
+                .findFirst()
+                .or(() -> KELERES_TWINS.keySet().stream()
+                        .filter(ignored -> KELERES_TWINS.containsKey(faction))
+                        .filter(other -> !other.equals(faction) && isTaken(game, other))
+                        .findFirst());
+    }
+
+    private static Optional<String> clash(Game game, String faction, String wanted, String other) {
+        return faction.equals(wanted) && isTaken(game, other) ? Optional.of(other) : Optional.empty();
+    }
+
     @Nullable
     public static String firstFreeFaction(Game game) {
         return AiSettings.DEFAULT_FACTIONS.stream()
                 .filter(faction -> !isTaken(game, faction))
+                .filter(faction -> componentClash(game, faction).isEmpty())
                 .findFirst()
                 .orElse(null);
     }

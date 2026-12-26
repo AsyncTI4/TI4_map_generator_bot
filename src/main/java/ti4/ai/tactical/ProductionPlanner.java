@@ -58,6 +58,7 @@ public class ProductionPlanner {
 
     public static final int MIN_UNITS = 4;
     public static final double MIN_BUILD_RESOURCES = 6;
+    private static final String FREE_FLAGSHIP_COMMANDER = "nomadcommander";
     private static final Set<String> UNCAPPED_UNITS = Set.of("ff", "gf");
     private static final int OPENING_ROUND = 1;
     private static final int DEFENSE_FIELD = 7;
@@ -589,7 +590,7 @@ public class ProductionPlanner {
         return Wallet.of(game, seat).canPay(withDrive) ? withDrive : kept;
     }
 
-    static int spendableResources(Game game, Player seat) {
+    public static int spendableResources(Game game, Player seat) {
         int available = BoardView.availableResources(game, seat);
         SpendCost reserve = reserve(game, seat);
         if (reserve.isNone()) return available;
@@ -1131,7 +1132,7 @@ public class ProductionPlanner {
         private boolean ship(UnitType type, Claim claim) {
             UnitModel model = seat.getUnitByType(type);
             if (groundOnly || model == null || !underCap(model.getAsyncId(), planned(type) + 1)) return false;
-            double cost = model.getCost();
+            double cost = cost(type);
             if (fits(cost, claim)) {
                 BuildOrder order = shipOrder(type, cost, claim.value().getAsDouble(), claim.scoring(), claim);
                 placeShip(orders.size(), order, model, claim.evictable(), claim.role());
@@ -1215,7 +1216,7 @@ public class ProductionPlanner {
                 double carried = victimRole == null ? 0 : victimRole.applyAsDouble(type);
                 ToDoubleFunction<UnitType> role = carried > 0 ? joined(claim.role(), victimRole) : claim.role();
                 double value = claim.value().getAsDouble() + carried;
-                BuildOrder order = shipOrder(type, model.getCost(), value, claim.scoring() || carried > 0, claim);
+                BuildOrder order = shipOrder(type, cost(type), value, claim.scoring() || carried > 0, claim);
                 double gain = swapGain(order, victim);
                 if (gain <= 0 || !fitsTheBudget(order, claim)) return null;
                 return new Swap(victim, order, role, gain);
@@ -1385,7 +1386,7 @@ public class ProductionPlanner {
                 UnitModel model = seat.getUnitByType(type);
                 if (model == null || !underCap(model.getAsyncId(), planned(type) + 1)) continue;
                 double credit = presence.credit(opening, type);
-                double cost = model.getCost();
+                double cost = cost(type);
                 if (credit <= 0 || budget.resources < cost) continue;
                 if (cheapest == null || cost < cost(cheapest)) cheapest = type;
                 double spare = type == UnitType.Flagship ? FlagshipRating.spareResourcesNeeded(seat) : 0;
@@ -1836,6 +1837,7 @@ public class ProductionPlanner {
         }
 
         double cost(UnitType type) {
+            if (type == UnitType.Flagship && seat.hasLeaderUnlocked(FREE_FLAGSHIP_COMMANDER)) return 0;
             return BoardView.model(seat, type).map(UnitModel::getCost).orElse(0f);
         }
 

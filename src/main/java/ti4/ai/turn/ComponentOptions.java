@@ -3,8 +3,10 @@ package ti4.ai.turn;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import ti4.ai.brain.AiTurnContext;
+import ti4.ai.component.FactionKits;
 import ti4.ai.explore.RelicActionRules;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.promissory.ConvoysRules;
@@ -35,9 +37,11 @@ public class ComponentOptions {
             OrbitalDropRules::option);
 
     public static List<TurnOption> at(AiTurnContext context, List<AiPrompt> thisTurn) {
-        return RULES.stream()
-                .map(rule -> rule.apply(context, thisTurn))
-                .flatMap(Optional::stream)
+        return Stream.concat(
+                        RULES.stream()
+                                .map(rule -> rule.apply(context, thisTurn))
+                                .flatMap(Optional::stream),
+                        FactionKits.options(context, thisTurn).stream())
                 .map(ComponentChoice::toOption)
                 .toList();
     }

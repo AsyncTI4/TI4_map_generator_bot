@@ -106,8 +106,10 @@ class-path scan finds the AI's own `@ButtonHandler`s. Neither of these needs an 
 
 ### Scope
 
-- **Factions.** [AiSettings](/src/main/java/ti4/ai/AiSettings.java) lists 11 supported factions: Nekro, Sardakk,
-  Hacan, Letnev, L1Z1X, Naalu, Sol, Jol-Nar, Xxcha, Yin and Winnu. A seat without a named faction takes the first free
+- **Factions.** [AiSettings](/src/main/java/ti4/ai/AiSettings.java) lists every official faction: base game,
+  Prophecy of Kings, the three Council Keleres variants and Thunder's Edge. The Obsidian cannot be picked; the
+  Firmament becomes it. A Keleres variant is refused beside the faction it borrows from (Mentak, Xxcha, Argent) and
+  beside another variant. A seat without a named faction takes the first free
   faction of `DEFAULT_FACTIONS` (Nekro, Sardakk, Hacan, Letnev, Sol, Xxcha). Naalu, Winnu and Yin are listed as
   work in progress (`WIP_FACTIONS`). No production code reads that list. They are kept out of default picks only
   because `DEFAULT_FACTIONS` leaves them out. Every faction uses the same brain. `FactionBrainRegistry` maps the brain
@@ -234,6 +236,7 @@ Ownership is narrow:
 | [`ti4.ai.actioncards`](/src/main/java/ti4/ai/actioncards/) | decides and evaluates | Action card values and priors, own-turn plays, responses, Sabotage, combat cards, agenda-phase cards (Veto, riders), keep and discard | `ActionCardRules`, `ActionCardValue`, `ActionCardResponses`, `SabotageRules`, `CombatCardRules`, `AgendaCardRules` |
 | [`ti4.ai.explore`](/src/main/java/ti4/ai/explore/), [`ti4.ai.expedition`](/src/main/java/ti4/ai/expedition/), [`ti4.ai.legendary`](/src/main/java/ti4/ai/legendary/), [`ti4.ai.tech`](/src/main/java/ti4/ai/tech/) | decides and evaluates | Exploration and relic choices, relic actions, Thunder's Edge expeditions, legendary planets, technology abilities | `ExplorationRules`, `RelicActionRules`, `ExpeditionRules`, `LegendaryRules`, `TechRules` |
 | [`ti4.ai.hacan`](/src/main/java/ti4/ai/hacan/), [`letnev`](/src/main/java/ti4/ai/letnev/), [`naalu`](/src/main/java/ti4/ai/naalu/), [`sardakk`](/src/main/java/ti4/ai/sardakk/), [`sol`](/src/main/java/ti4/ai/sol/), [`winnu`](/src/main/java/ti4/ai/winnu/), [`xxcha`](/src/main/java/ti4/ai/xxcha/), [`yin`](/src/main/java/ti4/ai/yin/) | decides | Faction leaders, abilities, units and technologies. Each rule checks for its component | `SolAgentRules`, `XxchaAgentRules`, `SardakkHeroRules`, `DatahubRules`, `YinSpinnerRules`, ... |
+| [`ti4.ai.component`](/src/main/java/ti4/ai/component/) and the kit packages (`arborec` to `titans`) | decides | The other official factions, each a list of valued buttons and component actions. See [FACTIONS.md](/src/main/java/ti4/ai/FACTIONS.md) | `FactionKits`, `ChoiceRules`, `ComponentAbilityRules`, `ProductionPrompts` |
 | [`ti4.ai.endurance`](/src/main/java/ti4/ai/endurance/) | evaluates | Prove Endurance stall race and stall counts | `Endurance`, `StallCount` |
 | root `ti4.ai` | informs and executes | Seat ids, settings and kill switch, feature flags, the hostility ledger, personalities, and the one helper for direct game writes | `AiSeats`, `AiSettings`, `AiExperiments`, `Hostility`, `AiPersonality`, `AiGameWrites` |
 
@@ -906,7 +909,7 @@ Notes on the diagram:
 | Action cards | [actioncards/README.md](/src/main/java/ti4/ai/actioncards/README.md) | actioncards |
 | Scoring and secret objectives | [scoring/README.md](/src/main/java/ti4/ai/scoring/README.md) | scoring, secrets |
 | Exploration, relics, expeditions and legendary planets | [explore/README.md](/src/main/java/ti4/ai/explore/README.md) | explore, expedition, legendary |
-| Faction packages | [FACTIONS.md](/src/main/java/ti4/ai/FACTIONS.md) | nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan |
+| Faction packages | [FACTIONS.md](/src/main/java/ti4/ai/FACTIONS.md) | nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x, jolnar, faction kits |
 | Engine changes and AI data | [ENGINE_CHANGES.md](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | changes outside ti4.ai, data/ai resources, docs |
 | Testing and self-play harness | [src/test/java/ti4/ai/README.md](/src/test/java/ti4/ai/README.md) | src/test/java/ti4/ai, FakeDiscord |
 | Outdated statements in older docs | [DOC_DRIFT.md](/src/main/java/ti4/ai/DOC_DRIFT.md) | AI_PLAYER.md, old PR description |

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import ti4.ai.AiSettings;
 import ti4.model.Mapper;
 
 class AiCommandTest {
@@ -24,16 +23,15 @@ class AiCommandTest {
         }
     }
 
+    // Discord allows 25 choices per option and there are more factions than that, so the option autocompletes.
     @Test
-    void offersEverySupportedFactionAsAChoice() {
+    void autocompletesTheFaction() {
         AiAdd add = new AiAdd();
 
         assertThat(add.getOptions())
                 .filteredOn(option -> "faction".equals(option.getName()))
                 .singleElement()
-                .satisfies(option -> assertThat(option.getChoices())
-                        .extracting(choice -> choice.getAsString())
-                        .containsExactlyElementsOf(AiSettings.SUPPORTED_FACTIONS));
+                .satisfies(option -> assertThat(option.isAutoComplete()).isTrue());
     }
 
     // /ai watch seats 3 to 6 AIs: below 3 the bot's setup refuses to start, above 6 the standard map has no homes.

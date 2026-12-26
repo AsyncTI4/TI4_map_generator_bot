@@ -22,6 +22,10 @@ import ti4.ai.agenda.BoatFloat;
 import ti4.ai.agenda.GalacticThreatRules;
 import ti4.ai.agenda.RiderPayouts;
 import ti4.ai.agenda.ShenanigansRules;
+import ti4.ai.component.ComponentAbilityRules;
+import ti4.ai.component.FactionKits;
+import ti4.ai.component.FreeTechnology;
+import ti4.ai.component.FreeTokens;
 import ti4.ai.eval.DecidingSeat;
 import ti4.ai.expedition.ExpeditionRules;
 import ti4.ai.explore.CrownOfEmphidiaRules;
@@ -208,7 +212,8 @@ public class StandardBrain implements FactionBrain {
             LegendaryRules.EMELPAR_PREFIX,
             AvernusRules.TILE_PREFIX);
     private static final Set<String> WINDOW_PREFIXES = Stream.concat(
-                    PUBLIC_WINDOW_PREFIXES.stream(), ActionCardRules.targetPrefixes().stream())
+                    Stream.concat(PUBLIC_WINDOW_PREFIXES.stream(), FactionKits.windowPrefixes().stream()),
+                    ActionCardRules.targetPrefixes().stream())
             .collect(Collectors.toUnmodifiableSet());
     private static final long SAME_TURN_TOLERANCE_MILLIS = TimeUnit.SECONDS.toMillis(5);
 
@@ -288,6 +293,12 @@ public class StandardBrain implements FactionBrain {
             ActionCardRules::continuePlay,
             ActionCardRules::afterActivation,
             ActionCardRules::movementCard,
+            FreeTokens::next,
+            FreeTechnology::next,
+            FactionKits::choose,
+            FactionKits::produce,
+            FactionKits::place,
+            ComponentAbilityRules::next,
             TacticalRules::rollForRifts,
             ActionCardRules::presetSummit,
             PromissoryRules::continuePlay,
@@ -724,6 +735,8 @@ public class StandardBrain implements FactionBrain {
         if (l1z1xHero.isPresent()) return l1z1xHero;
         Optional<AiDecision> orbitalDrop = OrbitalDropRules.insteadOfTacticalAction(context, thisTurn);
         if (orbitalDrop.isPresent()) return orbitalDrop;
+        Optional<AiDecision> factionAbility = FactionKits.insteadOfTacticalAction(context, thisTurn);
+        if (factionAbility.isPresent()) return factionAbility;
         SardakkHeroRules.planTacticalAction(context);
         return TacticalRules.start(context);
     }
@@ -765,6 +778,8 @@ public class StandardBrain implements FactionBrain {
         if (jolNarHero.isPresent()) return jolNarHero;
         Optional<AiDecision> orbitalDropBeforePassing = OrbitalDropRules.beforePassing(context, thisTurn);
         if (orbitalDropBeforePassing.isPresent()) return orbitalDropBeforePassing;
+        Optional<AiDecision> factionAbilityBeforePassing = FactionKits.beforePassing(context, thisTurn);
+        if (factionAbilityBeforePassing.isPresent()) return factionAbilityBeforePassing;
         Optional<AiDecision> convoysBeforePassing = ConvoysRules.beforePassing(context, thisTurn);
         if (convoysBeforePassing.isPresent()) return convoysBeforePassing;
         Optional<AiDecision> beforePassing = TechRules.beforePassing(context, thisTurn);

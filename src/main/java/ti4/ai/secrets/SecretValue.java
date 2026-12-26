@@ -153,7 +153,7 @@ public class SecretValue {
                 && token.getWormholes().contains(Wormhole.GAMMA);
     }
 
-    static boolean meetsThreshold(Game game, Player seat, String secretId) {
+    public static boolean meetsThreshold(Game game, Player seat, String secretId) {
         int threshold = ListPlayerInfoService.getObjectiveThreshold(secretId, game);
         return threshold > 0 && progress(game, seat, secretId) >= threshold;
     }

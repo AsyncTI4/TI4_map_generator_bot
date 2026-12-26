@@ -71,6 +71,27 @@ public class AiSettings {
         names.put("xxcha", "The Xxcha Kingdom");
         names.put("yin", "The Yin Brotherhood");
         names.put("winnu", "The Winnu");
+        names.put("arborec", "The Arborec");
+        names.put("ghost", "The Ghosts of Creuss");
+        names.put("mentak", "The Mentak Coalition");
+        names.put("muaat", "The Embers of Muaat");
+        names.put("saar", "The Clan of Saar");
+        names.put("yssaril", "The Yssaril Tribes");
+        names.put("argent", "The Argent Flight");
+        names.put("cabal", "The Vuil'raith Cabal");
+        names.put("empyrean", "The Empyrean");
+        names.put("mahact", "The Mahact Gene-Sorcerers");
+        names.put("naaz", "The Naaz-Rokha Alliance");
+        names.put("nomad", "The Nomad");
+        names.put("titans", "The Titans of Ul");
+        names.put("keleresm", "The Council Keleres - Mentak");
+        names.put("keleresx", "The Council Keleres - Xxcha");
+        names.put("keleresa", "The Council Keleres - Argent");
+        names.put("bastion", "Last Bastion");
+        names.put("crimson", "The Crimson Rebellion");
+        names.put("deepwrought", "The Deepwrought Scholarate");
+        names.put("firmament", "The Firmament");
+        names.put("ralnel", "The Ral Nel Consortium");
         return Collections.unmodifiableSequencedMap(names);
     }
 

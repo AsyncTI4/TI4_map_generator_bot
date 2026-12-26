@@ -1,6 +1,6 @@
 # Faction packages
 
-Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x, jolnar). The code is the source of truth; when you change behavior here, update this file.
+Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x, jolnar, and the faction kits listed under "Faction kits"). The code is the source of truth; when you change behavior here, update this file.
 
 ## Components and responsibilities
 
@@ -1175,6 +1175,55 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   [GravityDriveReserveTest](/src/test/java/ti4/ai/trade/GravityDriveReserveTest.java).
 
 
+### Faction kits (`ti4.ai.component` and one package per faction)
+
+Every other official faction is written as a **kit**: a class that lists its buttons and its component actions, with a
+trade-good value for each. `FactionKits` is the catalogue. The shared classes do the pressing:
+
+| Class | Role |
+| --- | --- |
+| `FactionKit` | `choices()` (buttons the bot offers) and `abilities()` (component actions) of one faction |
+| `ButtonChoice` + `ChoiceRules` | on a prompt at most 10 minutes old, press the best-scored button of a choice; decline when nothing scores above 0 and a decline button is named. Once per prompt unless `upTo(n)` / `repeated()`. An unowned button counts only in the seat's own thread, on its own turn or when the prompt names the seat (`openToAnyone()` lifts that). `then(...)` runs a follow-up request |
+| `ComponentAbility` + `ComponentAbilityRules` | a component action as gain and spend. It joins the turn ranking (`ComponentOptions`), replaces a weaker tactical action, or is used before passing |
+| `ProductionPrompts` | builds units at a production prompt opened by a component, or the best single unit |
+| `FreeTokens`, `FreeTechnology` | answer a command-token or free-technology prompt, only after a choice asked for it |
+| `Worth`, `Common` | unit and fleet values, how much a rival's loss is worth, target scores |
+
+Kits check for the component, not the faction, so a stolen or shared component works too. A misspelt id fails
+[FactionKitCatalogTest](/src/test/java/ti4/ai/component/FactionKitCatalogTest.java).
+
+| Kit | Used | Not used |
+| --- | --- | --- |
+| `ArborecKit` | Mitosis, Letani Ospha, Dirzuga Rophal, Letani Miasmiala, Psychospore | Bioplasmosis moves |
+| `CreussKit` | Sai Seravus, Riftwalker Meian, Wormhole Generator | Emissary Taivra, Dimensional Splicer |
+| `MentakKit` | Pillage, Ambush, Suffi An, S'ula Mentarion, Ipswitch | |
+| `MuaatKit` | Star Forge, The Inferno, Umbat, Magmus, Nova Seed, Stellar Genesis | |
+| `SaarKit` | Chaos Mapping, mech deploy, Gurno Aggero, Deorbit Barrage | Captain Mendosa |
+| `YssarilKit` | Scheming, Stall Tactics, Mageon Implants, Kyver | Ssruu beyond the agent prompts other kits answer, So Ata, Deepgloom Executable |
+| `ArgentKit` | Trillossa Aun Mirik | Mirik Aun Sissiri (hero), Wing Transfer |
+| `CabalKit` | The Stillness of Stars, It Feeds on Carrion, Vortex, moving the ingress token | releasing captured units on purpose |
+| `EmpyreanKit` | Acamar on its own turn, Conservator Procyon, void tethers | Acamar for others, flagship ability, Aetherstream |
+| `MahactKit` | Edict, mech, Airo Shir Aur (never with its own fleet), Vaults of the Heir | Jae Mir Kan, Il Na Viroset, Genetic Recombination |
+| `NomadKit` | Artuno, Thunder's Paradox and Temporal Command Suite to ready Artuno, the free flagship of Navarch Feng (`ProductionPlanner`) | The Thundarian, Field Marshal Mercer, Ahk-Syl Siven |
+| `NaazKit` | Distant Suns, Fabrication for a token, Garv and Gunn, Hesh and Prit | Supercharge |
+| `TitansKit` | sleepers, flagship, Ul the Progenitor | Tellurian, Hecatoncheires |
+| `BastionKit` | Liberate, Galvanize | Dame Briar, Lyra Keen, The Icon |
+| `DeepwroughtKit` | two starting technologies, coexistence when outnumbered, Visionaria Select (and every seat's answer to it) | Doctor Carrina on other players, Ta Zern, the Aello discount |
+| `FirmamentKit` | plotting with others' status-phase secrets, Black Ops and hero plots, The Sowing, Puppets of the Blade | Myru Vos, buying Extract technologies |
+| `ObsidianKit` | Seethe, Extract, The Reaping, Planesplitter, Sharsiss Hollow | Vos Hollow |
+| `CrimsonKit` | breaches, Resonance Generator, bringing in stored ships | Ahk Ravin, storing ships for the hero |
+| `RalnelKit` | Kan Kip Rel, Director Nel, structure landings, Nanomachines (PDS), Data Skimmer | Survival Instinct, Watchful Ojz |
+| `KeleresKit` | starting technologies after everyone else, the commander unlock, Harka Leeds, Kuuasi Aun Jalatai | Law's Order, the agent, Odlynn Myrr |
+
+- **Firmament turning Obsidian** is priced as the plots in play (Enervate 5, Siphon 4, Extract 3.5, Assail 2,
+  Seethe 1.5) plus the goods on The Sowing, against 2.5 for every round left before round 5.
+- **The numbers are estimates.** Unlike the older packages, none of the kits has been measured in an A/B run or against
+  human games.
+- **Tested by** [ChoiceRulesTest](/src/test/java/ti4/ai/component/ChoiceRulesTest.java),
+  [FreeGainsTest](/src/test/java/ti4/ai/component/FreeGainsTest.java),
+  [FactionKitChoicesTest](/src/test/java/ti4/ai/component/FactionKitChoicesTest.java) and
+  [OfficialFactionsSelfPlayTest](/src/test/java/ti4/ai/runtime/OfficialFactionsSelfPlayTest.java), which seats every
+  official faction and lists the buttons nobody pressed.
 
 ## Scenarios
 
@@ -1559,6 +1608,8 @@ missing handlers and approximations visible in the code.
 
 ### Faction coverage
 
+- **Faction kits** cover the main components of each faction, not all of them; see the "Not used" column under
+  "Faction kits". They are seated only by name, like the WIP factions.
 - **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). Harrow is used
   (`HarrowRules`) and Jol-Nar's flagship is counted in the combat odds.
 - **WIP factions** (`AiSettings.WIP_FACTIONS = naalu, winnu, yin`): the flag is used only by
