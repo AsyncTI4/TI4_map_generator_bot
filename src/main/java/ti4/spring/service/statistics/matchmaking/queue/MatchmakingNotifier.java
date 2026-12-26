@@ -193,7 +193,11 @@ class MatchmakingNotifier {
 
     private static void postLfgPing(ThreadChannel thread, MatchedGame game) {
         int playersNeeded = getPlayersNeeded(game);
-        if (playersNeeded <= 0 || DiscordHubConstants.RUSSIAN.isForum(thread)) return;
+        if (playersNeeded <= 0) return;
+        if (game.pool() == MatchmakingPool.RU) {
+            postRussianLfgPing(thread, playersNeeded);
+            return;
+        }
 
         List<String> tiglRankMentions = game.tiglRanks().stream()
                 .filter(rank -> !MatchmakingOptions.UNRANKED_OPTION.equals(rank))
@@ -209,8 +213,19 @@ class MatchmakingNotifier {
         }
     }
 
+    static void postRussianLfgPing(ThreadChannel thread, int playersNeeded) {
+        Role lfgRole = DiscordHubConstants.RUSSIAN.lfgRole(thread.getGuild());
+        if (lfgRole == null) return;
+        MessageHelper.sendMessageToChannel(
+                thread,
+                Msg.of("setup.queue.playersNeeded")
+                        .with("role", lfgRole.getAsMention())
+                        .with("count", playersNeeded)
+                        .build(MatchmakingPool.RU.language()));
+    }
+
     private static void postLfgRolePing(ThreadChannel thread, int playersNeeded) {
-        Role lfgRole = DiscordRoleUtility.getRole("LFG", thread.getGuild());
+        Role lfgRole = DiscordHubConstants.ENGLISH.lfgRole(thread.getGuild());
         String message = lfgRole == null
                 ? "Ping the `@LFG` role to find additional members, if the game doesn't fill soon."
                 : lfgRole.getAsMention() + " this game needs " + StringHelper.pluralize(playersNeeded, "player")
