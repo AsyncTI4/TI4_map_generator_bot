@@ -52,18 +52,7 @@ public class ReactionCheckService {
                         || buttonID.contains("po_no_scoring")
                         || buttonID.contains("so_no_scoring")
                         || buttonID.contains("so_score_hand"))) {
-            boolean allReacted = true;
-            for (Player player : game.getRealPlayers()) {
-                String po = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "PO");
-                String so = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "SO");
-                if (po.isEmpty()
-                        || so.isEmpty()
-                        || game.getPhaseOfGame().contains("action")
-                        || game.getPhaseOfGame().contains("agenda")) {
-                    allReacted = false;
-                }
-            }
-            if (allReacted) {
+            if (haveAllPlayersDecidedScoring(game)) {
                 respondAllPlayersReacted(event, game);
                 GameMessageManager.remove(game.getName(), messageId);
             }
@@ -112,6 +101,16 @@ public class ReactionCheckService {
                 GameMessageManager.remove(game.getName(), messageId);
             }
         }
+    }
+
+    public static boolean haveAllPlayersDecidedScoring(Game game) {
+        if (game.getPhaseOfGame().contains("action") || game.getPhaseOfGame().contains("agenda")) {
+            return false;
+        }
+        return game.getRealPlayers().stream()
+                .map(player -> player.getFaction() + "round" + game.getRound())
+                .noneMatch(key -> game.getStoredValue(key + "PO").isEmpty()
+                        || game.getStoredValue(key + "SO").isEmpty());
     }
 
     static String revealLabel(Game game, int stage, int position, boolean peeked) {

@@ -64,6 +64,7 @@ import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.map.PlayerAreaWarningService;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.objectives.CustomObjective;
+import ti4.service.objectives.ScoreForOthersService;
 import ti4.service.objectives.ScorePublicObjectiveService;
 import ti4.service.planet.EronousPlanetService;
 import ti4.service.tech.EntropicScarService;
@@ -94,28 +95,10 @@ public final class StatusHelper {
     public static void offerPreScoringButtons(Game game, Player player) {
         if (game.getPhaseOfGame().contains("action")) {
             List<Button> buttons = new ArrayList<>();
-            for (String obbie : game.getRevealedPublicObjectives().keySet()) {
-                List<String> scoredPlayerList =
-                        game.getScoredPublicObjectives().computeIfAbsent(obbie, key -> new ArrayList<>());
-                if (player.isRealPlayer()
-                        && !scoredPlayerList.contains(player.getUserID())
-                        && Mapper.getPublicObjective(obbie) != null) {
-                    int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
-                    int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
-                    boolean toldarHero = false;
-                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
-                        if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
-                                && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
-                            toldarHero = true;
-                        }
-                    }
-                    if ((playerProgress >= threshold && threshold > 0) || toldarHero) {
-                        buttons.add(Buttons.green(
-                                "preScoreObbie_PO_"
-                                        + game.getRevealedPublicObjectives().get(obbie),
-                                Mapper.getPublicObjective(obbie).localizedName(Lang.of(game))));
-                    }
-                }
+            for (String obbie : getQualifiedUnscoredPublicObjectives(game, player)) {
+                buttons.add(Buttons.green(
+                        "preScoreObbie_PO_" + game.getRevealedPublicObjectives().get(obbie),
+                        Mapper.getPublicObjective(obbie).localizedName(Lang.of(game))));
             }
             SupportedLanguage lang = Lang.of(player);
             if (!buttons.isEmpty() && Helper.canPlayerScorePOs(game, player)) {
@@ -342,26 +325,9 @@ public final class StatusHelper {
                     && player.getPlayableActionCards().contains("bounty_contracts")) {
                 ActionCardHelper.playAC(event, game, player, "bounty_contracts", game.getMainGameChannel());
             }
-            for (String obbie : game.getRevealedPublicObjectives().keySet()) {
-                List<String> scoredPlayerList =
-                        game.getScoredPublicObjectives().computeIfAbsent(obbie, key -> new ArrayList<>());
-                if (player.isRealPlayer()
-                        && !scoredPlayerList.contains(player.getUserID())
-                        && Mapper.getPublicObjective(obbie) != null) {
-                    int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
-                    int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
-                    boolean toldarHero = false;
-                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
-                        if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
-                                && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
-                            toldarHero = true;
-                        }
-                    }
-                    if ((playerProgress >= threshold && threshold > 0) || toldarHero) {
-                        scorables.add(Mapper.getPublicObjective(obbie).getRepresentation(false));
-                        scorableInts.add(game.getRevealedPublicObjectives().get(obbie));
-                    }
-                }
+            for (String obbie : getQualifiedUnscoredPublicObjectives(game, player)) {
+                scorables.add(Mapper.getPublicObjective(obbie).getRepresentation(false));
+                scorableInts.add(game.getRevealedPublicObjectives().get(obbie));
             }
 
             boolean canScorePublicObjectives = Helper.canPlayerScorePOs(game, player);
@@ -464,6 +430,9 @@ public final class StatusHelper {
         poButtons.add(noPOScoring);
         poButtons.add(scoreAnObjective);
         poButtons.add(noSOScoring);
+        if (!game.isFowMode()) {
+            poButtons.add(ScoreForOthersService.startButton(gameLang));
+        }
         if (!game.getStoredValue("newStatusScoringMode").isEmpty() && !game.isFowMode()) {
             poButtons.add(
                     Buttons.gray("refreshStatusSummary", Msg.of("status.scoring.refreshSummary.button"), gameLang));
@@ -492,24 +461,36 @@ public final class StatusHelper {
             FowScoringStatusService.postForAllPlayers(game);
         }
 
-        boolean allReacted = true;
-        for (Player player : game.getRealPlayers()) {
-            String po = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "PO");
-            String so = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "SO");
-            if (po.isEmpty()
-                    || so.isEmpty()
-                    || game.getPhaseOfGame().contains("action")
-                    || game.getPhaseOfGame().contains("agenda")) {
-                allReacted = false;
-            }
-        }
-        if (allReacted) {
+        if (ReactionCheckService.haveAllPlayersDecidedScoring(game)) {
             ReactionCheckService.respondAllHaveScored(game);
         }
         if (game.isOmegaPhaseMode()) {
             // Show the effects of the Agendas while scoring
             ButtonHelper.updateMap(game, event, "After Agendas, Round " + game.getRound() + ".");
         }
+    }
+
+    public static List<String> getQualifiedUnscoredPublicObjectives(Game game, Player player) {
+        if (!player.isRealPlayer()) {
+            return List.of();
+        }
+        return game.getRevealedPublicObjectives().keySet().stream()
+                .filter(objective -> Mapper.getPublicObjective(objective) != null)
+                .filter(objective -> !game.getScoredPublicObjectives()
+                        .getOrDefault(objective, List.of())
+                        .contains(player.getUserID()))
+                .filter(objective -> qualifiesForPublicObjective(game, player, objective))
+                .toList();
+    }
+
+    private static boolean qualifiesForPublicObjective(Game game, Player player, String objective) {
+        int threshold = ListPlayerInfoService.getObjectiveThreshold(objective, game);
+        if (threshold > 0 && ListPlayerInfoService.getPlayerProgressOnObjective(objective, game, player) >= threshold) {
+            return true;
+        }
+        return ButtonHelperHeroes.isToldarHeroObjective(game, objective)
+                && !game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
+                && AgendaHelper.getPlayersWithLeastPoints(game).contains(player);
     }
 
     private static Msg publicScoringReminder(
