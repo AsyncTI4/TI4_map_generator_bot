@@ -199,6 +199,10 @@ public class UserSettings {
         return result.isEmpty() ? null : result.toString();
     }
 
+    public static boolean hasEnoughActivity(String activity) {
+        return !getHotHours(activity).isEmpty();
+    }
+
     public static String summarizeActiveHoursEmoji(String activity) {
         Set<Integer> hotHours = getHotHours(activity);
         if (hotHours.isEmpty()) {
