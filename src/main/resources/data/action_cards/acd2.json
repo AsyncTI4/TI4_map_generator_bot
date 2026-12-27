@@ -421,7 +421,7 @@
         "name": "Liberation",
         "phase": "Any",
         "window": "After you gain control of a planet",
-        "text": "Place 2 infantry from your reinforcements on that planet. Then, ready and explore it.",
+        "text": "Place 2 infantry from your reinforcements on that planet. Then, ready or explore it.",
         "flavorText": "Harsh penal colonies were all too common, always filled with hardy folk eager for a chance at revenge.",
         "source": "action_deck_2"
     },
