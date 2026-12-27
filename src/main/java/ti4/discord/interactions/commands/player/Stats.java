@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
@@ -387,10 +387,10 @@ class Stats extends GameStateSubcommand {
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = DiscordHubConstants.RUSSIAN.supports(game)
+                msg = DiscordLanguageConstants.RUSSIAN.supports(game)
                         ? Msg.of("command.stats.localNotice")
                                 .with("actor", game.getPing())
-                                .with("channel", DiscordHubConstants.RUSSIAN.replacementLink())
+                                .with("channel", DiscordLanguageConstants.RUSSIAN.replacementLink())
                                 .build(game)
                         : Msg.of("command.stats.notice")
                                 .with("actor", game.getPing())

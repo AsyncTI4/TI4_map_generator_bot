@@ -35,8 +35,8 @@ import ti4.service.game.CreateGameService;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
 
-class DiscordHubConstantsTest {
-    private final DiscordHubConstants hub = DiscordHubConstants.RUSSIAN;
+class DiscordLanguageConstantsTest {
+    private final DiscordLanguageConstants hub = DiscordLanguageConstants.RUSSIAN;
     private final ForumChannel recruitment = mock(ForumChannel.class);
     private final Role helper = mock(Role.class);
     private final TextChannel staff = mock(TextChannel.class);

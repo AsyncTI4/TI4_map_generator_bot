@@ -197,6 +197,7 @@ Several Discord object names are lookup keys today. Localizing them would break 
 
 Decision for v1:
 - All channel and thread names stay English, built from ids and English names only. This includes titles players see ("Cards Info-", "Draft Bag-", "Drafted Components", "Stack Trace").
+- Exception since 2026-12-27: the actions channel is `<game>-действия` in Russian games. The suffixes live in `DiscordLanguageConstants`; `ActionsChannelNames` builds the name and recognises both forms, so games created earlier keep working under `-actions`.
 - The SC and combat thread builders take the English model name explicitly, never a localized one.
 - The objective unpin matches on a stored message id (or a footer id) instead of the title. This is in Phase 0A.
 - Localized thread display names with id-based lookup are a later option (open question 13).

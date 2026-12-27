@@ -4,7 +4,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.GameStateSubcommand;
@@ -25,7 +25,7 @@ class FixGameChannelPermissions extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         var game = getGame();
         Guild guild = game.getGuild() == null ? event.getGuild() : game.getGuild();
-        if (!DiscordHubConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game))
+        if (!DiscordLanguageConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game))
                 && !CommandHelper.hasRole(event, JdaService.bothelperRoles)) return;
         if (guild != null) {
             Helper.fixGameChannelPermissions(guild, game);

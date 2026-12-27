@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -23,6 +23,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -74,8 +75,8 @@ public class RematchService {
                         Msg.of("setup.rematch.archiveError")
                                 .with(
                                         "role",
-                                        DiscordHubConstants.RUSSIAN.supports(game)
-                                                ? DiscordHubConstants.RUSSIAN.helperLabel(guild)
+                                        DiscordLanguageConstants.RUSSIAN.supports(game)
+                                                ? DiscordLanguageConstants.RUSSIAN.helperLabel(guild)
                                                 : "@Bothelper")
                                 .build(game));
                 return;
@@ -117,7 +118,7 @@ public class RematchService {
         }
         game.getActionsChannel()
                 .getManager()
-                .setName(newName + "-actions")
+                .setName(ActionsChannelNames.forGame(newName, Lang.of(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         Member gameOwner = guild.getMemberById(game.getOwnerID());
         if (gameOwner == null) {

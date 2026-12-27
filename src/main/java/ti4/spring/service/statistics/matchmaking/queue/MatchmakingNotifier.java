@@ -15,7 +15,7 @@ import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.concrete.ForumChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingOptions;
 import ti4.discord.interactions.buttons.handlers.matchmaking.MatchmakingSelectValues;
@@ -113,7 +113,7 @@ class MatchmakingNotifier {
                 : CreateGameLaunchPostService.MAKING_NEW_GAMES_CHANNEL;
         MatchmakingPool pool = game.pool();
         ForumChannel forum = pool == MatchmakingPool.RU
-                ? DiscordHubConstants.RUSSIAN.forum(guild)
+                ? DiscordLanguageConstants.RUSSIAN.forum(guild)
                 : forumByNameCache.computeIfAbsent(forumName, name -> findForum(guild, name));
         if (forum == null || MatchmakingPool.of(forum) != pool) {
             report(game, outcome::notPosted);
@@ -214,7 +214,7 @@ class MatchmakingNotifier {
     }
 
     static void postRussianLfgPing(ThreadChannel thread, int playersNeeded) {
-        Role lfgRole = DiscordHubConstants.RUSSIAN.lfgRole(thread.getGuild());
+        Role lfgRole = DiscordLanguageConstants.RUSSIAN.lfgRole(thread.getGuild());
         if (lfgRole == null) return;
         MessageHelper.sendMessageToChannel(
                 thread,
@@ -225,7 +225,7 @@ class MatchmakingNotifier {
     }
 
     private static void postLfgRolePing(ThreadChannel thread, int playersNeeded) {
-        Role lfgRole = DiscordHubConstants.ENGLISH.lfgRole(thread.getGuild());
+        Role lfgRole = DiscordLanguageConstants.ENGLISH.lfgRole(thread.getGuild());
         String message = lfgRole == null
                 ? "Ping the `@LFG` role to find additional members, if the game doesn't fill soon."
                 : lfgRole.getAsMention() + " this game needs " + StringHelper.pluralize(playersNeeded, "player")
