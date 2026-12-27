@@ -20,7 +20,7 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 - Search and autocomplete that accept Cyrillic input.
 
 **Out of v1, possibly for good:**
-- All homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files.
+- All other homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files. Exception (2026-12-26): Discordant Stars, Uncharted Space and Absol's agendas have published Russian print files. Their names and rules text live in `homebrew_*.json` overlays next to the official `component-names.json`. A Russian name shared with an official component always resolves to the official one. Where the printed Russian card has different rules than the bot's component, only the name is translated. Absol's relics, technologies and units have no Russian print file: they reuse the official Russian name and keep English rules text. Homebrew message flows stay English.
 - Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play and has the highest copyright exposure.
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.

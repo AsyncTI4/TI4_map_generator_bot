@@ -45,7 +45,8 @@ abstract class TechAddRemove extends GameStateSubcommand {
 
     private void parseParameter(SlashCommandInteractionEvent event, Player player, OptionMapping techOption) {
         if (techOption != null) {
-            String techID = AliasHandler.resolveTech(techOption.getAsString());
+            String techID = AliasHandler.resolveTech(
+                    techOption.getAsString(), player.getGame().getTechnologyDeck());
             if (Mapper.isValidTech(techID)) {
                 doAction(player, techID, event);
             } else {

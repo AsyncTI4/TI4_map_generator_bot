@@ -45,7 +45,7 @@ class TechChangeType extends GameStateSubcommand {
             return;
         }
 
-        String techID = AliasHandler.resolveTech(techOption.getAsString());
+        String techID = AliasHandler.resolveTech(techOption.getAsString(), game.getTechnologyDeck());
         if (Mapper.isValidTech(techID)) {
             game.setStoredValue("colorChange" + techID, techType.getAsString());
             return;
