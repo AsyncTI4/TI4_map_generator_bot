@@ -3,7 +3,9 @@ package ti4.i18n;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -20,5 +22,15 @@ class TranslationIntegrityTest {
                 BundleChecks.check(MAIN_RESOURCES, "i18n", IcuMessageSources.BASENAMES, "i18n/messages");
 
         assertThat(result.translationProblems()).isEmpty();
+    }
+
+    @Test
+    void translationsDoNotLinkTheEnglishOnlyDraftSite() throws IOException {
+        // tidraft.com is only available in English, so translated text leaves the link out.
+        try (Stream<Path> files = Files.walk(MAIN_RESOURCES.resolve("i18n"))) {
+            assertThat(files.filter(file -> file.getFileName().toString().matches(".+_[a-z]{2}\\.properties")))
+                    .isNotEmpty()
+                    .allSatisfy(file -> assertThat(Files.readString(file)).doesNotContain("tidraft.com"));
+        }
     }
 }
