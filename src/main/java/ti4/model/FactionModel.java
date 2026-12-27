@@ -203,7 +203,9 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         String display = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(display), nameLimit) + suffix);
-        getWikiURL().ifPresent(eb::setUrl);
+        if (language.isEnglish()) {
+            getWikiURL().ifPresent(eb::setUrl);
+        }
 
         getFactionSheetFrontImageURL().ifPresent(eb::setImage);
 

@@ -1,5 +1,7 @@
 package ti4.model;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -35,6 +37,15 @@ class FactionModelTest extends BaseTi4Test {
         assertTrue(cards.stream()
                 .flatMap(card -> card.getFields().stream())
                 .anyMatch(field -> "__Начальный флот__".equals(field.getName())));
+    }
+
+    @Test
+    void onlyEnglishFactionCardsLinkTheEnglishWiki() {
+        FactionModel sol = Mapper.getFaction("sol");
+        assertNotNull(
+                sol.getRepresentationEmbed(false, false, SupportedLanguage.EN).getUrl());
+        assertNull(
+                sol.getRepresentationEmbed(false, false, SupportedLanguage.RU).getUrl());
     }
 
     @org.junit.jupiter.params.ParameterizedTest

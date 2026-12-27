@@ -10,6 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsOptInOutService;
@@ -78,7 +79,7 @@ public class PlayerTitleHelper {
                         player.getCardsInfoThread(),
                         Msg.of("common.playerTitle.submitDecisionTheseButtons").build(game),
                         buttons);
-            } else {
+            } else if (Lang.of(game).isEnglish()) {
                 msg = Msg.of("common.playerTitle.statistics").build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
             }

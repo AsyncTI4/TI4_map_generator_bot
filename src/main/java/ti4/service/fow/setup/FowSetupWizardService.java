@@ -27,6 +27,7 @@ import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.JimboHandlers;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -251,7 +252,7 @@ public final class FowSetupWizardService {
                     "fowSetupGoto_" + steps[idx + 1], Msg.of("fow.wizard.nextStep.button"), Lang.of(game)));
         }
         navButtons.add(Buttons.gray("fowSetupRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)));
-        if (stepInfo(state.getStep()) != null) {
+        if (hasStepInfo(state.getStep())) {
             navButtons.add(Buttons.gray("fowSetupShowInfo", Msg.of("fow.wizard.infoThread.button"), Lang.of(game)));
         }
         return navButtons;
@@ -267,7 +268,7 @@ public final class FowSetupWizardService {
     public static void showInfoThread(ButtonInteractionEvent event, Game game) {
         if (!requireGM(event, game)) return;
         FowSetupWizardState state = loadState(game);
-        String info = stepInfo(state.getStep());
+        String info = stepInfo(state.getStep(), Lang.of(game));
         if (info == null) return;
         postInfoToThread(game, state.getStep(), info);
         state.getInfoThreadsPosted().add(state.getStep());
@@ -275,11 +276,11 @@ public final class FowSetupWizardService {
     }
 
     static boolean hasStepInfo(FowSetupStep step) {
-        return stepInfo(step) != null;
+        return stepInfo(step, SupportedLanguage.EN) != null;
     }
 
     static void postStepInfoThreadOnce(Game game, FowSetupWizardState state) {
-        String info = stepInfo(state.getStep());
+        String info = stepInfo(state.getStep(), Lang.of(game));
         if (info == null || state.getInfoThreadsPosted().contains(state.getStep())) return;
         postInfoToThread(game, state.getStep(), info);
         state.getInfoThreadsPosted().add(state.getStep());
@@ -297,7 +298,11 @@ public final class FowSetupWizardService {
                 thread -> MessageHelper.sendMessageToChannel(thread, message));
     }
 
-    private static String stepInfo(FowSetupStep step) {
+    private static String deckEditorLink(SupportedLanguage language) {
+        return language.isEnglish() ? ": https://stabar-ti.github.io/Ti-Async-Deckcard-tool/" : "";
+    }
+
+    private static String stepInfo(FowSetupStep step, SupportedLanguage language) {
         return switch (step) {
             case GAME_TYPE -> """
                 ### Picking an expansion / game mode
@@ -445,11 +450,10 @@ public final class FowSetupWizardService {
 
                 ### Importing from the Deck-editor tool
                 The "Import Deck-editor Config (URL)" button above applies a deck-set config exported from \
-                the companion Ti-Async-Deckcard-tool Deck-editor: \
-                https://stabar-ti.github.io/Ti-Async-Deckcard-tool/ - it can set multiple deck slots at \
+                the companion Ti-Async-Deckcard-tool Deck-editor%s - it can set multiple deck slots at \
                 once and apply per-card exclusions in one go (same underlying command as \
                 `/special2 import_deck_config`, which also accepts a `file` attachment instead of a URL).
-                """;
+                """.formatted(deckEditorLink(language));
             case NEUTRAL_PLAYER -> """
                 ### Adding units for the neutral player
                 Once the neutral player has a color (button above), add their units the normal way, \
