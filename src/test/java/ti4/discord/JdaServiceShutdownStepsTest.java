@@ -220,6 +220,27 @@ class JdaServiceShutdownStepsTest {
         }
     }
 
+    // Workers and renders still send game messages while they drain, so the report has to come after all of them.
+    @Test
+    void englishLeaksAreReportedAfterEverythingThatSendsMessages() {
+        List<List<String>> phases = JdaService.shutdownPhases().stream()
+                .map(phase -> phase.stream().map(ShutdownStep::name).toList())
+                .toList();
+        int report = phaseOf(phases, JdaService.REPORT_ENGLISH_LEAKS);
+
+        for (Class<?> sender : List.of(
+                ExecutorServiceManager.class,
+                CronManager.class,
+                SliceGenerationPipeline.class,
+                MapRenderPipeline.class,
+                StatisticsPipeline.class)) {
+            assertThat(phaseOf(phases, sender.getSimpleName()))
+                    .as(sender.getSimpleName())
+                    .isLessThan(report);
+        }
+        assertThat(report).isLessThan(phaseOf(phases, JdaService.SEND_BUFFERED_LOGS));
+    }
+
     private static int phaseOf(List<List<String>> phases, String stepName) {
         for (int i = 0; i < phases.size(); i++) {
             if (phases.get(i).contains(stepName)) {

@@ -11,11 +11,15 @@ public class EnglishLeakReportCron {
 
     public static void register() {
         CronManager.schedulePeriodically(
-                EnglishLeakReportCron.class, EnglishLeakReportCron::logEnglishLeaks, 6, 6, TimeUnit.HOURS);
+                EnglishLeakReportCron.class, EnglishLeakReportCron::reportOnSchedule, 1, 1, TimeUnit.HOURS);
     }
 
-    private static void logEnglishLeaks() {
+    private static void reportOnSchedule() {
         if (!ActiveLeaseService.shouldCurrentProcessRunScheduledWork()) return;
-        EnglishLeakCounter.drainReport().ifPresent(BotLogger::info);
+        reportEnglishLeaks();
+    }
+
+    public static void reportEnglishLeaks() {
+        EnglishLeakCounter.drainReport().ifPresent(BotLogger::error);
     }
 }

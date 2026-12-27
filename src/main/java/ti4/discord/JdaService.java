@@ -93,6 +93,8 @@ public class JdaService {
     private static final String JDA_EVENT_POOL_NAME = "JDA Event Pool";
     static final String FLUSH_USER_ACTIVE_HOURS = "flush user active hours";
     static final String RELEASE_ACTIVE_LEASE = "release active lease";
+    static final String REPORT_ENGLISH_LEAKS = "report English leaks";
+    static final String SEND_BUFFERED_LOGS = "send buffered logs";
     private static final ShutdownReport SHUTDOWN_REPORT = new ShutdownReport();
     private static final int EVENT_POOL_SHUTDOWN_TIMEOUT_SECONDS = 5;
     private static final int JDA_SHUTDOWN_TIMEOUT_SECONDS = 20;
@@ -652,7 +654,8 @@ public class JdaService {
                         executorStep(GameWebStatePipeline.class.getSimpleName(), GameWebStatePipeline::shutdown),
                         executorStep(
                                 GameDatabaseSyncPipeline.class.getSimpleName(), GameDatabaseSyncPipeline::shutdown)),
-                List.of(new ShutdownStep("send buffered logs", JdaService::sendBufferedLogsBeforeJdaShutdown)),
+                List.of(new ShutdownStep(REPORT_ENGLISH_LEAKS, EnglishLeakReportCron::reportEnglishLeaks)),
+                List.of(new ShutdownStep(SEND_BUFFERED_LOGS, JdaService::sendBufferedLogsBeforeJdaShutdown)),
                 List.of(new ShutdownStep("shut down JDA", JdaService::shutdownJda)));
     }
 

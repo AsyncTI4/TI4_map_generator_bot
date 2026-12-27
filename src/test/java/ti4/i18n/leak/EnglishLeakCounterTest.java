@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import ti4.cron.EnglishLeakReportCron;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.logging.BotLogger;
@@ -94,6 +95,18 @@ class EnglishLeakCounterTest extends BaseTi4Test {
         sendEnglish();
         EnglishLeakCounter.check(null, ENGLISH, null);
         assertThat(EnglishLeakCounter.drainReport()).isEmpty();
+    }
+
+    @Test
+    void theReportGoesToTheErrorLogOnceAndQuietPeriodsPostNothing() {
+        sendEnglish();
+        try (MockedStatic<BotLogger> logger = mockStatic(BotLogger.class)) {
+            EnglishLeakReportCron.reportEnglishLeaks();
+            EnglishLeakReportCron.reportEnglishLeaks();
+
+            logger.verify(() -> BotLogger.error(contains("1 of 1 messages")));
+            logger.verifyNoMoreInteractions();
+        }
     }
 
     // A standby bot has no game list yet, and looking a game up would block until it takes over.
