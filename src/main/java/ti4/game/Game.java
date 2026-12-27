@@ -1267,16 +1267,19 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         try {
             return JdaService.jda.getTextChannelById(getMainChannelID());
         } catch (Exception e) {
-            List<TextChannel> gameChannels = ActionsChannelNames.inAnyLanguage(getName()).stream()
-                    .flatMap(name -> JdaService.jda.getTextChannelsByName(name, true).stream())
-                    .toList();
-            if (gameChannels.size() == 1) {
-                TextChannel mainGameChannel = gameChannels.getFirst();
-                setMainChannelID(mainGameChannel.getId());
-                return mainGameChannel;
-            }
+            return findMainGameChannelByName();
         }
-        return null;
+    }
+
+    @Nullable
+    private TextChannel findMainGameChannelByName() {
+        List<TextChannel> gameChannels = ActionsChannelNames.inAnyLanguage(getName()).stream()
+                .flatMap(name -> JdaService.jda.getTextChannelsByName(name, true).stream())
+                .toList();
+        if (gameChannels.size() != 1) return null;
+        TextChannel mainGameChannel = gameChannels.getFirst();
+        setMainChannelID(mainGameChannel.getId());
+        return mainGameChannel;
     }
 
     public MessageChannel getSavedChannel() {
