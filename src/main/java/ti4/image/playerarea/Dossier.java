@@ -36,7 +36,6 @@ import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.BreakthroughModel;
-import ti4.model.ColorModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -881,12 +880,10 @@ final class Dossier {
                 DossierPaint.fit(g2.getFontMetrics(), faction.toUpperCase(Locale.ROOT), textWidth),
                 x,
                 baseline + 20);
-        ColorModel colour = Mapper.getColor(player.getColor());
         g2.setColor(ColorUtil.getPlayerMainColor(player));
         g2.fillOval(x, baseline + 28, 12, 12);
         g2.setColor(DossierPaint.MUTED);
-        String colourName = colour == null ? player.getColor() : colour.getDisplayName();
-        ImageText.drawString(g2, colourName.toUpperCase(Locale.ROOT), x + 18, baseline + 39);
+        ImageText.drawString(g2, player.getColorDisplayName().toUpperCase(Locale.ROOT), x + 18, baseline + 39);
     }
 
     private void drawCaption(Graphics2D g2, boolean captions, String caption, int x, int y) {

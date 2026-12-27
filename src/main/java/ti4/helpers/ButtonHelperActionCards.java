@@ -843,7 +843,7 @@ public final class ButtonHelperActionCards {
                             .append(Msg.of("ac.resolve.courageous.rollingAgainst")
                                     .with("count", raw(numOfUnit))
                                     .with("unit", raw(key.unitType().getUnitTypeEmoji()))
-                                    .with("color", raw(key.getColor()))
+                                    .with("color", Arg.color(key.getColor()))
                                     .build(player))
                             .append("\n");
                     int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;

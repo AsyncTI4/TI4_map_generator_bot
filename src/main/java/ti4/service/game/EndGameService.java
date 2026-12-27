@@ -36,7 +36,6 @@ import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.async.RoleService;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.fow.FogGameSummaryService;
 import ti4.service.fow.setup.FowSetupWizardService;
 import ti4.service.statistics.game.WinningPathComparisonService;
@@ -455,7 +454,7 @@ public class EndGameService {
         for (Player player : game.getRealAndEliminatedPlayers()) {
             sb.append("> `").append(index).append(".` ");
             sb.append(player.getFactionEmoji());
-            sb.append(ColorEmojis.getColorEmojiWithName(player.getColor())).append(' ');
+            sb.append(player.getColorEmojiWithName()).append(' ');
             appendUserName(sb, player);
             sb.append(" - *");
             if (player.isEliminated()) {

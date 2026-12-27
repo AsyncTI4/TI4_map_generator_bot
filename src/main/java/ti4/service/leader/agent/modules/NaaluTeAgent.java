@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -54,7 +55,7 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
         String message = Msg.of("leader.naaluTe.offer")
                 .with("player", addressee)
                 .with("agent", Mapper.getLeader(ID).getNameRepresentation())
-                .with("color", tokenOwner.getColor())
+                .with("color", Arg.color(tokenOwner.getColor()))
                 .with("system", systemRepresentation)
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(naalu.getCardsInfoThread(), message, buttons);

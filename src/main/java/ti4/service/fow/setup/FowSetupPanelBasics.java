@@ -25,6 +25,7 @@ import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.helpers.URLReaderHelper;
 import ti4.helpers.async.JimboHandlers;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -322,7 +323,7 @@ final class FowSetupPanelBasics {
                 + "\n"
                 + (neutralHasColor
                         ? Msg.of("fow.wizard.neutralColor")
-                                .with("color", neutral.getColor())
+                                .with("color", Arg.color(neutral.getColor()))
                                 .build(game)
                         : Msg.of("fow.wizard.optional").build(game))
                 + "\n"

@@ -136,7 +136,7 @@ public class ButtonHelperCommanders {
                             .with("player", unfoggedArg(p2))
                             .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000))),
                     stuffToTransButtons);
-            sendToCorrectChannel(player, Msg.of("leader.mentak.sent").with("color", Arg.raw(color)));
+            sendToCorrectChannel(player, Msg.of("leader.mentak.sent").with("color", Arg.color(color)));
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
     }

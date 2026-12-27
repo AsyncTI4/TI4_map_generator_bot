@@ -1,5 +1,7 @@
 package ti4.service.emoji;
 
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.ColorModel;
 import ti4.model.Mapper;
 
@@ -86,6 +88,11 @@ public enum ColorEmojis implements TI4Emoji {
     psychedelic,
     camouflage,
     blight; //
+
+    public static String getColorEmojiWithName(String color, SupportedLanguage language) {
+        String translated = Mapper.getLocalizedText().field(ModelType.COLOR, color, "name", null, language);
+        return translated == null ? getColorEmojiWithName(color) : getColorEmoji(color) + "**" + translated + "**";
+    }
 
     public static String getColorEmojiWithName(String color) {
         if (getColorEmojiWithNameLegacy(color) != null) {

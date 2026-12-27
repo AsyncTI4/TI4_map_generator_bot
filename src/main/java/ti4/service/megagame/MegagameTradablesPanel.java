@@ -27,6 +27,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Lang;
 import ti4.image.playerarea.NeighbourMap;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -215,7 +216,7 @@ public class MegagameTradablesPanel {
     private static String debtorLabel(Game game, String colour) {
         return game.getPlayerByColorID(Mapper.getColorID(colour))
                 .map(Player::getFactionEmoji)
-                .orElseGet(() -> ColorEmojis.getColorEmojiWithName(colour));
+                .orElseGet(() -> ColorEmojis.getColorEmojiWithName(colour, Lang.of(game)));
     }
 
     private static Optional<String> debtLine(String label, Map<String, Integer> debts) {

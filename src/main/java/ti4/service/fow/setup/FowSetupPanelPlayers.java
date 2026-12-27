@@ -30,6 +30,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -349,7 +350,9 @@ final class FowSetupPanelPlayers {
         FowSetupPanel.show(
                 event,
                 game,
-                Msg.of("common.neutralPlayerSet").with("color", color).build(game));
+                Msg.of("common.neutralPlayerSet")
+                        .with("color", Arg.color(color))
+                        .build(game));
     }
 
     @ButtonHandler(NEUTRAL_PAGE_PREFIX)
@@ -367,6 +370,8 @@ final class FowSetupPanelPlayers {
         FowSetupPanel.show(
                 event,
                 game,
-                Msg.of("common.neutralPlayerSet").with("color", color).build(game));
+                Msg.of("common.neutralPlayerSet")
+                        .with("color", Arg.color(color))
+                        .build(game));
     }
 }

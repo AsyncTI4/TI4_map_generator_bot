@@ -26,6 +26,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -216,7 +217,7 @@ public class RemoveUnitService {
             MessageHelper.replyToMessage(
                     event,
                     Msg.of("common.didNotFindEnoughUnits")
-                            .with("color", parsedUnit.unitKey().getColor())
+                            .with("color", Arg.color(parsedUnit.unitKey().getColor()))
                             .with("count", toRemoveCount)
                             .build(game));
         }

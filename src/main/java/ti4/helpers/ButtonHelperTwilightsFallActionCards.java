@@ -72,11 +72,11 @@ public final class ButtonHelperTwilightsFallActionCards {
                         for (Player p2 : game.getRealAndEliminatedAndDummyPlayers()) {
                             if ("space".equals(uH.getName())) {
                                 label = Msg.of("tf.actionCards.locust.space.button")
-                                        .with("color", StringUtils.capitalize(p2.getColor()))
+                                        .with("color", p2.getColorDisplayName())
                                         .with("system", tile2.getRepresentationForButtons(Lang.of(game)))
                                         .build(game);
                             } else {
-                                label = "(" + StringUtils.capitalize(p2.getColor()) + ") "
+                                label = "(" + p2.getColorDisplayName() + ") "
                                         + Helper.getPlanetRepresentation(uH.getName(), game);
                             }
                             if (uH.getUnitCount(UnitType.Infantry, p2.getColor()) > 0) {
@@ -111,7 +111,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                 player.getCorrectChannel(),
                 Msg.of("tf.actionCards.locust.hit")
                         .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("color", color)
+                        .with("color", Arg.color(color))
                         .with("infantry", Arg.emoji(UnitEmojis.infantry))
                         .with("tile", tileP)
                         .with("holder", uHName)
@@ -143,11 +143,11 @@ public final class ButtonHelperTwilightsFallActionCards {
                     for (Player p2 : game.getRealAndEliminatedAndDummyPlayers()) {
                         if ("space".equals(uH.getName())) {
                             label = Msg.of("tf.actionCards.locust.space.button")
-                                    .with("color", StringUtils.capitalize(p2.getColor()))
+                                    .with("color", p2.getColorDisplayName())
                                     .with("system", tile2.getRepresentationForButtons(Lang.of(game)))
                                     .build(game);
                         } else {
-                            label = "(" + StringUtils.capitalize(p2.getColor()) + ") "
+                            label = "(" + p2.getColorDisplayName() + ") "
                                     + Helper.getPlanetRepresentation(uH.getName(), game);
                         }
                         if (uH.getUnitCount(UnitType.Infantry, p2.getColor()) > 0

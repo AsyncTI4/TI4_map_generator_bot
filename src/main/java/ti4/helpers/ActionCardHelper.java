@@ -2984,7 +2984,7 @@ public class ActionCardHelper {
                 .append('\n');
         sb.append(Msg.of("ac.show.shownToYou")
                         .with("game", Arg.raw(game.getName()))
-                        .with("owner", Arg.raw(game.isFowMode() ? player.getColor() : player.getUserName()))
+                        .with("owner", game.isFowMode() ? Arg.color(player.getColor()) : Arg.raw(player.getUserName()))
                         .build(viewerLanguage))
                 .append('\n');
         List<String> actionCards = new ArrayList<>(player.getActionCards().keySet());

@@ -1492,14 +1492,14 @@ public class StartCombatService {
                         factionChecker + "mahactStealCC_" + otherPlayer.getColor(),
                         Msg.of("combat.reminder.mahactToken.button")
                                 .with("primacy", Arg.yesNo(primacy))
-                                .with("color", Arg.raw(otherPlayer.getColor())),
+                                .with("color", Arg.color(otherPlayer.getColor())),
                         lang,
                         FactionEmojis.Mahact));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         representation("combat.reminder.mahactToken", player)
                                 .with("primacy", Arg.yesNo(primacy))
-                                .with("color", Arg.raw(otherPlayer.getColor()))
+                                .with("color", Arg.color(otherPlayer.getColor()))
                                 .build(lang),
                         buttons);
             }
@@ -1640,7 +1640,8 @@ public class StartCombatService {
                 buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
                         factionChecker + "mentakCommander_" + otherPlayer.getColor(),
-                        Msg.of("combat.reminder.mentakCommander.button").with("color", Arg.raw(otherPlayer.getColor())),
+                        Msg.of("combat.reminder.mentakCommander.button")
+                                .with("color", Arg.color(otherPlayer.getColor())),
                         lang,
                         FactionEmojis.Mentak));
                 MessageHelper.sendMessageToChannelWithButtons(
@@ -3699,7 +3700,7 @@ public class StartCombatService {
         return Buttons.gray(
                 player.factionButtonChecker() + "nekroStealTech_" + otherPlayer.getFaction(),
                 Msg.of("combat.reminder.copyTechnology.button")
-                        .with("color", Arg.raw(StringUtils.capitalize(otherPlayer.getColor()))),
+                        .with("color", Arg.raw(otherPlayer.getColorDisplayName())),
                 lang,
                 FactionEmojis.Nekro);
     }

@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -51,7 +52,7 @@ final class FowSetupNeutralPlayerService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.neutralPlayerSet")
-                        .with("color", String.valueOf(color))
+                        .with("color", Arg.color(color))
                         .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }
@@ -93,7 +94,7 @@ final class FowSetupNeutralPlayerService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.neutralPlayerSet")
-                        .with("color", String.valueOf(color))
+                        .with("color", Arg.color(color))
                         .build(game));
         FowSetupWizardService.openOrRefresh(game);
     }

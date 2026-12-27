@@ -48,7 +48,7 @@ class RussianPlayerTitleTest extends BaseTi4Test {
                     .contains("""
                             **__Титулы игрока Nerazim__**
                             ` 1.`**Надёжный союзник** x2
-                            ` 2.`**Добытчик пряностей** x1
+                            ` 2.`**Генератор хаоса** x1
                             """);
             assertThat(TitlesHelper.getPlayerTitles("1", "Nerazim", false, SupportedLanguage.EN))
                     .contains("""

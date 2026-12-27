@@ -39,7 +39,7 @@ class TacticalActionMessages {
     }
 
     static Msg takeActionCardButton(String color) {
-        return Msg.of("tactical.afterMove.takeActionCard.button").with("color", Arg.raw(color));
+        return Msg.of("tactical.afterMove.takeActionCard.button").with("color", Arg.color(color));
     }
 
     static Msg voidwatchOwe(Player player, Player owner) {
@@ -114,7 +114,7 @@ class TacticalActionMessages {
 
     static Msg removedUnit(Player player, String color, String unit, String holder, String system) {
         return noPing("tactical.remove.removed", player)
-                .with("color", Arg.raw(color))
+                .with("color", Arg.color(color))
                 .with("unit", Arg.raw(unit))
                 .with("inSpace", Arg.yesNo("space".equals(holder)))
                 .with("holder", Arg.raw(StringUtils.capitalize(holder)))

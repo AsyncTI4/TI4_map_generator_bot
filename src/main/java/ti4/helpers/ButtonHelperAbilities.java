@@ -1853,7 +1853,7 @@ public final class ButtonHelperAbilities {
                         "returnAxisOrder_" + orderName + "_" + p3.getFaction(),
                         Msg.of("faction.axis.return.button")
                                 .with("order", Mapper.getRelic(orderName).localizedName(Lang.of(game)))
-                                .with("color", p3.getColor())
+                                .with("color", Arg.color(p3.getColor()))
                                 .build(game)));
             }
         }
@@ -2929,10 +2929,10 @@ public final class ButtonHelperAbilities {
                 game,
                 Msg.of("faction.indoctrination.poem.flowers").with("flowers", randomPoemFlowers()),
                 Msg.of("faction.indoctrination.poem.before")
-                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(oldColor))),
+                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(oldColor, Lang.of(game)))),
                 Msg.of("faction.indoctrination.poem.wololo").with("wololo", Arg.emoji(MiscEmojis.Wololo)),
                 Msg.of("faction.indoctrination.poem.after")
-                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(newColor))),
+                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(newColor, Lang.of(game)))),
                 Msg.of("faction.indoctrination.poem.excuse")
                         .with("count", Mapper.getColors().size()));
     }

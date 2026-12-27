@@ -89,7 +89,7 @@ public class PlayerSetupService {
                             event.getMessageChannel(),
                             Msg.of("setup.afterDraft.color")
                                     .with("player", playerInfo.getUserName())
-                                    .with("color", color)
+                                    .with("color", Arg.color(color))
                                     .build(game));
                     // if color is null, we set it later
                     color = null;
@@ -115,7 +115,9 @@ public class PlayerSetupService {
         if (color != null && !ColorChangeHelper.isColorAllowedForPlayer(color, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("setup.afterDraft.reserved").with("color", color).build(game));
+                    Msg.of("setup.afterDraft.reserved")
+                            .with("color", Arg.color(color))
+                            .build(game));
             color = null;
         }
 

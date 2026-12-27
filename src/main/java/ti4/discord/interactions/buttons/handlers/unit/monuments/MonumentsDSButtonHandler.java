@@ -413,7 +413,7 @@ public class MonumentsDSButtonHandler {
                         player.factionButtonChecker() + SELECT_MIRRORFORGE_SOURCE + opponent.getFaction() + "|"
                                 + position,
                         Msg.of("homebrew.monumentsDS.moveShipsFrom.button")
-                                .with("color", opponent.getColor())
+                                .with("color", Arg.color(opponent.getColor()))
                                 .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                 .build(game)));
             }

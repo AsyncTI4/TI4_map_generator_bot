@@ -787,7 +787,7 @@ public class CombatRollService {
                             Msg.of("combat.notes.noUnits")
                                     .with("holder", Arg.raw(fightingOnUnitHolderName))
                                     .with("tile", Arg.raw(tile.getPosition()))
-                                    .with("color", Arg.raw(player.getColor()))
+                                    .with("color", Arg.color(player.getColor()))
                                     .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
                                     .with("type", Arg.raw(rollType.toString())),
                             player));

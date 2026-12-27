@@ -18,7 +18,6 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.service.emoji.CardEmojis;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.fow.FogGameSummaryService;
 import ti4.service.game.GameModeService;
@@ -363,7 +362,7 @@ class Info extends GameStateSubcommand {
                         .append(".` ")
                         .append(player.getFactionEmoji())
                         .append(player.getUserName())
-                        .append(ColorEmojis.getColorEmojiWithName(player.getColor()));
+                        .append(player.getColorEmojiWithName());
                 if (player.getRoleForCommunity() != null)
                     sb.append(" " + Msg.of("game.classicInfo.role").build(game) + " ")
                             .append(player.getRoleForCommunity().getName());
