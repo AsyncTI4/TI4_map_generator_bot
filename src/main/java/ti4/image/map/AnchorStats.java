@@ -180,46 +180,15 @@ final class AnchorStats {
         PlayerTokens.drawCommandCounters(
                 g2, ccID, x + deltaSplitX, y + 130 - deltaSplitY, player.getStrategicCC(), player, false, false);
 
-        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player);
-        if (player.isSpeaker() || groupSpeakerToken != null) {
-            String speakerID = Mapper.getTokenID(Constants.SPEAKER);
-            String speakerFile = ImageResources.token(speakerID);
-            if (speakerFile != null) {
-                BufferedImage bufferedImage =
-                        groupSpeakerToken != null ? groupSpeakerToken : ImageHelper.read(speakerFile);
-                point = MapPositionMapper.getPlayerStats(Constants.STATS_SPEAKER);
-                int negativeDelta = 0;
-                g2.drawImage(
-                        bufferedImage,
-                        point.x + deltaX + deltaSplitX + negativeDelta,
-                        point.y + deltaY - deltaSplitY,
-                        null);
-                g2.setColor(Color.WHITE);
-            }
-        }
-        if (player.isTyrant()) {
-            String speakerFile = ImageResources.token(Mapper.getTokenID("tyrant"));
-            if (speakerFile != null) {
-                BufferedImage bufferedImage = ImageHelper.read(speakerFile);
-                point = MapPositionMapper.getPlayerStats(Constants.STATS_SPEAKER);
-                int negativeDelta = 0;
-                g2.drawImage(
-                        bufferedImage,
-                        point.x + deltaX + deltaSplitX + negativeDelta,
-                        point.y + deltaY - deltaSplitY,
-                        null);
-                g2.setColor(Color.WHITE);
-            }
-        }
+        drawSpeakerTokens(player, deltaX + deltaSplitX, deltaY - deltaSplitY);
         String activePlayerID = game.getActivePlayerID();
         String phase = game.getPhaseOfGame();
+        point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
         if (player.isPassed()) {
-            point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(ColorUtil.PassedColor);
             ImageText.drawString(g2, ImageLabels.passed(language), point.x + deltaX, point.y + deltaY);
             g2.setColor(Color.WHITE);
         } else if (player.getUserID().equals(activePlayerID) && "action".equals(phase)) {
-            point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(ColorUtil.ActiveColor);
             String activeLabel = ImageLabels.active(language);
             ImageText.drawString(g2, activeLabel, point.x + deltaX + ACTIVE_LABEL_X, point.y + deltaY);
@@ -234,11 +203,33 @@ final class AnchorStats {
             }
             g2.setColor(Color.WHITE);
         } else if (player.isAFK()) {
-            point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(Color.GRAY);
             ImageText.drawString(g2, ImageLabels.afk(language), point.x + deltaX + 4, point.y + deltaY);
             g2.setColor(Color.WHITE);
         }
+    }
+
+    private void drawSpeakerTokens(Player player, int offsetX, int offsetY) {
+        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player);
+        if (groupSpeakerToken != null) {
+            drawSpeakerToken(groupSpeakerToken, offsetX, offsetY);
+        } else if (player.isSpeaker()) {
+            drawSpeakerToken(readToken(Constants.SPEAKER), offsetX, offsetY);
+        }
+        if (player.isTyrant()) {
+            drawSpeakerToken(readToken("tyrant"), offsetX, offsetY);
+        }
+    }
+
+    private static BufferedImage readToken(String tokenId) {
+        return ImageHelper.read(ImageResources.token(Mapper.getTokenID(tokenId)));
+    }
+
+    private void drawSpeakerToken(BufferedImage token, int offsetX, int offsetY) {
+        if (token == null) return;
+        Point point = MapPositionMapper.getPlayerStats(Constants.STATS_SPEAKER);
+        g2.drawImage(token, point.x + offsetX, point.y + offsetY, null);
+        g2.setColor(Color.WHITE);
     }
 
     private void drawPAImage(int x, int y, String resourceName) {
