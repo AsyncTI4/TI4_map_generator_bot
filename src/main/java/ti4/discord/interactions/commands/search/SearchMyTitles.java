@@ -8,6 +8,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
 import ti4.helpers.TitlesHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 
 class SearchMyTitles extends Subcommand {
@@ -20,7 +23,9 @@ class SearchMyTitles extends Subcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         User user = event.getOption(Constants.PLAYER, event.getUser(), OptionMapping::getAsUser);
-        StringBuilder sb = TitlesHelper.getPlayerTitles(user.getId(), user.getName(), true);
-        MessageHelper.sendMessageToThread(event.getChannel(), user.getName() + "'s Titles List", sb.toString());
+        SupportedLanguage language = Lang.of(event, null);
+        String titles = TitlesHelper.getPlayerTitles(user.getId(), user.getName(), true, language)
+                .orElseGet(() -> Msg.of("common.playerTitle.none").build(language));
+        MessageHelper.sendMessageToThread(event.getChannel(), user.getName() + "'s Titles List", titles);
     }
 }

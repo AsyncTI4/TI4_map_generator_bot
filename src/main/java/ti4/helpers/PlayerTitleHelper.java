@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsOptInOutService;
 import ti4.settings.users.UserSettingsManager;
@@ -131,6 +132,10 @@ public class PlayerTitleHelper {
     }
 
     static String titleLabel(Game game, String title) {
+        return titleLabel(Lang.of(game), title);
+    }
+
+    static String titleLabel(SupportedLanguage language, String title) {
         Msg label = switch (title) {
             case "Fun To Be Around" -> Msg.of("common.playerTitle.funBeAround.button");
             case "Trustworthy To A Fault" -> Msg.of("common.playerTitle.trustworthyFault.button");
@@ -155,8 +160,13 @@ public class PlayerTitleHelper {
             case "Word Breaker" -> Msg.of("common.playerTitle.wordBreaker.button");
             case "One To Be Feared" -> Msg.of("common.playerTitle.oneBeFeared.button");
             case "Observer" -> Msg.of("common.playerTitle.observer.button");
+            case "Life Of The Table" -> Msg.of("common.playerTitle.lifeOfTable");
+            case "Lightning Fast" -> Msg.of("common.playerTitle.lightningFast");
+            case "A Master Diplomat" -> Msg.of("common.playerTitle.masterDiplomat");
+            case "Space Risker" -> Msg.of("common.playerTitle.spaceRisker");
+            case "Spice Bringer" -> Msg.of("common.playerTitle.spiceBringer");
             default -> null;
         };
-        return label == null ? title : label.build(game);
+        return label == null ? title : label.build(language);
     }
 }
