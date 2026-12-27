@@ -5,7 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.StringUtils;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.GameStateSubcommand;
@@ -62,7 +62,7 @@ class GameEnd extends GameStateSubcommand {
 
     static boolean mayEndGame(Game game, SlashCommandInteractionEvent event) {
         return CommandHelper.hasRole(event, JdaService.bothelperRoles)
-                || DiscordHubConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game))
+                || DiscordLanguageConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game))
                 || CommandHelper.getPlayerFromGame(
                                 game, event.getMember(), event.getUser().getId())
                         != null;

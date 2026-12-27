@@ -17,7 +17,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -68,9 +68,9 @@ public class EndGameService {
                             .build(game));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    DiscordHubConstants.RUSSIAN.supports(game)
+                    DiscordLanguageConstants.RUSSIAN.supports(game)
                             ? Msg.of("common.support.end")
-                                    .with("role", DiscordHubConstants.RUSSIAN.helperLabel(game.getGuild()))
+                                    .with("role", DiscordLanguageConstants.RUSSIAN.helperLabel(game.getGuild()))
                                     .build(game)
                             : Msg.of("game.conclusion.bothelper").build(game));
             return;
@@ -189,8 +189,8 @@ public class EndGameService {
         gameEndStuff(game, event, publish, fogGameMasters);
 
         // GET BOTHELPER LOUNGE
-        if (DiscordHubConstants.RUSSIAN.supports(game)) {
-            DiscordHubConstants.RUSSIAN.reportGame(
+        if (DiscordLanguageConstants.RUSSIAN.supports(game)) {
+            DiscordLanguageConstants.RUSSIAN.reportGame(
                     Msg.of("common.support.ended").with("game", gameName));
         } else {
             List<TextChannel> bothelperLoungeChannels =
@@ -415,15 +415,15 @@ public class EndGameService {
     }
 
     private static TextChannel getGameSummaryChannel(Game game) {
-        if (DiscordHubConstants.RUSSIAN.supports(game)) {
-            return isAnyFog(game) ? null : DiscordHubConstants.RUSSIAN.chronicles(JdaService.guildPrimary);
+        if (DiscordLanguageConstants.RUSSIAN.supports(game)) {
+            return isAnyFog(game) ? null : DiscordLanguageConstants.RUSSIAN.chronicles(JdaService.guildPrimary);
         }
         List<TextChannel> textChannels;
         if (game.isFowMode() && JdaService.guildFogOfWar != null) {
             textChannels = JdaService.guildFogOfWar.getTextChannelsByName("fow-war-stories", true);
         } else {
             textChannels = JdaService.guildPrimary.getTextChannelsByName(
-                    DiscordHubConstants.ENGLISH.names().chronicles(), true);
+                    DiscordLanguageConstants.ENGLISH.names().chronicles(), true);
         }
         return textChannels.isEmpty() ? null : textChannels.getFirst();
     }

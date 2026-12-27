@@ -8,7 +8,7 @@ import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.game.persistence.GameManager;
 import ti4.message.MessageHelper;
@@ -29,7 +29,7 @@ public class LfgPingService {
     }
 
     private static boolean pingsAnyLfgRole(Message message) {
-        return Arrays.stream(DiscordHubConstants.values())
+        return Arrays.stream(DiscordLanguageConstants.values())
                 .map(hub -> hub.lfgRole(message.getGuild()))
                 .filter(Objects::nonNull)
                 .anyMatch(role -> pings(message, role));
@@ -46,8 +46,8 @@ public class LfgPingService {
     }
 
     private static boolean copyToPingsChannel(Message message) {
-        boolean russian = DiscordHubConstants.RUSSIAN.contains(message.getChannel());
-        DiscordHubConstants hub = russian ? DiscordHubConstants.RUSSIAN : DiscordHubConstants.ENGLISH;
+        boolean russian = DiscordLanguageConstants.RUSSIAN.contains(message.getChannel());
+        DiscordLanguageConstants hub = russian ? DiscordLanguageConstants.RUSSIAN : DiscordLanguageConstants.ENGLISH;
         Role role = hub.lfgRole(message.getGuild());
         if (role == null || !pings(message, role)) return false;
 

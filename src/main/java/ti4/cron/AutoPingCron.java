@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -221,11 +221,11 @@ public class AutoPingCron {
         if (!shouldSendReminder) return;
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                DiscordHubConstants.RUSSIAN.supports(game)
+                DiscordLanguageConstants.RUSSIAN.supports(game)
                         ? Msg.of("cron.autoping.localReplacement")
                                 .with("gamePing", Arg.raw(game.getPing()))
-                                .with("role", DiscordHubConstants.RUSSIAN.helperLabel(game.getGuild()))
-                                .with("channel", DiscordHubConstants.RUSSIAN.replacementLink())
+                                .with("role", DiscordLanguageConstants.RUSSIAN.helperLabel(game.getGuild()))
+                                .with("channel", DiscordLanguageConstants.RUSSIAN.replacementLink())
                         : CronMessages.replacementReminder(game.getPing()),
                 game);
     }

@@ -23,7 +23,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 
-public enum DiscordHubConstants {
+public enum DiscordLanguageConstants {
     ENGLISH(
             SupportedLanguage.EN,
             Names.builder()
@@ -36,6 +36,7 @@ public enum DiscordHubConstants {
                     .rules("ti4-rules")
                     .lfgRole("LFG")
                     .lfgPings("lfg-pings")
+                    .actionsChannelSuffix("-actions")
                     .build()),
     RUSSIAN(
             SupportedLanguage.RU,
@@ -49,6 +50,7 @@ public enum DiscordHubConstants {
                     .rules("вопросы-по-правилам")
                     .lfgRole("Ищу партию")
                     .lfgPings("поиск-игроков")
+                    .actionsChannelSuffix("-действия")
                     .replacements("поиск-замены")
                     .build());
 
@@ -63,18 +65,19 @@ public enum DiscordHubConstants {
             String rules,
             String lfgRole,
             String lfgPings,
+            String actionsChannelSuffix,
             @Nullable String replacements) {}
 
     private final SupportedLanguage language;
     private final Names names;
 
-    DiscordHubConstants(SupportedLanguage language, Names names) {
+    DiscordLanguageConstants(SupportedLanguage language, Names names) {
         this.language = language;
         this.names = names;
     }
 
     @Nullable
-    public static DiscordHubConstants of(SupportedLanguage language) {
+    public static DiscordLanguageConstants of(SupportedLanguage language) {
         return Arrays.stream(values())
                 .filter(hub -> hub.language == language)
                 .findFirst()

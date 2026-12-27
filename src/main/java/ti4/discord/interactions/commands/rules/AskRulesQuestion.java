@@ -9,7 +9,7 @@ import net.dv8tion.jda.api.interactions.DiscordLocale;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.i18n.Lang;
@@ -23,7 +23,7 @@ class AskRulesQuestion extends Subcommand {
 
     private static final String QUESTION_OPTION = "question";
     private static final String RULES_CHANNEL_NAME =
-            DiscordHubConstants.ENGLISH.names().rules();
+            DiscordLanguageConstants.ENGLISH.names().rules();
 
     AskRulesQuestion() {
         super("ask", "Ask a rules question in the hub's ti4-rules channel");
@@ -72,7 +72,7 @@ class AskRulesQuestion extends Subcommand {
 
     @Nullable
     private static TextChannel rulesChannelFor(SlashCommandInteractionEvent event, String question) {
-        TextChannel russianChannel = DiscordHubConstants.RUSSIAN.rulesQuestions(JdaService.guildPrimary);
+        TextChannel russianChannel = DiscordLanguageConstants.RUSSIAN.rulesQuestions(JdaService.guildPrimary);
         if (russianChannel != null && isAskedInRussian(event, question)) return russianChannel;
 
         List<TextChannel> channels = JdaService.guildPrimary.getTextChannelsByName(RULES_CHANNEL_NAME, true);
@@ -80,8 +80,8 @@ class AskRulesQuestion extends Subcommand {
     }
 
     private static SupportedLanguage languageOf(TextChannel rulesChannel) {
-        return rulesChannel.equals(DiscordHubConstants.RUSSIAN.rulesQuestions(JdaService.guildPrimary))
-                ? DiscordHubConstants.RUSSIAN.language()
+        return rulesChannel.equals(DiscordLanguageConstants.RUSSIAN.rulesQuestions(JdaService.guildPrimary))
+                ? DiscordLanguageConstants.RUSSIAN.language()
                 : SupportedLanguage.EN;
     }
 

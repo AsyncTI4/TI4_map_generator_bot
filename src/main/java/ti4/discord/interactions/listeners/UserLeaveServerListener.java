@@ -12,7 +12,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.guild.GenericGuildEvent;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.executors.ExecutorServiceManager;
 import ti4.game.Game;
@@ -104,8 +104,9 @@ class UserLeaveServerListener extends ListenerAdapter {
             if (realGame != null) gamesQuit.add(realGame);
         }
 
-        List<Game> russianGames =
-                gamesQuit.stream().filter(DiscordHubConstants.RUSSIAN::supports).toList();
+        List<Game> russianGames = gamesQuit.stream()
+                .filter(DiscordLanguageConstants.RUSSIAN::supports)
+                .toList();
         if (!russianGames.isEmpty()) {
             reportLocalDeparture(guild, user, player, russianGames, voluntary);
             gamesQuit.removeAll(russianGames);
@@ -142,7 +143,7 @@ class UserLeaveServerListener extends ListenerAdapter {
 
     private static void reportLocalDeparture(
             Guild guild, User user, ManagedPlayer player, List<Game> games, boolean voluntary) {
-        var hub = DiscordHubConstants.RUSSIAN;
+        var hub = DiscordLanguageConstants.RUSSIAN;
         for (Game game : games) {
             Msg notice = voluntary ? Msg.of("common.support.left") : Msg.of("common.support.removed");
             MessageHelper.sendMessageToChannel(

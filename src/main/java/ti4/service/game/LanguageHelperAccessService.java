@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.entities.PermissionOverride;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.SupportedLanguage;
@@ -65,8 +65,8 @@ public class LanguageHelperAccessService {
 
     @Nullable
     static Role helperNeedingAccess(Guild guild, SupportedLanguage language) {
-        DiscordHubConstants hub = DiscordHubConstants.of(language);
-        return hub == null || hub == DiscordHubConstants.ENGLISH ? null : hub.helper(guild);
+        DiscordLanguageConstants hub = DiscordLanguageConstants.of(language);
+        return hub == null || hub == DiscordLanguageConstants.ENGLISH ? null : hub.helper(guild);
     }
 
     private static void revoke(Game game, Role helperRole) {

@@ -13,7 +13,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.springframework.stereotype.Service;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.persistence.GameManager;
@@ -27,7 +27,7 @@ import ti4.logging.BotLogger;
 class GameAttachmentUrlRefreshService {
 
     private static final String CHRONICLES_CHANNEL_NAME =
-            DiscordHubConstants.ENGLISH.names().chronicles();
+            DiscordLanguageConstants.ENGLISH.names().chronicles();
     private static final String REFRESHED_MAP_IMAGES_THREAD_NAME = "refreshed-map-images";
     private static final long REFRESH_TIMEOUT_SECONDS = 120;
 

@@ -19,7 +19,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.statistics.StatsTrackingButtonHandler;
@@ -61,7 +61,7 @@ class Replace extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         boolean isBotHelper = CommandHelper.hasRole(event, JdaService.bothelperRoles)
-                || DiscordHubConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game));
+                || DiscordLanguageConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game));
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(), Msg.of("game.replace.permission").build(game));
@@ -75,8 +75,8 @@ class Replace extends GameStateSubcommand {
                     Msg.of("common.support.missing")
                             .with(
                                     "role",
-                                    DiscordHubConstants.RUSSIAN.supports(game)
-                                            ? DiscordHubConstants.RUSSIAN.helperLabel(event.getGuild())
+                                    DiscordLanguageConstants.RUSSIAN.supports(game)
+                                            ? DiscordLanguageConstants.RUSSIAN.helperLabel(event.getGuild())
                                             : "@Bothelper")
                             .build(game));
             return;
@@ -87,8 +87,8 @@ class Replace extends GameStateSubcommand {
                     Msg.of("common.support.eliminated")
                             .with(
                                     "role",
-                                    DiscordHubConstants.RUSSIAN.supports(game)
-                                            ? DiscordHubConstants.RUSSIAN.helperLabel(event.getGuild())
+                                    DiscordLanguageConstants.RUSSIAN.supports(game)
+                                            ? DiscordLanguageConstants.RUSSIAN.helperLabel(event.getGuild())
                                             : "@Bothelper")
                             .build(game));
             return;

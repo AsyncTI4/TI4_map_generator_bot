@@ -298,7 +298,7 @@ public class JdaService {
             guildQuadrodenary = tryToInitGuild(args[20], true);
         }
 
-        var hub = DiscordHubConstants.RUSSIAN;
+        var hub = DiscordLanguageConstants.RUSSIAN;
         if (hub.configured() && !hub.ready(guildPrimary)) {
             BotLogger.warning(
                     "Russian recruitment unavailable. Check the primary forum, helper role, staff log, chronicles and #"

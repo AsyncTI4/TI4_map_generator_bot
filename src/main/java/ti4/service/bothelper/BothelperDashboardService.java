@@ -25,7 +25,7 @@ import net.dv8tion.jda.api.interactions.Interaction;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.cron.CronManager;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
@@ -45,8 +45,8 @@ public class BothelperDashboardService {
     private static final int MAX_SELECT_OPTIONS = 25;
 
     private enum HelperRole {
-        BOTHELPER(DiscordHubConstants.ENGLISH.names().helper(), SELECTION_ID),
-        RUSSIAN(DiscordHubConstants.RUSSIAN.names().helper(), RUSSIAN_SELECTION_ID);
+        BOTHELPER(DiscordLanguageConstants.ENGLISH.names().helper(), SELECTION_ID),
+        RUSSIAN(DiscordLanguageConstants.RUSSIAN.names().helper(), RUSSIAN_SELECTION_ID);
 
         private final String roleName;
         private final String selectionId;
@@ -59,13 +59,13 @@ public class BothelperDashboardService {
         @Nullable
         private Role on(Guild guild) {
             return this == RUSSIAN
-                    ? DiscordHubConstants.RUSSIAN.helper(guild)
+                    ? DiscordLanguageConstants.RUSSIAN.helper(guild)
                     : DiscordRoleUtility.getRole(roleName, guild);
         }
 
         private boolean mayBeManagedBy(Interaction event) {
             return this == RUSSIAN
-                    ? DiscordHubConstants.RUSSIAN.isPrimaryHelper(event.getUser())
+                    ? DiscordLanguageConstants.RUSSIAN.isPrimaryHelper(event.getUser())
                     : CommandHelper.hasRole(event, JdaService.bothelperRoles);
         }
 

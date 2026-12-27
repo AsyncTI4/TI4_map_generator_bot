@@ -16,7 +16,7 @@ import net.dv8tion.jda.api.exceptions.ErrorHandler;
 import net.dv8tion.jda.api.requests.ErrorResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ti4.discord.DiscordHubConstants;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.game.persistence.DatabasePersistenceGate;
@@ -158,7 +158,7 @@ public class MatchmakingQueueSearchService {
                 continue;
             }
             if (search.getPool() != MatchmakingPool.of(thread)
-                    || (search.getPool() == MatchmakingPool.RU && !DiscordHubConstants.RUSSIAN.isForum(thread)))
+                    || (search.getPool() == MatchmakingPool.RU && !DiscordLanguageConstants.RUSSIAN.isForum(thread)))
                 continue;
             PlayerSearchCriteria criteria = toCriteria(search);
             Set<String> exemptUserIds = exemptUserIds(search);

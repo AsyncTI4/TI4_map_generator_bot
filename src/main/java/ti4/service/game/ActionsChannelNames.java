@@ -1,27 +1,28 @@
 package ti4.service.game;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.helpers.Constants;
 import ti4.i18n.SupportedLanguage;
 
 @UtilityClass
 public class ActionsChannelNames {
 
-    private static final String ENGLISH_SUFFIX = "-actions";
-    private static final String RUSSIAN_SUFFIX = "-действия";
-    private static final List<String> SUFFIXES = List.of(ENGLISH_SUFFIX, RUSSIAN_SUFFIX);
-
     public static String forGame(String gameName, SupportedLanguage language) {
-        return gameName + (language == SupportedLanguage.RU ? RUSSIAN_SUFFIX : ENGLISH_SUFFIX);
+        DiscordLanguageConstants constants = DiscordLanguageConstants.of(language);
+        if (constants == null) constants = DiscordLanguageConstants.ENGLISH;
+        return gameName + constants.names().actionsChannelSuffix();
     }
 
     public static List<String> inAnyLanguage(String gameName) {
-        return SUFFIXES.stream().map(suffix -> gameName + suffix).toList();
+        return suffixes().map(suffix -> gameName + suffix).toList();
     }
 
     public static boolean isActionsChannel(String channelName) {
-        return SUFFIXES.stream().anyMatch(channelName::contains);
+        return suffixes().anyMatch(channelName::contains);
     }
 
     public static boolean isActionsChannelOf(String gameName, String channelName) {
@@ -29,10 +30,12 @@ public class ActionsChannelNames {
     }
 
     public static String botMapThreadName(String actionsChannelName) {
-        String gameName = actionsChannelName;
-        for (String suffix : SUFFIXES) {
-            gameName = gameName.replace(suffix, "");
-        }
+        String gameName = suffixes().reduce(actionsChannelName, (name, suffix) -> name.replace(suffix, ""));
         return gameName + Constants.BOT_CHANNEL_SUFFIX;
+    }
+
+    private static Stream<String> suffixes() {
+        return Arrays.stream(DiscordLanguageConstants.values())
+                .map(constants -> constants.names().actionsChannelSuffix());
     }
 }
