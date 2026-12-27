@@ -20,7 +20,7 @@ public class GameOptionService {
         sendFactionReactOptionButtons(game, channel);
         sendHexBorderOptionButtons(game, channel);
         sendShowOwnedPNsInPlayerAreaButton(game, channel);
-        if (!game.isFowMode()) {
+        if (!game.isFowMode() && Lang.of(game).isEnglish()) {
             sendRulesLinksButton(game, channel);
         }
         sendLanguageButtons(game, channel);

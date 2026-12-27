@@ -163,7 +163,7 @@ class FowSetupPanelLimitsTest extends BaseTi4Test {
         second.setColor("blue");
 
         assertBuilds(() -> FowSetupPanelBasics.mapJsonModal(game));
-        assertBuilds(FowSetupPanelDecks::importModal);
+        assertBuilds(() -> FowSetupPanelDecks.importModal(game));
         assertBuilds(() -> FowSetupPanelFactions.dealModal(game));
         assertBuilds(() -> FowSetupPanelFactions.allianceModal(game));
         assertBuilds(() -> FowSetupPanelOptions.scoringModal(game));

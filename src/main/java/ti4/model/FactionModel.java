@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -138,6 +139,13 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(wikiURL);
     }
 
+    private Optional<String> getWikiURL(SupportedLanguage language) {
+        return language.isEnglish()
+                ? getWikiURL()
+                : Optional.ofNullable(
+                        Mapper.getLocalizedText().field(ModelType.FACTION, alias, "wikiURL", null, language));
+    }
+
     public String getBreakthrough() {
         String breakthrough = alias + "bt";
         if (breakthrough.contains("keleres")) {
@@ -168,7 +176,19 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         return sb.toString();
     }
 
-    public String getFactionSheetMessage() {
+    @Nullable
+    public String getFactionSheetMessage(SupportedLanguage language) {
+        return language.isEnglish() ? getEnglishFactionSheetMessage() : getWikiHeading(language);
+    }
+
+    private String getWikiHeading(SupportedLanguage language) {
+        String name = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
+        return getWikiURL(language)
+                .map(url -> "## " + getFactionEmoji() + " [" + name + "](<" + url + ">)")
+                .orElse(null);
+    }
+
+    private String getEnglishFactionSheetMessage() {
         if (getFactionSheetFrontImageURL().isEmpty()
                 && getFactionSheetBackImageURL().isEmpty()) return null;
 
@@ -203,7 +223,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         String display = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
         int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(display), nameLimit) + suffix);
-        getWikiURL().ifPresent(eb::setUrl);
+        getWikiURL(language).ifPresent(eb::setUrl);
 
         getFactionSheetFrontImageURL().ifPresent(eb::setImage);
 
