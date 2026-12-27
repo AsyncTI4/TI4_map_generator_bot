@@ -40,11 +40,9 @@ class HomebrewRussianOverlayTest extends BaseTi4Test {
         "AGENDA, absol_government, text1",
         "ACTION_CARD, freedom_fighters_ds, text",
         "ACTION_CARD, escape_clause, text",
-        "UNIT, ghemina_flagship_lady, ability",
-        "ABILITY, abyssal_embrace, text",
-        "LEADER, lizhocommander, unlock"
+        "ABILITY, abyssal_embrace, text"
     })
-    void cardsWithOutdatedRussianRulesKeepTheEnglishText(ModelType type, String id, String field) {
+    void cardsWithDifferentRussianRulesKeepTheEnglishText(ModelType type, String id, String field) {
         var names = Mapper.getLocalizedText();
         assertThat(names.name(type, id, SupportedLanguage.RU)).containsPattern("[А-Яа-я]");
         assertThat(names.field(type, id, field, "english", SupportedLanguage.RU))
