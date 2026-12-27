@@ -63,7 +63,6 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("increase_fleet_cc")
     public static void increaseFleetCC(ButtonInteractionEvent event, Player player, Game game) {
-        if (StatusTokenGainService.refusesIncrease(event, game, player)) return;
         player.setFleetCC(player.getFleetCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
@@ -80,7 +79,6 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("increase_strategy_cc")
     public static void increaseStrategyCC(ButtonInteractionEvent event, Player player, Game game) {
-        if (StatusTokenGainService.refusesIncrease(event, game, player)) return;
         player.setStrategicCC(player.getStrategicCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
@@ -91,7 +89,6 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("increase_tactic_cc")
     public static void increaseTacticCC(ButtonInteractionEvent event, Player player, Game game) {
-        if (StatusTokenGainService.refusesIncrease(event, game, player)) return;
         player.setTacticalCC(player.getTacticalCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);

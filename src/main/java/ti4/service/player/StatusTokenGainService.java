@@ -3,9 +3,7 @@ package ti4.service.player;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
-import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -131,18 +129,6 @@ public class StatusTokenGainService {
         return Math.max(0, player.getCommandTokenLimit() - usedBeforeGaining);
     }
 
-    public static boolean refusesIncrease(ButtonInteractionEvent event, Game game, Player player) {
-        if (!isRedistributionMessage(event) || !isEnforced(game, player)) return false;
-        AllowedGain allowed = allowedGain(game, player);
-        if (netGain(game, player) < allowed.max()) return false;
-        MessageHelper.sendEphemeralMessageToEventChannel(
-                event,
-                Msg.of("common.tokens.status.tooMany")
-                        .with("count", allowed.max())
-                        .build(game));
-        return true;
-    }
-
     public static boolean refusesToFinish(ButtonInteractionEvent event, Game game, Player player) {
         if (!isEnforced(game, player)) return false;
         AllowedGain allowed = allowedGain(game, player);
@@ -262,11 +248,6 @@ public class StatusTokenGainService {
 
     private static boolean isStatusHomework(Game game) {
         return "statusHomework".equalsIgnoreCase(game.getPhaseOfGame());
-    }
-
-    private static boolean isRedistributionMessage(ButtonInteractionEvent event) {
-        return event.getMessage().getComponentTree().findAll(Button.class).stream()
-                .anyMatch(button -> DoneButtonKind.REDISTRIBUTING_CC.isKindOf(button.getCustomId()));
     }
 
     private static boolean holdsCyberneticEnhancements(Player player) {
