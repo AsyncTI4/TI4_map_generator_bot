@@ -1,6 +1,6 @@
 package ti4.model;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,12 +40,27 @@ class FactionModelTest extends BaseTi4Test {
     }
 
     @Test
-    void onlyEnglishFactionCardsLinkTheEnglishWiki() {
+    void factionsLinkTheWikiOfTheGameLanguage() {
         FactionModel sol = Mapper.getFaction("sol");
-        assertNotNull(
-                sol.getRepresentationEmbed(false, false, SupportedLanguage.EN).getUrl());
-        assertNull(
-                sol.getRepresentationEmbed(false, false, SupportedLanguage.RU).getUrl());
+        assertTrue(sol.getFactionSheetMessage(SupportedLanguage.EN).contains("https://ti4ultimate.com/"));
+        assertTrue(cardUrl(sol, SupportedLanguage.EN).startsWith("https://ti4ultimate.com/"));
+
+        String russianMessage = sol.getFactionSheetMessage(SupportedLanguage.RU);
+        assertTrue(russianMessage.contains("[Федерация Сол](<https://twilight-imperium.fandom.com/ru/wiki/"));
+        assertFalse(russianMessage.contains("ti4ultimate.com"));
+        assertTrue(cardUrl(sol, SupportedLanguage.RU).startsWith("https://twilight-imperium.fandom.com/ru/wiki/"));
+    }
+
+    @Test
+    void factionsWithoutARussianWikiPageGetNoLink() {
+        // The Russian wiki has no Thunder's Edge faction pages.
+        FactionModel bastion = Mapper.getFaction("bastion");
+        assertNull(bastion.getFactionSheetMessage(SupportedLanguage.RU));
+        assertNull(cardUrl(bastion, SupportedLanguage.RU));
+    }
+
+    private static String cardUrl(FactionModel faction, SupportedLanguage language) {
+        return faction.getRepresentationEmbed(false, false, language).getUrl();
     }
 
     @org.junit.jupiter.params.ParameterizedTest

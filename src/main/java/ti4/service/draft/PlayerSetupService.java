@@ -342,9 +342,7 @@ public class PlayerSetupService {
         }
 
         // SEND STUFF
-        if (Lang.of(game).isEnglish()) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(player, factionModel.getFactionSheetMessage());
-        }
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, factionModel.getFactionSheetMessage(Lang.of(game)));
         AbilityInfoService.sendAbilityInfo(player, event);
         TechInfoService.sendTechInfo(player, event);
         if (!game.getStoredValue("useOldPok").isEmpty() && player.hasLeader("naaluagent-te")) {

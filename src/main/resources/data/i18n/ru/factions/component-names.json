@@ -1,11 +1,13 @@
 {
   "arborec": {
     "name": "Арборек",
-    "shortName": "Арборек"
+    "shortName": "Арборек",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%90%D1%80%D0%B1%D0%BE%D1%80%D0%B5%D0%BA%D0%B8"
   },
   "argent": {
     "name": "Серебряная Стая",
-    "shortName": "Серебряная Стая"
+    "shortName": "Серебряная Стая",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%A1%D0%B5%D1%80%D0%B5%D0%B1%D1%80%D1%8F%D0%BD%D0%B0%D1%8F_%D0%A1%D1%82%D0%B0%D1%8F"
   },
   "bastion": {
     "name": "Последний Бастион",
@@ -13,7 +15,8 @@
   },
   "cabal": {
     "name": "Кабал Вуил'райт",
-    "shortName": "Вуил'райт"
+    "shortName": "Вуил'райт",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%B0%D0%B1%D0%B0%D0%BB_%D0%92%D1%83%D0%B8%D0%BB%27%D0%A0%D0%B0%D0%B9%D1%82"
   },
   "crimson": {
     "name": "Алое Восстание",
@@ -25,7 +28,8 @@
   },
   "empyrean": {
     "name": "Возвышенные",
-    "shortName": "Возвышенные"
+    "shortName": "Возвышенные",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%92%D0%BE%D0%B7%D0%B2%D1%8B%D1%88%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5"
   },
   "firmament": {
     "name": "Небесная Твердь",
@@ -33,63 +37,78 @@
   },
   "ghost": {
     "name": "Призраки Креусса",
-    "shortName": "Креусс"
+    "shortName": "Креусс",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9F%D1%80%D0%B8%D0%B7%D1%80%D0%B0%D0%BA%D0%B8_%D0%9A%D1%80%D0%B5%D1%83%D1%81%D1%81%D0%B0"
   },
   "hacan": {
     "name": "Хаканские Эмираты",
-    "shortName": "Хаканские Эмираты"
+    "shortName": "Хаканские Эмираты",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%A5%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%BA%D0%B8%D0%B5_%D0%AD%D0%BC%D0%B8%D1%80%D0%B0%D1%82%D1%8B"
   },
   "jolnar": {
     "name": "Жол-Нарские Университеты",
-    "shortName": "Жол-Нар"
+    "shortName": "Жол-Нар",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%96%D0%BE%D0%BB-%D0%9D%D0%B0%D1%80%D1%81%D0%BA%D0%B8%D0%B5_%D0%A3%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82%D1%8B"
   },
   "keleresa": {
     "name": "Келеры Совета — Серебряная Стая",
-    "shortName": "Келеры"
+    "shortName": "Келеры",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%B5%D0%BB%D0%B5%D1%80%D0%B5%D1%81_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D0%B0"
   },
   "keleresm": {
     "name": "Келеры Совета — Ментак",
-    "shortName": "Келеры"
+    "shortName": "Келеры",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%B5%D0%BB%D0%B5%D1%80%D0%B5%D1%81_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D0%B0"
   },
   "keleresx": {
     "name": "Келеры Совета — Ззча",
-    "shortName": "Келеры"
+    "shortName": "Келеры",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%B5%D0%BB%D0%B5%D1%80%D0%B5%D1%81_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D0%B0"
   },
   "l1z1x": {
     "name": "Психосеть Л1З1КС",
-    "shortName": "Л1З1КС"
+    "shortName": "Л1З1КС",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9F%D1%81%D0%B8%D1%85%D0%BE%D1%81%D0%B5%D1%82%D1%8C_%D0%9B1%D0%971%D0%9A%D0%A1"
   },
   "letnev": {
     "name": "Баронат Летнев",
-    "shortName": "Баронат Летнев"
+    "shortName": "Баронат Летнев",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%91%D0%B0%D1%80%D0%BE%D0%BD%D0%B0%D1%82_%D0%9B%D0%B5%D1%82%D0%BD%D0%B5%D0%B2"
   },
   "mahact": {
     "name": "Генные Чародеи Мэхакт",
-    "shortName": "Генные Чародеи Мэхакт"
+    "shortName": "Генные Чародеи Мэхакт",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%93%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5_%D0%A7%D0%B0%D1%80%D0%BE%D0%B4%D0%B5%D0%B8_%D0%9C%D1%8D%D1%85%D0%B0%D0%BA%D1%82"
   },
   "mentak": {
     "name": "Коалиция Ментака",
-    "shortName": "Коалиция Ментака"
+    "shortName": "Коалиция Ментака",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%BE%D0%B0%D0%BB%D0%B8%D1%86%D0%B8%D1%8F_%D0%9C%D0%B5%D0%BD%D1%82%D0%B0%D0%BA%D0%B0"
   },
   "muaat": {
     "name": "Тлеющие с Муаата",
-    "shortName": "Тлеющие с Муаата"
+    "shortName": "Тлеющие с Муаата",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%A2%D0%BB%D0%B5%D1%8E%D1%89%D0%B8%D0%B5_%D1%81_%D0%9C%D1%83%D0%B0%D0%B0%D1%82%D0%B0"
   },
   "naalu": {
     "name": "Клубок Наалу",
-    "shortName": "Клубок Наалу"
+    "shortName": "Клубок Наалу",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%BB%D1%83%D0%B1%D0%BE%D0%BA_%D0%9D%D0%B0%D0%B0%D0%BB%D1%83"
   },
   "naaz": {
     "name": "Альянс Нааз-Роха",
-    "shortName": "Нааз-Роха"
+    "shortName": "Нааз-Роха",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%90%D0%BB%D1%8C%D1%8F%D0%BD%D1%81_%D0%9D%D0%B0%D0%B0%D0%B7-%D0%A0%D0%BE%D1%85%D0%B0"
   },
   "nekro": {
     "name": "Некровирус",
-    "shortName": "Некровирус"
+    "shortName": "Некровирус",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9D%D0%B5%D0%BA%D1%80%D0%BE%D0%B2%D0%B8%D1%80%D1%83%D1%81"
   },
   "nomad": {
     "name": "Кочевник",
-    "shortName": "Кочевник"
+    "shortName": "Кочевник",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%BE%D1%87%D0%B5%D0%B2%D0%BD%D0%B8%D0%BA"
   },
   "obsidian": {
     "name": "Обсидиан",
@@ -108,27 +127,33 @@
   },
   "saar": {
     "name": "Клан Сааров",
-    "shortName": "Клан Сааров"
+    "shortName": "Клан Сааров",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%BB%D0%B0%D0%BD_%D0%A1%D0%B0%D0%B0%D1%80%D0%BE%D0%B2"
   },
   "sardakk": {
     "name": "Сардакк Н'орр",
-    "shortName": "Сардакк"
+    "shortName": "Сардакк",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%A1%D0%B0%D1%80%D0%B4%D0%B0%D0%BA_%D0%9D%27%D0%BE%D1%80%D1%80"
   },
   "sol": {
     "name": "Федерация Сол",
-    "shortName": "Федерация Сол"
+    "shortName": "Федерация Сол",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F_%D0%A1%D0%BE%D0%BB"
   },
   "titans": {
     "name": "Титаны Ула",
-    "shortName": "Ул"
+    "shortName": "Ул",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%A2%D0%B8%D1%82%D0%B0%D0%BD%D1%8B_%D0%A3%D0%BB%D0%B0"
   },
   "winnu": {
     "name": "Винну",
-    "shortName": "Винну"
+    "shortName": "Винну",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%92%D0%B8%D0%BD%D0%BD%D1%83"
   },
   "xxcha": {
     "name": "Королевство Ззча",
-    "shortName": "Королевство Ззча"
+    "shortName": "Королевство Ззча",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D1%81%D1%82%D0%B2%D0%BE_%D0%97%D0%B7%D1%87%D0%B0"
   },
   "yellowtf": {
     "name": "Алчный Рекс",
@@ -136,10 +161,12 @@
   },
   "yin": {
     "name": "Братство Инь",
-    "shortName": "Братство Инь"
+    "shortName": "Братство Инь",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%91%D1%80%D0%B0%D1%82%D1%81%D1%82%D0%B2%D0%BE_%D0%98%D0%BD%D1%8C"
   },
   "yssaril": {
     "name": "Племена Иссарилов",
-    "shortName": "Племена Иссарилов"
+    "shortName": "Племена Иссарилов",
+    "wikiURL": "https://twilight-imperium.fandom.com/ru/wiki/%D0%9F%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D0%B0_%D0%98%D1%81%D1%81%D0%B0%D1%80%D0%B8%D0%BB%D0%BE%D0%B2"
   }
 }

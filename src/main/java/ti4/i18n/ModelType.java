@@ -56,7 +56,7 @@ public enum ModelType {
             "unlock",
             "abilityName",
             "text"),
-    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName"),
+    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName", "wikiURL"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName, "primary", "secondary"),
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
