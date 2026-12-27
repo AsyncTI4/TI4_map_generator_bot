@@ -765,7 +765,7 @@ public class BeansMonumentHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                (game.isFowMode() ? target.getRepresentationUnfogged() : target.getRepresentationNoPing())
+                (game.isFowMode() ? target.getRepresentationUnfogged() : target.getRepresentation())
                         + ", please choose the exhausted planet to ready with _Symbiote_.",
                 buttons);
         ButtonHelper.deleteMessage(event);
