@@ -225,7 +225,8 @@ A single action row can hold **either** up to 5 buttons **or** one select menu �
   - `BundleIntegrityTest`, `UsedKeysTest` and `DiscordLimitsI18nTest` fail the build on a broken pattern, a missing key
     or an over-long label. Checks of translated text run only with `-Plocalization-tests`.
   - Never put display text in a `custom_id` or select value. Channel and thread names stay English, built from
-    English model names. Never localize `Constants` or slash option names.
+    English model names. The one exception is the actions channel (`-действия` in Russian games): name and recognise it
+    only through `ActionsChannelNames`, which accepts every language. Never localize `Constants` or slash option names.
   - Pass `Game`/`Player` explicitly, also inside `.queue()` callbacks and cron jobs; there is no ThreadLocal locale.
   - Never call `Locale.setDefault`; pass `Locale.ROOT` (or the target `Locale`) to case changes of output text.
 

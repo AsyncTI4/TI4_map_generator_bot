@@ -72,6 +72,7 @@ import ti4.service.actioncard.SabotageService;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.ApplicationEmojiService;
+import ti4.service.game.ActionsChannelNames;
 import ti4.service.game.GameNameService;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.testbed.TestBedService;
@@ -262,7 +263,7 @@ public class MessageHelper {
                 && buttons instanceof ArrayList
                 && !buttons.isEmpty()
                 && !(channel instanceof ThreadChannel)
-                && channel.getName().contains("actions")) {
+                && ActionsChannelNames.isActionsChannel(channel.getName())) {
             buttons = addUndoButtonToList(buttons, gameName);
         }
         splitAndSentWithAction(messageText, channel, null, null, buttons, managedType);
@@ -793,8 +794,8 @@ public class MessageHelper {
             String messageText,
             boolean pinMessage,
             boolean overrideActionChannel) {
-        if (overrideActionChannel && channel.getName().contains("-actions")) {
-            String threadName = channel.getName().replace("-actions", "") + "-bot-map-updates";
+        if (overrideActionChannel && ActionsChannelNames.isActionsChannel(channel.getName())) {
+            String threadName = ActionsChannelNames.botMapThreadName(channel.getName());
             List<ThreadChannel> threadChannels = ((IThreadContainer) channel).getThreadChannels();
             for (ThreadChannel threadChannel_ : threadChannels) {
                 if (threadChannel_.getName().equals(threadName)) {
@@ -824,8 +825,8 @@ public class MessageHelper {
             String messageText,
             boolean pinMessage,
             boolean overrideActionChannel) {
-        if (overrideActionChannel && channel.getName().contains("-actions")) {
-            String threadName = channel.getName().replace("-actions", "") + "-bot-map-updates";
+        if (overrideActionChannel && ActionsChannelNames.isActionsChannel(channel.getName())) {
+            String threadName = ActionsChannelNames.botMapThreadName(channel.getName());
             List<ThreadChannel> threadChannels = ((IThreadContainer) channel).getThreadChannels();
             for (ThreadChannel threadChannel_ : threadChannels) {
                 if (threadChannel_.getName().equals(threadName)) {

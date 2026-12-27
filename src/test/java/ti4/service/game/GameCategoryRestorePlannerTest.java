@@ -61,6 +61,14 @@ class GameCategoryRestorePlannerTest {
     }
 
     @Test
+    void putsRussianActionsChannelsAfterTheirTableTalk() {
+        List<Placement<String>> plan =
+                GameCategoryRestorePlanner.plan(List.of("pbd30801-действия", "pbd30801-погоня"), NAME, List.of(), 5);
+
+        assertThat(plan.getFirst().channels()).containsExactly("pbd30801-погоня", "pbd30801-действия");
+    }
+
+    @Test
     void placesRematchesInTheOriginalGamesCategoryAfterIt() {
         // Rematches keep the original number with a letter suffix, e.g. pbd23536c.
         List<String> orphans = List.of("pbd23536c-actions", "pbd23536-actions", "pbd23536c-redshift", "pbd23536-fun");

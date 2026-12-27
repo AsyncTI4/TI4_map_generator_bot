@@ -23,6 +23,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -117,7 +118,7 @@ public class RematchService {
         }
         game.getActionsChannel()
                 .getManager()
-                .setName(newName + "-actions")
+                .setName(ActionsChannelNames.forGame(newName, Lang.of(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         Member gameOwner = guild.getMemberById(game.getOwnerID());
         if (gameOwner == null) {

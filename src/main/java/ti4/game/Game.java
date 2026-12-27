@@ -125,6 +125,7 @@ import ti4.service.draft.DraftManager;
 import ti4.service.draft.DraftTileManager;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.SourceEmojis;
+import ti4.service.game.ActionsChannelNames;
 import ti4.service.game.MonumentsService;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
@@ -1250,7 +1251,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             TextChannel tableTalkChannel;
             List<TextChannel> gameChannels = JdaService.jda.getTextChannels().stream()
                     .filter(c -> c.getName().startsWith(getName()))
-                    .filter(not(c -> c.getName().contains(Constants.ACTIONS_CHANNEL_SUFFIX)))
+                    .filter(not(c -> ActionsChannelNames.isActionsChannel(c.getName())))
                     .toList();
             if (gameChannels.size() == 1) {
                 tableTalkChannel = gameChannels.getFirst();
@@ -1266,8 +1267,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         try {
             return JdaService.jda.getTextChannelById(getMainChannelID());
         } catch (Exception e) {
-            List<TextChannel> gameChannels =
-                    JdaService.jda.getTextChannelsByName(getName() + Constants.ACTIONS_CHANNEL_SUFFIX, true);
+            List<TextChannel> gameChannels = ActionsChannelNames.inAnyLanguage(getName()).stream()
+                    .flatMap(name -> JdaService.jda.getTextChannelsByName(name, true).stream())
+                    .toList();
             if (gameChannels.size() == 1) {
                 TextChannel mainGameChannel = gameChannels.getFirst();
                 setMainChannelID(mainGameChannel.getId());

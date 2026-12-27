@@ -12,7 +12,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
-import ti4.helpers.Constants;
 
 @UtilityClass
 public class GameCategoryRestorePlanner {
@@ -112,7 +111,7 @@ public class GameCategoryRestorePlanner {
         return Comparator.<C>comparingInt(
                         channel -> gameNumber(channelName.apply(channel)).orElse(Integer.MAX_VALUE))
                 .thenComparing(channel -> rematchSuffix(channelName.apply(channel)))
-                .thenComparing(channel -> channelName.apply(channel).endsWith(Constants.ACTIONS_CHANNEL_SUFFIX))
+                .thenComparing(channel -> ActionsChannelNames.isActionsChannel(channelName.apply(channel)))
                 .thenComparing(channelName);
     }
 

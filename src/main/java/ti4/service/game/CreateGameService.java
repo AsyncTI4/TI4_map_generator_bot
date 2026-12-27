@@ -281,7 +281,7 @@ public class CreateGameService {
         gameFunName = gameFunName.replace(".", "");
         gameFunName = gameFunName.replace(":", "");
         String newChatChannelName = gameName + "-" + gameFunName;
-        String newActionsChannelName = gameName + Constants.ACTIONS_CHANNEL_SUFFIX;
+        String newActionsChannelName = ActionsChannelNames.forGame(gameName, language);
         String newBotThreadName = gameName + Constants.BOT_CHANNEL_SUFFIX;
         long gameRoleID = role.getIdLong();
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();

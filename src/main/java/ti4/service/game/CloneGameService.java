@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 
 @UtilityClass
 public class CloneGameService {
@@ -22,7 +23,7 @@ public class CloneGameService {
         Guild guild = game.getGuild();
         String gameFunName = game.getCustomName();
         String newChatChannelName = cloneName + "-" + gameFunName;
-        String newActionsChannelName = cloneName + Constants.ACTIONS_CHANNEL_SUFFIX;
+        String newActionsChannelName = ActionsChannelNames.forGame(cloneName, Lang.of(game));
         String newBotThreadName = cloneName + Constants.BOT_CHANNEL_SUFFIX;
 
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();

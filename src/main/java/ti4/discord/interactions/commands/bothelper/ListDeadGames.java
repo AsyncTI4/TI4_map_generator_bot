@@ -18,6 +18,7 @@ import ti4.game.persistence.ManagedGame;
 import ti4.helpers.Constants;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.game.ActionsChannelNames;
 
 class ListDeadGames extends Subcommand {
 
@@ -93,7 +94,8 @@ class ListDeadGames extends Subcommand {
 
     private static int sendMessageToChannel(ManagedGame game, StringBuilder sb, boolean delete) {
         var mainGameChannel = game.getMainGameChannel();
-        if (mainGameChannel == null || !mainGameChannel.getName().equalsIgnoreCase(game.getName() + "-actions")) {
+        if (mainGameChannel == null
+                || !ActionsChannelNames.isActionsChannelOf(game.getName(), mainGameChannel.getName())) {
             return 0;
         }
 
