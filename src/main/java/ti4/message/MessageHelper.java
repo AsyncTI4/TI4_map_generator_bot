@@ -74,6 +74,7 @@ import ti4.service.button.ReactionService;
 import ti4.service.emoji.ApplicationEmojiService;
 import ti4.service.game.ActionsChannelNames;
 import ti4.service.game.GameNameService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.testbed.TestBedService;
 
@@ -795,10 +796,10 @@ public class MessageHelper {
             boolean pinMessage,
             boolean overrideActionChannel) {
         if (overrideActionChannel && ActionsChannelNames.isActionsChannel(channel.getName())) {
-            String threadName = ActionsChannelNames.botMapThreadName(channel.getName());
+            String gameName = ActionsChannelNames.gameNameOf(channel.getName());
             List<ThreadChannel> threadChannels = ((IThreadContainer) channel).getThreadChannels();
             for (ThreadChannel threadChannel_ : threadChannels) {
-                if (threadChannel_.getName().equals(threadName)) {
+                if (GameThreadNames.isBotMapOf(gameName, threadChannel_.getName())) {
                     channel = threadChannel_;
                 }
             }
@@ -826,10 +827,10 @@ public class MessageHelper {
             boolean pinMessage,
             boolean overrideActionChannel) {
         if (overrideActionChannel && ActionsChannelNames.isActionsChannel(channel.getName())) {
-            String threadName = ActionsChannelNames.botMapThreadName(channel.getName());
+            String gameName = ActionsChannelNames.gameNameOf(channel.getName());
             List<ThreadChannel> threadChannels = ((IThreadContainer) channel).getThreadChannels();
             for (ThreadChannel threadChannel_ : threadChannels) {
-                if (threadChannel_.getName().equals(threadName)) {
+                if (GameThreadNames.isBotMapOf(gameName, threadChannel_.getName())) {
                     channel = threadChannel_;
                 }
             }
@@ -1551,23 +1552,11 @@ public class MessageHelper {
 
     public static void sendMessageToThread(
             MessageChannel channel, Msg title, SupportedLanguage language, List<String> blocks) {
-        String threadName = title.build(SupportedLanguage.EN);
-        if (language == SupportedLanguage.EN || blocks == null || blocks.isEmpty()) {
-            sendMessageToThread(channel, threadName, blocks);
-            return;
-        }
-        List<String> translated = new ArrayList<>();
-        translated.add("## " + title.build(language) + "\n");
-        translated.addAll(blocks);
-        sendMessageToThread(channel, threadName, translated);
+        sendMessageToThread(channel, title.build(language), blocks);
     }
 
     public static void sendMessageToThread(MessageChannel channel, Msg title, SupportedLanguage language, String body) {
-        String threadName = title.build(SupportedLanguage.EN);
-        String message = language == SupportedLanguage.EN || body == null || body.isEmpty()
-                ? body
-                : "## " + title.build(language) + "\n" + body;
-        sendMessageToThread(channel, threadName, message);
+        sendMessageToThread(channel, title.build(language), body);
     }
 
     public static void sendMessageToThread(MessageChannel channel, String threadName, String messageToSend) {

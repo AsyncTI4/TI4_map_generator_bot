@@ -80,6 +80,7 @@ import ti4.service.actioncard.OracleDrawService;
 import ti4.service.actioncard.SabotageService;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.breakthrough.DeepgloomService;
+import ti4.service.combat.CombatThreadNames;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.LeaderEmojis;
@@ -1115,7 +1116,7 @@ public class ActionCardHelper {
 
         MessageEmbed acEmbed = actionCard.getRepresentationEmbed(false, true, game, Lang.of(game));
         if (!game.isFowMode() && event instanceof ButtonInteractionEvent bEvent) {
-            if (bEvent.getChannel().getName().toLowerCase().contains("-vs-")) {
+            if (CombatThreadNames.isCombatThread(bEvent.getChannel().getName())) {
                 MessageHelper.sendMessageToChannelWithEmbed(bEvent.getChannel(), message, acEmbed);
             }
         }

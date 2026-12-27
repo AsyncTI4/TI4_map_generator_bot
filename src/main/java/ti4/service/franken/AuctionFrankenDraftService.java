@@ -57,6 +57,7 @@ import ti4.model.DraftErrataModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.fow.GMService;
+import ti4.service.game.GameThreadNames;
 
 @UtilityClass
 public class AuctionFrankenDraftService {
@@ -1145,13 +1146,17 @@ public class AuctionFrankenDraftService {
         }
     }
 
+    private static String draftedComponentsThreadName(Game game) {
+        return GameThreadNames.in(Lang.of(game)).draftedComponents();
+    }
+
     private ThreadChannel draftedComponentsThread(Game game) {
         if (game.isFowMode()) return null;
         String threadId = value(game, "draftedThread");
         ThreadChannel thread = threadId.isBlank() ? null : JdaService.jda.getThreadChannelById(threadId);
         if (thread == null && game.getMainGameChannel() != null) {
             thread = game.getMainGameChannel().getThreadChannels().stream()
-                    .filter(candidate -> "Drafted Components".equals(candidate.getName()))
+                    .filter(candidate -> draftedComponentsThreadName(game).equals(candidate.getName()))
                     .max(java.util.Comparator.comparing(ThreadChannel::getTimeCreated))
                     .orElse(null);
             if (thread != null) {
@@ -1171,7 +1176,7 @@ public class AuctionFrankenDraftService {
         if (game.isFowMode()) return;
         if (!value(game, "draftedThread").isBlank()) return;
         ThreadChannelAction action = game.getMainGameChannel()
-                .createThreadChannel("Drafted Components", false)
+                .createThreadChannel(draftedComponentsThreadName(game), false)
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK);
         action.queue(
                 createdThread -> {

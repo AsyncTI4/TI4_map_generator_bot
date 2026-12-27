@@ -68,6 +68,7 @@ import ti4.service.emoji.UnitEmojis;
 import ti4.service.explore.ExploreService;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.MentakAgent;
@@ -262,7 +263,7 @@ public final class ButtonHelperAbilities {
                 buttons.add(validTile2);
             }
         }
-        if (event.getMessageChannel().getName().contains("cards-info")) {
+        if (GameThreadNames.isFogCardsInfo(event.getMessageChannel().getName())) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         } else {
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);

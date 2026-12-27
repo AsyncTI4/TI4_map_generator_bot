@@ -32,7 +32,7 @@ class CompareActivityTimesTest {
     private final MessageChannelUnion channel = mock(MessageChannelUnion.class);
 
     @Test
-    void translatesTheHeadingAndKeepsTheThreadNameInEnglish() {
+    void namesTheThreadInTheRequestedLanguage() {
         MessageChannel destination = channel;
         Msg title = Msg.of("stats.compareActivityTimes.compareActivityTimes");
         try (var messages = mockStatic(MessageHelper.class)) {
@@ -43,8 +43,8 @@ class CompareActivityTimesTest {
             }
             messages.verify(
                     () -> MessageHelper.sendMessageToThread(destination, "Compare Activity Times", "comparison"));
-            messages.verify(() -> MessageHelper.sendMessageToThread(
-                    destination, "Compare Activity Times", "## Сравнить время активности\ncomparison"));
+            messages.verify(
+                    () -> MessageHelper.sendMessageToThread(destination, "Сравнить время активности", "comparison"));
         }
     }
 

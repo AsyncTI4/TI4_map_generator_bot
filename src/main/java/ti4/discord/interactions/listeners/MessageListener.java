@@ -37,6 +37,7 @@ import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.async.LfgPingService;
+import ti4.service.combat.CombatThreadNames;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -44,6 +45,7 @@ import ti4.service.fow.AnonymousCommsService;
 import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.WhisperService;
 import ti4.service.game.GameNameService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.testbed.TestBedService;
 import ti4.spring.service.deploy.ActiveLeaseService;
 import ti4.spring.service.messagecache.SavedBotMessagesService;
@@ -209,7 +211,7 @@ class MessageListener extends ListenerAdapter {
             }
         }
         if (messageMentionsBotHelper
-                && message.getChannel().getName().toLowerCase().contains("cards info")
+                && GameThreadNames.isCardsInfo(message.getChannel().getName())
                 && !message.getAuthor().isBot()) {
             message.reply(
                             withOnlyBothelperMentions(message)
@@ -338,8 +340,7 @@ class MessageListener extends ListenerAdapter {
         // Prevent whispers from fow combat threads
         if (managedGame.isFowMode()
                 && event.getChannel() instanceof ThreadChannel
-                && event.getChannel().getName().contains("vs")
-                && event.getChannel().getName().contains("private")) {
+                && CombatThreadNames.isFogCombatThread(event.getChannel().getName())) {
             return false;
         }
 

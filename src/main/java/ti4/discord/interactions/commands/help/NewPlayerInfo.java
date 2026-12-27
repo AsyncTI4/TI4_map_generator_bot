@@ -3,9 +3,10 @@ package ti4.discord.interactions.commands.help;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.Subcommand;
-import ti4.helpers.Constants;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
+import ti4.service.game.GameThreadNames;
 
 class NewPlayerInfo extends Subcommand {
 
@@ -19,9 +20,10 @@ class NewPlayerInfo extends Subcommand {
     }
 
     private static void sendNewPlayerInfoText(GenericInteractionCreateEvent event) {
+        SupportedLanguage language = HelpFiles.languageFor(event, "NewPlayerIntro.txt");
         MessageHelper.sendMessageToThread(
                 event.getMessageChannel(),
-                Constants.NEW_PLAYER_THREAD_NAME,
-                CreateGameService.getNewPlayerInfoText(HelpFiles.languageFor(event, "NewPlayerIntro.txt")));
+                GameThreadNames.in(language).newPlayers(),
+                CreateGameService.getNewPlayerInfoText(language));
     }
 }

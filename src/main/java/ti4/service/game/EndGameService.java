@@ -182,7 +182,7 @@ public class EndGameService {
             }
         }
         for (ThreadChannel threadChannel : actionsChannel.getThreadChannels()) {
-            if (!threadChannel.getName().contains("Cards Info")) {
+            if (!GameThreadNames.isCardsInfo(threadChannel.getName())) {
                 threadChannel.getManager().setArchived(true).queue(Consumers.nop(), BotLogger::catchRestError);
             }
         }

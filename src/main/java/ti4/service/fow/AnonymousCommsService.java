@@ -37,6 +37,7 @@ import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.cron.AnonymousCommsArchiveCron;
+import ti4.discord.DiscordLanguageConstants.ThreadNames;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -52,11 +53,15 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AliasHandler;
+import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ColorEmojis;
+import ti4.service.game.GameThreadNames;
 import ti4.service.option.FOWOptionService.FOWOption;
 
 @UtilityClass
@@ -85,9 +90,11 @@ public class AnonymousCommsService {
     private static final String MESSAGE_INPUT = "message";
     private static final String HOURS_INPUT = "hours";
     private static final String PARTNER_SEPARATOR = "-";
-    private static final String COMMS_SUFFIX = "-comms-private";
-    private static final Pattern THREAD_NAME =
-            Pattern.compile("^(?:\\w+-comms-(\\w+)|(?:\\S+\\s+)?(\\w+)-comms)-private$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern THREAD_NAME = Pattern.compile(
+            "^(?:\\w+-comms-(\\w+)|(?:\\S+\\s+)?(\\w+)(?:"
+                    + GameThreadNames.inAnyLanguage(ThreadNames::fogCommsSuffix).collect(Collectors.joining("|"))
+                    + "))-private$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern TO_PREFIX =
             Pattern.compile("^to(\\w+)[^\\w\\s]*\\s+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern USER_MENTION = Pattern.compile("<@!?\\d+>");
@@ -123,15 +130,21 @@ public class AnonymousCommsService {
         Matcher matcher = THREAD_NAME.matcher(threadName);
         if (!matcher.matches()) return null;
         String target = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
-        return target.toLowerCase();
+        return GameThreadNames.inAnyLanguage(ThreadNames::fogInbox).anyMatch(target::equalsIgnoreCase)
+                ? INBOX
+                : target.toLowerCase();
     }
 
-    static String partnerThreadName(String color) {
-        return CommsColorMarker.of(color) + " " + StringUtils.capitalize(color) + COMMS_SUFFIX;
+    static String partnerThreadName(String color, SupportedLanguage language) {
+        return CommsColorMarker.of(color) + " " + StringUtils.capitalize(color) + commsSuffix(language);
     }
 
-    static String inboxThreadName() {
-        return INBOX_MARKER + StringUtils.capitalize(INBOX) + COMMS_SUFFIX;
+    static String inboxThreadName(SupportedLanguage language) {
+        return INBOX_MARKER + GameThreadNames.in(language).fogInbox() + commsSuffix(language);
+    }
+
+    private static String commsSuffix(SupportedLanguage language) {
+        return GameThreadNames.in(language).fogCommsSuffix() + Constants.PRIVATE_CHANNEL;
     }
 
     public static boolean handleMessage(Game game, @Nullable Player sender, Message message) {
@@ -509,12 +522,17 @@ public class AnonymousCommsService {
     @Nullable
     public static ThreadChannel inbox(Game game, Player owner) {
         return findOrCreateThread(
-                game, owner, inboxKey(owner), inboxThreadName(), AutoArchiveDuration.TIME_1_WEEK, inboxIntro(game));
+                game,
+                owner,
+                inboxKey(owner),
+                inboxThreadName(Lang.of(game)),
+                AutoArchiveDuration.TIME_1_WEEK,
+                inboxIntro(game));
     }
 
     @Nullable
     public static ThreadChannel partnerThread(Game game, Player owner, Player partner) {
-        String name = partnerThreadName(partner.getColor());
+        String name = partnerThreadName(partner.getColor(), Lang.of(game));
         String intro = Msg.of("fow.conversation.intro")
                 .with("color", colorName(partner))
                 .build(game);

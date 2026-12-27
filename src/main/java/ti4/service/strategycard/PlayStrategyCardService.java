@@ -904,7 +904,7 @@ public class PlayStrategyCardService {
             return;
         }
 
-        String threadName = StrategyCardThreads.threadName(game.getName(), playRound, scModel);
+        String threadName = StrategyCardThreads.threadName(game, playRound, scModel);
         if (scGroups) {
             threadName = MegagameScThreads.threadName(threadName, scToPlay);
         }

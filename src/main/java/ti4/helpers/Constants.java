@@ -79,7 +79,6 @@ public final class Constants {
     }
 
     // Standard Thread Names
-    public static final String NEW_PLAYER_THREAD_NAME = "Info for Players new to AsyncTI4";
 
     // Other People IDs
     public static final String cagesId = "203608548440014848";
@@ -1163,9 +1162,6 @@ public final class Constants {
     public static final String LIST_SLASH_COMMANDS_USED = "list_slash_commands_used";
     public static final String LIST_TITLES_GIVEN = "list_titles_given";
     public static final String LIST_OLD_THREADS = "list_old_threads";
-    public static final String CARDS_INFO_THREAD_PREFIX = "Cards Info-";
-    public static final String BAG_INFO_THREAD_PREFIX = "Draft Bag-";
-    public static final String BOT_CHANNEL_SUFFIX = "-bot-map-updates";
     public static final String PING = "ping";
     public static final String PING_ACTIVE_PLAYER = "active_player";
     public static final String WHISPER = "whisper";

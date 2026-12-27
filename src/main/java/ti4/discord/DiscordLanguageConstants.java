@@ -37,6 +37,25 @@ public enum DiscordLanguageConstants {
                     .lfgRole("LFG")
                     .lfgPings("lfg-pings")
                     .actionsChannelSuffix("-actions")
+                    .build(),
+            ThreadNames.builder()
+                    .botMapSuffix("-bot-map-updates")
+                    .cardsInfoPrefix("Cards Info-")
+                    .draftBagPrefix("Draft Bag-")
+                    .fogDraftBagInfix("-bag-info-")
+                    .draftedComponents("Drafted Components")
+                    .undoLogSuffix("-undo-log")
+                    .newPlayers("Info for Players new to AsyncTI4")
+                    .round("-round-")
+                    .system("-system-")
+                    .turn("-turn-")
+                    .versus("-vs-")
+                    .benediction("-benediction")
+                    .statusSummaries("Status Summaries")
+                    .activityLogSuffix("-activity-log")
+                    .fogSetupInfix("-setup-")
+                    .fogInbox("Inbox")
+                    .fogCommsSuffix("-comms")
                     .build()),
     RUSSIAN(
             SupportedLanguage.RU,
@@ -52,6 +71,25 @@ public enum DiscordLanguageConstants {
                     .lfgPings("поиск-игроков")
                     .actionsChannelSuffix("-действия")
                     .replacements("поиск-замены")
+                    .build(),
+            ThreadNames.builder()
+                    .botMapSuffix("-снимки-карты")
+                    .cardsInfoPrefix("Сведения о картах-")
+                    .draftBagPrefix("Мешок драфта-")
+                    .fogDraftBagInfix("-мешок-драфта-")
+                    .draftedComponents("Выбранные компоненты")
+                    .undoLogSuffix("-журнал-отмен")
+                    .newPlayers("Новым игрокам AsyncTI4")
+                    .round("-раунд-")
+                    .system("-система-")
+                    .turn("-ход-")
+                    .versus("-против-")
+                    .benediction("-благословление")
+                    .statusSummaries("Сводки фазы статуса")
+                    .activityLogSuffix("-журнал-событий")
+                    .fogSetupInfix("-подготовка-")
+                    .fogInbox("Входящие")
+                    .fogCommsSuffix("-связь")
                     .build());
 
     @Builder
@@ -68,12 +106,34 @@ public enum DiscordLanguageConstants {
             String actionsChannelSuffix,
             @Nullable String replacements) {}
 
+    @Builder
+    public record ThreadNames(
+            String botMapSuffix,
+            String cardsInfoPrefix,
+            String draftBagPrefix,
+            String fogDraftBagInfix,
+            String draftedComponents,
+            String undoLogSuffix,
+            String newPlayers,
+            String round,
+            String system,
+            String turn,
+            String versus,
+            String benediction,
+            String statusSummaries,
+            String activityLogSuffix,
+            String fogSetupInfix,
+            String fogInbox,
+            String fogCommsSuffix) {}
+
     private final SupportedLanguage language;
     private final Names names;
+    private final ThreadNames threadNames;
 
-    DiscordLanguageConstants(SupportedLanguage language, Names names) {
+    DiscordLanguageConstants(SupportedLanguage language, Names names, ThreadNames threadNames) {
         this.language = language;
         this.names = names;
+        this.threadNames = threadNames;
     }
 
     @Nullable
@@ -82,6 +142,15 @@ public enum DiscordLanguageConstants {
                 .filter(hub -> hub.language == language)
                 .findFirst()
                 .orElse(null);
+    }
+
+    public static DiscordLanguageConstants orEnglish(SupportedLanguage language) {
+        DiscordLanguageConstants constants = of(language);
+        return constants == null ? ENGLISH : constants;
+    }
+
+    public ThreadNames threadNames() {
+        return threadNames;
     }
 
     public Names names() {

@@ -330,9 +330,10 @@ public class StartPhaseService {
             Helper.setOrder(game);
             if (game.getActionsChannel() != null) {
                 for (ThreadChannel threadChannel : game.getActionsChannel().getThreadChannels()) {
-                    if ((!threadChannel.getName().contains("Cards Info-" + game.getName())
-                                    && threadChannel.getName().contains("Cards Info-"))
-                            || threadChannel.getName().contains("Draft Bag")) {
+                    String threadName = threadChannel.getName();
+                    if ((!GameThreadNames.isCardsInfoOf(game.getName(), threadName)
+                                    && GameThreadNames.isCardsInfo(threadName))
+                            || GameThreadNames.isDraftBag(threadName)) {
                         threadChannel.getManager().setArchived(true).queue(Consumers.nop(), BotLogger::catchRestError);
                     }
                 }
