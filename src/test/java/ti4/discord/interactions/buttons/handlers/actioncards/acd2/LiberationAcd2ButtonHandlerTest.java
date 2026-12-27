@@ -81,8 +81,8 @@ class LiberationAcd2ButtonHandlerTest extends BaseTi4Test {
                     .when(() -> ButtonHelper.getPlanetExplorationButtons(eq(game), any(), eq(player)))
                     .thenReturn(exploreButtons);
             LiberationAcd2ButtonHandler.resolveLiberationStep2(player, game, event, "resolveLiberationStep2_" + PLANET);
-            addUnits.verify(() -> AddUnitService.addUnits(
-                    eq(event), any(Tile.class), eq(game), eq("blue"), eq("2 inf " + PLANET)));
+            addUnits.verify(() ->
+                    AddUnitService.addUnits(eq(event), any(Tile.class), eq(game), eq("blue"), eq("2 inf " + PLANET)));
 
             if (exploreButtons.isEmpty()) {
                 messages.verify(
