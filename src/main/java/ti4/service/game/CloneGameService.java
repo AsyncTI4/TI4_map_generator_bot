@@ -11,7 +11,6 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
-import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 
 @UtilityClass
@@ -24,7 +23,7 @@ public class CloneGameService {
         String gameFunName = game.getCustomName();
         String newChatChannelName = cloneName + "-" + gameFunName;
         String newActionsChannelName = ActionsChannelNames.forGame(cloneName, Lang.of(game));
-        String newBotThreadName = cloneName + Constants.BOT_CHANNEL_SUFFIX;
+        String newBotThreadName = GameThreadNames.botMap(cloneName, Lang.of(game));
 
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();
 

@@ -10,6 +10,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.GameThreadNames;
 
 class Ping extends GameStateSubcommand {
 
@@ -26,7 +27,7 @@ class Ping extends GameStateSubcommand {
     private static void pingGame(GenericInteractionCreateEvent event, Game game) {
         MessageChannel channel = event.getMessageChannel();
         if (channel instanceof ThreadChannel threadChannel) {
-            if (threadChannel.getName().toLowerCase().contains("cards info")) {
+            if (GameThreadNames.isCardsInfo(threadChannel.getName())) {
                 MessageHelper.sendMessageToChannel(
                         threadChannel, Msg.of("game.pingingGameMainChannel").build(game));
                 channel = game.getMainGameChannel();

@@ -617,9 +617,8 @@ public class StartCombatService {
             message.append(Msg.of("combat.thread.groundSteps").build(lang)).append('\n');
 
         if (file == null) {
-            int context = threadChannel.getName().toLowerCase().contains("benediction")
-                    ? 0
-                    : pdsImageContext(game, cannonCover);
+            int context =
+                    CombatThreadNames.isBenediction(threadChannel.getName()) ? 0 : pdsImageContext(game, cannonCover);
             file = SystemContextImage.upload(game, event, context, tile.getPosition(), player1);
         }
 
@@ -639,7 +638,7 @@ public class StartCombatService {
         }
 
         // Space Cannon Offense
-        if (isSpaceCombat && !threadChannel.getName().toLowerCase().contains("benediction")) {
+        if (isSpaceCombat && !CombatThreadNames.isBenediction(threadChannel.getName())) {
             sendSpaceCannonButtonsToThread(threadChannel, game, player1, tile, cannonCover);
         }
 

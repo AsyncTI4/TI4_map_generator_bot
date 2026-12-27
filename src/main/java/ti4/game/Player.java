@@ -71,7 +71,6 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonument
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.discord.utility.DiscordErrorUtility;
-import ti4.discord.utility.DiscordThreadUtility;
 import ti4.draft.DraftBag;
 import ti4.draft.DraftItem;
 import ti4.game.helper.StoredValueHelper;
@@ -136,6 +135,7 @@ import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.GMService;
 import ti4.service.fow.LoreService;
 import ti4.service.franken.FrankenUnitService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -814,10 +814,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     private String getCardsInfoThreadName() {
         String userName = getUserName().replace("/", "");
-        return DiscordThreadUtility.fitThreadName(
-                game.isFowMode()
-                        ? String.format("%s-cards-info-%s-private", game.getName(), userName)
-                        : String.format("%s%s-%s", Constants.CARDS_INFO_THREAD_PREFIX, game.getName(), userName));
+        return GameThreadNames.cardsInfo(game, userName);
     }
 
     @Nullable

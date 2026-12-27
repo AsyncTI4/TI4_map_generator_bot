@@ -19,7 +19,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Constants;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper;
@@ -154,7 +153,7 @@ public class RematchService {
         newGame.setTableTalkChannelID(tableTalkChannel.getId());
 
         // CREATE ACTIONS CHANNEL AND CLEAR PINS
-        String newBotThreadName = newName + Constants.BOT_CHANNEL_SUFFIX;
+        String newBotThreadName = GameThreadNames.botMap(newName, Lang.of(newGame));
         newGame.setMainChannelID(actionsChannel.getId());
         newGame.setGuildID(guild.getId());
         actionsChannel

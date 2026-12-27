@@ -65,8 +65,7 @@ public class GameNameService {
     }
 
     private static String getGameNameFromChannelName(String channelName) {
-        String gameName = channelName.replace(Constants.CARDS_INFO_THREAD_PREFIX, "");
-        gameName = gameName.replace(Constants.BAG_INFO_THREAD_PREFIX, "");
+        String gameName = GameThreadNames.withoutPrefix(channelName);
         gameName = StringUtils.substringBefore(gameName, "-");
         gameName = pbd30kHackFix(gameName); // FIXME
         return gameName;

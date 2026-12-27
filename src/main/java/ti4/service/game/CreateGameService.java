@@ -43,7 +43,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
@@ -282,7 +281,7 @@ public class CreateGameService {
         gameFunName = gameFunName.replace(":", "");
         String newChatChannelName = gameName + "-" + gameFunName;
         String newActionsChannelName = ActionsChannelNames.forGame(gameName, language);
-        String newBotThreadName = gameName + Constants.BOT_CHANNEL_SUFFIX;
+        String newBotThreadName = GameThreadNames.botMap(gameName, language);
         long gameRoleID = role.getIdLong();
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();
 
@@ -599,7 +598,7 @@ public class CreateGameService {
         }
 
         chatChannel
-                .createThreadChannel(Constants.NEW_PLAYER_THREAD_NAME)
+                .createThreadChannel(GameThreadNames.in(Lang.of(game)).newPlayers())
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK)
                 .queue(
                         introThread -> {
@@ -612,7 +611,9 @@ public class CreateGameService {
                                 String message = msg.toString();
                                 if (botThread != null) {
                                     message = message.replace("the bot-map-updates thread", botThread.getJumpUrl())
-                                            .replace("`#bot-map-updates`", botThread.getJumpUrl());
+                                            .replace(
+                                                    GameThreadNames.botMapMention(Lang.of(game)),
+                                                    botThread.getJumpUrl());
                                 }
                                 MessageHelper.sendMessageToChannel(introThread, message);
                                 BufferedImage colorsImage = ImageHelper.readScaled(

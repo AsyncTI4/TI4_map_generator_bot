@@ -197,6 +197,7 @@ import ti4.service.fow.GMService;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.game.ArtificialGodsService;
 import ti4.service.game.GameColorsService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
@@ -2936,7 +2937,6 @@ public class ButtonHelper {
     }
 
     public static void updateMap(Game game, GenericInteractionCreateEvent event, String message) {
-        String threadName = game.getName() + "-bot-map-updates";
         List<ThreadChannel> threadChannels = game.getActionsChannel().getThreadChannels();
         MapRenderPipeline.queue(game, event, DisplayType.all, fileUpload -> {
             if (game.isFowMode()) {
@@ -2951,7 +2951,7 @@ public class ButtonHelper {
                     msg -> SpringContext.getBean(GameImageService.class).saveDiscordMessage(game.getName(), msg);
 
             for (ThreadChannel thread : threadChannels) {
-                if (threadName.equals(thread.getName())) {
+                if (GameThreadNames.isBotMapOf(game.getName(), thread.getName())) {
                     sendFileWithCorrectButtons(thread, fileUpload, message, buttonsWeb, game, persistMessageId);
                     return;
                 }
@@ -4605,7 +4605,7 @@ public class ButtonHelper {
 
             channel.sendMessage(msg).queue(m -> {
                 ThreadChannel.AutoArchiveDuration duration = ThreadChannel.AutoArchiveDuration.TIME_3_DAYS;
-                if (threadName.contains("undo-log")) duration = ThreadChannel.AutoArchiveDuration.TIME_1_HOUR;
+                if (GameThreadNames.isUndoLog(threadName)) duration = ThreadChannel.AutoArchiveDuration.TIME_1_HOUR;
 
                 ThreadChannelAction threadChannel = channel.createThreadChannel(threadName, m.getId());
                 threadChannel = threadChannel.setAutoArchiveDuration(duration);

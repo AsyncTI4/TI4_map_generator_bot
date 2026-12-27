@@ -26,7 +26,7 @@ class ActionsChannelNamesTest {
                 .isTrue();
         assertThat(ActionsChannelNames.isActionsChannelOf("pbd12", channelName)).isFalse();
         assertThat(ActionsChannelNames.inAnyLanguage("pbd123")).contains(channelName);
-        assertThat(ActionsChannelNames.botMapThreadName(channelName)).isEqualTo("pbd123-bot-map-updates");
+        assertThat(ActionsChannelNames.gameNameOf(channelName)).isEqualTo("pbd123");
     }
 
     @Test

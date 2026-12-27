@@ -34,6 +34,7 @@ import ti4.message.MessageHelper;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.GMService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.StartPhaseService;
 import ti4.service.map.AddTileListService;
 import ti4.service.objectives.DrawSecretService;
@@ -287,12 +288,18 @@ public final class FowSetupWizardService {
         saveState(game, state);
     }
 
+    private static String infoThreadName(Game game, FowSetupStep step) {
+        return game.getName()
+                + GameThreadNames.in(Lang.of(game)).fogSetupInfix()
+                + (Lang.of(game).isEnglish() ? step.name().toLowerCase() : stepTitle(game, step));
+    }
+
     private static void postInfoToThread(Game game, FowSetupStep step, String info) {
         String pinged = GMService.gmPing(game);
         String message = (pinged.isEmpty() ? "" : pinged + "\n") + info;
         ThreadGetter.getThreadInChannel(
                 GMService.getGMChannel(game),
-                game.getName() + "-setup-" + step.name().toLowerCase(),
+                infoThreadName(game, step),
                 true,
                 false,
                 thread -> MessageHelper.sendMessageToChannel(thread, message));
@@ -736,7 +743,7 @@ public final class FowSetupWizardService {
         for (FowSetupStep step : state.getInfoThreadsPosted()) {
             ThreadGetter.getThreadInChannel(
                     gmChannel,
-                    game.getName() + "-setup-" + step.name().toLowerCase(),
+                    infoThreadName(game, step),
                     false,
                     false,
                     thread -> thread.getManager().setArchived(true).queue(Consumers.nop(), BotLogger::catchRestError));

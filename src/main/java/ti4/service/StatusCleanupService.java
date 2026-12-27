@@ -300,7 +300,7 @@ public class StatusCleanupService {
     }
 
     private static void closeRoundThreads(Game game) {
-        String threadName = StrategyCardThreads.roundMarker(game.getRound());
+        String threadName = StrategyCardThreads.roundMarker(game.getRound(), Lang.of(game));
         try {
             TextChannel main = game.getMainGameChannel();
             for (ThreadChannel thread : main.getThreadChannels()) {

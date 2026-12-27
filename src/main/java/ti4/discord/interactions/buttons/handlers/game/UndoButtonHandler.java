@@ -23,6 +23,7 @@ import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MegagameUndoService;
 
 @UtilityClass
@@ -88,7 +89,7 @@ class UndoButtonHandler {
         StringBuilder msg = new StringBuilder(Msg.of("game.undo.success").build(game));
         List<ThreadChannel> threadChannels = game.getMainGameChannel().getThreadChannels();
         for (ThreadChannel threadChannel_ : threadChannels) {
-            if (threadChannel_.getName().equals(game.getName() + "-undo-log")) {
+            if (threadChannel_.getName().equals(GameThreadNames.undoLog(game))) {
                 msg.append(": ").append(threadChannel_.getJumpUrl());
                 break;
             }
