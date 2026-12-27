@@ -6,14 +6,11 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import java.util.List;
-import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.handlers.commandcounter.CommandCounterButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.service.player.StatusTokenGainService.AllowedGain;
@@ -105,22 +102,21 @@ class StatusTokenGainServiceTest extends BaseTi4Test {
     }
 
     @Test
-    void gainingPastTheLimitIsRefusedButMovingTokensIsNot() {
+    void tokensCanBeGainedPastTheLimitBeforeMovingOthersOut() {
         open();
         ButtonInteractionEvent event = redistributionEvent();
-        player.setTacticalCC(5);
+        CommandCounterButtonHandler.increaseTacticCC(event, player, game);
+        CommandCounterButtonHandler.increaseTacticCC(event, player, game);
+        CommandCounterButtonHandler.increaseStrategyCC(event, player, game);
 
-        assertThat(StatusTokenGainService.refusesIncrease(event, game, player)).isTrue();
-        player.setFleetCC(2);
-        assertThat(StatusTokenGainService.refusesIncrease(event, game, player)).isFalse();
-    }
+        assertThat(player.getTacticalCC()).isEqualTo(5);
+        assertThat(player.getStrategicCC()).isEqualTo(3);
+        verify(event.getHook(), never()).setEphemeral(true);
+        // Three gained and none moved out yet, so only the done button objects.
+        assertThat(StatusTokenGainService.refusesToFinish(event, game, player)).isTrue();
 
-    @Test
-    void gainButtonsFromOtherEffectsAreNotLimited() {
-        open();
-        player.setTacticalCC(5);
-        ButtonInteractionEvent event = eventWith(DoneButtonKind.GAINING_CC);
-        assertThat(StatusTokenGainService.refusesIncrease(event, game, player)).isFalse();
+        CommandCounterButtonHandler.decreaseFleetCC(event, player, game);
+        assertThat(StatusTokenGainService.refusesToFinish(event, game, player)).isFalse();
     }
 
     @Test
@@ -129,13 +125,14 @@ class StatusTokenGainServiceTest extends BaseTi4Test {
         player.setTacticalCC(5);
         open();
         ButtonInteractionEvent event = redistributionEvent();
-        assertThat(StatusTokenGainService.refusesIncrease(event, game, player)).isTrue();
+        assertThat(StatusTokenGainService.refusesToFinish(event, game, player)).isFalse();
 
         StatusTokenGainService.finish(event, game, player);
         open();
         assertRange(0, 0);
-        assertThat(StatusTokenGainService.refusesIncrease(event, game, player)).isTrue();
         assertThat(StatusTokenGainService.refusesToFinish(event, game, player)).isFalse();
+        player.setTacticalCC(6);
+        assertThat(StatusTokenGainService.refusesToFinish(event, game, player)).isTrue();
     }
 
     @Test
@@ -170,7 +167,7 @@ class StatusTokenGainServiceTest extends BaseTi4Test {
         open();
         assertThat(StatusTokenGainService.storedState(game, player)).isEqualTo(State.NONE);
         player.setTacticalCC(9);
-        assertThat(StatusTokenGainService.refusesIncrease(redistributionEvent(), game, player))
+        assertThat(StatusTokenGainService.refusesToFinish(redistributionEvent(), game, player))
                 .isFalse();
     }
 
@@ -204,12 +201,6 @@ class StatusTokenGainServiceTest extends BaseTi4Test {
     }
 
     private static ButtonInteractionEvent redistributionEvent() {
-        return eventWith(DoneButtonKind.REDISTRIBUTING_CC);
-    }
-
-    private static ButtonInteractionEvent eventWith(DoneButtonKind kind) {
-        ButtonInteractionEvent event = mock(ButtonInteractionEvent.class, RETURNS_DEEP_STUBS);
-        when(event.getMessage().getComponentTree().findAll(Button.class)).thenReturn(List.of(kind.bareBlue("")));
-        return event;
+        return mock(ButtonInteractionEvent.class, RETURNS_DEEP_STUBS);
     }
 }
