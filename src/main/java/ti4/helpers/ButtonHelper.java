@@ -2421,7 +2421,7 @@ public class ButtonHelper {
                     Button gainTG = Buttons.green(
                             factionCheckerForNonActive + "mahactMechHit_" + activeSystem.getPosition() + "_"
                                     + player.getColor(),
-                            Msg.of("tactical.reaction.return.button").with("color", player.getColor()),
+                            Msg.of("tactical.reaction.return.button").with("color", Arg.color(player.getColor())),
                             Lang.of(game));
                     Button decline = Buttons.red(
                             factionCheckerForNonActive + "deleteButtons",
@@ -2432,7 +2432,7 @@ public class ButtonHelper {
                             nonActivePlayer.getCorrectChannel(),
                             Msg.of("tactical.reaction.mech")
                                     .with("player", ident)
-                                    .with("color", player.getColor())
+                                    .with("color", Arg.color(player.getColor()))
                                     .with("pool", tokenLocation)
                                     .with("mech", mechName)
                                     .build(game),
@@ -3869,7 +3869,7 @@ public class ButtonHelper {
                 mahact,
                 Msg.of("turn.tokens.mahactMechRemoved")
                         .with("player", Arg.player(mahact, Arg.PlayerForm.UNFOGGED))
-                        .with("color", Arg.raw(target.getColor()))
+                        .with("color", Arg.color(target.getColor()))
                         .with("location", mahact.hasAbility("primacy") ? "primacy" : "fleetPool"));
         checkFleetInEveryTile(mahact, game);
         List<Button> conclusionButtons = new ArrayList<>();
@@ -4260,7 +4260,8 @@ public class ButtonHelper {
                     Player player = game.getPlayerFromColorOrFaction(color);
                     if (player == null) continue;
                     UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
-                    sb.append(player.getFactionEmojiOrColor()).append(ColorEmojis.getColorEmojiWithName(color));
+                    sb.append(player.getFactionEmojiOrColor())
+                            .append(ColorEmojis.getColorEmojiWithName(color, Lang.of(game)));
                     sb.append(" `").append(unitEntry.getValue()).append("x` ");
                     if (unitModel != null) {
                         sb.append(unitModel.getUnitEmoji()).append(' ');
@@ -8091,7 +8092,7 @@ public class ButtonHelper {
                 .with("where", Arg.spaceOrPlanet(!(uh instanceof Planet)))
                 .with("planet", Arg.raw(planet))
                 .with("whose", ally ? "ally" : "own")
-                .with("color", Arg.raw(ally ? key.getColor() : ""));
+                .with("color", ally ? Arg.color(key.getColor()) : Arg.raw(""));
     }
 
     public static List<Button> getButtonsForRemovingAllUnitsInSystem(Player player, Game game, Tile tile) {
@@ -8773,7 +8774,8 @@ public class ButtonHelper {
                 String colorName = color.getName();
                 Emoji colorEmoji = color.getEmoji();
                 String step3id = "setupStep3_" + userId + "_" + factionId + "_" + colorName;
-                buttons.add(Buttons.green(step3id, colorName).withEmoji(colorEmoji));
+                buttons.add(Buttons.green(step3id, color.localizedName(Lang.of(game)))
+                        .withEmoji(colorEmoji));
             }
         }
 
@@ -8786,7 +8788,8 @@ public class ButtonHelper {
             String colorName = color.getName();
             Emoji colorEmoji = color.getEmoji();
             String step3id = "setupStep3_" + userId + "_" + factionId + "_" + colorName;
-            buttons.add(Buttons.green(step3id, colorName).withEmoji(colorEmoji));
+            buttons.add(
+                    Buttons.green(step3id, color.localizedName(Lang.of(game))).withEmoji(colorEmoji));
         }
         return buttons;
     }
@@ -9110,7 +9113,7 @@ public class ButtonHelper {
             return;
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("setup.player.chosenColor").with("color", color), game);
+                event.getMessageChannel(), Msg.of("setup.player.chosenColor").with("color", Arg.color(color)), game);
 
         List<Button> buttons = new ArrayList<>();
 

@@ -46,6 +46,7 @@ import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
+import ti4.model.ColorModel;
 import ti4.model.ColorableModelInterface;
 import ti4.model.DeckModel;
 import ti4.model.EmbeddableModel;
@@ -164,11 +165,13 @@ class AutoCompleteProvider {
         switch (optionName) {
             case Constants.COLOR -> {
                 String enteredValue = event.getFocusedOption().getValue();
+                SupportedLanguage language = Lang.of(event, null);
                 List<Command.Choice> options = Mapper.getColors().stream()
                         .filter(color -> color.getName().startsWith(enteredValue)
-                                || color.getAliases().contains(enteredValue))
+                                || color.getAliases().contains(enteredValue)
+                                || Mapper.getLocalizedText().matchesRussianName(color, enteredValue))
                         .limit(25)
-                        .map(color -> new Command.Choice(color.getName(), color.getName()))
+                        .map(color -> new Command.Choice(color.localizedName(language), color.getName()))
                         .collect(Collectors.toList());
                 event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
             }
@@ -982,7 +985,14 @@ class AutoCompleteProvider {
                         factionColorsRetain.add(player_.getColor());
                     }
                     factionColors.retainAll(factionColorsRetain);
-                    List<Command.Choice> options = mapTo25ChoicesThatContain(factionColors, enteredValue);
+                    SupportedLanguage language = Lang.of(game);
+                    List<Command.Choice> options = factionColors.stream()
+                            .filter(name -> name.toLowerCase().contains(enteredValue)
+                                    || matchesRussianColor(name, enteredValue))
+                            .sorted()
+                            .limit(25)
+                            .map(name -> new Command.Choice(factionOrColorLabel(name, language), name))
+                            .toList();
                     event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
                 } else {
                     List<Command.Choice> options = game.getPlayers().values().stream()
@@ -1885,6 +1895,16 @@ class AutoCompleteProvider {
         String enteredValue = event.getFocusedOption().getValue();
         var options = mapTo25ChoicesThatContain(toFilter, enteredValue);
         event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    private static boolean matchesRussianColor(String factionOrColor, String enteredValue) {
+        ColorModel color = Mapper.getColor(factionOrColor);
+        return color != null && Mapper.getLocalizedText().matchesRussianName(color, enteredValue);
+    }
+
+    private static String factionOrColorLabel(String factionOrColor, SupportedLanguage language) {
+        ColorModel color = Mapper.getColor(factionOrColor);
+        return color == null ? factionOrColor : color.localizedName(language);
     }
 
     private static List<Command.Choice> mapTo25ChoicesThatContain(Collection<String> toFilter, String toContain) {

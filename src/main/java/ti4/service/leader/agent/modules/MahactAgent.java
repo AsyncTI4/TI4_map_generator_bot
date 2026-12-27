@@ -22,7 +22,6 @@ import ti4.helpers.Helper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
-import ti4.model.Mapper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.fow.FogTokenRemovalService;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -148,7 +147,7 @@ public final class MahactAgent extends AgentModule<Integer> {
         }
         CommandCounterHelper.addCC(event, constructionPlayer, tile);
 
-        String colorName = Mapper.getColor(constructionPlayer.getColor()).getDisplayName();
+        String colorName = constructionPlayer.getColorDisplayName();
         String message = Msg.of("leader.mahact.construction")
                 .withPlayer(player, PlayerForm.REPRESENTATION)
                 .with("color", colorName)

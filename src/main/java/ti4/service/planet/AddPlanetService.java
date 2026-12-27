@@ -58,7 +58,6 @@ import ti4.model.PlanetTypeModel.PlanetType;
 import ti4.model.PromissoryNoteModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.breakthrough.FealtyUplinkService;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -675,7 +674,7 @@ public class AddPlanetService {
                     AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + planet);
                     message = Msg.of("planet.absol.daxcive")
                             .with("player", player.getFactionEmoji())
-                            .with("color", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                            .with("color", player.getColorEmojiWithName())
                             .with("infantry", UnitEmojis.infantry)
                             .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game)))
                             .build(game);

@@ -229,6 +229,9 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     words live in `DiscordLanguageConstants`; build and recognise names only through `ActionsChannelNames`,
     `GameThreadNames`, `CombatThreadNames` and `StrategyCardThreads`. The `-private` ending never changes: fog checks
     read it. Fog names use English colors. Other channel names stay English. Never localize `Constants` or slash option names.
+  - Show a color with `Arg.color(player.getColor())` in a `Msg`, or `Player.getColorDisplayName()` / `getColorEmojiWithName()`.
+    `getColor()` is the English id: use it for logic, custom ids and stored values, never as text. Translated names live in
+    `data/i18n/<lang>/colors` and must be one word, since players type them in whispers.
   - Pass `Game`/`Player` explicitly, also inside `.queue()` callbacks and cron jobs; there is no ThreadLocal locale.
   - Never call `Locale.setDefault`; pass `Locale.ROOT` (or the target `Locale`) to case changes of output text.
 

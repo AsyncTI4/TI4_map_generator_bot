@@ -1930,7 +1930,7 @@ public final class ButtonHelperModifyUnits {
                 ? Msg.of("combat.hitOpponentGround.sustain.button")
                 : Msg.of("combat.hitOpponentGround.destroy.button");
         return msg.with("state", Arg.raw(state.humanDescr()))
-                .with("color", Arg.raw(unitKey.getColor()))
+                .with("color", Arg.color(unitKey.getColor()))
                 .with("unit", Arg.raw(unitKey.humanReadableName()));
     }
 

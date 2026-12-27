@@ -34,8 +34,10 @@ public final class LocalizedText {
     }
 
     @Nullable
-    public String exactRussianId(ModelType type, String name) {
-        return SearchText.hasCyrillic(name) ? translations.exactId(type, name, SupportedLanguage.RU) : null;
+    public String exactRussianId(ModelType type, @Nullable String name) {
+        return name != null && SearchText.hasCyrillic(name)
+                ? translations.exactId(type, name, SupportedLanguage.RU)
+                : null;
     }
 
     @Nullable

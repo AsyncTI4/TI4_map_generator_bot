@@ -1917,14 +1917,14 @@ public final class ButtonHelperFactionSpecific {
                     player,
                     Msg.of("faction.mahactTokens.added")
                             .with("player", ident)
-                            .with("color", Arg.raw(color))
+                            .with("color", Arg.color(color))
                             .with("location", location));
         } else {
             sendToCorrectChannel(
                     player,
                     Msg.of("faction.mahactTokens.alreadyHad")
                             .with("player", ident)
-                            .with("color", Arg.raw(color))
+                            .with("color", Arg.color(color))
                             .with("location", location));
         }
         CommanderUnlockCheckService.checkPlayer(player, "mahact");
@@ -4453,7 +4453,7 @@ public final class ButtonHelperFactionSpecific {
                 .get();
         String buttonID = "cabalVortextCapture_" + unitKey.unitName() + "_" + faction;
         Msg buttonText = Msg.of("faction.vortex.capture.button")
-                .with("color", Arg.raw(unitKey.getColor()))
+                .with("color", Arg.color(unitKey.getColor()))
                 .with("unit", Arg.raw(unitKey.unitType().humanReadableName()));
         return Buttons.red(buttonID, buttonText, Lang.of(game), unitKey.unitEmoji());
     }
@@ -4666,7 +4666,7 @@ public final class ButtonHelperFactionSpecific {
         if (game.isFowMode()) {
             Msg taken = Msg.of("faction.takeActionCard.takenAnonymously")
                     .with("number", acNum)
-                    .with("target", Arg.raw(player2.getColor()));
+                    .with("target", Arg.color(player2.getColor()));
             MessageHelper.sendMessageToChannel(player.getPrivateChannel(), taken, Lang.of(player));
             MessageHelper.sendMessageToChannel(player2.getPrivateChannel(), taken, Lang.of(player2));
         } else {
@@ -5338,7 +5338,7 @@ public final class ButtonHelperFactionSpecific {
                 announcement
                         .with("player", emojiArg(player))
                         .with("agent", Arg.raw(agent))
-                        .with("owner", Arg.raw(agentOwner.getColor())));
+                        .with("owner", Arg.color(agentOwner.getColor())));
         if (agentOwner == player) {
             return;
         }
@@ -5346,7 +5346,7 @@ public final class ButtonHelperFactionSpecific {
                 agentOwner,
                 ownerNotice
                         .with("player", unfoggedArg(agentOwner))
-                        .with("user", Arg.raw(player.getColor()))
+                        .with("user", Arg.color(player.getColor()))
                         .with("agent", Arg.raw(agent)));
     }
 

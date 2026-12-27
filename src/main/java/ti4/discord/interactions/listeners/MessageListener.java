@@ -54,7 +54,7 @@ class MessageListener extends ListenerAdapter {
 
     private static final int EXECUTION_TIME_WARNING_THRESHOLD_SECONDS = 1;
     private static final Pattern FUTURE = Pattern.compile("future");
-    private static final Pattern TRAILING_NON_ALPHANUMERIC_PATTERN = Pattern.compile("[^a-zA-Z0-9]+$");
+    private static final Pattern TRAILING_NON_ALPHANUMERIC_PATTERN = Pattern.compile("[^\\p{L}\\p{N}]+$");
     // The mention itself is 23 characters long
     private static final int BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD = 53;
     private static final String BOTHELPER_MENTION_REMINDER_TEXT = """
@@ -369,7 +369,8 @@ class MessageListener extends ListenerAdapter {
                         return;
                     }
 
-                    receivingColorOrFaction = AliasHandler.resolveFaction(receivingColorOrFaction);
+                    receivingColorOrFaction =
+                            AliasHandler.resolveColor(AliasHandler.resolveFaction(receivingColorOrFaction));
                     if (!Mapper.isValidColor(receivingColorOrFaction)
                             && !Mapper.isValidFaction(receivingColorOrFaction)) {
                         return;

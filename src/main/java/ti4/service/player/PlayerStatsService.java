@@ -20,7 +20,6 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.TechEmojis;
@@ -220,7 +219,7 @@ public class PlayerStatsService {
         SupportedLanguage channelLanguage = Lang.of(player);
         if (game.isFowMode()) {
             String messageToSend = Msg.of("scs.pick.chosen")
-                    .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                    .with("player", player.getColorEmojiWithName())
                     .with("card", game.getSCName(scNumber, gameLanguage))
                     .build(gameLanguage);
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
@@ -261,7 +260,7 @@ public class PlayerStatsService {
                             .with("card", game.getSCName(scNumber, channelLanguage)),
                     game);
             if (game.isFowMode()) {
-                String messageToSend = gain.with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                String messageToSend = gain.with("player", player.getColorEmojiWithName())
                         .with("card", game.getSCName(scNumber, gameLanguage))
                         .build(gameLanguage);
                 FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);

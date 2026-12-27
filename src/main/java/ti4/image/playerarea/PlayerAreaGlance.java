@@ -19,7 +19,6 @@ import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
-import ti4.model.ColorModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -185,8 +184,7 @@ public final class PlayerAreaGlance {
         g2.setFont(Fonts.ti(22));
         g2.setColor(DossierPaint.TEXT);
         ImageText.drawString(g2, DossierPaint.fit(g2.getFontMetrics(), name.toUpperCase(Locale.ROOT), 215), x, y + 34);
-        ColorModel colour = Mapper.getColor(seat.getColor());
-        String colourName = colour == null ? seat.getColor() : colour.getDisplayName();
+        String colourName = seat.getColorDisplayName();
         String details = game.hideUserNames() ? colourName : faction + " · " + colourName;
         g2.setFont(Fonts.ti(13));
         g2.setColor(DossierPaint.MUTED);

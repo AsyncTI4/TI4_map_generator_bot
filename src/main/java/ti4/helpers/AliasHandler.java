@@ -215,6 +215,8 @@ public final class AliasHandler {
 
     public static String resolveColor(String name) {
         return Optional.ofNullable(Mapper.getColor(name))
+                .or(() -> Optional.ofNullable(
+                        Mapper.getColor(Mapper.getLocalizedText().exactRussianId(ModelType.COLOR, name))))
                 .map(ColorModel::getName)
                 .orElse(name);
     }

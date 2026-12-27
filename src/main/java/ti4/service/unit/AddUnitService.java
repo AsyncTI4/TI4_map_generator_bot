@@ -29,6 +29,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -238,7 +239,8 @@ public class AddUnitService {
         FoWHelper.pingSystem(
                 game,
                 tile.getPosition(),
-                ColorEmojis.getColorEmojiWithName(color) + " has modified units in the system: " + unitList);
+                ColorEmojis.getColorEmojiWithName(color, Lang.of(game)) + " has modified units in the system: "
+                        + unitList);
 
         markTileAsPinged(game, tile);
     }

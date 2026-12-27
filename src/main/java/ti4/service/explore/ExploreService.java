@@ -89,7 +89,6 @@ import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.breakthrough.KolleccBreakthroughService;
 import ti4.service.emoji.CardEmojis;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -1149,7 +1148,7 @@ public class ExploreService {
                         AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + planetID);
                         message = new StringBuilder(Msg.of("explore.mercenaryOutfit.added")
                                 .with("faction", raw(player.getFactionEmoji()))
-                                .with("color", raw(ColorEmojis.getColorEmojiWithName(player.getColor())))
+                                .with("color", raw(player.getColorEmojiWithName()))
                                 .with("infantry", raw(UnitEmojis.infantry))
                                 .with("planet", raw(Helper.getPlanetRepresentationPlusEmoji(planetID, Lang.of(game))))
                                 .build(player));

@@ -201,7 +201,7 @@ public class WebPlayerArea {
         webPlayerArea.factionImageType = factionImageResult.type;
 
         webPlayerArea.color = player.getColor();
-        webPlayerArea.colorDisplayName = player.getColorDisplayName();
+        webPlayerArea.colorDisplayName = Mapper.getColorDisplayName(player.getColor());
         webPlayerArea.displayName = player.getDisplayName();
         webPlayerArea.discordId = player.getUserID();
         webPlayerArea.cardsInfoThreadLink = player.getCardsInfoThreadJumpLink();

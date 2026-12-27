@@ -146,7 +146,7 @@ public class MahactTokenService {
             if (player.getFleetCC() == 0) delOne = true;
 
         } else {
-            msg = Msg.of("faction.mahactTokens.removeError").with("color", Arg.raw(color));
+            msg = Msg.of("faction.mahactTokens.removeError").with("color", Arg.color(color));
             delAll = delOne = false;
         }
 

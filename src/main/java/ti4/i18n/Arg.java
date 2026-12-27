@@ -87,6 +87,10 @@ public final class Arg {
         return new Model(type, id);
     }
 
+    public static Value color(@Nullable String color) {
+        return new Model(ModelType.COLOR, color);
+    }
+
     public static Value count(long n) {
         return new Count(n);
     }

@@ -59,7 +59,6 @@ import ti4.model.PromissoryNoteModel;
 import ti4.model.TemporaryCombatModifierModel;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.emoji.CardEmojis;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -184,7 +183,7 @@ public class PromissoryNoteHelper {
     }
 
     public static String ownerColorPrefix(Player owner, String pnID) {
-        return isFactionPromissoryNote(pnID) ? "" : owner.getColor() + " ";
+        return isFactionPromissoryNote(pnID) ? "" : owner.getLocalizedColorName() + " ";
     }
 
     public static String ownerEmoji(Game game, Player owner, String pnID) {
@@ -192,9 +191,7 @@ public class PromissoryNoteHelper {
     }
 
     public static String ownerColorTag(Game game, Player owner, String pnID) {
-        return game.isFowMode() && isFactionPromissoryNote(pnID)
-                ? ""
-                : ColorEmojis.getColorEmojiWithName(owner.getColor());
+        return game.isFowMode() && isFactionPromissoryNote(pnID) ? "" : owner.getColorEmojiWithName();
     }
 
     public static void checkAndAddPNs(Game game, Player player) {
@@ -1014,7 +1011,7 @@ public class PromissoryNoteHelper {
             return Msg.of("transaction.pn.play.button").with("pn", name);
         }
         return Msg.of("transaction.pn.play.colored.button")
-                .with("color", Arg.raw(owner.getColor()))
+                .with("color", Arg.color(owner.getColor()))
                 .with("pn", name);
     }
 

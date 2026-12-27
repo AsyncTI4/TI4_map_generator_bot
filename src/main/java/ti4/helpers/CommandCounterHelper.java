@@ -18,7 +18,6 @@ import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.NaaluTeAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantArdentiaAgent;
@@ -94,7 +93,7 @@ public final class CommandCounterHelper {
             return;
         }
         if (player.getGame().isFowMode() && ping) {
-            String colorMention = ColorEmojis.getColorEmojiWithName(player.getColor());
+            String colorMention = player.getColorEmojiWithName();
             FoWHelper.pingSystem(
                     player.getGame(), tile.getPosition(), colorMention + " has placed a command token in the system.");
         }

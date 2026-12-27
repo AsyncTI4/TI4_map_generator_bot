@@ -95,8 +95,9 @@ public class AnonymousCommsService {
                     + GameThreadNames.inAnyLanguage(ThreadNames::fogCommsSuffix).collect(Collectors.joining("|"))
                     + "))-private$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-    private static final Pattern TO_PREFIX =
-            Pattern.compile("^to(\\w+)[^\\w\\s]*\\s+(.+)$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern TO_PREFIX = Pattern.compile(
+            "^to([\\p{L}\\p{N}_]+(?:-\\p{L}+)*)[^\\p{L}\\p{N}_\\s]*\\s+(.+)$",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern USER_MENTION = Pattern.compile("<@!?\\d+>");
     private static final Pattern ROLE_MENTION = Pattern.compile("<@&\\d+>");
     private static final Pattern MASS_MENTION = Pattern.compile("@(everyone|here)");
@@ -216,7 +217,9 @@ public class AnonymousCommsService {
         if (fromButton != null) return fromButton;
         Map<String, String> colorsByMarker = new HashMap<>();
         for (Player player : game.getRealPlayers()) {
-            colorsByMarker.put(notificationMarker(player.getColor()), player.getColor());
+            for (SupportedLanguage language : Set.of(SupportedLanguage.EN, Lang.of(game))) {
+                colorsByMarker.put(notificationMarker(player.getColor(), language), player.getColor());
+            }
         }
         return playerWithColor(game, earliestMarkerColor(message.getContentRaw(), colorsByMarker));
     }
@@ -235,8 +238,8 @@ public class AnonymousCommsService {
         return earliest;
     }
 
-    private static String notificationMarker(String color) {
-        return INBOX_MARKER + colorName(color) + ":";
+    private static String notificationMarker(String color, SupportedLanguage language) {
+        return INBOX_MARKER + ColorEmojis.getColorEmojiWithName(color, language) + ":";
     }
 
     @Nullable
@@ -375,7 +378,8 @@ public class AnonymousCommsService {
                         "reachable",
                         partners.isEmpty()
                                 ? Msg.of("fow.conversation.none")
-                                : Msg.of("fow.conversation.reachable").with("colors", colorList(partners)))
+                                : Msg.of("fow.conversation.reachable")
+                                        .with("colors", colorList(partners, Lang.of(game))))
                 .build(game);
     }
 
@@ -387,7 +391,7 @@ public class AnonymousCommsService {
                 : Msg.of("fow.conversation.link")
                         .with("url", delivered.getJumpUrl())
                         .build(game);
-        String content = notificationMarker(sender.getColor()) + " " + preview + link;
+        String content = notificationMarker(sender.getColor(), Lang.of(game)) + " " + preview + link;
         Instant now = Instant.now();
         boolean ping = shouldPing(lastPing(game, receiver), now);
         if (ping) {
@@ -495,11 +499,7 @@ public class AnonymousCommsService {
     }
 
     private static String colorName(Player player) {
-        return colorName(player.getColor());
-    }
-
-    private static String colorName(String color) {
-        return ColorEmojis.getColorEmojiWithName(color);
+        return player.getColorEmojiWithName();
     }
 
     @Nullable
@@ -684,27 +684,30 @@ public class AnonymousCommsService {
         StringBuilder message = new StringBuilder();
         if (!gained.isEmpty())
             message.append(Msg.of("fow.conversation.gained")
-                            .with("colors", colorList(gained))
+                            .with("colors", colorList(gained, Lang.of(game)))
                             .build(game))
                     .append('\n');
         if (!lost.isEmpty())
             message.append(Msg.of("fow.conversation.lost")
-                            .with("colors", colorList(lost))
+                            .with("colors", colorList(lost, Lang.of(game)))
                             .build(game))
                     .append('\n');
         if (partners.isEmpty()) {
             message.append(Msg.of("fow.conversation.none").build(game));
         } else {
             message.append(Msg.of("fow.conversation.partners")
-                    .with("colors", colorList(partners))
+                    .with("colors", colorList(partners, Lang.of(game)))
                     .build(game));
         }
         post(inbox, message.toString());
     }
 
-    private static String colorList(List<String> colors) {
+    private static String colorList(List<String> colors, SupportedLanguage language) {
         return String.join(
-                ", ", colors.stream().map(AnonymousCommsService::colorName).toList());
+                ", ",
+                colors.stream()
+                        .map(color -> ColorEmojis.getColorEmojiWithName(color, language))
+                        .toList());
     }
 
     public static boolean postToConversation(Game game, Player owner, Player partner, String text) {
@@ -864,7 +867,7 @@ public class AnonymousCommsService {
         Modal modal = Modal.create(
                         REPLY_RESOLVE_PREFIX + color,
                         Msg.of("fow.conversation.reply")
-                                .with("color", StringUtils.capitalize(color))
+                                .with("color", Arg.color(color))
                                 .build(game))
                 .addComponents(Label.of(Msg.of("fow.conversation.message").build(game), input))
                 .build();
