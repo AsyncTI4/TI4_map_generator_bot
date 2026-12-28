@@ -16,7 +16,6 @@ import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
-import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.SourceEmojis;
@@ -258,8 +257,7 @@ public class SourceSettings extends SettingsMenu {
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             case "ThundersEdge" -> {
-                game.setThundersEdge(true);
-                game.validateAndSetRelicDeck(Mapper.getDeck("relics_pok_te"));
+                game.setThundersEdge(teDemo.isVal());
                 matchActionDeck2ToExpansions(decks);
             }
             case "ActionCardDeck2" -> {

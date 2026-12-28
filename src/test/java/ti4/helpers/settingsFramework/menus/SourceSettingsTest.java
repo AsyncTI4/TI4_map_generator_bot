@@ -14,14 +14,16 @@ import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.ChoiceSetting;
 import ti4.testUtils.BaseTi4Test;
 
-class ActionCardDeck2SettingTest extends BaseTi4Test {
+class SourceSettingsTest extends BaseTi4Test {
 
+    private Game game;
     private MiltySettings settings;
     private DeckSettings decks;
 
     @BeforeEach
     void setUp() {
-        settings = new MiltySettings(new Game(), null);
+        game = new Game();
+        settings = new MiltySettings(game, null);
         decks = settings.getGameSettings().getDecks();
     }
 
@@ -74,6 +76,18 @@ class ActionCardDeck2SettingTest extends BaseTi4Test {
         toggle("PoK");
 
         assertThat(actionCardDeck()).isEqualTo("action_cards_ds");
+    }
+
+    // The toggle used to set the flag to true on every click, so a game could not leave Thunder's Edge here.
+    @Test
+    void theThundersEdgeToggleTurnsTheGameModeOffAndOn() {
+        assertThat(game.isThundersEdge()).isTrue();
+
+        toggle("ThundersEdge");
+        assertThat(game.isThundersEdge()).isFalse();
+
+        toggle("ThundersEdge");
+        assertThat(game.isThundersEdge()).isTrue();
     }
 
     private void toggle(String setting) {
