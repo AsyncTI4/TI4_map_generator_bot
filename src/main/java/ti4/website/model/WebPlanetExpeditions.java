@@ -10,8 +10,6 @@ import ti4.service.game.ArtificialGodsService;
 
 @Data
 public class WebPlanetExpeditions {
-    public record ExpeditionInfo(String cost, String completedBy) {}
-
     private String planetId;
     private List<ExpeditionInfo> expeditions;
 
@@ -74,4 +72,6 @@ public class WebPlanetExpeditions {
         Player player = game.getPlayerFromColorOrFaction(completedByFaction);
         return player == null ? null : player.getColor();
     }
+
+    private record ExpeditionInfo(String cost, String completedBy) {}
 }
