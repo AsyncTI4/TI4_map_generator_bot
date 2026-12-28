@@ -43,6 +43,7 @@ public class RoundOneService {
             game.setStrategyCardSet("pok");
             game.validateAndSetActionCardDeck(event, Mapper.getDeck(pokOnlyActionCardDeckAlias(game)));
         } else if (!game.isThundersEdge() && !game.isTwilightsFallMode() && !game.isBaseGameMode()) {
+            switchToPokOnlyRelics(game);
             game.removeRelicFromGame("quantumcore");
             game.removeRelicFromGame("thesilverflame");
             game.validateAndSetActionCardDeck(event, Mapper.getDeck(pokOnlyActionCardDeckAlias(game)));
@@ -157,6 +158,16 @@ public class RoundOneService {
                 }
             }
         }
+    }
+
+    private static void switchToPokOnlyRelics(Game game) {
+        if (!"relics_pok_te".equals(game.getRelicDeckID())) return;
+
+        List<String> thundersEdgeOnlyRelics =
+                new ArrayList<>(Mapper.getDeck("relics_pok_te").getNewDeck());
+        thundersEdgeOnlyRelics.removeAll(Mapper.getDeck("relics_pok").getNewDeck());
+        thundersEdgeOnlyRelics.forEach(game::removeRelicFromGame);
+        game.setRelicDeckID("relics_pok");
     }
 
     private static String pokOnlyActionCardDeckAlias(Game game) {
