@@ -73,6 +73,27 @@ public final class CommandLocalization implements LocalizationFunction {
         return production.isEmpty() ? null : production;
     }
 
+    static String displayCommand(Arg.SlashCommand command, SupportedLanguage language) {
+        StringBuilder display = new StringBuilder(displayCommand(command.text(), language));
+        for (Arg.CommandOption option : command.options()) {
+            display.append(" ")
+                    .append(displayOptionName(command.text(), option.name(), language))
+                    .append(": ")
+                    .append(option.value());
+        }
+        return display.toString();
+    }
+
+    private static String displayOptionName(String commandText, String optionName, SupportedLanguage language) {
+        LocalizationFunction localization = production();
+        if (localization == null || language == SupportedLanguage.EN || language == SupportedLanguage.PSEUDO) {
+            return optionName;
+        }
+        String commandPath = commandText.substring(1).replace(' ', '.');
+        String key = commandPath + ".options." + optionName + ".name";
+        return localization.apply(key).getOrDefault(DiscordLocale.from(language.locale()), optionName);
+    }
+
     static String displayCommand(String text, SupportedLanguage language) {
         if (language == SupportedLanguage.EN || language == SupportedLanguage.PSEUDO) return text;
         int slash = text.indexOf('/');

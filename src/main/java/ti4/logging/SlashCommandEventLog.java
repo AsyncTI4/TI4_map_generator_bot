@@ -1,11 +1,9 @@
 package ti4.logging;
 
-import net.dv8tion.jda.api.entities.Message;
-
 final class SlashCommandEventLog extends AbstractEventLog {
 
-    SlashCommandEventLog(LogOrigin source, Message commandResponse) {
-        super(source, commandResponse.getContentDisplay());
+    SlashCommandEventLog(LogOrigin source, String responseText) {
+        super(source, responseText);
     }
 
     @Override

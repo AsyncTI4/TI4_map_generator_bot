@@ -108,11 +108,11 @@ class LogOriginTest {
             when(commandChannel.getName()).thenReturn("pbd123-actions");
             when(event.getChannel()).thenReturn(commandChannel);
             Message commandResponse = mock(Message.class);
-            when(commandResponse.getContentDisplay()).thenReturn("Tester used /ping");
+            when(commandResponse.getContentDisplay()).thenReturn("Tester: /пинг");
             when(commandResponse.getJumpUrl()).thenReturn("https://discord.com/channels/1/2/3");
 
             String log =
-                    new SlashCommandEventLog(new LogOrigin(event, commandResponse), commandResponse).getLogString();
+                    new SlashCommandEventLog(new LogOrigin(event, commandResponse), "Tester used /ping").getLogString();
 
             assertThat(log).isEqualTo("""
                 **__`timestamp`__** Tester used command `/ping` in: [pbd123-actions](https://discord.com/channels/1/2/3)
