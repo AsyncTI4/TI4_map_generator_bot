@@ -245,6 +245,45 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    public List<MessageEmbed> loreEmbeds(SupportedLanguage language) {
+        List<String> paragraphs = loreParagraphs(language);
+        if (paragraphs.isEmpty()) return List.of();
+
+        String name = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
+        EmbedBuilder builder =
+                new EmbedBuilder().setTitle(getFactionEmoji() + " " + name).setColor(Color.black);
+        List<MessageEmbed> embeds = new ArrayList<>();
+        StringBuilder description = new StringBuilder();
+        for (String paragraph : paragraphs) {
+            if (!description.isEmpty()
+                    && description.length() + 2 + paragraph.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
+                embeds.add(builder.setDescription(description).build());
+                builder = new EmbedBuilder().setColor(Color.black);
+                description.setLength(0);
+            }
+            if (!description.isEmpty()) description.append("\n\n");
+            description.append(paragraph);
+        }
+        embeds.add(builder.setDescription(description).build());
+        return embeds;
+    }
+
+    private List<String> loreParagraphs(SupportedLanguage language) {
+        String englishQuotes = quotes == null ? null : String.join("\n\n", quotes);
+        String localizedQuotes = Mapper.getLocalizedText()
+                .flavorText(ModelType.FACTION, alias, "quotes", "name", englishQuotes, language);
+        String localizedLore =
+                Mapper.getLocalizedText().flavorText(ModelType.FACTION, alias, "lore", "name", lore, language);
+        List<String> paragraphs = new ArrayList<>();
+        if (StringUtils.isNotBlank(localizedQuotes)) {
+            paragraphs.add("> " + localizedQuotes.strip().replace("\n", "\n> "));
+        }
+        if (StringUtils.isNotBlank(localizedLore)) {
+            paragraphs.addAll(List.of(localizedLore.strip().split("\n\n+")));
+        }
+        return paragraphs;
+    }
+
     public MessageEmbed fancyEmbed() {
         return fancyEmbeds().getFirst();
     }

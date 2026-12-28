@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.galacticevent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -15,8 +16,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.model.GalacticEventModel;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.service.objectives.CustomObjective;
@@ -25,6 +28,29 @@ import ti4.service.option.TEOptionService;
 
 @UtilityClass
 class GalacticEventButtonHandler {
+
+    static final Map<String, String> EVENT_ID_BY_MODE = Map.ofEntries(
+            Map.entry("adventofthewarsun", "advent_war_sun"),
+            Map.entry("ageofcommerce", "age_commerce"),
+            Map.entry("ageofexploration", "age_exploration"),
+            Map.entry("ageoffighters", "age_fighters"),
+            Map.entry("artificialgods", "age_of_articial_gods"),
+            Map.entry("callofthevoid", "call_of_the_void"),
+            Map.entry("civilizedsociety", "civilized_society"),
+            Map.entry("conventions", "cowabunga"),
+            Map.entry("cosmic", "cosmic_phenomenae"),
+            Map.entry("cosmicconvergence", "cosmic_convergence"),
+            Map.entry("culturalexchangeprogram", "cultural_exchange"),
+            Map.entry("dangerouswilds", "dangerous_wilds"),
+            Map.entry("hiddenagenda", "hidden_agenda"),
+            Map.entry("mercenariesforhire", "mercenaries"),
+            Map.entry("monument", "monuments_ages"),
+            Map.entry("rapidmobilization", "mobilization"),
+            Map.entry("stellaratomics", "stellar_atomics"),
+            Map.entry("totalwar", "total_war"),
+            Map.entry("weirdwormholes", "weird_wormholes"),
+            Map.entry("wildgalaxy", "wild_wild_galaxy"),
+            Map.entry("zealousorthodoxy", "zealous_orthodoxy"));
 
     @ButtonHandler("enableDaneMode_")
     public static void enableGalacticEvent(ButtonInteractionEvent event, String buttonID, Game game) {
@@ -173,12 +199,20 @@ class GalacticEventButtonHandler {
             }
         }
         if (message == null) return;
-        MessageHelper.sendMessageToChannel(event.getChannel(), message.with("state", enable ? "on" : "off"), game);
+        String result = message.with("state", enable ? "on" : "off").build(game);
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(), enable ? result + flavorQuote(mode, Lang.of(game)) : result);
         if ("PlayersChoice".equalsIgnoreCase(mode) && enable) PlayersChoiceEventService.offerPicks(game);
         List<Button> buttons = TEOptionService.getGalacticEventButtons(game);
         event.getMessage()
                 .editMessage(event.getMessage().getContentRaw())
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(buttons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    static String flavorQuote(String mode, SupportedLanguage language) {
+        GalacticEventModel galacticEvent =
+                Mapper.getGalacticEvent(EVENT_ID_BY_MODE.getOrDefault(mode.toLowerCase(), ""));
+        return galacticEvent == null ? "" : galacticEvent.flavorQuote(language);
     }
 }

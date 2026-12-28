@@ -41,11 +41,12 @@ public class RoundOneService {
             game.resetRelics();
             game.setThundersEdge(false);
             game.setStrategyCardSet("pok");
-            game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_pok"));
+            game.validateAndSetActionCardDeck(event, Mapper.getDeck(pokOnlyActionCardDeckAlias(game)));
         } else if (!game.isThundersEdge() && !game.isTwilightsFallMode() && !game.isBaseGameMode()) {
+            switchToPokOnlyRelics(game);
             game.removeRelicFromGame("quantumcore");
             game.removeRelicFromGame("thesilverflame");
-            game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_pok"));
+            game.validateAndSetActionCardDeck(event, Mapper.getDeck(pokOnlyActionCardDeckAlias(game)));
         }
         RoundOneFactionReferences.send(game);
         if (game.isSecretsOnlyMode()) {
@@ -159,10 +160,19 @@ public class RoundOneService {
         }
     }
 
-    private static String getTeActionCardDeckAlias(Game game) {
-        if (!game.isAcd2()) {
-            return game.isProphecyOfKings() ? "action_cards_te" : "action_cards_basete";
-        }
-        return game.isProphecyOfKings() ? "action_deck_2_pok_te" : "action_deck_2_te";
+    private static void switchToPokOnlyRelics(Game game) {
+        if (!"relics_pok_te".equals(game.getRelicDeckID())) return;
+
+        List<String> thundersEdgeOnlyRelics =
+                new ArrayList<>(Mapper.getDeck("relics_pok_te").getNewDeck());
+        thundersEdgeOnlyRelics.removeAll(Mapper.getDeck("relics_pok").getNewDeck());
+        thundersEdgeOnlyRelics.forEach(game::removeRelicFromGame);
+        game.setRelicDeckID("relics_pok");
+    }
+
+    private static String pokOnlyActionCardDeckAlias(Game game) {
+        return game.isAcd2()
+                ? ActionCardDeckAliases.actionDeck2(true, false)
+                : ActionCardDeckAliases.standard(true, false);
     }
 }

@@ -58,6 +58,7 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.MonumentsService;
 import ti4.service.info.AbilityInfoService;
 import ti4.service.info.CardsInfoService;
+import ti4.service.info.FactionLoreService;
 import ti4.service.info.LeaderInfoService;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.info.TechInfoService;
@@ -346,7 +347,7 @@ public class PlayerSetupService {
         }
 
         // SEND STUFF
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, factionModel.getFactionSheetMessage(Lang.of(game)));
+        FactionLoreService.sendFactionSheet(game, player, factionModel);
         AbilityInfoService.sendAbilityInfo(player, event);
         TechInfoService.sendTechInfo(player, event);
         if (!game.getStoredValue("useOldPok").isEmpty() && player.hasLeader("naaluagent-te")) {
