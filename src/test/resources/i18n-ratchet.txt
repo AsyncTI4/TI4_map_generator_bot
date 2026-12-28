@@ -30,7 +30,7 @@ ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 2
 # ti4.service.leader.PlayHeroService: the official (base, PoK, Thunder's Edge and Twilight's Fall) hero texts migrated; the rest is homebrew heroes.
 ti4.service.leader.PlayHeroService 28
 # ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
-ti4.service.combat.StartCombatService 55
+ti4.service.combat.StartCombatService 53
 # ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
 ti4.helpers.CombatMessageHelper 0
 # ti4.service.combat.CombatRollService: hit assignment (1-5e) and official roll notes (1-5g) migrated; homebrew remains.
@@ -98,7 +98,7 @@ ti4.service.fow.FogTokenRemovalService 0
 # ti4.helpers.ButtonHelperExplore: the relic fragment purge and Freelancers texts moved to common.explore.*; left are the homebrew supermassive fragment and ATS Armaments texts.
 ti4.helpers.ButtonHelperExplore 10
 # ti4.service.unit.DestroyUnitService: the Self-Assembly Routines text moved to common.destroyUnit.*; left are homebrew (Iron Dominion, Shard Swarm, Nauplius, monuments, Null Reference, Total War, Muaat Mania, Age of Fighters) and the Disaster Watch posts, which go to a channel shared by all games.
-ti4.service.unit.DestroyUnitService 11
+ti4.service.unit.DestroyUnitService 9
 # ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler: the Sardakk, Orlando and Bastion hero prompts moved to common.otherHero.*; left are the homebrew heroes and the hero names passed to PurgeHeroService.
 ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler 7
 # ti4.discord.interactions.buttons.handlers.game.ShowGameButtonHandler: the show-map prompts and buttons moved to common.showGame.*.

@@ -122,8 +122,7 @@ class RetreatButtonHandler {
         String pos1 = both.split("_")[0];
         String pos2 = both.split("_")[1];
         if (VaylerianUnitHandler.isRetreatBlocked(game, player, pos1, pos2)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "The Lost Cause prevents retreating to that system.");
+            MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("homebrew.lostCause.retreatBlocked"), game);
             ButtonHelper.deleteTheOneButton(event);
             return;
         }

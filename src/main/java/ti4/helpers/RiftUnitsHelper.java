@@ -547,7 +547,9 @@ public final class RiftUnitsHelper {
         if (NivynPromissoryHandler.ignoresAnomalies(player)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " may ignore gravity-rift effects using _Nivyn Guidance_.");
+                    Msg.of("homebrew.nivynGuidance.ignoreRifts")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
         }
         if (ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)
                 || AsgardLegendaryService.isBifrostBridgeActive(game, player)) {

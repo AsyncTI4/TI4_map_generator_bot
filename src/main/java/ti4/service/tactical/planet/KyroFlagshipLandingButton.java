@@ -10,6 +10,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.unit.AddUnitService;
@@ -27,12 +30,15 @@ public class KyroFlagshipLandingButton {
         game.setStoredValue(key, landed + marker);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", you may commit 1 infantry from your reinforcements to "
-                        + Helper.getPlanetRepresentation(planet, game) + " using _Auriga_.",
+                Msg.of("homebrew.auriga.mayCommitInfantry")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game)))
+                        .build(game),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + "kyroAurigaLand_" + planet,
-                                "Land 1 Infantry With Auriga",
+                                Msg.of("homebrew.auriga.landInfantry.button"),
+                                game,
                                 UnitEmojis.infantry),
                         Buttons.DECLINE_DELETE_BUTTONS));
     }
@@ -48,15 +54,17 @@ public class KyroFlagshipLandingButton {
         String planet = buttonID.substring("kyroAurigaLand_".length());
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null || !ButtonHelper.doesPlayerHaveFSHere("kyro_flagship", player, tile)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "Auriga is no longer in that system.");
+            MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("homebrew.auriga.noLongerInSystem"), game);
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " committed 1 " + UnitEmojis.infantry + " to "
-                        + Helper.getPlanetRepresentation(planet, game)
-                        + " using _Auriga_.");
+                Msg.of("homebrew.auriga.committedInfantry")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .with("infantry", Arg.emoji(UnitEmojis.infantry))
+                        .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game)))
+                        .build(game));
         ButtonHelper.deleteTheOneButton(event);
     }
 }

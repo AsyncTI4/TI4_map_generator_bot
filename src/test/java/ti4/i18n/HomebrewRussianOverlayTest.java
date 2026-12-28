@@ -62,6 +62,21 @@ class HomebrewRussianOverlayTest extends BaseTi4Test {
         assertThat(names.exactRussianId(ModelType.FACTION, "Гильдия Коллекк")).isEqualTo("kollecc");
     }
 
+    /** Blue Reverie's reworks keep the card's name but change its rules, so only the name is in Russian. */
+    @ParameterizedTest
+    @CsvSource({
+        "ABILITY, desperados_br, desperados, Отчаянные",
+        "ABILITY, plausible_deniability_br, plausible_deniability, Правдоподобное Отрицание",
+        "TECHNOLOGY, gd_br, gd, Гравитационный Двигатель"
+    })
+    void reworkedComponentsShareTheOriginalsRussianName(ModelType type, String rework, String original, String name) {
+        var names = Mapper.getLocalizedText();
+        assertThat(names.name(type, rework, SupportedLanguage.RU)).isEqualTo(name);
+        assertThat(names.field(type, rework, "text", "english", SupportedLanguage.RU))
+                .isEqualTo("english");
+        assertThat(names.exactRussianId(type, name)).isEqualTo(original);
+    }
+
     @Test
     void homebrewFilesNeverMakeAnOfficialNameAmbiguous() throws IOException {
         write("ru/agendas/component-names.json", """
