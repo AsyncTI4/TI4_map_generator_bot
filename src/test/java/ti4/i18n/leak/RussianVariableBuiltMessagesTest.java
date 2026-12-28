@@ -18,6 +18,7 @@ import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.ObjectiveHelper;
 import ti4.i18n.Msg;
@@ -105,10 +106,11 @@ class RussianVariableBuiltMessagesTest extends BaseTi4Test {
         List<String> texts = textsSentBy(game, () -> {
             VaultsOfTheHeirService.postInitialButtons(event, game, mahact);
             ValefarZService.resolveValefarZ(event, game, nekro, "valefarZ_mahact");
+            ButtonHelperAbilities.autoneticMemoryStep3b(event, game, mahact);
             NaaluCommanderService.secondHalfOfNaaluCommander(event, game, naalu);
         });
 
-        assertThat(texts).hasSizeGreaterThanOrEqualTo(5).noneMatch(EnglishText::hasEnglishPhrase);
+        assertThat(texts).hasSizeGreaterThanOrEqualTo(6).noneMatch(EnglishText::hasEnglishPhrase);
     }
 
     @Test
