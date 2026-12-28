@@ -81,7 +81,9 @@ public class BastionTechService {
             Game game, Player p1, Player p2, Tile tile, UnitHolder holder, List<Button> combatButtons) {
         if ((p1.hasTech("proxima") || (p2.hasTech("proxima")) && !game.isFowMode())) {
             String id = "resolveProxima_" + tile.getPosition() + "_" + holder.getName();
-            String label = "Use Proxima Targeting VI On " + holder.getRepresentation(game);
+            String label = Msg.of("combat.proxima.use.button")
+                    .with("place", holder.getRepresentation(game))
+                    .build(game);
             combatButtons.add(Buttons.red(id, label, FactionEmojis.Bastion));
         }
     }

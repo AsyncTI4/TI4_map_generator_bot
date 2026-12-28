@@ -1358,9 +1358,14 @@ public class ComponentActionHelper {
                     if (!game.isTwilightsFallMode()) {
                         BreakthroughModel btModel = Mapper.getBreakthrough(btID);
                         p1.getBreakthroughExhausted().put(btID, true);
-                        String message = p1.getRepresentation() + " exhausted _" + btModel.getName() + "_.";
+                        String message = Msg.of("common.breakthroughs.exhausted")
+                                .withPlayer(p1)
+                                .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, btID))
+                                .build(game);
                         MessageHelper.sendMessageToChannelWithEmbed(
-                                event.getMessageChannel(), message, btModel.getRepresentationEmbed());
+                                event.getMessageChannel(),
+                                message,
+                                btModel.getRepresentationEmbed(false, Lang.of(game)));
                     } else {
                         p1.exhaustTech("tf-" + btID);
                     }

@@ -84,7 +84,8 @@ public class TacticalActionOutputService {
                             getTileButtons(systemButtons),
                             getControlButtons(systemButtons),
                             page,
-                            player.factionButtonChecker() + "moveFromTilePage"),
+                            player.factionButtonChecker() + "moveFromTilePage",
+                            Lang.of(game)),
                     List.of());
         }
     }

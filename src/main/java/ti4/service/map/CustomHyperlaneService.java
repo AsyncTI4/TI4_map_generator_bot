@@ -105,7 +105,7 @@ public class CustomHyperlaneService {
         int pageNum = StringUtils.isBlank(page) ? 1 : Integer.parseInt(page);
         List<Button> hyperlaneTileButtons = getHyperlaneButtons(game);
         List<ActionRow> buttons = Buttons.paginateButtons(
-                hyperlaneTileButtons, navigationButtons(game), pageNum, "customHyperlanePagination");
+                hyperlaneTileButtons, navigationButtons(game), pageNum, "customHyperlanePagination", Lang.of(game));
 
         if (StringUtils.isBlank(page)) {
             StringBuilder sb = new StringBuilder("### Manage Custom Hyperlanes");

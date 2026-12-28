@@ -104,8 +104,9 @@ public class ArborecButtonHandlers {
         Tile tile = TileHelper.getTile(event, planet, game);
         buttons = Helper.getPlaceUnitButtons(
                 event, player, game, tile, "arboCommander", "placeOneNDone_dontskiparboCommander");
-        String message = player.getRepresentation() + " Use the buttons to produce 1 unit. "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
+        String message =
+                Msg.of("common.explore.freelancers.produce").withPlayer(player).build(game)
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -132,7 +133,7 @@ public class ArborecButtonHandlers {
         String pos = buttonID.split("_")[1];
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "arboHeroBuild", "place");
-        String message = player.getRepresentation() + " Use the buttons to produce units. ";
+        String message = Msg.of("common.units.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

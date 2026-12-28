@@ -255,7 +255,8 @@ public class PlanetTargetService {
             return nonFogButtons;
         }
         List<Button> all = rawUnitHolderTargetButtons(game, actor, spec, nonFogButtons);
-        return NewStuffHelper.paginateWithPinnedButtons(all, blindHolderExtra(game, spec), spec.pageNavPrefix(), 25, 0);
+        return NewStuffHelper.paginateWithPinnedButtons(
+                all, blindHolderExtra(game, spec), spec.pageNavPrefix(), 25, 0, Lang.of(game));
     }
 
     private static List<Button> blindHolderExtra(Game game, UnitHolderTargetSpec spec) {
@@ -306,7 +307,8 @@ public class PlanetTargetService {
                 blindHolderExtra(game, spec),
                 spec.pageNavPrefix(),
                 25,
-                page);
+                page,
+                Lang.of(game));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
@@ -505,7 +507,8 @@ public class PlanetTargetService {
             return nonFogButtons;
         }
         List<Button> all = rawTargetButtons(game, actor, spec);
-        return NewStuffHelper.paginateWithPinnedButtons(all, blindPlanetExtra(game, spec), spec.pageNavPrefix(), 25, 0);
+        return NewStuffHelper.paginateWithPinnedButtons(
+                all, blindPlanetExtra(game, spec), spec.pageNavPrefix(), 25, 0, Lang.of(game));
     }
 
     private static List<Button> rawTargetButtons(Game game, Player actor, PlanetTargetSpec spec) {
@@ -584,7 +587,12 @@ public class PlanetTargetService {
      */
     public static List<Button> targetButtonsPage(Game game, Player actor, PlanetTargetSpec spec, int page) {
         return NewStuffHelper.paginateWithPinnedButtons(
-                rawTargetButtons(game, actor, spec), blindPlanetExtra(game, spec), spec.pageNavPrefix(), 25, page);
+                rawTargetButtons(game, actor, spec),
+                blindPlanetExtra(game, spec),
+                spec.pageNavPrefix(),
+                25,
+                page,
+                Lang.of(game));
     }
 
     /**
