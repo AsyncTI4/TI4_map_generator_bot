@@ -177,7 +177,7 @@ public class ArdentiaLeadersHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.ardentiaLeaders.chooseWhereGain1CommandToken")
-                        .with("target", String.valueOf(target.getRepresentationNoPing()))
+                        .with("target", target.getRepresentationNoPing())
                         .build(game),
                 ButtonHelper.getGainCCButtons(player));
 

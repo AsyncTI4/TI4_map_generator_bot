@@ -999,7 +999,7 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             Msg.of("combat.automate.x89")
-                                    .with("player", Arg.player(p, PlayerForm.REPRESENTATION_NO_PING))
+                                    .withPlayer(p, PlayerForm.REPRESENTATION_NO_PING)
                                     .build(lang));
                 }
             }
@@ -1107,7 +1107,7 @@ public class StartCombatService {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "redcreusscommander")
                 || game.playerHasLeaderUnlockedOrAlliance(player, "crimsoncommander")) {
             String message = Msg.of("combat.rebellionCommander")
-                    .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                     .with("commodities", player.getCommoditiesRepresentation())
                     .build(Lang.of(player));
@@ -1272,7 +1272,7 @@ public class StartCombatService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("combat.start.dacxiveReminder")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game)),
                     Lang.of(player),
                     ButtonHelper.getDacxiveButtons(planet, player));

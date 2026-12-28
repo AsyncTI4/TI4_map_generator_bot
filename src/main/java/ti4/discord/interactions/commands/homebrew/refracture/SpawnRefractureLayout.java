@@ -42,7 +42,7 @@ class SpawnRefractureLayout extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("homebrew.spawnRefractureLayout.refractureLayoutNotConfigured")
-                            .with("layout", String.valueOf(layout))
+                            .with("layout", layout)
                             .build(game));
             return;
         }
@@ -59,7 +59,7 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.spawnRefractureLayout.refractureLayoutOther")
-                        .with("layout", String.valueOf(layout))
+                        .with("layout", layout)
                         .with("demeter", Arg.yesNo(withDemeter))
                         .build(game));
     }

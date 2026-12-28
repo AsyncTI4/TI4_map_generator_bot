@@ -145,7 +145,7 @@ public class ScorePublicObjectiveService {
         String emojiName = both.split("_")[1];
 
         String message = Msg.of("status.score.scored")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("emoji", emojiName)
                 .with("objective", poName)
                 .build(Lang.of(player));
@@ -171,8 +171,7 @@ public class ScorePublicObjectiveService {
         if (player.hasTech("tf-yinascendant") && !poName.toLowerCase().contains("custodian")) {
             SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToCorrectChannel(
-                    player,
-                    Msg.of("status.score.yinAscendant").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                    player, Msg.of("status.score.yinAscendant").withPlayer(player));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game)));
             buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
@@ -180,7 +179,7 @@ public class ScorePublicObjectiveService {
             buttons.add(Buttons.doneRedDeleteButtons(lang));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    Msg.of("status.score.yinAscendant.resolve").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                    Msg.of("status.score.yinAscendant.resolve").withPlayer(player, PlayerForm.UNFOGGED),
                     buttons);
         }
         if (!poName.toLowerCase().contains("custodian")
@@ -224,7 +223,7 @@ public class ScorePublicObjectiveService {
                 || poName.toLowerCase().contains("hold vast reserves")) {
             SupportedLanguage lang = Lang.of(player);
             String exhaustPrompt = Msg.of("status.score.exhaustPlanets")
-                    .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(lang);
             String message2 = exhaustPrompt;
             if (player.hasLeaderUnlocked("xxchahero")

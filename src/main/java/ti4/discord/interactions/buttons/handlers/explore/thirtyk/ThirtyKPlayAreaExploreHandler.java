@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -226,7 +227,7 @@ public class ThirtyKPlayAreaExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKPlayAreaExplore.hostagesGoHomeHandsomeFee")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", String.valueOf(name))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -250,7 +251,7 @@ public class ThirtyKPlayAreaExploreHandler {
             MessageHelper.sendMessageToChannel(
                     loser.getCorrectChannel(),
                     Msg.of("explore.thirtyKPlayAreaExplore.crewsSalvageWreckageMacguffinOutpost")
-                            .with("loser", String.valueOf(loser.getRepresentationNoPing()))
+                            .with("loser", loser.getRepresentationNoPing())
                             .build(game));
             return;
         }

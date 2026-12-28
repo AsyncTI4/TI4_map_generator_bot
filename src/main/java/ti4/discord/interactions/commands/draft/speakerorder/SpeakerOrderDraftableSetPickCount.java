@@ -42,7 +42,7 @@ class SpeakerOrderDraftableSetPickCount extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("setup.speakerOrderDraftableSetPickCount.setNumberPicksDraft")
-                        .with("draftable", String.valueOf(draftable.getNumPicks()))
+                        .with("draftable", draftable.getNumPicks())
                         .build(getGame()));
         draftable.validateState(getGame().getDraftManager());
     }

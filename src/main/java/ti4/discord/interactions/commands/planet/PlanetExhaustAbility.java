@@ -114,7 +114,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                             Msg.of("planet.planetAbility.mallice.noCommodities").build(language);
                 } else {
                     output = Msg.of("planet.planetAbility.mallice.convert")
-                            .with("count", String.valueOf(commCount))
+                            .with("count", commCount)
                             .build(language);
                 }
                 buttons.add(Buttons.green("mallice_2_tg", Msg.of("planet.gain2TradeGoods.button"), Lang.of(game)));

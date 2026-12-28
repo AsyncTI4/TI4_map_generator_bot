@@ -18,7 +18,6 @@ import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -93,7 +92,7 @@ class RelicPurgeFragments extends GameStateSubcommand {
             game.setNumberOfPurgedFragments(game.getNumberOfPurgedFragments() + 1);
             String trait = fragmentTrait(fragid);
             message = Msg.of("explore.relic.fragments.purgedOne")
-                    .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
+                    .withPlayer(activePlayer)
                     .with("trait", trait == null ? "other" : trait)
                     .with("supermassive", Arg.yesNo(fragid.contains("supermassive")))
                     .with("emoji", trait == null ? "" : String.valueOf(fragmentEmoji(trait)))
@@ -111,7 +110,7 @@ class RelicPurgeFragments extends GameStateSubcommand {
                 }
             }
             message = Msg.of("explore.relic.fragments.purgedMany")
-                    .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
+                    .withPlayer(activePlayer)
                     .with("fragments", fragments.toString());
         }
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");

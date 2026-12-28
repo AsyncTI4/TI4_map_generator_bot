@@ -75,7 +75,7 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("setup.mantisTileDraftableSetTiles.setDraftUseProvidedTiles")
-                        .with("tileIDs", String.valueOf(tileIDs.size()))
+                        .with("tileIDs", tileIDs.size())
                         .build(getGame()));
     }
 }

@@ -29,6 +29,7 @@ import ti4.helpers.RepositoryDispatchEvent;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.RoundSummaryHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -259,7 +260,7 @@ public class EndGameService {
         MessageHelper.sendMessageToChannel(
                 channel,
                 Msg.of("game.conclusion.most")
-                        .with("player", winner.get().getRepresentationNoPing())
+                        .withPlayer(winner.get(), PlayerForm.REPRESENTATION_NO_PING)
                         .with("count", winner.get().getTotalVictoryPoints())
                         .build(game));
     }

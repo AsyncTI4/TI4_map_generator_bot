@@ -10,7 +10,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -63,7 +62,7 @@ class ChangeDebtIcon extends GameStateSubcommand {
 
     private static Msg iconSet(Player player, String pool, String icon) {
         return Msg.of("transaction.debt.iconSet")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("pool", pool)
                 .with("icon", icon);
     }

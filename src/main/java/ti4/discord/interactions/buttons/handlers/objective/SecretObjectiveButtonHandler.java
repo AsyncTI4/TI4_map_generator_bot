@@ -65,7 +65,7 @@ class SecretObjectiveButtonHandler {
                 }
             }
             MessageHelper.sendMessageToCorrectChannel(
-                    player, discarded.with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
+                    player, discarded.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
             if (!DiscardSecretService.discardSO(player, soIndex, game)) {
                 return;
             }
@@ -81,9 +81,7 @@ class SecretObjectiveButtonHandler {
                             .queue(Consumers.nop(), BotLogger::catchRestError);
                 }
                 MessageHelper.sendMessageToCorrectChannel(
-                        player,
-                        Msg.of("status.secret.replacementDrawn")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                        player, Msg.of("status.secret.replacementDrawn").withPlayer(player));
             }
             if (game.getRound() == 1 && !game.isFowMode() && !game.isCommunityMode()) {
                 var userSettings = UserSettingsManager.get(player.getUserID());
@@ -94,8 +92,7 @@ class SecretObjectiveButtonHandler {
                     buttons.add(Buttons.red("deleteButtons", Msg.of("common.no.button"), lang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            Msg.of("status.secret.survey.prompt")
-                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
+                            Msg.of("status.secret.survey.prompt").withPlayer(player),
                             lang,
                             buttons);
                 }

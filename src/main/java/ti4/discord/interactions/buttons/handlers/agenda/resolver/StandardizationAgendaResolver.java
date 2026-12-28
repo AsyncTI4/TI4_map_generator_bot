@@ -38,7 +38,7 @@ public class StandardizationAgendaResolver implements AgendaResolver {
                 game,
                 Msg.of("agenda.resolve.standardization.set")
                         .withPlayer(p2, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("fleet", String.valueOf(p2.getFleetCC())));
+                        .with("fleet", p2.getFleetCC()));
         ButtonHelper.checkFleetInEveryTile(p2, game);
     }
 }

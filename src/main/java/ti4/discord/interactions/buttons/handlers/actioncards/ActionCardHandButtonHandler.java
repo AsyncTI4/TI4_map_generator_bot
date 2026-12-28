@@ -93,7 +93,7 @@ class ActionCardHandButtonHandler {
             MessageHelper.sendMessageToChannel(
                     receiver == null ? event.getMessageChannel() : receiver.getCorrectChannel(),
                     (game.isFowMode() ? Msg.of("ac.steal.hiddenProtection") : Msg.of("ac.steal.steelProtection"))
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                     game);
             ButtonHelper.deleteMessage(event);
             return;

@@ -130,7 +130,7 @@ public final class RiftSetModeService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("fow.riftSetMode.agendaNotFound")
-                            .with("cRUCIBLE", String.valueOf(CRUCIBLE_AGENDA))
+                            .with("cRUCIBLE", CRUCIBLE_AGENDA)
                             .build(game));
             return;
         }
@@ -257,7 +257,7 @@ public final class RiftSetModeService {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("fow.riftSetMode.followingUnitsCurrentlyHeldCaptive")
-                        .with("player", String.valueOf(player.getRepresentation(false, false)))
+                        .with("player", player.getRepresentation(false, false))
                         .with("capturedUnits", String.valueOf(capturedUnits))
                         .with("empty", Arg.yesNo(capturedUnits.isEmpty()))
                         .build(game));

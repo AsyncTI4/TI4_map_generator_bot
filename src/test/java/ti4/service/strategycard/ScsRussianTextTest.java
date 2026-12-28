@@ -73,9 +73,7 @@ class ScsRussianTextTest {
     }
 
     private static String reinforcements(int tokens, int tradeGoods) {
-        return ru(Msg.of("scs.leadership.reinforcements")
-                .with("tokens", Arg.count(tokens))
-                .with("tradeGoods", Arg.count(tradeGoods)));
+        return ru(Msg.of("scs.leadership.reinforcements").with("tokens", tokens).with("tradeGoods", tradeGoods));
     }
 
     private static String ru(Msg msg) {

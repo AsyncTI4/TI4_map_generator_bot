@@ -30,8 +30,8 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                         + ". You will be able to change your mind during the agendas themselves if something unexpected occurs.";
                 assertThat(en(Msg.of("agenda.whens.passAllOffer")
                                 .with("player", Arg.raw(P))
-                                .with("whens", Arg.count(whens))
-                                .with("afters", Arg.count(afters))))
+                                .with("whens", whens)
+                                .with("afters", afters)))
                         .isEqualTo(old);
             }
         }
@@ -40,10 +40,10 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
     @Test
     void possibleListHeadersMatch() {
         for (int n : new int[] {1, 2}) {
-            assertThat(en(Msg.of("agenda.whens.possibleList").with("count", Arg.count(n))))
+            assertThat(en(Msg.of("agenda.whens.possibleList").with("count", n)))
                     .isEqualTo("The possible \"when\"" + (n == 1 ? "" : "s") + " you may play "
                             + (n == 1 ? "is" : "are") + ":");
-            assertThat(en(Msg.of("agenda.afters.possibleList").with("count", Arg.count(n))))
+            assertThat(en(Msg.of("agenda.afters.possibleList").with("count", n)))
                     .isEqualTo("The possible \"after\"" + (n == 1 ? "" : "s") + " you may play "
                             + (n == 1 ? "is" : "are") + ":");
         }
@@ -54,26 +54,26 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
         for (int n : new int[] {0, 1, 2}) {
             assertThat(en(Msg.of("agenda.whens.decideNow")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(n))))
+                            .with("count", n)))
                     .isEqualTo(P
                             + " now is the time to decide whether or not you will play a \"when\". If you do,"
                             + " the bot will queue your \"when\" to play in the proper order (after those before you in speaker order decline). You may currently"
                             + " play " + StringHelper.pluralize(n, "\"when\"") + ".");
             assertThat(en(Msg.of("agenda.afters.decideNow")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(n))))
+                            .with("count", n)))
                     .isEqualTo(P
                             + " now is the time to decide whether or not you will play an \"after\". If you do,"
                             + " the bot will queue your after to play in the proper order (after those before you in speaker order decline). You may currently"
                             + " play " + StringHelper.pluralize(n, "\"after\"") + ".");
             assertThat(en(Msg.of("agenda.afters.reask")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(n))))
+                            .with("count", n)))
                     .isEqualTo(P
                             + ", someone played an \"after\". Please choose again."
                             + " You can currently play "
                             + StringHelper.pluralize(n, "\"after\"") + ".");
-            assertThat(en(Msg.of("agenda.whens.waiting").with("count", Arg.count(n))))
+            assertThat(en(Msg.of("agenda.whens.waiting").with("count", n)))
                     .isEqualTo("The game is currently waiting on " + StringHelper.pluralize(n, "player")
                             + " to decide on \"when\"s.");
         }
@@ -111,7 +111,7 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                         + (n == 1 ? " player still needs" : " players still need") + " to pre-vote"
                         + (hidden ? " or pre-abstain" : "") + ".";
                 assertThat(en(Msg.of("agenda.afters.allPassed.needPreVotes")
-                                .with("count", Arg.count(n))
+                                .with("count", n)
                                 .with("hidden", hidden ? "yes" : "no")))
                         .isEqualTo(expected);
             }
@@ -132,9 +132,9 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                 }
                 assertThat(en(Msg.of("agenda.whens.pingedNonresponders")
                                 .with("player", Arg.raw(P))
-                                .with("count", Arg.count(num))
+                                .with("count", num)
                                 .with("voting", voting ? "yes" : "no")
-                                .with("voters", Arg.count(num + 1))))
+                                .with("voters", num + 1)))
                         .isEqualTo(old);
             }
         }
@@ -232,7 +232,7 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
         for (int count : new int[] {1, 2}) {
             assertThat(en(Msg.of("agenda.look.header")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(count))))
+                            .with("count", count)))
                     .isEqualTo(P + " here " + (count == 1 ? "is" : "are") + " the agenda" + (count == 1 ? "" : "s")
                             + " you have looked at:");
         }

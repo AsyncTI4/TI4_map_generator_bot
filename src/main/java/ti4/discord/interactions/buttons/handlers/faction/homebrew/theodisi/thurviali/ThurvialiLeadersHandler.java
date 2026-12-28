@@ -177,7 +177,7 @@ public class ThurvialiLeadersHandler {
                 Msg.of("homebrew.thurvialiLeaders.placeUnitsInRemainingCombinedCost")
                         .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("getThurvialiHeroPlacementBudget", getThurvialiHeroPlacementBudget(game, player))
+                        .with("budget", getThurvialiHeroPlacementBudget(game, player))
                         .build(game),
                 placementButtons);
 

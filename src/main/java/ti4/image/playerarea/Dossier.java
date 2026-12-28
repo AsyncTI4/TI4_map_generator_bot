@@ -859,7 +859,7 @@ final class Dossier {
             end = DossierPaint.text(
                     g2,
                     Msg.of("image.supply.extraFleet")
-                            .with("count", String.valueOf(header.extraFleetSupply()))
+                            .with("count", header.extraFleetSupply())
                             .build(language),
                     14,
                     DossierPaint.MUTED,

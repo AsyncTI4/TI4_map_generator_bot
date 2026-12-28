@@ -80,8 +80,8 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.relic.topCardRelicDeckHas")
-                            .with("exploreEmojis", String.valueOf(ExploreEmojis.Relic))
-                            .with("player", String.valueOf(player.getFactionEmojiOrColor()))
+                            .with("exploreEmojis", ExploreEmojis.Relic)
+                            .with("player", player.getFactionEmojiOrColor())
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(

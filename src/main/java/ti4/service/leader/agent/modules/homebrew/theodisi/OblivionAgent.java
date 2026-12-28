@@ -132,7 +132,7 @@ public final class OblivionAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.oblivionAgent.frontierTokenHasBeenPlaced")
-                        .with("tile", String.valueOf(tile.getRepresentation()))
+                        .with("tile", tile.getRepresentation())
                         .build(game));
         peekAtFrontierDeck(player, game);
     }

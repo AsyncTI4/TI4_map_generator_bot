@@ -184,7 +184,7 @@ public class ArvaxiBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.arvaxiBreakthrough.chooseWhichSUnitUpgrades")
-                        .with("target", String.valueOf(target.getRepresentationNoPing()))
+                        .with("target", target.getRepresentationNoPing())
                         .build(game),
                 buttons);
     }

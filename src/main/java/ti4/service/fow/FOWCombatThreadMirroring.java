@@ -20,7 +20,6 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CombatMessageHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -70,14 +69,12 @@ public class FOWCombatThreadMirroring {
     }
 
     private static Msg spokenLine(String key, Player player, String messageText) {
-        return Msg.of(key)
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("text", messageText);
+        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION_NO_PING).with("text", messageText);
     }
 
     public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
         Msg msg = Msg.of("combat.mirror.rolledFor")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("subject", rollSubject)
                 .with(
                         "hitResults",

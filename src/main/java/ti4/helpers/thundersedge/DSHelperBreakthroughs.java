@@ -451,7 +451,7 @@ public final class DSHelperBreakthroughs {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         Msg.of("homebrew.anotherPlayerHasPurgedComponent")
-                                .with("p2", String.valueOf(p2.getRepresentation()))
+                                .with("target", p2.getRepresentation())
                                 .build(game));
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
@@ -495,7 +495,7 @@ public final class DSHelperBreakthroughs {
                     p1.getCardsInfoThread(),
                     Msg.of("homebrew.shown")
                             .with("so", String.valueOf(so.getName()))
-                            .with("p2", String.valueOf(p2.getFactionNameOrColor()))
+                            .with("target", p2.getFactionNameOrColor())
                             .build(game));
             MessageHelper.sendMessageToChannelWithEmbed(
                     p2.getCardsInfoThread(),

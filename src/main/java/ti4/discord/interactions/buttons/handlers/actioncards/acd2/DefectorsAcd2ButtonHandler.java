@@ -272,7 +272,7 @@ class DefectorsAcd2ButtonHandler {
                     player.getCorrectChannel(),
                     Msg.of("ac.defectorsAcd2.couldNotRemoveFromForDefectors")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("getDefectorsShipName", getDefectorsShipName(targetShip, selectedShipAlias))
+                            .with("ship", getDefectorsShipName(targetShip, selectedShipAlias))
                             .with(
                                     "system",
                                     (sourceTile == null
@@ -298,7 +298,7 @@ class DefectorsAcd2ButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("ac.defectorsAcd2.placedInViaDefectors")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("getDefectorsShipName", getDefectorsShipName(matchingShip, matchingShip.getAsyncId()))
+                        .with("ship", getDefectorsShipName(matchingShip, matchingShip.getAsyncId()))
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));
 

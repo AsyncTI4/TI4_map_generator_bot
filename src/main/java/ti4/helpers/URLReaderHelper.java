@@ -40,7 +40,7 @@ public final class URLReaderHelper {
                 MessageHelper.sendMessageToChannel(
                         feedbackChannel,
                         Msg.of("common.urlReader.fileExceedsMaxAllowedSize")
-                                .with("mAX", String.valueOf(MAX_FILE_SIZE_BYTES))
+                                .with("max", String.valueOf(MAX_FILE_SIZE_BYTES))
                                 .build(Lang.forChannel(feedbackChannel)));
                 return null;
             }

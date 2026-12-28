@@ -125,7 +125,7 @@ public class ListTechService {
         game.setComponentAction(true);
         List<Button> buttons = unitUpgradeButtons(game, player);
         String message = Msg.of("tech.techChoice.unitUpgrade")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("none", Arg.yesNo(buttons.isEmpty()))
                 .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
@@ -262,9 +262,7 @@ public class ListTechService {
         }
         ButtonHelperCommanders.yinCommanderSummary(player, game);
         ButtonHelperCommanders.veldyrCommanderSummary(player, game);
-        String message = Msg.of("tech.techChoice.type")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .build(Lang.of(player));
+        String message = Msg.of("tech.techChoice.type").withPlayer(player).build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
 
@@ -278,9 +276,7 @@ public class ListTechService {
     }
 
     public static String chooseTechnologyMessage(Player player) {
-        return Msg.of("tech.techChoice.choose")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .build(Lang.of(player));
+        return Msg.of("tech.techChoice.choose").withPlayer(player).build(Lang.of(player));
     }
 
     @ButtonHandler(value = "getAllTechOfType_", save = false)

@@ -376,7 +376,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotFindRemaining")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
             return;
         }
@@ -386,7 +386,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotDrawNext")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
             return;
         }
@@ -449,7 +449,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(player.getGame()));
             return;
         }
@@ -552,7 +552,7 @@ public class MantisMapBuildService {
                         responseChannel,
                         Msg.of("setup.mantisMapBuild.errorPreviouslyDrawnTileNo")
                                 .with("drawnTileId", String.valueOf(drawnTileId))
-                                .with("player", String.valueOf(player.getRepresentation()))
+                                .withPlayer(player)
                                 .build(player.getGame()));
                 return null;
             }
@@ -570,7 +570,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(player.getGame()));
             return null;
         }

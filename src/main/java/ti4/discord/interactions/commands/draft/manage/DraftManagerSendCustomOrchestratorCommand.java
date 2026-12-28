@@ -53,13 +53,9 @@ class DraftManagerSendCustomOrchestratorCommand extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.draftManagerSendCustomOrchestratorCommand.sentCustomCommandPlayerFrom")
-                            .with(
-                                    "game",
-                                    String.valueOf(game.getPlayer(playerUserId).getPing()))
+                            .with("game", game.getPlayer(playerUserId).getPing())
                             .with("commandKey", String.valueOf(commandKey))
-                            .with(
-                                    "orchestrator",
-                                    String.valueOf(orchestrator.getClass().getSimpleName()))
+                            .with("orchestrator", orchestrator.getClass().getSimpleName())
                             .build(game));
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {

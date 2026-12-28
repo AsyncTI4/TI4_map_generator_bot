@@ -446,7 +446,7 @@ public final class RiftUnitsHelper {
 
     static Msg riftButtonLabel(int count, UnitModel unitModel, boolean damaged) {
         return Msg.of("common.riftUnits.rift.button")
-                .with("count", String.valueOf(count))
+                .with("count", count)
                 .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitModel.getBaseType());
     }

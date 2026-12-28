@@ -25,7 +25,7 @@ class ActionCardPlayTextTest extends BaseTi4Test {
                 String old = PLAYER + " drew " + StringHelper.pluralize(count, "action card")
                         + (scheming ? " (including one extra because of **Scheming**)" : "") + ".";
                 assertThat(en(player(Msg.of("ac.draw.drew"))
-                                .with("count", Arg.count(count))
+                                .with("count", count)
                                 .with("scheming", scheming ? "yes" : "no")))
                         .isEqualTo(old);
             }
@@ -42,7 +42,7 @@ class ActionCardPlayTextTest extends BaseTi4Test {
     @Test
     void randomDiscardMatchesPluralize() {
         for (int count : new int[] {1, 2}) {
-            assertThat(en(player(Msg.of("ac.discard.discardedRandom")).with("count", Arg.count(count))))
+            assertThat(en(player(Msg.of("ac.discard.discardedRandom")).with("count", count)))
                     .isEqualTo(PLAYER + " discarded " + StringHelper.pluralize(count, "random action card") + ".");
         }
     }
@@ -162,7 +162,7 @@ class ActionCardPlayTextTest extends BaseTi4Test {
                     + " now " + count + " trade good" + (useSingular ? "" : "s") + " on it.";
             assertThat(en(Msg.of("ac.manipulateInvestments.added")
                             .with("strategyCard", Arg.raw("Leadership"))
-                            .with("count", Arg.count(count))))
+                            .with("count", count)))
                     .isEqualTo(old);
         }
     }
@@ -173,7 +173,7 @@ class ActionCardPlayTextTest extends BaseTi4Test {
             String old = "Added " + StringHelper.pluralize(count, "fighter") + ".";
             if (count > 0) old += " Please check fleet size and capacity in each of the systems: ";
             assertThat(en(Msg.of("ac.fighterConscription.added")
-                            .with("count", Arg.count(count))
+                            .with("count", count)
                             .with("any", count > 0 ? "yes" : "no")))
                     .isEqualTo(old);
         }

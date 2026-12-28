@@ -87,10 +87,8 @@ public class CircuitBreaker {
             MessageHelper.sendMessageToChannel(
                     messageChannel,
                     Msg.of("common.circuitBreaker.botTakingBreatherTryAgain")
-                            .with("durationUntilCircuitCloses", String.valueOf(durationUntilCircuitCloses.toMinutes()))
-                            .with(
-                                    "durationUntilCircuitCloses2",
-                                    String.valueOf(durationUntilCircuitCloses.getSeconds() % 60))
+                            .with("minutes", String.valueOf(durationUntilCircuitCloses.toMinutes()))
+                            .with("seconds", String.valueOf(durationUntilCircuitCloses.getSeconds() % 60))
                             .build(Lang.forChannel(messageChannel)));
         }
         return open;

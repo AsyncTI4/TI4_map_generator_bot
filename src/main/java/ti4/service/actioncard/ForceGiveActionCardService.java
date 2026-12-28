@@ -9,7 +9,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -42,8 +41,7 @@ public class ForceGiveActionCardService {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? receiver.getCorrectChannel() : game.getMainGameChannel(),
-                    Msg.of("ac.give.noCardsToGive")
-                            .with("player", Arg.player(giver, PlayerForm.REPRESENTATION_NO_PING)),
+                    Msg.of("ac.give.noCardsToGive").withPlayer(giver, PlayerForm.REPRESENTATION_NO_PING),
                     game);
             return;
         }

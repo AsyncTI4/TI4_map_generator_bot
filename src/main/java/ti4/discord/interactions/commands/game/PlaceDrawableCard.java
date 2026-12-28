@@ -77,7 +77,7 @@ class PlaceDrawableCard extends GameStateSubcommand {
                 event,
                 Msg.of("setup.placeDrawableCard.placedCardOtherDeck")
                         .with("position", String.valueOf(position))
-                        .with("deckType", String.valueOf(deckType.replace('_', ' ')))
+                        .with("deckType", deckType.replace('_', ' '))
                         .build(game));
     }
 

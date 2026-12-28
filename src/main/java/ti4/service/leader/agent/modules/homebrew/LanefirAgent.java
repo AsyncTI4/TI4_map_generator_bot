@@ -164,9 +164,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
                             .with(
                                     "explore",
                                     String.valueOf(Mapper.getExplore(cardID).getName()))
-                            .with(
-                                    "exploration",
-                                    String.valueOf(exploration.tile().getRepresentation()))
+                            .with("exploration", exploration.tile().getRepresentation())
                             .build(game));
             ExploreService.expFrontAlreadyDone(event, exploration.tile(), game, player, cardID);
             return AgentOutcome.none();

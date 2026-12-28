@@ -27,7 +27,7 @@ class SteelBalanceCount extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("homebrew.steelBalanceCount.setSteelBalanceCount")
-                        .with("count", String.valueOf(count))
+                        .with("count", count)
                         .build(getGame()));
     }
 }

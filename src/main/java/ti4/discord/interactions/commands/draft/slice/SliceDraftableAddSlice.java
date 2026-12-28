@@ -94,10 +94,7 @@ class SliceDraftableAddSlice extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Msg.of("setup.sliceDraftableAddSlice.couldNotFindTileId")
-                                    .with(
-                                            "event",
-                                            String.valueOf(
-                                                    event.getOption(optionName).getAsString()))
+                                    .with("event", event.getOption(optionName).getAsString())
                                     .build(getGame()));
                     return;
                 }

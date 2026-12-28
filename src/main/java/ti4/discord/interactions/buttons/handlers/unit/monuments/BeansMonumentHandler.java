@@ -1138,7 +1138,7 @@ public class BeansMonumentHandler {
                 event.getMessageChannel(),
                 Msg.of("homebrew.beansMonument.movedFromToWithTheExchange")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("getAttachmentName", getAttachmentName(attachment))
+                        .with("attachment", getAttachmentName(attachment))
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
                         .build(game));

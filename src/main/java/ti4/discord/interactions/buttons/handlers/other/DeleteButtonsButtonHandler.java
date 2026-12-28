@@ -138,7 +138,7 @@ class DeleteButtonsButtonHandler {
             boolean showsInitial = kind == DoneButtonKind.REDISTRIBUTING_CC || leadership;
             String allocation = Msg.of(
                             showsInitial ? "tactical.done.tokens.redistributed" : "tactical.done.tokens.final")
-                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("initial", shortCCs)
                     .with("final", finalCCs)
                     .with("showGain", Arg.yesNo(showsNetGain))
@@ -277,8 +277,8 @@ class DeleteButtonsButtonHandler {
                 player.setTotalExpenses(player.getTotalExpenses() + cost);
                 SupportedLanguage lang = Lang.of(player);
                 String message2 = Msg.of("tactical.production.choosePlanetsToPay")
-                        .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                        .with("cost", String.valueOf(cost))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("cost", cost)
                         .build(lang);
                 boolean warM = player.getSpentThingsThisWindow().contains("warmachine");
                 boolean industrySecrets =
@@ -325,7 +325,7 @@ class DeleteButtonsButtonHandler {
                     buttons.add(Buttons.red(
                             ExhaustTechIds.countingResources("aida"),
                             Msg.of("tactical.production.aiDevelopmentAlgorithm.button")
-                                    .with("count", String.valueOf(ButtonHelper.getNumberOfUnitUpgrades(player))),
+                                    .with("count", ButtonHelper.getNumberOfUnitUpgrades(player)),
                             lang,
                             TechEmojis.WarfareTech));
                 }
@@ -503,7 +503,7 @@ class DeleteButtonsButtonHandler {
                 systemButtons2 = new ArrayList<>();
                 if (player.hasUnexhaustedLeader("nomadagentmercer")) {
                     String message = Msg.of("tactical.done.mercerAgent")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("agent", AgentLifecycle.agentNameForHolder(game, player, "nomadagentmercer"))
                             .build(player);
                     systemButtons2.addAll(MercerAgent.buttons(game, player));
@@ -521,7 +521,7 @@ class DeleteButtonsButtonHandler {
                 game.removeStoredValue("producedUnitCostFor" + player.getFaction());
 
                 String message = Msg.of("tactical.end.endTurn")
-                        .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, systemButtons);
