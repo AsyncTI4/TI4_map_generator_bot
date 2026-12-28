@@ -47,7 +47,8 @@ class CombatRollNotesTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("combat.notes.spaceCannonNeedsPlanet").with("tile", Arg.raw("101"))))
                 .isEqualTo("Planet needs to be specified to fire SPACE CANNON against ships on tile " + "101" + ".");
         assertThat(en(Msg.of("combat.notes.noUnits")
-                        .with("holder", Arg.raw("Jord"))
+                        .with("place", Arg.spaceOrPlanet(false))
+                        .with("planet", Arg.raw("Jord"))
                         .with("tile", Arg.raw("101"))
                         .with("color", Arg.raw("red"))
                         .with("player", Arg.raw(P))

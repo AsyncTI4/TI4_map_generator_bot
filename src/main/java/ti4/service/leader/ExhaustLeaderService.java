@@ -31,7 +31,7 @@ public class ExhaustLeaderService {
     public static void exhaustLeader(Game game, Player player, Leader leader, Integer tgCount) {
         leader.setExhausted(true);
         LeaderModel leaderModel = leader.getLeaderModel().orElse(null);
-        String message = "Exhausted: ";
+        String message = Msg.of("data_vocab.planet.exhausted").build(game);
         if (leaderModel != null) {
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
@@ -39,7 +39,7 @@ public class ExhaustLeaderService {
                     FrankenAlternateTextService.getLeaderEmbed(
                             game, leaderModel, false, true, false, false, game.isTwilightsFallMode()));
         } else {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message + leader.getId());
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message + " " + leader.getId());
         }
 
         if (Constants.AGENT.equals(leader.getType())) {

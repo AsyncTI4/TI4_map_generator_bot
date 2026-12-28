@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -293,8 +294,14 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
                             "name",
                             factionModel.getFactionName(),
                             language);
-            description.append(factionEmoji).append(' ').append(factionName).append(' ');
-            description.append(' ').append(StringUtils.capitalize(type));
+            description
+                    .append(factionEmoji)
+                    .append(' ')
+                    .append(Msg.of("leader.card.factionAndType")
+                            .with("faction", Arg.raw(factionName))
+                            .with("type", Arg.raw(type))
+                            .with("typeName", Arg.raw(StringUtils.capitalize(type)))
+                            .build(language));
         }
         if (showUnlockConditions && !"agent".equals(type))
             description

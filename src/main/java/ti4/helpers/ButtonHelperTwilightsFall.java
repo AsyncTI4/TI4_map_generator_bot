@@ -1153,12 +1153,12 @@ public final class ButtonHelperTwilightsFall {
                 if ("agent".equalsIgnoreCase(leaderModel.getType())) {
                     buttons.add(Buttons.blue(
                             "revealSpecificVeiledCard_genome_" + card, leaderModel.getLeaderPositionAndFaction()));
-                    embeds.add(leaderModel.getRepresentationEmbed(true));
+                    embeds.add(leaderModel.getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
                 }
                 if ("hero".equalsIgnoreCase(leaderModel.getType())) {
                     buttons.add(Buttons.red(
                             "revealSpecificVeiledCard_paradigm_" + card, leaderModel.getLeaderPositionAndFaction()));
-                    embeds.add(leaderModel.getRepresentationEmbed(true));
+                    embeds.add(leaderModel.getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
                 }
             }
         }

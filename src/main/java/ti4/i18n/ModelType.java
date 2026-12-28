@@ -58,7 +58,7 @@ public enum ModelType {
             "fieldTitle3",
             "fieldText3"),
     TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName", "text"),
-    UNIT("units", Mapper::getUnit, UnitModel::getName, "ability"),
+    UNIT("units", Mapper::getUnit, UnitModel::getName, "ability", "notes"),
     PLANET(
             "planets",
             Mapper::getPlanet,

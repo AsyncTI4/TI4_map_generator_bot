@@ -33,6 +33,7 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -1010,7 +1011,7 @@ public class RevenantLeadersHandler {
         List<MessageEmbed> embeds = drawnHeroes.stream()
                 .map(Mapper::getLeader)
                 .filter(Objects::nonNull)
-                .map(LeaderModel::getRepresentationEmbed)
+                .map(hero -> hero.getRepresentationEmbed(false, true, false, false, false, Lang.of(game)))
                 .toList();
 
         List<Button> buttons = drawnHeroes.stream()

@@ -485,7 +485,7 @@ public final class CombatMessageHelper {
                 .build(lang);
     }
 
-    private static Msg rollTypeName(CombatRollType rollType) {
+    public static Msg rollTypeName(CombatRollType rollType) {
         return switch (rollType) {
             case combatround -> Msg.of("combat.roll.type.combatRound");
             case AFB -> Msg.of("combat.roll.type.antiFighterBarrage");
