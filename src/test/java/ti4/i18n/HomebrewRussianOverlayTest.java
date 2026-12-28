@@ -35,18 +35,20 @@ class HomebrewRussianOverlayTest extends BaseTi4Test {
 
     /** The printed Russian card has different rules than the bot's component, so only its name is translated. */
     @ParameterizedTest
-    @CsvSource({
-        "AGENDA, absol_reduction, text2",
-        "AGENDA, absol_government, text1",
-        "ACTION_CARD, freedom_fighters_ds, text",
-        "ACTION_CARD, escape_clause, text",
-        "ABILITY, abyssal_embrace, text"
-    })
+    @CsvSource({"AGENDA, absol_reduction, text2", "AGENDA, absol_government, text1", "ABILITY, abyssal_embrace, text"})
     void cardsWithDifferentRussianRulesKeepTheEnglishText(ModelType type, String id, String field) {
         var names = Mapper.getLocalizedText();
         assertThat(names.name(type, id, SupportedLanguage.RU)).containsPattern("[А-Яа-я]");
         assertThat(names.field(type, id, field, "english", SupportedLanguage.RU))
                 .isEqualTo("english");
+    }
+
+    /** The bot uses Blue Reverie's reworked rules for these cards, which the printed Russian cards predate. */
+    @ParameterizedTest
+    @CsvSource({"freedom_fighters_ds, равном значению влияния", "escape_clause, получает 2 товара"})
+    void reworkedCardsShowTheNewRulesInRussian(String id, String rule) {
+        assertThat(Mapper.getLocalizedText().field(ModelType.ACTION_CARD, id, "text", "english", SupportedLanguage.RU))
+                .contains(rule);
     }
 
     @Test
