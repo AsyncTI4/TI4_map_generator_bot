@@ -22,6 +22,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -160,7 +161,11 @@ public class ArcanumLeadersHandler {
                 || !game.playerHasLeaderUnlockedOrAlliance(player, "arcanumcommander")) {
             return null;
         }
-        return Buttons.green(player.factionButtonChecker() + GET_COMMANDER_RELIC, "Get Relic", FactionEmojis.arcanum);
+        return Buttons.green(
+                player.factionButtonChecker() + GET_COMMANDER_RELIC,
+                Msg.of("common.actionMenu.get.button"),
+                player,
+                FactionEmojis.arcanum);
     }
 
     @ButtonHandler(GET_COMMANDER_RELIC)

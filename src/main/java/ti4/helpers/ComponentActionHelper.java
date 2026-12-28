@@ -600,7 +600,9 @@ public class ComponentActionHelper {
                     FactionEmojis.Sol));
         }
         if (p1.hasAbility("contraband_auction") && !p1.getExhaustedAbilities().contains("contraband_auction")) {
-            compButtons.add(Buttons.green(factionChecker + prefix + "ability_Contraband", "Contraband Auction"));
+            compButtons.add(Buttons.green(
+                    factionChecker + prefix + "ability_Contraband",
+                    Mapper.getAbility("contraband_auction").localizedName(Lang.of(game))));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(p1, "tyriscommander")) {
             TyrisLeaderHandler.addCommanderActionButton(p1, factionChecker, prefix, compButtons);
@@ -609,8 +611,10 @@ public class ComponentActionHelper {
                 && (game.isFowMode()
                         || !ButtonHelperAbilities.getTilesToMutineers(game, p1).isEmpty())
                 && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))) {
-            Button abilityButton =
-                    Buttons.green(factionChecker + prefix + "ability_mutineers", "Mutineers", FactionEmojis.sarcosa);
+            Button abilityButton = Buttons.green(
+                    factionChecker + prefix + "ability_mutineers",
+                    Mapper.getAbility("mutineers").localizedName(Lang.of(game)),
+                    FactionEmojis.sarcosa);
             compButtons.add(abilityButton);
         }
         if (ButtonHelperSCs.findUsedFacilities(game, p1).contains("facilitycorefactory")) {
@@ -643,7 +647,9 @@ public class ComponentActionHelper {
         if (p1.hasAbility("mantle_cracking")
                 && !ButtonHelperAbilities.getMantleCrackingButtons(p1, game).isEmpty()) {
             Button abilityButton = Buttons.green(
-                    factionChecker + prefix + "ability_mantlecracking", "Mantle Crack", FactionEmojis.gledge);
+                    factionChecker + prefix + "ability_mantlecracking",
+                    Mapper.getAbility("mantle_cracking").localizedName(Lang.of(game)),
+                    FactionEmojis.gledge);
             compButtons.add(abilityButton);
         }
         if (p1.hasAbility("stall_tactics") && !p1.getActionCards().isEmpty()) {
@@ -686,7 +692,7 @@ public class ComponentActionHelper {
         if (ArdentiaAbilityHandler.canUseBorrowedAuthority(p1, game)) {
             Button abilityButton = Buttons.green(
                     factionChecker + prefix + "ability_borrowedAuthority",
-                    "Borrowed Authority",
+                    Mapper.getAbility("borrowed_authority").localizedName(Lang.of(game)),
                     FactionEmojis.ardentia);
             compButtons.add(abilityButton);
         }

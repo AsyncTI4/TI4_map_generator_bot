@@ -58,11 +58,17 @@ public class AeternaAbilityHandler {
     }
 
     public static Button getHalfMoonButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + "newMoonChoose", "Use Half Moon");
+        return Buttons.green(
+                player.factionButtonChecker() + "newMoonChoose",
+                Msg.of("common.actionMenu.use.button").with("name", "Half Moon"),
+                player);
     }
 
     public static Button getNewMoonButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + "newMoonCapture", "Use New Moon");
+        return Buttons.green(
+                player.factionButtonChecker() + "newMoonCapture",
+                Msg.of("common.actionMenu.use.button").with("name", "New Moon"),
+                player);
     }
 
     public static boolean canReturnCapturedNeutralUnits(Game game, Player player, int minimumCost) {

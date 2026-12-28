@@ -68,7 +68,8 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("genericModifyAllTiles_", "");
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), "genericModifyAllTiles", "place");
-        String message = player.getRepresentation() + ", use the buttons to modify units. ";
+        String message =
+                Msg.of("common.units.modify.use").with("player", player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
