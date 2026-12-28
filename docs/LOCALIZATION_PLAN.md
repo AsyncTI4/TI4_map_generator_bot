@@ -21,7 +21,7 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 
 **Out of v1, possibly for good:**
 - All other homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files. Exception (2026-12-26): Discordant Stars, Uncharted Space and Absol's agendas have published Russian print files. Their names and rules text live in `homebrew_*.json` overlays next to the official `component-names.json`. A Russian name shared with an official component always resolves to the official one. Where the printed Russian card has different rules than the bot's component, only the name is translated. Absol's relics, technologies and units have no Russian print file: they reuse the official Russian name and keep English rules text. Homebrew message flows stay English.
-- Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play and has the highest copyright exposure. Exception (2026-12-28): the short flavour text on exploration cards, relics, action cards, leaders and planets uses the Russian reference workbook, in the overlays' `flavorText` field.
+- Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play. Exception (2026-12-28): the short flavour text on exploration cards, relics, action cards, leaders and planets is the official translation, given to the project by its translator. It comes from the Russian reference workbook and is stored in the overlays' `flavorText` fields.
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.
 - Pre-rendered art with English baked in: tiles, `strat_cards`, `hover_images`, `quick_reference`, and the 1,208 `imageURL` card scans.
@@ -731,7 +731,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 ## 9. Open questions for the maintainer
 
 1. Do Russian players use the official Hobby World Russian component names at the table, or the English ones? This decides whether Phase 2 name overlays are wanted and how much pressure there is on label length.
-2. Component-name permission was recorded on 2026-12-09 (§7), and rules-text permission on 2026-12-18 (Phase 3).
+2. Component-name permission was recorded on 2026-12-09 (§7), rules-text permission on 2026-12-18 (Phase 3), and on 2026-12-28 the project requester confirmed that the translator gave the project the official translations, flavour text included.
 3. Who are the first translators and the (at least two) reviewers? Is there a Russian community Discord server, and if so, is a guild default language wanted?
 4. Do official Russian editions of Thunder's Edge, Twilight's Fall and the codices exist? If not, where does that terminology come from?
 5. Who may set a game's language, and when? The proposal: the creator at setup, or anyone with game-options rights before round 1. After round 1, changes are only allowed once Phase 0A is done, and are announced. Is a permanent lock after round 1 preferred instead?
