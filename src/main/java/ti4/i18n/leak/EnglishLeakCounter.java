@@ -100,7 +100,7 @@ public class EnglishLeakCounter {
     public static Optional<String> drainReport() {
         long checked = CHECKED_MESSAGES.getAndSet(0);
         List<Map.Entry<String, Long>> leaks = drainLeaks();
-        if (checked == 0) return Optional.empty();
+        if (checked == 0 || leaks.isEmpty()) return Optional.empty();
 
         long leaked = leaks.stream().mapToLong(Map.Entry::getValue).sum();
         String summary = "**English text in Russian games:** " + leaked + " of " + checked + " messages ("
