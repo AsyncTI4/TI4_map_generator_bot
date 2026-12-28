@@ -9,14 +9,13 @@ import ti4.game.Player;
 import ti4.service.game.ArtificialGodsService;
 
 @Data
-public class WebExpeditions {
+public class WebPlanetExpeditions {
+    public record ExpeditionInfo(String cost, String completedBy) {}
 
-    public record ExpeditionInfo(String expedition, String completedBy) {}
-
-    private String planet;
+    private String planetId;
     private List<ExpeditionInfo> expeditions;
 
-    public static List<WebExpeditions> fromGame(Game game) {
+    public static List<WebPlanetExpeditions> fromGame(Game game) {
         if (!game.isThundersEdge()) {
             return null;
         }
@@ -29,11 +28,10 @@ public class WebExpeditions {
         if (game.isArtificialGodsMode()) {
             return fromArtificialGodsGame(game);
         }
-
         return fromThunderEdgeGame(game);
     }
 
-    private static List<WebExpeditions> fromThunderEdgeGame(Game game) {
+    private static List<WebPlanetExpeditions> fromThunderEdgeGame(Game game) {
         Expeditions expeditions = game.getExpeditions();
         return List.of(createPlanetExpeditions(
                 "thundersedge",
@@ -46,8 +44,8 @@ public class WebExpeditions {
                         createExpeditionInfo("actionCards", expeditions.getActionCards(), game))));
     }
 
-    private static List<WebExpeditions> fromArtificialGodsGame(Game game) {
-        List<WebExpeditions> webExpeditions = new ArrayList<>();
+    private static List<WebPlanetExpeditions> fromArtificialGodsGame(Game game) {
+        List<WebPlanetExpeditions> webExpeditions = new ArrayList<>();
         for (String planet : ArtificialGodsService.getPlanetNames()) {
             List<String> expeditionCosts = ArtificialGodsService.getExpeditionCosts(planet);
             List<ExpeditionInfo> expeditions = new ArrayList<>();
@@ -60,15 +58,15 @@ public class WebExpeditions {
         return webExpeditions;
     }
 
-    private static WebExpeditions createPlanetExpeditions(String planet, List<ExpeditionInfo> expeditions) {
-        WebExpeditions webExpeditions = new WebExpeditions();
-        webExpeditions.planet = planet;
+    private static WebPlanetExpeditions createPlanetExpeditions(String planetId, List<ExpeditionInfo> expeditions) {
+        WebPlanetExpeditions webExpeditions = new WebPlanetExpeditions();
+        webExpeditions.planetId = planetId;
         webExpeditions.expeditions = expeditions;
         return webExpeditions;
     }
 
-    private static ExpeditionInfo createExpeditionInfo(String expedition, String completedByFaction, Game game) {
-        return new ExpeditionInfo(expedition, playerColor(completedByFaction, game));
+    private static ExpeditionInfo createExpeditionInfo(String cost, String completedByFaction, Game game) {
+        return new ExpeditionInfo(cost, playerColor(completedByFaction, game));
     }
 
     private static String playerColor(String completedByFaction, Game game) {

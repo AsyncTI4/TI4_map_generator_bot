@@ -19,10 +19,10 @@ import ti4.service.map.HyperlaneStyleService;
 import ti4.website.model.WebBorderAnomalies;
 import ti4.website.model.WebCardPool;
 import ti4.website.model.WebCustomHyperlanes;
-import ti4.website.model.WebExpeditions;
 import ti4.website.model.WebGameState;
 import ti4.website.model.WebLaw;
 import ti4.website.model.WebObjectives;
+import ti4.website.model.WebPlanetExpeditions;
 import ti4.website.model.WebPlayerArea;
 import ti4.website.model.WebScoreBreakdown;
 import ti4.website.model.WebStatTilePositions;
@@ -88,7 +88,7 @@ public class GameWebDataService {
         WebStatTilePositions webStatTilePositions = WebStatTilePositions.fromGame(game);
         WebObjectives webObjectives = WebObjectives.fromGame(game);
         WebCardPool webCardPool = WebCardPool.fromGame(game);
-        List<WebExpeditions> webExpeditions = WebExpeditions.fromGame(game);
+        List<WebPlanetExpeditions> webExpeditions = WebPlanetExpeditions.fromGame(game);
         WebBorderAnomalies webBorderAnomalies = WebBorderAnomalies.fromGame(game);
 
         Map<String, WebScoreBreakdown> playerScoreBreakdowns = new HashMap<>();
@@ -116,7 +116,7 @@ public class GameWebDataService {
         }
 
         Map<String, Object> webData = new LinkedHashMap<>();
-        webData.put("versionSchema", 8);
+        webData.put("versionSchema", 9);
         webData.put("gameState", WebGameState.fromGame(game));
         webData.put("objectives", webObjectives);
         webData.put("playerData", playerDataList);
