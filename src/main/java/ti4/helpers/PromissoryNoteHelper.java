@@ -396,8 +396,9 @@ public class PromissoryNoteHelper {
         if (NivynPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing()
-                            + " may ignore the effects of each anomaly during this tactical action using _Nivyn Guidance_.");
+                    Msg.of("homebrew.nivynGuidance.ignoreAnomalies")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
         }
         if ("dspnfree".equalsIgnoreCase(id)) {
             List<Button> buttons = Helper.getPlaceUnitButtons(
@@ -410,7 +411,9 @@ public class PromissoryNoteHelper {
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", use the buttons to produce up to 2 ships using _Broadcast Teams_.",
+                    Msg.of("homebrew.broadcastTeams.produceShips")
+                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .build(game),
                     buttons);
         }
         if ("bepncryst".equalsIgnoreCase(id)) {

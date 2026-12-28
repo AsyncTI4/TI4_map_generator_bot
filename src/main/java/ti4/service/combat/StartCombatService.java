@@ -868,8 +868,9 @@ public class StartCombatService {
                         && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser", player2, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
-                            player1.getRepresentation()
-                                    + ", your opponent has a _Raider I_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider I_ during this combat must be assigned to non-fighter ships, if able.");
+                            Msg.of("homebrew.vaylerianRaider.hitsOnNonFighters")
+                                    .withPlayer(player1, PlayerForm.REPRESENTATION)
+                                    .build(game));
                 }
                 if (isSpaceCombat
                         && player1.hasUnit("vaylerian_cruiser")
@@ -879,8 +880,9 @@ public class StartCombatService {
                         && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser", player1, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
-                            player2.getRepresentation()
-                                    + ", your opponent has a _Raider I_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider I_ during this combat must be assigned to non-fighter ships, if able.");
+                            Msg.of("homebrew.vaylerianRaider.hitsOnNonFighters")
+                                    .withPlayer(player2, PlayerForm.REPRESENTATION)
+                                    .build(game));
                 }
                 if (player2.hasUnit("vaylerian_cruiser2")
                         && ButtonHelperModifyUnits.getRetreatSystemButtons(
@@ -889,8 +891,9 @@ public class StartCombatService {
                         && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser2", player2, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
-                            player1.getRepresentation()
-                                    + ", your opponent has a _Raider II_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider II_ during this combat cannot be canceled and must be assigned to non-fighter ships, if able.");
+                            Msg.of("homebrew.vaylerianRaider.uncancelableHitsOnNonFighters")
+                                    .withPlayer(player1, PlayerForm.REPRESENTATION)
+                                    .build(game));
                 }
                 if (player1.hasUnit("vaylerian_cruiser2")
                         && ButtonHelperModifyUnits.getRetreatSystemButtons(
@@ -899,8 +902,9 @@ public class StartCombatService {
                         && ButtonHelper.doesPlayerHaveUnitHere("vaylerian_cruiser2", player1, tile)) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
-                            player2.getRepresentation()
-                                    + ", your opponent has a _Raider II_ in this system and you have no legal retreat options. Therefore any hits produced by any _Raider II_ during this combat cannot be canceled and must be assigned to non-fighter ships, if able.");
+                            Msg.of("homebrew.vaylerianRaider.uncancelableHitsOnNonFighters")
+                                    .withPlayer(player2, PlayerForm.REPRESENTATION)
+                                    .build(game));
                 }
             }
         }
@@ -910,14 +914,16 @@ public class StartCombatService {
             if (!game.isFowMode() && ButtonHelper.doesPlayerHaveMechHere("khrask_mech", player2, tile)) {
                 MessageHelper.sendMessageToChannel(
                         threadChannel,
-                        player1.getRepresentation()
-                                + ", your opponent has a _Megalith_ in this system, and as such only those mechs make combat rolls for the first round of combat on their planet.");
+                        Msg.of("homebrew.khraskMegalith.onlyMechsRoll")
+                                .withPlayer(player1, PlayerForm.REPRESENTATION)
+                                .build(game));
             }
             if (!game.isFowMode() && ButtonHelper.doesPlayerHaveMechHere("khrask_mech", player1, tile)) {
                 MessageHelper.sendMessageToChannel(
                         threadChannel,
-                        player2.getRepresentation()
-                                + ", your opponent has a _Megalith_ in this system, and as such only those mechs make combat rolls for the first round of combat on their planet.");
+                        Msg.of("homebrew.khraskMegalith.onlyMechsRoll")
+                                .withPlayer(player2, PlayerForm.REPRESENTATION)
+                                .build(game));
             }
             sendDaxciveAnimatorsStartGroundCombatButton(event, player1, unitHolderName, game);
             sendDaxciveAnimatorsStartGroundCombatButton(event, player2, unitHolderName, game);
