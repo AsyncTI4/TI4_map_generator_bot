@@ -250,7 +250,7 @@ flowchart TD
   - `profile = AiProfile.of(seat)`; `brain = FactionBrainRegistry.forBrainId(profile.brainId())`;
     `prompts = snapshot.promptsFor(seat, brain.publicWindowHandlerPrefixes())`.
   - `canAct = brain present && !profile.isPaused() && AiSettings.isEnabled() && isHealthy(lane, now) &&
-    actionsInLastHour < runawayPressCapPerHour(game)` (150, or 600 at fast pace).
+    !PressCap.isReached` (150 presses in the last hour, or 600 at fast pace; 20 more in the status phase).
   - `canAct`: `AiSeatService.ensureTradePreferences(seatId)` (turns off auto debt clearance once per process), then
     `decide(tick, brain, new AiTurnContext(game, seat, profile, prompts, pressedKeys, memory, now))`. Otherwise
     `AiDecision.idle()`.
@@ -1188,7 +1188,7 @@ performs at most one action for the whole game.
 | Seat paused | `aiPaused` not `RUNNING` (`/ai pause` writes `MANUAL` through `AiSeatService.setPaused`, which also calls `AiRuntime.clearStall`) | `runSeat`, `handleIdle` | | | no decisions, stall cleared, no hand-over unless `/ai delegate`; also blocks the self-play referee for the whole game |
 | `/ai resume` | command (`AiResume`) | `AiRuntime.register` | | | lane re-armed 2.5 s later |
 | Kill switch off | `AI_PLAYERS_ENABLED` false | `mayActOnItsOwn` | | | no decisions and no referee; stall hand-over to the table still happens (see below) |
-| Hourly cap reached | 150 presses in the last hour (600 fast) | `underRunawayPressCap` | | | as kill switch, for that seat |
+| Hourly cap reached | 150 presses in the last hour (600 fast) | `PressCap.isReached` | | | as kill switch, for that seat |
 | Thinking cut short | `ThinkingAborted` or `StackOverflowError` in `brain.decide` | `AiTickRunner.cutShort` | | | `THINKING_ABORTED` fallback record, warning once per round, held for 5 min or until the fingerprint changes; seat goes on to `handleIdle` |
 | A rule throws | `RuntimeException` | `AiTickRunner.decide` | | | error logged, `Idle`; retried every tick |
 | `/game undo` | newest undo number decreases | `AiLane.forgetAfterUndo` | | | seats forget pressed keys, attempts, memory, delegated prompts, stall and loop guard |
@@ -1501,7 +1501,9 @@ no production code runs rollouts.
   or referee press that was not `PRESSED`/`STALE`, or the first `NO_PROGRESS` fallback on an attempt key; delegated
   presses never count.
 - **Hourly cap:** presses (`recordPressed`) in the last 3,600,000 ms `< 150` (600 fast pace), including delegated
-  presses. Announcements, posts, proposals and `STALE` presses are not counted.
+  presses. In `statusScoring` and `statusHomework` a seat has 20 more (`PressCap`): without them a seat that reached
+  the cap in a long run of turns kept the whole table waiting for its scoring. A seat stuck at the cap says so in its
+  fallback line (`stuck: at its hourly press cap`). Announcements, posts, proposals and `STALE` presses are not counted.
 - **Delegation ceilings:** per seat per round 30; per game per round 60 (round from `Game.getRound()`).
 - **Referee dedupe:** `RefereeRules.stateFingerprint` = hash of round, phase, speaker, per-player unscored secret counts
   and sorted stored values; a press key is retried only on a different fingerprint.

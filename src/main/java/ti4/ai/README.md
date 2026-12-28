@@ -169,7 +169,8 @@ class-path scan finds the AI's own `@ButtonHandler`s. Neither of these needs an 
   - a minimum gap of 1.5 s between AI actions (`CHANNEL_FLOOD_GAP`, none at self-play fast pace), so a misbehaving
     seat cannot flood a channel;
   - at most 150 presses per seat per hour (`RUNAWAY_PRESS_CAP_PER_HOUR`, 600 at self-play fast pace), a backstop for a
-    loop that the progress-based guards miss;
+    loop that the progress-based guards miss. In the status phase, where the table waits on every seat, a seat at the
+    cap has 20 more (`PressCap`);
   - at most 2 presses of the same button on an unchanged game state;
   - a health check on failed presses;
   - a 20-second thinking budget checked at span entry;
@@ -1173,7 +1174,7 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Seat paused | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `runSeat`, `handleIdle` |
 |  | `/ai resume` | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `AiRuntime.register` |
 |  | Kill switch off | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `mayActOnItsOwn` |
-|  | Hourly cap reached | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `underRunawayPressCap` |
+|  | Hourly cap reached | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `PressCap.isReached` |
 |  | Thinking cut short | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `AiTickRunner.cutShort` |
 |  | A rule throws | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `AiTickRunner.decide` |
 |  | `/game undo` | [Core runtime, brain, perception and actuation](/src/main/java/ti4/ai/runtime/README.md) | `AiLane.forgetAfterUndo` |

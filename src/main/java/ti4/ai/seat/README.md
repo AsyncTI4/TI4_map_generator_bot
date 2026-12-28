@@ -870,7 +870,7 @@ per tick.
 | `MAX_REPEATED_FALLBACKS` | 5 (stop on the 6th) per `reason@activePlayer@turnStart` | `fallBack` |
 | `MAX_DELEGATIONS_PER_ROUND` | 30 per seat | `fallBack` |
 | `MAX_GAME_DELEGATIONS_PER_ROUND` | 60 per game | `fallBack` |
-| `RUNAWAY_PRESS_CAP_PER_HOUR` | 150 successful presses per seat in a sliding hour (600 at fast pace in self-play) | `mayActOnItsOwn`, referee gate |
+| `RUNAWAY_PRESS_CAP_PER_HOUR` | 150 successful presses per seat in a sliding hour (600 at fast pace in self-play; 20 more in the status phase) | `mayActOnItsOwn`, referee gate |
 | Health | 3 failures / 10 min per game; 10 / 10 min across games | `isHealthy` |
 | `CHANNEL_FLOOD_GAP` | 1.5 s per game (0 at fast pace in self-play, via `channelFloodGap`) | `tickGame` |
 | `REFEREE_DELAY` | 20 s (10 s fast) | `RefereeRules.next`, referee gate |

@@ -310,11 +310,7 @@ class AiTickRunner {
     private static boolean mayActOnItsOwn(SeatTick tick) {
         return AiSettings.isEnabled()
                 && isHealthy(tick.lane(), tick.now())
-                && underRunawayPressCap(tick.game(), tick.state(), tick.now());
-    }
-
-    private static boolean underRunawayPressCap(Game game, AiSeatState state, long now) {
-        return state.actionsInLastHour(now) < AiSettings.runawayPressCapPerHour(game);
+                && !PressCap.isReached(tick.game(), tick.state(), tick.now());
     }
 
     static AiDecision decide(SeatTick tick, FactionBrain brain, AiTurnContext context) {
@@ -522,6 +518,7 @@ class AiTickRunner {
     }
 
     private static String stuckOutcome(SeatTick tick) {
+        if (PressCap.isReached(tick.game(), tick.state(), tick.now())) return "stuck: at its hourly press cap";
         String abort = tick.lane().recentAbort(tick.now(), AiSettings.RECENT_ABORT.toMillis());
         return "stuck: no prompt it can hand over" + (abort.isEmpty() ? "" : " after thinking was cut short: " + abort);
     }
@@ -686,7 +683,7 @@ class AiTickRunner {
         if (now - lane.lastActionAt() < AiSettings.refereeDelay(game).toMillis()) return false;
         boolean seatHeldBack = seats.stream()
                 .anyMatch(seat ->
-                        AiProfile.of(seat).isPaused() || !underRunawayPressCap(game, lane.seat(seat.getUserID()), now));
+                        AiProfile.of(seat).isPaused() || PressCap.isReached(game, lane.seat(seat.getUserID()), now));
         if (seatHeldBack) return false;
         int state = RefereeRules.stateFingerprint(game);
         Optional<RefereePress> press =
