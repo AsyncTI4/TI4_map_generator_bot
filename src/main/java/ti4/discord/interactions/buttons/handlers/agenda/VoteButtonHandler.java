@@ -153,7 +153,7 @@ class VoteButtonHandler {
             } else {
                 outcomeActionRow = AgendaRiderHelper.getLawOutcomeButtons(game, null, "outcome");
             }
-            String lingeringEffects = LingeringAgendaEffects.reminderFor(player, game);
+            String lingeringEffects = LingeringAgendaEffects.voteReminder(player, game);
             if (!lingeringEffects.isEmpty()) {
                 MessageHelper.sendEphemeralMessageToEventChannel(event, lingeringEffects);
             }

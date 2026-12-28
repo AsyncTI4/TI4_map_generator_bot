@@ -973,7 +973,7 @@ public final class AgendaWhensAftersHelper {
             buttons.add(Buttons.declineDeleteButtons(lang));
         }
 
-        msg = LingeringAgendaEffects.reminderFor(player, game) + msg;
+        msg = LingeringAgendaEffects.voteReminder(player, game) + msg;
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

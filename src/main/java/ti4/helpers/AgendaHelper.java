@@ -548,7 +548,7 @@ public final class AgendaHelper {
             }
 
             if (!nextInLine.getColor().equalsIgnoreCase(player.getColor())) {
-                String upToVote = LingeringAgendaEffects.reminderFor(nextInLine, game)
+                String upToVote = LingeringAgendaEffects.voteReminder(nextInLine, game)
                         + Msg.of("agenda.vote.upToVote")
                                 .withPlayer(nextInLine, PlayerForm.UNFOGGED)
                                 .build(nextInLine);
@@ -933,7 +933,7 @@ public final class AgendaHelper {
             }
 
             String message = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n"
-                    + LingeringAgendaEffects.reminderFor(nextInLine, game)
+                    + LingeringAgendaEffects.voteReminder(nextInLine, game)
                     + Msg.of("agenda.vote.upToVote")
                             .withPlayer(nextInLine, PlayerForm.UNFOGGED)
                             .build(nextInLine);
@@ -3082,6 +3082,9 @@ public final class AgendaHelper {
         if (aCount == 1 && game.isShowBanners() && !game.isOmegaPhaseMode()) {
             BannerGenerator.drawPhaseBanner("agenda", game.getRound(), game.getActionsChannel());
         }
+        if (aCount == 1) {
+            LingeringAgendaEffects.announceOnceAtAgendaPhaseStart(game);
+        }
 
         CryypterHelper.checkEnvoyUnlocks(game);
 
@@ -3983,7 +3986,7 @@ public final class AgendaHelper {
         Button forcedAbstain =
                 Buttons.gray("forceAbstainForPlayer_" + player.getFaction(), forceAbstainButton(true), lang);
 
-        String buttonMsg = LingeringAgendaEffects.reminderFor(player, game)
+        String buttonMsg = LingeringAgendaEffects.voteReminder(player, game)
                 + Msg.of("agenda.vote.voteAgain").build(player);
         List<Button> buttons = Arrays.asList(vote, abstain, forcedAbstain);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), buttonMsg, buttons);
