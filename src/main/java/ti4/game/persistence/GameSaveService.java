@@ -903,6 +903,12 @@ class GameSaveService {
             writer.write(Constants.GHOST_COMMANDER_COUNT + " " + player.getGhostCommanderCounter());
             writer.write(System.lineSeparator());
 
+            writer.write(Constants.AHK_SIEVER_GAINED_COUNT + " " + player.getAhkSieverCommoditiesGained());
+            writer.write(System.lineSeparator());
+
+            writer.write(Constants.AHK_SIEVER_CONVERTED_COUNT + " " + player.getAhkSieverCommoditiesConverted());
+            writer.write(System.lineSeparator());
+
             writer.write(Constants.MAGEN_INFANTRY_COUNT + " " + player.getMagenInfantryCounter());
             writer.write(System.lineSeparator());
 

@@ -152,6 +152,7 @@ import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.fow.GMService;
 import ti4.service.game.MonumentsService;
+import ti4.service.leader.AhkSieverIncome;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.ExhaustOnlyAgents;
 import ti4.service.leader.agent.modules.YinAgent;
@@ -1154,7 +1155,8 @@ public class StartCombatService {
                     .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game))))
                     .with("commodities", Arg.raw(player.getCommoditiesRepresentation()))
                     .build(Lang.of(player));
-            List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(player, true, tile);
+            List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(
+                    player, true, AhkSieverIncome.buttonIdSuffix(tile));
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
         }
     }
