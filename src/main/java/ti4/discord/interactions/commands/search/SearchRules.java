@@ -6,9 +6,10 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
-import ti4.model.RuleModel;
 import ti4.model.Source.ComponentSource;
 
 class SearchRules extends SearchComponentModelSubcommand {
@@ -19,6 +20,7 @@ class SearchRules extends SearchComponentModelSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
+        SupportedLanguage language = Lang.of(event, null);
         String searchString = event.getOption(Constants.SEARCH, null, OptionMapping::getAsString);
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
@@ -26,14 +28,14 @@ class SearchRules extends SearchComponentModelSubcommand {
         // single rule
         if (Mapper.isValidRule(searchString)) {
             event.getChannel()
-                    .sendMessageEmbeds(Mapper.getRule(searchString).getRepresentationEmbed())
+                    .sendMessageEmbeds(Mapper.getRule(searchString).getRepresentationEmbed(language))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
         List<MessageEmbed> messageEmbeds = Mapper.getRules().values().stream()
                 .filter(model -> model.search(searchString, source))
-                .map(RuleModel::getRepresentationEmbed)
+                .map(rule -> rule.getRepresentationEmbed(language))
                 .toList();
         SearchHelper.sendSearchEmbedsToEventChannel(event, messageEmbeds);
     }

@@ -23,6 +23,7 @@ import ti4.model.PlanetModel;
 import ti4.model.PromissoryNoteModel;
 import ti4.model.PublicObjectiveModel;
 import ti4.model.RelicModel;
+import ti4.model.RuleModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
 import ti4.model.TechnologyModel;
@@ -42,7 +43,18 @@ public enum ModelType {
     SECRET_OBJECTIVE("secret_objectives", Mapper::getSecretObjective, SecretObjectiveModel::getName, "text"),
     PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName, "text"),
     RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName", "text"),
-    EXPLORE("explores", Mapper::getExplore, ExploreModel::getName, "text"),
+    EXPLORE("explores", Mapper::getExplore, ExploreModel::getName, "text", "flavorText"),
+    RULE(
+            "rules",
+            Mapper::getRule,
+            RuleModel::rawTitle,
+            "description",
+            "fieldTitle1",
+            "fieldText1",
+            "fieldTitle2",
+            "fieldText2",
+            "fieldTitle3",
+            "fieldText3"),
     TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName", "text"),
     UNIT("units", Mapper::getUnit, UnitModel::getName, "ability"),
     PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName", "legendaryAbilityName", "artworkName"),
@@ -108,6 +120,7 @@ public enum ModelType {
             case PublicObjectiveModel ignored -> PUBLIC_OBJECTIVE;
             case RelicModel ignored -> RELIC;
             case ExploreModel ignored -> EXPLORE;
+            case RuleModel ignored -> RULE;
             case TechnologyModel ignored -> TECHNOLOGY;
             case UnitModel ignored -> UNIT;
             case PlanetModel ignored -> PLANET;

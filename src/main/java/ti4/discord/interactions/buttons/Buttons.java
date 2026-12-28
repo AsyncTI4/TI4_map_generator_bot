@@ -174,10 +174,8 @@ public final class Buttons {
             gray("playerPref_personalPingInterval", "Personal Ping Interval");
 
     // Map buttons
-    private static final Button REFRESH_CARDS_INFO = green("cardsInfo", "Cards Info");
     public static final Button SHOW_DECKS = blue("offerDeckButtons", "Show Decks");
     public static final Button REFRESH_MAP = gray("showGameAgain", "Refresh Map");
-    private static final Button PLAYER_INFO = green("gameInfoButtons", "Player Info");
 
     public static final List<Button> REFRESH_INFO_BUTTONS = List.of(
             REFRESH_AC_INFO,
@@ -238,28 +236,30 @@ public final class Buttons {
     public static List<Button> mapImageButtons(Game game, @Nullable String segment) {
         List<Button> buttons = mapImageButtons(game);
         if (segment != null) {
-            buttons.replaceAll(button -> REFRESH_MAP.equals(button)
-                    ? gray(MapSegmentService.withSegment("showGameAgain", segment), "Refresh Map")
+            buttons.replaceAll(button -> "showGameAgain".equals(button.getCustomId())
+                    ? gray(MapSegmentService.withSegment("showGameAgain", segment), button.getLabel())
                     : button);
         }
         return buttons;
     }
 
     public static List<Button> mapImageButtons(Game game) {
+        SupportedLanguage language = game == null ? SupportedLanguage.EN : Lang.of(game);
         List<Button> buttonsWeb = new ArrayList<>();
         if (game != null && !game.isFowMode()) {
             if (AsyncTi4WebsiteHelper.uploadsEnabled()) {
                 String url = "https://asyncti4.com/game/" + game.getName() + "/newui";
-                buttonsWeb.add(Button.link(url, "Website View"));
+                buttonsWeb.add(Button.link(
+                        url, Msg.of("common.mapImage.website.button").build(language)));
             }
-            buttonsWeb.add(PLAYER_INFO);
+            buttonsWeb.add(green("gameInfoButtons", Msg.of("common.mapImage.playerInfo.button"), language));
         }
-        buttonsWeb.add(REFRESH_CARDS_INFO);
-        buttonsWeb.add(SHOW_DECKS);
+        buttonsWeb.add(green("cardsInfo", Msg.of("common.mapImage.cardsInfo.button"), language));
+        buttonsWeb.add(blue("offerDeckButtons", Msg.of("fow.gm.decks.button"), language));
         if (game != null && game.isTwilightsFallMode()) {
-            buttonsWeb.add(green("showSpliceDecks", "Show Twilight Fall Decks"));
+            buttonsWeb.add(green("showSpliceDecks", Msg.of("common.mapImage.spliceDecks.button"), language));
         }
-        buttonsWeb.add(REFRESH_MAP);
+        buttonsWeb.add(gray("showGameAgain", Msg.of("common.refreshMap.button"), language));
         return buttonsWeb;
     }
 

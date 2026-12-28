@@ -2262,7 +2262,10 @@ public class ExploreService {
             Collections.sort(discard);
             Integer discardCount = discard.size();
 
-            String typeName = currentType.substring(0, 1).toUpperCase() + currentType.substring(1);
+            String typeName = Msg.of("explore.deckInfo.type")
+                    .with("type", raw(currentType.toLowerCase()))
+                    .with("name", raw(currentType.substring(0, 1).toUpperCase() + currentType.substring(1)))
+                    .build(game);
             info.append(Msg.of("explore.deckInfo.deck")
                             .with("type", raw(typeName))
                             .with("count", raw(deckCount))
@@ -2274,7 +2277,8 @@ public class ExploreService {
                             true,
                             fullText,
                             ExploreEmojis.getTraitEmoji(currentType).toString(),
-                            emptyLine))
+                            emptyLine,
+                            Lang.of(game)))
                     .append('\n');
 
             info.append(Msg.of("explore.deckInfo.discards")
@@ -2287,7 +2291,8 @@ public class ExploreService {
                     false,
                     fullText,
                     ExploreEmojis.getTraitEmoji(currentType).toString(),
-                    emptyLine));
+                    emptyLine,
+                    Lang.of(game)));
 
             if (types.indexOf(currentType) != types.size() - 1) {
                 info.append("​"); // add a zero width space at the end to cement newlines between sets of explores
@@ -2298,7 +2303,12 @@ public class ExploreService {
     }
 
     private static String listNames(
-            List<String> deck, boolean showPercents, boolean showFullText, String emoji, String emptyLine) {
+            List<String> deck,
+            boolean showPercents,
+            boolean showFullText,
+            String emoji,
+            String emptyLine,
+            SupportedLanguage language) {
         int deckCount = deck.size();
         double deckDrawChance = deckCount == 0 ? 0.0 : 1.0 / deckCount;
         NumberFormat formatPercent = NumberFormat.getPercentInstance();
@@ -2318,7 +2328,7 @@ public class ExploreService {
                 .toList();
         int index = 1;
         for (Map.Entry<String, List<ExploreModel>> entry : orderedExplores) {
-            String exploreName = entry.getKey();
+            String exploreName = entry.getValue().getFirst().localizedName(language);
             List<String> ids =
                     entry.getValue().stream().map(ExploreModel::getId).toList();
 
@@ -2335,7 +2345,11 @@ public class ExploreService {
                 if (showPercents && ids.size() > 1) {
                     sb.append(" - ").append(formatPercent.format(deckDrawChance * ids.size()));
                 }
-                sb.append("\n> ").append(entry.getValue().getFirst().getText().replace("\n", "\n> "));
+                sb.append("\n> ")
+                        .append(entry.getValue()
+                                .getFirst()
+                                .localizedText(language)
+                                .replace("\n", "\n> "));
             } else {
                 sb.append("1. ")
                         .append(emoji)
