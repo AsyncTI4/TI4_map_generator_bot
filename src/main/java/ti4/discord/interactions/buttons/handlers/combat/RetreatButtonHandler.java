@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
@@ -120,12 +121,19 @@ class RetreatButtonHandler {
         String both = buttonID.replace("retreatUnitsFrom_", "");
         String pos1 = both.split("_")[0];
         String pos2 = both.split("_")[1];
+        if (VaylerianUnitHandler.isRetreatBlocked(game, player, pos1, pos2)) {
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "The Lost Cause prevents retreating to that system.");
+            ButtonHelper.deleteTheOneButton(event);
+            return;
+        }
         if (player.hasUnlockedBreakthrough("kalorabt")) {
             KaloraBreakthroughHandler.bypassOperationsRetreat(player, game, game.getTileByPosition(pos1), event);
         }
         ThirtyKExploreHooks.beforeRetreatInto(game, player, game.getTileByPosition(pos2));
         WftvMonumentsHandler.resolveQueensMemoryOnRetreat(event, game, player, pos1, pos2);
         ButtonHelperModifyUnits.retreatSpaceUnits(buttonID, event, game, player);
+        VaylerianUnitHandler.clearCombat(game, pos1);
         if (buttonID.contains(VaylerianPromissoryHandler.RETREAT_MARKER)) {
             Tile destination = game.getTileByPosition(pos2);
             if (destination != null && !CommandCounterHelper.hasCC(player, destination)) {

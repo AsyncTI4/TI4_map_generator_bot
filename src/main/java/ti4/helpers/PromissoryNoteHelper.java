@@ -15,7 +15,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.AxisPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mirveda.MirvedaPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.RhodunPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
@@ -387,6 +389,12 @@ public class PromissoryNoteHelper {
         }
         if (GhotiPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
             GhotiPromissoryHandler.offerSystems(game, player);
+        }
+        if (MirvedaPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            MirvedaPromissoryHandler.offerPlanets(game, player);
+        }
+        if (RhodunPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            RhodunPromissoryHandler.announceUse(player);
         }
         if (NivynPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToChannel(

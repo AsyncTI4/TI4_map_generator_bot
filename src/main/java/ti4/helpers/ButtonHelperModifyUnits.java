@@ -25,6 +25,8 @@ import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PrecisionTargetingLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.kollecc.KolleccUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
@@ -1468,7 +1470,7 @@ public final class ButtonHelperModifyUnits {
         Set<String> positions = getRetreatPositions(player, game, pos1);
         for (String pos2 : positions) {
             Tile tile = game.getTileByPosition(pos2);
-            if (tile == null) {
+            if (tile == null || VaylerianUnitHandler.isRetreatBlocked(game, player, pos1, pos2)) {
                 continue;
             }
             boolean skipNonFrontierEmptySystem = !Mapper.getFrontierTileIds().contains(tile.getTileID())
@@ -1485,7 +1487,9 @@ public final class ButtonHelperModifyUnits {
             }
         }
         Tile queensMemoryTile = WftvMonumentsHandler.getQueensMemoryRetreatTile(game, player, pos1, positions);
-        if (queensMemoryTile != null && canRetreatTo(game, player, queensMemoryTile, skilled, feint)) {
+        if (queensMemoryTile != null
+                && !VaylerianUnitHandler.isRetreatBlocked(game, player, pos1, queensMemoryTile.getPosition())
+                && canRetreatTo(game, player, queensMemoryTile, skilled, feint)) {
             buttons.add(Buttons.gray(
                     factionChecker + "retreatUnitsFrom_" + pos1 + "_" + queensMemoryTile.getPosition() + skilledS,
                     Msg.of("common.retreatToExhaustsQueenSMemory.button")
@@ -1606,8 +1610,10 @@ public final class ButtonHelperModifyUnits {
                 }
             }
         }
-        Button concludeMove =
-                Buttons.gray(factionChecker + "deleteButtons", Msg.of("tactical.retreat.done.button"), lang);
+        String doneId = KolleccUnitHandler.hasRetreat(game, player, pos1, pos2)
+                ? "kolleccFinishRetreat_" + pos1 + "_" + pos2
+                : "deleteButtons";
+        Button concludeMove = Buttons.gray(factionChecker + doneId, Msg.of("tactical.retreat.done.button"), lang);
         buttons.add(concludeMove);
         CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean");
         return buttons;
@@ -2194,6 +2200,7 @@ public final class ButtonHelperModifyUnits {
                 buttonID, event.getButton().getLabel());
         MoveUnitService.moveUnits(
                 event, src, game, player.getColor(), amount + " " + unitType + " " + planet, dest, "space", damaged);
+        KolleccUnitHandler.recordRetreat(game, player, pos1, pos2, beforeRetreat, sourceHolder);
         GameEventDraft.stageRetreat(game, player, pos1, planet, pos2, Constants.SPACE, beforeRetreat, sourceHolder);
 
         List<Button> systemButtons = getRetreatingGroundTroopsButtons(player, game, pos1, pos2);
@@ -2256,9 +2263,17 @@ public final class ButtonHelperModifyUnits {
 
         UnitHolder sourceSpace = tile1.getSpaceUnitHolder();
         Map<UnitKey, List<Integer>> unitsByState = sourceSpace.getUnitsByStateForPlayer(player);
+        boolean kolleccFlagshipRetreating = ButtonHelper.doesPlayerHaveFSHere("kollecc_flagship", player, tile1);
+        Map<UnitKey, List<Integer>> kolleccBefore =
+                kolleccFlagshipRetreating ? GameEventDraft.snapshotRetreatUnits(player, sourceSpace) : Map.of();
+        KolleccUnitHandler.clearRetreat(game, player);
         String unitList = sourceSpace.getPlayersUnitListOnHolder(player);
 
         MoveUnitService.moveUnits(event, tile1, game, player.getColor(), unitList, tile2, Constants.SPACE);
+
+        if (kolleccFlagshipRetreating) {
+            KolleccUnitHandler.startRetreat(game, player, pos1, pos2, kolleccBefore, sourceSpace);
+        }
 
         GameEventDraft.stageRetreat(
                 game, player, pos1, Constants.SPACE, pos2, Constants.SPACE, unitsByState, sourceSpace);

@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.florzen
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mykomentori.MykomentoriTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.RhodunPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
@@ -1429,6 +1430,24 @@ public class PlayerTechService {
             payType = "res";
         }
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, payType + "tech");
+        if (isResearch && RhodunPromissoryHandler.hasNote(player)) {
+            Button favor = Buttons.gray(
+                    player.factionButtonChecker() + "useFavorOfRhodun",
+                    Msg.of("tech.favorOfRhodun.button"),
+                    Lang.of(player),
+                    FactionEmojis.zealots);
+            if (player.getCardsInfoThread() != null
+                    && event.getChannel()
+                            .getId()
+                            .equals(player.getCardsInfoThread().getId())) {
+                buttons.add(favor);
+            } else {
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCardsInfoThread(),
+                        Msg.of("tech.favorOfRhodun.paymentPrompt").build(player),
+                        List.of(favor));
+            }
+        }
         if (isResearch
                 && player.hasUnlockedBreakthrough("kyrobt")
                 && !player.getActionCards().isEmpty()) {
