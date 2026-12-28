@@ -62,6 +62,7 @@ import ti4.service.game.EndPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.PlayHeroService;
 import ti4.service.leader.agent.modules.homebrew.EdynAgent;
+import ti4.service.leader.agent.modules.homebrew.TnelisAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.ValhavnAgent;
 import ti4.service.map.RefractureRulesService;
 import ti4.service.megagame.MegagameGroupService;
@@ -165,6 +166,7 @@ public class EndTurnService {
         MonumentsDSButtonHandler.clearMirrorforgeActionState(game, player);
         BlueReverieTechHelper.clearProductionBiomes(game, player);
         TnelisUnitHandler.clearDeployState(game, player);
+        TnelisAgent.clearChosenShips(game);
         if (player.hasAbility("phantom_energy")) {
             TyrisAbilityHandler.cleanupPhantomEnergy(game, player);
         }

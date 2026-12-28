@@ -146,6 +146,7 @@ import ti4.service.emoji.ExploreEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
+import ti4.service.leader.agent.modules.homebrew.TnelisAgent;
 import ti4.service.map.RefractureRulesService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.DestroyUnitService;
@@ -2162,12 +2163,6 @@ public class CombatRollService {
                 numOfUnit = 1;
                 game.setStoredValue("EBSFaction", "");
             }
-            if (rollType == CombatRollType.bombardment
-                    && numRollsPerUnit > 1
-                    && "destroyer".equalsIgnoreCase(unitModel.getBaseType())) {
-                numOfUnit = 1;
-                game.setStoredValue("TnelisAgentFaction", "");
-            }
             boolean usingMetali = unitModel.getAfbDieCount() == 0 && unitModel.getAfbDieCount(player) == 3;
             if (rollType == CombatRollType.AFB && usingMetali) {
                 numOfUnit = 1;
@@ -3705,6 +3700,7 @@ public class CombatRollService {
         Map<UnitModel, Integer> flatOutput = new LinkedHashMap<>();
         output.forEach((k, v) -> flatOutput.merge(k.getLeft(), v, Integer::sum));
         checkBadUnits(player, event, unitsByAsyncId, flatOutput);
+        TnelisAgent.addBombardingShip(player, tile, output);
         if (player.getGame() != null && player.getGame().playerHasLeaderUnlockedOrAlliance(player, "kaloracommander")) {
             KaloraLeaderHandler.addCommanderBombardmentUnits(player, tile, output);
         }

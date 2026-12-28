@@ -129,8 +129,9 @@ class BombardmentButtonHandler {
             String sourceId = mod.getAsyncId();
             String unit = capitalize(mod.getBaseType());
             int totalUnits = entry.getValue();
-            int totalGalvanized =
-                    entry.getKey().getValue().getGalvanizedUnitCount(mod.getUnitType(), player.getColorID());
+            int totalGalvanized = Math.min(
+                    totalUnits,
+                    entry.getKey().getValue().getGalvanizedUnitCount(mod.getUnitType(), player.getColorID()));
             int totalNormal = totalUnits - totalGalvanized;
 
             List<BombardmentAssignment> assignments = assignedUnits.stream()

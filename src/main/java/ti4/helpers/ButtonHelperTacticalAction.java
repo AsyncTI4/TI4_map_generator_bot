@@ -148,6 +148,7 @@ import ti4.service.leader.agent.AgentLifecycle;
 import ti4.service.leader.agent.modules.EmpyreanAgent;
 import ti4.service.leader.agent.modules.L1z1xAgent;
 import ti4.service.leader.agent.modules.homebrew.CeldauriAgent;
+import ti4.service.leader.agent.modules.homebrew.TnelisAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.DreamAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.NatauAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.QhetAgent;
@@ -190,6 +191,7 @@ public final class ButtonHelperTacticalAction {
         ScrapyardAbilitiesHandler.resolveEndOfTacticalAction(game, player, event);
         ScrapyardLeaderHandler.clearCommanderModifiers(game);
         ScrapyardTechHandler.clearHotswapping(game);
+        TnelisAgent.clearChosenShips(game);
         SarcosaCommanderHandler.clearAdjacency(game, player);
         DreamFactionTechHandler.clearNonEuclideanGeometries(game, player);
         NatauAgent.clearAgentAdjacency(game, player);

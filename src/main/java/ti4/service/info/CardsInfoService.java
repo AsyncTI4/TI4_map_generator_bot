@@ -447,6 +447,13 @@ public class CardsInfoService {
         if (player.hasUnexhaustedLeader("zelianagent")) {
             buttons.add(Buttons.gray("getAgentSelection_zelianagent", useAgent("Zelian"), lang, FactionEmojis.zelian));
         }
+        if (player.hasUnexhaustedLeader("tnelisagent")) {
+            buttons.add(Buttons.gray(
+                    "getAgentSelection_tnelisagent",
+                    Msg.of("cardsinfo.useAgent.button").with("faction", Arg.raw("Tnelis")),
+                    lang,
+                    FactionEmojis.tnelis));
+        }
         if (player.hasUnexhaustedLeader("mirvedaagent")) {
             buttons.add(
                     Buttons.gray("getAgentSelection_mirvedaagent", useAgent("Mirveda"), lang, FactionEmojis.mirveda));

@@ -469,11 +469,6 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
                     .orElse(0);
         }
         if (!player.getGame().getStoredValue("BlitzFaction").equalsIgnoreCase(player.getFaction())) {
-            if (player.getGame().getStoredValue("TnelisAgentFaction").equalsIgnoreCase(player.getFaction())
-                    && bombardDieCount == 0
-                    && afbDieCount > 0) {
-                return afbDieCount;
-            }
             return bombardDieCount;
         } else {
             if (getIsShip() && !"fighter".equalsIgnoreCase(baseType) && bombardDieCount == 0) {
@@ -496,11 +491,6 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
                     .orElse(0);
         }
         if (!player.getGame().getStoredValue("BlitzFaction").equalsIgnoreCase(player.getFaction())) {
-            if (player.getGame().getStoredValue("TnelisAgentFaction").equalsIgnoreCase(player.getFaction())
-                    && bombardDieCount == 0
-                    && afbDieCount > 0) {
-                return afbHitsOn;
-            }
             return bombardHitsOn;
         } else {
             if (isShip != null && isShip && !"fighter".equalsIgnoreCase(baseType) && bombardDieCount == 0) {

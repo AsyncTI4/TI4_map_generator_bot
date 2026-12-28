@@ -23,11 +23,12 @@ class HomebrewFlagAgentsTest extends BaseTi4Test {
     }
 
     @Test
-    void tnelisAlwaysResolvesForItsHolder() {
+    void tnelisNamesTheOwnerOfTheShip() {
         AgentModuleFixture fixture = new AgentModuleFixture("tnelis");
         TnelisAgent tnelis = new TnelisAgent();
 
-        assertThat(tnelis.decode(fixture.game, fixture.user, "anything")).contains(fixture.user);
+        assertThat(tnelis.decode(fixture.game, fixture.user, "tnelis")).contains(fixture.user);
+        fixture.assertDecodesTargets(tnelis);
         assertOwnedAgentButton(TnelisAgent.button(fixture.user), fixture.user, "exhaustAgent_tnelisagent_tnelis");
     }
 
