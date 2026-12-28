@@ -91,7 +91,7 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
     }
 
     @Test
-    void homebrewPromptsTranslateTheSentenceWhilePreservingUnsourcedNames() {
+    void homebrewPromptsTranslateTheSentenceAndTheTokenName() {
         Msg gained = Msg.of("explore.quantum.gained")
                 .with("owner", "@Ann")
                 .with("player", "@Bob")
@@ -107,7 +107,7 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
                         .with("origin", "102")
                         .with("system", "103")
                         .build(RU))
-                .isEqualTo("@Ann переместил жетон **Glory** из системы 102 в систему 103.");
+                .isEqualTo("@Ann переместил жетон **«Слава»** из системы 102 в систему 103.");
     }
 
     @Test
