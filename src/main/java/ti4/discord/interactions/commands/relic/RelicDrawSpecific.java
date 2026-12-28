@@ -11,7 +11,6 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.TeHelperUnits;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -37,7 +36,7 @@ class RelicDrawSpecific extends GameStateSubcommand {
         if (!allRelics.contains(relicID) && !forced) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("explore.relic.command.notInDeck").with("relic", Arg.raw(relicID)),
+                    Msg.of("explore.relic.command.notInDeck").with("relic", relicID),
                     getGame());
             return;
         }

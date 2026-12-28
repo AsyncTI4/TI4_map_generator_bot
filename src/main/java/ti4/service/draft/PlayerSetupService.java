@@ -438,9 +438,7 @@ public class PlayerSetupService {
             buttons.add(Buttons.PLACE_A_TOMB_TOKEN);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("setup.afterDraft.tomb")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("setup.afterDraft.tomb").withPlayer(player).build(game),
                     buttons);
         }
         if (player.hasAbility("tomebound_tutelage")) {
@@ -572,9 +570,7 @@ public class PlayerSetupService {
             AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "12 infantry");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.afterDraft.infantry")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("setup.afterDraft.infantry").withPlayer(player).build(game));
         }
         if (player.hasAbility("mechanized_military")) {
             String unitID = AliasHandler.resolveUnit("mech");
@@ -594,9 +590,7 @@ public class PlayerSetupService {
         if ("scrapyard".equalsIgnoreCase(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.afterDraft.fleet")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("setup.afterDraft.fleet").withPlayer(player).build(game));
             ButtonHelper.offerBuildOrRemove(player, game, player.getHomeSystemTile());
         }
         if (player.hasAbility("call_of_the_haunted")) {
@@ -616,17 +610,13 @@ public class PlayerSetupService {
             player.addRelic("half_moonphase");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.afterDraft.moon")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("setup.afterDraft.moon").withPlayer(player).build(game));
         }
         if (player.hasAbility("initiation")) {
             LunariumAbilityHandler.setFactionSheetCCs(game, player, 1);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.afterDraft.initiation")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("setup.afterDraft.initiation").withPlayer(player).build(game));
         }
         if (player.hasAbility("thrones_of_ruin")) {
             MessageHelper.sendMessageToChannel(
@@ -637,9 +627,7 @@ public class PlayerSetupService {
         if (player.hasAbility("matters_of_state")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("setup.afterDraft.balance")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("setup.afterDraft.balance").withPlayer(player).build(game),
                     ButtonHelper.getBalanceButtons(player));
         }
         if (player.hasAbility("harvest")) {

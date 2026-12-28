@@ -15,7 +15,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -46,7 +45,7 @@ public class KaloraBreakthroughHandler {
                         .build(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         String msg = Msg.of("homebrew.kaloraBreakthrough.ifYouJustDestroyedTheLast")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
@@ -62,7 +61,7 @@ public class KaloraBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.kaloraBreakthrough.committed1InfantryFromTheSpace")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

@@ -7,7 +7,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.objectives.CustomObjective;
@@ -30,7 +29,7 @@ public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
             MessageHelper.sendMessageToCorrectChannel(
                     playerWL,
                     Msg.of("agenda.resolve.customObjective.scored")
-                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
+                            .withPlayer(playerWL)
                             .with("objective", SEED_OF_AN_EMPIRE));
             Helper.checkEndGame(game, playerWL);
             if (playerWL.getTotalVictoryPoints() >= game.getVp()) {
@@ -49,7 +48,7 @@ public class SeedEmpireAgendaResolver implements ForAgainstAgendaResolver {
             MessageHelper.sendMessageToCorrectChannel(
                     playerWL,
                     Msg.of("agenda.resolve.customObjective.scored")
-                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
+                            .withPlayer(playerWL)
                             .with("objective", SEED_OF_AN_EMPIRE));
             Helper.checkEndGame(game, playerWL);
             if (playerWL.getTotalVictoryPoints() >= game.getVp()) {

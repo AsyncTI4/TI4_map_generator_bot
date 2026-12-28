@@ -81,7 +81,7 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
             MessageHelper.sendMessageToChannelWithButtons(
                     agentOwner.getCardsInfoThread(),
                     Msg.of("homebrew.edynBrAgent.committedUnitsToYouMayExhaust")
-                            .withPlayer(agentOwner, PlayerForm.REPRESENTATION)
+                            .withPlayer(agentOwner)
                             .with("player2", Arg.player(landingPlayer, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                             .build(game),

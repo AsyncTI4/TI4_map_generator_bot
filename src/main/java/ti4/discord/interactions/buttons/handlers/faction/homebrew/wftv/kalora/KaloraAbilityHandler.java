@@ -23,7 +23,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -237,7 +236,7 @@ public class KaloraAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     opponent.getCorrectChannel(),
                     Msg.of("homebrew.kaloraAbility.1OfYourCommandTokensWas")
-                            .withPlayer(opponent, PlayerForm.REPRESENTATION)
+                            .withPlayer(opponent)
                             .with("system", activeTile.getRepresentationForButtons(game, opponent))
                             .build(game));
         }

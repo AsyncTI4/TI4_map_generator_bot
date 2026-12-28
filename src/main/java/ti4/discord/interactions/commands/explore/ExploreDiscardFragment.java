@@ -55,8 +55,8 @@ class ExploreDiscardFragment extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("explore.command.notEnoughFragments")
-                            .with("count", Arg.raw(String.valueOf(count)))
-                            .with("faction", Arg.raw(player.getFaction())),
+                            .with("count", count)
+                            .with("faction", player.getFaction()),
                     getGame());
             return;
         }
@@ -71,8 +71,8 @@ class ExploreDiscardFragment extends GameStateSubcommand {
                 event,
                 Msg.of("explore.command.discardedFragments")
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("count", Arg.raw(String.valueOf(count)))
-                        .with("fragment", Arg.raw(fragmentModel.getName())),
+                        .with("count", count)
+                        .with("fragment", fragmentModel.getName()),
                 getGame());
     }
 }

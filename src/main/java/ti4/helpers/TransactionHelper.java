@@ -1257,13 +1257,13 @@ public class TransactionHelper {
         if (hiddenAgendaBlocksTransactions(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player),
                     lang);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("transaction.start.choosePlayer").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("transaction.start.choosePlayer").withPlayer(player),
                 lang,
                 buttons);
     }
@@ -1594,7 +1594,7 @@ public class TransactionHelper {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
                                     Msg.of("transaction.new.promissoryNotes.nullOwner")
-                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .withPlayer(player)
                                             .with(
                                                     "number",
                                                     String.valueOf(p1.getPromissoryNotes()
@@ -2002,7 +2002,7 @@ public class TransactionHelper {
                 Msg offerMessage = Msg.of("transaction.send.public")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("offer", Arg.raw(publicOfferText));
+                        .with("offer", publicOfferText);
                 MessageHelper.sendMessageToChannel(tableTalkChannel, offerMessage, game);
             }
         }
@@ -2033,9 +2033,7 @@ public class TransactionHelper {
                 Msg.of("transaction.send.yours")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                        .with(
-                                "offer",
-                                Arg.raw(buildTradeOfferText(player, p2, game, false, pillageNotice, senderLang))),
+                        .with("offer", buildTradeOfferText(player, p2, game, false, pillageNotice, senderLang)),
                 senderLang,
                 buttons);
 
@@ -2069,9 +2067,9 @@ public class TransactionHelper {
     private static String receivedOffer(
             Game game, Player p1, Player p2, PillageNotice pillageNotice, SupportedLanguage lang) {
         return Msg.of("transaction.send.received")
-                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                .withPlayer(p2)
                 .with("sender", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
-                .with("offer", Arg.raw(buildTradeOfferText(p1, p2, game, false, pillageNotice, lang)))
+                .with("offer", buildTradeOfferText(p1, p2, game, false, pillageNotice, lang))
                 .build(lang);
     }
 
@@ -2126,18 +2124,17 @@ public class TransactionHelper {
             List<String> pillaged = pillagerToPillaged.getValue();
             boolean hasSecond = pillaged.size() > 1;
             Msg line = Msg.of("transaction.pillage.line")
-                    .with("tg", MiscEmojis.tg.toString())
-                    .with("first", Arg.raw(pillaged.getFirst()))
+                    .with("tg", MiscEmojis.tg)
+                    .with("first", pillaged.getFirst())
                     .with(
                             "second",
-                            Arg.raw(
-                                    hasSecond
-                                            ? String.join(
-                                                    " " + Msg.of("common.and").build(lang) + " ",
-                                                    pillaged.subList(1, pillaged.size()))
-                                            : ""))
+                            hasSecond
+                                    ? String.join(
+                                            " " + Msg.of("common.and").build(lang) + " ",
+                                            pillaged.subList(1, pillaged.size()))
+                                    : "")
                     .with("hasSecond", Arg.yesNo(hasSecond))
-                    .with("pillager", Arg.raw(pillagerToPillaged.getKey()));
+                    .with("pillager", pillagerToPillaged.getKey());
             notice.append("\n").append(line.build(lang));
         }
         return notice.toString();
@@ -2310,9 +2307,8 @@ public class TransactionHelper {
                         ButtonHelper.getTradePlanetsWithAlliancePartnerButtons(p1, p2, game));
             }
             case "ACs" -> {
-                String message = Msg.of("transaction.old.actionCards")
-                        .withPlayer(p1, PlayerForm.REPRESENTATION)
-                        .build(lang);
+                String message =
+                        Msg.of("transaction.old.actionCards").withPlayer(p1).build(lang);
                 for (String acShortHand : p1.getActionCards().keySet()) {
                     Button transact = Buttons.green(
                             factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2390,7 +2386,7 @@ public class TransactionHelper {
             }
             case "SOs" -> {
                 String message = Msg.of("transaction.old.secretObjectives")
-                        .withPlayer(p1, PlayerForm.REPRESENTATION)
+                        .withPlayer(p1)
                         .build(lang);
 
                 String prefix = factionChecker + "send_SOs_" + FoWHelper.factionOrColorForButtonId(p2) + "_";
@@ -2603,9 +2599,7 @@ public class TransactionHelper {
             case "shipOrders", "starCharts" -> {
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with(
-                                        "item",
-                                        Arg.raw(Mapper.getRelic(amountToTrans).getName()))),
+                                .with("item", Mapper.getRelic(amountToTrans).getName())),
                         game);
                 if (!p1.hasRelic(amountToTrans)) {
                     if (amountToTrans.contains("duplicate") && p1.hasRelic(amountToTrans.replace("duplicate", ""))) {
@@ -2714,8 +2708,7 @@ public class TransactionHelper {
                     pnIndex = Integer.parseInt(amountToTrans);
                 } catch (NumberFormatException e) {
                     MessageHelper.sendMessageToCorrectChannel(
-                            p1,
-                            Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1, PlayerForm.REPRESENTATION));
+                            p1, Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1));
                     return;
                 }
                 for (Map.Entry<String, Integer> pn : p1.getPromissoryNotes().entrySet()) {
@@ -2786,11 +2779,9 @@ public class TransactionHelper {
                     Msg fragmentSent = sentLine(Msg.of("transaction.sent.supermassive"), p1, p2)
                             .with(
                                     "emoji",
-                                    Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(
-                                            Mapper.getExplore(amountToTrans).getType()))))
-                            .with(
-                                    "fragment",
-                                    Arg.raw(Mapper.getExplore(amountToTrans).getName()));
+                                    ExploreEmojis.getFragEmoji(
+                                            Mapper.getExplore(amountToTrans).getType()))
+                            .with("fragment", Mapper.getExplore(amountToTrans).getName());
                     message2 = lines(List.of(fragmentSent), game);
                 } else {
                     String fragType = amountToTrans.substring(0, 3).toUpperCase();
@@ -2812,25 +2803,23 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
                         Msg.of("transaction.sent.technologyReceived")
-                                .withPlayer(p2, PlayerForm.REPRESENTATION)
-                                .with("technology", Arg.raw(String.valueOf(Mapper.getTech(amountToTrans)))));
+                                .withPlayer(p2)
+                                .with(
+                                        "technology",
+                                        Mapper.getTech(amountToTrans).localizedName(Lang.of(game))));
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
                 if (!transferEntanglementLeader(p1, p2, amountToTrans, game)) return;
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with(
-                                        "item",
-                                        Arg.raw(Mapper.getLeader(amountToTrans).getName()))),
+                                .with("item", Mapper.getLeader(amountToTrans).getName())),
                         game);
             }
             case "EntanglementTechnology" -> {
                 if (!transferEntanglementTechnology(p1, p2, amountToTrans, game)) return;
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with(
-                                        "item",
-                                        Arg.raw(Mapper.getTech(amountToTrans).getName()))),
+                                .with("item", Mapper.getTech(amountToTrans).getName())),
                         game);
             }
             case "Relics" ->
@@ -2878,7 +2867,7 @@ public class TransactionHelper {
         if (oldWay) {
             MessageHelper.sendMessageToChannelWithButtons(
                     p1.getCardsInfoThread(),
-                    Msg.of("transaction.sent.complete").withPlayer(p1, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.sent.complete").withPlayer(p1),
                     p1Lang,
                     goAgainButtons);
         }
@@ -2915,13 +2904,12 @@ public class TransactionHelper {
     }
 
     private static Msg sentLine(Msg msg, Player sender, Player receiver) {
-        return msg.withPlayer(sender, PlayerForm.REPRESENTATION)
-                .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
+        return msg.withPlayer(sender).with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
     }
 
     private static Msg washLine(Player washer, Player partner, int washed, int tradeGoodsBefore) {
         return Msg.of("transaction.sent.wash")
-                .withPlayer(washer, PlayerForm.REPRESENTATION)
+                .withPlayer(washer)
                 .with("count", washed)
                 .with("partner", Arg.player(partner, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .with("self", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR))
@@ -2977,7 +2965,7 @@ public class TransactionHelper {
                     Msg.of("transaction.extra.policyOther")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("icon", FactionEmojis.olradin.toString()),
+                            .with("icon", FactionEmojis.olradin),
                     game);
         }
     }
@@ -2987,7 +2975,7 @@ public class TransactionHelper {
                 player.getCorrectChannel(),
                 Msg.of("transaction.extra.policySelf")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("icon", FactionEmojis.olradin.toString()),
+                        .with("icon", FactionEmojis.olradin),
                 game);
     }
 
@@ -3213,8 +3201,8 @@ public class TransactionHelper {
                     Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
-                                    Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
-                                            .getName())),
+                                    Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
+                                            .getName()),
                     lang);
             stuffToTransButtons.add(transact);
         }
@@ -3331,8 +3319,8 @@ public class TransactionHelper {
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p1, false);
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p2, false);
             Msg message2 = Msg.of("transaction.returnNote.returned")
-                    .withPlayer(p1, PlayerForm.REPRESENTATION)
-                    .with("note", Arg.raw(Mapper.getPromissoryNote(id).getName()))
+                    .withPlayer(p1)
+                    .with("note", Mapper.getPromissoryNote(id).getName())
                     .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION));
             MessageHelper.sendMessageToCorrectChannel(p2, message2);
             if (game.isFowMode()) {
@@ -3469,8 +3457,8 @@ public class TransactionHelper {
                     Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
-                                    Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
-                                            .getName())),
+                                    Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
+                                            .getName()),
                     lang);
             stuffToTransButtons.add(transact);
         }
@@ -3521,13 +3509,13 @@ public class TransactionHelper {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 receiver,
                 Msg.of("transaction.rescind.received")
-                        .withPlayer(receiver, PlayerForm.REPRESENTATION)
+                        .withPlayer(receiver)
                         .with("sender", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 offerer,
                 Msg.of("transaction.rescind.sent")
-                        .withPlayer(offerer, PlayerForm.REPRESENTATION)
-                        .with("target", Arg.raw(receiver.getRepresentation(false, false))));
+                        .withPlayer(offerer)
+                        .with("target", receiver.getRepresentation(false, false)));
     }
 
     private static boolean isClosedOffer(Game game, Player offerer, Player receiver, String buttonID) {
@@ -3572,7 +3560,7 @@ public class TransactionHelper {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p1,
                     Msg.of("transaction.reject.notice")
-                            .withPlayer(p1, PlayerForm.REPRESENTATION)
+                            .withPlayer(p1)
                             .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             clearEntanglement(game, p1, player);
         }
@@ -3626,7 +3614,7 @@ public class TransactionHelper {
                 .withPlayer(accepter, PlayerForm.UNFOGGED)
                 .with("offerer", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING))
                 .with("cannotCover", Arg.yesNo(!accepterShort.isEmpty()))
-                .with("items", Arg.raw(String.join("\n- ", accepterShort)))
+                .with("items", String.join("\n- ", accepterShort))
                 .with("theirSide", Arg.yesNo(offererShort));
         MessageHelper.sendMessageToPlayerCardsInfoThread(accepter, accepterMessage);
         if (offererShort) {
@@ -3638,8 +3626,7 @@ public class TransactionHelper {
                             .with("accepter", Arg.player(accepter, PlayerForm.REPRESENTATION_NO_PING))
                             .with(
                                     "items",
-                                    Arg.raw(String.join(
-                                            "\n- ", describeShortfallsOf(offerer, shortfalls, offererLang, game)))));
+                                    String.join("\n- ", describeShortfallsOf(offerer, shortfalls, offererLang, game))));
         }
     }
 

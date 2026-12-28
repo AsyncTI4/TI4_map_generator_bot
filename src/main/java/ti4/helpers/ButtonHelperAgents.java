@@ -284,9 +284,7 @@ public final class ButtonHelperAgents {
         String pos = buttonID.replace("umbatTile_", "");
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "muaatagent", "place");
-        String message = Msg.of("common.muaat.produce")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game);
+        String message = Msg.of("common.muaat.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -301,7 +299,7 @@ public final class ButtonHelperAgents {
         int commoditiesTotal = player.getCommoditiesTotal();
         int comms = Math.min(commoditiesTotal, amountToKill);
         String message = Msg.of("leader.pharadnAgent.destroyedInfantry")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("count", amountToKill)
                 .with("goods", comms)
@@ -631,9 +629,7 @@ public final class ButtonHelperAgents {
         if (gloryTokens.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("leader.glory.limit")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("leader.glory.limit").withPlayer(player).build(game));
             return;
         }
         space.addToken(gloryTokens.getFirst());

@@ -74,7 +74,7 @@ class AbductionAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.took")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("leader", leader.getName())
                         .with("role", leader.getType())

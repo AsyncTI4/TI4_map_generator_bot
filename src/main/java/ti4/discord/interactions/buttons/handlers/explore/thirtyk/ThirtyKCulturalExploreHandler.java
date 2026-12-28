@@ -220,7 +220,7 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKCulturalExplore.youMaySpend1CommodityOr")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 buttons);

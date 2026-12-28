@@ -6,7 +6,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -37,7 +36,7 @@ class SecretsOnlyButtonHandler {
                     Msg.of("status.secretsOnly.kept").build(lang)
                             + " "
                             + Msg.of("status.secretsOnly.chooseMore")
-                                    .with("count", Arg.count(picksLeft))
+                                    .with("count", picksLeft)
                                     .build(lang));
         } else {
             ButtonHelper.deleteMessage(event);
@@ -56,7 +55,7 @@ class SecretsOnlyButtonHandler {
                     game.getMainGameChannel(),
                     stillChoosing == 0
                             ? Msg.of("status.secretsOnly.allChosen")
-                            : Msg.of("status.secretsOnly.stillChoosing").with("count", Arg.count(stillChoosing)),
+                            : Msg.of("status.secretsOnly.stillChoosing").with("count", stillChoosing),
                     game);
         }
     }

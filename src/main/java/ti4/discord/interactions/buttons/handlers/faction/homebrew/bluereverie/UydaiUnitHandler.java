@@ -120,7 +120,7 @@ public class UydaiUnitHandler {
                         .build(game),
                 target,
                 Msg.of("homebrew.uydaiUnit.1OfYourInfantryOnWas")
-                        .withPlayer(target, PlayerForm.REPRESENTATION)
+                        .withPlayer(target)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

@@ -23,13 +23,13 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.leader.CommanderUnlockCheckService;
 
 @UtilityClass
@@ -54,10 +54,9 @@ public class ButtonHelperExplore {
         }
         buttons = Helper.getPlaceUnitButtons(
                 event, player, game, tile, "freelancers", "placeOneNDone_dontskipfreelancers");
-        String message = Msg.of("common.explore.freelancers.produce")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game)
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
+        String message =
+                Msg.of("common.explore.freelancers.produce").withPlayer(player).build(game)
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -378,7 +377,7 @@ public class ButtonHelperExplore {
             }
         }
         String message = Msg.of("explore.purged")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("fragments", fragments.toString().trim())
                 .with("many", Arg.yesNo(fragmentsToPurge.size() != 1))
                 .build(game);
@@ -400,7 +399,7 @@ public class ButtonHelperExplore {
         }
     }
 
-    static String fragmentName(Game game, String fragId, Object emoji, String trait) {
+    static String fragmentName(Game game, String fragId, TI4Emoji emoji, String trait) {
         return Msg.of("explore.purged.one")
                 .with("supermassive", Arg.yesNo(fragId.contains("supermassive")))
                 .with("emoji", emoji)

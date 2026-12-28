@@ -37,7 +37,7 @@ public class StoneEmbraceService {
         if (!canUseStoneEmbrace(player, primary, scModel)) return;
 
         String msg = Msg.of("scs.stone.offer")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("card", scModel.localizedName(Lang.of(player)))
                 .build(player);
         List<Button> buttons = new ArrayList<>();

@@ -699,7 +699,7 @@ public class MonumentsButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.monuments.yourShipsInSuffer1Hit")
-                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .withPlayer(target)
                             .with("system", tile.getRepresentationForButtons(game, target))
                             .build(game));
         }
@@ -808,7 +808,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.produced1WithGHomFirefly")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with(
                                 "detail",
                                 ("ff".equals(parts[2])
@@ -880,7 +880,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.chooseAUnitToProduceIn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -921,7 +921,7 @@ public class MonumentsButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.monuments.replacedGHomFireflyBeaconWith")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with(
                                     "detail",
                                     ("pds".equals(type)
@@ -985,7 +985,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.exhaustedErwanSFistAndDamaged")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("damaged", damaged)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -1484,7 +1484,7 @@ public class MonumentsButtonHandler {
                     MessageHelper.sendMessageToChannel(
                             target.getCorrectChannel(),
                             Msg.of("homebrew.monuments.revenanceCircuitProduced1HitAgainst")
-                                    .withPlayer(target, PlayerForm.REPRESENTATION)
+                                    .withPlayer(target)
                                     .with("system", wormholeTile.getRepresentationForButtons(game, target))
                                     .build(game));
                 }

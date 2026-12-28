@@ -94,7 +94,7 @@ public class SilverFlameService {
             resolveSilverFlameRoll(silverFlameGame, silverFlameGame.getPlayer(flamePlayer.getUserID()), target);
         };
         String drumrollMessage = Msg.of("explore.relic.silverFlame.rolling")
-                .withPlayer(flamePlayer, PlayerForm.REPRESENTATION)
+                .withPlayer(flamePlayer)
                 .with("relic", rep())
                 .build(flamePlayer);
         DrumrollService.doDrumroll(flamePlayer.getCorrectChannel(), drumrollMessage, 5, onCompletion);
@@ -128,7 +128,7 @@ public class SilverFlameService {
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 flamePlayer,
                 Msg.of("explore.relic.silverFlame.rolled")
-                        .withPlayer(flamePlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(flamePlayer)
                         .with("dice", dice)
                         .with("marbles", Arg.yesNo(allTheMarbles))
                         .with("buttons", buttons.size() == 1 ? "one" : "other"),
@@ -155,9 +155,7 @@ public class SilverFlameService {
         Helper.checkEndGame(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("explore.relic.silverFlame.scored")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("added", Arg.yesNo(added)),
+                Msg.of("explore.relic.silverFlame.scored").withPlayer(player).with("added", Arg.yesNo(added)),
                 Lang.of(player));
         ButtonHelper.deleteAllButtons(event);
         FractureService.enterPlayOrExplain(null, game, player, null);
@@ -212,7 +210,7 @@ public class SilverFlameService {
         String localMessage = Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", rep())
                 .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("game", Arg.raw(game.getName()))
+                .with("game", game.getName())
                 .with("units", Arg.yesNo(!allUnitsCount.isEmpty()))
                 .build(player);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), localMessage + purgedUnitLines);

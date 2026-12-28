@@ -40,7 +40,7 @@ public class MigoTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.migoTech.youMayExhaustSynapticFeedbackLoop")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 buttons);

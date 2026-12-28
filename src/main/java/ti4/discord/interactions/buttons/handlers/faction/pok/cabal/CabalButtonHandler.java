@@ -552,7 +552,7 @@ class CabalButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
-                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                            .withPlayer(p2)
                             .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),
@@ -607,7 +607,7 @@ class CabalButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Msg.of("faction.cabal.overLimit")
-                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                            .withPlayer(p2)
                             .with("limit", "capacity")
                             .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
                             .build(game),

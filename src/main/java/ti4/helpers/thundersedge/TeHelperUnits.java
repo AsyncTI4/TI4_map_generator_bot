@@ -25,7 +25,6 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -368,7 +367,7 @@ public final class TeHelperUnits {
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
                 String msg = Msg.of("faction.iconoclast.deploy")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("unit", Arg.raw(icono.getNameRepresentation(null, Lang.of(game))))
+                        .with("unit", icono.getNameRepresentation(null, Lang.of(game)))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }

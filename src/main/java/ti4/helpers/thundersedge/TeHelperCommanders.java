@@ -108,7 +108,7 @@ public class TeHelperCommanders {
 
             List<Button> buttons = getWatchfulOjzUnitButtons(game, player, source, ojzMap.get(pos));
             String message = Msg.of("leader.teCommanders.ojz.chooseShips")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(game);
             message += TeHelperAbilities.unitSummary(game, player, ojzMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -147,7 +147,7 @@ public class TeHelperCommanders {
             }
 
             String message = Msg.of("leader.teCommanders.ojz.chooseDestination")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(game);
             message += TeHelperAbilities.unitSummary(game, player, ojzMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
@@ -198,7 +198,7 @@ public class TeHelperCommanders {
             game.removeStoredValue("OjzRetreatMap");
 
             String msg = Msg.of("leader.teCommanders.ojz.retreated")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .build(game);
             msg += TeHelperAbilities.unitSummary(game, player, ojzMap);

@@ -129,7 +129,7 @@ public class ResonanceGeneratorService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.resonanceGenerator.tooMany")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(game));
             sendRemoveBreachButtons(player, game);
         }

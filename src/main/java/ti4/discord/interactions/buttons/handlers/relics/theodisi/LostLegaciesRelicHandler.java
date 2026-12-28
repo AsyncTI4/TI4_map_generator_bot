@@ -695,7 +695,7 @@ public class LostLegaciesRelicHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.lostLegaciesRelic.exhaustedNatureSBoonFor")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         event.getChannel()

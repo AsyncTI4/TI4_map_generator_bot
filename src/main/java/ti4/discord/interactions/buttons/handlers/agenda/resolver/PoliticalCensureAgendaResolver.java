@@ -4,7 +4,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.objectives.CustomObjective;
@@ -26,7 +25,7 @@ public record PoliticalCensureAgendaResolver(String agendaId) implements AgendaR
         game.scorePublicObjective(player2.getUserID(), poIndex);
         if (!game.isFowMode()) {
             message.append(Msg.of("agenda.resolve.customObjective.scored")
-                            .withPlayer(player2, PlayerForm.REPRESENTATION)
+                            .withPlayer(player2)
                             .with("objective", "Political Censure")
                             .build(game))
                     .append("\n");

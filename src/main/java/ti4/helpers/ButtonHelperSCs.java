@@ -760,7 +760,7 @@ public final class ButtonHelperSCs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("scs.options.trade")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("change", tradeGoodChange)
                         .build(game));
 
@@ -795,9 +795,7 @@ public final class ButtonHelperSCs {
         game.setStoredValue("lumi7System", pos);
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "lumi7Build", "place");
-        String message = Msg.of("common.muaat.produce")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game);
+        String message = Msg.of("common.muaat.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -1090,9 +1088,7 @@ public final class ButtonHelperSCs {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "unexpected");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("scs.options.remove")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("scs.options.remove").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -1597,11 +1593,11 @@ public final class ButtonHelperSCs {
         }
         String message = plan == null
                 ? Msg.of("scs.options.added")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("facility", facilityName)
                         .build(game)
                 : Msg.of("scs.options.addedTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("facility", facilityName)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
@@ -1630,9 +1626,7 @@ public final class ButtonHelperSCs {
         List<Button> buttons = peekButtons(game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("scs.options.peek")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("scs.options.peek").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -1671,9 +1665,7 @@ public final class ButtonHelperSCs {
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("scs.options.decision")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("scs.options.decision").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -1791,10 +1783,7 @@ public final class ButtonHelperSCs {
             player.addExhaustedRelic("emelpar");
             if (game.isTwilightsFallMode() && (scNum == 2 || scNum == 6 || scNum == 7)) {
                 MessageHelper.sendMessageToChannel(
-                        channel,
-                        Msg.of("scs.options.splice")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game));
+                        channel, Msg.of("scs.options.splice").withPlayer(player).build(game));
             }
         } else {
             MessageHelper.sendMessageToChannel(

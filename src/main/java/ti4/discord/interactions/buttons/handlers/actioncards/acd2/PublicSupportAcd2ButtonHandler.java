@@ -66,11 +66,11 @@ class PublicSupportAcd2ButtonHandler {
                 Msg.of("agenda.publicSupport.chosen")
                         .with(
                                 "player",
-                                Arg.raw(FoWHelper.actorOrAnon(
+                                FoWHelper.actorOrAnon(
                                         game,
                                         player,
-                                        Msg.of(Arg.FOG_SOMEONE_CAPITAL).build(game))))
-                        .with("outcome", Arg.raw(AgendaHelper.getAgendaOutcomeName(game, outcome, true)))
+                                        Msg.of(Arg.FOG_SOMEONE_CAPITAL).build(game)))
+                        .with("outcome", AgendaHelper.getAgendaOutcomeName(game, outcome, true))
                         .build(game));
     }
 

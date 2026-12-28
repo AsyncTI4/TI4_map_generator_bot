@@ -132,7 +132,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.crystellumUnit.returned2CapturedFightersAndPlaced")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
     }
@@ -257,7 +257,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.crystellumUnit.returnFighters")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("returned", returned)
                         .with("emoji", ship.getUnitEmoji())
                         .with("name", ship.localizedName(Lang.of(game)))
@@ -354,7 +354,7 @@ public class CrystellumUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.crystellumUnit.placed1FighterInWithThe")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

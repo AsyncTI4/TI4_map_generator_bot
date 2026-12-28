@@ -101,7 +101,7 @@ public class StatusTokenGainService {
         if (!notePlayed && holdsCyberneticEnhancements(player)) {
             optionalGain = 1;
             reasons.add(Msg.of("common.tokens.status.optional")
-                    .with("source", Arg.raw(promissoryNoteName(CYBERNETIC_ENHANCEMENTS, language)))
+                    .with("source", promissoryNoteName(CYBERNETIC_ENHANCEMENTS, language))
                     .build(language));
         }
 
@@ -142,7 +142,7 @@ public class StatusTokenGainService {
                         .with("max", allowed.max())
                         .with("isRange", Arg.yesNo(allowed.min() != allowed.max()))
                         .with("hasReasons", Arg.yesNo(!allowed.reasons().isEmpty()))
-                        .with("reasons", Arg.raw(allowed.reasons()))
+                        .with("reasons", allowed.reasons())
                         .build(game));
         return true;
     }
@@ -198,7 +198,7 @@ public class StatusTokenGainService {
                 Msg.of(key)
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("count", allowed.max())
-                        .with("reasons", Arg.raw(allowed.reasons()))
+                        .with("reasons", allowed.reasons())
                         .build(game));
     }
 

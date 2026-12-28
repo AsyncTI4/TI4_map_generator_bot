@@ -282,7 +282,7 @@ public class TaAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.taAbility.attachedTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("getDesignName", getDesignName(design))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

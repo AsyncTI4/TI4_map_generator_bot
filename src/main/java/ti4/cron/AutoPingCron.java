@@ -19,7 +19,6 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -223,7 +222,7 @@ public class AutoPingCron {
                 game.getMainGameChannel(),
                 DiscordLanguageConstants.RUSSIAN.supports(game)
                         ? Msg.of("cron.autoping.localReplacement")
-                                .with("gamePing", Arg.raw(game.getPing()))
+                                .with("gamePing", game.getPing())
                                 .with("role", DiscordLanguageConstants.RUSSIAN.helperLabel(game.getGuild()))
                                 .with("channel", DiscordLanguageConstants.RUSSIAN.replacementLink())
                         : CronMessages.replacementReminder(game.getPing()),

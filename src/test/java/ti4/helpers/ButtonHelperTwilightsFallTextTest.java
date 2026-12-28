@@ -25,7 +25,7 @@ class ButtonHelperTwilightsFallTextTest extends BaseTi4Test {
             msg = msg.with(
                     arg.getKey(),
                     arg.getValue() instanceof Integer n
-                            ? n
+                            ? Arg.count(n)
                             : Arg.raw(arg.getValue().toString()));
         }
         return Texts.getBean().build(msg, SupportedLanguage.EN);

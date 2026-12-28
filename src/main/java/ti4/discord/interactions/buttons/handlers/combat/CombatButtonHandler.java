@@ -71,9 +71,7 @@ public class CombatButtonHandler {
                     Lang.of(opponent));
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    Msg.of("combat.automate.opponentVoted")
-                            .withPlayer(opponent, PlayerForm.REPRESENTATION)
-                            .build(opponent),
+                    Msg.of("combat.automate.opponentVoted").withPlayer(opponent).build(opponent),
                     automate);
         }
     }
@@ -106,7 +104,7 @@ public class CombatButtonHandler {
 
     private static Msg declinedSpaceCannon(Msg key, Player player, Tile tile) {
         Msg msg = key.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
-        return tile == null ? msg : msg.with("system", Arg.raw(tile.getRepresentation(Lang.of(player))));
+        return tile == null ? msg : msg.with("system", tile.getRepresentation(Lang.of(player)));
     }
 
     @ButtonHandler("applytempcombatmod__" + Constants.AC + "__")
@@ -147,7 +145,7 @@ public class CombatButtonHandler {
                 event.getChannel(),
                 Msg.of("combat.retreat.paidToAnnounce")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("tradeGoods", Arg.raw(player.gainTG(-1)))
+                        .with("tradeGoods", player.gainTG(-1))
                         .build(player));
         ButtonHelper.deleteMessage(event);
     }
@@ -170,22 +168,18 @@ public class CombatButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("combat.readyForDice.notYourButton")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(player));
             return;
         }
         Player waiting = player == p1 || player.getAllianceMembers().contains(p1.getFaction()) ? p2 : p1;
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("combat.readyForDice.opponentReady")
-                        .withPlayer(waiting, PlayerForm.REPRESENTATION)
-                        .build(waiting));
+                Msg.of("combat.readyForDice.opponentReady").withPlayer(waiting).build(waiting));
     }
 
     private static String unknownPlayer(String color, Player player, Game game) {
-        return Msg.of("combat.readyForDice.unknownPlayer")
-                .with("color", Arg.raw(color))
-                .build(player);
+        return Msg.of("combat.readyForDice.unknownPlayer").with("color", color).build(player);
     }
 
     @ButtonHandler("announceARetreat")
@@ -208,10 +202,8 @@ public class CombatButtonHandler {
             buttons.add(
                     Buttons.green("pay1tgToAnnounceARetreat", Msg.of("common.pay1TradeGood.button"), Lang.of(game)));
             buttons.add(Buttons.red("deleteButtons", Msg.of("combat.retreat.exempt.button"), Lang.of(game)));
-            String raiders = "\n"
-                    + Msg.of("combat.retreat.raiders")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game);
+            String raiders =
+                    "\n" + Msg.of("combat.retreat.raiders").withPlayer(player).build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg + raiders, buttons);
         } else {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -225,7 +217,7 @@ public class CombatButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("combat.retreat.atCommandTokenLimit")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(player));
         }
         if (ButtonHelperModifyUnits.getRetreatSystemButtons(player, game, game.getActiveSystem(), false, false)
@@ -269,7 +261,7 @@ public class CombatButtonHandler {
         VanguardAbilitiesHandler.addInterlockingShieldsButton(buttons, game, player, tile, "cancelAFBHits", h);
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentCancelHitButton(buttons, game, player, tile, "afb", h);
         String msg2 = Msg.of("combat.hits.mayAutomaticallyAssignAfbCount")
-                .with("count", Arg.count(h))
+                .with("count", h)
                 .build(player);
         event.getMessage()
                 .editMessage(msg2)
@@ -365,8 +357,8 @@ public class CombatButtonHandler {
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentCancelHitButton(
                 buttons, game, player, tile, "ground", h);
         String msg2 = Msg.of("combat.hits.mayAutoassign")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("count", Arg.count(h))
+                .withPlayer(player)
+                .with("count", h)
                 .build(player);
         event.getMessage()
                 .editMessage(msg2)
@@ -488,7 +480,7 @@ public class CombatButtonHandler {
     private static String mayAutomaticallyAssign(Player player, int hits, Game game) {
         return Msg.of("combat.hits.mayAutomaticallyAssign")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                .with("count", Arg.count(hits))
+                .with("count", hits)
                 .build(player);
     }
 }

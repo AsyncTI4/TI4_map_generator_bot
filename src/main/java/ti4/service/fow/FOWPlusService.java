@@ -274,9 +274,7 @@ public final class FOWPlusService {
     public static void resolveVoidActivation(Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("fow.fowPlus.void")
-                        .with("emoji", MiscEmojis.GravityRift.toString())
-                        .build(game));
+                Msg.of("fow.fowPlus.void").with("emoji", MiscEmojis.GravityRift).build(game));
 
         Map<String, Map<UnitKey, List<Integer>>> unitsGoingToVoid = game.getTacticalActionDisplacement();
         float valueOfUnitsLost = 0.0f;
@@ -377,7 +375,7 @@ public final class FOWPlusService {
                             Msg.of("fow.fowPlus.vortex.fightersLost")
                                     .withPlayer(player, PlayerForm.UNFOGGED)
                                     .with("count", String.valueOf(nonCarriedFF))
-                                    .with("emoji", UnitEmojis.fighter.toString())
+                                    .with("emoji", UnitEmojis.fighter)
                                     .build(game));
                 }
                 break;
@@ -477,7 +475,7 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.fowPlus.wave.ejected")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("position", targetPos)
                         .with("left", Arg.yesNo(infs > 0))
                         .with("count", String.valueOf(infs))

@@ -52,9 +52,9 @@ class ActionCardHandButtonHandler {
         Player victim = game.getPlayerFromColorOrFaction(faction);
         if (victim == null || XinTechHandler.hasAstromanticCloakSteel(victim)) {
             Msg cannotTake = Msg.of("ac.steal.cannotForciblyTake")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("known", Arg.yesNo(victim != null))
-                    .with("victim", Arg.raw(victim == null ? "" : victim.getRepresentationNoPing()));
+                    .with("victim", victim == null ? "" : victim.getRepresentationNoPing());
             MessageHelper.sendMessageToCorrectChannel(player, cannotTake);
             ButtonHelper.deleteMessage(event);
             return;
@@ -183,9 +183,9 @@ class ActionCardHandButtonHandler {
                 return;
             }
             Msg discarded = Msg.of("ac.discard.discarded")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .with("card", Arg.raw(Mapper.getActionCard(acID).getName()))
-                    .with("representation", Arg.raw(Mapper.getActionCard(acID).getRepresentation(game)));
+                    .withPlayer(player)
+                    .with("card", Mapper.getActionCard(acID).getName())
+                    .with("representation", Mapper.getActionCard(acID).getRepresentation(game));
             MessageChannel channel2 = game.isFowMode() ? player.getPrivateChannel() : game.getMainGameChannel();
             MessageHelper.sendMessageToChannel(channel2, discarded, Lang.of(player));
             ActionCardHelper.sendActionCardInfo(game, player);
@@ -261,7 +261,7 @@ class ActionCardHandButtonHandler {
         MessageChannel channel = game.getMainGameChannel();
         if (ActionCardHelper.isSabotageOrShatter(acID)) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player, Msg.of("ac.sabotage.useActionsChannel").withPlayer(player, PlayerForm.REPRESENTATION));
+                    player, Msg.of("ac.sabotage.useActionsChannel").withPlayer(player));
             return;
         }
 
@@ -271,7 +271,7 @@ class ActionCardHandButtonHandler {
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveReverse_" + actionCardReference,
-                    Msg.of("ac.reverseEngineer.pickUp.button").with("card", Arg.raw(actionCardTitle)),
+                    Msg.of("ac.reverseEngineer.pickUp.button").with("card", actionCardTitle),
                     player);
             sendResolveAfterSabos(player, game, "Reverse Engineer", button);
         }
@@ -281,7 +281,7 @@ class ActionCardHandButtonHandler {
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveTwin_" + actionCardReference,
-                    Msg.of("ac.twinning.playImmediately.button").with("card", Arg.raw(actionCardTitle)),
+                    Msg.of("ac.twinning.playImmediately.button").with("card", actionCardTitle),
                     player);
             sendResolveAfterSabos(player, game, "Twinning", button);
         }
@@ -290,7 +290,7 @@ class ActionCardHandButtonHandler {
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveCounterStroke_" + tilePos,
-                    Msg.of("ac.counterstroke.button").with("position", Arg.raw(tilePos)),
+                    Msg.of("ac.counterstroke.button").with("position", tilePos),
                     player);
             sendResolveAfterSabos(player, game, "Counterstroke", button);
         }
@@ -373,8 +373,8 @@ class ActionCardHandButtonHandler {
 
     private static void sendResolveAfterSabos(Player player, Game game, String cardName, Button button) {
         String message = Msg.of("ac.play.resolveAfterSabos")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("card", Arg.raw(cardName))
+                .withPlayer(player)
+                .with("card", cardName)
                 .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), message, button);
     }

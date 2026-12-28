@@ -66,7 +66,7 @@ public class StatusCleanupService {
                         }
                         if (CommandCounterHelper.hasCC(player, tile)) {
                             String msg = Msg.of("common.orderRemoveCommandTokenTileNeed")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                     .build(game);
                             List<Button> buttons = new ArrayList<>();
@@ -176,7 +176,7 @@ public class StatusCleanupService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("common.statusCleanup.autoPassed")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(player),
                             buttons);
                     game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");

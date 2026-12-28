@@ -202,7 +202,7 @@ public class AshenBreakthroughHandler {
                         event.getMessageChannel(),
                         target,
                         Msg.of("homebrew.ashenBreakthrough.assignHits")
-                                .withPlayer(target, PlayerForm.REPRESENTATION)
+                                .withPlayer(target)
                                 .with("context", context.hits())
                                 .with("planet", Helper.getPlanetRepresentation(context.planet(), game))
                                 .build(game),

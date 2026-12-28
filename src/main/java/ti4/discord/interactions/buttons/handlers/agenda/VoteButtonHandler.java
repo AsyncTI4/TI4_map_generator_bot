@@ -22,7 +22,6 @@ import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.AgendaSummaryHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -106,7 +105,7 @@ class VoteButtonHandler {
                 ButtonHelper.deleteMessage(event);
                 return;
             }
-            Msg voteMessage = Msg.of("agenda.vote.upToVote.prompt").withPlayer(player, PlayerForm.REPRESENTATION);
+            Msg voteMessage = Msg.of("agenda.vote.upToVote.prompt").withPlayer(player);
             String agendaDetails = game.getCurrentAgendaInfo().split("_")[1];
             List<Button> outcomeActionRow;
             if (agendaDetails.contains("For") || agendaDetails.contains("for")) {
@@ -119,12 +118,10 @@ class VoteButtonHandler {
                     // Picking a player and then being shown their entire planet list is the leak. Offer the
                     // planets this voter already knows about, plus anything already voted for (those are
                     // public in the vote summary and must stay selectable), plus Blind Target.
-                    voteMessage =
-                            Msg.of("agenda.vote.upToVote.fogPlanet").withPlayer(player, PlayerForm.REPRESENTATION);
+                    voteMessage = Msg.of("agenda.vote.upToVote.fogPlanet").withPlayer(player);
                     outcomeActionRow = fogPlanetOutcomeButtons(game, player, "outcome");
                 } else {
-                    voteMessage =
-                            Msg.of("agenda.vote.upToVote.planetOwner").withPlayer(player, PlayerForm.REPRESENTATION);
+                    voteMessage = Msg.of("agenda.vote.upToVote.planetOwner").withPlayer(player);
                     outcomeActionRow = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "planetOutcomes", null);
                 }
             } else if (agendaDetails.contains("System") || agendaDetails.contains("system")) {

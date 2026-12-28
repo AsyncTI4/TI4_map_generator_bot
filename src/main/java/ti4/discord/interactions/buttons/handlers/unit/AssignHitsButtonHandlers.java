@@ -133,7 +133,7 @@ class AssignHitsButtonHandlers {
                     Tile tile = game.getTileByPosition(matcher.group("pos"));
                     String system = tile.getRepresentationForButtons(game, player);
                     Msg msg = noPing(Msg.of("combat.assignHits.destroyedAll"), player)
-                            .with("system", Arg.raw(system));
+                            .with("system", system);
                     switch (matcher.group("cmd")) {
                         case "All" -> {
                             DestroyUnitService.destroyAllPlayerUnitsInSystem(event, game, player, tile, combat);
@@ -160,7 +160,7 @@ class AssignHitsButtonHandlers {
                             ThirtyKExploreHooks.afterSpaceCombatHits(event, game, player, tile, assignHitsType);
                             ThirtyKActionCardHooks.afterCombatHitsAssigned(game, tile, assignHitsType);
                             msg = noPing(Msg.of("combat.assignHits.destroyedAllShips"), player)
-                                    .with("system", Arg.raw(system));
+                                    .with("system", system);
                         }
                     }
                     List<Button> systemButtons =
@@ -352,9 +352,9 @@ class AssignHitsButtonHandlers {
             Tile tile,
             Game game) {
         Msg msg = planetName != null && holder != null
-                ? noPing(onKey, player).with("holder", Arg.raw(holder.getRepresentation(game)))
-                : noPing(inKey, player).with("system", Arg.raw(tile.getRepresentationForButtons(game, player)));
-        return msg.with("units", Arg.raw(units));
+                ? noPing(onKey, player).with("holder", holder.getRepresentation(game))
+                : noPing(inKey, player).with("system", tile.getRepresentationForButtons(game, player));
+        return msg.with("units", units);
     }
 
     private static String lowerUnits(UnitType type, int amount) {
@@ -368,7 +368,7 @@ class AssignHitsButtonHandlers {
             return Msg.of("combat.assignHits.sustainCancelsTwoNes");
         }
         return Msg.of("combat.assignHits.sustainCancelsTwo")
-                .with("source", Arg.raw("the Ultimate Evolution III (the Kryxos flagship)"));
+                .with("source", "the Ultimate Evolution III (the Kryxos flagship)");
     }
 
     private static String sustainedText(Msg sustained, Msg cancelsTwo, Player reader, Game game) {

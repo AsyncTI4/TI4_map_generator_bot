@@ -1,6 +1,7 @@
 package ti4.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
@@ -218,6 +219,16 @@ class ArgRenderTest extends BaseTi4Test {
                 .isEqualTo("Literal {braces} around **bold**");
         assertThat(texts.build(Msg.of("sample.braces").with("name", "plain"), SupportedLanguage.EN))
                 .isEqualTo("Literal {braces} around plain");
+    }
+
+    // Msg.with only takes supported types; the constructor is the one way left to pass something else.
+    @Test
+    void unsupportedArgumentTypeIsRejected() {
+        Msg message = new Msg("sample.braces", Map.of("name", player(game(false))));
+
+        assertThatThrownBy(() -> texts().build(message, SupportedLanguage.EN))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(Player.class.getName());
     }
 
     /** Renders a single value through a tiny pattern from the sample test bundle. */

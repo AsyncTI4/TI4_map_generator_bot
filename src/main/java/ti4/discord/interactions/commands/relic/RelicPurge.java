@@ -37,7 +37,7 @@ class RelicPurge extends GameStateSubcommand {
         String relicId = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
         if (relicId == null || !player.hasRelic(relicId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.relic.command.notOwnedNamed").with("relic", Arg.raw(relicId)), getGame());
+                    event, Msg.of("explore.relic.command.notOwnedNamed").with("relic", relicId), getGame());
             return;
         }
         boolean discardedSalvage = IronSalvageRelicHandler.isSalvageRelic(relicId);
@@ -57,8 +57,8 @@ class RelicPurge extends GameStateSubcommand {
                     Msg.of("explore.relic.command.purged")
                             .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                             .with("discarded", Arg.yesNo(discardedArtifact || discardedSalvage))
-                            .with("relic", Arg.raw(relicData.getName()))
-                            .with("text", Arg.raw(relicData.getText())),
+                            .with("relic", relicData.getName())
+                            .with("text", relicData.getText()),
                     Lang.of(player));
             RelicInfoService.sendRelicInfo(getGame(), player, event);
         } else {

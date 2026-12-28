@@ -98,7 +98,7 @@ public class BelkoseaBreakthroughHandler {
                 MessageHelper.sendMessageToChannel(
                         affectedPlayer.getCorrectChannel(),
                         Msg.of("homebrew.belkoseaBreakthrough.allUnitsOnWereDestroyedAnd")
-                                .withPlayer(affectedPlayer, PlayerForm.REPRESENTATION)
+                                .withPlayer(affectedPlayer)
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game));
             }

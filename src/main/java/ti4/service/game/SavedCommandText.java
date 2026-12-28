@@ -24,13 +24,13 @@ public class SavedCommandText {
         Matcher button = BUTTON.matcher(savedCommand);
         if (button.matches()) {
             return withUserAndId("game.undo.entry.pressed", button)
-                    .with("label", Arg.raw(button.group("label")))
+                    .with("label", button.group("label"))
                     .build(language);
         }
         Matcher slashCommand = SLASH_COMMAND.matcher(savedCommand);
         if (slashCommand.matches()) {
             return Msg.of("game.undo.entry.command")
-                    .with("user", Arg.raw(slashCommand.group("user")))
+                    .with("user", slashCommand.group("user"))
                     .with("command", Arg.command(slashCommand.group("command")))
                     .build(language);
         }
@@ -43,6 +43,6 @@ public class SavedCommandText {
     }
 
     private static Msg withUserAndId(String key, Matcher matcher) {
-        return Msg.of(key).with("user", Arg.raw(matcher.group("user"))).with("id", Arg.raw(matcher.group("id")));
+        return Msg.of(key).with("user", matcher.group("user")).with("id", matcher.group("id"));
     }
 }

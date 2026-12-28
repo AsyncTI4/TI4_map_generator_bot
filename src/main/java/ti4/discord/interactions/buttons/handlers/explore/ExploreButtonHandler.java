@@ -137,7 +137,7 @@ class ExploreButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("explore.volatileFuelSource.infantry").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("explore.volatileFuelSource.infantry").withPlayer(player),
                 Lang.of(player));
         String message = Msg.of("explore.volatileFuelSource.gainToken")
                 .with("tokens", player.getCCRepresentation())
@@ -193,7 +193,7 @@ class ExploreButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("explore.expedition.infantry")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game)),
                 Lang.of(player));
         ButtonHelper.deleteMessage(event);
@@ -218,9 +218,7 @@ class ExploreButtonHandler {
             RemoveUnitService.removeUnit(event, tile, game, player, planet, UnitType.Infantry, 1);
             ButtonHelper.resolveInfantryRemoval(player, 1, tile);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("explore.scorchedDepot.infantry").withPlayer(player, PlayerForm.REPRESENTATION),
-                    Lang.of(player));
+                    event.getChannel(), Msg.of("explore.scorchedDepot.infantry").withPlayer(player), Lang.of(player));
         }
 
         String id = player.getFactionCheckerPrefix() + "removeCCFromBoard_depot_" + tile.getPosition() + "_"
@@ -275,7 +273,7 @@ class ExploreButtonHandler {
         ButtonHelper.resolveInfantryRemoval(player, 1, tile);
 
         String message = Msg.of("explore.coreMine.infantry")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("change", player.gainTG(1, true))
                 .build(player);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
@@ -326,7 +324,7 @@ class ExploreButtonHandler {
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetID), game, player.getColor(), placedUnit + " " + planetID);
         String message = Msg.of("explore.warForgeRuins.infantry")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("unit", placedUnit)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
@@ -373,7 +371,7 @@ class ExploreButtonHandler {
         Planet planet = tile.getUnitHolderFromPlanet(planetID);
         RemoveUnitService.removeUnit(event, tile, game, player, planet, UnitType.Infantry, 1);
 
-        Msg message = Msg.of("explore.seedySpaceport.infantry").withPlayer(player, PlayerForm.REPRESENTATION);
+        Msg message = Msg.of("explore.seedySpaceport.infantry").withPlayer(player);
         if ("ac".equalsIgnoreCase(agent)) {
             ActionCardHelper.drawActionCards(player, 1);
             message = message.with("hasLeader", "no").with("leader", "");
@@ -520,7 +518,7 @@ class ExploreButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("explore.planet.chooseButtons").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("explore.planet.chooseButtons").withPlayer(player),
                 Lang.of(player),
                 buttons);
     }

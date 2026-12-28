@@ -22,7 +22,7 @@ public class LookAgendaService {
         SupportedLanguage language = Lang.of(player);
         String sb = Msg.of("agenda.look.header")
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("count", Arg.count(count))
+                .with("count", count)
                 .build(language);
         List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game, language);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(player, sb, agendaEmbeds);

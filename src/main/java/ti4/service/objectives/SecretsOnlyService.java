@@ -9,7 +9,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -66,21 +65,21 @@ public class SecretsOnlyService {
                                 game,
                                 lang,
                                 Msg.of("status.secretsOnly.rules.noPublics"),
-                                Msg.of("status.secretsOnly.rules.playTo").with("vp", Arg.count(VICTORY_POINTS))),
+                                Msg.of("status.secretsOnly.rules.playTo").with("vp", VICTORY_POINTS)),
                         bullet(
                                 game,
                                 lang,
-                                Msg.of("status.secretsOnly.rules.holdLimit").with("limit", Arg.count(HAND_LIMIT)),
+                                Msg.of("status.secretsOnly.rules.holdLimit").with("limit", HAND_LIMIT),
                                 Msg.of("status.secretsOnly.rules.scoredDontCount")),
                         bullet(
                                 game,
                                 lang,
                                 Msg.of("status.secretsOnly.rules.startingKeep")
-                                        .with("keep", Arg.count(STARTING_KEEP_COUNT))
-                                        .with("offered", Arg.count(STARTING_OFFER_SIZE)),
+                                        .with("keep", STARTING_KEEP_COUNT)
+                                        .with("offered", STARTING_OFFER_SIZE),
                                 Msg.of("status.secretsOnly.rules.statusKeep")
-                                        .with("keep", Arg.count(STATUS_PHASE_KEEP_COUNT))
-                                        .with("offered", Arg.count(STATUS_PHASE_OFFER_SIZE))),
+                                        .with("keep", STATUS_PHASE_KEEP_COUNT)
+                                        .with("offered", STATUS_PHASE_OFFER_SIZE)),
                         bullet(game, lang, Msg.of("status.secretsOnly.rules.shuffledBack")),
                         bullet(game, lang, Msg.of("status.secretsOnly.rules.noTwice")),
                         bullet(game, lang, Msg.of("status.secretsOnly.rules.cardsAdded")))
@@ -164,9 +163,9 @@ public class SecretsOnlyService {
                         game,
                         Lang.of(game),
                         Msg.of("status.secretsOnly.offeredAll")
-                                .with("count", Arg.count(count))
-                                .with("emoji", Arg.raw(String.valueOf(CardEmojis.SecretObjective)))
-                                .with("picks", Arg.count(picks)),
+                                .with("count", count)
+                                .with("emoji", CardEmojis.SecretObjective)
+                                .with("picks", picks),
                         Msg.of("status.secretsOnly.checkThreads")));
     }
 
@@ -212,7 +211,7 @@ public class SecretsOnlyService {
                         lang,
                         Msg.of("status.secretsOnly.offer.keep")
                                 .withPlayer(player, PlayerForm.UNFOGGED)
-                                .with("picks", Arg.count(picks)),
+                                .with("picks", picks),
                         Msg.of("status.secretsOnly.offer.shuffled")))
                 .append('\n');
         List<Button> buttons = new ArrayList<>();
@@ -222,7 +221,7 @@ public class SecretsOnlyService {
             String name = model == null ? soID : model.getName();
             buttons.add(Buttons.green(
                     KEEP_BUTTON_PREFIX + tag + "_" + soID,
-                    Msg.of("common.keep.button").with("name", Arg.raw(name)),
+                    Msg.of("common.keep.button").with("name", name),
                     lang,
                     CardEmojis.SecretObjective));
         }

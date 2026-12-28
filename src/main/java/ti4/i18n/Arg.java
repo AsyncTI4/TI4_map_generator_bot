@@ -24,7 +24,7 @@ public final class Arg {
         FACTION_EMOJI_OR_COLOR
     }
 
-    public sealed interface Value permits PlayerName, Model, Count, Decimal, Emoji, Raw, SlashCommand {}
+    public sealed interface Value permits PlayerName, Model, Count, Decimal, Emoji, Raw, SlashCommand, Msg {}
 
     public record PlayerName(
             Player player,

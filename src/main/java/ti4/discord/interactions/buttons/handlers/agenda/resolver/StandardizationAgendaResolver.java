@@ -28,9 +28,7 @@ public class StandardizationAgendaResolver implements AgendaResolver {
             var buttons = ButtonHelper.getLoseFleetCCButtons(p2);
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     p2,
-                    Msg.of("agenda.resolve.loseFleetTokensTo")
-                            .withPlayer(p2, PlayerForm.REPRESENTATION)
-                            .with("limit", "3"),
+                    Msg.of("agenda.resolve.loseFleetTokensTo").withPlayer(p2).with("limit", "3"),
                     buttons);
         } else {
             p2.setFleetCC(3);

@@ -36,7 +36,7 @@ class PrismButtonHandler {
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 Msg.of("planet.prism.chooseTech")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("count", techM1.getRequirements().orElse("").length())
                         .build(game),
                 Buttons.getAFreeTech(Lang.of(game)));

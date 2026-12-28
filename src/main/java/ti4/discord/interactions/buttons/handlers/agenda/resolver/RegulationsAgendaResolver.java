@@ -5,7 +5,6 @@ import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -26,9 +25,7 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
                 var buttons = ButtonHelper.getLoseFleetCCButtons(p);
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         p,
-                        Msg.of("agenda.resolve.loseFleetTokensTo")
-                                .withPlayer(p, PlayerForm.REPRESENTATION)
-                                .with("limit", "4"),
+                        Msg.of("agenda.resolve.loseFleetTokensTo").withPlayer(p).with("limit", "4"),
                         buttons);
             }
         }

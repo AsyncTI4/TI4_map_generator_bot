@@ -12,7 +12,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -59,10 +58,10 @@ public class DisarmamentAgendaResolver implements AgendaResolver {
                     }
                 }
                 Msg destroyed = Msg.of("agenda.resolve.disarmament.destroyed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("units", Arg.raw(units.toString()))
-                        .with("planet", Arg.raw(winner))
-                        .with("count", Arg.count(count))
+                        .withPlayer(player)
+                        .with("units", units.toString())
+                        .with("planet", winner)
+                        .with("count", count)
                         .with("fow", Arg.yesNo(game.isFowMode()));
                 if (game.isFowMode()) {
                     MessageHelper.sendMessageToChannel(player.getPrivateChannel(), destroyed, Lang.of(player));

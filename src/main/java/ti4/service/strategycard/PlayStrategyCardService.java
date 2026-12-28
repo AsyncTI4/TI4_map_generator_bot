@@ -364,9 +364,7 @@ public class PlayStrategyCardService {
                 && !player.getFaction().equalsIgnoreCase(game.getStoredValue("kyroHeroPlayer"))) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("scs.reminder.kyro")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(lang));
+                    Msg.of("scs.reminder.kyro").withPlayer(player).build(lang));
         }
 
         // Politics Agenda Draw Buttons
@@ -385,9 +383,8 @@ public class PlayStrategyCardService {
 
         // Cryypter's Additional Look at Top Agenda Buttons
         if (scModel.usesAutomationForSCID("cryypter_3")) {
-            String lookAtTopMessage = Msg.of("scs.reminder.agendas")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(lang);
+            String lookAtTopMessage =
+                    Msg.of("scs.reminder.agendas").withPlayer(player).build(lang);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "agendaLookAt[count:2][lookAtBottom:false]",
                     Msg.of("scs.actions.agendas.button"),
@@ -571,7 +568,7 @@ public class PlayStrategyCardService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("scs.reminder.counter")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game))),
                             game,
                             buttons);
@@ -646,9 +643,7 @@ public class PlayStrategyCardService {
         }
         if (scModel.usesAutomationForSCID("anarchy8")) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("scs.reminder.warfare").withPlayer(player, PlayerForm.REPRESENTATION),
-                    game);
+                    player.getCorrectChannel(), Msg.of("scs.reminder.warfare").withPlayer(player), game);
         }
         if (player.ownsPromissoryNote("acq")
                 && !scModel.usesAutomationForSCID("pok1leadership")
@@ -678,9 +673,7 @@ public class PlayStrategyCardService {
         if (player.hasRelicReady("new_moonphase")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("scs.reminder.moon")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(lang),
+                    Msg.of("scs.reminder.moon").withPlayer(player).build(lang),
                     List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.declineDeleteButtons(lang)));
         }
         if (!winnuHero && !isOverrule) {

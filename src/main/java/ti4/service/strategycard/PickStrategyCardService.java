@@ -116,9 +116,7 @@ public class PickStrategyCardService {
         if (scButtons.size()
                 == 1) { // if there is only one strategy card left to pick (4p/8p games), force pick last strategy card
             MessageHelper.sendMessageToChannel(
-                    privatePlayer.getCorrectChannel(),
-                    Msg.of("scs.pick.last").withPlayer(privatePlayer, PlayerForm.REPRESENTATION),
-                    game);
+                    privatePlayer.getCorrectChannel(), Msg.of("scs.pick.last").withPlayer(privatePlayer), game);
             int unpickedStrategyCard = 0;
             for (Integer sc : game.getSCList()) {
                 if (sc <= 0) continue; // some older games have a 0 in the list of SCs

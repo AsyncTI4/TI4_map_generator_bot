@@ -154,7 +154,7 @@ public class TheIconService {
             }
 
             String msg = Msg.of("faction.theIcon.placed")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("tile", dest.getRepresentationForButtons(game, player))
                     .with("card", theIcon(game))
                     .build(game);

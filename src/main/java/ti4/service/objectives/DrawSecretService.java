@@ -36,7 +36,7 @@ public class DrawSecretService {
             GenericInteractionCreateEvent event, Game game, Player player, int count, boolean useTnelis) {
         Msg drewMsg = Msg.of("status.secret.drew")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("count", Arg.count(count));
+                .with("count", count);
         String tnelisNote = "";
         if (useTnelis && player.hasAbility("plausible_deniability")) {
             tnelisNote = "Drew a " + (count == 1 ? "second" : StringHelper.ordinal(count + 1))
@@ -123,9 +123,7 @@ public class DrawSecretService {
         }
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Msg.of("status.secret.dealtToAll")
-                        .with("count", Arg.raw(String.valueOf(count)))
-                        .with("emoji", Arg.raw(CardEmojis.SecretObjective.toString())),
+                Msg.of("status.secret.dealtToAll").with("count", count).with("emoji", CardEmojis.SecretObjective),
                 game);
         if (game.getRound() == 1) {
             RoundOneService.roundOne(event, game);

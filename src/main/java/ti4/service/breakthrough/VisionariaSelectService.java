@@ -147,7 +147,7 @@ public class VisionariaSelectService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("faction.visionariaSelect.spentGoods")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .build(game));
                 player.setTg(player.getTg() - 3);
             }
@@ -157,7 +157,7 @@ public class VisionariaSelectService {
                 // Send PN to DWS
                 List<Button> sendPNbuttons = ButtonHelper.getForcedPNSendButtons(game, deepwrought, player);
                 String dwsPromMsg = Msg.of("faction.visionariaSelect.sendPn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("target", Arg.player(deepwrought, PlayerForm.REPRESENTATION_NO_PING))
                         .with("name", visionariaName(game))
                         .build(player);
@@ -207,7 +207,7 @@ public class VisionariaSelectService {
 
         } else if (game.getStoredValue("fleetLogAfterVisionaria").equals(activePlayer.getFaction())) {
             String message = Msg.of("faction.visionariaSelect.endOrAct")
-                    .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                    .withPlayer(activePlayer)
                     .build(game);
             List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(activePlayer, game, true, event);
             MessageHelper.sendMessageToChannelWithButtons(activePlayer.getCorrectChannel(), message, systemButtons);
@@ -239,7 +239,7 @@ public class VisionariaSelectService {
             // Send PN to DWS
             List<Button> sendPNbuttons = ButtonHelper.getForcedPNSendButtons(game, deepwrought, player);
             String dwsPromMsg = Msg.of("faction.visionariaSelect.sendPn")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("target", deepwrought.getColorIfCanSeeStats(player))
                     .with("name", visionariaName(game))
                     .build(player);

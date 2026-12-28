@@ -924,7 +924,7 @@ public final class ButtonHelperTwilightsFall {
                     player.getCorrectChannel(),
                     Msg.of("tf.splice.genericAbility")
                             .with("player", nameArg(player))
-                            .with("card", Arg.raw(Mapper.getTech(cardID).localizedName(Lang.of(game))))
+                            .with("card", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                             .build(game),
                     Mapper.getTech(cardID).getRepresentationEmbed(false, false, Lang.of(game)));
             triggerYellowUnits(game, player);
@@ -1276,7 +1276,7 @@ public final class ButtonHelperTwilightsFall {
                 game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
                 Msg.of("tf.paradigm.drawn")
                         .with("player", nameArg(player))
-                        .with("card", Arg.raw(Mapper.getLeader(paradigm).localizedName(Lang.of(game))))
+                        .with("card", Mapper.getLeader(paradigm).localizedName(Lang.of(game)))
                         .build(game),
                 Mapper.getLeader(paradigm).getRepresentationEmbed(false, true, false, false, true, Lang.of(game)));
         if (game.isVeiledHeartMode()) {
@@ -1471,13 +1471,13 @@ public final class ButtonHelperTwilightsFall {
         Msg searched = Msg.of("tf.radicalAdvancement.searched")
                 .with("player", nameArg(player))
                 .with("found", Arg.yesNo(false))
-                .with("card", Arg.raw(""));
+                .with("card", "");
         for (String card : allCards) {
             embeds.add(Mapper.getTech(card).getRepresentationEmbed(false, false, Lang.of(game)));
             if (Mapper.getTech(card).getFirstType() == type) {
                 player.addTech(card);
                 searched = searched.with("found", Arg.yesNo(true))
-                        .with("card", Arg.raw(Mapper.getTech(card).getRepresentation(false)));
+                        .with("card", Mapper.getTech(card).getRepresentation(false));
                 break;
             }
         }
@@ -1602,7 +1602,7 @@ public final class ButtonHelperTwilightsFall {
                             : Mapper.getUnit(card).localizedName(Lang.of(game));
             buttons.add(Buttons.green(
                     "drawSingularNewSpliceCard_" + type + "_" + card,
-                    Msg.of("tf.search.draw.button").with("card", Arg.raw(name)),
+                    Msg.of("tf.search.draw.button").with("card", name),
                     Lang.of(game)));
         }
         MessageChannel channel = player.getCorrectChannel();
@@ -1836,9 +1836,9 @@ public final class ButtonHelperTwilightsFall {
 
     private static String cardChange(Game game, String key, String player, String kind, String card) {
         return Msg.of(key)
-                .with("player", Arg.raw(player))
+                .with("player", player)
                 .with("kind", kind)
-                .with("card", Arg.raw(card))
+                .with("card", card)
                 .build(game);
     }
 
@@ -1846,7 +1846,7 @@ public final class ButtonHelperTwilightsFall {
         return Msg.of("tf.splice.splicedIn")
                 .with("player", nameArg(player))
                 .with("kind", kind)
-                .with("card", Arg.raw(card))
+                .with("card", card)
                 .build(game);
     }
 
@@ -1855,20 +1855,20 @@ public final class ButtonHelperTwilightsFall {
     }
 
     private static Button discardButton(Game game, String id, String card) {
-        return Buttons.red(id, Msg.of("tf.discard.button").with("card", Arg.raw(card)), Lang.of(game));
+        return Buttons.red(id, Msg.of("tf.discard.button").with("card", card), Lang.of(game));
     }
 
     private static Button keepUnitButton(Game game, UnitModel unit) {
         return Buttons.green(
                 "keepUnit_" + unit.getAlias(),
-                Msg.of("common.twilightsFall.keepUnit.button").with("unit", Arg.raw(unit.localizedName(Lang.of(game)))),
+                Msg.of("common.twilightsFall.keepUnit.button").with("unit", unit.localizedName(Lang.of(game))),
                 Lang.of(game));
     }
 
     private static String lostUpgrade(Game game, String player, UnitModel unit) {
         return Msg.of("common.veiled.lostUpgrade")
-                .with("player", Arg.raw(player))
-                .with("unit", Arg.raw(unit.getNameRepresentation()))
+                .with("player", player)
+                .with("unit", unit.getNameRepresentation())
                 .build(game);
     }
 

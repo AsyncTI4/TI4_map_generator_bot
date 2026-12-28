@@ -71,7 +71,7 @@ public class ThundersParadoxService {
                     null,
                     player.getBreakthroughModel("nomadbt").getRepresentationEmbed(false, Lang.of(player)));
             String message = Msg.of("faction.thundersParadox.using")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("name", paradoxRep())
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -114,7 +114,7 @@ public class ThundersParadoxService {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 
             String msg2 = Msg.of("faction.thundersParadox.choosePlayer")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(game);
             List<Button> buttons = new ArrayList<>();
             String buttonPrefix = player.factionButtonChecker() + "useThundersParadox_step3_";
@@ -143,7 +143,7 @@ public class ThundersParadoxService {
             Player p2 = game.getPlayerFromColorOrFaction(matcher.group("faction"));
             if (p2 != null) {
                 String message = Msg.of("faction.thundersParadox.chooseAgent")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game);
 
@@ -203,7 +203,7 @@ public class ThundersParadoxService {
                             + Mapper.getRelic(leaderID).getName();
                 }
                 String message = Msg.of("faction.thundersParadox.readied")
-                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                        .withPlayer(p2)
                         .with("agent", agent)
                         .with("name", paradoxRep())
                         .build(game);

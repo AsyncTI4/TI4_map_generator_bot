@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -65,7 +64,7 @@ public class FowScoringStatusService {
     private static String statusText(Game game, Player player) {
         SupportedLanguage lang = Lang.of(player);
         String header = Msg.of("status.summary.fowHeader")
-                .with("round", Arg.count(game.getRound()))
+                .with("round", game.getRound())
                 .build(lang);
         return header + "\n" + Helper.getPlayerScoringStatus(game, player, lang);
     }

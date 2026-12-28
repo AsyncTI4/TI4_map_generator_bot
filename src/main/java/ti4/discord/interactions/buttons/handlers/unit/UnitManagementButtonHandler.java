@@ -14,7 +14,6 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -58,9 +57,7 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("genericBuild_", "");
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "genericBuild", "place");
-        String message = Msg.of("common.units.produce")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game);
+        String message = Msg.of("common.units.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -70,9 +67,7 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("genericModifyAllTiles_", "");
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), "genericModifyAllTiles", "place");
-        String message = Msg.of("common.units.modify.use")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game);
+        String message = Msg.of("common.units.modify.use").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -93,7 +88,7 @@ class UnitManagementButtonHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
         String message = Msg.of("common.explore.freelancers.produce")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(game)
                         .stripTrailing()
                 + "\n> " + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));

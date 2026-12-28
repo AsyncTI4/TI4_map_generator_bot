@@ -129,7 +129,7 @@ public class TnelisUnitHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.tnelisUnit.choosePlanetToDeploy")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(game),
                 buttons);
 

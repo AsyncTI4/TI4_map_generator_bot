@@ -50,7 +50,7 @@ class PlayerPromissoryButtonHandler {
             TechnologyModel techModel = Mapper.getTech(tech);
             String message = Msg.of("common.playerPromissory.researchAgreement")
                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                    .with("tech", Arg.raw(techModel.getRepresentation(false, Lang.of(game))))
+                    .with("tech", techModel.getRepresentation(false, Lang.of(game)))
                     .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "ra"))
                     .build(game);
             player.addTech(tech);

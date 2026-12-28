@@ -290,7 +290,7 @@ public class NetrunnersBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
-                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .withPlayer(target)
                             .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));

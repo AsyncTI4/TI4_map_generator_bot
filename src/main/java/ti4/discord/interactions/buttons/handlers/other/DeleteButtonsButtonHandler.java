@@ -127,10 +127,7 @@ class DeleteButtonsButtonHandler {
                                 player.getPrivateChannel(),
                                 Msg.of("tactical.done.homeworkReminder")
                                         .with("agenda", Arg.yesNo(game.isCustodiansScored()))
-                                        .with(
-                                                "url",
-                                                Arg.raw(game.getMainGameChannel()
-                                                        .getJumpUrl()))
+                                        .with("url", game.getMainGameChannel().getJumpUrl())
                                         .build(player));
                     }
                 }
@@ -142,10 +139,10 @@ class DeleteButtonsButtonHandler {
             String allocation = Msg.of(
                             showsInitial ? "tactical.done.tokens.redistributed" : "tactical.done.tokens.final")
                     .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                    .with("initial", Arg.raw(shortCCs))
-                    .with("final", Arg.raw(finalCCs))
+                    .with("initial", shortCCs)
+                    .with("final", finalCCs)
                     .with("showGain", Arg.yesNo(showsNetGain))
-                    .with("gain", Arg.count(netGain))
+                    .with("gain", netGain)
                     .build(player);
             if (kind != DoneButtonKind.REDISTRIBUTING_CC && leadership) {
                 game.setStoredValue("ledSpend" + player.getFaction(), "");
@@ -507,7 +504,7 @@ class DeleteButtonsButtonHandler {
                 if (player.hasUnexhaustedLeader("nomadagentmercer")) {
                     String message = Msg.of("tactical.done.mercerAgent")
                             .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("agent", Arg.raw(AgentLifecycle.agentNameForHolder(game, player, "nomadagentmercer")))
+                            .with("agent", AgentLifecycle.agentNameForHolder(game, player, "nomadagentmercer"))
                             .build(player);
                     systemButtons2.addAll(MercerAgent.buttons(game, player));
                     systemButtons2.add(Buttons.declineDeleteButtons(Lang.of(player)));

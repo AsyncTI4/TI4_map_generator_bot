@@ -232,7 +232,7 @@ public final class ButtonHelperStats {
             GenericInteractionCreateEvent event, Game game, Player player, int amt, boolean skipOutput) {
         if (amt == 0) return;
         Msg message = Msg.of("common.stats.gainedTradeGoods")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("count", amt)
                 .with("change", player.gainTG(amt));
         if (!skipOutput)
@@ -268,7 +268,7 @@ public final class ButtonHelperStats {
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation()); // redundant
 
         String message = Msg.of("common.stats.gainTokens")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("tokens", player.getCCRepresentation())
                 .with("redistribute", Arg.yesNo(redistribute))
                 .build(game);

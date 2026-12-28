@@ -37,7 +37,7 @@ class ChecksAndBalancesButtonHandler {
                 p2,
                 Msg.of("agenda.checksAndBalances.given")
                         .with("recipient", Arg.player(p2, PlayerForm.UNFOGGED))
-                        .with("card", Arg.raw(scName))
+                        .with("card", scName)
                         .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("fow", Arg.yesNo(game.isFowMode())));
 
@@ -46,7 +46,7 @@ class ChecksAndBalancesButtonHandler {
                     player,
                     Msg.of("agenda.checksAndBalances.given")
                             .with("recipient", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("card", Arg.raw(scName))
+                            .with("card", scName)
                             .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI))
                             .with("fow", Arg.yesNo(true)));
         }

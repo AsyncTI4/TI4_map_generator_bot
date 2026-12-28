@@ -123,7 +123,7 @@ public class TaBreakthroughHandler {
                 MessageHelper.sendMessageToChannel(
                         other.getCorrectChannel(),
                         Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence2")
-                                .withPlayer(other, PlayerForm.REPRESENTATION)
+                                .withPlayer(other)
                                 .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game));

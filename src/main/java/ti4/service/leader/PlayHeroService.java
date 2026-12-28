@@ -220,7 +220,7 @@ public class PlayHeroService {
                     LeaderEmojis.getLeaderEmoji(playerLeader).toString());
             sb.append(Msg.of("leader.played")
                     .with("player", rep(player))
-                    .with("leader", Arg.raw(Helper.getLeaderFullRepresentation(playerLeader)))
+                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
                     .build(game));
             BotLogger.warning(new LogOrigin(event), "Missing LeaderModel: " + playerLeader.getId());
         }
@@ -237,7 +237,7 @@ public class PlayHeroService {
                     MessageHelper.sendMessageToChannelWithButton(
                             event.getMessageChannel(),
                             Msg.of("leader.zealots.choose")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("order", order)
                                     .build(game),
                             Buttons.getAFreeTech(Lang.of(game)));
@@ -645,7 +645,7 @@ public class PlayHeroService {
             case "witchinghero" -> {
                 String assignSpeakerMessage = Msg.of("leader.playHero.witching.chooseSpeaker")
                         .with("player", rep(player))
-                        .with("speaker", Arg.emoji(MiscEmojis.SpeakerToken))
+                        .with("speaker", MiscEmojis.SpeakerToken)
                         .build(game);
 
                 List<Button> assignSpeakerActionRow =
@@ -857,7 +857,7 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                 String message2 = Msg.of("common.currentCommandTokensGain2Command")
                         .with("player", unfogged(player))
-                        .with("tokens", Arg.raw(player.getCCRepresentation()))
+                        .with("tokens", player.getCCRepresentation())
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons((MessageChannel) event.getChannel(), message2, buttons);
                 game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -1072,7 +1072,7 @@ public class PlayHeroService {
                 event.getMessageChannel(),
                 Msg.of("leader.playHero.keleres.revealing")
                                 .with("player", rep(player))
-                                .with("actionCard", Arg.emoji(CardEmojis.getACEmoji(game)))
+                                .with("actionCard", CardEmojis.getACEmoji(game))
                                 .build(game)
                         + "\n");
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), acRevealMessage.toString());
@@ -1102,11 +1102,10 @@ public class PlayHeroService {
     }
 
     private static Msg heroRemoval(Leader leader, LeaderModel model, String key) {
-        Msg msg = Msg.of(key).with("known", Arg.yesNo(model != null)).with("id", Arg.raw(leader.getId()));
+        Msg msg = Msg.of(key).with("known", Arg.yesNo(model != null)).with("id", leader.getId());
         if (model == null) {
-            return msg.with("name", Arg.raw("")).with("faction", Arg.raw(""));
+            return msg.with("name", "").with("faction", "");
         }
-        return msg.with("name", Arg.raw(model.getName()))
-                .with("faction", Arg.raw(StringUtils.capitalize(model.getFaction())));
+        return msg.with("name", model.getName()).with("faction", StringUtils.capitalize(model.getFaction()));
     }
 }

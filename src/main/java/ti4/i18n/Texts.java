@@ -61,7 +61,9 @@ public class Texts {
             case Msg nested -> build(nested, lang);
             case String text -> text;
             case Number number -> number;
-            default -> value.toString();
+            default ->
+                throw new IllegalArgumentException(
+                        "Unsupported message argument type: " + value.getClass().getName());
         };
     }
 

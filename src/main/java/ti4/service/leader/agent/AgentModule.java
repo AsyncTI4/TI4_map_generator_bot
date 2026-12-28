@@ -74,7 +74,7 @@ public abstract class AgentModule<P> {
     final String localizedReference(LeaderModel leader, boolean viaYssaril, SupportedLanguage language) {
         return Msg.of("leader.agentReference")
                 .with("clever", Arg.yesNo(viaYssaril))
-                .with("agent", Arg.raw(localizedCardName(leader, language)))
+                .with("agent", localizedCardName(leader, language))
                 .build(language);
     }
 
@@ -145,11 +145,11 @@ public abstract class AgentModule<P> {
         Game game = owner.getGame();
         SupportedLanguage lang = Lang.of(game);
         Optional<String> cardName = gameCardName(game, agentId);
-        Object agent = cardName.isPresent() || lang.isEnglish()
+        Arg.Value agent = cardName.isPresent() || lang.isEnglish()
                 ? Arg.raw(cardName.orElse(agentLabel))
                 : Arg.model(ModelType.LEADER, agentId);
-        Object target = planet == null
-                ? "none"
+        Arg.Value target = planet == null
+                ? Arg.raw("none")
                 : lang.isEnglish()
                         ? Arg.raw(Helper.getPlanetRepresentation(planet, game))
                         : Arg.model(ModelType.PLANET, planet);

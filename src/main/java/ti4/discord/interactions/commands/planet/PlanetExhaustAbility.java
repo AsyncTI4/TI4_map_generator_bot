@@ -162,7 +162,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             case "mrte", "mc" -> {
                 channel = player.getCardsInfoThread();
                 output = Msg.of("planet.planetAbility.mecatol.discardSecret")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(language);
                 buttons.addAll(SecretObjectiveHelper.getSODiscardButtonsWithSuffix(player, "redraw"));
             }

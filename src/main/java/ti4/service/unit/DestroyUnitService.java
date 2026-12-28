@@ -389,7 +389,7 @@ public class DestroyUnitService {
                                         ? player.getCorrectChannel()
                                         : event.getMessageChannel(),
                                 Msg.of("homebrew.chitinHulk.mayPlaceShip")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .build(game),
                                 buttons);
                     }
@@ -575,7 +575,7 @@ public class DestroyUnitService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.destroyUnit.selfAssembly")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("count", min)
                             .with("old", player.getTg())
                             .with("new", player.getTg() + min)

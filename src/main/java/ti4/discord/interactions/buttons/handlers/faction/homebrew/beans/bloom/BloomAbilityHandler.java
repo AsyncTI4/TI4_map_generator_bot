@@ -282,7 +282,7 @@ public class BloomAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     resolver.getCorrectChannel(),
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
-                            .withPlayer(resolver, PlayerForm.REPRESENTATION)
+                            .withPlayer(resolver)
                             .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));

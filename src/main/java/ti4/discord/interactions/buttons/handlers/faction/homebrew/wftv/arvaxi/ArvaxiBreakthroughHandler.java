@@ -102,7 +102,7 @@ public class ArvaxiBreakthroughHandler {
                 .map(where -> Msg.of("homebrew.arvaxiEngine.current").with("where", where))
                 .orElse(Msg.EMPTY);
         String msg = Msg.of("homebrew.arvaxiEngine.choose")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("engine", btRep())
                 .with("current", current)
                 .build(game);

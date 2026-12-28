@@ -7,7 +7,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -24,13 +23,11 @@ public class GrantReallocationAgendaResolver implements AgendaResolver {
         if (player2 == null) return;
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player2,
-                Msg.of("agenda.resolve.grantReallocation.gainTech").withPlayer(player2, PlayerForm.REPRESENTATION),
+                Msg.of("agenda.resolve.grantReallocation.gainTech").withPlayer(player2),
                 List.of(Buttons.getATech(Lang.of(game))));
 
         List<Button> buttons = ButtonHelper.getLoseFleetCCButtons(player2);
         MessageHelper.sendMessageToCorrectChannelWithButtons(
-                player2,
-                Msg.of("agenda.resolve.grantReallocation.loseTokens").withPlayer(player2, PlayerForm.REPRESENTATION),
-                buttons);
+                player2, Msg.of("agenda.resolve.grantReallocation.loseTokens").withPlayer(player2), buttons);
     }
 }

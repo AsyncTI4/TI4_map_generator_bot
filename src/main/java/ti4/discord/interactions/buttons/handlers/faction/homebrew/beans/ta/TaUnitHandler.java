@@ -348,7 +348,7 @@ public class TaUnitHandler {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
                     Msg.of("homebrew.taUnit.placedANegativeAttachmentOnWith")
-                            .withPlayer(planetOwner, PlayerForm.REPRESENTATION)
+                            .withPlayer(planetOwner)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));

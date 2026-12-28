@@ -55,7 +55,7 @@ public class AgendaRiderHelper {
         Player reversing = riderOwner == null ? announcer : riderOwner;
         Msg voteMessage = Msg.of("agenda.rider.reversed")
                 .with("player", Arg.player(reversing, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                .with("choice", Arg.raw(choice));
+                .with("choice", choice);
 
         rewriteVotes(game, piece -> !isRiderOf(piece, riderOwner, choice), null);
 
@@ -101,7 +101,7 @@ public class AgendaRiderHelper {
                         player,
                         Msg.of("agenda.rider.erased")
                                 .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                                .with("rider", Arg.raw(erased.split("_")[1]))));
+                                .with("rider", erased.split("_")[1])));
     }
 
     private static void rewriteVotes(
@@ -160,8 +160,8 @@ public class AgendaRiderHelper {
                         ? Msg.of("agenda.rider.placedFog")
                         : Msg.of("agenda.rider.placed")
                                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)))
-                .with("rider", Arg.raw(rider))
-                .with("choice", Arg.raw(StringUtils.capitalize(cleanedChoice)));
+                .with("rider", rider)
+                .with("choice", StringUtils.capitalize(cleanedChoice));
 
         String identifier = game.isFowMode() ? player.getColor() : player.getFaction();
 
@@ -297,7 +297,7 @@ public class AgendaRiderHelper {
         for (Tile tile : game.getTileMap().values()) {
             if (fractureOnly && !tile.isFracture()) continue;
             String label = Msg.of("agenda.rider.system.button")
-                    .with("position", Arg.raw(tile.getPosition()))
+                    .with("position", tile.getPosition())
                     .build(game);
             Button button = rider == null
                     ? Buttons.blue(prefix + "_" + tile.getPosition(), label)
@@ -391,7 +391,7 @@ public class AgendaRiderHelper {
                 planetOwner, player, game, player.factionButtonChecker(), rider, navPrefix, page);
         Msg voteMessage = (game.isFowMode()
                         ? Msg.of("agenda.rider.planetFog")
-                        : Msg.of("agenda.rider.planetOf").with("owner", Arg.raw(factionOrColor)))
+                        : Msg.of("agenda.rider.planetOf").with("owner", factionOrColor))
                 .with("paged", Arg.yesNo(page > 0))
                 .with("page", String.valueOf(page + 1));
 

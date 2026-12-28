@@ -11,7 +11,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -54,9 +53,7 @@ public class EdictPhaseHandler {
                     edict.localizedName(Lang.of(game))));
             embeds.add(edict.getRepresentationEmbed(Lang.of(game)));
         }
-        String msg = Msg.of("agenda.edict.choose")
-                .withPlayer(tyrant, PlayerForm.REPRESENTATION)
-                .build(game);
+        String msg = Msg.of("agenda.edict.choose").withPlayer(tyrant).build(game);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(tyrant.getCorrectChannel(), msg, embeds, buttons);
         ButtonHelper.deleteMessage(event);
     }

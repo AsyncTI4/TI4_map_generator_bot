@@ -319,9 +319,8 @@ public final class TeHelperAbilities {
         if ((matcher = Pattern.compile(regex1).matcher(buttonID)).matches()) {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             List<Button> buttons = getSurvivalInstinctSystemButtons(game, player, tile, survivalMap);
-            String message = Msg.of("faction.abilities.source")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(game);
+            String message =
+                    Msg.of("faction.abilities.source").withPlayer(player).build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
 
@@ -330,9 +329,8 @@ public final class TeHelperAbilities {
             Tile source = game.getTileByPosition(matcher.group("source"));
             List<Button> buttons = getSurvivalInstinctUnitButtonsForSystem(
                     game, player, tile, source, survivalMap.get(matcher.group("source")));
-            String message = Msg.of("faction.abilities.units")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(game);
+            String message =
+                    Msg.of("faction.abilities.units").withPlayer(player).build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
 
@@ -366,9 +364,8 @@ public final class TeHelperAbilities {
 
             List<Button> buttons =
                     getSurvivalInstinctUnitButtonsForSystem(game, player, destination, source, survivalMap.get(pos));
-            String message = Msg.of("faction.abilities.units")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(game);
+            String message =
+                    Msg.of("faction.abilities.units").withPlayer(player).build(game);
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         } else {
@@ -401,7 +398,7 @@ public final class TeHelperAbilities {
             }
             game.removeStoredValue("survivalInstinctMap");
             String msg = Msg.of("faction.abilities.moved")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("value", unitSummary(game, player, survivalMap))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -499,7 +496,7 @@ public final class TeHelperAbilities {
                 .with("planet", space ? "" : Helper.getPlanetRepresentation(unitHolderName, game));
     }
 
-    private static Msg landingLabel(Game game, int count, boolean damaged, Object unit, Planet planet) {
+    private static Msg landingLabel(Game game, int count, boolean damaged, Msg unit, Planet planet) {
         return Msg.of("faction.teAbilities.miniLanding.button")
                 .with("count", count)
                 .with("damaged", Arg.yesNo(damaged))
@@ -509,7 +506,7 @@ public final class TeHelperAbilities {
 
     private static String liberateMessage(Game game, Player player, String effect, String planetName) {
         return Msg.of("faction.teAbilities.liberate")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("effect", effect)
                 .with("planet", planetName)
                 .build(game);

@@ -313,7 +313,7 @@ Static constants become factory methods: `Buttons.DONE_DELETE_BUTTONS` becomes `
 // before
 player.getRepresentationUnfogged() + ", you drew " + StringHelper.pluralize(n, "card")
 // after
-Msg.of("ac.drew").with("player", Arg.player(player)).with("count", Arg.count(n))
+Msg.of("ac.drew").with("player", Arg.player(player)).with("count", n)
 // ac.drew={player}, you drew {count, plural, one{# card} other{# cards}}.
 // ac.drew (ru)={player}: взято {count, plural, one{# карта} few{# карты} many{# карт} other{# карты}}.
 ```

@@ -81,9 +81,7 @@ public class YinImpulseCoreButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("faction.yin.choose")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("faction.yin.choose").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -110,9 +108,7 @@ public class YinImpulseCoreButtonHandler {
         if (player.hasTech(MILTYMOD_IMPULSE_CORE)) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("faction.yin.target")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("faction.yin.target").withPlayer(player).build(game),
                     ButtonHelperModifyUnits.getOpposingUnitsToHit(player, game, tile, false));
             return;
         }

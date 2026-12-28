@@ -248,7 +248,7 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("explore.lostLegciesExplore.placed1Infantry1NeutralMech")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(game));
         }
@@ -273,7 +273,7 @@ public class LostLegciesExploreHandler {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 Msg.of("explore.lostLegciesExplore.afterYouWinThisGroundCombat")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 Buttons.gray(

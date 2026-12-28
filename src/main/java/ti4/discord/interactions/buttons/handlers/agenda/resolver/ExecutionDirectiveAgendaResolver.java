@@ -5,7 +5,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -45,7 +44,7 @@ public class ExecutionDirectiveAgendaResolver implements AgendaResolver {
 
     private static String speakerPassed(Game game, Player newSpeaker) {
         return Msg.of("agenda.resolve.execution.speakerPassed")
-                .withPlayer(newSpeaker, PlayerForm.REPRESENTATION)
+                .withPlayer(newSpeaker)
                 .build(game);
     }
 }

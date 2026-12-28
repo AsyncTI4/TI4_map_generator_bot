@@ -18,7 +18,7 @@ import ti4.model.UnitModel;
 @UtilityClass
 public class AutoFactoriesService {
 
-    private Object autoFactories(Game game) {
+    private Arg.Value autoFactories(Game game) {
         if (Lang.of(game).isEnglish()) {
             return Arg.raw(Mapper.getBreakthrough("hacanbt").getNameRepresentation());
         }
@@ -56,9 +56,9 @@ public class AutoFactoriesService {
         }
 
         String message = Msg.of("faction.autoFactories.gained")
-                .with("player", Arg.raw(player.getPing()))
+                .with("player", player.getPing())
                 .with("breakthrough", autoFactories(game))
-                .with("change", Arg.raw(player.gainFleetCC(1)))
+                .with("change", player.gainFleetCC(1))
                 .build(game);
 
         ButtonHelper.sendMessageToRightStratThread(player, game, message, buttonID);

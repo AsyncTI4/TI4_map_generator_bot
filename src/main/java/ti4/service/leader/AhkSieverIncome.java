@@ -30,7 +30,7 @@ public class AhkSieverIncome {
 
     public static String totalNote(Game game, Player player) {
         return Msg.of("leader.teCommanders.ahkSiever.total")
-                .with("player", Arg.raw(player.getFactionEmoji()))
+                .with("player", player.getFactionEmoji())
                 .with("gained", player.getAhkSieverCommoditiesGained())
                 .with("converted", player.getAhkSieverCommoditiesConverted())
                 .with("hasConverted", Arg.yesNo(player.getAhkSieverCommoditiesConverted() > 0))

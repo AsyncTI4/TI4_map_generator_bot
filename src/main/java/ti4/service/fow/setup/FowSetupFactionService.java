@@ -33,7 +33,6 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Collation;
 import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
@@ -430,9 +429,7 @@ final class FowSetupFactionService {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("fow.factions.pick")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("fow.factions.pick").withPlayer(player).build(game),
                     factionButtons);
         }
         FowSetupWizardService.saveState(game, state);
@@ -474,7 +471,7 @@ final class FowSetupFactionService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("fow.factions.choice")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("faction", Mapper.getFaction(alias).getFactionName())
                         .build(game));
         GMService.sendMessageToGMChannel(

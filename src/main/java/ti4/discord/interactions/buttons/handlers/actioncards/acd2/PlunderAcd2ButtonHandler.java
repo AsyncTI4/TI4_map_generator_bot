@@ -17,7 +17,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.async.DieRollSequenceService;
@@ -121,7 +120,7 @@ class PlunderAcd2ButtonHandler {
         List<DiceHelper.Die> shownRolls = untilFirstSuccess(DiceHelper.rollDice(RELIC_THRESHOLD, diceCount));
         MessageChannel channel = player.getCorrectChannel();
         String header = Msg.of("ac.plunderAcd2.roll")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with(
                         "detail",
                         continuing ? Msg.of("homebrew.plunder.continueRoll") : Msg.of("homebrew.plunder.startRoll"))

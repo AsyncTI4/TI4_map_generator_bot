@@ -28,7 +28,7 @@ public class AgendaSummaryHelper {
     static String getSummaryOfVotes(Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
         SupportedLanguage lang = Lang.of(game);
         String header = Msg.of("agenda.summary.header")
-                .with("agenda", Arg.raw(resolveAgendaName(game.getCurrentAgendaInfo(), lang, game)))
+                .with("agenda", resolveAgendaName(game.getCurrentAgendaInfo(), lang, game))
                 .build(lang);
         return header + "\n" + getVotesWithoutHeader(game, capitalize, overwriteFog, redactFactionInfo);
     }
@@ -91,8 +91,8 @@ public class AgendaSummaryHelper {
                         game, summaryBuilder, outcome, outcomeName, totalVotes, outcomeSummary, redactFactionInfo);
             } else {
                 summaryBuilder.append(Msg.of("agenda.summary.plainOutcome")
-                        .with("outcome", Arg.raw(outcomeName))
-                        .with("votes", Arg.count(totalVotes))
+                        .with("outcome", outcomeName)
+                        .with("votes", totalVotes)
                         .build(lang));
                 if (!redactFactionInfo) {
                     summaryBuilder.append(". ").append(outcomeSummary);
@@ -200,12 +200,8 @@ public class AgendaSummaryHelper {
     private static void appendPlainVote(
             Game game, SupportedLanguage lang, StringBuilder builder, String faction, String vote) {
         Msg msg = NumberUtils.isDigits(vote)
-                ? Msg.of("agenda.summary.plainVote")
-                        .with("faction", Arg.raw(faction))
-                        .with("votes", Arg.count(Long.parseLong(vote)))
-                : Msg.of("agenda.summary.plainRider")
-                        .with("faction", Arg.raw(faction))
-                        .with("rider", Arg.raw(vote));
+                ? Msg.of("agenda.summary.plainVote").with("faction", faction).with("votes", Long.parseLong(vote))
+                : Msg.of("agenda.summary.plainRider").with("faction", faction).with("rider", vote);
         builder.append(msg.build(lang)).append(' ');
     }
 

@@ -117,7 +117,7 @@ public class CrystellumAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.crystellumAbility.returnFighters")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("amount", amount)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

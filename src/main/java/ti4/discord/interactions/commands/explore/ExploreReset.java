@@ -7,7 +7,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -39,7 +38,7 @@ class ExploreReset extends GameStateSubcommand {
         if (reqType != null) {
             game.resetExploresOfCertainType(reqType.getAsString());
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.command.resetDeck").with("trait", Arg.raw(reqType.getAsString())), game);
+                    event, Msg.of("explore.command.resetDeck").with("trait", reqType.getAsString()), game);
         } else {
             game.resetExplore();
             MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.resetAll"), game);

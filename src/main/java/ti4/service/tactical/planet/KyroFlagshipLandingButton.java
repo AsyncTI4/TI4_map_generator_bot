@@ -10,8 +10,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.UnitEmojis;
@@ -31,8 +29,8 @@ public class KyroFlagshipLandingButton {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.auriga.mayCommitInfantry")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game)))
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),
                 List.of(
                         Buttons.green(
@@ -61,9 +59,9 @@ public class KyroFlagshipLandingButton {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.auriga.committedInfantry")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("infantry", Arg.emoji(UnitEmojis.infantry))
-                        .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game)))
+                        .withPlayer(player)
+                        .with("infantry", UnitEmojis.infantry)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteTheOneButton(event);
     }

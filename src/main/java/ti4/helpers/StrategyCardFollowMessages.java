@@ -72,7 +72,7 @@ class StrategyCardFollowMessages {
     static Msg currentCommandTokens(Player player) {
         return Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
                 .with("player", unfogged(player))
-                .with("tokens", Arg.raw(player.getCCRepresentation()));
+                .with("tokens", player.getCCRepresentation());
     }
 
     static List<Button> gainCommandTokenButtons(String prefix, SupportedLanguage lang) {
@@ -94,8 +94,8 @@ class StrategyCardFollowMessages {
 
     static Msg reinforcements(int commandTokens, int tradeGoods) {
         return Msg.of("scs.leadership.reinforcements")
-                .with("tokens", Arg.count(commandTokens))
-                .with("tradeGoods", Arg.count(tradeGoods));
+                .with("tokens", commandTokens)
+                .with("tradeGoods", tradeGoods);
     }
 
     static Msg choosePlanetsToReady(Player player) {
@@ -118,7 +118,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg autoneticMemory(Player player) {
-        return Msg.of("scs.politics.autoneticMemory").with("emoji", Arg.raw(player.getFactionEmoji()));
+        return Msg.of("scs.politics.autoneticMemory").with("emoji", player.getFactionEmoji());
     }
 
     static Button exhaustPlanets(SupportedLanguage lang) {
@@ -207,13 +207,13 @@ class StrategyCardFollowMessages {
     static Msg productionPromptConstruction(Player player, String spendable) {
         return Msg.of("scs.production.promptConstruction")
                 .with("player", representation(player))
-                .with("spendable", Arg.raw(spendable));
+                .with("spendable", spendable);
     }
 
     static Msg productionPrompt(Player player, String spendable) {
         return Msg.of("scs.production.prompt")
                 .with("player", representation(player))
-                .with("spendable", Arg.raw(spendable));
+                .with("spendable", spendable);
     }
 
     static Msg productionPromptUnits(Player player) {
@@ -250,8 +250,8 @@ class StrategyCardFollowMessages {
 
     static Msg constructionBuilding(Player player, String system) {
         return Msg.of("scs.construction.building")
-                .with("faction", Arg.raw(player.getFactionEmoji()))
-                .with("system", Arg.raw(system));
+                .with("faction", player.getFactionEmoji())
+                .with("system", system);
     }
 
     static Msg constructionChoosePlanet(Player player, String unitName) {

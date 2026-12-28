@@ -5,7 +5,6 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.SupportedLanguage;
@@ -25,7 +24,7 @@ public final class BannerGenerator {
         String description = language.isEnglish()
                 ? player.getFlexibleDisplayName() + "'s " + StringHelper.ordinal(turn) + " turn"
                 : TurnMessages.turnStartHeader(player, turn, player.getGame().getRound())
-                        .with("player", Arg.raw(name))
+                        .with("player", name)
                         .build(language);
         FileUpload upload = ImageUploads.createFileUpload(
                         BannerImages.faction(player, name, language),

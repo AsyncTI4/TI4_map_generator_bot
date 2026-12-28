@@ -39,7 +39,7 @@ public class TradeStrategyCardService {
                             .with("change", change)
                             .with("old", oldComm)
                             .with("current", player.getCommodities())
-                            .with("commodity", MiscEmojis.comm.toString())
+                            .with("commodity", MiscEmojis.comm)
                             .build(game);
             ReactionService.addReaction(e, game, player, msg);
         } else {

@@ -6,7 +6,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -25,8 +24,7 @@ public class DefenseActAgendaResolver implements AgendaResolver {
                         .isEmpty()) {
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
-                            Msg.of("agenda.resolve.defenseAct.destroyPds")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION),
+                            Msg.of("agenda.resolve.defenseAct.destroyPds").withPlayer(player),
                             ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "pds", true));
                 }
             }

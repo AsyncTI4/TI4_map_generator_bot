@@ -9,7 +9,6 @@ import ti4.draft.DraftCategory;
 import ti4.game.Player;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -90,9 +89,8 @@ public class FrankenUnitService {
     public static void addUnits(
             GenericInteractionCreateEvent event, Player player, List<String> unitIDs, boolean dupes) {
         SupportedLanguage language = Lang.of(player);
-        StringBuilder sb = new StringBuilder(Msg.of("setup.frankenUnit.added")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player))
+        StringBuilder sb = new StringBuilder(
+                        Msg.of("setup.frankenUnit.added").withPlayer(player).build(player))
                 .append('\n');
         for (String unitID : unitIDs) {
             if (VeiledHeartService.canBeVeiled(player.getGame(), unitID)) {
@@ -138,9 +136,8 @@ public class FrankenUnitService {
     }
 
     public static void removeUnits(GenericInteractionCreateEvent event, Player player, List<String> unitIDs) {
-        StringBuilder sb = new StringBuilder(Msg.of("setup.frankenUnit.removed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player))
+        StringBuilder sb = new StringBuilder(
+                        Msg.of("setup.frankenUnit.removed").withPlayer(player).build(player))
                 .append('\n');
         for (String unitID : unitIDs) {
             if (player.getGame().isVeiledHeartMode() && VeiledHeartService.hasVeiledCard(player, unitID)) {

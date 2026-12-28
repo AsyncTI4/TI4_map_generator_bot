@@ -94,7 +94,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("faction.obsidianPromissory.chooseNeighbor")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(game),
                 neighborButtons);
     }

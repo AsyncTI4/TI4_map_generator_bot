@@ -32,12 +32,12 @@ public class UnlockLeaderService {
         String message;
         if (leaderModel != null) {
             message = Msg.of("leader.unlockLeader.unlockedType")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("type", leaderModel.getType())
                     .build(game);
         } else {
             message = Msg.of("leader.unlockLeader.unlocked")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
                     .build(game);
         }

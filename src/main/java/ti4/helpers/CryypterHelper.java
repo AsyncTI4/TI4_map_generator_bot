@@ -29,7 +29,6 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -688,7 +687,7 @@ public final class CryypterHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("common.cryypter.movedWormholeTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
                         .with("type", type)
                         .with("system", tile.getRepresentationForButtons(game, player))

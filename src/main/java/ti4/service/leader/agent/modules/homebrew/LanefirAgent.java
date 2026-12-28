@@ -17,7 +17,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -120,7 +119,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
             return;
         }
         String messageText = Msg.of("homebrew.lanefirAgent.exploredThePlanetInTile")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("emoji", ExploreEmojis.getTraitEmoji(drawColor))
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
                 .with("position", tile.getPosition())
@@ -174,7 +173,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         }
         String planetName = exploration.planet();
         String messageText = Msg.of("homebrew.lanefirAgent.exploredPlanetTile")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("emoji", ExploreEmojis.getTraitEmoji(exploration.trait()))
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
                 .with("position", exploration.tile().getPosition())

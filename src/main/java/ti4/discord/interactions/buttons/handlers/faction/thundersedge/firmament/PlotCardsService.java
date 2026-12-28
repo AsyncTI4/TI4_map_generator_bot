@@ -22,7 +22,6 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -180,7 +179,7 @@ public class PlotCardsService {
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
                 String msg = Msg.of("faction.plotCards.addToken")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("target", player2)
                         .with("plot", player.getPlotCards().get(plotID))
                         .build(game);
@@ -213,7 +212,7 @@ public class PlotCardsService {
                 Player p2 = game.getPlayerFromColorOrFaction(faction);
                 String player2 = p2 == null ? faction : p2.getRepresentation(false, true);
                 String msg = Msg.of("faction.plotCards.removeToken")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("target", player2)
                         .with("plot", player.getPlotCards().get(plotID))
                         .build(game);

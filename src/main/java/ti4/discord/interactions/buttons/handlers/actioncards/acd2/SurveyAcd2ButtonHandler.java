@@ -191,7 +191,7 @@ class SurveyAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String cardId, String planetName) {
         Tile tile = game.getTileFromPlanet(planetName);
         String messageText = Msg.of("ac.surveyAcd2.resolvedOnForSurvey")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("name", Mapper.getExplore(cardId).localizedName(Lang.of(game)))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);

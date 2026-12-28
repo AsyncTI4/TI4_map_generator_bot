@@ -72,7 +72,7 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.relicUse.deckEmpty")
-                            .with("emoji", ExploreEmojis.Relic.toString())
+                            .with("emoji", ExploreEmojis.Relic)
                             .build(game));
             return;
         }
@@ -88,14 +88,14 @@ class RelicButtonHandler {
                     player.getCorrectChannel(),
                     Msg.of("explore.relicUse.lookedTop")
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                            .with("emoji", ExploreEmojis.Relic.toString())
+                            .with("emoji", ExploreEmojis.Relic)
                             .build(game));
         }
 
         String topCard = deck.getFirst();
         RelicModel relic = Mapper.getRelic(topCard);
         String message = Msg.of("explore.relicUse.sawTop")
-                .with("emoji", ExploreEmojis.Relic.toString())
+                .with("emoji", ExploreEmojis.Relic)
                 .with("relic", relic.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(

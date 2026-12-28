@@ -134,7 +134,7 @@ public class HacanFlagshipService {
             String msg = Msg.of("common.hacanFlagship.spent")
                     .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                     .with("hits", hits)
-                    .with("gain", Arg.raw(game.isFowMode() ? "" : " " + gain))
+                    .with("gain", game.isFowMode() ? "" : " " + gain)
                     .build(game);
             MessageHelper.sendMessageToEventChannel(event, msg);
 
